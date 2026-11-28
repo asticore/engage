@@ -5,8 +5,9 @@ import React, { useEffect, useState } from 'react'
 import { adminCollectionPath } from '@/admin/adminPaths'
 import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { startSpark } from '@/components/site/SparkLoader'
 
-import { DIAGRAM, PAGE_STATUSES, addPage, diagramLayout, movePage, nextToFill, progress, removePage, reorderPage, shiftPage, treeOrder, updatePage, updateSettings, type Plan } from './plan'
+import { PAGE_STATUSES, addPage, movePage, nextToFill, progress, removePage, reorderPage, shiftPage, treeOrder, updatePage, updateSettings, type Plan } from './plan'
 
 type Summary = { id: number; name: string; updatedAt: string; pages: number }
 type Saved = { id: number; name: string; idea: string; answers: string; plan: Plan }
@@ -192,38 +193,37 @@ export function SitePlannerPanel(): React.ReactElement {
 }
 
 
-/** The plan as a tree diagram: one box per page, a line from each parent to its children, the box edge showing the status. */
+const STATUS_TONE: Record<string, string | undefined> = { idea: undefined, briefed: 'info', drafted: 'warning', done: 'success' }
+
+/** The plan as a Spark tree diagram: a real nested list that Spark lays out, folds and connects (no JS: still a readable list). The tone shows the status. */
 function PlanDiagram({ plan }: { plan: Plan }): React.ReactElement | null {
   const t = useAdminT()
-  const statusLabel = (s: string) => t(`planner.status.${s}` as 'planner.status.idea')
+  useEffect(() => {
+    startSpark()
+  }, [])
   if (plan.pages.length === 0) return null
-  const { nodes, edges, width, height } = diagramLayout(plan)
-  const at = new Map(nodes.map((n) => [n.id, n]))
-  const { nodeWidth, nodeHeight } = DIAGRAM
-  const label = (title: string) => (title.length > 18 ? `${title.slice(0, 17)}\u2026` : title)
+  const statusLabel = (s: string) => t(`planner.status.${s}` as 'planner.status.idea')
+  const branch = (parentId: string | null): React.ReactElement[] =>
+    plan.pages
+      .filter((p) => p.parentId === parentId)
+      .map((p) => {
+        const kids = plan.pages.some((x) => x.parentId === p.id)
+        return (
+          <li key={p.id} data-spark-tone={STATUS_TONE[p.status]} title={`${p.title}: ${statusLabel(p.status)}`}>
+            <span>{`${p.title} (${statusLabel(p.status)})`}</span>
+            {kids ? <ul>{branch(p.id)}</ul> : null}
+          </li>
+        )
+      })
+  // Remount when the plan changes so Spark draws the new tree.
+  const signature = plan.pages.map((p) => `${p.id}:${p.parentId ?? ''}:${p.title}:${p.status}`).join('|')
   return (
     <section aria-labelledby="planner-diagram-heading">
       <h2 id="planner-diagram-heading">{t('planner.diagram')}</h2>
       <div style={{ overflowX: 'auto' }}>
-        <svg role="img" aria-label={t('planner.diagramLabel', { count: String(nodes.length) })} width={width} height={height + 2} viewBox={`0 0 ${width} ${height + 2}`} style={{ maxWidth: 'none' }}>
-          {edges.map((e) => {
-            const a = at.get(e.from)!
-            const b = at.get(e.to)!
-            const x1 = a.x + nodeWidth / 2
-            const y1 = a.y + nodeHeight
-            const x2 = b.x + nodeWidth / 2
-            const mid = (y1 + b.y) / 2
-            return <path key={`${e.from}-${e.to}`} d={`M${x1} ${y1} V${mid} H${x2} V${b.y}`} fill="none" stroke="currentColor" strokeOpacity={0.5} />
-          })}
-          {nodes.map((n) => (
-            <g key={n.id}>
-              <title>{`${n.title}: ${statusLabel(n.status)}`}</title>
-              <rect x={n.x} y={n.y} width={nodeWidth} height={nodeHeight} rx={6} fill="none" stroke="currentColor" strokeWidth={n.status === 'idea' ? 1 : 2.5} strokeDasharray={n.status === 'idea' ? '4 3' : undefined} />
-              <text x={n.x + nodeWidth / 2} y={n.y + nodeHeight / 2 - 3} textAnchor="middle" fontSize={12} fill="currentColor">{label(n.title)}</text>
-              <text x={n.x + nodeWidth / 2} y={n.y + nodeHeight / 2 + 11} textAnchor="middle" fontSize={10} fill="currentColor" fillOpacity={0.7}>{statusLabel(n.status)}</text>
-            </g>
-          ))}
-        </svg>
+        <ul key={signature} className="spark-diagram-tree" data-spark-title={t('planner.diagramLabel', { count: String(plan.pages.length) })} data-spark-collapsible="false">
+          {branch(null)}
+        </ul>
       </div>
     </section>
   )

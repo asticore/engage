@@ -167,7 +167,7 @@ Small follow-ups found while building. Items 41a to 41c are built (22 Nov 2026),
 - **Decision waiting on Matt:** Tasks 14 to 18 thread (17 Nov 2026), questions for Matt: (1) The bid-terms migration (`20270318_200000_bid_json_column`) was not tested against a real production `_eg_products_v` already at 100 columns: after deploy, open a product's version history and confirm old bid values still show. (2) 16i: done, see the done file. (3) 14c: WebDAV backups were skipped; say if you want them later. (4) 16g and 16h facts editor and permalinks for shop bases are queued as code in Task 41 below.
 
 ### Task 6. Content and SEO gaps (new, 14 Nov 2026) (was Task 16)
-- [ ] 16l leftovers (parked 17 Nov 2026): the plan diagram is plain SVG. Needs a Spark diagram component; `asticore/spark` is not reachable from the cloud session (Matt can add it with add_repo). Then switch the diagram over and style the planner screen with Shine.
+- [ ] 16l leftovers (28 Nov 2026): restyle the Site planner screen itself with Shine (the Plan diagram now uses Spark, see `docs/remaining-work-done.md` SEO-022).
 
 
 ### Task 9. Visual builder widgets: content, layout and marketing gaps (new, 15 Nov 2026) (built 23 Nov 2026; leftovers below) (was Task 28)
