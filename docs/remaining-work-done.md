@@ -4730,3 +4730,8 @@ Checked against the code, not live.
 - Open-now cleanups (2026-11-26): bookings comments now cite the Bookings plan appendix (the `repo-issues` pointer no longer exists in code); `auditExport` added to the consent log, event RSVP, form submission, shop report and shop manifest CSV downloads (data view download not found in code, nothing to log). Not type-checked or tested here (no node_modules in this container); CI to confirm.
 - 16f FAQ related questions and FAQs in site search and suggest (2026-11-28): [SEO-028](#seo-028).
 - Task 6 votes, per-language types, events and products feeds, 16d breadcrumb style (2026-11-28): [SEO-029](#seo-029).
+
+
+#### SEO-021 · 16p Tap target check in the site audit (built 28 Nov 2026)
+
+**16p Tap target check (built 28 Nov 2026).** Optional. When `CF_BROWSER_ACCOUNT_ID` and `CF_BROWSER_API_TOKEN` (a token with Browser Rendering Edit) are set as Worker variables, the crawl measures buttons, links and fields on a 390 px phone page through the Browser Rendering REST `/scrape` endpoint. Pages with any target under 24 px get the notice `tap-targets-small`, and the audit table has a Small tap targets column. No binding, no new package, no migration; without the variables nothing changes and the page card PageSpeed checklist still reports tap targets. Code: `crawl/tapTargets.ts`, `runner.ts`, `model.ts`. Test: `tests/int/seo-tap-targets.int.spec.ts`. Live check: set both variables, run a site audit, open the Small tap targets column.

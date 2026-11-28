@@ -103,6 +103,7 @@ const DEFS: IssueDef[] = [
   { id: 'a11y-tabindex', kind: 'accessibility', severity: 'warning', label: 'Positive tabindex values', hint: 'Remove tabindex values above 0; they break the tab order.' },
   { id: 'a11y-aria-hidden-focus', kind: 'accessibility', severity: 'error', label: 'Focusable items inside aria-hidden', hint: 'Do not hide focusable controls from screen readers.' },
   { id: 'a11y-aria-role', kind: 'accessibility', severity: 'error', label: 'Invalid ARIA role', hint: 'Use a role from the ARIA list.' },
+  { id: 'tap-targets-small', kind: 'technical', severity: 'notice', label: 'Tap targets smaller than 24 px on a phone', hint: 'Make buttons, links and fields at least 24 by 24 px (44 is better) or add space around them. Measured with Browser Rendering.' },
   { id: 'a11y-skip-link', kind: 'accessibility', severity: 'notice', label: 'No skip to content link', hint: 'Add a first link that jumps to the main content.' },
 ]
 
