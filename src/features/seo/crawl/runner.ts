@@ -3,6 +3,7 @@ import type { Drizzle } from '@/localapi/migrate'
 import { parseHtmlFacts } from './htmlFacts'
 import { pageIssues } from './issues'
 import { toStoredPage } from './model'
+import { browserCredsFromEnv, measureTapTargets, type BrowserCreds } from './tapTargets'
 import { countDone, finishRun, pendingPages, savePage, startRun, type CrawlTarget, type PageResult, type PageRow, type RunRow } from './store'
 
 /**
@@ -123,7 +124,7 @@ async function readText(response: Response, max: number): Promise<string> {
 }
 
 /** Fetches one address, following redirects by hand so the chain and the response time of the first answer are known. */
-export async function crawlOne(origin: string, path: string, inSitemap: boolean, fetchImpl: FetchLike = (u, i) => fetch(u, i)): Promise<PageResult> {
+export async function crawlOne(origin: string, path: string, inSitemap: boolean, fetchImpl: FetchLike = (u, i) => fetch(u, i), browser: BrowserCreds | null = null): Promise<PageResult> {
   const own = new URL(origin)
   let url = new URL(path, origin).toString()
   const seen = new Set<string>([url])
@@ -168,7 +169,10 @@ export async function crawlOne(origin: string, path: string, inSitemap: boolean,
       const html = await readText(response, MAX_HTML_BYTES)
       const facts = parseHtmlFacts(html)
       const issues = pageIssues({ path, statusCode: response.status, responseMs: ms, redirectTo: null, redirectHops: 0, inSitemap, facts, depth: null, inLinks: 0, outInternal: 0, outExternal: 0, brokenLinks: 0 })
-      return { statusCode: response.status, responseMs: ms, redirectTo: null, redirectHops: 0, bytes: new TextEncoder().encode(html).length, data: toStoredPage(facts, { lastModified: lastModifiedOf(response.headers.get('last-modified')), ...(await imageSizes(origin, facts.images, fetchImpl)) }), issues }
+      // Optional phone tap target check (needs Browser Rendering credentials; skipped otherwise).
+      const taps = browser ? await measureTapTargets(url, browser) : null
+      if (taps && taps.small > 0) issues.push('tap-targets-small')
+      return { statusCode: response.status, responseMs: ms, redirectTo: null, redirectHops: 0, bytes: new TextEncoder().encode(html).length, data: toStoredPage(facts, { lastModified: lastModifiedOf(response.headers.get('last-modified')), ...(await imageSizes(origin, facts.images, fetchImpl)), tapTargets: taps?.checked ?? null, smallTapTargets: taps?.small ?? null }), issues }
     }
   } catch {
     // A timeout or network failure is reported as a 5xx for the address.
@@ -179,13 +183,14 @@ export async function crawlOne(origin: string, path: string, inSitemap: boolean,
 export type StepOutcome = { done: number; total: number; finished: boolean; run: RunRow | null }
 
 /** Fetches the next few waiting addresses; when none are left, finishes the run. Safe to call again and again. */
-export async function crawlStep(db: Drizzle, runId: number, origin: string, opts: { fetchImpl?: FetchLike; limit?: number } = {}): Promise<StepOutcome> {
+export async function crawlStep(db: Drizzle, runId: number, origin: string, opts: { fetchImpl?: FetchLike; limit?: number; browser?: BrowserCreds | null } = {}): Promise<StepOutcome> {
+  const browser = opts.browser === undefined ? browserCredsFromEnv() : opts.browser
   const pending: PageRow[] = await pendingPages(db, runId, opts.limit ?? STEP_PAGES)
   // A few at a time keeps the number of sub-requests of one step small.
   for (let i = 0; i < pending.length; i += 4) {
     await Promise.all(
       pending.slice(i, i + 4).map(async (row) => {
-        const result = await crawlOne(origin, row.path, row.inSitemap, opts.fetchImpl)
+        const result = await crawlOne(origin, row.path, row.inSitemap, opts.fetchImpl, browser)
         await savePage(db, row.id, result)
       }),
     )

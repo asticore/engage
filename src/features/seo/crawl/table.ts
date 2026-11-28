@@ -49,6 +49,7 @@ export const COLUMNS: readonly ColumnDef[] = [
   { id: 'reading', label: 'Reading time (min)', numeric: true, value: (r) => r.data?.readingMinutes ?? null },
   { id: 'bytes', label: 'HTML size (bytes)', numeric: true, value: (r) => r.bytes },
   { id: 'ms', label: 'Response time (ms)', numeric: true, defaultOn: true, value: (r) => r.responseMs },
+  { id: 'tapSmall', label: 'Small tap targets', numeric: true, value: (r) => r.data?.smallTapTargets ?? null },
   { id: 'depth', label: 'Crawl depth', numeric: true, value: (r) => r.depth },
   { id: 'inLinks', label: 'Internal links in', numeric: true, defaultOn: true, value: (r) => r.inLinks },
   { id: 'outInternal', label: 'Internal links out', numeric: true, value: (r) => r.outInternal },

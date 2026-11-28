@@ -22,9 +22,12 @@ export type StoredPage = SlimFacts & {
   /** Sum and largest of the image file sizes in bytes, from HEAD requests to the first same-site images (older crawls have none). */
   imageBytes?: number | null
   largestImageBytes?: number | null
+  /** Tap targets measured on a phone sized page and how many were under 24 px (only when Browser Rendering is set up; absent otherwise). */
+  tapTargets?: number | null
+  smallTapTargets?: number | null
 }
 
-export type PageExtras = { lastModified?: string | null; imageBytes?: number | null; largestImageBytes?: number | null }
+export type PageExtras = { lastModified?: string | null; imageBytes?: number | null; largestImageBytes?: number | null; tapTargets?: number | null; smallTapTargets?: number | null }
 
 const MAX_LINKS = 250
 const clip = (text: string, max: number): string => (text.length > max ? text.slice(0, max) : text)
@@ -69,5 +72,7 @@ export function toStoredPage(facts: HtmlFacts, extras: PageExtras = {}): StoredP
     lastModified: extras.lastModified ?? null,
     imageBytes: extras.imageBytes ?? null,
     largestImageBytes: extras.largestImageBytes ?? null,
+    tapTargets: extras.tapTargets ?? null,
+    smallTapTargets: extras.smallTapTargets ?? null,
   }
 }

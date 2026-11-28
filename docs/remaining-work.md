@@ -168,7 +168,6 @@ Small follow-ups found while building. Items 41a to 41c are built (22 Nov 2026),
 
 ### Task 6. Content and SEO gaps (new, 14 Nov 2026) (was Task 16)
 - [ ] 16l leftovers (parked 17 Nov 2026): the plan diagram is plain SVG. Needs a Spark diagram component; `asticore/spark` is not reachable from the cloud session (Matt can add it with add_repo). Then switch the diagram over and style the planner screen with Shine.
-- [ ] 16p leftovers (22 Nov 2026): a tap target check from the crawl needs a headless browser, i.e. a Cloudflare Browser Rendering binding (paid, changes wrangler config and the lean installer). Matt said go ahead on 28 Nov 2026 but it is not built yet; until then the PageSpeed checklist in the page card reports tap targets.
 
 
 ### Task 9. Visual builder widgets: content, layout and marketing gaps (new, 15 Nov 2026) (built 23 Nov 2026; leftovers below) (was Task 28)
