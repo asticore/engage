@@ -4735,3 +4735,8 @@ Checked against the code, not live.
 #### SEO-021 · 16p Tap target check in the site audit (built 28 Nov 2026)
 
 **16p Tap target check (built 28 Nov 2026).** Optional. When `CF_BROWSER_ACCOUNT_ID` and `CF_BROWSER_API_TOKEN` (a token with Browser Rendering Edit) are set as Worker variables, the crawl measures buttons, links and fields on a 390 px phone page through the Browser Rendering REST `/scrape` endpoint. Pages with any target under 24 px get the notice `tap-targets-small`, and the audit table has a Small tap targets column. No binding, no new package, no migration; without the variables nothing changes and the page card PageSpeed checklist still reports tap targets. Code: `crawl/tapTargets.ts`, `runner.ts`, `model.ts`. Test: `tests/int/seo-tap-targets.int.spec.ts`. Live check: set both variables, run a site audit, open the Small tap targets column.
+
+
+#### SEO-022 · 16l Plan diagram uses Spark (built 28 Nov 2026)
+
+**16l Plan diagram on Spark (built 28 Nov 2026).** The Site planner's Plan diagram is now a real nested list with class `spark-diagram-tree` (Spark Tree diagram), started with `startSpark()`, instead of hand drawn SVG. The status shows as a node tone (briefed info, drafted warning, done success; idea has none) and in the label. Without JS it stays a readable nested list; Spark adds role=tree, connectors and keyboard movement. The list remounts when the plan changes. `diagramLayout` stays in `plan.ts` (tested). Code: `src/features/sitePlanner/SitePlannerPanel.tsx`. Live check: open Settings > Site planner with a plan and check the diagram draws, changes as pages are edited, and the Spark script loads in the admin.
