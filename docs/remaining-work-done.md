@@ -2154,6 +2154,14 @@ _Date: 29 Nov 2026 · Original group: Task 16 (35d)_
 
 **Where to find it:** tests/int/hardcoded-english.int.spec.ts (run with the unit tests)
 
+<a id="i18n-018"></a>
+#### I18N-018 · Wholesale, packaging and pickup field text in all languages
+
+_Date: 29 Nov 2026 · Original group: Task 30 (commerce gaps)_
+
+Labels and tooltips for the Wholesale mode fields in Shop switches, the Wholesale only product checkbox, the Packaging fields (units per carton, cartons per pallet, sell in multiples of, round up, minimum cartons) and the Ready for pickup order fields (`label.field.*`, `desc.field.*`) are now translated into the twelve other languages. `public/ui-strings/*.json` regenerated with `node scripts/gen-ui-strings.mjs`. The Ready for pickup filter on the Orders list already existed.
+
+**Where to find it:** /admin/globals/shop-extra-settings (Wholesale mode), a product's Packaging group, an order's sidebar, with the admin language changed.
 <a id="cat-aff"></a>
 ### AFF: Affiliates, agencies and franchising
 
@@ -3930,6 +3938,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [MED-012](#med-012) Task 41 closed: Media stays a CMS asset library, full DAM dropped
 - [MED-011](#med-011) Media share link password limit and rendition browser cache
 - [INT-020](#int-020) Task 11 11x Weather element uses the saved weather connection
+- [I18N-018](#i18n-018) Task 30 wholesale, packaging and pickup field text in all languages
 - [I18N-014](#i18n-014) Task 16 regions: domain currency, region choice
 - [I18N-015](#i18n-015) Task 16 more translatable text
 - [I18N-016](#i18n-016) Task 16 email wording per language
