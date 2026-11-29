@@ -123,7 +123,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   await traceMark('layout snapshot')
   const storeCurrency = shopCurrency({ settings: (snapshot.shopSettings ?? {}) as Record<string, unknown> })
   // Extra display currencies (display only). Empty unless some are set up, so the shop looks the same as before.
-  const displayState = await loadDisplayState(storeCurrency, (await cookies()).get(DISPLAY_CURRENCY_COOKIE)?.value)
+  const displayState = await loadDisplayState(storeCurrency, (await cookies()).get(DISPLAY_CURRENCY_COOKIE)?.value, (await domainRead)?.currencyHint)
 
   const { settings, header, footer } = snapshot
   await traceMark('layout pages')
