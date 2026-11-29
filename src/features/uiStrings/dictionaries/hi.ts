@@ -4536,6 +4536,23 @@ const hi: UiDictionary = {
   'dp.fk.link_offsets': "सभी ऑफ़सेट जोड़ें",
   'dp.fk.all_offsets': "सभी ऑफ़सेट",
   'dp.fk.shadow_unit': "शैडो दूरी की इकाई",
+  'account.popupTitle': "अपना लॉगिन चुनें",
+  'account.popupText': "आप शुरुआती लॉगिन से साइन इन हैं। किसी भी और चीज़ से पहले अपना ईमेल और नया पासवर्ड सेट करें। इसके बाद टू-स्टेप साइन-इन और साइट सेटअप के सवाल आएंगे।",
+  'account.detailsTitle': "उपयोगकर्ता नाम और ईमेल",
+  'account.passwordTitle': "पासवर्ड बदलें",
+  'account.email': "ईमेल",
+  'account.username': "उपयोगकर्ता नाम",
+  'account.usernameHelp': "वैकल्पिक। 3 से 32 अक्षर, अंक, अंडरस्कोर या डैश। साइन-इन पर यह तभी काम करता है जब सुरक्षा में उपयोगकर्ता नाम से साइन-इन चालू हो।",
+  'account.newPassword': "नया पासवर्ड",
+  'account.confirmPassword': "नया पासवर्ड पुष्टि करें",
+  'account.saveDetails': "उपयोगकर्ता नाम और ईमेल सहेजें",
+  'account.savePassword': "पासवर्ड बदलें",
+  'account.saveLogin': "मेरा लॉगिन सहेजें",
+  'account.saving': "सहेजा जा रहा है...",
+  'account.saved': "सहेजा गया",
+  'account.mismatch': "दोनों पासवर्ड मेल नहीं खाते।",
+  'account.needPassword': "एक नया पासवर्ड दर्ज करें।",
+  'account.error': "सहेजा नहीं जा सका। विवरण जांचें और फिर से कोशिश करें।",
 }
 
 export default hi

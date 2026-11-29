@@ -4536,6 +4536,23 @@ const ar: UiDictionary = {
   'dp.fk.link_offsets': "ربط كل الإزاحات",
   'dp.fk.all_offsets': "كل الإزاحات",
   'dp.fk.shadow_unit': "وحدة مسافة الظل",
+  'account.popupTitle': "اختر تسجيل الدخول الخاص بك",
+  'account.popupText': "أنت مسجل الدخول باستخدام تسجيل الدخول الأولي. عيّن بريدك الإلكتروني وكلمة مرور جديدة قبل أي خطوة أخرى. يأتي بعد ذلك تسجيل الدخول بخطوتين وأسئلة إعداد الموقع.",
+  'account.detailsTitle': "اسم المستخدم والبريد الإلكتروني",
+  'account.passwordTitle': "تغيير كلمة المرور",
+  'account.email': "البريد الإلكتروني",
+  'account.username': "اسم المستخدم",
+  'account.usernameHelp': "اختياري. من 3 إلى 32 حرفًا أو رقمًا أو شرطة سفلية أو شرطة. يعمل تسجيل الدخول باسم المستخدم فقط عند تفعيله في الأمان.",
+  'account.newPassword': "كلمة المرور الجديدة",
+  'account.confirmPassword': "تأكيد كلمة المرور الجديدة",
+  'account.saveDetails': "حفظ اسم المستخدم والبريد الإلكتروني",
+  'account.savePassword': "تغيير كلمة المرور",
+  'account.saveLogin': "حفظ تسجيل الدخول الخاص بي",
+  'account.saving': "جارٍ الحفظ...",
+  'account.saved': "تم الحفظ",
+  'account.mismatch': "كلمتا المرور غير متطابقتين.",
+  'account.needPassword': "أدخل كلمة مرور جديدة.",
+  'account.error': "تعذر الحفظ. تحقق من التفاصيل وحاول مرة أخرى.",
 }
 
 export default ar

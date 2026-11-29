@@ -4536,6 +4536,23 @@ const ja: UiDictionary = {
   'dp.fk.link_offsets': "すべてのオフセットをリンク",
   'dp.fk.all_offsets': "すべてのオフセット",
   'dp.fk.shadow_unit': "シャドウ距離の単位",
+  'account.popupTitle': "独自のログインを選択",
+  'account.popupText': "最初に設定されたログインでサインインしています。まず、ご自身のメールアドレスと新しいパスワードを設定してください。その後、2段階認証とサイト設定の質問が表示されます。",
+  'account.detailsTitle': "ユーザー名とメールアドレス",
+  'account.passwordTitle': "パスワードを変更",
+  'account.email': "メールアドレス",
+  'account.username': "ユーザー名",
+  'account.usernameHelp': "任意。3～32文字の英字、数字、アンダースコア、ハイフンを使用できます。セキュリティで「ユーザー名でのサインイン」が有効な場合にのみ、サインイン時に使用できます。",
+  'account.newPassword': "新しいパスワード",
+  'account.confirmPassword': "新しいパスワード（確認）",
+  'account.saveDetails': "ユーザー名とメールアドレスを保存",
+  'account.savePassword': "パスワードを変更",
+  'account.saveLogin': "ログイン情報を保存",
+  'account.saving': "保存中...",
+  'account.saved': "保存しました",
+  'account.mismatch': "2つのパスワードが一致しません。",
+  'account.needPassword': "新しいパスワードを入力してください。",
+  'account.error': "保存できませんでした。入力内容を確認して、もう一度お試しください。",
 }
 
 export default ja

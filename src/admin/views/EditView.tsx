@@ -15,6 +15,8 @@ import { getSecuritySettings } from '@/features/security/settings'
 import type { DocumentPanelInfo } from './DocumentPanel'
 import { EditTabs } from './EditTabs'
 import { isDefaultAdminEmail } from '@/features/security/defaultAdmin'
+import { passwordChangeIsDue } from '@/features/security/passwordCheck'
+import { AccountCredentials } from '@/admin/ui/AccountCredentials'
 import { getAdminUi } from '@/admin/i18n/serverUi'
 import { bulkPermissions, isBulkCollection } from '@/features/editScreens/authors'
 import { actionRefusal } from '@/features/editScreens/bulk'
@@ -239,11 +241,28 @@ export async function EditView({ collectionSlug, id }: { collectionSlug: string;
         })()
       : null
 
+  // Own profile: login details live in their own dropdowns (and the first-login popup), not in the general form.
+  const ownProfile = collectionSlug === 'users' && id !== undefined && Number(id) === Number((context.user as { id?: unknown } | null)?.id)
+  const profileRecord = (docRecord ?? {}) as { email?: unknown; username?: unknown }
+  const startLogin = ownProfile && isDefaultAdminEmail(profileRecord.email)
+  const loginChangeDue = ownProfile && (startLogin || (await passwordChangeIsDue(context.engine as never, id as number).catch((): false => false)))
+  const accountCredentials = ownProfile ? (
+    <AccountCredentials
+      email={typeof profileRecord.email === 'string' ? profileRecord.email : ''}
+      loginChangeDue={loginChangeDue}
+      startLogin={startLogin}
+      userId={id as number | string}
+      username={typeof profileRecord.username === 'string' ? profileRecord.username : ''}
+    />
+  ) : null
+  const clientFields = sanitizeFieldsForClient(collection.fields).filter((f) => !ownProfile || !['email', 'username'].includes((f as { name?: string }).name ?? ''))
+
   const editForm = (
     <EditForm
       beforeFields={
-        formSummary || formPagesCard || lastLoginCard ? (
+        formSummary || formPagesCard || lastLoginCard || accountCredentials ? (
           <>
+            {accountCredentials}
             {formSummary}
             {formPagesCard}
             {lastLoginCard}
@@ -253,7 +272,7 @@ export async function EditView({ collectionSlug, id }: { collectionSlug: string;
       collectionSlug={collectionSlug}
       doc={doc}
       draftsEnabled={draftsEnabled}
-      fields={sanitizeFieldsForClient(collection.fields)}
+      fields={clientFields}
       id={id}
       pageTypeField={pageTypeField ? sanitizeFieldsForClient([pageTypeField])[0] : undefined}
       panel={panel}

@@ -4536,6 +4536,23 @@ const es: UiDictionary = {
   'dp.fk.link_offsets': "Vincular todos los desplazamientos",
   'dp.fk.all_offsets': "Todos los desplazamientos",
   'dp.fk.shadow_unit': "Unidad de la distancia de sombra",
+  'account.popupTitle': "Elija su propio inicio de sesión",
+  'account.popupText': "Ha iniciado sesión con el inicio de sesión inicial. Antes de nada, configure su propio correo electrónico y una nueva contraseña. Después vienen la verificación en dos pasos y las preguntas de configuración del sitio.",
+  'account.detailsTitle': "Nombre de usuario y correo electrónico",
+  'account.passwordTitle': "Cambiar contraseña",
+  'account.email': "Correo electrónico",
+  'account.username': "Nombre de usuario",
+  'account.usernameHelp': "Opcional. De 3 a 32 letras, dígitos, guiones bajos o guiones. Funciona al iniciar sesión solo si el inicio de sesión con nombre de usuario está activado en Seguridad.",
+  'account.newPassword': "Nueva contraseña",
+  'account.confirmPassword': "Confirmar nueva contraseña",
+  'account.saveDetails': "Guardar nombre de usuario y correo electrónico",
+  'account.savePassword': "Cambiar contraseña",
+  'account.saveLogin': "Guardar mi inicio de sesión",
+  'account.saving': "Guardando...",
+  'account.saved': "Guardado",
+  'account.mismatch': "Las dos contraseñas no coinciden.",
+  'account.needPassword': "Introduzca una nueva contraseña.",
+  'account.error': "No se pudo guardar. Revise los datos e inténtelo de nuevo.",
 }
 
 export default es

@@ -4536,6 +4536,23 @@ const ko: UiDictionary = {
   'dp.fk.link_offsets': "모든 오프셋 연결",
   'dp.fk.all_offsets': "모든 오프셋",
   'dp.fk.shadow_unit': "그림자 거리 단위",
+  'account.popupTitle': "나만의 로그인 선택",
+  'account.popupText': "시작 로그인으로 로그인되어 있습니다. 다른 작업보다 먼저 본인의 이메일과 새 비밀번호를 설정하세요. 이후 2단계 로그인과 사이트 설정 질문이 이어집니다.",
+  'account.detailsTitle': "사용자 이름 및 이메일",
+  'account.passwordTitle': "비밀번호 변경",
+  'account.email': "이메일",
+  'account.username': "사용자 이름",
+  'account.usernameHelp': "선택 사항. 3~32자의 영문, 숫자, 밑줄 또는 대시를 사용할 수 있습니다. 보안에서 사용자 이름 로그인이 켜져 있는 경우에만 로그인 시 사용할 수 있습니다.",
+  'account.newPassword': "새 비밀번호",
+  'account.confirmPassword': "새 비밀번호 확인",
+  'account.saveDetails': "사용자 이름 및 이메일 저장",
+  'account.savePassword': "비밀번호 변경",
+  'account.saveLogin': "내 로그인 정보 저장",
+  'account.saving': "저장 중...",
+  'account.saved': "저장됨",
+  'account.mismatch': "두 비밀번호가 일치하지 않습니다.",
+  'account.needPassword': "새 비밀번호를 입력하세요.",
+  'account.error': "저장할 수 없습니다. 세부 정보를 확인하고 다시 시도하세요.",
 }
 
 export default ko

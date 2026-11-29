@@ -2,6 +2,11 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.8
+
+- **Start login popup.** The first login now shows a popup asking for your own email and a new password together, before two-step setup and the site questions.
+- **Profile:** Username and email, and Change password, are now two separate dropdowns on your own profile. New text is translated in every language.
+
 ## 1.5.7
 
 - **Fix: pages still failed on some fresh installs.** First-run setup no longer makes one request wait on another request's work (the Workers runtime cancels that as hung). A retry of the starter content runs after the response, so the site renders its blank Home meanwhile. Setup errors now log their message and stack.
