@@ -37,6 +37,10 @@ export type SubscriptionRecord = {
   nextPaymentAt?: string | null
   cancelledAt?: string | null
   endedAt?: string | null
+  dunningStartedAt?: string | null
+  dunningAttempts?: number | null
+  dunningNextAt?: string | null
+  graceEndsAt?: string | null
   stripeCustomerId?: string | null
   stripeSubscriptionId?: string | null
   stripePriceId?: string | null

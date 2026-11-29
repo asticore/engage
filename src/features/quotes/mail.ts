@@ -1,3 +1,4 @@
+import { t } from '@/features/uiStrings/t'
 import { fillTemplate, type RenderedEmail, type TemplateValues } from '@/features/email/renderTemplate'
 
 import { QUOTE_TEMPLATE_KEYS, renderQuoteEmail, type QuoteEmailKey } from './logic'
@@ -8,7 +9,7 @@ import { QUOTE_TEMPLATE_KEYS, renderQuoteEmail, type QuoteEmailKey } from './log
  * failure reading the templates falls back to the built-in wording. Pass `reader` (anything with findGlobal) when the caller has the engine.
  */
 export async function renderQuoteMail(key: QuoteEmailKey, values: TemplateValues, message?: string, reader?: { findGlobal: (args: never) => Promise<unknown> }, locale?: string | null): Promise<RenderedEmail> {
-  const withMessage = { ...values, message: fillTemplate(message || 'Thanks for asking. Here is your quote.', values) }
+  const withMessage = { ...values, message: fillTemplate(message || t('email.quote.defaultMessage', locale), values) }
   try {
     const { renderEmailTemplate } = await import('@/features/email/templateLoad')
     const mail = await renderEmailTemplate(QUOTE_TEMPLATE_KEYS[key], withMessage, reader, locale)

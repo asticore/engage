@@ -5,7 +5,6 @@ import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import React, { useMemo, useState } from 'react'
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
 import { lintEmail, renderEmailHtml, type EmailBlock, type EmailBrand } from '@/features/email/design'
-import { EMAIL_TEMPLATE_DEFAULTS } from '@/features/email/templateDefaults'
 import { BlockList } from './BlockList'
 import { BrandPanel } from './BrandPanel'
 import { type LogoChoice } from './LogoPicker'
@@ -19,6 +18,8 @@ export type DesignerTemplate = {
   label: string
   subject: string
   defaultSubject: string
+  /** The built-in body for this email (in this language), used when going back to the built-in wording. */
+  defaultBody: string
   hasDesign: boolean
   blocks: EmailBlock[]
 }
@@ -74,10 +75,11 @@ export function EmailDesignerClient({ templates, brand: initialBrand, logo: init
   const brandDirty = !same(brandDraft, savedBrand)
   const setBrand = (next: EmailBrand) => setBrandDraft((current) => ({ ...current, brand: next }))
   const setLogo = (next: LogoChoice | null) => setBrandDraft((current) => ({ logo: next, brand: { ...current.brand, logoUrl: next?.url ?? '' } }))
-  const tags = tagsFor(key)
+  const baseKey = key.split('@')[0] ?? key
+  const tags = tagsFor(baseKey)
 
   const html = useMemo(
-    () => renderEmailHtml(draft.blocks, brand, { preheader: draft.subject, title: draft.subject, vars: sampleVars(key) }),
+    () => renderEmailHtml(draft.blocks, brand, { preheader: draft.subject, title: draft.subject, vars: sampleVars(key.split('@')[0] ?? key) }),
     [draft.blocks, draft.subject, brand, key],
   )
   const warnings = useMemo(() => lintEmail(draft.blocks, { brand }), [draft.blocks, brand])
@@ -118,8 +120,7 @@ export function EmailDesignerClient({ templates, brand: initialBrand, logo: init
     const error = await post({ kind: 'reset', key })
     setBusy(false)
     if (error) return setNotice({ tone: 'error', text: error })
-    const defaults = EMAIL_TEMPLATE_DEFAULTS[key as keyof typeof EMAIL_TEMPLATE_DEFAULTS]
-    const fresh: Draft = { subject: template?.defaultSubject ?? '', blocks: starterBlocks(defaults?.body ?? ''), designed: false }
+    const fresh: Draft = { subject: template?.defaultSubject ?? '', blocks: starterBlocks(template?.defaultBody ?? ''), designed: false }
     setSaved((current) => ({ ...current, [key]: fresh }))
     setDrafts((current) => ({ ...current, [key]: fresh }))
     setNotice({ tone: 'ok', text: 'Back to the built-in wording. Save a design again to use one.' })

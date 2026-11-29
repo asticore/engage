@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react'
 
+import { PreloaderElement } from '@/components/blocks/elements/Wave70Elements'
 import CursorFxLazy from '@/components/blocks/elements/CursorFxLazy'
 import '@/components/blocks/elements/wave44.css'
 
@@ -13,7 +14,11 @@ const REVEAL_CSS =
 function useReveal(on: boolean) {
   useEffect(() => {
     if (!on) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !('IntersectionObserver' in window)
+    )
+      return
     const targets = revealTargets(document)
     const io = new IntersectionObserver(
       (entries) => {
@@ -43,11 +48,16 @@ function useReveal(on: boolean) {
 export const SiteEffects: React.FC<{ config: SiteEffectsConfig }> = ({ config }) => {
   useReveal(config.revealOnScroll)
   return (
-    <div className="be-el-44" aria-hidden="true">
-      {config.revealOnScroll && <style>{REVEAL_CSS}</style>}
-      {config.scrollProgress && <div className="be-el-44-progress" />}
-      {config.cursor !== 'none' && <CursorFxLazy mode={config.cursor} hideNative={config.hideNativeCursor} />}
-    </div>
+    <>
+      {config.preloader && <PreloaderElement spinner={config.preloader} />}
+      <div className="be-el-44" aria-hidden="true">
+        {config.revealOnScroll && <style>{REVEAL_CSS}</style>}
+        {config.scrollProgress && <div className="be-el-44-progress" />}
+        {config.cursor !== 'none' && (
+          <CursorFxLazy mode={config.cursor} hideNative={config.hideNativeCursor} />
+        )}
+      </div>
+    </>
   )
 }
 

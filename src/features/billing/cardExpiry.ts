@@ -53,18 +53,22 @@ async function updateLink(stripe: StripeLike, customerId: string | null, origin:
   return `${origin}/account`
 }
 
-async function sendWarning(to: string, name: string, what: string, expMonth: number, expYear: number, link: string): Promise<boolean> {
+async function sendWarning(engine: unknown, to: string, name: string | null, what: string | null, kind: 'membership' | 'subscription', expMonth: number, expYear: number, link: string): Promise<boolean> {
   if (!to) return false
   try {
-    const text = [
-      `Hi ${name},`,
-      '',
-      `The card we have on file for ${what} expires at the end of ${expiryLabel(expMonth, expYear)}. To avoid a failed payment, please update it before then.`,
-      '',
-      `Update your card: ${link}`,
-    ].join('\n')
+    const { localeForRecipient } = await import('@/features/email/recipientLocale')
+    const { loadStrings, t } = await import('@/features/uiStrings')
+    const locale = await localeForRecipient(engine as never, to).catch((): null => null)
+    if (locale) await loadStrings(locale)
+    const values = {
+      name: name || t('email.greetingFallback', locale),
+      what: what || t(kind === 'membership' ? 'email.cardExpiry.fallbackMembership' : 'email.cardExpiry.fallbackSubscription', locale),
+      expiry: expiryLabel(expMonth, expYear),
+      link,
+    }
+    const text = t('email.cardExpiry.body', locale, values)
     const { sendEmail } = await import('@/features/email')
-    await sendEmail({ to, template: 'billing.card-expiry', subject: 'Your card is about to expire', text, html: textToHtml(text) })
+    await sendEmail({ to, template: 'billing.card-expiry', subject: t('email.cardExpiry.subject', locale), text, html: textToHtml(text) })
     return true
   } catch {
     return false
@@ -95,8 +99,8 @@ export async function sweepCardExpiry(reqEngine: unknown, now = new Date(), orig
       const marker = sentMarker(card.expMonth, card.expYear)
       if ((raw.notes ?? '').includes(marker)) continue
       const u = (raw.user && typeof raw.user === 'object' ? raw.user : {}) as { email?: string; name?: string }
-      const tier = raw.tier && typeof raw.tier === 'object' ? ((raw.tier as { name?: string }).name ?? 'your membership') : 'your membership'
-      const sent = await sendWarning(u.email?.trim() ?? '', u.name?.trim() || (u.email?.split('@')[0] ?? 'there'), tier, card.expMonth, card.expYear, await updateLink(client, card.customerId, origin))
+      const tier = raw.tier && typeof raw.tier === 'object' ? ((raw.tier as { name?: string }).name ?? null) : null
+      const sent = await sendWarning(engine, u.email?.trim() ?? '', u.name?.trim() || (u.email?.split('@')[0] ?? null), tier, 'membership', card.expMonth, card.expYear, await updateLink(client, card.customerId, origin))
       if (!sent) continue
       await engine.update({ collection: MEMBERSHIPS_SLUG, id: raw.id, data: { notes: [raw.notes ?? '', `${stamp.slice(0, 16).replace('T', ' ')} ${marker}.`].filter(Boolean).join('\n').slice(-4000) }, overrideAccess: true })
       result.warned += 1
@@ -115,7 +119,7 @@ export async function sweepCardExpiry(reqEngine: unknown, now = new Date(), orig
       const marker = sentMarker(card.expMonth, card.expYear)
       const history = Array.isArray(raw.history) ? raw.history : []
       if (history.some((h) => h.text?.startsWith(marker))) continue
-      const sent = await sendWarning(raw.customerEmail, raw.customerEmail.split('@')[0], raw.productName || 'your subscription', card.expMonth, card.expYear, await updateLink(client, card.customerId, origin))
+      const sent = await sendWarning(engine, raw.customerEmail, raw.customerEmail.split('@')[0], raw.productName || null, 'subscription', card.expMonth, card.expYear, await updateLink(client, card.customerId, origin))
       if (!sent) continue
       await engine.update({ collection: 'product-subscriptions', id: raw.id, data: { history: [...history, { at: stamp, text: `${marker}.` }].slice(-100) }, overrideAccess: true })
       result.warned += 1

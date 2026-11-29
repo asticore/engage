@@ -40,7 +40,7 @@ export async function GET(request: Request): Promise<Response> {
       .output({ format: mime as 'image/webp', quality: 85 })
     const bytes = new Uint8Array(await new Response(result.image()).arrayBuffer())
     const name = renditionFileName(row.filename, preset.name, mime)
-    const headers = new Headers({ 'Content-Type': mime, 'Cache-Control': 'private, no-store' })
+    const headers = new Headers({ 'Content-Type': mime, 'Cache-Control': 'private, max-age=300' })
     applySafeServingHeaders(headers, name)
     if (url.searchParams.get('download') === '1') headers.set('Content-Disposition', `attachment; filename="${name}"`)
     await store.logActivity(d1, id, 'download', `Rendition ${preset.name}`, Number((auth.context.user as { id?: unknown } | null)?.id) || null, new Date().toISOString())

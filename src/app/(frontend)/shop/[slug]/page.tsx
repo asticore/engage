@@ -36,6 +36,8 @@ import type { CatalogueProduct } from '@/features/ecommerce/catalogue'
 import { normaliseGiftCardSettings } from '@/features/ecommerce/lib/storedValue'
 import { showBackInStockForm } from '@/features/ecommerce/lib/backInStock'
 import { aggregateRatingJsonLd, summariseRatings } from '@/features/ecommerce/reviews'
+import { readOutboundLinks } from '@/features/ecommerce/outboundLinks'
+import { resolveOutbound } from '@/features/ecommerce/outboundShared'
 import { buildProductView, offersJsonLd, withoutPrices } from '@/features/ecommerce/storefront'
 import { preordersEnabledFrom } from '@/features/ecommerce/server/shopExtra'
 import { shopRulesConfigFrom } from '@/features/ecommerce/server/pricingRules'
@@ -188,9 +190,15 @@ export default async function ProductPage({
   const fullView = buildProductView(bundle ? { ...catalogue, ...bundle } : catalogue, new Date(), mediaUrls, {
     preorders: preordersOn,
     addOnsOn: shopRules.addOnsOn,
+    t: ((dict) => (key, vars) => translateWith(dict, key, vars))(await storeTexts()),
     pricingNotes: [...(moq ? [translateWith(await storeTexts(), 'store.wholesale.moq', { qty: moq })] : []), ...(shopRules.rulesOn ? productPageNotes(shopRules.rules) : []), ...breakNotes, ...variationBreakNotes],
   })
 
+  // External and affiliate products only: the shop's cloak switch and this product's own choices (one cached read of eg_kv).
+  if (fullView.external) {
+    const { cloak, disclosure } = resolveOutbound(await readOutboundLinks(), Number(product.id))
+    fullView.external = { ...fullView.external, url: cloak ? fullView.external.url : fullView.external.direct, disclosure }
+  }
   const view = priceHidden ? withoutPrices(fullView) : fullView
 
   const asDocs = (value: unknown): Array<Record<string, unknown> & { id: number }> =>

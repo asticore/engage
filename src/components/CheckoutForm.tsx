@@ -135,12 +135,12 @@ const CheckoutInner: React.FC<{ stripePromise: Promise<Stripe | null> }> = ({ st
       }
 
       if (!result?.clientSecret) {
-        throw new Error(result?.message || 'Unable to start checkout.')
+        throw new Error(result?.message || t('store.checkout.startFailed'))
       }
 
       setClientSecret(result.clientSecret)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to start checkout.')
+      setError(err instanceof Error ? err.message : t('store.checkout.startFailed'))
     }
   }
 
@@ -158,7 +158,7 @@ const CheckoutInner: React.FC<{ stripePromise: Promise<Stripe | null> }> = ({ st
     })
 
     if (stripeError) {
-      setError(stripeError.message || 'Payment failed.')
+      setError(stripeError.message || t('store.checkout.paymentFailed'))
       setSubmitting(false)
       return
     }
@@ -177,7 +177,7 @@ const CheckoutInner: React.FC<{ stripePromise: Promise<Stripe | null> }> = ({ st
 
         router.push(`/checkout/success${order?.orderID ? `?order=${order.orderID}` : ''}`)
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Payment succeeded but the order could not be confirmed.')
+        setError(err instanceof Error ? err.message : t('store.checkout.confirmFailed'))
       }
     }
 
@@ -211,7 +211,7 @@ const CheckoutInner: React.FC<{ stripePromise: Promise<Stripe | null> }> = ({ st
         {error && <p className="form-error">{error}</p>}
         {publishableKey && (
           <button type="submit" className="btn btn--primary" disabled={isLoading || !extrasReady}>
-            {isLoading ? 'Preparing checkout...' : 'Continue to payment'}
+            {isLoading ? t('store.checkout.preparing') : t('store.checkout.continue')}
           </button>
         )}
       </form>

@@ -48,6 +48,9 @@ const DESIGN_KEYS = [
   'quoteCounter',
   'quoteAccepted',
   'quoteDeclined',
+  'trackingOutForDelivery',
+  'trackingDelivered',
+  'trackingException',
 ] as const
 
 const DESIGN_FIELDS = DESIGN_KEYS.map((key) => ({
@@ -161,7 +164,27 @@ export const EmailTemplates: GlobalConfig = {
       'Sent to the shop admin email when a customer declines a quote.',
       '{{name}}, {{number}}',
     ),
+    template(
+      'trackingOutForDelivery',
+      'Out for delivery (to customer)',
+      'Sent once per parcel when the carrier says it is out for delivery. Turn these emails off in Shop switches.',
+      '{{customer_name}}, {{order_id}}, {{carrier}}, {{tracking_number}}, {{tracking_url}}, {{latest}} the carrier latest update, {{site_name}}',
+    ),
+    template(
+      'trackingDelivered',
+      'Delivered (to customer)',
+      'Sent once per parcel when the carrier says it was delivered.',
+      '{{customer_name}}, {{order_id}}, {{carrier}}, {{tracking_number}}, {{tracking_url}}, {{latest}}, {{site_name}}',
+    ),
+    template(
+      'trackingException',
+      'Delivery problem (to customer)',
+      'Sent once per parcel when the carrier reports a problem.',
+      '{{customer_name}}, {{order_id}}, {{carrier}}, {{tracking_number}}, {{tracking_url}}, {{latest}} what the carrier reported, {{site_name}}',
+    ),
     // Designed layout for each email (Email design page). Stored as a list of blocks; hidden here, edited on the designer.
     ...DESIGN_FIELDS,
+    // Owner-edited wording and design per language (src/features/email/languageWording.ts). Hidden; edited on the designer.
+    { name: 'languageWording', type: 'json' as const, admin: { hidden: true } },
   ],
 }

@@ -19,6 +19,15 @@ describe('booking reminders', () => {
     expect(mail.text).toContain('Booking number B1')
   })
 
+  it('writes the reminder in the customer language when its strings are loaded', async () => {
+    const { loadStrings } = await import('@/features/uiStrings')
+    await loadStrings('de')
+    const mail = reminderEmail(booking(1, Date.UTC(2026, 10, 18, 1, 0)), 'Consult', 'Clinic', 'de')
+    expect(mail.subject).not.toContain('Reminder:')
+    expect(mail.text).toContain('Consult')
+    expect(mail.text).toContain('B1')
+  })
+
   it('marks first and sends once per booking, and survives a bad send', async (): Promise<void> => {
     const now = new Date('2026-11-17T00:00:00Z')
     const rows = [rowOf(booking(1, now.getTime() + 3600000)), rowOf(booking(2, now.getTime() + 7200000))]

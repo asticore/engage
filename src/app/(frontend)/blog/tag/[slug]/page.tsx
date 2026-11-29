@@ -1,4 +1,5 @@
 import { withArchiveFeed } from '@/features/blog/feedLink'
+import { labelFor } from '@/features/multilingual/labelServer'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -52,7 +53,7 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
   if (!(await loadBlogSwitches()).tags) return { title: 'Not found', robots: { index: false, follow: false } }
   const term = await load(slug).catch((): null => null)
   if (!term) return { title: 'Not found', robots: { index: false, follow: false } }
-  const meta = await buildMetadata({ title: term.name, path: tagPath(term.slug, page, await readBlogBase()) })
+  const meta = await buildMetadata({ title: await labelFor('blog-tag', term.name), path: tagPath(term.slug, page, await readBlogBase()) })
   // Paged archives past page 1 stay out of the index; the canonical points at the page itself.
   const withFeed = await withArchiveFeed(meta, 'tag', term.slug)
   return page > 1 ? { ...withFeed, robots: { index: false, follow: true } } : withFeed
@@ -86,7 +87,7 @@ export default async function TagArchivePage({ params, searchParams }: Params) {
   const body = (
     <div className="page-shell">
       <div className="section-heading">
-        <h1>{term.name}</h1>
+        <h1>{await labelFor('blog-tag', term.name)}</h1>
       </div>
       <div className={`blog-archive__${settings?.archiveLayout || 'grid'}`}>
         {paged.items.map((post) => {
