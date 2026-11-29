@@ -11,7 +11,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | Code | Category | Entries |
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 18 |
-| [STY](#cat-sty) | Spark, Shine and fonts | 18 |
+| [STY](#cat-sty) | Spark, Shine and fonts | 19 |
 | [SEC](#cat-sec) | Security, sign-in and privacy | 54 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
@@ -364,6 +364,15 @@ _Date: 23 Nov 2026 · Original group: Task 3 (Spark and Shine for every element)
 **40b Charts.** The Chart element lists every Spark chart, diagram and visualisation (21 charts, 8 diagrams, 10 viz types from `features/effects/catalogData.ts`); option fields are generated from each effect's meta (`src/lib/elements/sparkChartFields.ts`), stored as `o_<id>_<attr>` and rendered as `data-spark-*` (`components/blocks/elements/sparkData.ts`). Data is CSV (header row = series names); the 12 value limit is gone. Charts from the first version (`chartType` bar, line, pie, radar, polar and "label | value" rows) convert when read, so no migration. Series colours follow the theme unless set; a visually hidden table repeats the data. The editor canvas starts Spark for chart and table (`views/visualEditor/SparkCanvasPreview.tsx`). Old SVG renderer and its CSS removed. Tests: `tests/int/elements-wave48.int.spec.ts`, `tests/int/spark-elements.int.spec.ts`.
 
 **Where to find it:** Visual editor > Elements > Chart (21 charts, 8 diagrams, 10 viz types); options in the element panel
+
+<a id="sty-019"></a>
+#### STY-019 · Task 21 Shine and Spark review, widgets add-on, Skeleton picker
+
+_Date: 29 Nov 2026 · Original group: Task 21 (Review Shine and Spark for new features to bring into the visual builder)_
+
+**Task 21.** Reviewed both repos against the pins. Spark v0.4.0 (same commit as Spark main): the picker catalogue (120 entries) already lists every Spark feature including the data widgets (`table`, `rating`, `calendar`, `steps`, `lottie`, `timeline`, `chart-polar`), all vendored in `public/vendor/spark/features`. Shine main has an unreleased widgets add-on (`dist/shine-widgets.min.css`: data table, timeline, stepper, star rating, skeleton, calendar), which Spark widgets use for their markup when present. Built: the add-on is loaded on every public and portal page after Shine, pinned to Shine commit `6b7c165` through jsDelivr with an integrity hash (`SHINE_WIDGETS_*` in `src/features/frontendAssets/builtin.ts`), with the vendored fallback `public/vendor/shine/shine-widgets.min.css` and the same swap script as Shine; and a Placeholder (Shine) choice in the Design panel effects picker (Text line, Title, Avatar, Card, Divider line; adds `skeleton` plus the shape class; `applySkeleton` in `features/effects/catalog.ts`). Issues appendix: every Spark issue 1 to 8 and Shine issue 1 to 6 is built in its repo, so none to open. When Shine tags a release with the add-on, change `SHINE_WIDGETS_REF`, the hash and the vendored copy together (tests check the hash against the vendored file).
+
+**Where to find it:** Visual editor > Design panel > Effect (Spark) and Placeholder (Shine); live check in Task 47 (Task 21 line)
 
 <a id="cat-sec"></a>
 ### SEC: Security, sign-in and privacy
@@ -1717,6 +1726,13 @@ _Date: 22 Nov 2026 · Original group: Task 9, 28d Live review sources (built 22 
 **Site-wide CAPTCHA keys, test and look (Task 5, 21a, built 22 Nov 2026).** Form settings > Spam protection has Test CAPTCHA keys (site key shape plus a siteverify call with a made-up token, for Turnstile or reCAPTCHA, whichever is chosen; route `admin-integration-checks` check `captcha`, `checkTurnstileKeys` in `remoteChecks.ts`) and Appearance (Visible or Invisible: Turnstile `interaction-only`; reCAPTCHA v3 is always invisible), used by forms and every sign-in/place widget. When the reCAPTCHA keys are empty in Form settings, the keys on the Integrations page are used (`getFormSettings`), so one saved pair serves everything. The places list (forms, sign-in, register, reset, magic link, comments, chat, reviews, back-in-stock, RSVP, checkout, offline orders) was built in 19a; a newsletter signup is an ordinary form, so it follows the forms setting. Migration `20270322_110000_captcha_appearance`. Live check: CAPTCHA keys and look.
 
 **Where to find it:** /admin/settings/content > Form settings > Spam (Test CAPTCHA keys button, Appearance: Visible or Invisible); fallback reCAPTCHA keys: /admin/settings/site > Integrations
+
+<a id="frm-012"></a>
+#### FRM-012 · Task 39 comments: privacy export and erase, sort, schema.org markup (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Comments privacy, sort and markup (22a, 22b, 22c leftovers, built 29 Nov 2026).** Privacy export now lists the customer's comments (matched by account or email: id, post, parent, text, status, date; no address hash). Privacy erase keeps comments as site content but rewrites the name to "Former commenter" and clears the email, account link and address hash (the count shows as `comments` in the request result). Public comment block: a Sort by choice (Oldest first or Newest first, top level, in the browser), a permalink on each date, and schema.org `Comment` and `Person` markup (author, name, dateCreated, text). Code: `src/features/privacy/{core,export,erase}.ts`, `src/features/comments/components/CommentsSection.tsx`, test in `tests/int/privacy-requests.int.spec.ts`. Live check: "Live check comments privacy and markup (Task 39)".
 
 <a id="frm-009"></a>
 #### FRM-011 · Task 15 34h5b Shared lists on custom fields (26 Nov 2026)
@@ -3891,6 +3907,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ### 29 Nov 2026
 
 - [MED-013](#med-013) Advanced search without the Asset manager, AI tag suggestions to accept
+- [STY-019](#sty-019) Task 21 Shine and Spark review, widgets add-on, Skeleton picker
 - [MED-012](#med-012) Task 41 closed: Media stays a CMS asset library, full DAM dropped
 - [MED-011](#med-011) Media share link password limit and rendition browser cache
 - [INT-020](#int-020) Task 11 11x Weather element uses the saved weather connection
@@ -3898,6 +3915,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [I18N-015](#i18n-015) Task 16 more translatable text
 - [I18N-016](#i18n-016) Task 16 email wording per language
 - [I18N-017](#i18n-017) Task 16 hard-coded English check
+- [FRM-012](#frm-012) Task 39 comments privacy export and erase, sort, schema.org markup
 
 ### 28 Nov 2026
 

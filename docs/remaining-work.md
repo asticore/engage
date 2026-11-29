@@ -373,68 +373,6 @@ Matt: review the visual builder so that when someone selects an element or secti
 - [ ] Same permission rules and draft-only rule as the home page assistant; changes show as an undoable edit in the editor.
 - [ ] Tests for permission refusal, undo and that output passes the sanitiser.
 
-### Task 21. Review Shine and Spark for new features to bring into the visual builder (new, 22 Nov 2026)
-Matt: after the builder review, check the Shine (styling) and Spark (effects) repos and their latest releases for features not yet in the visual builder, then add pickers for them (no Tailwind or other libraries; one style system only).
-- [ ] List new Shine and Spark features since the pinned versions, mark which already have a picker, and build the missing ones.
-- [ ] Update the pinned release references and the Issues appendix if anything should go back to the Spark or Shine repos.
-
-#### Reference: Issues to open on the Spark and Shine repos
-###### Issues to open on `asticore/spark` (Spark)
-
-Checked 15 Nov 2026 against the repo. Already there, so not listed: shimmer (skeleton loaders), toast, popup, carousel, countdown, counter, funnel/flow (sankey style) charts, timeline chart, radar, 30+ charts, 5 diagrams, 9 viz types. Keep the `spark-` prefix after the rename to Spark (decided by Matt).
-
-###### 1. Data table behaviour (`spark-table`)
-Behaviour layer for a plain Shine table: sort by column, search, per-column filter, paging, sticky header, column visibility, row selection (with select all and a `change` event), responsive stack, CSV download, empty state. Data from the existing markup or `data-spark-data` JSON or CSV. Accessible (`aria-sort`, keyboard). Used by Engage Task 40c.
-
-###### 2. Chart data input
-`data-spark-csv` (inline or URL) and a live-data adapter hook (`Spark.chartSource(name, fn)`) so a page can feed results from a form or data view without rebuilding the chart. Add stacked and mixed series options where missing. Used by Engage Task 40b.
-
-###### 3. Polar area chart
-Confirm `chart-bar` or `chart-radar` covers polar area; if not add `chart-polar`.
-
-###### 4. Star rating (`spark-rating`)
-Read-only and input modes, half stars, count, colour token, `change` event.
-
-###### 5. Calendar and date picker (`spark-calendar`)
-Month view with events from JSON or ICS, optional range picker, first day of week, locale. Used by Engage Tasks 39c and 34b.
-
-###### 6. Stepper and multi-step helper (`spark-steps`)
-Step state, next and back, validation hook, progress, URL hash sync.
-
-###### 7. Lottie player (`spark-lottie`)
-Small dotLottie player: autoplay, loop, play on scroll or hover, reduced-motion fallback. Used by Engage Task 33b.
-
-###### 8. Content timeline component
-A vertical and horizontal timeline for content (not the timeline chart): items, icons, alternating layout, reveal on scroll. Used by Engage Task 39a.
-
-###### Notes for every item
-Zero dependencies, `data-spark-*` options, Shine tokens, `prefers-reduced-motion` respected, a `.meta.js` entry so the Engage picker can list options.
-
-###### Issues to open on `asticore/shine`
-
-Checked 15 Nov 2026 against the repo. Already there, so not listed: table, tabs, accordion, modal, drawer, pagination, breadcrumb, dropdown, progress, avatar, alert, badge, tooltip, popover, carousel. Engage uses these first (Task 40d).
-
-###### 1. Data table styles
-Sortable header states (`aria-sort` arrows), selected row, sticky header, density (compact, comfortable), column resize handle, responsive stack, empty state, toolbar (search, filters, column menu), pagination bar. Pairs with Spark `spark-table`. Used by Engage Task 40c.
-
-###### 2. Timeline
-Vertical and horizontal, alternating, icon or image markers, date label, dark mode. Used by Engage Task 39a.
-
-###### 3. Stepper
-Horizontal and vertical steps with done, current and error states, connectors, small and large. Used by Engage Tasks 34a and 40.
-
-###### 4. Star rating
-Display and input styles, half stars, sizes, colour token.
-
-###### 5. Skeleton
-Static placeholder shapes (text, avatar, card) for use with Spark shimmer.
-
-###### 6. Calendar
-Month grid, today, selected, event dots, range, week start. Pairs with Spark `spark-calendar`. Used by Engage Task 39c.
-
-###### Notes for every item
-Tokens only (`--sh-*`), light and dark, no JavaScript, documented in the docs site.
-
 ### Task 22. Home page AI assistant with a site guide (new, 22 Nov 2026)
 Matt: when an AI provider is connected, signed-in people can talk to an assistant from the portal home page and tell it what to do.
 - [ ] Start suggestions on the home page (for example Create a page, Review a page or post, Check my SEO), each opening the chat with the request filled in.
@@ -825,8 +763,8 @@ Covers the Wordfence and Solid style list too (custom login URL, IP lists, count
 ### Task 39. Comments (decided 15 Nov: build) (new, 15 Nov 2026) (was Task 22)
 - [ ] **22e Post comments element (moved from Task 10 on 24 Nov 2026).** A visual editor element showing the comment list and form for the current post, page or product, built on 22a and 22b. Done when: it can be placed in the single post template and follows the close and moderation rules.
 Replaces the decision item in Task 16f. Nothing exists today (reviews are separate).
-- [ ] 22a and 22b leftovers: comments on pages and products, a visual editor element, gravatar, edit and delete own comment, report comment, sort and paging, schema.org Comment markup, per-post close, email notifications to the post author and parent commenter with unsubscribe, and an on/off switch for the moderator email (today only `COMMENT_EMAILS_OFF=1`), activity log.
-- [ ] **22c (partly built: honeypot, rate limit of 5 per window per address, hashed address kept, duplicate check, blocked words, disposable email check) Spam and abuse for comments.** Uses Task 21a CAPTCHA and 26b rules from the start, plus rate limit per IP and account and the ban list (24c, 24e). Privacy: IP stored hashed, covered by privacy export and erase (`src/features/privacy`). The Form settings spam challenge (Turnstile or reCAPTCHA) now also protects the comment form whenever it is switched on there (fails open if keys are missing). Still open: a separate per-place mode (26a), ban list, privacy export and erase for comments.
+- [ ] 22a and 22b leftovers: comments on pages and products, a visual editor element, gravatar, edit and delete own comment, report comment, paging, per-post close, email notifications to the post author and parent commenter with unsubscribe, and an on/off switch for the moderator email (today only `COMMENT_EMAILS_OFF=1`), activity log.
+- [ ] **22c (partly built: honeypot, rate limit of 5 per window per address, hashed address kept, duplicate check, blocked words, disposable email check) Spam and abuse for comments.** Uses Task 21a CAPTCHA and 26b rules from the start, plus rate limit per IP and account and the ban list (24c, 24e). Privacy: IP stored hashed, covered by privacy export and erase (`src/features/privacy`). The Form settings spam challenge (Turnstile or reCAPTCHA) now also protects the comment form whenever it is switched on there (fails open if keys are missing). Privacy export and erase for comments are built (see the done file). Still open: a separate per-place mode (26a) and the ban list.
 - [ ] **22d Optional third-party embed.** Not planned; native only (decided).
 
 ### Task 42. Chatbot (new, 15 Nov 2026) (was Task 25)
@@ -894,6 +832,7 @@ Every built item that still needs a live check is listed here, in groups. Tick a
 - [ ] Live check bulk user actions (19f): Users list as admin. Tick two test member or editor users, choose Ban, Apply, Confirm: both cannot sign in. Choose Unban: they can again. Choose Sign out everywhere while one is signed in elsewhere: that browser is signed out. Choose Change role to Viewer: role changes. Tick yourself, an admin and a shop customer: each is refused with a reason and nothing else breaks.
 - [ ] Live check Users list Banned filter (19e, 19f): ban a test member, open Users and click Banned: only banned accounts are listed. Click All: everyone is back. Unban: the account leaves the Banned list.
 - [ ] Live check spam rules on comments and reviews (21b): in Settings > Forms add a blocked word and a link limit of 1. Post a blog comment and a product review containing the word, and another with two links: each looks accepted to the poster, but shows as Spam in the admin Comments and Product reviews lists. A normal one lands Pending as before.
+- [ ] Live check comments privacy and markup (Task 39, 29 Nov): (a) on a blog post with 2 or more comments, the Sort by choice flips top-level order and each date links to its comment; (b) the post HTML contains schema.org Comment markup (Rich Results test, optional); (c) as a signed-in customer who commented, Account > Privacy export contains a comments list, and after an erase the comment still shows with the name Former commenter.
 - [ ] Live check moderator comment email (22): with comments set to hold for approval, post a blog comment as a visitor. Every admin address gets "A new comment is waiting for approval" with the text and a link to Comments. An auto-approved comment sends nothing.
 - [ ] Live check cloak switch and disclosure override (Task 43, 26d): on Shop > Outbound clicks untick the cloak switch (admin only), open an external product page and see the Buy button point straight at the real address; tick it again and see `/go/<id>`. On the product edit page, External product, set Cloaked link to Off for one product and type a Disclosure line, press Save link options, reload the product page: that product shows your line and a direct link, others keep the site text.
 - [ ] Live check outbound clicks report (26d): click the buy button of an external or affiliate product a few times from the public site. Shop > Outbound clicks lists that product with the count and source for the last 30 days.
@@ -926,6 +865,7 @@ Every built item that still needs a live check is listed here, in groups. Tick a
 - [ ] Task 9 (28b) gallery filter: tick Category filter chips on a grid gallery, type a category per picture, and on the page press each chip to show only its pictures (All restores them, chips are buttons with aria-pressed, keyboard works, with JS off every picture shows).
 - [ ] Task 9 (28c) Categories and tags: add the Categories and tags element to a page, try List, Tag cloud and Grid for both categories and tags, and check each link opens the right blog archive.
 - [ ] Task 9 (28c) Load more: on a Loop element tick Next page link, set Load more button, then click it on the live page; the next items are added with no reload and the button disappears on the last page. Repeat with Infinite scroll.
+- [ ] Task 21 (closed, STY-019) Spark widgets and Shine skeleton in the picker: in Edit visually, Design panel, Spark effects, give a block Table (then Rating, Calendar, Steps, Timeline, Lottie, Polar chart in turn), set one option each, publish and open the page; the widget shows and the option takes effect (table sorts and searches, rating shows stars, calendar shows the month, steps and timeline show). Also pick Placeholder (Shine) > Card and see a grey shape. Check the page loads the vendored Shine widgets and Spark files when jsDelivr is blocked.
 - [ ] Task 9 update popup: on a staging site with an older version in `package.json`, open the admin as an admin and see the popup (not as an editor), press Update (opens GitHub) and Later (does not return for that version); on a fork set UPDATE_REPO and check Update opens the compare page.
 - [ ] Task 10 (was 29) widgets batch 1: add World clock (analogue and digital, 12 and 24 hour), Progress tracker (set a step, then try `?step=3` with the parameter name filled in) and Dark mode toggle (flips the site, remembered after reload) to a page and view it on gracengatsby.com; paste CSV lines (`Jan,120`) into a Chart.
 - [ ] Task 10 (was 29) widgets batch 2: on the single product template add Product images (thumbnails switch the picture, hover zooms), Product stock (set stock to 3 and 0 to see low and out), Product short description and Product meta (SKU, category), then view a product on gracengatsby.com.

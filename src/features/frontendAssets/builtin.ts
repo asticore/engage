@@ -12,6 +12,16 @@ export const SHINE_CSS_URL = `https://cdn.jsdelivr.net/gh/asticore/shine@${SHINE
 export const SHINE_CSS_INTEGRITY = 'sha384-MAlmG3nB3VsUmWPn+V1OXN7lLLLKcwjHt80cciS4D091Z8Z3oVFSXYyHoAd1PYg8'
 export const SHINE_CSS_FALLBACK = '/vendor/shine/shine.min.css'
 
+/**
+ * Shine's widgets add-on (data table, timeline, stepper, star rating, skeleton, calendar). Shine has not tagged a
+ * release with it yet, so it is pinned to a commit (jsDelivr serves a commit unchanged). Move to the release tag
+ * when one exists: change the ref, hash and vendored copy together.
+ */
+export const SHINE_WIDGETS_REF = '6b7c1655c5fbf42788986ccd5f1bb35e97dd4e95'
+export const SHINE_WIDGETS_CSS_URL = `https://cdn.jsdelivr.net/gh/asticore/shine@${SHINE_WIDGETS_REF}/dist/shine-widgets.min.css`
+export const SHINE_WIDGETS_CSS_INTEGRITY = 'sha384-nfMmq2FgKyOCHOKieJhjaoTIz1APoB3ku7P/btDJcdijr12inm+bFCZGEv9vdmkB'
+export const SHINE_WIDGETS_CSS_FALLBACK = '/vendor/shine/shine-widgets.min.css'
+
 export const SPARK_VERSION = 'v0'
 export const SPARK_BASE_URL = `https://cdn.jsdelivr.net/gh/asticore/spark@${SPARK_VERSION}/dist/`
 export const SPARK_LOADER_INTEGRITY = 'sha384-D1bxc+iw2iTH+2BbjI16rTqlleeYxpxIatKsatenS0Zj6UUBVaT6Pdz+X2e1VDQW'
