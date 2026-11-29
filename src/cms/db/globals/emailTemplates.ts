@@ -27,6 +27,9 @@ export type EmailTemplatesDoc = {
   quoteCounter?: TemplateGroup
   quoteAccepted?: TemplateGroup
   quoteDeclined?: TemplateGroup
+  trackingOutForDelivery?: TemplateGroup
+  trackingDelivered?: TemplateGroup
+  trackingException?: TemplateGroup
   updatedAt: string
   createdAt: string
 }

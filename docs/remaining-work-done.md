@@ -15,7 +15,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [SEC](#cat-sec) | Security, sign-in and privacy | 54 |
 | [INT](#cat-int) | Integrations, API and webhooks | 19 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
-| [COM](#cat-com) | Commerce and shop | 51 |
+| [COM](#cat-com) | Commerce and shop | 53 |
 | [FRM](#cat-frm) | Forms, comments and spam | 11 |
 | [MEM](#cat-mem) | Members, companies and portal | 11 |
 | [MED](#cat-med) | Media and files | 10 |
@@ -1594,6 +1594,22 @@ _Date: 17 Nov 2026_
 **Task 11d wholesale mode (17 Nov):** Shop switches > Wholesale mode (off by default): role name (default `wholesale`), hide prices from signed-out visitors or from everyone but approved wholesale accounts with custom text, minimum order value for wholesale accounts, and open applications. Hidden prices are removed server side from product cards, the product page (the view sent to the browser carries no prices, JSON-LD offers and the template price merge tag are dropped), the shop archive and its filters, and the cart quote and checkout refuse with the same text (`priceCart` in `server/pricing.ts`, `signedIn` input). Products have a Wholesale only checkbox (`wholesale_only`, migration `20270318_100000_wholesale`): hidden from lists, search, related and upsells (`excludeProtected`), 404 on the product page, refused on add to cart (`cartHooks.ts`) and at checkout, and filtered from REST and GraphQL reads (`wholesaleReadClause`). Minimum order is checked at the final checkout for wholesale accounts (admins exempt). Registration: `/account/wholesale` (signed-in customers, `/api/wholesale-apply`, rate limited) stores a pending row in `eg_wholesale_applications`; the Wholesale admin screen (`/admin/wholesale`, `/api/admin-wholesale`, admin only, audited) approves, rejects or removes access, and approving creates a company account owned by the applicant. Approved accounts get the wholesale role in their customer types (`customerTypesForUser`), so existing tiers and rules by role apply. Customer tags (`eg_customer_tags`, edited on the Wholesale screen) are customer types `tag:<name>` and a pricing rule condition "Customers with a tag". The product page shows the viewer's own tiers and a Wholesale minimum order note from the lowest wholesale tier quantity. Code: `lib/wholesale.ts` (pure), `server/wholesale.ts`, `components/WholesalePanel.tsx`, `WholesaleApplyForm.tsx`, test `tests/int/wholesale.int.spec.ts`. Follow-up (17 Nov): wholesale-only now applies to bundles at checkout, approving or rejecting an application emails the applicant (`sendDecisionEmail`, template name `wholesale.decision`, plain text, the admin's optional note included), and the cart estimate shows the minimum order and how much to add (`wholesaleMinOrder` in the `/api/shop-quote` answer). Follow-up (17 Nov): with wholesale mode on and prices hidden the public product feeds publish no rows (a feed has no viewer, so prices would show to everyone); secret-address custom feeds keep their prices and still leave wholesale-only products out. The cart minimum-order notice, product page minimum note, hidden-price text (when the owner leaves it blank), apply form, account page, admin Wholesale screen, Settings link and the approve/reject emails now use the shared UI strings (`store.wholesale.*`, `portal.wholesale.*`, `wholesale.*`, `email.wholesale.*`) in all twelve languages; an owner-typed hidden-price text is shown as typed.
 
 **Where to find it:** /admin/globals/shop-extra-settings, Wholesale mode (role, Hide prices from, minimum order, Accept wholesale applications); /admin/wholesale; product Wholesale only tick box
+
+#### COM-052 · Task 32 tracking emails editable, order completes, Delayed filter (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Task 32 13b leftovers (29 Nov 2026):** the three tracking emails (out for delivery, delivered, delivery problem) are now in Email templates and the email designer (keys `trackingOutForDelivery`, `trackingDelivered`, `trackingException`; tags `{{customer_name}}`, `{{order_id}}`, `{{carrier}}`, `{{tracking_number}}`, `{{tracking_url}}`, `{{latest}}`, `{{site_name}}`). A blank field keeps the old built-in wording (`TRACKING_EMAILS` in `ecom/lib/tracking.ts`), and the Shop switches tracking-emails switch still turns them off. When every parcel on an order is delivered, a processing order is set to completed (refunded, held or cancelled orders are left alone). Orders list has a Delayed filter: shipped over a week ago and still processing. Migration `20270325_110000_tracking_email_templates`. Tests in `tests/int/tracking-complete-order.int.spec.ts`. `shop-shipping-flow.int.spec.ts` loads and passes again. English only (see the Task 32 translation item still open).
+
+**Where to find it:** /admin/globals/email-templates (Out for delivery, Delivered, Delivery problem), the Email design page, /admin/collections/orders (Delayed link), `src/features/ecommerce/server/tracking.ts`
+
+#### COM-053 · Task 32 shop subscription dunning (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Task 32 13a leftover dunning (29 Nov 2026):** a failed shop subscription payment now starts a run with the same schedule as memberships (Settings, Members, Billing: retry days and grace days). First failure sets Past due, records the dates on the subscription and emails the customer. The hourly `member-dunning` job retries the open Stripe invoice on the schedule, emails a reminder after each failed retry, and cancels the Stripe subscription (status Cancelled, Subscription cancelled email) when the grace period ends. A paid invoice clears the run and sends a Payment went through email. Pure rules are shared with memberships (`src/features/members/dunning.ts`); effects in `src/features/ecommerce/subscriptions/dunning.ts`. Migration `20270325_120000_subscription_dunning` adds four columns to `eg_product_subscriptions`. Tests in `tests/int/subscription-dunning.int.spec.ts`. Not run against live Stripe: see Task 47.
+
+**Where to find it:** /admin/collections/product-subscriptions (History lines, Past due status), /admin/settings (Members, Billing schedule), `src/features/ecommerce/subscriptions/dunning.ts`
 
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
@@ -3747,6 +3763,11 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [BLD-093](#bld-093) Task 12 field kit patterns: units, Normal | Hover tabs, breakpoints
 - [BLD-092](#bld-092) Task 12 motion, background, divider and transform controls
 - [BLD-091](#bld-091) Task 12 design panel parity, second slice
+
+### 29 Nov 2026
+
+- [COM-052](#com-052) Task 32 tracking emails editable, order completes, Delayed filter
+- [COM-053](#com-053) Task 32 shop subscription dunning
 
 ### 23 Nov 2026
 
