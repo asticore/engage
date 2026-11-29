@@ -15,7 +15,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [SEC](#cat-sec) | Security, sign-in and privacy | 54 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
-| [COM](#cat-com) | Commerce and shop | 54 |
+| [COM](#cat-com) | Commerce and shop | 55 |
 | [FRM](#cat-frm) | Forms, comments and spam | 11 |
 | [MEM](#cat-mem) | Members, companies and portal | 11 |
 | [MED](#cat-med) | Media and files | 10 |
@@ -1628,6 +1628,14 @@ _Date: 29 Nov 2026_
 **Task 32 round 2 translations, first part (29 Nov 2026):** the three tracking emails (`email.tracking*` keys, used when a customer's language is known) and the storefront text for the checkout form (preparing, continue to payment, three error messages), the order bump fallback line, the booking widget confirmation (booked, emailed, manage link), and the service badge, Duration and With rows with hour and minute words (`store.checkout.*`, `store.bump.*`, `store.booking.*`, `store.service.*`, `store.duration.*`) are in all 13 dictionaries. `serviceBadge`, `serviceDetails` and `durationText` take an optional translator; English output is unchanged without one. Tests: the existing coverage and static-JSON specs.
 
 **Where to find it:** the public shop checkout (/checkout), a service product card and page, the booking widget on a bookable page; keys in `src/features/uiStrings/keys.ts`
+
+#### COM-055 · Task 32 round 2 text, second part translated (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Task 32 round 2 translations, second part (29 Nov 2026):** the rest of the round 2 text is in all 13 dictionaries: the card expiry warning email, the booking confirmation and reminder emails, the quote default message and the auction winner message, the Appointments section of the account page and its cancel button, the booking manage page and its refund notes, the account-appointments and booking-create error messages, the event places per person messages, the bid refusal messages, and the Overdue tag on the review queue (reuses `tb.overdue`). Emails go out in the customer's account language (`localeForRecipient`), the booking confirmation in the visitor's language; no language is stored on bookings or subscriptions. Messages a route sends back use `requestText()` (`src/features/uiStrings/requestText.ts`). English wording is unchanged. Tests: the coverage and static-JSON specs plus `tests/int/booking-reminders.int.spec.ts`. Not translated and left English on purpose: the Overdue review email subject and the approval workflow help text (admin screens and staff emails).
+
+**Where to find it:** account page > Appointments, /book/manage/<token>, booking and card expiry emails, event RSVP form errors, quote offer form errors, /admin/approval review queue; keys in `src/features/uiStrings/keys.ts`
 
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
@@ -3890,6 +3898,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [COM-052](#com-052) Task 32 tracking emails editable, order completes, Delayed filter
 - [COM-053](#com-053) Task 32 shop subscription dunning
 - [COM-054](#com-054) Task 32 round 2 translations, first part
+- [COM-055](#com-055) Task 32 round 2 translations, second part
 
 ### 23 Nov 2026
 
