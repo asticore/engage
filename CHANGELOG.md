@@ -2,6 +2,11 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.10
+
+- **One-time setup wizard.** A new install opens `/admin/setup`: change your login, connect an AI provider (Google Gemini, Claude or OpenAI), Cloudflare and GitHub, answer the company questions, add reference sites and site information, pick a style, then review the proposed page list. It locks once finished and existing sites never see it. `/admin/setup?site=your-host` runs the same flow to add another website.
+- **Admin theme:** new sign-ins start in the light theme (only "Auto" follows your OS). Fixed unreadable text on the dark theme: the page body painted white and cards had dark text on a dark surface.
+
 ## 1.5.9
 
 - **Fix: fresh install header and footer.** The header shows the Engage mark beside the placeholder site name until a logo or site name is set. Shop and Events no longer appear in the default menu while those sections are off, and the footer Visit column hides until there are contact details.
