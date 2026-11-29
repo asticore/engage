@@ -469,3 +469,16 @@ describe('chart and effect defaults (Task 25 6c)', () => {
     expect(buildThemeStylesCss(base, { saved: true } as never)).not.toContain('--eg-chart-')
   })
 })
+
+describe('map defaults (Task 25 6c)', () => {
+  it('sanitises and resolves tokens to hex', async () => {
+    const { themeMapDefaults } = await import('@/features/themeStyles/mapDefaults')
+    const base = sanitizeThemeStyles(null)
+    expect(themeMapDefaults(base)).toEqual({ markerColour: '', style: '' })
+    const g = sanitizeGlobals({ maps: { markerColour: '@accent', style: 'dark' } })
+    expect(g.maps).toEqual({ markerColour: '@accent', style: 'dark' })
+    expect(sanitizeGlobals({ maps: { style: 'bogus' } }).maps.style).toBe('')
+    const hex = themeMapDefaults({ ...base, globals: { ...base.globals, maps: g.maps } }).markerColour
+    expect(hex).toMatch(/^#[0-9a-f]{6}$/i)
+  })
+})

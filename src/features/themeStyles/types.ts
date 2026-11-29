@@ -212,10 +212,14 @@ export type ChartGlobals = { series: string[]; gridColour: string }
 /** Site defaults for Spark effects: speed as a percent of normal, and whether to ignore motion when the visitor allows it. */
 export type EffectGlobals = { speed: number; reducedMotion: 'auto' | 'always' }
 
+/** Site defaults for maps: marker colour (a colour or `@token`) and style. Empty keeps the Maps and weather settings. An element's own value wins. */
+export type MapGlobals = { markerColour: string; style: '' | 'light' | 'dark' | 'grayscale' | 'satellite' | 'terrain' }
+
 export const CHART_SERIES_SLOTS = 6
 
 export type ThemeGlobals = {
   charts: ChartGlobals
+  maps: MapGlobals
   effects: EffectGlobals
   forms: FormGlobals
   links: LinkGlobals
@@ -407,6 +411,7 @@ export const DEFAULT_GLOBALS: ThemeGlobals = {
     sectionPaddingMobile: 40,
   },
   charts: { series: ['', '', '', '', '', ''], gridColour: '' },
+  maps: { markerColour: '', style: '' },
   effects: { speed: 100, reducedMotion: 'auto' },
   scales: { radiusSm: 4, radiusMd: 10, radiusLg: 20, spaceBase: 4 },
   breakpoints: { tablet: 1024, mobile: 640 },

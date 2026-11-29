@@ -3,6 +3,8 @@ import React from 'react'
 import { geocodeAddress } from '@/features/mapsWeather/geocode'
 import { buildMapView, parseMarkers } from '@/features/mapsWeather/mapView'
 import { readMapsWeather } from '@/features/mapsWeather/store'
+import { loadThemeStyles } from '@/features/themeStyles/store'
+import { themeMapDefaults } from '@/features/themeStyles/mapDefaults'
 
 import { mapEmbedSrc, num, str } from './elementUtil'
 import { MapFacade } from './MapFacade'
@@ -29,8 +31,9 @@ export async function MapServerElement(p: P): Promise<React.ReactElement> {
   let view
   try {
     const config = await readMapsWeather()
+    const theme = themeMapDefaults((await loadThemeStyles()).styles)
     const point = address ? await geocodeAddress(address) : null
-    view = buildMapView({ config, provider: p.provider, style: p.style, address, point, zoom, width: 1000, height, markers: parseMarkers(p.markers), markerColour: p.markerColour, interactive: p.interactive, cluster: p.cluster, lockScroll: p.lockScroll, markerImage: p.markerImage })
+    view = buildMapView({ config, provider: p.provider, style: p.style || theme.style, address, point, zoom, width: 1000, height, markers: parseMarkers(p.markers), markerColour: p.markerColour || theme.markerColour, interactive: p.interactive, cluster: p.cluster, lockScroll: p.lockScroll, markerImage: p.markerImage })
   } catch {
     view = null
   }

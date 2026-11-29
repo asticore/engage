@@ -313,6 +313,7 @@ export function sanitizeGlobals(input: unknown, colourIds?: ReadonlySet<string>)
   const sc = asRecord(root.scales)
   const ch = asRecord(root.charts)
   const ef = asRecord(root.effects)
+  const mp = asRecord(root.maps)
   const rawSeries = Array.isArray(ch.series) ? ch.series : []
   const bp = asRecord(root.breakpoints)
   const tablet = sanitizeNumber(bp.tablet, 600, 1280, d.breakpoints.tablet)
@@ -357,6 +358,10 @@ export function sanitizeGlobals(input: unknown, colourIds?: ReadonlySet<string>)
     charts: {
       series: Array.from({ length: CHART_SERIES_SLOTS }, (_, i) => ref(rawSeries[i], ids, '')),
       gridColour: ref(ch.gridColour, ids, ''),
+    },
+    maps: {
+      markerColour: ref(mp.markerColour, ids, ''),
+      style: pick(mp.style, ['', 'light', 'dark', 'grayscale', 'satellite', 'terrain'] as const, ''),
     },
     effects: {
       speed: Math.round(sanitizeNumber(ef.speed, 50, 200, d.effects.speed)),

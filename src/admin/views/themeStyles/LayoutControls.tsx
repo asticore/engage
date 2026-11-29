@@ -85,6 +85,11 @@ export function LayoutControls({ styles, onChange }: Props) {
           ))}
           <ColourRefInput label="Grid and axis lines" value={g.charts.gridColour} colours={colours} allowEmpty onChange={(v) => set('charts.gridColour', v)} />
         </div>
+        <h4 className="ts-section">Map defaults</h4>
+        <div className="ts-grid">
+          <ColourRefInput label="Map marker colour" value={g.maps.markerColour} colours={colours} allowEmpty onChange={(v) => set('maps.markerColour', v)} />
+          <SelectField<ThemeStyles['globals']['maps']['style']> label="Map style" value={g.maps.style} options={[{ value: '', label: 'Use Maps and weather setting' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'grayscale', label: 'Grayscale' }, { value: 'satellite', label: 'Satellite' }, { value: 'terrain', label: 'Terrain' }]} onChange={(v) => set('maps.style', v)} />
+        </div>
         <h4 className="ts-section">Effect defaults</h4>
         <div className="ts-grid">
           <NumberField label="Effect speed (percent of normal)" value={g.effects.speed} min={50} max={200} step={10} onChange={(v) => set('effects.speed', v)} help="100 is normal. Higher is faster." />
