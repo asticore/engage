@@ -1508,6 +1508,8 @@ const ko: UiDictionary = {
   "store.country": "국가(예: AU)",
   "store.couldNotPriceCart": "장바구니 금액을 계산할 수 없습니다.",
   "store.storeCredit": "스토어 크레딧",
+  "store.enterAddressForTotal": "주소를 입력하면 합계가 표시됩니다.",
+  "store.toPayByCard": "카드 결제 금액",
   // --- admin leftovers (settings link cards data and system) ---
   'settings.link.database.label': "데이터베이스",
   'settings.link.database.description': "기능별 테이블 사용량과 정리.",

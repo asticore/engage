@@ -1508,6 +1508,8 @@ const nl: UiDictionary = {
   "store.country": "Land (bijv. AU)",
   "store.couldNotPriceCart": "We konden je winkelwagen niet prijzen.",
   "store.storeCredit": "Tegoed",
+  "store.enterAddressForTotal": "Vul je adres in om het totaal te zien.",
+  "store.toPayByCard": "Te betalen met kaart",
   // --- admin leftovers (settings link cards data and system) ---
   'settings.link.database.label': "Database",
   'settings.link.database.description': "Tabelgebruik en opschonen per functie.",

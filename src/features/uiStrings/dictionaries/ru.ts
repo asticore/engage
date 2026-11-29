@@ -1508,6 +1508,8 @@ const ru: UiDictionary = {
   "store.country": "Страна (например, AU)",
   "store.couldNotPriceCart": "Не удалось рассчитать корзину.",
   "store.storeCredit": "Кредит магазина",
+  "store.enterAddressForTotal": "Введите адрес, чтобы увидеть итог.",
+  "store.toPayByCard": "К оплате картой",
   // --- admin leftovers (settings link cards data and system) ---
   'settings.link.database.label': "База данных",
   'settings.link.database.description': "Использование таблиц по функциям и очистка.",

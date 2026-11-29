@@ -49,12 +49,12 @@ export const CheckoutSummary: React.FC<{ showItems?: boolean; heading?: string }
             <>
               {quote.storedValue.cards.map((c) => (<React.Fragment key={c.code}><dt>Gift card {c.code}</dt><dd>-{money(c.cents)}</dd></React.Fragment>))}
               {quote.storedValue.creditCents > 0 && (<><dt>{t('store.storeCredit')}</dt><dd>-{money(quote.storedValue.creditCents)}</dd></>)}
-              <dt className="font-bold">To pay by card</dt><dd className="font-bold">{money(quote.storedValue.payableCents)}</dd>
+              <dt className="font-bold">{t('store.toPayByCard')}</dt><dd className="font-bold">{money(quote.storedValue.payableCents)}</dd>
             </>
           )}
         </dl>
       ) : (
-        <p className="opacity-70">Enter your address to see the total.</p>
+        <p className="opacity-70">{t('store.enterAddressForTotal')}</p>
       )}
     </section>
   )

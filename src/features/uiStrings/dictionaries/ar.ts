@@ -1508,6 +1508,8 @@ const ar: UiDictionary = {
   "store.country": "الدولة (مثال: AU)",
   "store.couldNotPriceCart": "تعذّر احتساب سعر سلة التسوق.",
   "store.storeCredit": "رصيد المتجر",
+  "store.enterAddressForTotal": "أدخل عنوانك لعرض الإجمالي.",
+  "store.toPayByCard": "المبلغ المستحق بالبطاقة",
   // --- admin leftovers (settings link cards data and system) ---
   'settings.link.database.label': "قاعدة البيانات",
   'settings.link.database.description': "استخدام الجداول والتنظيف حسب الميزة.",

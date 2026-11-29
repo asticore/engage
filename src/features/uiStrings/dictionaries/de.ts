@@ -1509,6 +1509,8 @@ const de: UiDictionary = {
   "store.country": "Land (z. B. AU)",
   "store.couldNotPriceCart": "Dein Warenkorb konnte nicht berechnet werden.",
   "store.storeCredit": "Guthaben",
+  "store.enterAddressForTotal": "Gib deine Adresse ein, um die Summe zu sehen.",
+  "store.toPayByCard": "Per Karte zu zahlen",
   // --- admin leftovers (settings link cards data and system) ---
   'settings.link.database.label': "Datenbank",
   'settings.link.database.description': "Tabellennutzung und Bereinigung pro Funktion.",

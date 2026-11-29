@@ -1585,6 +1585,8 @@ export const UI_STRING_SOURCE = {
   "store.country": "Country (e.g. AU)",
   "store.couldNotPriceCart": "Could not price your cart.",
   "store.storeCredit": "Store credit",
+  "store.enterAddressForTotal": "Enter your address to see the total.",
+  "store.toPayByCard": "To pay by card",
   // --- admin leftovers (settings link cards data and system) ---
   'settings.link.database.label': "Database",
   'settings.link.database.description': "Per-feature table usage and cleanup.",

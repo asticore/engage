@@ -1508,6 +1508,8 @@ const hi: UiDictionary = {
   "store.country": "देश (जैसे AU)",
   "store.couldNotPriceCart": "आपकी कार्ट की कीमत की गणना नहीं हो सकी।",
   "store.storeCredit": "स्टोर क्रेडिट",
+  "store.enterAddressForTotal": "कुल राशि देखने के लिए अपना पता दर्ज करें।",
+  "store.toPayByCard": "कार्ड से भुगतान की राशि",
   // --- admin leftovers (settings link cards data and system) ---
   'settings.link.database.label': "डेटाबेस",
   'settings.link.database.description': "सुविधा-वार टेबल उपयोग और सफ़ाई।",

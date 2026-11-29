@@ -1508,6 +1508,8 @@ const fr: UiDictionary = {
   "store.country": "Pays (ex. AU)",
   "store.couldNotPriceCart": "Impossible de calculer votre panier.",
   "store.storeCredit": "Crédit boutique",
+  "store.enterAddressForTotal": "Saisissez votre adresse pour voir le total.",
+  "store.toPayByCard": "À payer par carte",
   // --- admin leftovers (settings link cards data and system) ---
   'settings.link.database.label': "Base de données",
   'settings.link.database.description': "Utilisation des tables et nettoyage par fonctionnalité.",

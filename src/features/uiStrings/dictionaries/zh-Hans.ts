@@ -1507,6 +1507,8 @@ const zhHans: UiDictionary = {
   "store.country": "国家（例如 AU）",
   "store.couldNotPriceCart": "无法为您的购物车计算价格。",
   "store.storeCredit": "商店余额",
+  "store.enterAddressForTotal": "输入地址以查看总额。",
+  "store.toPayByCard": "刷卡支付金额",
   // --- admin leftovers (settings link cards data and system) ---
   'settings.link.database.label': "数据库",
   'settings.link.database.description': "按功能查看表占用并清理。",

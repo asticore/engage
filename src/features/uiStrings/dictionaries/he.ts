@@ -2865,6 +2865,8 @@ const he: UiDictionary = {
   'store.shop': 'חנות',
   'store.state': 'מדינה / מחוז',
   'store.storeCredit': 'קרדיט בחנות',
+  'store.enterAddressForTotal': 'הזינו כתובת כדי לראות את הסכום הכולל.',
+  'store.toPayByCard': 'לתשלום בכרטיס',
   'store.subtotal': 'סכום ביניים',
   'store.suburbCity': 'יישוב / עיר',
   'store.tax': 'מס',

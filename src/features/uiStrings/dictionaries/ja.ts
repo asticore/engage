@@ -1508,6 +1508,8 @@ const ja: UiDictionary = {
   "store.country": "国（例: AU）",
   "store.couldNotPriceCart": "カートの金額を計算できませんでした。",
   "store.storeCredit": "ストアクレジット",
+  "store.enterAddressForTotal": "住所を入力すると合計が表示されます。",
+  "store.toPayByCard": "カードでのお支払い額",
   // --- admin leftovers (settings link cards data and system) ---
   'settings.link.database.label': "データベース",
   'settings.link.database.description': "機能ごとのテーブル使用量とクリーンアップ。",
