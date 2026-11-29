@@ -10,6 +10,8 @@ import { estimateTokensFromChars, readUsageSummary, recordUsage } from '@/featur
 import {
   BUILDER_PROVIDER_LABELS,
   buildSystemPrompt,
+  cleanExplainReply,
+  explainSystemPrompt,
   firstMessages,
   parseBuilderRequest,
   parsePlanReply,
@@ -96,6 +98,7 @@ async function recordAudit(
  * { action: 'plan' | 'build', provider, mode: 'section' | 'page' | 'edit', brief, examples?, answers?, outline?, selection?, pageTitle?,
  *   model? (must be on the allowlist), history? ([{ role, text }] max 6), current? (previous sections JSON to refine) }
  *
+ * explain -> { ok, explanation } plain text, never inserted into the page.
  * plan  -> { ok, questions } or { ok, outline }
  * build -> { ok, sections, warnings, model, mediaResolved, unresolvedMedia: [{ elementType, field, query, alt }], usage, usageEstimated }.
  *   An invalid reply is retried once with the error fed back. Over the monthly cap -> 429 { ok:false, code:'cap_reached', error, usage }.
@@ -185,6 +188,14 @@ export async function POST(request: Request): Promise<Response> {
       await recordAudit(auth.context, request, req, 0)
       const extra = { model, usage: await usageNow(), usageEstimated: estimated }
       return out('questions' in plan ? { ok: true, questions: plan.questions, ...extra } : { ok: true, outline: plan.outline, ...extra })
+    }
+
+    if (req.action === 'explain') {
+      const reply = await ask({ ...common, system: explainSystemPrompt(guide), messages: firstMessages(req, 'explain') }, emit)
+      const explanation = cleanExplainReply(reply)
+      if (!explanation) return out({ ok: false, error: 'The model did not return an answer. Try again.' }, 502)
+      await recordAudit(auth.context, request, req, 0)
+      return out({ ok: true, explanation, model, usage: await usageNow(), usageEstimated: estimated })
     }
 
     const system = buildSystemPrompt(guide)

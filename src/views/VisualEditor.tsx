@@ -86,7 +86,7 @@ import type { BlockStyle } from '@/lib/blockStyle'
 import { ImportExportModal } from './visualEditor/ImportExportModal'
 import { IMPORT_EXPORT_CSS } from './visualEditor/importExport.styles'
 import { AI_BUILDER_CSS } from './visualEditor/aiBuilder.styles'
-import { collectSubtree } from './visualEditor/aiBuilderState'
+import { collectSubtree, placementTarget, type AiPlacement } from './visualEditor/aiBuilderState'
 import { useEditorShortcuts } from './visualEditor/useEditorShortcuts'
 import { ContextMenu, type ContextMenuItem } from './visualEditor/ContextMenu'
 import { ShortcutsHelp } from './visualEditor/ShortcutsHelp'
@@ -1019,6 +1019,27 @@ export const VisualEditorView: React.FC = () => {
     (sections: SectionNode[]): boolean => {
       if (sections.length === 0 || insertBlocked([])) return false
       insertTemplateAt(sections, [], blocksRef.current.length, undefined, 'AI insert')
+      flashNotice(`Added ${sections.length} ${sections.length === 1 ? 'section' : 'sections'} with AI`, 2500)
+      return true
+    },
+    [insertBlocked, insertTemplateAt, flashNotice],
+  )
+
+  /* Build with AI: new sections next to or inside the selected node (one undo step, same lock rules). */
+  const aiInsertNear = useCallback(
+    (sections: SectionNode[], sectionId: string | undefined, placement: AiPlacement): boolean => {
+      const path = selectedRef.current
+      if (!path || sections.length === 0) return false
+      const current = getNode(blocksRef.current, path)
+      if (!current || current._id !== sectionId) return false
+      const isContainer = current.blockType === 'section'
+      const target = placementTarget(placement, path, (current.columns?.[0]?.blocks ?? []).length, isContainer, blocksRef.current.length)
+      if (!target) {
+        flashNotice('New sections can only go inside a section. Pick After the selection instead.', 3500)
+        return false
+      }
+      if (insertBlocked(target.containerPath)) return false
+      insertTemplateAt(sections, target.containerPath, target.at, undefined, 'AI insert')
       flashNotice(`Added ${sections.length} ${sections.length === 1 ? 'section' : 'sections'} with AI`, 2500)
       return true
     },
@@ -2108,6 +2129,7 @@ export const VisualEditorView: React.FC = () => {
                   selectedSection: aiSelectedSection,
                   onInsertAtEnd: aiInsertAtEnd,
                   onReplaceSelected: aiReplaceSelected,
+                  onInsertNear: aiInsertNear,
                   plannerFill,
                 }
           }

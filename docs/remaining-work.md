@@ -395,13 +395,6 @@ Moved here from `visual-editor-elementor-gaps.md` (8 Nov 2026 review; the other 
 - Tests: normaliser clamps and unknown values dropped, emitted class/custom properties, reduced-motion CSS present (string test like the sectionLayoutCss sync test).
 - Product decision: accept that Firefox ships `animation-timeline` later than Chromium/Safari (no effect there, page still fine)? If not, this becomes L with a JS scroll handler.
 
-### Task 20. Visual builder AI: talk to a selected element or section (new, 22 Nov 2026)
-Matt: review the visual builder so that when someone selects an element or section and an AI provider is connected, they can talk to it to change it, add sections, and have it explain what it did, including with examples.
-- [ ] Review what exists first (AI on a selected element is also in old Task 34) and merge the two into one design.
-- [ ] Chat panel tied to the selection: change text, design and effects (Spark and Shine only), add sections after or inside the selection, explain a setting with an example.
-- [ ] Same permission rules and draft-only rule as the home page assistant; changes show as an undoable edit in the editor.
-- [ ] Tests for permission refusal, undo and that output passes the sanitiser.
-
 ### Task 21. Review Shine and Spark for new features to bring into the visual builder (new, 22 Nov 2026)
 Matt: after the builder review, check the Shine (styling) and Spark (effects) repos and their latest releases for features not yet in the visual builder, then add pickers for them (no Tailwind or other libraries; one style system only).
 - [ ] List new Shine and Spark features since the pinned versions, mark which already have a picker, and build the missing ones.
@@ -907,6 +900,7 @@ Matt: right after the admin page review and before the live checks, audit the se
 Matt (23 Nov): stop adding elements. Anything that is not a core element belongs in `engage-templates`, not in Engage. This task builds ready-made examples (pricing comparison, schedule, leaderboard, and others such as team, FAQ, feature grid, testimonials) by combining the existing core elements (Chart, Table, Card, Heading, Accordion, Counter and the like) on a page, saved as templates or examples. No new element types. Done when: each example inserts from the Examples picker, renders on a phone and on desktop in light and dark, and uses only core elements. Code: the Examples picker and `engage-templates`.
 
 ### Task 47. Live checks (Matt, with his own accounts)
+- [ ] Live check Task 20 (29 Nov): with an AI key connected, select a Heading, open Build with AI, ask "What does Align do? Give an example" then press Explain with an example: text only, page unchanged. Pick After the selection, build a section: it lands below, Undo removes it. Inside the selection on a Section puts it in the first column.
 Matt (22 Nov 2026): live checks are a task of their own, last in the order. Tick an item when checked on the live site; delete it once it passes. Add new items here when a built task only needs a live check.
 
 Every built item that still needs a live check is listed here, in groups. Tick an item when checked on the live site; delete it once it passes.
