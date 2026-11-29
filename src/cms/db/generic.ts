@@ -1,6 +1,6 @@
 import type { CollectionConfig, GlobalConfig, Sort, Where } from '@/engine'
 
-import { and, asc, desc, eq, getTableName, like, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, getTableName, like, sql, type SQL } from 'drizzle-orm'
 import type { AnySQLiteTable, SQLiteColumn } from 'drizzle-orm/sqlite-core'
 
 import { capitalize, type GroupFieldMeta } from './schema/generate'
@@ -139,6 +139,18 @@ function flattenOneGroup(result: Record<string, unknown>, meta: GroupFieldMeta, 
     const nestedValue = (groupValue[nested.name] as Record<string, unknown>) ?? {}
     flattenOneGroup(result, nested, `${jsKeyPrefix}${capitalize(nested.name)}`, nestedValue)
   }
+}
+
+/**
+ * Deletes the rows matching `where`, but only when there are any. Block and relationship tables hold foreign keys to
+ * tables a fresh install has not created yet (the Form block's form_id points at eg_forms while Forms is off, a
+ * relationship column at eg_posts while Blog is off), and SQLite fails every DELETE on such a table with "no such
+ * table", even when no row matches. A plain read is fine, so look first and delete only what is there.
+ */
+async function deleteRowsIfAny(db: Awaited<ReturnType<typeof getDb>>, table: AnySQLiteTable, where: SQL | undefined): Promise<void> {
+  const found = await db.select({ one: sql<number>`1` }).from(table).where(where).limit(1)
+  if (found.length === 0) return
+  await db.delete(table).where(where)
 }
 
 /**
@@ -594,7 +606,7 @@ function createBlocksRelsOps(
   async function writeRelsIds(ownerId: number, path: string, targetColumnKey: string, ids: number[]): Promise<void> {
     if (!relsTable || !relsColumns) return
     const db = await getDb()
-    await db.delete(relsTable.table).where(and(eq(relsColumns.parentId, ownerId), eq(relsColumns.path, path)))
+    await deleteRowsIfAny(db, relsTable.table, and(eq(relsColumns.parentId, ownerId), eq(relsColumns.path, path)))
     if (ids.length) {
       await db.insert(relsTable.table).values(ids.map((relId, index) => ({ parentId: ownerId, path, order: index + 1, [targetColumnKey]: relId })))
     }
@@ -661,11 +673,11 @@ function createBlocksRelsOps(
       await Promise.all(
         Object.values(blockTypes).map((def) => {
           const blockColumns = def.table as unknown as Record<string, SQLiteColumn>
-          return db.delete(def.table).where(eq(blockColumns.parentId, ownerId))
+          return deleteRowsIfAny(db, def.table, eq(blockColumns.parentId, ownerId))
         }),
       )
       if (relsTable && relsColumns) {
-        await db.delete(relsTable.table).where(and(eq(relsColumns.parentId, ownerId), like(relsColumns.path, `${pathPrefix}${fieldName}.%`)))
+        await deleteRowsIfAny(db, relsTable.table, and(eq(relsColumns.parentId, ownerId), like(relsColumns.path, `${pathPrefix}${fieldName}.%`)))
       }
 
       const rowsByType = new Map<string, Record<string, unknown>[]>()
