@@ -2,14 +2,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const jar = new Map<string, string>()
-vi.mock('next/headers', () => ({
-  cookies: async () => ({
+vi.mock('next/headers', (): unknown => ({
+  cookies: async (): Promise<unknown> => ({
     get: (name: string) => (jar.has(name) ? { name, value: jar.get(name) as string } : undefined),
-    set: (name: string, value: string) => void jar.set(name, value),
-    delete: (name: string) => void jar.delete(name),
+    set: (name: string, value: string): void => void jar.set(name, value),
+    delete: (name: string): void => void jar.delete(name),
   }),
 }))
-vi.mock('@/features/security', () => ({ SESSION_COOKIE: 'eg_session', loginProtectionAuth: () => ({ tokenExpiration: 3600 }) }))
+vi.mock('@/features/security', () => ({ SESSION_COOKIE: 'eg_session', loginProtectionAuth: (): { tokenExpiration: number } => ({ tokenExpiration: 3600 }) }))
 
 import { OTHER_SESSIONS_COOKIE, packOtherSessions, unpackOtherSessions } from '@/features/accounts/otherSessions'
 import { switchTo } from '@/features/accounts/switcher'

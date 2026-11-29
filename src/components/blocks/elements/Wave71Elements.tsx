@@ -27,8 +27,8 @@ export function LoginFormElement(props: P): React.ReactElement {
     fetch('/api/auth-options?place=account', { cache: 'no-store' })
       .then((r) => (r.ok ? (r.json() as Promise<AuthOptions>) : null))
       .then((v) => { if (live && v) setOpts(v) })
-      .catch(() => undefined)
-    return () => { live = false }
+      .catch((): undefined => undefined)
+    return (): void => { live = false }
   }, [])
   return (
     <div className="w71-form">
