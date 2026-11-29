@@ -4536,6 +4536,23 @@ const it: UiDictionary = {
   'dp.fk.link_offsets': "Collega tutti gli scostamenti",
   'dp.fk.all_offsets': "Tutti gli scostamenti",
   'dp.fk.shadow_unit': "Unità delle distanze dell’ombra",
+  'account.popupTitle': "Scegli il tuo accesso",
+  'account.popupText': "Hai effettuato l'accesso con quello iniziale. Prima di tutto imposta la tua email e una nuova password. Seguono l'accesso in due passaggi e le domande di configurazione del sito.",
+  'account.detailsTitle': "Nome utente ed email",
+  'account.passwordTitle': "Cambia password",
+  'account.email': "Email",
+  'account.username': "Nome utente",
+  'account.usernameHelp': "Facoltativo. Da 3 a 32 lettere, cifre, trattini bassi o trattini. Funziona all'accesso solo se l'accesso con nome utente è attivo in Sicurezza.",
+  'account.newPassword': "Nuova password",
+  'account.confirmPassword': "Conferma nuova password",
+  'account.saveDetails': "Salva nome utente ed email",
+  'account.savePassword': "Cambia password",
+  'account.saveLogin': "Salva il mio accesso",
+  'account.saving': "Salvataggio in corso...",
+  'account.saved': "Salvato",
+  'account.mismatch': "Le due password non corrispondono.",
+  'account.needPassword': "Inserisci una nuova password.",
+  'account.error': "Impossibile salvare. Controlla i dati e riprova.",
 }
 
 export default it

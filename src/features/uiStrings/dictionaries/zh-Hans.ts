@@ -4535,6 +4535,23 @@ const zhHans: UiDictionary = {
   'dp.fk.link_offsets': "链接所有偏移",
   'dp.fk.all_offsets': "所有偏移",
   'dp.fk.shadow_unit': "阴影距离单位",
+  'account.popupTitle': "选择您自己的登录名",
+  'account.popupText': "您目前使用的是初始登录信息。请先设置您自己的电子邮箱和新密码。接下来将进行两步验证和网站设置问题。",
+  'account.detailsTitle': "用户名和电子邮箱",
+  'account.passwordTitle': "更改密码",
+  'account.email': "电子邮箱",
+  'account.username': "用户名",
+  'account.usernameHelp': "可选。3 至 32 个字符，可包含字母、数字、下划线或短横线。仅当“安全”中已开启“用户名登录”时，才可用于登录。",
+  'account.newPassword': "新密码",
+  'account.confirmPassword': "确认新密码",
+  'account.saveDetails': "保存用户名和电子邮箱",
+  'account.savePassword': "更改密码",
+  'account.saveLogin': "保存我的登录信息",
+  'account.saving': "保存中...",
+  'account.saved': "已保存",
+  'account.mismatch': "两次输入的密码不一致。",
+  'account.needPassword': "请输入新密码。",
+  'account.error': "无法保存。请检查详细信息后重试。",
 }
 
 export default zhHans

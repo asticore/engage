@@ -4536,6 +4536,23 @@ const fr: UiDictionary = {
   'dp.fk.link_offsets': "Lier tous les décalages",
   'dp.fk.all_offsets': "Tous les décalages",
   'dp.fk.shadow_unit': "Unité des distances d’ombre",
+  'account.popupTitle': "Choisissez votre propre identifiant de connexion",
+  'account.popupText': "Vous êtes connecté avec l'identifiant de démarrage. Définissez d'abord votre propre adresse e-mail et un nouveau mot de passe. Viennent ensuite la connexion en deux étapes et les questions de configuration du site.",
+  'account.detailsTitle': "Nom d'utilisateur et e-mail",
+  'account.passwordTitle': "Modifier le mot de passe",
+  'account.email': "E-mail",
+  'account.username': "Nom d'utilisateur",
+  'account.usernameHelp': "Facultatif. De 3 à 32 lettres, chiffres, tirets bas ou tirets. Fonctionne à la connexion uniquement si la connexion par nom d'utilisateur est activée dans Sécurité.",
+  'account.newPassword': "Nouveau mot de passe",
+  'account.confirmPassword': "Confirmer le nouveau mot de passe",
+  'account.saveDetails': "Enregistrer le nom d'utilisateur et l'e-mail",
+  'account.savePassword': "Modifier le mot de passe",
+  'account.saveLogin': "Enregistrer mon identifiant",
+  'account.saving': "Enregistrement...",
+  'account.saved': "Enregistré",
+  'account.mismatch': "Les deux mots de passe ne correspondent pas.",
+  'account.needPassword': "Saisissez un nouveau mot de passe.",
+  'account.error': "Impossible d'enregistrer. Vérifiez les informations et réessayez.",
 }
 
 export default fr

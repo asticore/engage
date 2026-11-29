@@ -4536,6 +4536,23 @@ const nl: UiDictionary = {
   'dp.fk.link_offsets': "Alle verschuivingen koppelen",
   'dp.fk.all_offsets': "Alle verschuivingen",
   'dp.fk.shadow_unit': "Eenheid schaduwafstand",
+  'account.popupTitle': "Kies uw eigen inlog",
+  'account.popupText': "U bent aangemeld met de startinlog. Stel eerst uw eigen e-mailadres en een nieuw wachtwoord in. Daarna volgen de tweestapsverificatie en de vragen over de sitesetup.",
+  'account.detailsTitle': "Gebruikersnaam en e-mail",
+  'account.passwordTitle': "Wachtwoord wijzigen",
+  'account.email': "E-mail",
+  'account.username': "Gebruikersnaam",
+  'account.usernameHelp': "Optioneel. 3 tot 32 letters, cijfers, underscores of streepjes. Werkt alleen bij het inloggen als Aanmelden met gebruikersnaam is ingeschakeld onder Beveiliging.",
+  'account.newPassword': "Nieuw wachtwoord",
+  'account.confirmPassword': "Nieuw wachtwoord bevestigen",
+  'account.saveDetails': "Gebruikersnaam en e-mail opslaan",
+  'account.savePassword': "Wachtwoord wijzigen",
+  'account.saveLogin': "Mijn inlog opslaan",
+  'account.saving': "Opslaan...",
+  'account.saved': "Opgeslagen",
+  'account.mismatch': "De twee wachtwoorden komen niet overeen.",
+  'account.needPassword': "Voer een nieuw wachtwoord in.",
+  'account.error': "Kan niet opslaan. Controleer de gegevens en probeer het opnieuw.",
 }
 
 export default nl

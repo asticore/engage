@@ -4537,6 +4537,23 @@ const de: UiDictionary = {
   'dp.fk.link_offsets': "Alle Versätze verbinden",
   'dp.fk.all_offsets': "Alle Versätze",
   'dp.fk.shadow_unit': "Einheit der Schattenabstände",
+  'account.popupTitle': "Wählen Sie Ihre eigene Anmeldung",
+  'account.popupText': "Sie sind mit der Start-Anmeldung angemeldet. Legen Sie zuerst Ihre eigene E-Mail-Adresse und ein neues Passwort fest. Danach folgen die Zwei-Faktor-Anmeldung und die Fragen zur Website-Einrichtung.",
+  'account.detailsTitle': "Benutzername und E-Mail",
+  'account.passwordTitle': "Passwort ändern",
+  'account.email': "E-Mail",
+  'account.username': "Benutzername",
+  'account.usernameHelp': "Optional. 3 bis 32 Buchstaben, Ziffern, Unterstriche oder Bindestriche. Funktioniert bei der Anmeldung nur, wenn die Anmeldung mit Benutzername unter Sicherheit aktiviert ist.",
+  'account.newPassword': "Neues Passwort",
+  'account.confirmPassword': "Neues Passwort bestätigen",
+  'account.saveDetails': "Benutzername und E-Mail speichern",
+  'account.savePassword': "Passwort ändern",
+  'account.saveLogin': "Meine Anmeldung speichern",
+  'account.saving': "Wird gespeichert...",
+  'account.saved': "Gespeichert",
+  'account.mismatch': "Die beiden Passwörter stimmen nicht überein.",
+  'account.needPassword': "Geben Sie ein neues Passwort ein.",
+  'account.error': "Speichern nicht möglich. Prüfen Sie die Angaben und versuchen Sie es erneut.",
 }
 
 export default de

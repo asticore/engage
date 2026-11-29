@@ -4536,6 +4536,23 @@ const ru: UiDictionary = {
   'dp.fk.link_offsets': "Связать все смещения",
   'dp.fk.all_offsets': "Все смещения",
   'dp.fk.shadow_unit': "Единица расстояния тени",
+  'account.popupTitle': "Выберите свой логин",
+  'account.popupText': "Вы вошли под стартовым логином. Сначала задайте свой адрес электронной почты и новый пароль. Далее идут двухэтапная аутентификация и вопросы по настройке сайта.",
+  'account.detailsTitle': "Имя пользователя и email",
+  'account.passwordTitle': "Изменить пароль",
+  'account.email': "Email",
+  'account.username': "Имя пользователя",
+  'account.usernameHelp': "Необязательно. От 3 до 32 букв, цифр, знаков подчёркивания или дефисов. Работает при входе, только если в разделе «Безопасность» включён вход по имени пользователя.",
+  'account.newPassword': "Новый пароль",
+  'account.confirmPassword': "Подтвердите новый пароль",
+  'account.saveDetails': "Сохранить имя пользователя и email",
+  'account.savePassword': "Изменить пароль",
+  'account.saveLogin': "Сохранить мой логин",
+  'account.saving': "Сохранение...",
+  'account.saved': "Сохранено",
+  'account.mismatch': "Пароли не совпадают.",
+  'account.needPassword': "Введите новый пароль.",
+  'account.error': "Не удалось сохранить. Проверьте данные и попробуйте снова.",
 }
 
 export default ru

@@ -4432,6 +4432,23 @@ const he: UiDictionary = {
   'dp.fk.link_offsets': "קישור כל ההיסטים",
   'dp.fk.all_offsets': "כל ההיסטים",
   'dp.fk.shadow_unit': "יחידת מרחק צל",
+  'account.popupTitle': "בחרו פרטי כניסה משלכם",
+  'account.popupText': "נכנסתם עם פרטי הכניסה הראשוניים. הגדירו תחילה כתובת אימייל וסיסמה חדשה משלכם. לאחר מכן יופיעו אימות דו-שלבי ושאלות הגדרת האתר.",
+  'account.detailsTitle': "שם משתמש וכתובת אימייל",
+  'account.passwordTitle': "שינוי סיסמה",
+  'account.email': "אימייל",
+  'account.username': "שם משתמש",
+  'account.usernameHelp': "אופציונלי. 3 עד 32 אותיות, ספרות, קווים תחתונים או מקפים. פועל בכניסה רק כאשר כניסה עם שם משתמש מופעלת באבטחה.",
+  'account.newPassword': "סיסמה חדשה",
+  'account.confirmPassword': "אימות סיסמה חדשה",
+  'account.saveDetails': "שמירת שם משתמש וכתובת אימייל",
+  'account.savePassword': "שינוי סיסמה",
+  'account.saveLogin': "שמירת פרטי הכניסה שלי",
+  'account.saving': "שומר...",
+  'account.saved': "נשמר",
+  'account.mismatch': "שתי הסיסמאות אינן תואמות.",
+  'account.needPassword': "הזינו סיסמה חדשה.",
+  'account.error': "לא ניתן לשמור. בדקו את הפרטים ונסו שוב.",
 }
 
 export default he

@@ -4536,6 +4536,23 @@ const pt: UiDictionary = {
   'dp.fk.link_offsets': "Vincular todos os deslocamentos",
   'dp.fk.all_offsets': "Todos os deslocamentos",
   'dp.fk.shadow_unit': "Unidade da distância da sombra",
+  'account.popupTitle': "Escolha seu próprio login",
+  'account.popupText': "Você entrou com o login inicial. Defina primeiro seu próprio e-mail e uma nova senha. Em seguida, vêm a verificação em duas etapas e as perguntas de configuração do site.",
+  'account.detailsTitle': "Nome de usuário e e-mail",
+  'account.passwordTitle': "Alterar senha",
+  'account.email': "E-mail",
+  'account.username': "Nome de usuário",
+  'account.usernameHelp': "Opcional. De 3 a 32 letras, números, sublinhados ou hífens. Funciona no login somente quando o login com nome de usuário está ativado em Segurança.",
+  'account.newPassword': "Nova senha",
+  'account.confirmPassword': "Confirmar nova senha",
+  'account.saveDetails': "Salvar nome de usuário e e-mail",
+  'account.savePassword': "Alterar senha",
+  'account.saveLogin': "Salvar meu login",
+  'account.saving': "Salvando...",
+  'account.saved': "Salvo",
+  'account.mismatch': "As duas senhas não correspondem.",
+  'account.needPassword': "Digite uma nova senha.",
+  'account.error': "Não foi possível salvar. Verifique os dados e tente novamente.",
 }
 
 export default pt
