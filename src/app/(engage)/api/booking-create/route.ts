@@ -41,12 +41,14 @@ export async function POST(request: Request): Promise<Response> {
       // Fall through: release the time below.
     }
     await store.setBookingStatus(d1, result.booking.id, 'cancelled', new Date().toISOString())
-    return json({ error: 'Card payment is not available right now. Please try again later or contact us.' }, 503)
+    return json({ error: (await (await import('@/features/uiStrings/requestText')).requestText())('store.booking.paymentUnavailable') }, 503)
   }
   try {
     const { getEngine } = await import('@/lib/engine')
     const site = (await ((await getEngine()) as never as { findGlobal: (a: unknown) => Promise<{ siteName?: string }> }).findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true }).catch((): { siteName?: string } => ({}))) ?? {}
-    const mail = confirmationEmail(result.booking, type.title, origin, result.token, site.siteName || 'Our team')
+    const locale = await (await import('@/features/email/recipientLocale')).requestLocale()
+    if (locale) await (await import('@/features/uiStrings')).loadStrings(locale)
+    const mail = confirmationEmail(result.booking, type.title, origin, result.token, site.siteName || 'Our team', locale)
     await sendEmail({ to: result.booking.customerEmail, template: 'booking.confirmed', ...mail })
   } catch {
     // The booking is saved; a mail failure must not tell the customer it was not.
