@@ -1066,15 +1066,6 @@ export const Integrations: GlobalConfig = {
               },
             },
             {
-              name: 'outForDeliveryText',
-              type: 'checkbox',
-              label: 'Text the customer when a parcel is out for delivery',
-              defaultValue: false,
-              admin: {
-                description: 'Off by default. Sends one text per parcel when the carrier says it is out for delivery, to the phone number on the order. Needs the Twilio details above, a number in international format, and tracking updates from a carrier.',
-              },
-            },
-            {
               name: 'sendTestText',
               type: 'ui',
               admin: {
