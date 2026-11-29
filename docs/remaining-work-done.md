@@ -4959,6 +4959,7 @@ Checked against the code, not live.
 
 **Account Quotes section in other languages (12c leftover, built 29 Nov 2026).** The account Quotes and requests section (`MyQuotes.tsx`, `OpenQuote.tsx`) reads 15 new `portal.quotes.*` keys (title, request kind, status, quoted amount, valid until, Open quote, error) in the English table and all twelve dictionaries, using the visitor's portal language; the amount is formatted with the portal format locale. `OpenQuote` (client) gets its text as props. No migration. Live check: see Task 47 (Quotes section in the account in a non-English language).
 
+Staff quote emails (new request, counter-offer, accepted, declined) are translated too: 8 `email.quoteAdminNew|quoteCounter|quoteAccepted|quoteDeclined.subject|body` keys in all twelve dictionaries. `sendQuoteEmail` now looks up the language of whoever the email goes to (the customer, or the shop's notification address when it has an account), so the staff emails follow the owner's account language; wording typed in Email templates still wins. Built 29 Nov 2026.
 
 #### AUTH-018m · Login form element: other sign-in methods (built 29 Nov 2026)
 
