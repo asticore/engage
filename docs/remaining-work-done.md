@@ -2105,6 +2105,15 @@ _Date: 17 Nov 2026 · Original group: Task 23 last leftovers (holds, countdown, 
 
 **Where to find it:** /admin/outbound-clicks (Shop group, Outbound clicks report, last 30 days)
 
+<a id="aff-012"></a>
+#### AFF-012 · Cloak switch and per-product disclosure (26d leftovers, built 29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 43 affiliate programs and referral tracking_
+
+**Cloak switch and per-product disclosure (26d leftovers, built 29 Nov 2026).** Shop > Outbound clicks has a shop-wide switch for cloaked `/go/<id>` Buy links (admin only, on by default). Each external product has Cloaked link (shop setting, on, off) and its own Disclosure line under External product, saved with its own button; a blank line uses the site text `store.affiliateDisclosure`. With cloaking off the button goes straight to the address and the click is not counted. Stored as one JSON row in `eg_kv` (key `outbound-links`, read cached 30 seconds, read only for external products) because `eg_shop_settings` and `_eg_products_v` are at the D1 column limit, so no migration. Code: `outboundLinks.ts`, `outboundShared.ts` (`normaliseOutboundLinks`, `resolveOutbound`), `/api/admin-outbound-links`, `OutboundCloakSwitch.tsx`, `OutboundLinkSettingsField.tsx`, `tests/int/outbound-link-settings.int.spec.ts`. Live check in Task 47.
+
+**Where to find it:** /admin/outbound-clicks (switch) and an external product's edit page (External product)
+
 <a id="aff-011"></a>
 #### AFF-011 · 22d Franchising, first version (built 17 Nov 2026)
 
@@ -3868,6 +3877,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [ADM-037](#adm-037) Tasks 5 and 6 follow-ups (17 Nov)
 - [ADM-038](#adm-038) Task 10 activity log feed and release notes (17 Nov 2026)
 - [AFF-010](#aff-010) Outbound clicks report (26d, built 17 Nov 2026)
+- [AFF-012](#aff-012) Cloak switch and per-product disclosure (26d leftovers, built 29 Nov 2026)
 - [AFF-011](#aff-011) 22d Franchising, first version (built 17 Nov 2026)
 - [AFF-012](#aff-012) 17f Client reports, PDF and logo (built 17 Nov 2026)
 - [AFF-013](#aff-013) 17f Client reports, sections, dates and Google numbers (built 17 Nov 2026)
@@ -4730,6 +4740,7 @@ Checked against the code, not live.
 - Open-now cleanups (2026-11-26): bookings comments now cite the Bookings plan appendix (the `repo-issues` pointer no longer exists in code); `auditExport` added to the consent log, event RSVP, form submission, shop report and shop manifest CSV downloads (data view download not found in code, nothing to log). Not type-checked or tested here (no node_modules in this container); CI to confirm.
 - 16f FAQ related questions and FAQs in site search and suggest (2026-11-28): [SEO-028](#seo-028).
 - Task 6 votes, per-language types, events and products feeds, 16d breadcrumb style (2026-11-28): [SEO-029](#seo-029).
+- Cloak switch and per-product disclosure, 26d leftovers (2026-11-29): [AFF-012](#aff-012).
 
 
 #### SEO-021 · 16p Tap target check in the site audit (built 28 Nov 2026)
