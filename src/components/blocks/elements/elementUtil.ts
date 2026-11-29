@@ -159,21 +159,51 @@ export function mediaListOf(v: unknown, urlLines?: unknown): MediaRef[] {
   return out
 }
 
-/** Media ids (numbers) found in a props object, for the resolvers. */
+/**
+ * A media prop that takes its picture from a merge tag ({{image}}, {{field:photo}}) instead of a library id.
+ * Stored as `{ tag, fallback? }`; `fallback` is a library id used when the tag resolves to nothing unusable.
+ * The loop and page resolvers replace the tag inside `tag` before rendering (they walk every string).
+ */
+export type DynamicMedia = { tag: string; fallback?: number }
+
+export function isDynamicMedia(v: unknown): v is DynamicMedia {
+  return !!v && typeof v === 'object' && !Array.isArray(v) && typeof (v as DynamicMedia).tag === 'string'
+}
+
+/** Picture addresses allowed after a tag resolves: http(s) and root-relative only. mailto:, tel:, javascript: and data: never become a src. */
+export function safeImageUrl(value: unknown): string | null {
+  const url = safeUrl(value)
+  if (!url || url.startsWith('#')) return null
+  return /^(mailto:|tel:)/i.test(url) ? null : url
+}
+
+/** Collects the library ids in the given media props, including the fallback of a dynamic one. */
 export function collectMediaIds(props: Record<string, unknown>, keys: readonly string[]): number[] {
   const ids: number[] = []
   for (const key of keys) {
     const v = props[key]
     for (const item of Array.isArray(v) ? v : [v]) {
-      if (typeof item === 'number' && Number.isInteger(item) && item > 0) ids.push(item)
+      const candidate = isDynamicMedia(item) ? item.fallback : item
+      if (typeof candidate === 'number' && Number.isInteger(candidate) && candidate > 0) ids.push(candidate)
     }
   }
   return Array.from(new Set(ids))
 }
 
-/** Replaces numeric media ids in the given keys with their resolved docs (unknown ids stay as they are). */
+/**
+ * Replaces numeric media ids in the given keys with their resolved docs (unknown ids stay as they are).
+ * A dynamic prop becomes {url} when its (already resolved) tag is a safe picture address, else its fallback
+ * picture, else undefined, so the renderer shows "no image" and never a broken or unsafe src.
+ */
 export function substituteMedia(props: Record<string, unknown>, keys: readonly string[], docs: Map<number, MediaRef>): Record<string, unknown> {
-  const swap = (x: unknown) => (typeof x === 'number' && docs.has(x) ? docs.get(x) : x)
+  const swap = (x: unknown): unknown => {
+    if (isDynamicMedia(x)) {
+      const url = safeImageUrl(x.tag)
+      if (url) return { url, alt: null }
+      return typeof x.fallback === 'number' && docs.has(x.fallback) ? docs.get(x.fallback) : undefined
+    }
+    return typeof x === 'number' && docs.has(x) ? docs.get(x) : x
+  }
   const out = { ...props }
   for (const key of keys) {
     const v = props[key]
