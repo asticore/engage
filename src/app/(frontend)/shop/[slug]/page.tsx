@@ -188,6 +188,7 @@ export default async function ProductPage({
   const fullView = buildProductView(bundle ? { ...catalogue, ...bundle } : catalogue, new Date(), mediaUrls, {
     preorders: preordersOn,
     addOnsOn: shopRules.addOnsOn,
+    t: ((dict) => (key, vars) => translateWith(dict, key, vars))(await storeTexts()),
     pricingNotes: [...(moq ? [translateWith(await storeTexts(), 'store.wholesale.moq', { qty: moq })] : []), ...(shopRules.rulesOn ? productPageNotes(shopRules.rules) : []), ...breakNotes, ...variationBreakNotes],
   })
 

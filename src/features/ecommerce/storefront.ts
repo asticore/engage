@@ -67,6 +67,8 @@ export type ProductView = {
 export type BuildOptions = {
   /** The shop-wide pre-order switch. On unless false. */
   preorders?: boolean
+  /** Storefront text lookup for the visitor's language (service rows). English when absent. */
+  t?: import('./lib/service').ServiceT
   /** The shop-wide add-on switch. On unless false. */
   addOnsOn?: boolean
   /** Product page notes from the live pricing rules (lib/pricingRules.ts productPageNotes). */
@@ -134,7 +136,7 @@ export function buildProductView(product: ProductInput, now: Date = new Date(), 
       values: splitValues(row.values) as string[],
     }))
     .filter((row) => row.name && row.values.length > 0)
-  details.unshift(...serviceDetails(product as never))
+  details.unshift(...serviceDetails(product as never, buildOptions.t))
 
   const price = type === 'variable' && prices.length > 0 ? Math.min(...prices) : own.price
   return {

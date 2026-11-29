@@ -15,7 +15,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [SEC](#cat-sec) | Security, sign-in and privacy | 54 |
 | [INT](#cat-int) | Integrations, API and webhooks | 19 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
-| [COM](#cat-com) | Commerce and shop | 53 |
+| [COM](#cat-com) | Commerce and shop | 54 |
 | [FRM](#cat-frm) | Forms, comments and spam | 11 |
 | [MEM](#cat-mem) | Members, companies and portal | 11 |
 | [MED](#cat-med) | Media and files | 10 |
@@ -1610,6 +1610,14 @@ _Date: 29 Nov 2026_
 **Task 32 13a leftover dunning (29 Nov 2026):** a failed shop subscription payment now starts a run with the same schedule as memberships (Settings, Members, Billing: retry days and grace days). First failure sets Past due, records the dates on the subscription and emails the customer. The hourly `member-dunning` job retries the open Stripe invoice on the schedule, emails a reminder after each failed retry, and cancels the Stripe subscription (status Cancelled, Subscription cancelled email) when the grace period ends. A paid invoice clears the run and sends a Payment went through email. Pure rules are shared with memberships (`src/features/members/dunning.ts`); effects in `src/features/ecommerce/subscriptions/dunning.ts`. Migration `20270325_120000_subscription_dunning` adds four columns to `eg_product_subscriptions`. Tests in `tests/int/subscription-dunning.int.spec.ts`. Not run against live Stripe: see Task 47.
 
 **Where to find it:** /admin/collections/product-subscriptions (History lines, Past due status), /admin/settings (Members, Billing schedule), `src/features/ecommerce/subscriptions/dunning.ts`
+
+#### COM-054 · Task 32 round 2 text, first part translated (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Task 32 round 2 translations, first part (29 Nov 2026):** the three tracking emails (`email.tracking*` keys, used when a customer's language is known) and the storefront text for the checkout form (preparing, continue to payment, three error messages), the order bump fallback line, the booking widget confirmation (booked, emailed, manage link), and the service badge, Duration and With rows with hour and minute words (`store.checkout.*`, `store.bump.*`, `store.booking.*`, `store.service.*`, `store.duration.*`) are in all 13 dictionaries. `serviceBadge`, `serviceDetails` and `durationText` take an optional translator; English output is unchanged without one. Tests: the existing coverage and static-JSON specs.
+
+**Where to find it:** the public shop checkout (/checkout), a service product card and page, the booking widget on a bookable page; keys in `src/features/uiStrings/keys.ts`
 
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
@@ -3768,6 +3776,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 
 - [COM-052](#com-052) Task 32 tracking emails editable, order completes, Delayed filter
 - [COM-053](#com-053) Task 32 shop subscription dunning
+- [COM-054](#com-054) Task 32 round 2 translations, first part
 
 ### 23 Nov 2026
 
