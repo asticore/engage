@@ -4745,3 +4745,8 @@ Checked against the code, not live.
 #### AUTH-018m · Login form element: other sign-in methods (built 29 Nov 2026)
 
 **18m Login form element sign-in methods (built 29 Nov 2026).** New public no-store endpoint `GET /api/auth-options?place=account|members` (`src/app/(engage)/api/auth-options/route.ts`, `src/features/accounts/authOptions.ts`) returns only booleans (password open, username sign-in, magic link, email code, passkey) and the usable social providers' id and label, the same data the sign-in screen already shows. `LoginFormElement` fetches it in the browser and renders the social buttons, emailed options and passkey, so a cached page stays cached. Live check is in Task 47. The 18l note about a bare 404 for a blocked social provider was already fixed (the start route redirects with `blocked-<id>`), and the 'password per sign-in place' note is already built (`passwordOpenFor`), so both were removed.
+
+
+#### AUTH-018h2 · Account switcher server-flow test (built 29 Nov 2026)
+
+**18h2 (1) switchTo test (built 29 Nov 2026).** `tests/int/account-switcher-flow.int.spec.ts` mocks `cookies()` and the engine and covers: parks the account being left, drops a revoked target, refuses an admin target, never parks a leaving admin, unknown target. Item (3) was by design.
