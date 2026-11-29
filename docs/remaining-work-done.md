@@ -1021,7 +1021,7 @@ _Date: 29 Nov 2026_
 
 **Task 11, 11x (29 Nov 2026).** The Weather element and the `{{weather.*}}` dynamic tags read the provider and key saved in Settings > General > Maps and weather on the server (`loadConfiguredWeather` in `src/features/weather/providers.ts`, called from `Wave70Server.tsx` and `DynamicText.tsx`); the key never reaches the browser. A provider with no saved key falls back to Open-Meteo. The code was already in place; this closes the item and adds `tests/int/weather-configured-provider.int.spec.ts` (default is Open-Meteo, a saved WeatherAPI key switches the data source, missing key falls back, the key is not in the returned data). The visual check stays in Task 47 (live check Task 11).
 
-**Where to find it:** Weather element in the visual editor; provider and key in /admin/settings/general > Maps and weather
+**Where to find it:** Weather element in the visual editor; provider and key in /admin/maps-weather (Settings > General > Maps and weather)
 
 #### INT-019 · Task 15 34j Two-way Google Calendar sync (23 Nov 2026)
 
