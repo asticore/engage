@@ -2,8 +2,6 @@
 // Gemini request and reply shapes for the setup wizard page plan.
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@/lib/engine', () => ({ getEngine: vi.fn() }))
-
 import { buildGeminiRequest, callGemini, extractGeminiText } from '@/features/ai/gemini'
 
 describe('gemini helpers', () => {

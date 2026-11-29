@@ -1,4 +1,6 @@
-import { getEngine } from '@/lib/engine'
+import { resolveD1Binding } from '@/cms/db/connect'
+import { getMeta, setMeta } from '@/features/updates/state'
+import { decryptSecret, encryptSecret } from '@/utilities/secretField'
 
 import { AiError } from './client'
 
@@ -6,11 +8,22 @@ import { AiError } from './client'
 export const GEMINI_MODEL = 'gemini-2.5-flash'
 const GEMINI_URL = (model: string) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
 
+/**
+ * The key lives encrypted in the small key/value table (`eg_engage_meta`, like the GitHub update token), not in a
+ * column of Integrations: that table is at D1's column limit.
+ */
+const KEY = 'gemini_api_key'
+
 export async function readGeminiKey(): Promise<string | null> {
-  const engine = await getEngine()
-  const doc = (await engine.findGlobal({ slug: 'integrations', depth: 0, overrideAccess: true }).catch((): null => null)) as Record<string, unknown> | null
-  const value = doc?.geminiApiKey
-  return typeof value === 'string' && value.trim() ? value.trim() : null
+  const db = await resolveD1Binding().catch((): null => null)
+  if (!db) return null
+  const stored = await getMeta(db, KEY).catch((): null => null)
+  const value = typeof stored === 'string' && stored ? String(decryptSecret(stored)).trim() : ''
+  return value || null
+}
+
+export async function saveGeminiKey(key: string): Promise<void> {
+  await setMeta(await resolveD1Binding(), KEY, String(encryptSecret(key)))
 }
 
 export function buildGeminiRequest(args: { prompt: string; system?: string; maxTokens?: number }): Record<string, unknown> {

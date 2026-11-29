@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { getAdminContext } from '@/admin/auth'
 import { adminRequestRefusal } from '@/features/forms/origin'
+import { saveGeminiKey } from '@/features/ai/gemini'
 import { aiKeyAvailability } from '@/features/ai/keys'
 import { readSetup } from '@/features/setup/wizardStore'
 import { getEngine } from '@/lib/engine'
@@ -42,8 +43,10 @@ export async function POST(request: NextRequest): Promise<Response> {
     if (body?.ai) {
       const key = String(body.ai.key ?? '').trim()
       if (!key || key.length > 400) return json({ ok: false, error: 'Paste a valid key.' }, 400)
-      if (body.ai.provider === 'gemini') data.geminiApiKey = key
-      else if (body.ai.provider === 'claude') data.claudeApiKey = key
+      if (body.ai.provider === 'gemini') {
+        await saveGeminiKey(key)
+        return json({ ok: true })
+      } else if (body.ai.provider === 'claude') data.claudeApiKey = key
       else if (body.ai.provider === 'openai') data.openaiApiKey = key
       else return json({ ok: false, error: 'Unknown provider.' }, 400)
     }

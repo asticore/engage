@@ -262,7 +262,6 @@ import * as migration_20270321_100000_update_popup_probe from './20270321_100000
 import * as migration_20270322_100000_seo_site_audit from './20270322_100000_seo_site_audit';
 import * as migration_20270322_100000_blog_question_sets from './20270322_100000_blog_question_sets';
 import * as migration_20270325_100000_site_setup from './20270325_100000_site_setup';
-import * as migration_20270325_110000_integrations_gemini_key from './20270325_110000_integrations_gemini_key';
 import * as migration_20270324_100000_faq_votes from './20270324_100000_faq_votes';
 import * as migration_20270324_110000_breadcrumb_style from './20270324_110000_breadcrumb_style';
 import * as migration_20270318_200000_bid_json_column from './20270318_200000_bid_json_column';
@@ -1603,10 +1602,5 @@ export const migrations = [
     up: migration_20270325_100000_site_setup.up,
     down: migration_20270325_100000_site_setup.down,
     name: '20270325_100000_site_setup',
-  },
-  {
-    up: migration_20270325_110000_integrations_gemini_key.up,
-    down: migration_20270325_110000_integrations_gemini_key.down,
-    name: '20270325_110000_integrations_gemini_key',
   },
 ];
