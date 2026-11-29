@@ -19,7 +19,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [FRM](#cat-frm) | Forms, comments and spam | 11 |
 | [MEM](#cat-mem) | Members, companies and portal | 11 |
 | [MED](#cat-med) | Media and files | 10 |
-| [I18N](#cat-i18n) | Languages and translations | 13 |
+| [I18N](#cat-i18n) | Languages and translations | 17 |
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 82 |
@@ -1607,6 +1607,12 @@ _Date: 17 Nov 2026_
 ### FRM: Forms, comments and spam
 
 <a id="frm-001"></a>
+#### COM-052 · Checkout order summary element (23d leftover, 29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Checkout order summary element (23d leftover, 29 Nov 2026):** new visual editor element Checkout order summary (Commerce group, heading and Show the items options) shows the cart items and the live totals (discount, shipping, gift wrap, tax, gift cards, store credit, total, to pay by card). It reads the quote that `CheckoutExtras` already fetches from `/api/shop-quote` through a small shared store (`src/components/checkoutSummaryStore.ts`), so the checkout form's payment, shipping, coupon and address state is untouched. While the element is on the page the form hides its own totals; without it the form is unchanged. Code: `src/components/CheckoutSummary.tsx`, `wave74Defs.ts`, `Wave74Elements.tsx`, `tests/int/wave74-elements.int.spec.ts`. No migration. Closes Task 40.
+
 #### FRM-001 · Task 20 forms and embeds (31 Oct)
 
 _Date: 31 Oct 2026_
@@ -2020,6 +2026,42 @@ The tooltip text (`?`) of every field now looks up `desc.field.<config path>` (a
 
 **Where to find it:** /admin/settings/shop-extra-settings > Promo badges (hover the ? beside a field, switch admin language)
 
+<a id="i18n-014"></a>
+#### I18N-014 · Regions: domain currency and region choice
+
+_Date: 29 Nov 2026 · Original group: Task 16 (35a)_
+
+Regions stay as domains plus currency (no separate region entity): a domain already carries its language, and its currency hint is now used. When the shopper has not picked a currency in the switcher, the domain's `currencyHint` is the display currency, if that currency is enabled under Display currencies. The shopper's own choice always wins.
+
+**Where to find it:** /admin Domains > currency hint; storefront currency switcher
+
+<a id="i18n-015"></a>
+#### I18N-015 · More translatable text
+
+_Date: 29 Nov 2026 · Original group: Task 16 (35b)_
+
+On the Translations screen: event SEO title and description; site name and tagline; header menu and dropdown labels and the announcement bar; footer blurb, column titles, links, address and copyright line (listed as "Site text", shown in the visitor's language by the layout); form title, field labels, placeholders, help text, choice labels and messages (field names and choice values are never translated); post category and tag names, shop category names and product attribute names and values (listed as "Names", display only, so links, filters and variation matching keep using the stored name). A missing translation shows the original. Custom field text was already translatable.
+
+**Where to find it:** /admin Translations (types Site text, Names, Forms; open one and add a language)
+
+<a id="i18n-016"></a>
+#### I18N-016 · Email wording per language
+
+_Date: 29 Nov 2026 · Original group: Task 16 (35c)_
+
+The Email designer lists each email once per active language ("Password reset (French)"), starting from the built-in translation. Saving stores the subject and design for that language; the email goes out in the recipient's language using it, and a language with no saved version keeps the built-in translation. Reset returns to the built-in translation. Stored in the `languageWording` column of `eg_email_templates` (migration 20270326_100000_email_language_wording).
+
+**Where to find it:** /admin Email designer > Email to design (entries marked with a language)
+
+<a id="i18n-017"></a>
+#### I18N-017 · Hard-coded English check
+
+_Date: 29 Nov 2026 · Original group: Task 16 (35d)_
+
+`tests/int/hardcoded-english.int.spec.ts` counts literal English sentences in public components per file and fails when a file gains one beyond its baseline, so new visitor text has to go through the store text table. The existing sentences are the baseline; translate them and lower the counts over time.
+
+**Where to find it:** tests/int/hardcoded-english.int.spec.ts (run with the unit tests)
+
 <a id="cat-aff"></a>
 ### AFF: Affiliates, agencies and franchising
 
@@ -2112,6 +2154,15 @@ _Date: 17 Nov 2026 · Original group: Task 23 last leftovers (holds, countdown, 
 **Outbound clicks report (26d, built 17 Nov 2026).** Shop > Outbound clicks lists clicks on external and affiliate product buttons for all products over the last 30 days, by product and source. Code: `readAllClicks` in `src/features/ecommerce/outbound.ts`, `src/admin/views/OutboundClicksView.tsx`, nav entry in `navStructure.ts`. Live check: "Live check outbound clicks report (26d)".
 
 **Where to find it:** /admin/outbound-clicks (Shop group, Outbound clicks report, last 30 days)
+
+<a id="aff-012"></a>
+#### AFF-012 · Cloak switch and per-product disclosure (26d leftovers, built 29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 43 affiliate programs and referral tracking_
+
+**Cloak switch and per-product disclosure (26d leftovers, built 29 Nov 2026).** Shop > Outbound clicks has a shop-wide switch for cloaked `/go/<id>` Buy links (admin only, on by default). Each external product has Cloaked link (shop setting, on, off) and its own Disclosure line under External product, saved with its own button; a blank line uses the site text `store.affiliateDisclosure`. With cloaking off the button goes straight to the address and the click is not counted. Stored as one JSON row in `eg_kv` (key `outbound-links`, read cached 30 seconds, read only for external products) because `eg_shop_settings` and `_eg_products_v` are at the D1 column limit, so no migration. Code: `outboundLinks.ts`, `outboundShared.ts` (`normaliseOutboundLinks`, `resolveOutbound`), `/api/admin-outbound-links`, `OutboundCloakSwitch.tsx`, `OutboundLinkSettingsField.tsx`, `tests/int/outbound-link-settings.int.spec.ts`. Live check in Task 47.
+
+**Where to find it:** /admin/outbound-clicks (switch) and an external product's edit page (External product)
 
 <a id="aff-011"></a>
 #### AFF-011 · 22d Franchising, first version (built 17 Nov 2026)
@@ -3751,6 +3802,10 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ### 29 Nov 2026
 
 - [INT-020](#int-020) Task 11 11x Weather element uses the saved weather connection
+- [I18N-014](#i18n-014) Task 16 regions: domain currency, region choice
+- [I18N-015](#i18n-015) Task 16 more translatable text
+- [I18N-016](#i18n-016) Task 16 email wording per language
+- [I18N-017](#i18n-017) Task 16 hard-coded English check
 
 ### 28 Nov 2026
 
@@ -3880,6 +3935,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [ADM-037](#adm-037) Tasks 5 and 6 follow-ups (17 Nov)
 - [ADM-038](#adm-038) Task 10 activity log feed and release notes (17 Nov 2026)
 - [AFF-010](#aff-010) Outbound clicks report (26d, built 17 Nov 2026)
+- [AFF-012](#aff-012) Cloak switch and per-product disclosure (26d leftovers, built 29 Nov 2026)
 - [AFF-011](#aff-011) 22d Franchising, first version (built 17 Nov 2026)
 - [AFF-012](#aff-012) 17f Client reports, PDF and logo (built 17 Nov 2026)
 - [AFF-013](#aff-013) 17f Client reports, sections, dates and Google numbers (built 17 Nov 2026)
@@ -3932,6 +3988,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [COM-049](#com-049) 11e field mapping and update schedule (built 17 Nov 2026)
 - [COM-050](#com-050) 11e feed cache (built 17 Nov 2026)
 - [COM-051](#com-051) Task 11d wholesale mode (17 Nov)
+- [COM-052](#com-052) Checkout order summary element (23d leftover, 29 Nov 2026)
 - [EVT-005](#evt-005) Paid bookings (12b leftover, built 17 Nov 2026)
 - [EVT-006](#evt-006) Event places per person (12d leftover, built 17 Nov 2026)
 - [EVT-007](#evt-007) Appointments in the account portal (12b leftover, built 17 Nov 2026)
@@ -4742,6 +4799,7 @@ Checked against the code, not live.
 - Open-now cleanups (2026-11-26): bookings comments now cite the Bookings plan appendix (the `repo-issues` pointer no longer exists in code); `auditExport` added to the consent log, event RSVP, form submission, shop report and shop manifest CSV downloads (data view download not found in code, nothing to log). Not type-checked or tested here (no node_modules in this container); CI to confirm.
 - 16f FAQ related questions and FAQs in site search and suggest (2026-11-28): [SEO-028](#seo-028).
 - Task 6 votes, per-language types, events and products feeds, 16d breadcrumb style (2026-11-28): [SEO-029](#seo-029).
+- Cloak switch and per-product disclosure, 26d leftovers (2026-11-29): [AFF-012](#aff-012).
 
 
 #### SEO-021 · 16p Tap target check in the site audit (built 28 Nov 2026)
@@ -4752,3 +4810,8 @@ Checked against the code, not live.
 #### SEO-022 · 16l Plan diagram uses Spark (built 28 Nov 2026)
 
 **16l Plan diagram on Spark (built 28 Nov 2026).** The Site planner's Plan diagram is now a real nested list with class `spark-diagram-tree` (Spark Tree diagram), started with `startSpark()`, instead of hand drawn SVG. The status shows as a node tone (briefed info, drafted warning, done success; idea has none) and in the label. Without JS it stays a readable nested list; Spark adds role=tree, connectors and keyboard movement. The list remounts when the plan changes. `diagramLayout` stays in `plan.ts` (tested). Code: `src/features/sitePlanner/SitePlannerPanel.tsx`. Live check: open Settings > Site planner with a plan and check the diagram draws, changes as pages are edited, and the Spark script loads in the admin.
+
+
+#### SEO-023 · 16l Site planner screen restyle (built 29 Nov 2026)
+
+**16l Site planner screen on Shine tokens (built 29 Nov 2026).** The Site planner screen now uses cards, fields, buttons, status and alert styles in `src/features/sitePlanner/site-planner.css` (classes `sp-`), coloured with the Shine tokens (`--shine-*`) and falling back to the admin theme tokens so light and dark both work. Page cards keep drag and drop. No new strings, no migration. Code: `SitePlannerPanel.tsx`. Live check: Task 47, Site planner restyle.

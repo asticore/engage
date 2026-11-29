@@ -1,4 +1,5 @@
 import { withArchiveFeed } from '@/features/blog/feedLink'
+import { labelFor } from '@/features/multilingual/labelServer'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -66,7 +67,7 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
   const page = parsePage((await searchParams).page)
   const term = await load(slug).catch((): null => null)
   if (!term) return { title: 'Not found', robots: { index: false, follow: false } }
-  const meta = await buildMetadata({ title: term.name, path: categoryPath(term.slug, page, await readBlogBase()) })
+  const meta = await buildMetadata({ title: await labelFor('blog-category', term.name), path: categoryPath(term.slug, page, await readBlogBase()) })
   // Paged archives past page 1 stay out of the index; the canonical points at the page itself.
   const withFeed = await withArchiveFeed(meta, 'category', term.slug)
   return page > 1 ? { ...withFeed, robots: { index: false, follow: true } } : withFeed
@@ -100,7 +101,7 @@ export default async function CategoryArchivePage({ params, searchParams }: Para
     <div className="page-shell">
       {term.nodeId !== null && <BreadcrumbsElement items={categoryCrumbs('blog', term.tree, term.nodeId, blogBase)} separator=">" />}
       <div className="section-heading">
-        <h1>{term.name}</h1>
+        <h1>{await labelFor('blog-category', term.name)}</h1>
       </div>
       {term.nodeId !== null && subCategoryLinks('blog', term.tree, term.nodeId, blogBase).length > 0 && (
         <nav aria-label="Sub categories" className="mb-6 flex flex-wrap gap-4">

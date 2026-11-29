@@ -150,7 +150,7 @@ describe('cart price validation (server side)', () => {
     expect(view.options).toEqual([{ name: 'Size', values: ['S', 'M'] }])
     expect(view.variations.map((v) => v.id)).toEqual(['v1', 'v3'])
     expect(buildProductView({ productType: 'external', externalUrl: 'javascript:alert(1)' }).external).toBeNull()
-    expect(buildProductView({ productType: 'external', externalUrl: 'https://shop.example/x', buttonText: 'Buy now' }).external).toEqual({ url: 'https://shop.example/x', label: 'Buy now' })
+    expect(buildProductView({ productType: 'external', externalUrl: 'https://shop.example/x', buttonText: 'Buy now' }).external).toEqual({ url: 'https://shop.example/x', direct: 'https://shop.example/x', label: 'Buy now', disclosure: null })
   })
 })
 

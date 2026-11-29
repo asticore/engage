@@ -41,11 +41,24 @@ export async function FormBlockRenderer({
 
   if (!(await formsEnabled(engine))) return null
 
-  const doc =
+  const loaded =
     typeof form === 'object'
       ? await withDatasources(form as FormDoc)
       : await loadForm(engine as never, form as number | string)
 
+  // The form's own wording in the visitor's language (features/multilingual, the 'forms' source).
+  // Deferred import, like the engine: applyTranslations reaches the engine, which imports the config.
+  const { applyTranslations, currentRequestLocale } = await import('@/features/multilingual/applyTranslations')
+  const doc = loaded?.id
+    ? await (async () => {
+        try {
+          return await applyTranslations(loaded, 'forms', await currentRequestLocale())
+        } catch {
+          // No request to read a language from, or the lookup failed: show the form as written.
+          return loaded
+        }
+      })()
+    : loaded
   if (!doc?.id) return null
   // A draft is never shown to visitors; a form made before the builder has no status and counts as live.
   if (!isPublished(doc)) return null
