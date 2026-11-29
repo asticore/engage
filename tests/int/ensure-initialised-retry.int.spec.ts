@@ -39,12 +39,15 @@ vi.mock('@/migrations/runInternalMigrate', () => ({ runInternalMigrate: (...a: u
 vi.mock('@/seed/seedHomeAndTemplates', () => ({ seedHomeAndTemplates: (...a: unknown[]) => seedHomeAndTemplates(...a) }))
 vi.mock('@/features/security/defaultAdmin', () => ({ seedDefaultAdmin: (...a: unknown[]) => seedDefaultAdmin(...a) }))
 
-import { initialise } from '@/migrations/ensureInitialised'
+let initialise: typeof import('@/migrations/ensureInitialised').initialise
 
 const engine = {} as never
 
 describe('ensureInitialised - retry after partial first-run failure', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    // A fresh module each time: the retry counters are per isolate.
+    vi.resetModules()
+    ;({ initialise } = await import('@/migrations/ensureInitialised'))
     state.tables = new Set(['eg_migrations', 'eg_users', 'eg_pages', 'eg_error_log'])
     state.counts = { eg_migrations: 257, eg_users: 0, eg_pages: 0 }
     state.errorRows = []
@@ -83,17 +86,49 @@ describe('ensureInitialised - retry after partial first-run failure', () => {
     expect(seedDefaultAdmin).toHaveBeenCalledOnce()
   })
 
-  it('creates the admin even when the starter content fails, logs the error, and rethrows so it retries', async () => {
+  it('creates the admin even when the starter content fails, logs the error with its stack, and does not block', async () => {
+    seedHomeAndTemplates.mockRejectedValue(new Error('content boom'))
+    await expect(initialise(engine)).resolves.toBe(false)
+    await vi.waitFor(() => expect(state.errorRows).toHaveLength(1))
+    expect(seedDefaultAdmin).toHaveBeenCalledOnce()
+    expect(String(state.errorRows[0]?.[1])).toContain('seedHomeAndTemplates failed: content boom')
+  })
+
+  it('on a fresh database a failing starter content seed still rethrows so the next request retries', async () => {
+    state.tables = new Set()
+    state.counts = {}
     seedHomeAndTemplates.mockRejectedValue(new Error('content boom'))
     await expect(initialise(engine)).rejects.toThrow('content boom')
-    expect(seedDefaultAdmin).toHaveBeenCalledOnce()
-    expect(state.errorRows).toHaveLength(1)
-    expect(String(state.errorRows[0]?.[1])).toContain('seedHomeAndTemplates failed: content boom')
+  })
+
+  it('does not wait for a retry seed that never finishes', async () => {
+    seedHomeAndTemplates.mockReturnValue(new Promise(() => undefined))
+    await expect(initialise(engine)).resolves.toBe(false)
   })
 
   it('still tries the starter content when the admin seed fails', async () => {
     seedDefaultAdmin.mockRejectedValue(new Error('admin boom'))
     await expect(initialise(engine)).rejects.toThrow('admin boom')
-    expect(seedHomeAndTemplates).toHaveBeenCalledOnce()
+    await vi.waitFor(() => expect(seedHomeAndTemplates).toHaveBeenCalledOnce())
+  })
+
+  it('a second request never awaits the first request\'s setup promise, it reads the database instead', async () => {
+    const vitestFlag = process.env.VITEST
+    delete process.env.VITEST
+    try {
+      const { ensureInitialised } = await import('@/migrations/ensureInitialised')
+      state.tables = new Set()
+      state.counts = {}
+      runInternalMigrate.mockReturnValue(new Promise(() => undefined)) // the first request's migration never finishes
+      void ensureInitialised(engine)
+      await vi.waitFor(() => expect(runInternalMigrate).toHaveBeenCalledOnce())
+      // Meanwhile the database shows the setup done (as another isolate or the first request's writes would).
+      state.tables = new Set(['eg_migrations', 'eg_users', 'eg_pages', 'eg_error_log'])
+      state.counts = { eg_migrations: 260, eg_users: 1, eg_pages: 0 }
+      await expect(ensureInitialised(engine)).resolves.toBeUndefined()
+      expect(runInternalMigrate).toHaveBeenCalledOnce()
+    } finally {
+      process.env.VITEST = vitestFlag
+    }
   })
 })
