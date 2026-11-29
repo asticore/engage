@@ -1,8 +1,15 @@
 // @vitest-environment node
 // First login on a fresh install, against a real migrated and seeded D1: the start login must change its email and
 // password first, then set up two-step (when required), then reach the dashboard, with no step sending the user back.
-// Wipe .wrangler/state first when the local D1 already holds data.
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+
+// Its own in-memory D1, so no other spec sharing the local database can lock it or leave rows behind.
+vi.mock('@/cms/db/d1Binding', async () => {
+  const { getPlatformProxy } = await import('wrangler')
+  const proxy = await getPlatformProxy<{ D1: D1Database }>({ persist: false })
+  return { resolveD1Binding: async (): Promise<D1Database> => proxy.env.D1 }
+})
+
 
 import { firstLoginRedirect, type FirstLoginInput } from '@/features/security/firstLoginGate'
 import { isDefaultAdminEmail, DEFAULT_ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD } from '@/features/security/defaultAdmin'
