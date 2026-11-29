@@ -46,10 +46,16 @@ export function UpdateNotice() {
         if (live && body?.pending) setMigrate(true)
       })
       .catch((): void => undefined)
+    // While the one-time setup page is still open, the GitHub token is asked for there (connections step), not here.
+    const setupOpen = fetch('/api/admin-setup?scope=install', { cache: 'no-store', credentials: 'same-origin' })
+      .then((res) => (res.ok ? (res.json() as Promise<{ locked?: boolean }>) : null))
+      .then((body) => body !== null && body.locked === false)
+      .catch((): boolean => false)
     fetch('/api/admin-update-check', { cache: 'no-store' })
       .then((res) => (res.ok ? (res.json() as Promise<Check>) : null))
-      .then((body) => {
+      .then(async (body) => {
         if (!live || !body || !needsWorker(body)) return
+        if (await setupOpen) return
         try {
           if (window.localStorage.getItem(SEEN_KEY) === String(body.latest)) return
         } catch {
