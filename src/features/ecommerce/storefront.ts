@@ -49,7 +49,7 @@ export type ProductView = {
   /** Visible attributes that are information only. */
   details: Array<{ name: string; values: string[] }>
   variations: VariationView[]
-  external: { url: string; label: string } | null
+  external: { url: string; direct: string; label: string; disclosure: string | null } | null
   /** Fewest and most the buyer can order at once (max null means no limit). */
   qtyLimits: { min: number; max: number | null; step: number }
   /** Name your price (simple products): suggested and minimum amounts in whole dollars. */
@@ -156,7 +156,7 @@ export function buildProductView(product: ProductInput, now: Date = new Date(), 
     options: options.filter((option) => option.values.length > 0),
     details,
     variations,
-    external: type === 'external' && safeUrl(product.externalUrl) ? { url: outboundHref((product as { id?: number }).id, safeUrl(product.externalUrl) as string, true), label: (product.buttonText || 'Buy').slice(0, 40) } : null,
+    external: type === 'external' && safeUrl(product.externalUrl) ? { url: outboundHref((product as { id?: number }).id, safeUrl(product.externalUrl) as string, true), direct: safeUrl(product.externalUrl) as string, label: (product.buttonText || 'Buy').slice(0, 40), disclosure: null } : null,
     qtyLimits: { ...packagingLimits(product, typeof product.minQty === 'number' && product.minQty >= 1 ? Math.floor(product.minQty) : 1), max: typeof product.maxQty === 'number' && product.maxQty >= 1 ? Math.floor(product.maxQty) : null },
     buyerPrice: {
       enabled: type === 'simple' && (product.nameYourPrice === true || product.isDonation === true),

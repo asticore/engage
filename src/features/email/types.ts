@@ -141,4 +141,6 @@ export type SmsSettingsDoc = {
   testPhone?: string | null
   /** Off by default. When on, a shipped order sends one text (src/features/sms/shippedText.ts). */
   shippedOrderText?: boolean | number | null
+  /** Off by default. When on, a parcel out for delivery sends one text (src/features/sms/shippedText.ts). */
+  outForDeliveryText?: boolean | number | null
 }

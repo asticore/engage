@@ -20,6 +20,15 @@ export const WAVE74_ELEMENTS: ElementDef[] = [
     defaultProps: () => ({}),
   },
   {
+    type: 'checkout-summary', label: 'Checkout order summary', icon: String.fromCodePoint(0x1f9fe), category: 'commerce',
+    description: 'The order summary for the checkout page: the items and the live totals (discount, shipping, tax, gift cards, total). Place it beside the Checkout form; the form then hides its own totals.',
+    fields: [
+      { name: 'heading', label: 'Heading', type: 'text' },
+      { name: 'showItems', label: 'Show the items', type: 'checkbox' },
+    ],
+    defaultProps: () => ({ heading: 'Order summary', showItems: true }),
+  },
+  {
     type: 'mini-cart', label: 'Mini cart', icon: String.fromCodePoint(0x1f6cd), category: 'commerce',
     description: 'A cart button that opens the cart drawer or dropdown (Shop settings). With the page option it opens the cart page.',
     fields: [

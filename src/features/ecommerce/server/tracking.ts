@@ -77,7 +77,13 @@ export async function recordTracking(engine: TrackEngine, orderId: number | stri
   const data: Doc = { shipments: next, ...(allDelivered && order.status === 'processing' ? { status: 'completed' } : {}) }
   await engine.update({ collection: 'orders', id: orderId, data, overrideAccess: true })
   const latest = tracking.events[tracking.events.length - 1]?.text ?? ''
-  for (const kind of merged.emails) await emailCustomer(engine, order, shipments[index], kind, latest)
+  for (const kind of merged.emails) {
+    await emailCustomer(engine, order, shipments[index], kind, latest)
+    if (kind === 'outForDelivery') {
+      const { sendOutForDeliveryText } = await import('@/features/sms/shippedText')
+      await sendOutForDeliveryText(engine as never, order, shipments[index]).catch((): null => null)
+    }
+  }
   return true
 }
 

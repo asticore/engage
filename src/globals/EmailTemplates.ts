@@ -184,5 +184,7 @@ export const EmailTemplates: GlobalConfig = {
     ),
     // Designed layout for each email (Email design page). Stored as a list of blocks; hidden here, edited on the designer.
     ...DESIGN_FIELDS,
+    // Owner-edited wording and design per language (src/features/email/languageWording.ts). Hidden; edited on the designer.
+    { name: 'languageWording', type: 'json' as const, admin: { hidden: true } },
   ],
 }

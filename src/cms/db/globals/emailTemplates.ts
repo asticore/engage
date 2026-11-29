@@ -30,6 +30,7 @@ export type EmailTemplatesDoc = {
   trackingOutForDelivery?: TemplateGroup
   trackingDelivered?: TemplateGroup
   trackingException?: TemplateGroup
+  languageWording?: unknown
   updatedAt: string
   createdAt: string
 }
