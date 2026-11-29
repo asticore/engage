@@ -182,6 +182,14 @@ export const Users: CollectionConfig = {
       admin: { hidden: true, readOnly: true },
     },
     {
+      // The verified mobile number (international format) used for SMS codes as a second step. Set only
+      // by the confirm step of SMS enrolment, never typed in here.
+      name: 'twoFactorPhone',
+      type: 'text',
+      access: { read: () => false, update: () => false, create: () => false },
+      admin: { hidden: true, readOnly: true },
+    },
+    {
       // The language this person sees the admin in. Automatic (null or 'auto')
       // follows the browser; see src/features/uiStrings/locales.ts. Each user
       // may set their own; an admin may set anyone's from the Users edit screen.

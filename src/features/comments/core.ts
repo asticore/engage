@@ -8,7 +8,13 @@ export const COMMENT_STATUSES: readonly CommentStatus[] = ['pending', 'approved'
 export type ModerationMode = 'all' | 'first' | 'rules' | 'open'
 export const MODERATION_MODES: readonly ModerationMode[] = ['all', 'first', 'rules', 'open']
 
+export type RefType = 'post' | 'page' | 'product'
+export const REF_TYPES: readonly RefType[] = ['post', 'page', 'product']
 export const MAX_CONTENT = 2000
+/** How long a signed-in commenter can edit or delete their own comment, when the setting is on. */
+export const OWN_EDIT_MINUTES = 30
+/** Reports from different visitors before a comment goes back to Pending on its own. */
+export const AUTO_HOLD_REPORTS = 3
 export const MAX_NAME = 60
 
 export type CommentSettings = {
@@ -22,9 +28,39 @@ export type CommentSettings = {
   closeAfterDays: number
   /** One word or phrase per line. A comment containing one is marked spam. */
   blockedWords: string
+  /** Email the admins when a comment waits for approval. */
+  moderatorEmail: boolean
+  /** Show a Gravatar picture (a hash of the email, never the email) instead of initials. Off by default for privacy. */
+  gravatar: boolean
+  /** Newest comments first at the top level. */
+  newestFirst: boolean
+  /** Top-level comments per page. 0 shows all. */
+  perPage: number
+  /** Email the post author and the person replied to when a comment is published. */
+  notifyAuthors: boolean
+  /** Let a signed-in person edit or delete their own comment for a short time. */
+  allowOwnEdit: boolean
+  /** Emails, domains (example.com or @example.com) and phrases, one per line. A match is refused. */
+  banned: string
+  /** Items with comments closed, as `type:id` separated by commas (for example `post:12,page:3`). */
+  closedItems: string
 }
 
-export const DEFAULT_COMMENT_SETTINGS: CommentSettings = { mode: 'all', signedInAuto: false, maxDepth: 3, closeAfterDays: 0, blockedWords: '' }
+export const DEFAULT_COMMENT_SETTINGS: CommentSettings = {
+  mode: 'all',
+  signedInAuto: false,
+  maxDepth: 3,
+  closeAfterDays: 0,
+  blockedWords: '',
+  moderatorEmail: true,
+  gravatar: false,
+  newestFirst: false,
+  perPage: 0,
+  notifyAuthors: true,
+  allowOwnEdit: false,
+  banned: '',
+  closedItems: '',
+}
 
 export const clampInt = (value: unknown, min: number, max: number, fallback: number): number => {
   const n = Math.floor(Number(value))
@@ -39,7 +75,75 @@ export function cleanSettings(raw: Partial<Record<keyof CommentSettings, unknown
     maxDepth: clampInt(raw?.maxDepth, 1, 5, DEFAULT_COMMENT_SETTINGS.maxDepth),
     closeAfterDays: clampInt(raw?.closeAfterDays, 0, 3650, 0),
     blockedWords: typeof raw?.blockedWords === 'string' ? raw.blockedWords.slice(0, 2000) : '',
+    moderatorEmail: raw?.moderatorEmail === undefined ? true : raw.moderatorEmail === true,
+    gravatar: raw?.gravatar === true,
+    newestFirst: raw?.newestFirst === true,
+    perPage: clampInt(raw?.perPage, 0, 100, 0),
+    notifyAuthors: raw?.notifyAuthors === undefined ? true : raw.notifyAuthors === true,
+    allowOwnEdit: raw?.allowOwnEdit === true,
+    banned: typeof raw?.banned === 'string' ? raw.banned.slice(0, 4000) : '',
+    closedItems: cleanClosedItems(raw?.closedItems),
   }
+}
+
+export const refKey = (type: string, id: number): string => `${type}:${id}`
+
+/** Keeps only valid `type:id` pairs, no repeats, at most 500. */
+export function cleanClosedItems(raw: unknown): string {
+  if (typeof raw !== 'string') return ''
+  const seen = new Set<string>()
+  for (const part of raw.split(',')) {
+    const [type, idText] = part.trim().split(':')
+    const id = Math.floor(Number(idText))
+    if (REF_TYPES.includes(type as RefType) && Number.isFinite(id) && id > 0) seen.add(refKey(type, id))
+    if (seen.size >= 500) break
+  }
+  return [...seen].join(',')
+}
+
+export const isItemClosed = (closedItems: string, type: string, id: number): boolean => closedItems.split(',').includes(refKey(type, id))
+
+export function setItemClosed(closedItems: string, type: string, id: number, closed: boolean): string {
+  const set = new Set(closedItems.split(',').filter(Boolean))
+  if (closed) set.add(refKey(type, id))
+  else set.delete(refKey(type, id))
+  return cleanClosedItems([...set].join(','))
+}
+
+/** True when the email, its domain or the text matches a line of the ban list. */
+export function isBanned(banned: string, email: string, text = ''): boolean {
+  const mail = email.trim().toLowerCase()
+  const domain = mail.split('@')[1] ?? ''
+  const body = text.toLowerCase()
+  return banned
+    .split('\n')
+    .map((l) => l.trim().toLowerCase())
+    .filter(Boolean)
+    .some((l) => {
+      if (l.includes('@') && !l.startsWith('@')) return mail === l
+      const d = l.replace(/^@/, '')
+      return domain === d || domain.endsWith(`.${d}`) || (l.includes(' ') && body.includes(l))
+    })
+}
+
+/** True while a comment is still inside the window where its writer may change it. */
+export function canEditOwn(createdAt: string, now: Date): boolean {
+  const t = Date.parse(createdAt)
+  return Number.isFinite(t) && now.getTime() - t <= OWN_EDIT_MINUTES * 60_000
+}
+
+/** One page of top-level comments. perPage 0 returns all. Replies travel with their parent. */
+export function paginate<T>(roots: readonly T[], page: number, perPage: number): { items: T[]; page: number; pages: number } {
+  if (!perPage) return { items: [...roots], page: 1, pages: 1 }
+  const pages = Math.max(1, Math.ceil(roots.length / perPage))
+  const p = clampInt(page, 1, pages, 1)
+  return { items: roots.slice((p - 1) * perPage, p * perPage), page: p, pages }
+}
+
+/** A SHA-256 of the trimmed, lowercase email, which Gravatar accepts instead of the email itself. */
+export async function gravatarHash(email: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email.trim().toLowerCase()))
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
 export type NewComment = { name: string; email: string; content: string }
@@ -89,7 +193,7 @@ export function isClosed(closeAfterDays: number, publishedAt: string | null | un
   return Number.isFinite(t) && now.getTime() - t > closeAfterDays * 86_400_000
 }
 
-export type PublicComment = { id: number; parentId: number | null; name: string; content: string; createdAt: string; fromTeam: boolean }
+export type PublicComment = { id: number; parentId: number | null; name: string; content: string; createdAt: string; fromTeam: boolean; avatar?: string; mine?: boolean; edited?: boolean }
 export type CommentNode = PublicComment & { replies: CommentNode[] }
 
 /** Builds the thread. Replies deeper than maxDepth are shown under the deepest allowed comment. Oldest first. */

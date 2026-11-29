@@ -1,6 +1,7 @@
 import { fetchJson } from './http'
+import { ausPostTrack } from './carrier-tracking'
 import { checkAusPostAccount, createAusPostLabel, hasAnyLabelKey, labelCredsFrom, LABEL_KEY_NAMES, missingLabelKeys } from './auspost-labels'
-import type { CarrierAdapter, CarrierCredentials, ConnectionResult, LabelRequest, LabelResult, RateQuote, RateRequest } from './types'
+import type { CarrierAdapter, CarrierCredentials, ConnectionResult, LabelRequest, LabelResult, RateQuote, RateRequest, TrackingLookup } from './types'
 
 const PAC = 'https://digitalapi.auspost.com.au/postage/parcel/domestic/service.json'
 
@@ -18,6 +19,10 @@ const asList = <T>(v: T[] | T | undefined): T[] => (Array.isArray(v) ? v : v ? [
  */
 export class AusPostAdapter implements CarrierAdapter {
   readonly id = 'auspost' as const
+
+  async track(creds: CarrierCredentials, shipment: TrackingLookup) {
+    return ausPostTrack(creds, shipment)
+  }
 
   private async price(key: string, from: string, to: string, p: { lengthCm: number; widthCm: number; heightCm: number; weightKg: number }) {
     const q = new URLSearchParams({

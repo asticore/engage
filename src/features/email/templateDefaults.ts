@@ -7,6 +7,8 @@
  * Tags are written with double braces, e.g. {{link}}. Renderer: renderTemplate.ts.
  */
 
+import { TRACKING_EMAILS } from '@/features/ecommerce/lib/tracking'
+
 export type EmailTemplateKey =
   | 'accountReset'
   | 'accountAlreadyRegistered'
@@ -29,6 +31,9 @@ export type EmailTemplateKey =
   | 'quoteCounter'
   | 'quoteAccepted'
   | 'quoteDeclined'
+  | 'trackingOutForDelivery'
+  | 'trackingDelivered'
+  | 'trackingException'
 
 export type EmailTemplate = { subject: string; body: string }
 
@@ -154,4 +159,7 @@ export const EMAIL_TEMPLATE_DEFAULTS: Record<EmailTemplateKey, EmailTemplate> = 
     subject: 'Quote {{number}} declined by {{name}}',
     body: '{{name}} declined quote {{number}}.',
   },
+  trackingOutForDelivery: TRACKING_EMAILS.outForDelivery,
+  trackingDelivered: TRACKING_EMAILS.delivered,
+  trackingException: TRACKING_EMAILS.exception,
 }

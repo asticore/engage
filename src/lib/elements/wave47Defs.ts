@@ -31,7 +31,7 @@ export const WAVE47_ELEMENTS: ElementDef[] = [
     fields: [
       select('media', 'Media', labelled([['none', 'None'], ['icon', 'Icon'], ['image', 'Image']]), { helpText: 'Show an icon or a picture at the top (or beside the text).' }),
       { name: 'icon', label: 'Icon (when Media is Icon)', type: 'icon', iconSet: 'builtin', showIf: WHEN_ICON },
-      { name: 'image', label: 'Image (when Media is Image)', type: 'media', showIf: WHEN_IMAGE },
+      { name: 'image', label: 'Image (when Media is Image)', type: 'media', supportsMergeTags: true, showIf: WHEN_IMAGE },
       { ...select('imageRatio', 'Image shape', labelled([['auto', 'Original'], ['1:1', '1:1'], ['4:3', '4:3'], ['16:9', '16:9']])), showIf: WHEN_IMAGE },
       { ...select('imageFit', 'Image fit', opts('cover', 'contain')), showIf: WHEN_IMAGE },
       text('title', 'Title'),

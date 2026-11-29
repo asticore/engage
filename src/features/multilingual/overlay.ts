@@ -4,6 +4,7 @@ import { isBlockFieldPath, writeBlockField } from './blockText'
 import { parseRichTextPath, writeRichTextNode } from './richText'
 import { parseTierPath, writeTierText } from '@/features/editScreens/tiers'
 import { publishIndex, publishableText } from './availability'
+import { setAtPath } from './globalText'
 import type { MultilingualSettings } from './settings'
 
 /**
@@ -75,6 +76,8 @@ function withValueAtPath<T>(document: T, path: string, value: unknown): T {
     const base = document as Record<string, unknown>
     return { ...base, ticketTiers: writeTierText(base.ticketTiers, tier.id, tier.field, String(value)) } as T
   }
+  // A path through an array (`fields.0.label`) is set by position; spreading an array would turn it into an object.
+  if (path.split('.').some((part) => /^\d+$/.test(part)) && typeof value === 'string') return setAtPath(document, path, value)
   const [head, ...rest] = path.split('.')
   if (head === undefined) return document
   const base = (document && typeof document === 'object' ? document : {}) as Record<string, unknown>

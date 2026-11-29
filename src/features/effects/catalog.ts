@@ -91,3 +91,22 @@ export function applyEffect(
   }
   return { cssClasses: classes.join(' ') || undefined, customAttrs: attrs.join('\n') || undefined }
 }
+
+/** Shine skeleton placeholders (Shine widgets add-on). Each adds `skeleton` plus one shape class. */
+export const SKELETON_SHAPES: { id: string; label: string }[] = [
+  { id: 'skeleton-text', label: 'Text line' },
+  { id: 'skeleton-title', label: 'Title' },
+  { id: 'skeleton-avatar', label: 'Avatar' },
+  { id: 'skeleton-card', label: 'Card' },
+  { id: 'skeleton-line', label: 'Divider line' },
+]
+
+export const currentSkeleton = (cssClasses: string | undefined): string => SKELETON_SHAPES.find((s) => splitClasses(cssClasses).includes(s.id))?.id ?? ''
+
+/** The new `cssClasses` after choosing a skeleton shape (empty string removes it); other classes are kept. */
+export function applySkeleton(cssClasses: string | undefined, shape: string): string | undefined {
+  const drop = new Set(['skeleton', ...SKELETON_SHAPES.map((x) => x.id)])
+  const classes = splitClasses(cssClasses).filter((c) => !drop.has(c))
+  if (SKELETON_SHAPES.some((x) => x.id === shape)) classes.push('skeleton', shape)
+  return classes.slice(-MAX_CLASSES).join(' ') || undefined
+}

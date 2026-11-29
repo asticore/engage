@@ -49,7 +49,7 @@ export type ProductView = {
   /** Visible attributes that are information only. */
   details: Array<{ name: string; values: string[] }>
   variations: VariationView[]
-  external: { url: string; label: string } | null
+  external: { url: string; direct: string; label: string; disclosure: string | null } | null
   /** Fewest and most the buyer can order at once (max null means no limit). */
   qtyLimits: { min: number; max: number | null; step: number }
   /** Name your price (simple products): suggested and minimum amounts in whole dollars. */
@@ -67,6 +67,8 @@ export type ProductView = {
 export type BuildOptions = {
   /** The shop-wide pre-order switch. On unless false. */
   preorders?: boolean
+  /** Storefront text lookup for the visitor's language (service rows). English when absent. */
+  t?: import('./lib/service').ServiceT
   /** The shop-wide add-on switch. On unless false. */
   addOnsOn?: boolean
   /** Product page notes from the live pricing rules (lib/pricingRules.ts productPageNotes). */
@@ -134,7 +136,7 @@ export function buildProductView(product: ProductInput, now: Date = new Date(), 
       values: splitValues(row.values) as string[],
     }))
     .filter((row) => row.name && row.values.length > 0)
-  details.unshift(...serviceDetails(product as never))
+  details.unshift(...serviceDetails(product as never, buildOptions.t))
 
   const price = type === 'variable' && prices.length > 0 ? Math.min(...prices) : own.price
   return {
@@ -154,7 +156,7 @@ export function buildProductView(product: ProductInput, now: Date = new Date(), 
     options: options.filter((option) => option.values.length > 0),
     details,
     variations,
-    external: type === 'external' && safeUrl(product.externalUrl) ? { url: outboundHref((product as { id?: number }).id, safeUrl(product.externalUrl) as string, true), label: (product.buttonText || 'Buy').slice(0, 40) } : null,
+    external: type === 'external' && safeUrl(product.externalUrl) ? { url: outboundHref((product as { id?: number }).id, safeUrl(product.externalUrl) as string, true), direct: safeUrl(product.externalUrl) as string, label: (product.buttonText || 'Buy').slice(0, 40), disclosure: null } : null,
     qtyLimits: { ...packagingLimits(product, typeof product.minQty === 'number' && product.minQty >= 1 ? Math.floor(product.minQty) : 1), max: typeof product.maxQty === 'number' && product.maxQty >= 1 ? Math.floor(product.maxQty) : null },
     buyerPrice: {
       enabled: type === 'simple' && (product.nameYourPrice === true || product.isDonation === true),

@@ -68,3 +68,52 @@ describe('moderator email', () => {
     expect(m.text).toContain('https://s/admin/comments')
   })
 })
+
+import { canEditOwn, cleanClosedItems, cleanSettings as cleanS, gravatarHash, isBanned, isItemClosed, paginate, setItemClosed } from '@/features/comments/core'
+import { authorMailText, replyMailText } from '@/features/comments/moderatorMail'
+
+describe('comments part 2 rules', () => {
+  it('defaults the new settings to the safe side', () => {
+    const s = cleanS({})
+    expect(s).toMatchObject({ moderatorEmail: true, gravatar: false, newestFirst: false, perPage: 0, notifyAuthors: true, allowOwnEdit: false, banned: '', closedItems: '' })
+  })
+  it('keeps only valid closed items and toggles them', () => {
+    expect(cleanClosedItems('post:1, page:2,bogus:3,post:x,post:1,product:9')).toBe('post:1,page:2,product:9')
+    let closed = setItemClosed('', 'post', 5, true)
+    expect(isItemClosed(closed, 'post', 5)).toBe(true)
+    expect(isItemClosed(closed, 'page', 5)).toBe(false)
+    closed = setItemClosed(closed, 'post', 5, false)
+    expect(closed).toBe('')
+  })
+  it('bans an email, a domain with or without @, a subdomain and a phrase', () => {
+    const list = 'bad@x.com\n@spam.io\nfree-money.net\nbuy cheap pills'
+    expect(isBanned(list, 'BAD@x.com')).toBe(true)
+    expect(isBanned(list, 'good@x.com')).toBe(false)
+    expect(isBanned(list, 'a@spam.io')).toBe(true)
+    expect(isBanned(list, 'a@mail.free-money.net')).toBe(true)
+    expect(isBanned(list, 'a@ok.com', 'Please BUY CHEAP PILLS now')).toBe(true)
+    expect(isBanned('', 'a@ok.com', 'anything')).toBe(false)
+  })
+  it('allows own edits for 30 minutes only', () => {
+    const now = new Date('2026-11-30T10:00:00.000Z')
+    expect(canEditOwn('2026-11-30T09:45:00.000Z', now)).toBe(true)
+    expect(canEditOwn('2026-11-30T09:20:00.000Z', now)).toBe(false)
+    expect(canEditOwn('nonsense', now)).toBe(false)
+  })
+  it('pages the top level', () => {
+    const roots = [1, 2, 3, 4, 5]
+    expect(paginate(roots, 1, 0)).toEqual({ items: roots, page: 1, pages: 1 })
+    expect(paginate(roots, 2, 2)).toEqual({ items: [3, 4], page: 2, pages: 3 })
+    expect(paginate(roots, 99, 2).page).toBe(1)
+  })
+  it('hashes the email for Gravatar without leaking it', async () => {
+    const h = await gravatarHash('  Ann@Example.com ')
+    expect(h).toMatch(/^[0-9a-f]{64}$/)
+    expect(h).toBe(await gravatarHash('ann@example.com'))
+    expect(h).not.toContain('ann')
+  })
+  it('writes the reply and author notices', () => {
+    expect(replyMailText({ name: 'Bo', content: 'hi', title: 'Post' }, 'https://s/p#comment-1').text).toContain('https://s/p#comment-1')
+    expect(authorMailText({ name: 'Bo', content: 'hi', title: 'Post' }, 'https://s/p').subject).toContain('Post')
+  })
+})

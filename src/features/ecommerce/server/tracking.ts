@@ -1,4 +1,5 @@
-import { fillTemplate } from '@/features/email/renderTemplate'
+import { fillTemplate, type RenderedEmail } from '@/features/email/renderTemplate'
+import type { EmailTemplateKey } from '@/features/email/templateDefaults'
 import { textToHtml } from '@/features/email/renderTemplate'
 import { sendEmail } from '@/features/email'
 
@@ -17,6 +18,20 @@ export type TrackEngine = {
 type Shipment = { id?: string; carrier?: string; trackingNumber?: string; carrierRef?: string; trackingUrl?: string; tracking?: Tracking } & Doc
 
 const shipmentsOf = (order: Doc): Shipment[] => (Array.isArray(order.shipments) ? (order.shipments as Shipment[]) : [])
+
+const TEMPLATE_KEY: Record<NotifyKind, EmailTemplateKey> = { outForDelivery: 'trackingOutForDelivery', delivered: 'trackingDelivered', exception: 'trackingException' }
+
+/** The email in the wording and design set in Email templates, else the built-in wording. */
+async function mailFor(engine: TrackEngine, kind: NotifyKind, values: Record<string, string>): Promise<RenderedEmail> {
+  try {
+    const { renderEmailTemplate } = await import('@/features/email/templateLoad')
+    return await renderEmailTemplate(TEMPLATE_KEY[kind], values, engine as never)
+  } catch {
+    const t = TRACKING_EMAILS[kind]
+    const text = fillTemplate(t.body, values)
+    return { subject: fillTemplate(t.subject, values), text, html: textToHtml(text) }
+  }
+}
 
 /** Tells the customer about a tracking change, unless the shop turned these emails off (Shop switches). Never throws. */
 async function emailCustomer(engine: TrackEngine, order: Doc, shipment: Shipment, kind: NotifyKind, latest: string): Promise<void> {
@@ -37,9 +52,8 @@ async function emailCustomer(engine: TrackEngine, order: Doc, shipment: Shipment
       latest,
       site_name: site?.siteName ?? '',
     }
-    const t = TRACKING_EMAILS[kind]
-    const text = fillTemplate(t.body, values)
-    await sendEmail({ to, template: `order.tracking-${kind}`, subject: fillTemplate(t.subject, values).replace(/[\r\n]+/g, ' '), text, html: textToHtml(text) })
+    const mail = await mailFor(engine, kind, values)
+    await sendEmail({ to, template: `order.tracking-${kind}`, subject: mail.subject.replace(/[\r\n]+/g, ' '), text: mail.text, html: mail.html })
   } catch {
     // The tracking record is saved; the email is a courtesy.
   }
@@ -58,9 +72,18 @@ export async function recordTracking(engine: TrackEngine, orderId: number | stri
   const merged = mergeTracking(shipments[index].tracking, update, now)
   const tracking: Tracking = opts.polled ? { ...merged.tracking, polledAt: now.toISOString() } : merged.tracking
   const next = shipments.map((s, i) => (i === index ? { ...s, tracking } : s))
-  await engine.update({ collection: 'orders', id: orderId, data: { shipments: next }, overrideAccess: true })
+  // Every parcel delivered: the order is complete (only from processing; a refunded, held or cancelled order is left alone).
+  const allDelivered = next.length > 0 && next.every((s) => s.tracking?.status === 'delivered')
+  const data: Doc = { shipments: next, ...(allDelivered && order.status === 'processing' ? { status: 'completed' } : {}) }
+  await engine.update({ collection: 'orders', id: orderId, data, overrideAccess: true })
   const latest = tracking.events[tracking.events.length - 1]?.text ?? ''
-  for (const kind of merged.emails) await emailCustomer(engine, order, shipments[index], kind, latest)
+  for (const kind of merged.emails) {
+    await emailCustomer(engine, order, shipments[index], kind, latest)
+    if (kind === 'outForDelivery') {
+      const { sendOutForDeliveryText } = await import('@/features/sms/shippedText')
+      await sendOutForDeliveryText(engine as never, order, shipments[index]).catch((): null => null)
+    }
+  }
   return true
 }
 

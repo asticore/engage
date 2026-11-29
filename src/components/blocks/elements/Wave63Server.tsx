@@ -9,6 +9,7 @@ import { pickSeparator, resolveBreadcrumbsFor } from '@/features/seo/breadcrumbS
 import { getSeoContext } from '@/features/seo/settings'
 import { localizeForRequest } from '@/features/multilingual/requestLinkLocale'
 import { loopItemOf } from '@/features/siteTemplates/loopGrid'
+import { PostComments } from '@/features/comments/components/CommentsSection.server'
 
 /** Wave 63 template widgets. Async server components reading the per-request block context (public data only). */
 
@@ -27,6 +28,14 @@ export async function PostTitleElement(props: P): Promise<React.ReactElement | n
   if (!title) return null
   const tag = HEADINGS.has(str(props.level)) ? str(props.level) : 'h1'
   return React.createElement(tag, { className: 'post-title' }, title)
+}
+
+/** The comment list and form for the post, page or product being viewed. Nothing outside those templates, or while Comments is off. */
+export async function PostCommentsElement(): Promise<React.ReactElement | null> {
+  const c = getBlockContext()
+  const ref = c.commentRef ?? (typeof c.product?.id === 'number' ? { type: 'product' as const, id: c.product.id } : null)
+  if (!ref || !Number.isFinite(ref.id) || ref.id <= 0) return null
+  return <PostComments postId={ref.id} refType={ref.type} />
 }
 
 export async function PostFeaturedImageElement(props: P): Promise<React.ReactElement | null> {
@@ -143,6 +152,7 @@ export async function ArchiveGridElement(props: P): Promise<React.ReactElement |
 
 export const WAVE63_COMPONENTS: Record<string, React.ComponentType<P>> = {
   breadcrumbs: ManualBreadcrumbsElement as unknown as React.ComponentType<P>,
+  'post-comments': PostCommentsElement as unknown as React.ComponentType<P>,
   'post-title': PostTitleElement as unknown as React.ComponentType<P>,
   'post-featured-image': PostFeaturedImageElement as unknown as React.ComponentType<P>,
   'post-excerpt': PostExcerptElement as unknown as React.ComponentType<P>,

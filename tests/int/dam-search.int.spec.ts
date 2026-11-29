@@ -22,6 +22,17 @@ describe('search filters', () => {
   })
 })
 
+describe('search query without the asset manager', () => {
+  it('uses only the media table and ignores rights filters', () => {
+    const f = { ...EMPTY_FILTERS, q: 'beach', type: 'image' as const, status: 'draft' as const, licence: 'expired' as const, collectionId: 3, meta: { shoot: 'x' } }
+    const q = buildSearch(f, { ...ctx, light: true }, 1, 48)
+    expect(q.sql).not.toContain('eg_media_assets')
+    expect(q.sql).not.toMatch(/\ba\./)
+    expect(q.sql).toContain('m.filename')
+    expect(q.countSql).not.toContain('eg_media_assets')
+  })
+})
+
 describe('search query', () => {
   it('selects everything newest first when there is no filter', () => {
     const q = buildSearch(EMPTY_FILTERS, ctx, 1, 48)

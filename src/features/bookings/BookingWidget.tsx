@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 
+import { useStoreText } from '@/features/uiStrings/StoreTextsContext'
+
 type Day = { date: string; slots: { start: string; local: string }[] }
 type Data = { type: { title: string; description: string; durationMinutes: number; locationText: string }; timeZone: string; days: Day[] }
 
@@ -9,6 +11,7 @@ const dayLabel = (date: string): string => new Intl.DateTimeFormat('en-AU', { we
 
 /** Pick a day, pick a time, give your details. The times come from the server and are checked again when you book. */
 export function BookingWidget({ slug }: { slug: string }) {
+  const t = useStoreText()
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState('')
   const [date, setDate] = useState('')
@@ -60,9 +63,9 @@ export function BookingWidget({ slug }: { slug: string }) {
     return (
       <div className="card">
         <div className="card-body stack">
-          <strong>You are booked. Booking number {done.number}.</strong>
-          <p>We have emailed your confirmation with a link to add it to your calendar or cancel.</p>
-          {done.manageUrl ? <a className="btn" href={done.manageUrl}>Manage this booking</a> : null}
+          <strong>{t('store.booking.booked', { number: done.number })}</strong>
+          <p>{t('store.booking.emailed')}</p>
+          {done.manageUrl ? <a className="btn" href={done.manageUrl}>{t('store.booking.manage')}</a> : null}
         </div>
       </div>
     )
