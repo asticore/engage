@@ -15,7 +15,7 @@ export const THEME_STORAGE_KEY = 'ac-theme'
 /**
  * Script text injected as-is. It reads localStorage inside try/catch so a
  * blocked or throwing storage (private window, disabled site data) falls back
- * to 'auto'. When the script and ThemeContext disagree, this script wins
+ * to the light default. A person who never chose a theme gets light; only an explicit 'auto' follows the OS. When the script and ThemeContext disagree, this script wins
  * because it runs first.
  */
 export const THEME_SCRIPT = [
@@ -27,10 +27,12 @@ export const THEME_SCRIPT = [
   '    stored = null;',
   '  }',
   '  var root = document.documentElement;',
-  "  if (stored === 'light' || stored === 'dark') {",
+  "  if (stored === 'dark') {",
   '    root.dataset.theme = stored;',
-  '  } else {',
+  "  } else if (stored === 'auto') {",
   '    delete root.dataset.theme;',
+  '  } else {',
+  "    root.dataset.theme = 'light';",
   '  }',
   '})();',
 ].join('\n')

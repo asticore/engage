@@ -44,7 +44,7 @@ const themeStore = createStorageStore(STORAGE_KEY)
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const stored = useStoredString(themeStore)
-  const theme: ThemePref = isThemePref(stored) ? stored : 'auto'
+  const theme: ThemePref = isThemePref(stored) ? stored : 'light'
 
   useEffect(() => {
     if (theme === 'auto') {

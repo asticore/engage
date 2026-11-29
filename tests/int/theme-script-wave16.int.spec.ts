@@ -61,19 +61,16 @@ describe('admin pre-paint theme script', () => {
     expect('theme' in documentElement.dataset).toBe(false)
   })
 
-  it('removes data-theme when nothing is stored', () => {
-    const dataset = { theme: 'light' as string | undefined }
-    const documentElement = { dataset }
-    new Function('window', 'document', THEME_SCRIPT)({ localStorage: storageWith(null) }, { documentElement })
-    expect('theme' in documentElement.dataset).toBe(false)
+  it('defaults to light when nothing is stored, even on a dark OS', () => {
+    expect(runScript(storageWith(null)).theme).toBe('light')
   })
 
-  it('treats unknown stored values as auto', () => {
-    expect('theme' in runScript(storageWith('purple'))).toBe(false)
-    expect('theme' in runScript(storageWith(''))).toBe(false)
+  it('treats unknown stored values as the light default', () => {
+    expect(runScript(storageWith('purple')).theme).toBe('light')
+    expect(runScript(storageWith('')).theme).toBe('light')
   })
 
-  it('does not throw when localStorage access throws, and falls back to auto', () => {
+  it('does not throw when localStorage access throws, and falls back to light', () => {
     const throwing = () => {
       throw new Error('SecurityError: storage disabled')
     }
@@ -81,7 +78,7 @@ describe('admin pre-paint theme script', () => {
     expect(() => {
       dataset = runScript(throwing as () => never)
     }).not.toThrow()
-    expect('theme' in dataset).toBe(false)
+    expect(dataset.theme).toBe('light')
   })
 
   it('does not throw when getItem throws', () => {
@@ -91,7 +88,7 @@ describe('admin pre-paint theme script', () => {
       },
     }
     expect(() => runScript(storage)).not.toThrow()
-    expect('theme' in runScript(storage)).toBe(false)
+    expect(runScript(storage).theme).toBe('light')
   })
 
   it('overrides a stale data-theme already on the element', () => {
