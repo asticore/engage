@@ -1,0 +1,44 @@
+/* Site planner screen. Classes are prefixed sp-. Colours use the Shine tokens with the admin theme as fallback;
+   dark styles come from the admin tokens (light is the default). */
+
+.sp-root { max-width: 920px; box-sizing: border-box; }
+.sp-card {
+  margin: 0 0 16px 0; padding: 16px;
+  border: 1px solid var(--shine-border, var(--theme-elevation-150, #e2e2e2));
+  border-radius: var(--shine-radius, 8px);
+  background: var(--shine-surface, var(--theme-elevation-0, #fff));
+  color: var(--shine-text, var(--theme-elevation-900, #1a1a1a));
+}
+.sp-card--page { min-width: 0; }
+.sp-card--page.is-dragging { opacity: 0.5; }
+.sp-card legend { padding: 0 6px; font-weight: 600; }
+.sp-card legend code { font-weight: 400; color: var(--shine-text-muted, var(--theme-elevation-600, #555)); }
+.sp-heading { margin: 0 0 12px 0; font-size: 16px; font-weight: 600; }
+.sp-field { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px 0; font-size: 13px; }
+.sp-field input[type='text'], .sp-field textarea, .sp-field select, .sp-input {
+  width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; font-size: 14px;
+  border: 1px solid var(--shine-border, var(--theme-elevation-250, #c8c8c8));
+  border-radius: 6px; background: var(--shine-surface, var(--theme-elevation-0, #fff)); color: inherit;
+}
+.sp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 0 0 12px 0; }
+.sp-row .sp-field { flex: 1 1 200px; margin: 0; }
+.sp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px 0; }
+.sp-btn {
+  padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; text-decoration: none; display: inline-block;
+  border: 1px solid var(--shine-border, var(--theme-elevation-250, #c8c8c8)); border-radius: 6px;
+  background: var(--shine-surface-2, var(--theme-elevation-50, #f4f4f4)); color: inherit;
+}
+.sp-btn:hover:not(:disabled) { background: var(--shine-surface-3, var(--theme-elevation-100, #eaeaea)); }
+.sp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.sp-btn--primary { background: var(--shine-primary, var(--theme-success-500, #2563eb)); border-color: transparent; color: var(--shine-on-primary, #fff); }
+.sp-btn--primary:hover:not(:disabled) { background: var(--shine-primary-hover, var(--theme-success-600, #1d4ed8)); }
+.sp-btn--danger { color: var(--shine-danger, #b91c1c); }
+.sp-btn--small { padding: 4px 10px; font-size: 13px; }
+.sp-btn:focus-visible, .sp-input:focus-visible, .sp-field :is(input, textarea, select):focus-visible { outline: 2px solid var(--shine-focus, #2563eb); outline-offset: 2px; }
+.sp-status { margin: 0 0 12px 0; padding: 8px 12px; border-radius: 6px; background: var(--shine-info-bg, var(--theme-elevation-50, #eef4ff)); }
+.sp-alert { margin: 0 0 12px 0; padding: 8px 12px; border-radius: 6px; background: var(--shine-warning-bg, #fff4e5); color: var(--shine-warning-text, #7a4a00); }
+.sp-muted { color: var(--shine-text-muted, var(--theme-elevation-600, #555)); font-size: 13px; }
+.sp-list { list-style: none; margin: 16px 0 0 0; padding: 0; display: grid; gap: 8px; }
+.sp-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border: 1px solid var(--shine-border, var(--theme-elevation-150, #e2e2e2)); border-radius: 6px; }
+.sp-list li .sp-link { flex: 1 1 auto; text-align: left; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; text-decoration: underline; }
+.sp-diagram { overflow-x: auto; }
