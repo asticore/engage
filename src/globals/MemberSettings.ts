@@ -45,6 +45,43 @@ export const MemberSettings: GlobalConfig = {
           'The address of the member sign-in, one segment such as /members-in (lowercase letters, digits and hyphens, 3 to 40 characters). Leave empty to keep /account/member-sign-in. The old address redirects to the new one. It can never be the admin URL, a word the site uses, or the customer sign-in URL (a clash is skipped and the default is used). Recovery: set ENGAGE_MEMBER_SIGN_IN_PATH in Cloudflare, and it overrides this field. The customer sign-in URL is on the Security screen.',
       },
     },
+    // Spend controls for texted sign-in codes (Task 36, 18f). Live here, not in Integrations, because
+    // eg_integrations is near the D1 100-column cap. Columns sms_codes_*, see 20270327_110000_sms_two_factor.ts.
+    {
+      type: 'group',
+      name: 'smsCodes',
+      label: 'Text message sign-in codes',
+      admin: { description: 'Limits for sign-in codes sent by text. Texts only go out when Twilio is connected in Integrations.' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'dailyCap',
+              type: 'number',
+              label: 'Sign-in codes per day',
+              defaultValue: 200,
+              min: 0,
+              admin: { width: '33%', description: 'Spend cap: the most sign-in code texts sent in one day. 0 stops them.' },
+            },
+            {
+              name: 'perNumberLimit',
+              type: 'number',
+              label: 'Codes per number per hour',
+              defaultValue: 5,
+              min: 1,
+              admin: { width: '33%', description: 'Stops one phone number being texted over and over.' },
+            },
+            {
+              name: 'allowedCountries',
+              type: 'text',
+              label: 'Allowed country codes',
+              admin: { width: '34%', description: 'Optional. Calling codes sign-in codes may go to, such as +61, +64, +1. Blank allows every country.' },
+            },
+          ],
+        },
+      ],
+    },
     {
       type: 'group',
       name: 'registration',

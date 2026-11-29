@@ -59,6 +59,8 @@ export type UserAuthRow = UserDoc & {
   lastLoginMethod?: string | null
   lastLoginAt?: string | null
   twoFactorBackupHashes?: string | null
+  /** Verified mobile number (E.164) for the SMS code factor. Null until a phone is confirmed. */
+  twoFactorPhone?: string | null
   sessions?: Array<{ id: string; createdAt?: string | null; expiresAt: string }>
 }
 
