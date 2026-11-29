@@ -2,9 +2,13 @@ export type SiteEffectsConfig = {
   cursor: 'none' | 'ring' | 'dot-ring'
   scrollProgress: boolean
   revealOnScroll: boolean
+  /** Full-screen loading screen until the page has loaded; null when off. */
+  preloader: 'ring' | 'dots' | 'bars' | 'pulse' | 'orbit' | 'wave' | 'square' | null
   /** Hide the native pointer while the custom cursor is active. Default false; no admin column, read from settings when present. */
   hideNativeCursor: boolean
 }
+
+export const PRELOADER_SPINNERS = ['ring', 'dots', 'bars', 'pulse', 'orbit', 'wave', 'square'] as const
 
 /** Paths that never get site-wide effects: the visual editor canvas and the admin. */
 const SKIPPED = [/^\/visual-editor-canvas(\/|$)/, /^\/admin(\/|$)/]
@@ -37,6 +41,10 @@ export function siteEffectsFor(settings: unknown, path: string): SiteEffectsConf
   if (!g || g.enabled !== true) return null
   if (SKIPPED.some((re) => re.test(path))) return null
   const cursor = g.cursor === 'ring' || g.cursor === 'dot-ring' ? g.cursor : 'none'
-  const cfg: SiteEffectsConfig = { cursor, scrollProgress: g.scrollProgress === true, revealOnScroll: g.revealOnScroll === true, hideNativeCursor: g.hideNativeCursor === true }
-  return cfg.cursor === 'none' && !cfg.scrollProgress && !cfg.revealOnScroll ? null : cfg
+  const spinner = PRELOADER_SPINNERS.find((s) => s === g.preloaderSpinner) ?? 'ring'
+  const cfg: SiteEffectsConfig = {
+    cursor, scrollProgress: g.scrollProgress === true, revealOnScroll: g.revealOnScroll === true,
+    preloader: g.preloader === true ? spinner : null, hideNativeCursor: g.hideNativeCursor === true,
+  }
+  return cfg.cursor === 'none' && !cfg.scrollProgress && !cfg.revealOnScroll && !cfg.preloader ? null : cfg
 }

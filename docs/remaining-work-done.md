@@ -22,7 +22,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [I18N](#cat-i18n) | Languages and translations | 17 |
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
-| [BLD](#cat-bld) | Visual builder, templates and elements | 83 |
+| [BLD](#cat-bld) | Visual builder, templates and elements | 84 |
 | [ADM](#cat-adm) | Admin and settings | 39 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
@@ -3468,6 +3468,19 @@ Google maps use the keyless embed unless Settings > Maps and weather says the Go
 
 **Where to find it:** Visual editor > Map element > Settings; visual editor top bar > gear icon
 
+<a id="bld-095"></a>
+#### BLD-095 · Task 19 Scroll-linked motion and page loading screen (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+Scroll-linked motion was already built as Scrolling effects in Task 12 (see BLD-091: `scrollY`, `scrollX`, `scrollRotate`, `scrollScale`, `scrollOpacity`, `scrollBlur`, `scrollStart`, `scrollEnd`, per-device off, class `be-fx-scroll` in `effects.css`, CSS `animation-timeline: view()` only, so no effect in browsers without it, and none under reduced motion). The one-effect `scrollFx` design in the old Task 19 text is replaced by that built version, and the Firefox question is closed: no effect there, page stays normal, no script fallback.
+
+New in this task (19z): the Preloader is now also a site-wide page effect. Settings > General > Effects has "Loading screen until the page has loaded" and "Loading screen style" (Ring, Dots, Bars, Pulse, Orbit, Wave, Square, Spark spinners). It shows a full-screen cover that fades out after load, is skipped for search engines and for visitors who ask for less motion, and needs no element on the page. The Preloader element stays for per-page use. Off by default.
+
+**Code:** `src/components/site/siteEffectsConfig.ts` (`preloader`, `PRELOADER_SPINNERS`), `SiteEffects.tsx` (renders `PreloaderElement`), `src/globals/SiteSettings.ts`, `src/cms/db/globals/siteSettings.ts`, migration `20270326_100000_page_preloader` (`page_effects_preloader`, `page_effects_preloader_spinner`), baseline regenerated, tests in `tests/int/site-effects.int.spec.ts`.
+
+**Where to find it:** Admin > Settings > General > Effects. Live check is in Task 47.
+
 <a id="cat-adm"></a>
 ### ADM: Admin and settings
 
@@ -3840,6 +3853,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 
 - [I18N-013](#i18n-013) Task 2 promo badge field descriptions
 - [BLD-094](#bld-094) Task 18 dynamic link and image sources
+- [BLD-095](#bld-095) Task 19 Scroll-linked motion and page loading screen
 - [BLD-090](#bld-090) Task 3 Before and after and Popup elements, Spark and Shine audit closed
 - [BLD-093](#bld-093) Task 12 field kit patterns: units, Normal | Hover tabs, breakpoints
 - [BLD-092](#bld-092) Task 12 motion, background, divider and transform controls
