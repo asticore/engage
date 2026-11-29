@@ -1,6 +1,7 @@
 import { basicAuth, fetchJson } from './http'
+import { dhlTrack } from './carrier-tracking'
 import { carrierRefusal, countryOf, dollarsToCents, firstMessage, nextBusinessDate, parcelNumbers, requestId, singleParcel, streetLines, testModeBlocked, titleCase } from './rest-helpers'
-import type { Address, CarrierAdapter, CarrierCredentials, ConnectionResult, LabelRequest, LabelResult, RateQuote, RateRequest } from './types'
+import type { Address, CarrierAdapter, CarrierCredentials, ConnectionResult, LabelRequest, LabelResult, RateQuote, RateRequest, TrackingLookup } from './types'
 
 const LIVE = 'https://express.api.dhl.com/mydhlapi'
 const TEST = 'https://express.api.dhl.com/mydhlapi/test'
@@ -68,6 +69,10 @@ function pickPrice(prices: DhlPrice[] | undefined): number {
 
 export class DhlAdapter implements CarrierAdapter {
   readonly id = 'dhl' as const
+
+  async track(creds: CarrierCredentials, shipment: TrackingLookup) {
+    return dhlTrack(creds, shipment, base(creds))
+  }
 
   async testConnection(creds: CarrierCredentials): Promise<ConnectionResult> {
     if (!creds.values.apiKey?.trim() || !creds.values.apiSecret?.trim()) return { ok: false, message: 'Enter the DHL API key and API secret first.' }
