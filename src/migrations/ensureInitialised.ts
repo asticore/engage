@@ -25,8 +25,6 @@ import { seedHomeAndTemplates } from '@/seed/seedHomeAndTemplates'
 import { seedDefaultAdmin } from '@/features/security/defaultAdmin'
 import type { Engine } from '@/localapi/engine'
 
-let pending: Promise<void> | null = null
-
 async function tableExists(db: D1Database, name: string): Promise<boolean> {
   const table = await db.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name=?`).bind(name).all()
   return table.results.length > 0
@@ -67,10 +65,53 @@ async function needsSeed(db: D1Database): Promise<boolean> {
   return (await tableExists(db, 'eg_pages')) && (await count(db, 'eg_pages')) === 0
 }
 
-export async function initialise(engine: Engine): Promise<void> {
+/** The message and stack of any thrown value, for logs that show what failed (Worker logs may hold only a bare stack otherwise). */
+const describe = (error: unknown): string => (error instanceof Error ? `${error.message}\n${(error.stack ?? '').slice(0, 1500)}` : String(error))
+
+/** Runs work after the response is sent when the platform allows it, otherwise lets it run on its own. Never throws. */
+async function inBackground(work: Promise<void>): Promise<void> {
+  const guarded = work.catch((error: unknown) => consoleLogger.error(`Background first-run seed failed: ${describe(error)}`))
+  try {
+    const { getCloudflareContext } = await import('@opennextjs/cloudflare')
+    const { ctx } = await getCloudflareContext({ async: true })
+    ctx.waitUntil(guarded)
+  } catch {
+    // Not inside a Worker request (tests, scripts): the promise already runs.
+  }
+}
+
+async function seedAdmin(db: D1Database, engine: Engine): Promise<unknown> {
+  try {
+    await seedDefaultAdmin(engine)
+    return null
+  } catch (error) {
+    consoleLogger.error(`First-run admin seed failed: ${describe(error)}`)
+    await reportSeedError(db, 'seedDefaultAdmin', error)
+    return error
+  }
+}
+
+async function seedStarterContent(db: D1Database, engine: Engine): Promise<unknown> {
+  try {
+    await seedHomeAndTemplates(engine)
+    return null
+  } catch (error) {
+    consoleLogger.error(`First-run starter content seed failed: ${describe(error)}`)
+    await reportSeedError(db, 'seedHomeAndTemplates', error)
+    return error
+  }
+}
+
+/** The starter content seed retried in the background; at most one at a time and a few times per isolate, never holding a request. */
+let backgroundSeeds = 0
+let backgroundSeeding = false
+const MAX_BACKGROUND_SEEDS = 3
+
+/** Resolves true when the site is fully set up, false while the starter content is still being retried in the background. */
+export async function initialise(engine: Engine): Promise<boolean> {
   const db = await resolveD1Binding()
   const migrated = (await tableExists(db, 'eg_migrations')) && (await count(db, 'eg_migrations')) > 0
-  if (migrated && !(await needsSeed(db))) return
+  if (migrated && !(await needsSeed(db))) return true
   if (!migrated) {
     consoleLogger.info('Fresh database detected - running first-run migrations and seed.')
     const { errorCount } = await runInternalMigrate(db, consoleLogger)
@@ -80,31 +121,66 @@ export async function initialise(engine: Engine): Promise<void> {
     consoleLogger.info('Migrated database has no users or pages - retrying first-run seed.')
   }
   // Admin first so sign-in works even if the heavier starter content fails. Both steps are idempotent.
-  let failed: unknown = null
-  try {
-    await seedDefaultAdmin(engine)
-  } catch (error) {
-    failed = error
-    consoleLogger.error(`First-run admin seed failed: ${error instanceof Error ? error.message : String(error)}`)
-    await reportSeedError(db, 'seedDefaultAdmin', error)
-  }
-  try {
-    await seedHomeAndTemplates(engine)
-  } catch (error) {
-    failed ??= error
-    consoleLogger.error(`First-run starter content seed failed: ${error instanceof Error ? error.message : String(error)}`)
-    await reportSeedError(db, 'seedHomeAndTemplates', error)
+  let failed = await seedAdmin(db, engine)
+  if (migrated) {
+    // A retry never holds the request: the page renders its blank fallback Home while the content seed runs after the response.
+    if (!backgroundSeeding && backgroundSeeds < MAX_BACKGROUND_SEEDS) {
+      backgroundSeeding = true
+      backgroundSeeds += 1
+      await inBackground(
+        seedStarterContent(db, engine)
+          .then((error) => {
+            if (error) consoleLogger.error(`Background starter content seed failed: ${describe(error)}`)
+          })
+          .finally(() => {
+            backgroundSeeding = false
+          }),
+      )
+    }
+  } else {
+    failed ??= await seedStarterContent(db, engine)
   }
   if (failed) throw failed instanceof Error ? failed : new Error(String(failed))
+  return !migrated
 }
 
-export function ensureInitialised(engine: Engine): Promise<void> {
-  if (process.env.VITEST || process.env.NEXT_PHASE === 'phase-production-build') return Promise.resolve()
-  if (!pending) {
-    pending = initialise(engine).catch((error: unknown) => {
-      pending = null // retry on the next request
-      consoleLogger.error(`First-run initialisation failed: ${error instanceof Error ? error.message : String(error)}`)
-    })
+let inFlight = false
+let ready = false
+
+/** How long a request waits for another request's first-run setup to show up in the database. */
+const WAIT_STEP_MS = 400
+const WAIT_STEPS = 25
+
+/**
+ * Waits for the setup another request is doing by reading the database, never by awaiting that request's promise: a
+ * promise created in one request and awaited in another is cross-request I/O, which the Workers runtime cancels as hung.
+ */
+async function waitForOtherSetup(): Promise<void> {
+  const db = await resolveD1Binding()
+  for (let step = 0; step < WAIT_STEPS; step++) {
+    try {
+      if ((await tableExists(db, 'eg_migrations')) && (await count(db, 'eg_migrations')) > 0 && (await tableExists(db, 'eg_users')) && (await count(db, 'eg_users')) > 0) return
+    } catch {
+      // The tables may not exist yet: keep waiting.
+    }
+    await new Promise((resolve) => setTimeout(resolve, WAIT_STEP_MS))
   }
-  return pending
+}
+
+export async function ensureInitialised(engine: Engine): Promise<void> {
+  if (process.env.VITEST || process.env.NEXT_PHASE === 'phase-production-build') return
+  if (ready) return
+  if (inFlight) {
+    await waitForOtherSetup()
+    return
+  }
+  inFlight = true
+  try {
+    ready = await initialise(engine)
+  } catch (error) {
+    // Setup must never stop a page: the next request tries again.
+    consoleLogger.error(`First-run initialisation failed: ${describe(error)}`)
+  } finally {
+    inFlight = false
+  }
 }

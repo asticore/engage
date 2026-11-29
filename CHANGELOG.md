@@ -2,6 +2,10 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.7
+
+- **Fix: pages still failed on some fresh installs.** First-run setup no longer makes one request wait on another request's work (the Workers runtime cancels that as hung). A retry of the starter content runs after the response, so the site renders its blank Home meanwhile. Setup errors now log their message and stack.
+
 ## 1.5.6
 
 - **Security fix: the Users safety checks now run.** Six checks on user saves (Allowed domains permission, confirmation before adding an administrator, last-admin and own-admin-role protection, permission override clean-up, author stamping, password rules for signed-in changes) were registered where the engine never called them. They now run, and the two that counted admins read the roles table correctly.
