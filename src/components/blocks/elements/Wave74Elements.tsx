@@ -4,6 +4,7 @@ import React, { Suspense } from 'react'
 import { CartPageClient } from '@/components/CartPageClient'
 import { CheckoutCurrencyNote } from '@/components/CheckoutCurrencyNote'
 import { CheckoutForm } from '@/components/CheckoutForm'
+import { CheckoutSummary } from '@/components/CheckoutSummary'
 import { useCart } from '@/engine/commerce/react'
 
 import { str } from './elementUtil'
@@ -29,6 +30,11 @@ export function CheckoutFormElement(_props: P): React.ReactElement {
   )
 }
 
+/** The checkout order summary (Task 40): reads the quote the checkout form fetched, no payment code. */
+export function CheckoutSummaryElement(props: P): React.ReactElement {
+  return <CheckoutSummary heading={str(props.heading)} showItems={props.showItems !== false} />
+}
+
 /**
  * The cart button. It is a plain link to /cart on purpose: MiniCart.tsx takes over every click on a cart link and opens
  * the drawer or dropdown, and it leaves links alone that were already handled (next/link), so a plain anchor is needed.
@@ -52,5 +58,6 @@ export function MiniCartElement(props: P): React.ReactElement {
 export const WAVE74_COMPONENTS: Record<string, React.ComponentType<Record<string, unknown>>> = {
   'cart-contents': CartContentsElement,
   'checkout-form': CheckoutFormElement,
+  'checkout-summary': CheckoutSummaryElement,
   'mini-cart': MiniCartElement,
 }

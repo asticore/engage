@@ -1599,6 +1599,12 @@ _Date: 17 Nov 2026_
 ### FRM: Forms, comments and spam
 
 <a id="frm-001"></a>
+#### COM-052 · Checkout order summary element (23d leftover, 29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Checkout order summary element (23d leftover, 29 Nov 2026):** new visual editor element Checkout order summary (Commerce group, heading and Show the items options) shows the cart items and the live totals (discount, shipping, gift wrap, tax, gift cards, store credit, total, to pay by card). It reads the quote that `CheckoutExtras` already fetches from `/api/shop-quote` through a small shared store (`src/components/checkoutSummaryStore.ts`), so the checkout form's payment, shipping, coupon and address state is untouched. While the element is on the page the form hides its own totals; without it the form is unchanged. Code: `src/components/CheckoutSummary.tsx`, `wave74Defs.ts`, `Wave74Elements.tsx`, `tests/int/wave74-elements.int.spec.ts`. No migration. Closes Task 40.
+
 #### FRM-001 · Task 20 forms and embeds (31 Oct)
 
 _Date: 31 Oct 2026_
@@ -3930,6 +3936,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [COM-049](#com-049) 11e field mapping and update schedule (built 17 Nov 2026)
 - [COM-050](#com-050) 11e feed cache (built 17 Nov 2026)
 - [COM-051](#com-051) Task 11d wholesale mode (17 Nov)
+- [COM-052](#com-052) Checkout order summary element (23d leftover, 29 Nov 2026)
 - [EVT-005](#evt-005) Paid bookings (12b leftover, built 17 Nov 2026)
 - [EVT-006](#evt-006) Event places per person (12d leftover, built 17 Nov 2026)
 - [EVT-007](#evt-007) Appointments in the account portal (12b leftover, built 17 Nov 2026)
