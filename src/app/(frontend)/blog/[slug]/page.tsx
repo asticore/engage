@@ -34,6 +34,8 @@ import { authorPath, postAuthorKeys, publicAuthor, tagPath, categoryPath, type A
 import { slugify } from '@/utilities/formatSlug'
 import { renderWithTemplate } from '@/features/siteTemplates/render'
 import { blogPath } from '@/features/seo/permalinks'
+import { currentLabelDictionary } from '@/features/multilingual/labelServer'
+import { translateLabel } from '@/features/multilingual/labelText'
 import { readBlogBase } from '@/features/seo/permalinkStore'
 import type { Media, Post } from '@/engage-types'
 
@@ -149,6 +151,7 @@ export default async function BlogPostPage({
 
   const audioConfig = await loadPageAudioConfig((post as { pageAudio?: Parameters<typeof loadPageAudioConfig>[0] }).pageAudio)
   setBlockContext(postBlockContext(post as unknown as Record<string, unknown>, currentPath, (await loadSiteDetails()).businessName, { authors: sw.authors, tree: await listCategoriesSafe('blog') }))
+  const labels = await currentLabelDictionary()
   const body = (
     <article className="page-shell">
       <AdsPageScope collection="posts" noAds={(post as { noAds?: boolean }).noAds} />
@@ -160,7 +163,7 @@ export default async function BlogPostPage({
             {post.categories.map((c, i) => (
               <React.Fragment key={`${c.name}-${i}`}>
                 {i > 0 ? ', ' : null}
-                {slugify(c.name || '') ? <Link href={categoryPath(slugify(c.name || ''))}>{c.name}</Link> : c.name}
+                {slugify(c.name || '') ? <Link href={categoryPath(slugify(c.name || ''))}>{translateLabel(labels, 'blog-category', c.name || '')}</Link> : translateLabel(labels, 'blog-category', c.name || '')}
               </React.Fragment>
             ))}
           </span>
@@ -185,7 +188,7 @@ export default async function BlogPostPage({
       {tags.length > 0 && (
         <p className="mx-auto mt-8 max-w-[720px] text-[0.8rem] opacity-70">
           {tags.map((t) => (
-            <Link key={t} href={tagPath(slugify(t))} className="mr-3">#{t}</Link>
+            <Link key={t} href={tagPath(slugify(t))} className="mr-3">#{translateLabel(labels, 'blog-tag', t)}</Link>
           ))}
         </p>
       )}

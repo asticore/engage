@@ -64,3 +64,17 @@ describe('translatable form wording', () => {
     expect(form.fields[0]?.label).toBe('Topic')
   })
 })
+
+describe('translated names (categories, tags, attributes)', () => {
+  it('builds a dictionary from approved rows and falls back to the name', async () => {
+    const { buildLabelDictionary, translateLabel, splitAttributeValues } = await import('@/features/multilingual/labelText')
+    const row = (kind: string, name: string, value: string, status = 'approved') =>
+      ({ locale: 'fr', sourceKind: 'global', sourceId: `labels:${kind}`, fieldPath: name, value, sourceText: name, status }) as never
+    const dict = buildLabelDictionary([row('blog-category', 'News', 'Actualités'), row('attribute-value', 'Red', 'Rouge')], 'fr', { requireReview: false })
+    expect(translateLabel(dict, 'blog-category', 'News')).toBe('Actualités')
+    expect(translateLabel(dict, 'attribute-value', 'Red')).toBe('Rouge')
+    expect(translateLabel(dict, 'blog-tag', 'News')).toBe('News')
+    expect(translateLabel(null, 'blog-category', 'News')).toBe('News')
+    expect(splitAttributeValues('Red | Blue|  ')).toEqual(['Red', 'Blue'])
+  })
+})

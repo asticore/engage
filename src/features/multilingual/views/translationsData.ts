@@ -5,6 +5,9 @@ import { findTranslations, sourceTextOf, valueAtPath, type TranslationRow } from
 import { fieldsForDocument, sourceIdFor, TRANSLATABLE_COLLECTIONS } from '../translatableFields'
 import { buildOverviewRows, type OverviewItemInput } from '../translationOverview'
 import type { LiveDocument } from '../documentRows'
+import { listCategoriesSafe } from '@/features/categories/store'
+import { LABEL_KINDS, labelSourceId, splitAttributeValues, type LabelKind } from '../labelText'
+import { expand } from '../globalText'
 import { GLOBAL_TEXT_SOURCES, globalSourceId, globalTextFields } from '../globalText'
 
 /**
@@ -125,7 +128,56 @@ export async function loadContent(engine: EngineLike, user: unknown): Promise<Co
     })
   }
 
+  // Names keyed by their text: post categories and tags, shop categories, attribute names and values (labelText.ts).
+  const names = await collectLabelNames(engine, user)
+  for (const { kind, label } of LABEL_KINDS) {
+    const list = [...(names[kind] ?? [])]
+    if (list.length === 0) continue
+    items.push({
+      sourceKind: 'global' as const,
+      sourceId: labelSourceId(kind),
+      type: `labels:${kind}`,
+      typeLabel: 'Names',
+      title: label,
+      updatedAt: null,
+      editHref: null,
+      fields: list.map((name) => ({ fieldPath: name, label: name, sourceText: name })),
+    })
+  }
+
   return { items, documents }
+}
+
+/** Every distinct category, tag and attribute name in use. Reads are capped like the rest of the overview. */
+async function collectLabelNames(engine: EngineLike, user: unknown): Promise<Record<LabelKind, Set<string>>> {
+  const out: Record<LabelKind, Set<string>> = {
+    'blog-category': new Set(),
+    'blog-tag': new Set(),
+    'shop-category': new Set(),
+    'attribute-name': new Set(),
+    'attribute-value': new Set(),
+  }
+  const docsOf = async (collection: string): Promise<unknown[]> => {
+    try {
+      return (await engine.find({ collection, limit: ITEMS_PER_COLLECTION, depth: 0, overrideAccess: false, user })).docs
+    } catch {
+      return []
+    }
+  }
+  const take = (set: Set<string>, doc: unknown, path: string) => {
+    for (const hit of expand(doc, path.split('.'), [])) set.add(hit.text.trim())
+  }
+  for (const post of await docsOf('posts')) {
+    take(out['blog-category'], post, 'categories.*.name')
+    take(out['blog-tag'], post, 'tags.*.name')
+  }
+  for (const product of await docsOf('products')) {
+    take(out['attribute-name'], product, 'attributes.*.name')
+    for (const hit of expand(product, 'attributes.*.values'.split('.'), [])) for (const value of splitAttributeValues(hit.text)) out['attribute-value'].add(value)
+  }
+  for (const row of await listCategoriesSafe('shop')) out['shop-category'].add(row.name)
+  for (const row of await listCategoriesSafe('blog')) out['blog-category'].add(row.name)
+  return out
 }
 
 /** Every document the table can list, with its translatable fields and their current source text. */

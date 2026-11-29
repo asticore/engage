@@ -19,7 +19,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [FRM](#cat-frm) | Forms, comments and spam | 11 |
 | [MEM](#cat-mem) | Members, companies and portal | 11 |
 | [MED](#cat-med) | Media and files | 10 |
-| [I18N](#cat-i18n) | Languages and translations | 13 |
+| [I18N](#cat-i18n) | Languages and translations | 17 |
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 82 |
@@ -2012,6 +2012,42 @@ The tooltip text (`?`) of every field now looks up `desc.field.<config path>` (a
 
 **Where to find it:** /admin/settings/shop-extra-settings > Promo badges (hover the ? beside a field, switch admin language)
 
+<a id="i18n-014"></a>
+#### I18N-014 · Regions: domain currency and region choice
+
+_Date: 29 Nov 2026 · Original group: Task 16 (35a)_
+
+Regions stay as domains plus currency (no separate region entity): a domain already carries its language, and its currency hint is now used. When the shopper has not picked a currency in the switcher, the domain's `currencyHint` is the display currency, if that currency is enabled under Display currencies. The shopper's own choice always wins.
+
+**Where to find it:** /admin Domains > currency hint; storefront currency switcher
+
+<a id="i18n-015"></a>
+#### I18N-015 · More translatable text
+
+_Date: 29 Nov 2026 · Original group: Task 16 (35b)_
+
+On the Translations screen: event SEO title and description; site name and tagline; header menu and dropdown labels and the announcement bar; footer blurb, column titles, links, address and copyright line (listed as "Site text", shown in the visitor's language by the layout); form title, field labels, placeholders, help text, choice labels and messages (field names and choice values are never translated); post category and tag names, shop category names and product attribute names and values (listed as "Names", display only, so links, filters and variation matching keep using the stored name). A missing translation shows the original. Custom field text was already translatable.
+
+**Where to find it:** /admin Translations (types Site text, Names, Forms; open one and add a language)
+
+<a id="i18n-016"></a>
+#### I18N-016 · Email wording per language
+
+_Date: 29 Nov 2026 · Original group: Task 16 (35c)_
+
+The Email designer lists each email once per active language ("Password reset (French)"), starting from the built-in translation. Saving stores the subject and design for that language; the email goes out in the recipient's language using it, and a language with no saved version keeps the built-in translation. Reset returns to the built-in translation. Stored in the `languageWording` column of `eg_email_templates` (migration 20270326_100000_email_language_wording).
+
+**Where to find it:** /admin Email designer > Email to design (entries marked with a language)
+
+<a id="i18n-017"></a>
+#### I18N-017 · Hard-coded English check
+
+_Date: 29 Nov 2026 · Original group: Task 16 (35d)_
+
+`tests/int/hardcoded-english.int.spec.ts` counts literal English sentences in public components per file and fails when a file gains one beyond its baseline, so new visitor text has to go through the store text table. The existing sentences are the baseline; translate them and lower the counts over time.
+
+**Where to find it:** tests/int/hardcoded-english.int.spec.ts (run with the unit tests)
+
 <a id="cat-aff"></a>
 ### AFF: Affiliates, agencies and franchising
 
@@ -3739,6 +3775,13 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ---
 
 ## Part 2: Log by date
+
+### 29 Nov 2026
+
+- [I18N-014](#i18n-014) Task 16 regions: domain currency, region choice
+- [I18N-015](#i18n-015) Task 16 more translatable text
+- [I18N-016](#i18n-016) Task 16 email wording per language
+- [I18N-017](#i18n-017) Task 16 hard-coded English check
 
 ### 28 Nov 2026
 

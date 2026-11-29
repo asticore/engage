@@ -67,6 +67,8 @@ import { localizeForRequest, setRequestLinkLocale } from '@/features/multilingua
 import { localeLinkPaths } from '@/features/multilingual/slugIndex'
 import { currentPortalLocale } from '@/features/multilingual/portalLocaleServer'
 import { readMultilingualSettingsFromD1 } from '@/features/multilingual/settings'
+import { currentLabelDictionary } from '@/features/multilingual/labelServer'
+import { LabelTextsProvider } from '@/features/multilingual/LabelTextsContext'
 import { applyGlobalTranslations, currentRequestLocale } from '@/features/multilingual/applyTranslations'
 
 import { RpcProvider } from '@/features/rpc/RpcProvider'
@@ -348,6 +350,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         <Providers>
         <ShopBaseProvider base={shopBase}>
         <StoreTextsProvider value={storeDict} locale={await publicLocale()}>
+        <LabelTextsProvider value={await currentLabelDictionary()}>
           {chrome.header ? (
             <header>{chrome.header}</header>
           ) : (
@@ -396,6 +399,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
           />
           )}
           {footer?.showBuiltWith !== false ? <BuiltWithEngage /> : null}
+        </LabelTextsProvider>
         </StoreTextsProvider>
         </ShopBaseProvider>
         </Providers>
