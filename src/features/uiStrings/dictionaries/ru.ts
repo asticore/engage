@@ -1591,7 +1591,7 @@ const ru: UiDictionary = {
   "store.event.perPersonLeftOne": "Извини, на это мероприятие можно забронировать не более 1 места на человека. Можешь забронировать ещё {left}.",
   "store.event.perPersonLeftMany": "Извини, на это мероприятие можно забронировать не более {limit} мест на человека. Можешь забронировать ещё {left}.",
   "store.bid.closed": "Торги по этому товару завершены.",
-  "store.bid.minimum": "Самая низкая принятая ставка — {amount}.",
+  "store.bid.minimum": "Самая низкая принятая ставка: {amount}.",
   "store.checkout.payByCard": "Оплатить картой",
   "store.checkout.enterAddressTotal": "Введите адрес, чтобы увидеть итоговую сумму.",
   "store.checkout.giftWrap": "Упаковка подарка",
