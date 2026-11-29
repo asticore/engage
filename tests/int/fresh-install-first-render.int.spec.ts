@@ -2,8 +2,8 @@
 import React from 'react'
 import { expect, it, vi } from 'vitest'
 vi.mock('next/headers', () => ({
-  headers: async () => new Headers({ host: 'localhost:3000' }),
-  cookies: async () => ({ get: () => undefined, getAll: () => [], has: () => false }),
+  headers: async (): Promise<Headers> => new Headers({ host: 'localhost:3000' }),
+  cookies: async (): Promise<{ get: () => undefined; getAll: () => unknown[]; has: () => boolean }> => ({ get: () => undefined, getAll: () => [], has: () => false }),
 }))
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
@@ -17,7 +17,9 @@ const errors: unknown[] = []
 
 async function html(node: React.ReactNode) {
   const { renderToReadableStream } = await import('react-dom/server')
-  const stream = await renderToReadableStream(node as React.ReactElement, { onError: (e) => errors.push(e) })
+  const stream = await renderToReadableStream(node as React.ReactElement, { onError: (e) => {
+    errors.push(e)
+  } })
   await stream.allReady
   return await new Response(stream).text()
 }
