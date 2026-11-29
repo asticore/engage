@@ -6,7 +6,7 @@ export type RefundInfo = {
   amount: number
   refundedTotal: number
   status?: string
-  lineItems: { name?: string; quantity?: number; lineCents?: number; discountCents?: number; taxCents?: number }[]
+  lineItems: { name?: string; quantity?: number; cartonSize?: number | null; lineCents?: number; discountCents?: number; taxCents?: number }[]
   refundedByLine: Record<string, RefundedLine>
   shippingTotal: number
   shippingRefunded: number
@@ -22,6 +22,8 @@ export type LineView = {
   index: number
   name: string
   quantity: number
+  /** Units per carton when the line was sold by the carton. */
+  cartonSize: number | null
   paid: number
   doneAmount: number
   doneUnits: number
@@ -52,6 +54,7 @@ export function buildLineViews(info: RefundInfo, rows: Record<number, LineRow>):
       index,
       name: line.name || `Item ${index + 1}`,
       quantity: line.quantity ?? 0,
+      cartonSize: line.cartonSize ?? null,
       paid,
       doneAmount: done.amount,
       doneUnits: done.quantity,
