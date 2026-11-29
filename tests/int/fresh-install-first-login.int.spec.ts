@@ -12,16 +12,23 @@ import { assertTwoFactorSatisfied } from '@/features/security/twoFactor'
 const PROFILE = '/other/users/'
 const TWO_FACTOR = '/security/two-factor'
 
+// Leaves the start login as it found it, for other specs sharing the database.
 it('walks the start login through profile change, two-step setup and the dashboard without a loop', async () => {
   const { getEngine } = await import('@/lib/engine')
   const { initialise } = await import('@/migrations/ensureInitialised')
   const engine = await getEngine()
   await initialise(engine)
 
-  const found = await engine.find({ collection: 'users', overrideAccess: true, limit: 5, depth: 0 })
+  // Other specs in the same run share this database and may have added users, so look the start login up by email.
+  // A spec that ran first may have filled the users table before the seed, so there may be no start login yet.
+  const lookup = () => engine.find({ collection: 'users', overrideAccess: true, limit: 1, depth: 0, where: { email: { equals: DEFAULT_ADMIN_EMAIL } } })
+  let found = await lookup()
+  if (found.totalDocs === 0) {
+    await engine.create({ collection: 'users', overrideAccess: true, data: { email: DEFAULT_ADMIN_EMAIL, password: DEFAULT_ADMIN_PASSWORD, roles: ['admin'] } as never })
+    found = await lookup()
+  }
   expect(found.totalDocs).toBe(1)
   const start = found.docs[0] as { id: number; email: string; roles?: string[]; twoFactorEnabled?: boolean }
-  expect(start.email).toBe(DEFAULT_ADMIN_EMAIL)
   expect(DEFAULT_ADMIN_PASSWORD).toBeTruthy()
 
   // Same inputs RootPage builds for each admin request.
@@ -68,4 +75,7 @@ it('walks the start login through profile change, two-step setup and the dashboa
 
   // 4. Two-step enrolled: the dashboard is free.
   expect(settle({ ...changed, twoFactorEnabled: true }, '/')).toBe('/')
+
+  // Put the start login back (a system write, no actor, so the hook does not apply).
+  await engine.update({ collection: 'users', id: start.id, overrideAccess: true, data: { email: DEFAULT_ADMIN_EMAIL, password: DEFAULT_ADMIN_PASSWORD } as never })
 }, 600000)
