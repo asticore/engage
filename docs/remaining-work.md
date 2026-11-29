@@ -320,7 +320,7 @@ Audit 15 Nov: `timeline` (`wave36Defs.ts:57`) is defined but `hidden: true`; `so
 ### Task 16. Regions and language gaps (from the closed Task 5 audit, new 15 Nov 2026) (was Task 35)
 Report: the Regions audit appendix, closed Task 5 gaps.
 - [ ] **35a Region model.** (Done: a domain's `currencyHint` is now the default display currency on that domain when the shopper has not picked one and the currency is enabled. Left: the decision below.) A region (name, domains, languages, currency, countries) that content and prices can be limited to; start by wiring the domain `currencyHint` to the default display currency on that domain (gap 2). Decision for Matt: regions as a new entity, or only domains plus currency.
-- [ ] **35b More translatable text.** Category names, navigation and menu labels, header and footer text, form labels and messages, site title and tagline, product attributes and variation labels, post category and tag names, event SEO fields, custom fields.
+- [ ] **35b More translatable text.** (Done: event SEO title and description. Left: the rest of this list.) Category names, navigation and menu labels, header and footer text, form labels and messages, site title and tagline, product attributes and variation labels, post category and tag names, event SEO fields, custom fields.
 - [ ] **35c Owner-edited email wording per language.** Let Email templates hold a version per active language, falling back to the built-in translation.
 - [x] **35d Hard-coded English check.** Done: `tests/int/hardcoded-english.int.spec.ts` is a ratchet; it fails when a public component gains a literal English sentence beyond the per-file baseline. Left: translate the baseline sentences and lower the counts.
 

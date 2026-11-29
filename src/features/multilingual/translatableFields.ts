@@ -99,6 +99,8 @@ export const TRANSLATABLE_COLLECTIONS: TranslatableSourceDef[] = [
       { path: 'description', label: 'Description', size: 'long', richText: true },
       { path: 'location.venueName', label: 'Venue name', size: 'text' },
       { path: 'location.address', label: 'Address', size: 'long' },
+      { path: 'seo.metaTitle', label: 'SEO title', size: 'text' },
+      { path: 'seo.metaDescription', label: 'SEO description', size: 'long' },
     ],
     tiersField: 'ticketTiers',
   },
