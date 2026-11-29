@@ -3953,6 +3953,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [COM-054](#com-054) Task 32 round 2 translations, first part
 - [COM-055](#com-055) Task 32 round 2 translations, second part
 - [COM-056](#com-056) Task 32 carrier tracking polling (Australia Post, DHL, UPS, FedEx)
+- [COM-057](#com-057) Account Quotes section in other languages (12c leftover, built 29 Nov 2026)
 
 ### 23 Nov 2026
 
@@ -4953,6 +4954,10 @@ Checked against the code, not live.
 #### SEO-022 · 16l Plan diagram uses Spark (built 28 Nov 2026)
 
 **16l Plan diagram on Spark (built 28 Nov 2026).** The Site planner's Plan diagram is now a real nested list with class `spark-diagram-tree` (Spark Tree diagram), started with `startSpark()`, instead of hand drawn SVG. The status shows as a node tone (briefed info, drafted warning, done success; idea has none) and in the label. Without JS it stays a readable nested list; Spark adds role=tree, connectors and keyboard movement. The list remounts when the plan changes. `diagramLayout` stays in `plan.ts` (tested). Code: `src/features/sitePlanner/SitePlannerPanel.tsx`. Live check: open Settings > Site planner with a plan and check the diagram draws, changes as pages are edited, and the Spark script loads in the admin.
+
+#### COM-057 · Account Quotes section in other languages (12c leftover, built 29 Nov 2026)
+
+**Account Quotes section in other languages (12c leftover, built 29 Nov 2026).** The account Quotes and requests section (`MyQuotes.tsx`, `OpenQuote.tsx`) reads 15 new `portal.quotes.*` keys (title, request kind, status, quoted amount, valid until, Open quote, error) in the English table and all twelve dictionaries, using the visitor's portal language; the amount is formatted with the portal format locale. `OpenQuote` (client) gets its text as props. No migration. Live check: see Task 47 (Quotes section in the account in a non-English language).
 
 
 #### AUTH-018m · Login form element: other sign-in methods (built 29 Nov 2026)
