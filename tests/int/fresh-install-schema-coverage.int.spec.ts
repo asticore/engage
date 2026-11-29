@@ -20,6 +20,7 @@ import * as stockSubscriptionsSchema from '@/cms/db/schema/stockSubscriptions'
 import * as userSessionsSchema from '@/cms/db/schema/userSessions'
 import * as socialAccountsSchema from '@/cms/db/schema/socialAccounts'
 import * as loginTokensSchema from '@/cms/db/schema/loginTokens'
+import * as siteSetupSchema from '@/cms/db/schema/siteSetup'
 import * as passkeysSchema from '@/cms/db/schema/passkeys'
 import * as apiKeysSchema from '@/cms/db/schema/apiKeys'
 import * as organizationsSchema from '@/cms/db/schema/organizations'
@@ -155,6 +156,11 @@ describe('Fresh install schema coverage - all drizzle tables created and columns
 
       // Passwordless sign-in tokens: a plain drizzle table in its own schema file
       for (const [exportName, exportValue] of Object.entries(loginTokensSchema)) {
+        drizzleTables.push({ name: exportName, table: exportValue })
+      }
+
+      // One-time setup wizard state: a plain drizzle table in its own schema file
+      for (const [exportName, exportValue] of Object.entries(siteSetupSchema)) {
         drizzleTables.push({ name: exportName, table: exportValue })
       }
 

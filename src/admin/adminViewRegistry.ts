@@ -52,6 +52,7 @@ const SiteHealthView = lazyView(() => import('@/admin/views/SiteHealthView').the
 const ScheduledTasksView = lazyView(() => import('@/admin/views/ScheduledTasksView').then((mod) => mod.ScheduledTasksView))
 const CacheToolsView = lazyView(() => import('@/admin/views/CacheToolsView').then((mod) => mod.CacheToolsView))
 const GoogleConnectionView = lazyView(() => import('@/admin/views/GoogleConnectionView').then((mod) => mod.GoogleConnectionView))
+const SetupWizardView = lazyView(() => import('@/admin/views/SetupWizardView').then((mod) => mod.SetupWizardView))
 const ThemeStylesView = lazyView(() => import('@/admin/views/ThemeStylesView').then((mod) => mod.ThemeStylesView))
 const EmailTestingView = lazyView(() => import('@/admin/views/EmailTestingView').then((mod) => mod.EmailTestingView))
 const EmailSuppressionsView = lazyView(() => import('@/admin/views/EmailSuppressionsView').then((mod) => mod.EmailSuppressionsView))
@@ -342,6 +343,12 @@ export const CUSTOM_ADMIN_VIEWS = [
     Component: TrackingConnectionsView,
     path: '/tracking-connections',
     meta: { title: 'Tracking connections', description: 'Sign in with Google, Facebook or TikTok and pick your pixel or property, so the IDs fill in for you.' },
+  },
+  {
+    key: 'setupWizard',
+    Component: SetupWizardView,
+    path: '/setup',
+    meta: { title: 'Setup', description: 'One-time site setup, or add another website.' },
   },
   {
     key: 'themeStyles',
