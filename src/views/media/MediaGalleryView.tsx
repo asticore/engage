@@ -470,11 +470,9 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
                   Clear
                 </Link>
               ) : null}
-              {damOn ? (
-                <Link href={`${adminRoute}/media-search`} className="text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-500)] no-underline hover:text-[var(--ac-gold)]">
-                  Advanced search
-                </Link>
-              ) : null}
+              <Link href={`${adminRoute}/media-search`} className="text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-500)] no-underline hover:text-[var(--ac-gold)]">
+                Advanced search
+              </Link>
             </form>
           ) : null}
           </div>

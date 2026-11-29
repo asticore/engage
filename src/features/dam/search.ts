@@ -87,10 +87,13 @@ export type SearchContext = {
   tagIds?: number[]
   /** For a smart collection: ids already resolved are not used; membership comes from the filters themselves. */
   withTags?: boolean
+  /** Asset manager off: no rights table to join, so status, licence, collection and custom detail filters are ignored. */
+  light?: boolean
 }
 
 export type SearchQuery = { sql: string; countSql: string; args: unknown[] }
 
+const SELECT_LIGHT = "m.id AS id, m.filename AS filename, m.url AS url, m.alt AS alt, m.mime_type AS mime_type, m.filesize AS filesize, m.width AS width, m.height AS height, m.folder AS folder, m.created_at AS created_at, 'approved' AS status, NULL AS licence_expiry"
 const SELECT = 'm.id AS id, m.filename AS filename, m.url AS url, m.alt AS alt, m.mime_type AS mime_type, m.filesize AS filesize, m.width AS width, m.height AS height, m.folder AS folder, m.created_at AS created_at, COALESCE(a.status, \'approved\') AS status, a.licence_expiry AS licence_expiry'
 
 /** Builds the search. `page` is 1-based. Every value goes in as a bound parameter, never into the SQL text. */
@@ -103,14 +106,14 @@ export function buildSearch(f: SearchFilters, ctx: SearchContext, page: number, 
   }
   for (const word of f.q.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8)) {
     const p = bind(`%${likeEscape(word)}%`)
-    where.push(`(LOWER(COALESCE(m.filename,'')) LIKE ${p} ESCAPE '\\' OR LOWER(COALESCE(m.alt,'')) LIKE ${p} ESCAPE '\\' OR LOWER(COALESCE(m.caption,'')) LIKE ${p} ESCAPE '\\' OR LOWER(COALESCE(m.credit,'')) LIKE ${p} ESCAPE '\\' OR LOWER(COALESCE(m.folder,'')) LIKE ${p} ESCAPE '\\' OR COALESCE(a.search_text,'') LIKE ${p} ESCAPE '\\')`)
+    where.push(`(LOWER(COALESCE(m.filename,'')) LIKE ${p} ESCAPE '\\' OR LOWER(COALESCE(m.alt,'')) LIKE ${p} ESCAPE '\\' OR LOWER(COALESCE(m.caption,'')) LIKE ${p} ESCAPE '\\' OR LOWER(COALESCE(m.credit,'')) LIKE ${p} ESCAPE '\\' OR LOWER(COALESCE(m.folder,'')) LIKE ${p} ESCAPE '\\' ${ctx.light ? '' : `OR COALESCE(a.search_text,'') LIKE ${p} ESCAPE '\\'`})`)
   }
   if (f.type) {
     if (f.type === 'document') where.push(`(m.mime_type IS NULL OR (m.mime_type NOT LIKE 'image/%' AND m.mime_type NOT LIKE 'video/%' AND m.mime_type NOT LIKE 'audio/%'))`)
     else where.push(`m.mime_type LIKE ${bind(`${f.type}/%`)}`)
   }
   if (f.folder) where.push(`(m.folder = ${bind(f.folder)} OR m.folder LIKE ${bind(`${likeEscape(f.folder)}/%`)} ESCAPE '\\')`)
-  if (f.collectionId) where.push(`m.id IN (SELECT media_id FROM eg_media_collection_items WHERE collection_id = ${bind(f.collectionId)})`)
+  if (f.collectionId && !ctx.light) where.push(`m.id IN (SELECT media_id FROM eg_media_collection_items WHERE collection_id = ${bind(f.collectionId)})`)
   if (f.tagId && ctx.tagIds && ctx.tagIds.length > 0) where.push(`m.id IN (SELECT media_id FROM eg_media_tag_links WHERE tag_id IN (${ctx.tagIds.map((id) => bind(id)).join(',')}))`)
   if (f.sizeMinKb) where.push(`m.filesize >= ${bind(f.sizeMinKb * 1024)}`)
   if (f.sizeMaxKb) where.push(`m.filesize <= ${bind(f.sizeMaxKb * 1024)}`)
@@ -121,22 +124,22 @@ export function buildSearch(f: SearchFilters, ctx: SearchContext, page: number, 
   if (f.orientation === 'landscape') where.push('m.width > m.height')
   if (f.orientation === 'portrait') where.push('m.height > m.width')
   if (f.orientation === 'square') where.push('m.width = m.height AND m.width IS NOT NULL')
-  if (f.status) where.push(`COALESCE(a.status, 'approved') = ${bind(f.status)}`)
-  if (f.licence) {
+  if (f.status && !ctx.light) where.push(`COALESCE(a.status, 'approved') = ${bind(f.status)}`)
+  if (f.licence && !ctx.light) {
     const today = bind(ctx.todayIso)
     if (f.licence === 'expired') where.push(`a.licence_expiry IS NOT NULL AND a.licence_expiry < ${today}`)
     else if (f.licence === 'expiring') where.push(`a.licence_expiry IS NOT NULL AND a.licence_expiry >= ${today} AND a.licence_expiry <= ${bind(ctx.warnUntilIso)}`)
     else if (f.licence === 'embargoed') where.push(`a.embargo_until IS NOT NULL AND a.embargo_until > ${today}`)
     else where.push(`(a.status = 'archived' OR (a.licence_expiry IS NOT NULL AND a.licence_expiry < ${today}) OR (a.embargo_until IS NOT NULL AND a.embargo_until > ${today}) OR (a.licence_start IS NOT NULL AND a.licence_start > ${today}))`)
   }
-  for (const [key, value] of Object.entries(f.meta)) where.push(`COALESCE(a.meta_json,'') LIKE ${bind(`%${likeEscape(JSON.stringify(key))}:${likeEscape(JSON.stringify(value))}%`)} ESCAPE '\\'`)
+  for (const [key, value] of ctx.light ? [] : Object.entries(f.meta)) where.push(`COALESCE(a.meta_json,'') LIKE ${bind(`%${likeEscape(JSON.stringify(key))}:${likeEscape(JSON.stringify(value))}%`)} ESCAPE '\\'`)
   const order = { newest: 'm.created_at DESC, m.id DESC', oldest: 'm.created_at ASC, m.id ASC', name: 'LOWER(COALESCE(m.filename,\'\')) ASC, m.id ASC', size: 'COALESCE(m.filesize,0) DESC, m.id DESC' }[f.sort]
-  const from = 'FROM eg_media m LEFT JOIN eg_media_assets a ON a.media_id = m.id'
+  const from = ctx.light ? 'FROM eg_media m' : 'FROM eg_media m LEFT JOIN eg_media_assets a ON a.media_id = m.id'
   const clause = where.length > 0 ? ` WHERE ${where.join(' AND ')}` : ''
   const limit = Math.max(1, Math.min(pageSize, 200))
   const offset = Math.max(0, (Math.max(1, page) - 1) * limit)
   return {
-    sql: `SELECT ${SELECT} ${from}${clause} ORDER BY ${order} LIMIT ${limit} OFFSET ${offset}`,
+    sql: `SELECT ${ctx.light ? SELECT_LIGHT : SELECT} ${from}${clause} ORDER BY ${order} LIMIT ${limit} OFFSET ${offset}`,
     countSql: `SELECT COUNT(*) AS n ${from}${clause}`,
     args,
   }

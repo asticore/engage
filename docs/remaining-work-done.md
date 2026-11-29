@@ -1972,6 +1972,15 @@ _Date: 29 Nov 2026 · Original group: Task 41_
 
 **Where to find it:** `/admin/content/media`
 
+#### MED-013 · Advanced search without the Asset manager, AI tag suggestions to accept (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Matt request after Task 41_
+
+**Advanced search is on by default.** The Advanced search link on the Media page always shows, and the page works with the Asset manager off: words (file name, alt, caption, credit, folder), type, folder, tag (when Media tags is on), dates, size, width, height and shape, newest, oldest, name or biggest. Status, licence, collection, custom details and saved searches still need the Asset manager. Route `/api/admin-media-search` (no rights table needed). **Suggest tags with AI** on a single file now lists the suggestions as buttons to add one at a time or all, instead of adding them at once. It still picks only from your existing tags.
+
+**Where to find it:** `/admin/content/media` > Advanced search; a file page > Tags > Suggest tags with AI
+
+
 
 
 <a id="cat-i18n"></a>
@@ -3897,6 +3906,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 
 ### 29 Nov 2026
 
+- [MED-013](#med-013) Advanced search without the Asset manager, AI tag suggestions to accept
 - [STY-019](#sty-019) Task 21 Shine and Spark review, widgets add-on, Skeleton picker
 - [MED-012](#med-012) Task 41 closed: Media stays a CMS asset library, full DAM dropped
 - [MED-011](#med-011) Media share link password limit and rendition browser cache
@@ -4196,6 +4206,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [MED-008](#med-008) 29b and 29e Asset manager, first slice (built 16 Nov 2026; switch on under Site Settings, Features, Asset mana
 - [MED-009](#med-009) 19b Media tags and sub-tags (built 16 Nov 2026; switch on under Site Settings, Features, Media tags)
 - [MED-010](#med-010) 19a Media tree view (built 16 Nov 2026)
+- [MED-013](#med-013) Advanced search without the Asset manager, AI tag suggestions to accept (29 Nov 2026)
 - [MED-012](#med-012) Media as a CMS asset library, full DAM dropped (29 Nov 2026)
 - [MED-011](#med-011) Media share link password limit and rendition browser cache (29 Nov 2026)
 - [MEM-005](#mem-005) 18j Organisation access helper (built 16 Nov 2026)
