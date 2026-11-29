@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useShopCurrency } from '@/components/ShopCurrencyContext'
 import { formatMoney } from '@/features/ecommerce/lib/money'
+import { publishCheckoutQuote, useCheckoutQuote } from '@/components/checkoutSummaryStore'
 
 export type QuoteField = { key: string; label: string; type: 'text' | 'textarea' | 'tel'; required: boolean; placeholder: string }
 export type Quote = {
@@ -75,6 +76,11 @@ export function CheckoutExtras({ cartRef, email, onChange, initial }: { cartRef:
   const [quote, setQuote] = useState<Quote | null>(null)
   const [error, setError] = useState('')
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const externalSummary = useCheckoutQuote().mounted > 0
+  useEffect(() => {
+    publishCheckoutQuote(quote)
+  }, [quote])
+  useEffect(() => () => publishCheckoutQuote(null), [])
 
   const refresh = useCallback(async () => {
     if (!cartRef) return
@@ -198,7 +204,7 @@ export function CheckoutExtras({ cartRef, email, onChange, initial }: { cartRef:
           Gift wrap this order (+{money(wrapOffer.feeCents)})
         </label>
       )}
-      {quote && (
+      {quote && !externalSummary && (
         <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1">
           <dt>{t('store.subtotal')}</dt><dd>{money(quote.subtotalCents)}</dd>
           {quote.discountCents > 0 && (<><dt>Discount ({quote.coupon?.code})</dt><dd>-{money(quote.discountCents)}</dd></>)}
