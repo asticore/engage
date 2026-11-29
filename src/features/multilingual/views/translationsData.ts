@@ -5,6 +5,7 @@ import { findTranslations, sourceTextOf, valueAtPath, type TranslationRow } from
 import { fieldsForDocument, sourceIdFor, TRANSLATABLE_COLLECTIONS } from '../translatableFields'
 import { buildOverviewRows, type OverviewItemInput } from '../translationOverview'
 import type { LiveDocument } from '../documentRows'
+import { GLOBAL_TEXT_SOURCES, globalSourceId, globalTextFields } from '../globalText'
 
 /**
  * Loads every translatable item and its stored translations for the overview.
@@ -26,6 +27,7 @@ export const ITEMS_PER_COLLECTION = 500
 type EngineLike = {
   find: (args: Record<string, unknown>) => Promise<{ docs: unknown[] }>
   findByID?: (args: Record<string, unknown>) => Promise<Record<string, unknown> | null>
+  findGlobal?: (args: { slug: string; depth?: number }) => Promise<Record<string, unknown>>
   create: (args: Record<string, unknown>) => Promise<unknown>
   update: (args: Record<string, unknown>) => Promise<unknown>
 }
@@ -98,6 +100,29 @@ export async function loadContent(engine: EngineLike, user: unknown): Promise<Co
         fields,
       })
     }
+  }
+
+  // Site-wide text: site name and tagline, the menu, the footer (globalText.ts). Listed once each, as items of kind 'global'.
+  for (const source of GLOBAL_TEXT_SOURCES) {
+    let doc: Record<string, unknown> | null = null
+    try {
+      doc = (await engine.findGlobal?.({ slug: source.slug, depth: 0 })) ?? null
+    } catch {
+      doc = null
+    }
+    if (!doc) continue
+    const fields = globalTextFields(source.slug, doc).map((field) => ({ fieldPath: field.path, label: field.label, sourceText: field.text }))
+    if (fields.length === 0) continue
+    items.push({
+      sourceKind: 'global' as const,
+      sourceId: globalSourceId(source.slug),
+      type: `global:${source.slug}`,
+      typeLabel: 'Site text',
+      title: source.label,
+      updatedAt: typeof doc.updatedAt === 'string' ? doc.updatedAt : null,
+      editHref: `/admin/globals/${source.slug}`,
+      fields,
+    })
   }
 
   return { items, documents }

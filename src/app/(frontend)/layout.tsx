@@ -67,6 +67,7 @@ import { localizeForRequest, setRequestLinkLocale } from '@/features/multilingua
 import { localeLinkPaths } from '@/features/multilingual/slugIndex'
 import { currentPortalLocale } from '@/features/multilingual/portalLocaleServer'
 import { readMultilingualSettingsFromD1 } from '@/features/multilingual/settings'
+import { applyGlobalTranslations, currentRequestLocale } from '@/features/multilingual/applyTranslations'
 
 import { RpcProvider } from '@/features/rpc/RpcProvider'
 import './styles.css'
@@ -125,7 +126,13 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   // Extra display currencies (display only). Empty unless some are set up, so the shop looks the same as before.
   const displayState = await loadDisplayState(storeCurrency, (await cookies()).get(DISPLAY_CURRENCY_COOKIE)?.value, (await domainRead)?.currencyHint)
 
-  const { settings, header, footer } = snapshot
+  // Site name, tagline, menu and footer text in the visitor's language (features/multilingual/globalText.ts). Identity on a single-language site.
+  const textLocale = await currentRequestLocale()
+  const [settings, header, footer] = await Promise.all([
+    applyGlobalTranslations(snapshot.settings, 'site-settings', textLocale),
+    applyGlobalTranslations(snapshot.header, 'header', textLocale),
+    applyGlobalTranslations(snapshot.footer, 'footer', textLocale),
+  ])
   await traceMark('layout pages')
   const resolvedPages = await pagesRead
 

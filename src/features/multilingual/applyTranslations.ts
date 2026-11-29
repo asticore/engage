@@ -9,6 +9,7 @@ import { sourceIdFor } from './translatableFields'
 import { findPageByPath, getHomepage } from '@/utilities/pagePaths'
 import { readMultilingualSettingsFromD1, type MultilingualSettings } from './settings'
 import { lookupFromRows, overlayDocument } from './overlay'
+import { overlayGlobal } from './globalText'
 import { findTranslations, type TranslationRow } from './store'
 import { loadLocaleRows } from './localeRows'
 import { sourcePathFromAnyLocale } from './slugIndex'
@@ -44,6 +45,14 @@ export async function applyTranslations<T>(doc: T, collection: string, locale: s
 
   const rows = await loadLocaleRows(ctx.locale)
   return overlayDocument(doc, collection, id, lookupFromRows(ctx.locale, rows, ctx.settings), ctx.settings.fallbackToDefault)
+}
+
+/** Applies translations to a global's site-wide text (header, footer, site name). Identity outside a non-default locale. */
+export async function applyGlobalTranslations<T>(doc: T, slug: string, locale: string | null | undefined): Promise<T> {
+  const ctx = await translatableContext(locale)
+  if (!ctx || !doc || typeof doc !== 'object') return doc
+  const rows = await loadLocaleRows(ctx.locale)
+  return overlayGlobal(doc, slug, lookupFromRows(ctx.locale, rows, ctx.settings))
 }
 
 /** Applies translations to a list. Loads the locale once, however long the list. */
