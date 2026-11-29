@@ -3005,8 +3005,8 @@ _Date: 23 Nov 2026_
 
 **Where to find it:** Visual editor > selected block > Design > Spacing (size limits), Typography (text shadow and stroke), Advanced > Transform (flip)
 
-<a id="bld-091"></a>
-#### BLD-091 · Task 18 dynamic link and image sources (29 Nov 2026)
+<a id="bld-094"></a>
+#### BLD-094 · Task 18 dynamic link and image sources (29 Nov 2026)
 
 _Date: 29 Nov 2026 · Original group: Task 18 (was Task 37)_
 
@@ -3819,7 +3819,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ### 28 Nov 2026
 
 - [I18N-013](#i18n-013) Task 2 promo badge field descriptions
-- [BLD-091](#bld-091) Task 18 dynamic link and image sources
+- [BLD-094](#bld-094) Task 18 dynamic link and image sources
 - [BLD-090](#bld-090) Task 3 Before and after and Popup elements, Spark and Shine audit closed
 - [BLD-093](#bld-093) Task 12 field kit patterns: units, Normal | Hover tabs, breakpoints
 - [BLD-092](#bld-092) Task 12 motion, background, divider and transform controls
