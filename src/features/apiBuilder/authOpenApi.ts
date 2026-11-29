@@ -81,7 +81,7 @@ export function buildAuthOpenApi(options: GuideOptions): Json {
     '/api/users/login-2fa': {
       post: {
         operationId: 'loginSecondFactor', tags: ['Two-step'], summary: 'Finish a two-step sign-in with an authenticator or backup code', security: none,
-        requestBody: body(obj({ pendingToken: str(), code: str(), method: { type: 'string', enum: ['totp', 'backup', 'email'], description: 'Optional. `email` checks the code emailed by `login-2fa-email`.' } }, ['pendingToken', 'code'])),
+        requestBody: body(obj({ pendingToken: str(), code: str(), method: { type: 'string', enum: ['totp', 'backup', 'email', 'sms'], description: 'Optional. `email` checks the code emailed by `login-2fa-email`; `sms` checks the code texted by `login-2fa-sms`.' } }, ['pendingToken', 'code'])),
         responses: { '200': loginResult, '401': error('The code is wrong or the pending sign-in expired.'), '423': error('Locked.'), '429': limited },
       },
     },
@@ -90,6 +90,13 @@ export function buildAuthOpenApi(options: GuideOptions): Json {
         operationId: 'sendSecondFactorEmail', tags: ['Two-step'], summary: 'Email the second-step code for a pending sign-in', security: none,
         requestBody: body(obj({ pendingToken: str() }, ['pendingToken'])),
         responses: { '200': ok('Sent, if the account allows email codes.'), '429': limited },
+      },
+    },
+    '/api/users/login-2fa-sms': {
+      post: {
+        operationId: 'sendSecondFactorSms', tags: ['Two-step'], summary: 'Text the second-step code for a pending sign-in', security: none,
+        requestBody: body(obj({ pendingToken: str() }, ['pendingToken'])),
+        responses: { '200': ok('Sent, if the account has a confirmed number and Twilio is connected.'), '429': limited },
       },
     },
     '/api/users/logout': {

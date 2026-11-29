@@ -163,7 +163,7 @@ async function signInCodeActionImpl(_state: ActionState, form: FormData): Promis
 
   const origin = await requestClient()
   const result = await signInWithCode(context.engine, pendingToken, text(form, 'code'), origin, {
-    method: text(form, 'method') === 'email' ? 'email' : 'app',
+    method: text(form, 'method') === 'email' ? 'email' : text(form, 'method') === 'sms' ? 'sms' : 'app',
     trustDevice: text(form, 'trustDevice') === 'on',
   })
   if (!result.ok || !result.token) {

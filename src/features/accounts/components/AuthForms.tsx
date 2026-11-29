@@ -123,7 +123,9 @@ export const CodeStep: React.FC<{ pendingToken: string; next: string }> = ({ pen
       <p>
         {method === 'email'
           ? tx('auth.codeHintEmail')
-          : tx('auth.codeHintApp')}
+          : method === 'sms'
+            ? tx('auth.codeHintSms')
+            : tx('auth.codeHintApp')}
       </p>
       <input type="hidden" name="next" value={next} />
       <input type="hidden" name="pendingToken" value={token} />

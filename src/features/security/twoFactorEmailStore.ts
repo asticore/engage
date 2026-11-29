@@ -55,6 +55,15 @@ export const defaultEmailOtpStore: EmailOtpStore = {
       .first<Raw>()
     return raw ? toRow(raw) : null
   },
+  async countSince(purposes, sinceIso) {
+    const d1 = await resolveD1Binding()
+    const marks = purposes.map(() => '?').join(', ')
+    const row = await d1
+      .prepare(`SELECT COUNT(*) AS n FROM ${T} WHERE purpose IN (${marks}) AND created_at >= ?`)
+      .bind(...purposes, sinceIso)
+      .first<{ n: number }>()
+    return Number(row?.n ?? 0)
+  },
   async setAttempts(id, attempts) {
     const d1 = await resolveD1Binding()
     await d1.prepare(`UPDATE ${T} SET attempts = ? WHERE id = ?`).bind(attempts, id).run()

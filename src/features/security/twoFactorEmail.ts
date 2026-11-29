@@ -16,7 +16,7 @@ export const EMAIL_OTP_MAX_ATTEMPTS = MAX_CODE_ATTEMPTS
 /** Sends allowed per account in one limiter window. */
 export const EMAIL_OTP_SENDS_PER_WINDOW = 3
 
-export type EmailOtpPurpose = 'login' | 'enrol'
+export type EmailOtpPurpose = 'login' | 'enrol' | 'sms-login' | 'sms-enrol'
 
 export type EmailOtpRow = {
   id: number
@@ -39,6 +39,8 @@ export type EmailOtpStore = {
   consume(id: number, at: string): Promise<boolean>
   /** Marks every unused code of the user as used, whatever its purpose. */
   invalidateAll?(userId: number, at: string): Promise<void>
+  /** How many codes of these purposes were created since `sinceIso`. Used for the daily text cap. */
+  countSince?(purposes: EmailOtpPurpose[], sinceIso: string): Promise<number>
 }
 
 export type EmailOtpDeps = {

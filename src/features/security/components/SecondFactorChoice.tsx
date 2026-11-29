@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState } from 'react'
 
-import { sendChallengeEmailAction, twoFactorChallengeOptionsAction, type TwoFactorChallengeOptions } from '../twoFactorActions.client'
+import { sendChallengeEmailAction, sendChallengeSmsAction, twoFactorChallengeOptionsAction, type TwoFactorChallengeOptions } from '../twoFactorActions.client'
 import { secondStepPasskeyAvailable, secondStepWithPasskey } from '@/features/passkeys/client'
 import { usePortalText } from '@/features/accounts/components/PortalText'
+import { localiseMessage } from '@/features/accounts/messages'
 import './twoFactorExtras.css'
 
 /**
@@ -17,7 +18,7 @@ import './twoFactorExtras.css'
  * the admin screen, which posts JSON, reads the same choices through the callbacks.
  */
 
-export type SecondFactorMethod = 'app' | 'email'
+export type SecondFactorMethod = 'app' | 'email' | 'sms'
 
 type Props = {
   pendingToken: string
@@ -32,7 +33,7 @@ type Props = {
 }
 
 export const SecondFactorChoice: React.FC<Props> = ({ pendingToken, method, onMethod, trust, onTrust, disabled, next = '/account', area = 'account' }) => {
-  const [options, setOptions] = useState<TwoFactorChallengeOptions>({ emailAvailable: false, trustAvailable: false, trustDays: 30 })
+  const [options, setOptions] = useState<TwoFactorChallengeOptions>({ emailAvailable: false, smsAvailable: false, trustAvailable: false, trustDays: 30 })
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [passkeyOn, setPasskeyOn] = useState(false)
@@ -88,24 +89,45 @@ export const SecondFactorChoice: React.FC<Props> = ({ pendingToken, method, onMe
     }
   }
 
+  const sendSmsCode = async () => {
+    setBusy(true)
+    setNote('')
+    try {
+      const result = await sendChallengeSmsAction(pendingToken)
+      setNote(localiseMessage(result.message ?? '', tx))
+      if (result.ok) onMethod('sms')
+    } catch {
+      setNote(tx('common.somethingWrong'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const anotherWay = options.emailAvailable || options.smsAvailable
   return (
     <div className="tf-choice">
       <input type="hidden" name="method" value={method} />
-      {options.emailAvailable && (
+      {anotherWay && (
         <div className="tf-methods">
-          {method === 'app' ? (
+          {method !== 'app' && (
+            <button type="button" className="btn btn--ghost" disabled={disabled || busy} onClick={() => void (method === 'sms' ? sendSmsCode() : sendEmailCode())}>
+              {tx('auth.sendNewCode')}
+            </button>
+          )}
+          {options.emailAvailable && method !== 'email' && (
             <button type="button" className="btn btn--ghost" disabled={disabled || busy} onClick={() => void sendEmailCode()}>
               {tx('auth.emailCodeInstead')}
             </button>
-          ) : (
-            <>
-              <button type="button" className="btn btn--ghost" disabled={disabled || busy} onClick={() => void sendEmailCode()}>
-                {tx('auth.sendNewCode')}
-              </button>
-              <button type="button" className="btn btn--ghost" disabled={disabled || busy} onClick={() => { onMethod('app'); setNote('') }}>
-                {tx('auth.useAuthenticatorApp')}
-              </button>
-            </>
+          )}
+          {options.smsAvailable && method !== 'sms' && (
+            <button type="button" className="btn btn--ghost" disabled={disabled || busy} onClick={() => void sendSmsCode()}>
+              {tx('auth.smsCodeInstead')}
+            </button>
+          )}
+          {method !== 'app' && (
+            <button type="button" className="btn btn--ghost" disabled={disabled || busy} onClick={() => { onMethod('app'); setNote('') }}>
+              {tx('auth.useAuthenticatorApp')}
+            </button>
           )}
         </div>
       )}

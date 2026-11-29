@@ -14,16 +14,20 @@ import {
   confirmEmailEnrolment,
   confirmEnrolment,
   confirmIdentity,
+  confirmSmsEnrolment,
   disableTwoFactor,
+  hasSmsPhone,
   isEnrolled,
   regenerateBackupCodes,
+  removeSmsPhone,
   resetTwoFactor,
   startEnrolment,
 } from './twoFactor'
 import { renderQrSvg } from './twoFactorQr'
 import { defaultTwoFactorStore as store } from './twoFactorStore'
 import { sendEmailOtp, verifyEmailOtp } from './twoFactorEmail'
-import { defaultEmailOtpDeps } from './twoFactorRuntime'
+import { defaultEmailOtpDeps, defaultSmsOtpDeps, smsState } from './twoFactorRuntime'
+import { normalisePhone, sendSmsOtp, verifySmsOtp } from './twoFactorSms'
 import { defaultTrustedDeviceStore } from './trustedDeviceStore'
 import { listTrustedDevices, revokeAllTrustedDevices, revokeTrustedDevice, type TrustedDeviceView } from './trustedDevices'
 
@@ -48,12 +52,16 @@ export type TwoFactorActionResult = {
 export type TwoFactorPanelOptions = {
   /** An emailed code may be used to set up and to answer the second step. */
   emailEnabled: boolean
+  /** Texted codes may be used: the site has Twilio connected. */
+  smsEnabled: boolean
+  /** The signed-in account's confirmed mobile number, masked (last digits only). Empty when none. */
+  smsPhoneMasked: string
   /** The site lets a device be remembered. */
   trustedDevicesEnabled: boolean
   trustedDevices: TrustedDeviceView[]
 }
 
-export type TwoFactorChallengeOptions = { emailAvailable: boolean; trustAvailable: boolean; trustDays: number }
+export type TwoFactorChallengeOptions = { emailAvailable: boolean; smsAvailable: boolean; trustAvailable: boolean; trustDays: number }
 
 export type TwoFactorSummary = {
   signedIn: boolean
@@ -195,11 +203,15 @@ const emailEnabledFor = async (engine: Awaited<ReturnType<typeof getEngine>>): P
 /** What the setup panel may offer, and the signed-in person's remembered devices. */
 export async function twoFactorPanelOptionsAction(): Promise<TwoFactorPanelOptions> {
   const { engine, user } = await currentUser()
-  if (!user) return { emailEnabled: false, trustedDevicesEnabled: false, trustedDevices: [] }
+  if (!user) return { emailEnabled: false, smsEnabled: false, smsPhoneMasked: '', trustedDevicesEnabled: false, trustedDevices: [] }
   const settings = await getSecuritySettings(engine as never)
   const on = settings.featureEnabled
+  const sms = await smsState().catch((): { available: boolean } => ({ available: false }))
+  const row = await store.findByID(user.id)
   return {
     emailEnabled: on && settings.twoFactor.emailOtpEnabled,
+    smsEnabled: sms.available,
+    smsPhoneMasked: maskPhone(row?.twoFactorPhone),
     trustedDevicesEnabled: on && settings.twoFactor.trustedDevicesEnabled,
     trustedDevices: await listTrustedDevices(defaultTrustedDeviceStore, user.id).catch((): TrustedDeviceView[] => []),
   }
@@ -211,9 +223,10 @@ export async function twoFactorChallengeOptionsAction(): Promise<TwoFactorChalle
     const engine = await getEngine()
     const settings = await getSecuritySettings(engine as never)
     const on = settings.featureEnabled
-    return { emailAvailable: on && settings.twoFactor.emailOtpEnabled, trustAvailable: on && settings.twoFactor.trustedDevicesEnabled, trustDays: settings.twoFactor.trustedDeviceDays }
+    const sms = await smsState().catch((): { available: boolean } => ({ available: false }))
+    return { emailAvailable: on && settings.twoFactor.emailOtpEnabled, smsAvailable: sms.available, trustAvailable: on && settings.twoFactor.trustedDevicesEnabled, trustDays: settings.twoFactor.trustedDeviceDays }
   } catch {
-    return { emailAvailable: false, trustAvailable: false, trustDays: 30 }
+    return { emailAvailable: false, smsAvailable: false, trustAvailable: false, trustDays: 30 }
   }
 }
 
@@ -228,6 +241,81 @@ export async function sendChallengeEmailAction(pendingToken: string): Promise<Tw
   } catch {
     return { ok: false, message: 'That sign-in took too long. Start again.' }
   }
+}
+
+/** Texts the second-step code for a pending sign-in. Rate limited per address; the audit log records each send. */
+export async function sendChallengeSmsAction(pendingToken: string): Promise<TwoFactorActionResult> {
+  const decision = hit(`two-factor-sms:${clientKey(new Request('https://engage.local', { headers: await headers() }))}`, 5)
+  if (decision.limited) return SLOW_DOWN
+  try {
+    const engine = await getEngine()
+    const result = await engine.sendSecondFactorSms({ collection: 'users', data: { pendingToken: String(pendingToken ?? '') }, client: { pendingBinding: pendingBindingFromCookieHeader((await headers()).get('cookie')) } })
+    const owner = await engine.pendingTokenUser({ pendingToken: String(pendingToken ?? ''), client: { pendingBinding: pendingBindingFromCookieHeader((await headers()).get('cookie')) } }).catch((): null => null)
+    if (owner) await record(engine, { id: owner, email: '' }, 'two-factor.sms-sent', result.ok ? 'sign-in code sent' : 'sign-in code refused')
+    return { ok: result.ok, message: result.message }
+  } catch {
+    return { ok: false, message: 'That sign-in took too long. Start again.' }
+  }
+}
+
+/** The number with all but its last three digits hidden, for showing back to its owner. */
+const maskPhone = (phone: string | null | undefined): string => (phone ? `${phone.slice(0, 3)}${'•'.repeat(Math.max(0, phone.length - 6))}${phone.slice(-3)}` : '')
+
+/** Step one of SMS enrolment: texts a code to the number typed in. The code is bound to that number. */
+export async function beginSmsTwoFactorAction(phone: string): Promise<TwoFactorActionResult> {
+  const blocked = refuseWhileImpersonating(await headers())
+  if (blocked) return { ok: false, message: blocked }
+
+  const { engine, user } = await currentUser()
+  if (!user) return SIGNED_OUT
+  if (limited(user.id)) return SLOW_DOWN
+  if (!(await smsState()).available) return { ok: false, message: 'Text codes are not turned on for this site.' }
+
+  const number = normalisePhone(phone)
+  const sent = await sendSmsOtp(await defaultSmsOtpDeps(), { userId: user.id, phone: number ?? String(phone ?? ''), purpose: 'sms-enrol' })
+  await record(engine, user, 'two-factor.sms-sent', sent.ok ? 'enrolment code sent' : 'enrolment code refused')
+  return { ok: sent.ok, message: sent.message }
+}
+
+/** Step two of SMS enrolment: the code confirms the number. Switches two-step on if it was off (backup codes returned once). */
+export async function confirmSmsTwoFactorAction(phone: string, code: string): Promise<TwoFactorActionResult> {
+  const blocked = refuseWhileImpersonating(await headers())
+  if (blocked) return { ok: false, message: blocked }
+
+  const { engine, user } = await currentUser()
+  if (!user) return SIGNED_OUT
+  if (limited(user.id)) return SLOW_DOWN
+  if (!(await smsState()).available) return { ok: false, message: 'Text codes are not turned on for this site.' }
+
+  const number = normalisePhone(phone)
+  if (!number) return { ok: false, message: 'Enter your mobile number in international format, such as +61400000000.' }
+  const deps = await defaultSmsOtpDeps()
+  const result = await confirmSmsEnrolment(store, user, number, (id) => verifySmsOtp(deps, { userId: id, code: String(code ?? ''), purpose: 'sms-enrol', phone: number }))
+  if (!result.ok) {
+    await record(engine, user, 'two-factor.failed', 'sms enrolment code')
+    return { ok: false, message: result.message }
+  }
+  await record(engine, user, 'two-factor.enrolled', 'sms')
+  return { ok: true, backupCodes: result.backupCodes }
+}
+
+/** Takes the mobile number off the account. Needs the password or a code. */
+export async function removeSmsTwoFactorAction(passwordOrCode: string): Promise<TwoFactorActionResult> {
+  const blocked = refuseWhileImpersonating(await headers())
+  if (blocked) return { ok: false, message: blocked }
+
+  const { engine, user } = await currentUser()
+  if (!user) return SIGNED_OUT
+  if (limited(user.id)) return SLOW_DOWN
+  const row = await store.findByID(user.id)
+  if (!hasSmsPhone(row)) return { ok: true, message: 'No mobile number is set.' }
+  const result = await removeSmsPhone(store, user, String(passwordOrCode ?? ''))
+  if (!result.ok) {
+    await record(engine, user, 'two-factor.failed', 'sms remove')
+    return { ok: false, message: result.message }
+  }
+  await record(engine, user, 'two-factor.disabled', 'sms number removed')
+  return { ok: true, message: 'Your mobile number was removed.' }
 }
 
 /** Step one of email enrolment: emails a code to the signed-in account's own address. */

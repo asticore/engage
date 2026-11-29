@@ -139,6 +139,10 @@ export type SmsSettingsDoc = {
     messagingServiceSid?: string | null
   } | null
   testPhone?: string | null
+  /** Sign-in code texts: most per day (0 stops them), most per number per hour, and an optional list of calling codes. */
+  dailyCap?: number | null
+  perNumberLimit?: number | null
+  allowedCountries?: string | null
   /** Off by default. When on, a shipped order sends one text (src/features/sms/shippedText.ts). */
   shippedOrderText?: boolean | number | null
 }

@@ -1066,6 +1066,33 @@ export const Integrations: GlobalConfig = {
               },
             },
             {
+              type: 'row',
+              fields: [
+                {
+                  name: 'dailyCap',
+                  type: 'number',
+                  label: 'Sign-in codes per day',
+                  defaultValue: 200,
+                  min: 0,
+                  admin: { width: '33%', description: 'Spend cap: the most sign-in code texts sent in one day. 0 stops them.' },
+                },
+                {
+                  name: 'perNumberLimit',
+                  type: 'number',
+                  label: 'Codes per number per hour',
+                  defaultValue: 5,
+                  min: 1,
+                  admin: { width: '33%', description: 'Stops one phone number being texted over and over.' },
+                },
+                {
+                  name: 'allowedCountries',
+                  type: 'text',
+                  label: 'Allowed country codes',
+                  admin: { width: '34%', description: 'Optional. Calling codes sign-in codes may go to, such as +61, +64, +1. Blank allows every country.' },
+                },
+              ],
+            },
+            {
               name: 'sendTestText',
               type: 'ui',
               admin: {
