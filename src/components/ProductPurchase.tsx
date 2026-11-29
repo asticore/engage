@@ -162,7 +162,7 @@ export function ProductPurchase({ productId, view, grouped = [], giftConfig, com
             <a className="btn btn--primary mt-3 inline-block" href={view.external.url} target="_blank" rel="noopener noreferrer nofollow sponsored">
               {view.external.label}
             </a>
-            <p className="mt-2 text-[0.8rem] opacity-70">{t('store.affiliateDisclosure')}</p>
+            <p className="mt-2 text-[0.8rem] opacity-70">{view.external.disclosure ?? t('store.affiliateDisclosure')}</p>
           </>
         ) : (
           <p>{t('store.productUnavailable')}</p>
