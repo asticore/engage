@@ -252,6 +252,7 @@ describe('runInternalMigrate - fresh install on an empty D1', () => {
       'cloudflare_api_token',
       'cloudflare_purge_on_publish',
       'openai_api_key',
+      'gemini_api_key',
     ]
 
     if (tables.includes('eg_integrations')) {

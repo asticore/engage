@@ -42,7 +42,7 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
-  const [aiProvider, setAiProvider] = useState<'claude' | 'openai'>('claude')
+  const [aiProvider, setAiProvider] = useState<'gemini' | 'claude' | 'openai'>('gemini')
   const [aiKey, setAiKey] = useState('')
   const [cfToken, setCfToken] = useState('')
   const [cfZone, setCfZone] = useState('')
@@ -187,7 +187,8 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
           <div className="stack">
             <p>Connect at least one AI provider (needed). Cloudflare and GitHub are optional now and can be added later in Integrations.</p>
             <label htmlFor="sw-ai">AI provider</label>
-            <select id="sw-ai" value={aiProvider} onChange={(e) => setAiProvider(e.target.value as 'claude' | 'openai')}>
+            <select id="sw-ai" value={aiProvider} onChange={(e) => setAiProvider(e.target.value as 'gemini' | 'claude' | 'openai')}>
+              <option value="gemini">Google (Gemini)</option>
               <option value="claude">Claude (Anthropic)</option>
               <option value="openai">OpenAI</option>
             </select>

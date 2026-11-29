@@ -11,7 +11,7 @@ export const SITE_STEPS = ['company', 'images', 'references', 'content', 'style'
 export type WizardStep = (typeof INSTALL_STEPS)[number]
 export type WizardFlow = 'install' | 'site'
 
-export const AI_PROVIDERS = ['claude', 'openai'] as const
+export const AI_PROVIDERS = ['gemini', 'claude', 'openai'] as const
 export type AiProvider = (typeof AI_PROVIDERS)[number]
 
 export type WizardState = {

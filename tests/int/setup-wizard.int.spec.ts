@@ -30,7 +30,7 @@ describe('setup wizard rules', () => {
 
   it('needs at least one AI provider', () => {
     expect(stepBlockers('connections', {})).not.toEqual([])
-    expect(stepBlockers('connections', { connections: { ai: ['claude'] } })).toEqual([])
+    expect(stepBlockers('connections', { connections: { ai: ['gemini'] } })).toEqual([])
   })
 
   it('accepts liked examples when there is no reference website', () => {

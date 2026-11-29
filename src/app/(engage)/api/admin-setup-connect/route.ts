@@ -23,7 +23,7 @@ export async function GET(): Promise<Response> {
 }
 
 /**
- * POST { ai: { provider: 'claude' | 'openai', key } } or { cloudflare: { token, zoneId } }: saves a key
+ * POST { ai: { provider: 'gemini' | 'claude' | 'openai', key } } or { cloudflare: { token, zoneId } }: saves a key
  * into Integrations (encrypted by the global). Refused once the install wizard is locked.
  */
 export async function POST(request: NextRequest): Promise<Response> {
@@ -42,7 +42,8 @@ export async function POST(request: NextRequest): Promise<Response> {
     if (body?.ai) {
       const key = String(body.ai.key ?? '').trim()
       if (!key || key.length > 400) return json({ ok: false, error: 'Paste a valid key.' }, 400)
-      if (body.ai.provider === 'claude') data.claudeApiKey = key
+      if (body.ai.provider === 'gemini') data.geminiApiKey = key
+      else if (body.ai.provider === 'claude') data.claudeApiKey = key
       else if (body.ai.provider === 'openai') data.openaiApiKey = key
       else return json({ ok: false, error: 'Unknown provider.' }, 400)
     }

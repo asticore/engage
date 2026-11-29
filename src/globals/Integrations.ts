@@ -53,6 +53,22 @@ export const Integrations: GlobalConfig = {
       },
     },
     {
+      name: 'geminiApiKey',
+      type: 'text',
+      label: 'Google (Gemini) API key',
+      access: {
+        read: adminOnlyFieldAccess,
+        update: adminOnlyFieldAccess,
+      },
+      hooks: {
+        beforeChange: [encryptSecretHook],
+        afterRead: [decryptSecretHook],
+      },
+      admin: {
+        description: 'Found at aistudio.google.com. Used by the setup wizard page plan. Stored encrypted at rest, visible only to admins.',
+      },
+    },
+    {
       name: 'checkAiKeys',
       type: 'ui',
       admin: {

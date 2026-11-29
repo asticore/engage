@@ -33,6 +33,7 @@ import { integrations } from '../schema'
 export type IntegrationsDoc = {
   id: number
   claudeApiKey?: string | null
+  geminiApiKey?: string | null
   /**
    * The `consent` group (cookie banner and gating). Column names are
    * `consent_<field>` in eg_integrations; the cookie list is the child table
