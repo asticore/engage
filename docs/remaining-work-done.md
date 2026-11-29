@@ -1718,6 +1718,13 @@ _Date: 22 Nov 2026 · Original group: Task 9, 28d Live review sources (built 22 
 
 **Where to find it:** /admin/settings/content > Form settings > Spam (Test CAPTCHA keys button, Appearance: Visible or Invisible); fallback reCAPTCHA keys: /admin/settings/site > Integrations
 
+<a id="frm-012"></a>
+#### FRM-012 · Task 39 comments: privacy export and erase, sort, schema.org markup (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Comments privacy, sort and markup (22a, 22b, 22c leftovers, built 29 Nov 2026).** Privacy export now lists the customer's comments (matched by account or email: id, post, parent, text, status, date; no address hash). Privacy erase keeps comments as site content but rewrites the name to "Former commenter" and clears the email, account link and address hash (the count shows as `comments` in the request result). Public comment block: a Sort by choice (Oldest first or Newest first, top level, in the browser), a permalink on each date, and schema.org `Comment` and `Person` markup (author, name, dateCreated, text). Code: `src/features/privacy/{core,export,erase}.ts`, `src/features/comments/components/CommentsSection.tsx`, test in `tests/int/privacy-requests.int.spec.ts`. Live check: "Live check comments privacy and markup (Task 39)".
+
 <a id="frm-009"></a>
 #### FRM-011 · Task 15 34h5b Shared lists on custom fields (26 Nov 2026)
 
@@ -3888,6 +3895,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [I18N-015](#i18n-015) Task 16 more translatable text
 - [I18N-016](#i18n-016) Task 16 email wording per language
 - [I18N-017](#i18n-017) Task 16 hard-coded English check
+- [FRM-012](#frm-012) Task 39 comments privacy export and erase, sort, schema.org markup
 
 ### 28 Nov 2026
 
