@@ -8,7 +8,7 @@ import { asEngine, commerceRecords, customerRecords, type EngineLike } from './d
  *   1. Orders: anonymised, never deleted (tax and accounting records keep the totals).
  *   2. Addresses: deleted.
  *   3. Carts: deleted (working data, not a record of sale).
- *   4. Product reviews: kept as shop content, with the reviewer's email and name removed.
+ *   4. Product reviews and comments: kept as site content, with the writer's email and name removed.
  *   5. Sessions, API keys, passkeys, trusted devices, login and two-step codes: revoked and deleted.
  *   6. The customer record itself.
  *
@@ -33,7 +33,7 @@ export async function eraseCustomerData(engine: unknown, d1: D1Like, userId: num
   const e: EngineLike = asEngine(engine)
   const records = await customerRecords(e, d1, userId, email)
   const commerce = await commerceRecords(e, userId, email)
-  const counts: EraseCounts = { orders: 0, addresses: 0, carts: 0, reviews: 0, sessions: 0, apiKeys: 0, passkeys: 0, trustedDevices: 0, loginTokens: 0, codes: 0, accountRecords: 0, activityRecords: 0, chatConversations: 0, liveChats: 0 }
+  const counts: EraseCounts = { orders: 0, addresses: 0, carts: 0, reviews: 0, sessions: 0, apiKeys: 0, passkeys: 0, trustedDevices: 0, loginTokens: 0, codes: 0, accountRecords: 0, activityRecords: 0, chatConversations: 0, liveChats: 0, comments: 0 }
 
   for (const order of records.orders) {
     await e.update({ collection: 'orders', id: order.id, data: anonymisedOrderPatch(), overrideAccess: true })
@@ -71,6 +71,9 @@ export async function eraseCustomerData(engine: unknown, d1: D1Like, userId: num
   counts.liveChats += await runCount(d1, 'DELETE FROM eg_livechat_messages WHERE chat_id IN (SELECT id FROM eg_livechat_chats WHERE user_id = ? OR lower(email) = ?)', userId, email.toLowerCase())
     .then(() => runCount(d1, 'DELETE FROM eg_livechat_chats WHERE user_id = ? OR lower(email) = ?', userId, email.toLowerCase()))
     .catch((): number => 0)
+
+  // Comments stay as site content, with the writer's name, email, account link and address hash removed. The table exists only once Comments has been switched on.
+  counts.comments += await runCount(d1, "UPDATE eg_comments SET author_name = 'Former commenter', author_email = '', user_id = NULL, ip_hash = '' WHERE user_id = ?1 OR (?2 != '' AND author_email = ?2)", userId, email.toLowerCase()).catch((): number => 0)
 
   // The activity log keeps what happened but loses who and where: address, browser and email go, the numeric id stays.
   counts.activityRecords += await runCount(d1, "UPDATE eg_audit_log SET actor_email = NULL, ip = NULL, user_agent = NULL WHERE actor_id = ? AND action NOT LIKE 'privacy.%'", userId)

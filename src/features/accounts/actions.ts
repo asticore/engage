@@ -51,6 +51,10 @@ import { sessionIdFromToken } from '@/features/security/userSessions'
 import { NEUTRAL_EMAIL_NOTICE, USERS_SLUG, failed, succeeded, type ActionState } from './types'
 import { confirmLink, requestLogin, safeLandingPath, verifyCode } from '@/features/passwordless'
 import { passwordlessDepsFor } from './passwordlessWiring'
+import { phoneSignInAvailable, phoneSignInDepsFor } from './phoneSignInWiring'
+import { requestPhoneCode, verifyPhoneCode } from './phoneSignIn'
+import { normalisePhone } from '@/features/security/twoFactorSms'
+import { sha256Hex } from '@/features/passwordless/tokens'
 import { accountTexts } from './portalCopy'
 import { localiseMessage } from './messages'
 
@@ -163,7 +167,7 @@ async function signInCodeActionImpl(_state: ActionState, form: FormData): Promis
 
   const origin = await requestClient()
   const result = await signInWithCode(context.engine, pendingToken, text(form, 'code'), origin, {
-    method: text(form, 'method') === 'email' ? 'email' : 'app',
+    method: text(form, 'method') === 'email' ? 'email' : text(form, 'method') === 'sms' ? 'sms' : 'app',
     trustDevice: text(form, 'trustDevice') === 'on',
   })
   if (!result.ok || !result.token) {
@@ -593,6 +597,62 @@ async function verifyCodeActionImpl(_state: ActionState, form: FormData): Promis
   redirect(safeLandingPath(text(form, 'next')))
 }
 
+/** Asks for a texted sign-in code. Same neutral answer for any well-formed number; limits are counted first. */
+async function requestPhoneCodeActionImpl(_state: ActionState, form: FormData): Promise<ActionState> {
+  const context = await openContext()
+  if (!context) return FEATURE_OFF
+  const place = placeFromForm(form.get('area'))
+  if (!(await phoneSignInAvailable(place))) return failed('That way of signing in is not turned on.')
+
+  const phone = normalisePhone(text(form, 'phone'))
+  if (!phone) return failed('Enter your mobile number in international format, such as +61400000000.')
+  const ip = await requestAddress()
+  const byIp = await guardAttempt(context.engine, 'passwordless-request', `ip:${ip}`)
+  if (!byIp.allowed) return failed(tooManyAttempts(byIp.retryAfterSeconds ?? 60))
+  const byPhone = await guardAttempt(context.engine, 'passwordless-request', `phone:${(await sha256Hex(phone)).slice(0, 32)}`)
+  if (!byPhone.allowed) return failed(tooManyAttempts(byPhone.retryAfterSeconds ?? 60))
+  {
+    const { authCaptchaRefusal } = await import('@/features/security/authCaptcha')
+    const refused = await authCaptchaRefusal(context.engine as never, form, ip, 'passwordlessRequest')
+    if (refused) return failed(refused)
+  }
+
+  const outcome = await requestPhoneCode(await phoneSignInDepsFor(context.engine, await requestClient()), { phone })
+  if (!outcome.ok) return failed(outcome.message)
+  return { status: 'success', message: outcome.message, kind: 'code', phone }
+}
+
+/** The six-digit texted code, typed with the number it was sent to. */
+async function verifyPhoneCodeActionImpl(_state: ActionState, form: FormData): Promise<ActionState> {
+  const context = await openContext()
+  if (!context) return FEATURE_OFF
+  const place = placeFromForm(form.get('area'))
+  if (!(await phoneSignInAvailable(place))) return failed('That way of signing in is not turned on.')
+
+  const phone = normalisePhone(text(form, 'phone'))
+  const ip = await requestAddress()
+  const byIp = await guardAttempt(context.engine, 'passwordless-verify', `ip:${ip}`)
+  if (!byIp.allowed) return failed(tooManyAttempts(byIp.retryAfterSeconds ?? 60))
+  const byPhone = await guardAttempt(context.engine, 'passwordless-verify', `phone:${(await sha256Hex(phone ?? 'none')).slice(0, 32)}`)
+  if (!byPhone.allowed) return failed(tooManyAttempts(byPhone.retryAfterSeconds ?? 60))
+  const { authCaptchaRefusal, noteCaptchaFailure } = await import('@/features/security/authCaptcha')
+  const refused = await authCaptchaRefusal(context.engine as never, form, ip, 'passwordlessVerify')
+  if (refused) return failed(refused)
+
+  const outcome = await verifyPhoneCode(await phoneSignInDepsFor(context.engine, await requestClient()), { phone: phone ?? '', code: text(form, 'code') })
+  if (outcome.status === 'refused') {
+    await noteCaptchaFailure(context.engine as never, 'passwordlessVerify', ip)
+    return failed(outcome.message)
+  }
+  if (outcome.status === 'two-factor') {
+    await setPendingBindingCookie(outcome.pendingBinding)
+    return { status: 'idle', message: '', pendingToken: outcome.pendingToken }
+  }
+
+  await setSessionCookie(outcome.token)
+  redirect(safeLandingPath(text(form, 'next')))
+}
+
 /**
  * The confirm button on an emailed link. The page only shows the button; this is
  * the one place the link is spent, so a mail scanner that fetches the URL cannot
@@ -697,6 +757,14 @@ export async function requestLoginAction(state: ActionState, form: FormData): Pr
 
 export async function verifyCodeAction(state: ActionState, form: FormData): Promise<ActionState> {
   return localisedState(await verifyCodeActionImpl(state, form))
+}
+
+export async function requestPhoneCodeAction(state: ActionState, form: FormData): Promise<ActionState> {
+  return localisedState(await requestPhoneCodeActionImpl(state, form))
+}
+
+export async function verifyPhoneCodeAction(state: ActionState, form: FormData): Promise<ActionState> {
+  return localisedState(await verifyPhoneCodeActionImpl(state, form))
 }
 
 export async function sendOwnConfirmationAction(_state: ActionState, _form: FormData): Promise<ActionState> {

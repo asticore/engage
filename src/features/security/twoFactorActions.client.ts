@@ -12,6 +12,10 @@ export const adminResetTwoFactorAction: typeof import('./twoFactorActions').admi
 export const twoFactorPanelOptionsAction: typeof import('./twoFactorActions').twoFactorPanelOptionsAction = rpc('features/security/twoFactorActions', 'twoFactorPanelOptionsAction') as never
 export const twoFactorChallengeOptionsAction: typeof import('./twoFactorActions').twoFactorChallengeOptionsAction = rpc('features/security/twoFactorActions', 'twoFactorChallengeOptionsAction') as never
 export const sendChallengeEmailAction: typeof import('./twoFactorActions').sendChallengeEmailAction = rpc('features/security/twoFactorActions', 'sendChallengeEmailAction') as never
+export const sendChallengeSmsAction: typeof import('./twoFactorActions').sendChallengeSmsAction = rpc('features/security/twoFactorActions', 'sendChallengeSmsAction') as never
+export const beginSmsTwoFactorAction: typeof import('./twoFactorActions').beginSmsTwoFactorAction = rpc('features/security/twoFactorActions', 'beginSmsTwoFactorAction') as never
+export const confirmSmsTwoFactorAction: typeof import('./twoFactorActions').confirmSmsTwoFactorAction = rpc('features/security/twoFactorActions', 'confirmSmsTwoFactorAction') as never
+export const removeSmsTwoFactorAction: typeof import('./twoFactorActions').removeSmsTwoFactorAction = rpc('features/security/twoFactorActions', 'removeSmsTwoFactorAction') as never
 export const beginEmailTwoFactorAction: typeof import('./twoFactorActions').beginEmailTwoFactorAction = rpc('features/security/twoFactorActions', 'beginEmailTwoFactorAction') as never
 export const confirmEmailTwoFactorAction: typeof import('./twoFactorActions').confirmEmailTwoFactorAction = rpc('features/security/twoFactorActions', 'confirmEmailTwoFactorAction') as never
 export const revokeTrustedDeviceAction: typeof import('./twoFactorActions').revokeTrustedDeviceAction = rpc('features/security/twoFactorActions', 'revokeTrustedDeviceAction') as never

@@ -11,7 +11,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | Code | Category | Entries |
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 18 |
-| [STY](#cat-sty) | Spark, Shine and fonts | 18 |
+| [STY](#cat-sty) | Spark, Shine and fonts | 19 |
 | [SEC](#cat-sec) | Security, sign-in and privacy | 54 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
@@ -364,6 +364,15 @@ _Date: 23 Nov 2026 · Original group: Task 3 (Spark and Shine for every element)
 **40b Charts.** The Chart element lists every Spark chart, diagram and visualisation (21 charts, 8 diagrams, 10 viz types from `features/effects/catalogData.ts`); option fields are generated from each effect's meta (`src/lib/elements/sparkChartFields.ts`), stored as `o_<id>_<attr>` and rendered as `data-spark-*` (`components/blocks/elements/sparkData.ts`). Data is CSV (header row = series names); the 12 value limit is gone. Charts from the first version (`chartType` bar, line, pie, radar, polar and "label | value" rows) convert when read, so no migration. Series colours follow the theme unless set; a visually hidden table repeats the data. The editor canvas starts Spark for chart and table (`views/visualEditor/SparkCanvasPreview.tsx`). Old SVG renderer and its CSS removed. Tests: `tests/int/elements-wave48.int.spec.ts`, `tests/int/spark-elements.int.spec.ts`.
 
 **Where to find it:** Visual editor > Elements > Chart (21 charts, 8 diagrams, 10 viz types); options in the element panel
+
+<a id="sty-019"></a>
+#### STY-019 · Task 21 Shine and Spark review, widgets add-on, Skeleton picker
+
+_Date: 29 Nov 2026 · Original group: Task 21 (Review Shine and Spark for new features to bring into the visual builder)_
+
+**Task 21.** Reviewed both repos against the pins. Spark v0.4.0 (same commit as Spark main): the picker catalogue (120 entries) already lists every Spark feature including the data widgets (`table`, `rating`, `calendar`, `steps`, `lottie`, `timeline`, `chart-polar`), all vendored in `public/vendor/spark/features`. Shine main has an unreleased widgets add-on (`dist/shine-widgets.min.css`: data table, timeline, stepper, star rating, skeleton, calendar), which Spark widgets use for their markup when present. Built: the add-on is loaded on every public and portal page after Shine, pinned to Shine commit `6b7c165` through jsDelivr with an integrity hash (`SHINE_WIDGETS_*` in `src/features/frontendAssets/builtin.ts`), with the vendored fallback `public/vendor/shine/shine-widgets.min.css` and the same swap script as Shine; and a Placeholder (Shine) choice in the Design panel effects picker (Text line, Title, Avatar, Card, Divider line; adds `skeleton` plus the shape class; `applySkeleton` in `features/effects/catalog.ts`). Issues appendix: every Spark issue 1 to 8 and Shine issue 1 to 6 is built in its repo, so none to open. When Shine tags a release with the add-on, change `SHINE_WIDGETS_REF`, the hash and the vendored copy together (tests check the hash against the vendored file).
+
+**Where to find it:** Visual editor > Design panel > Effect (Spark) and Placeholder (Shine); live check in Task 47 (Task 21 line)
 
 <a id="cat-sec"></a>
 ### SEC: Security, sign-in and privacy
@@ -1718,6 +1727,13 @@ _Date: 22 Nov 2026 · Original group: Task 9, 28d Live review sources (built 22 
 
 **Where to find it:** /admin/settings/content > Form settings > Spam (Test CAPTCHA keys button, Appearance: Visible or Invisible); fallback reCAPTCHA keys: /admin/settings/site > Integrations
 
+<a id="frm-012"></a>
+#### FRM-012 · Task 39 comments: privacy export and erase, sort, schema.org markup (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Comments privacy, sort and markup (22a, 22b, 22c leftovers, built 29 Nov 2026).** Privacy export now lists the customer's comments (matched by account or email: id, post, parent, text, status, date; no address hash). Privacy erase keeps comments as site content but rewrites the name to "Former commenter" and clears the email, account link and address hash (the count shows as `comments` in the request result). Public comment block: a Sort by choice (Oldest first or Newest first, top level, in the browser), a permalink on each date, and schema.org `Comment` and `Person` markup (author, name, dateCreated, text). Code: `src/features/privacy/{core,export,erase}.ts`, `src/features/comments/components/CommentsSection.tsx`, test in `tests/int/privacy-requests.int.spec.ts`. Live check: "Live check comments privacy and markup (Task 39)".
+
 <a id="frm-009"></a>
 #### FRM-011 · Task 15 34h5b Shared lists on custom fields (26 Nov 2026)
 
@@ -1955,6 +1971,15 @@ _Date: 29 Nov 2026 · Original group: Task 41_
 **Scope decision (Matt, 29 Nov 2026):** Media should be an asset library for a CMS (easy navigation, find and view content), not a full digital asset manager. The built parts stay: folder tree, tags, search, versions and safe delete, rights and expiry, share links, private files, renditions, import, quotas. The remaining DAM-only leftovers are dropped, not planned: shareable and smart collections extras, IPTC and XMP, AI tagging on upload, dominant colour and used or unused filters, search-result bulk actions, duplicate reuse choice, age retention, approval workflow, rights badges, licence expiry email, brand portal page, PDF and audio thumbnails, Google Drive picker, stored renditions, documented assets API. Ask again if one is wanted later. The live checks for built parts stay in Live checks.
 
 **Where to find it:** `/admin/content/media`
+
+#### MED-013 · Advanced search without the Asset manager, AI tag suggestions to accept (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Matt request after Task 41_
+
+**Advanced search is on by default.** The Advanced search link on the Media page always shows, and the page works with the Asset manager off: words (file name, alt, caption, credit, folder), type, folder, tag (when Media tags is on), dates, size, width, height and shape, newest, oldest, name or biggest. Status, licence, collection, custom details and saved searches still need the Asset manager. Route `/api/admin-media-search` (no rights table needed). **Suggest tags with AI** on a single file now lists the suggestions as buttons to add one at a time or all, instead of adding them at once. It still picks only from your existing tags.
+
+**Where to find it:** `/admin/content/media` > Advanced search; a file page > Tags > Suggest tags with AI
+
 
 
 
@@ -3378,6 +3403,12 @@ Chart and Table data has a grid editor (add and remove rows and columns, import 
 **Where to find it:** Visual editor, Chart, Table, Image carousel, Card; Forms, Submissions tab
 
 <a id="bld-078"></a>
+#### BLD-090 · Task 9 leftovers built in engage-templates (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 9_
+
+Matt's rule (23 Nov): no new non-core elements, so the leftovers are sections in `asticore/engage-templates` (PR 1) made from existing elements and options: Snippet (`content-code-snippet-copy`), Text path (`hero-wave-headline`), Drawer (`header-drawer-menu`), inline SVG (`features-icon-art-row`), image scroller (`gallery-image-scroller`), image layers (`gallery-image-layers`), scroll navigation dots (`process-scroll-dots-steps`) and Load more (`blog-posts-load-more`, `commerce-products-load-more`). Examples (Hover card and others) are in Task 46. Live check: Task 47.
+
 #### BLD-081 · Task 9 content, layout and marketing options and examples (23 Nov 2026)
 
 _Date: 23 Nov 2026 · Original group: Task 9, 28a to 28c_
@@ -3875,6 +3906,8 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 
 ### 29 Nov 2026
 
+- [MED-013](#med-013) Advanced search without the Asset manager, AI tag suggestions to accept
+- [STY-019](#sty-019) Task 21 Shine and Spark review, widgets add-on, Skeleton picker
 - [MED-012](#med-012) Task 41 closed: Media stays a CMS asset library, full DAM dropped
 - [MED-011](#med-011) Media share link password limit and rendition browser cache
 - [INT-020](#int-020) Task 11 11x Weather element uses the saved weather connection
@@ -3882,6 +3915,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [I18N-015](#i18n-015) Task 16 more translatable text
 - [I18N-016](#i18n-016) Task 16 email wording per language
 - [I18N-017](#i18n-017) Task 16 hard-coded English check
+- [FRM-012](#frm-012) Task 39 comments privacy export and erase, sort, schema.org markup
 
 ### 28 Nov 2026
 
@@ -3914,6 +3948,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [BLD-084](#bld-084) Task 10 29d Product meta brand and tags, variation images
 - [BLD-083](#bld-083) Task 10 29b My account element
 - [BLD-082](#bld-082) Task 3 chart and table data, grid editor, Spark carousel, flip and typed text
+- [BLD-090](#bld-090) Task 9 leftovers built in engage-templates
 - [BLD-081](#bld-081) Task 9 content, layout and marketing options and examples
 - [BLD-080](#bld-080) Hover gradient background
 - [BLD-079](#bld-079) Task 15 34a2 Timeline from events or posts
@@ -4171,6 +4206,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [MED-008](#med-008) 29b and 29e Asset manager, first slice (built 16 Nov 2026; switch on under Site Settings, Features, Asset mana
 - [MED-009](#med-009) 19b Media tags and sub-tags (built 16 Nov 2026; switch on under Site Settings, Features, Media tags)
 - [MED-010](#med-010) 19a Media tree view (built 16 Nov 2026)
+- [MED-013](#med-013) Advanced search without the Asset manager, AI tag suggestions to accept (29 Nov 2026)
 - [MED-012](#med-012) Media as a CMS asset library, full DAM dropped (29 Nov 2026)
 - [MED-011](#med-011) Media share link password limit and rendition browser cache (29 Nov 2026)
 - [MEM-005](#mem-005) 18j Organisation access helper (built 16 Nov 2026)
@@ -4912,3 +4948,12 @@ Checked against the code, not live.
 #### SEO-023 · 16l Site planner screen restyle (built 29 Nov 2026)
 
 **16l Site planner screen on Shine tokens (built 29 Nov 2026).** The Site planner screen now uses cards, fields, buttons, status and alert styles in `src/features/sitePlanner/site-planner.css` (classes `sp-`), coloured with the Shine tokens (`--shine-*`) and falling back to the admin theme tokens so light and dark both work. Page cards keep drag and drop. No new strings, no migration. Code: `SitePlannerPanel.tsx`. Live check: Task 47, Site planner restyle.
+
+
+#### AUTH-018f · SMS codes as a second step (built 29 Nov 2026)
+
+**18f SMS two-factor (built 29 Nov 2026).** Off unless Twilio is connected (Integrations > Communications > Text messages): with no connection no SMS option shows anywhere. A person confirms a mobile number (code texted, bound to that number) in the two-step panel; with no other second step this switches two-step on and returns the ten backup codes once, otherwise the phone is just another way to answer. At sign-in the second step offers 'Text me a code instead' next to the authenticator and email options (customer sign-in, admin sign-in and `POST /api/users/login-2fa-sms` plus `method: sms` on `login-2fa`). Code rules match the emailed code (10 minutes, five tries, once). Spend controls in Members settings (Integrations is at the D1 column limit): Sign-in codes per day (default 200, 0 stops them), Codes per number per hour (default 5) and an optional country-code allow list. Every send, failure and enrolment is in the audit log (`two-factor.sms-sent`, `two-factor.failed`, `two-factor.enrolled`). Number removal needs the password or a code; resetting a person's two-step clears the number. Code: `src/features/security/twoFactorSms.ts` (pure), `twoFactorRuntime.ts` (`smsState`, `smsOtpOps`), `twoFactorActions.ts`, `SecondFactorChoice.tsx`, `TwoFactorPanel.tsx`, `localapi/auth.ts` (`sendSecondFactorSms`), migration `20270327_110000_sms_two_factor` (users.two_factor_phone and three Integrations columns), 21 portal strings in all 13 languages. Tests: `tests/int/two-factor-sms.int.spec.ts`. Live check in Task 47.
+
+**18c per-provider detail (built 29 Nov 2026).** The dashboard's Sign-in methods used card now splits social sign-ins by provider (Social: Google, Social: GitHub and so on) using the provider named in the audit entry; single sign-on and older entries stay under plain Social. Code: `src/features/security/authStats.ts`; test in `tests/int/auth-stats.int.spec.ts`. Live check: Task 18c dashboard line in Task 47 now also shows the provider rows.
+
+**18f phone number sign-in (built 29 Nov 2026), closes Task 36.** Sign in with a confirmed mobile number plus a texted code, no password. Off unless Twilio is connected and the SMS code row is on in the sign-in methods matrix (`sms-code` in `authMatrix.ts`, `authMethods.ts`, shown as not connected without Twilio). Code: `src/features/accounts/phoneSignIn.ts` (`requestPhoneCode`, `verifyPhoneCode`), wiring in `phoneSignInWiring.ts`, actions `requestPhoneCodeAction` and `verifyPhoneCodeAction`, `PhoneSignInPanel` in `AuthForms.tsx`, `smsCode` in the auth options endpoint so the Login form element shows it. The answer to a code request is the same for every number (no enumeration); a number held by more than one account, an admin (unless admins are allowed), or a locked account gets no text. The second step still applies after the code, as with magic link. One number, one account: SMS enrolment refuses a number another account has confirmed (a generic message, so numbers cannot be probed). Tests: `tests/int/phone-sign-in.int.spec.ts`. Per-role factors: required second step per role already existed (AUTH-018d); allowed methods per place (admin, account, members) are the sign-in methods matrix, which covers the per-role allowed list and the members versus customers sign-in path (18l). Live checks: Task 47.

@@ -6,11 +6,14 @@ import { useRouter } from 'next/navigation'
 import {
   adminResetTwoFactorAction,
   beginEmailTwoFactorAction,
+  beginSmsTwoFactorAction,
   beginTwoFactorAction,
   confirmEmailTwoFactorAction,
+  confirmSmsTwoFactorAction,
   confirmTwoFactorAction,
   disableTwoFactorAction,
   regenerateBackupCodesAction,
+  removeSmsTwoFactorAction,
   twoFactorPanelOptionsAction,
   type TwoFactorActionResult,
 } from '../twoFactorActions.client'
@@ -59,13 +62,20 @@ export const TwoFactorPanel: React.FC<Props> = ({ enrolled, backupCodesLeft, isA
   const [resetEmail, setResetEmail] = useState('')
   const [emailEnabled, setEmailEnabled] = useState(false)
   const [emailSetup, setEmailSetup] = useState(false)
+  const [smsEnabled, setSmsEnabled] = useState(false)
+  const [smsMasked, setSmsMasked] = useState('')
+  const [smsStage, setSmsStage] = useState<'off' | 'phone' | 'code'>('off')
+  const [smsPhone, setSmsPhone] = useState('')
   const tx = usePortalText()
 
   useEffect(() => {
     let cancelled = false
     twoFactorPanelOptionsAction()
       .then((options) => {
-        if (!cancelled) setEmailEnabled(options.emailEnabled)
+        if (cancelled) return
+        setEmailEnabled(options.emailEnabled)
+        setSmsEnabled(options.smsEnabled)
+        setSmsMasked(options.smsPhoneMasked)
       })
       .catch((): undefined => undefined)
     return () => {
@@ -126,6 +136,37 @@ export const TwoFactorPanel: React.FC<Props> = ({ enrolled, backupCodesLeft, isA
     )
   }
 
+  const sendSmsCode = (event?: React.FormEvent) => {
+    event?.preventDefault()
+    return run(() => beginSmsTwoFactorAction(smsPhone), () => {
+      setSmsStage('code')
+      setCode('')
+    })
+  }
+
+  const confirmSms = (event: React.FormEvent) => {
+    event.preventDefault()
+    return run(
+      () => confirmSmsTwoFactorAction(smsPhone, code),
+      (result) => {
+        setSmsStage('off')
+        setCode('')
+        if (result.backupCodes) setShownCodes(result.backupCodes)
+        else router.refresh()
+      },
+    )
+  }
+
+  const removeSms = () =>
+    run(
+      () => removeSmsTwoFactorAction(proof),
+      () => {
+        setProof('')
+        setSmsMasked('')
+        router.refresh()
+      },
+    )
+
   const regenerate = () =>
     run(
       () => regenerateBackupCodesAction(proof),
@@ -174,6 +215,52 @@ export const TwoFactorPanel: React.FC<Props> = ({ enrolled, backupCodesLeft, isA
             {tx('panel.tfSaved')}
           </button>
         </div>
+      </div>
+    )
+  }
+
+  if (smsStage !== 'off') {
+    return (
+      <div>
+        {smsStage === 'phone' ? (
+          <form onSubmit={sendSmsCode}>
+            <p>{tx('panel.tfSmsIntro')}</p>
+            <label style={fieldStyle}>
+              {tx('panel.tfSmsPhone')}
+              <input name="smsPhone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+61400000000" value={smsPhone} onChange={(event) => setSmsPhone(event.target.value)} disabled={busy} required />
+            </label>
+            {banner}
+            <div style={rowStyle}>
+              <button type="submit" className="btn btn--primary" disabled={busy}>
+                {tx('panel.tfSmsSendCode')}
+              </button>
+              <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => { setSmsStage('off'); setNotice(null) }}>
+                {tx('panel.cancel')}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <form onSubmit={confirmSms}>
+            <p>{tx('panel.tfSmsSent')}</p>
+            <label style={fieldStyle}>
+              {tx('panel.tfCodeFromSms')}
+              <input name="smsCode" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(event) => setCode(event.target.value)} disabled={busy} required />
+            </label>
+            {banner}
+            <div style={rowStyle}>
+              <button type="submit" className="btn btn--primary" disabled={busy}>
+                {tx('panel.tfTurnOn')}
+              </button>
+              <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => void sendSmsCode()}>
+                {tx('auth.sendNewCode')}
+              </button>
+              <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => { setSmsStage('off'); setNotice(null) }}>
+                {tx('panel.cancel')}
+              </button>
+            </div>
+          </form>
+        )}
+        <p>{tx('panel.tfNothingChanges')}</p>
       </div>
     )
   }
@@ -262,8 +349,19 @@ export const TwoFactorPanel: React.FC<Props> = ({ enrolled, backupCodesLeft, isA
             {tx('panel.tfProofLabel')}
             <input name="proof" type="password" autoComplete="off" value={proof} onChange={(event) => setProof(event.target.value)} disabled={busy} />
           </label>
+          {smsEnabled && smsMasked && <p>{tx('panel.tfSmsOn', { phone: smsMasked })}</p>}
           {banner}
           <div style={rowStyle}>
+            {smsEnabled && !smsMasked && (
+              <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => { setSmsStage('phone'); setNotice(null) }}>
+                {tx('panel.tfSmsAdd')}
+              </button>
+            )}
+            {smsMasked && (
+              <button type="button" className="btn btn--ghost" disabled={busy || !proof} onClick={removeSms}>
+                {tx('panel.tfSmsRemove')}
+              </button>
+            )}
             <button type="button" className="btn btn--ghost" disabled={busy || !proof} onClick={regenerate}>
               {tx('panel.tfNewCodes')}
             </button>
@@ -285,6 +383,11 @@ export const TwoFactorPanel: React.FC<Props> = ({ enrolled, backupCodesLeft, isA
             {emailEnabled && (
               <button type="button" className="btn btn--ghost" disabled={busy} onClick={beginEmail}>
                 {tx('panel.tfSetupEmail')}
+              </button>
+            )}
+            {smsEnabled && (
+              <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => { setSmsStage('phone'); setNotice(null) }}>
+                {tx('panel.tfSetupSms')}
               </button>
             )}
           </div>

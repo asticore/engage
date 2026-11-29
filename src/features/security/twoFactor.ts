@@ -49,6 +49,8 @@ export type TwoFactorRow = {
   twoFactorConfirmedAt?: string | null
   twoFactorLastUsedStep?: number | null
   twoFactorBackupHashes?: string | null
+  /** Verified mobile number for the SMS code factor (E.164), or null. */
+  twoFactorPhone?: string | null
 }
 
 export type TwoFactorStore = {
@@ -423,6 +425,58 @@ export async function confirmEmailEnrolment(
   return { ok: true, backupCodes: codes }
 }
 
+/**
+ * Confirms a mobile number for SMS codes. `verifyCode` is the caller's check of the texted code (it
+ * consumes the code and is bound to this number). A person with no second step yet is enrolled by
+ * this, exactly as with the emailed code, and gets the ten backup codes once. A person who already
+ * has an authenticator or email step just gains the phone as another way to answer, and no new
+ * backup codes are made.
+ */
+export async function confirmSmsEnrolment(
+  store: TwoFactorStore,
+  user: { id?: number | string },
+  phone: string,
+  verifyCode: (userId: number) => Promise<boolean>,
+  options: { now?: number } = {},
+): Promise<{ ok: boolean; message?: string; backupCodes?: string[] }> {
+  const id = Number(user?.id)
+  if (!Number.isInteger(id) || id <= 0) return { ok: false, message: NOT_SIGNED_IN }
+
+  const row = await store.findByID(id)
+  if (!row) return { ok: false, message: NOT_SIGNED_IN }
+  if (!(await verifyCode(id))) return { ok: false, message: 'That code did not match, or it has expired. Ask for a new one.' }
+
+  if (isEnrolled(row)) {
+    await store.updateByID(id, { twoFactorPhone: phone })
+    return { ok: true }
+  }
+  const { codes, stored } = await newBackupSet()
+  await store.updateByID(id, {
+    twoFactorEnabled: true,
+    twoFactorSecret: null,
+    twoFactorConfirmedAt: new Date(options.now ?? Date.now()).toISOString(),
+    twoFactorLastUsedStep: null,
+    twoFactorBackupHashes: stored,
+    twoFactorPhone: phone,
+  })
+  return { ok: true, backupCodes: codes }
+}
+
+/** Takes the mobile number off the account. Needs the password or a code. Leaves any other second step alone. */
+export async function removeSmsPhone(store: TwoFactorStore, user: { id?: number | string }, passwordOrCode: string): Promise<TwoFactorResult> {
+  const id = Number(user?.id)
+  if (!Number.isInteger(id) || id <= 0) return { ok: false, message: NOT_SIGNED_IN }
+  const row = await store.findByID(id)
+  if (!row) return { ok: false, message: NOT_SIGNED_IN }
+  if (!row.twoFactorPhone) return { ok: true }
+  if (!(await proveIdentity(store, row, passwordOrCode))) return { ok: false, message: 'That password or code was not right.' }
+  await store.updateByID(id, { twoFactorPhone: null })
+  return { ok: true }
+}
+
+/** Whether the account has a verified mobile number. */
+export const hasSmsPhone = (row: Pick<TwoFactorRow, 'twoFactorPhone'> | null | undefined): boolean => Boolean(row?.twoFactorPhone)
+
 /** Whether the account has an authenticator secret (as opposed to being enrolled by email only). */
 export const hasAuthenticatorSecret = (row: Pick<TwoFactorRow, 'twoFactorSecret'> | null | undefined): boolean => Boolean(row?.twoFactorSecret)
 
@@ -529,6 +583,7 @@ export async function resetTwoFactor(store: TwoFactorStore, id: number): Promise
     twoFactorConfirmedAt: null,
     twoFactorLastUsedStep: null,
     twoFactorBackupHashes: null,
+    twoFactorPhone: null,
   })
 }
 

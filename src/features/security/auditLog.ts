@@ -53,6 +53,7 @@ export type AuditAction =
   | 'two-factor.disabled'
   | 'two-factor.backup-codes'
   | 'two-factor.reset'
+  | 'two-factor.sms-sent'
   | 'session.revoked'
   | 'session.revoked-others'
   | 'session.revoked-all'
@@ -149,6 +150,7 @@ export const AUTH_AUDIT_ACTIONS: readonly AuditAction[] = [
   'two-factor.disabled',
   'two-factor.backup-codes',
   'two-factor.reset',
+  'two-factor.sms-sent',
   'session.revoked',
   'session.revoked-others',
   'session.revoked-all',

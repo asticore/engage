@@ -267,6 +267,7 @@ import * as migration_20270325_110000_tracking_email_templates from './20270325_
 import * as migration_20270325_120000_subscription_dunning from './20270325_120000_subscription_dunning';
 import * as migration_20270326_100000_page_preloader from './20270326_100000_page_preloader';
 import * as migration_20270327_100000_tracking_sms_switch from './20270327_100000_tracking_sms_switch';
+import * as migration_20270327_110000_sms_two_factor from './20270327_110000_sms_two_factor';
 import * as migration_20270324_100000_faq_votes from './20270324_100000_faq_votes';
 import * as migration_20270324_110000_breadcrumb_style from './20270324_110000_breadcrumb_style';
 import * as migration_20270318_200000_bid_json_column from './20270318_200000_bid_json_column';
@@ -1632,5 +1633,10 @@ export const migrations = [
     up: migration_20270327_100000_tracking_sms_switch.up,
     down: migration_20270327_100000_tracking_sms_switch.down,
     name: '20270327_100000_tracking_sms_switch',
+  },
+  {
+    up: migration_20270327_110000_sms_two_factor.up,
+    down: migration_20270327_110000_sms_two_factor.down,
+    name: '20270327_110000_sms_two_factor',
   },
 ];
