@@ -81,8 +81,20 @@ async function loadSmsSettingsLazy() {
   return loadSmsSettings((await getEngine()) as unknown as Parameters<typeof loadSmsSettings>[0])
 }
 
+/** The spend limits, from the Members settings (smsCodes group). Unreadable means the safe defaults. */
+async function smsLimits(): Promise<Parameters<typeof policyFrom>[0]> {
+  try {
+    const { getEngine } = await import('@/lib/engine')
+    const doc = (await (await getEngine()).findGlobal({ slug: 'member-settings', depth: 0, overrideAccess: true })) as { smsCodes?: Parameters<typeof policyFrom>[0] } | null
+    return doc?.smsCodes ?? null
+  } catch {
+    return null
+  }
+}
+
 export const defaultSmsOtpDeps = async (): Promise<SmsOtpDeps> => {
   const { sms } = await smsState()
+  const limits = await smsLimits()
   return {
     store: defaultEmailOtpStore,
     send: async (to, body) => {
@@ -91,7 +103,7 @@ export const defaultSmsOtpDeps = async (): Promise<SmsOtpDeps> => {
       return { ok: result.ok, error: result.error }
     },
     limiter: smsLimiter,
-    policy: policyFrom(sms),
+    policy: policyFrom(limits),
   }
 }
 

@@ -4,7 +4,7 @@ type Runner = MigrateUpArgs['db']
 
 /**
  * Task 36 (18f): SMS codes as a second step. A users column for the verified mobile number, and three
- * Integrations (communications > sms) limits: a daily send cap, a per-number hourly limit and an optional
+ * Members settings (smsCodes group; Integrations is near the D1 column cap) limits: a daily send cap, a per-number hourly limit and an optional
  * country allow list. The Twilio connection itself is the switch: with no connection, SMS stays off.
  *
  * Idempotent: a column is added only when PRAGMA table_info says it is missing, and a missing table is skipped.
@@ -20,9 +20,9 @@ const tableExists = async (db: Runner, table: string): Promise<boolean> =>
 
 export const SMS_TWO_FACTOR_COLUMNS: Array<[table: string, column: string, type: string]> = [
   ['eg_users', 'two_factor_phone', 'text'],
-  ['eg_integrations', 'communications_sms_daily_cap', 'integer DEFAULT 200'],
-  ['eg_integrations', 'communications_sms_per_number_limit', 'integer DEFAULT 5'],
-  ['eg_integrations', 'communications_sms_allowed_countries', 'text'],
+  ['eg_member_settings', 'sms_codes_daily_cap', 'integer DEFAULT 200'],
+  ['eg_member_settings', 'sms_codes_per_number_limit', 'integer DEFAULT 5'],
+  ['eg_member_settings', 'sms_codes_allowed_countries', 'text'],
 ]
 
 export async function up({ db, engine }: MigrateUpArgs): Promise<void> {
