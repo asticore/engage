@@ -3021,6 +3021,8 @@ _Date: 23 Nov 2026_
 **Where to find it:** Templates > Examples; Templates (New loop, Create now); Theme styles (Domains, Clone a site, Theme guide, edit buttons, sample homepage)
 
 ##<a id="bld-052"></a>
+- 29 Nov 2026: Load more option for the Loop grid and New loop archive (`loadMore` prop, no scripts, shows all cards up to the requested page). **Where to find it:** Templates > New loop, Load more checkbox; Loop grid options.
+
 #### BLD-052 · Task 13 container layout: gaps, unit widths, overflow, tag, block order (23 Nov 2026)
 
 _Date: 23 Nov 2026_
