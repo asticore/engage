@@ -8,6 +8,7 @@ import { aiKeyAvailability, readAiKey, readBuilderSettings } from '@/features/ai
 import { resolveBuilderModel, type AiProvider } from '@/features/ai/models'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { adminRequestRefusal } from '@/features/forms/origin'
+import { mergeThemeColours } from '@/features/sitePlanner/overview'
 import { MAX_PLAN_PAGES, mergeSuggestions, normalisePlan, parsePlanReply, treeOrder, type Plan } from '@/features/sitePlanner/plan'
 import { parseQuestions, parseSections, planPrompt, plannerSystem, questionsPrompt, sectionsPrompt, suggestPrompt } from '@/features/sitePlanner/prompts'
 import * as store from '@/features/sitePlanner/store'
@@ -70,6 +71,7 @@ async function pickProvider(): Promise<AiProvider | null> {
  *   { action: 'generate', idea, answers }         AI: a page tree with a brief per page
  *   { action: 'suggest', idea, plan }             AI: extra pages, merged into the plan (not saved)
  *   { action: 'sections', idea, plan, pageId }    AI: suggested sections for one plan page (not saved)
+ *   { action: 'apply-theme', id }                 writes the plan's style direction to the site colours (Theming)
  *   { action: 'create-pages', id }                creates a draft page for every plan page that has none
  */
 export async function POST(request: Request): Promise<Response> {
@@ -90,6 +92,18 @@ export async function POST(request: Request): Promise<Response> {
     const id = Number(body.id)
     if (!Number.isInteger(id) || id < 1) return json({ error: 'Invalid plan.' }, 400)
     await store.deletePlan(d1, id)
+    return json({ ok: true })
+  }
+
+  if (body.action === 'apply-theme') {
+    const id = Number(body.id)
+    const saved = Number.isInteger(id) && id > 0 ? await store.getPlan(d1, id) : null
+    if (!saved) return json({ error: 'Save the plan first.' }, 404)
+    if (!saved.plan.themeId) return json({ error: 'Choose a style direction first.' }, 400)
+    const engine = g.context.engine as unknown as { findGlobal(args: Record<string, unknown>): Promise<{ colors?: Array<{ id: string; label: string; value: string }> }>; updateGlobal(args: Record<string, unknown>): Promise<unknown> }
+    const current = await engine.findGlobal({ slug: 'theming', depth: 0, overrideAccess: true }).catch((): { colors?: [] } => ({}))
+    const colors = mergeThemeColours((current.colors ?? []).map((c) => ({ id: c.id, label: c.label, value: c.value })), saved.plan.themeId)
+    await engine.updateGlobal({ slug: 'theming', data: { colors }, user: g.context.user })
     return json({ ok: true })
   }
 

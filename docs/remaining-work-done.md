@@ -3195,6 +3195,9 @@ _Date: 28 Nov 2026_
 **Where to find it:** Visual editor > selected block > Design > Effects (scrolling effects, entrance off), Background and Hover (gradient stops, image on hover), Dividers, Advanced (transform)
 
 <a id="bld-092"></a>
+#### BLD-097 · Task 23 site planner review: questions, connections, overview, themes, wireframes (29 Nov 2026)
+Built: Site planner now asks five first questions (business, goals, audience, brand, pages) with or without an AI key; AI follow-up questions are added and repeats dropped. Connections step (AI key, Google Analytics, Search Console, email, payments, maps): each says what it unlocks, Connect opens the existing screen, connected or skipped is kept on the plan (the AI key shows from the live key check). Site overview with goal, audience, style direction (clean, bold, warm, elegant) and each page's purpose, editable in place. Apply colours to the site writes primary, background, text and muted to Theming after a confirm (other tokens untouched). Wireframe per page drawn from its sections in the plan's colours, with up, down, swap and add section. Plan JSON gained goal, audience, themeId and connections (no migration). Logic in `src/features/sitePlanner/overview.ts`, UI in `PlanOverview.tsx`, `apply-theme` action in `/api/admin-site-planner`, 41 strings in all 13 dictionaries, test `site-planner-overview.int.spec.ts`. Live check in Task 47.
+
 #### BLD-093 · Task 12 field kit patterns: units, Normal | Hover tabs, breakpoints (31h) (28 Nov 2026)
 
 _Date: 28 Nov 2026_
@@ -4030,6 +4033,7 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 
 ### 29 Nov 2026
 
+- [BLD-097](#bld-097) Task 23 site planner review: questions, connections, overview, themes, wireframes
 - [ADM-040](#adm-040) Task 22 home page AI assistant
 - [MED-013](#med-013) Advanced search without the Asset manager, AI tag suggestions to accept
 - [STY-019](#sty-019) Task 21 Shine and Spark review, widgets add-on, Skeleton picker
