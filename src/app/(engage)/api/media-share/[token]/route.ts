@@ -3,6 +3,7 @@ import { checkRights } from '@/features/dam/rights'
 import { hashToken, isToken, SHARE_MESSAGES, shareState } from '@/features/dam/share'
 import * as store from '@/features/dam/store'
 import { buildZip } from '@/features/dam/zip'
+import { hitShared, peekShared } from '@/features/security/rateLimit'
 import { verifyPassword } from '@/features/visibility/password'
 import { applySafeServingHeaders, readMediaObject } from '@/localapi/storage'
 
@@ -10,6 +11,9 @@ export const dynamic = 'force-dynamic'
 
 const MAX_ZIP_FILES = 100
 const MAX_ZIP_BYTES = 100 * 1024 * 1024
+// Wrong share-link passwords: 10 failures per client per link in 10 minutes, then locked until the window ends.
+const MAX_PASSWORD_FAILURES = 10
+const PASSWORD_WINDOW = { windowMs: 10 * 60 * 1000 }
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -106,7 +110,13 @@ async function handle(request: Request, params: Promise<{ token: string }>, form
   if (share.passwordHash) {
     password = form?.get('password') ?? ''
     if (!password) return page(401, 'Password needed', passwordForm(''))
-    if (!(await verifyPassword(password, share.passwordHash))) return page(401, 'Password needed', passwordForm('That password is not right.'))
+    const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-real-ip') || 'unknown'
+    const failKey = `media-share:${ip}|${share.id}`
+    if ((await peekShared(failKey, PASSWORD_WINDOW)) >= MAX_PASSWORD_FAILURES) return page(429, 'Too many tries', '<p>Too many wrong passwords. Try again in a few minutes.</p>')
+    if (!(await verifyPassword(password, share.passwordHash))) {
+      await hitShared(failKey, MAX_PASSWORD_FAILURES, PASSWORD_WINDOW)
+      return page(401, 'Password needed', passwordForm('That password is not right.'))
+    }
   }
   const { files, usable } = await resolveFiles(d1, share.kind, share.targetId)
   const open = files.filter((f) => usable.has(f.id))

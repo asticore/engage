@@ -215,6 +215,9 @@ export const TEMPLATE_LABELS: Record<string, string> = {
   quoteCounter: 'Counter-offer (to you)',
   quoteAccepted: 'Quote accepted (to you)',
   quoteDeclined: 'Quote declined (to you)',
+  trackingOutForDelivery: 'Out for delivery (to customer)',
+  trackingDelivered: 'Delivered (to customer)',
+  trackingException: 'Delivery problem (to customer)',
 }
 
 export const templateLabel = (key: string): string => TEMPLATE_LABELS[key] ?? key

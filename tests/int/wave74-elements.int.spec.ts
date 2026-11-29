@@ -6,10 +6,10 @@ import { getElementDef } from '@/lib/elements/registry'
 import { WAVE74_ELEMENTS } from '@/lib/elements/wave74Defs'
 import { SITE_ELEMENT_TYPES } from '@/lib/elements/wave38Defs'
 
-const TYPES = ['cart-contents', 'checkout-form', 'mini-cart']
+const TYPES = ['cart-contents', 'checkout-form', 'checkout-summary', 'mini-cart']
 
 describe('wave74 cart, checkout and mini cart elements', () => {
-  it('registers the three elements in the commerce group', () => {
+  it('registers the four elements in the commerce group', () => {
     expect(WAVE74_ELEMENTS.map((e) => e.type)).toEqual(TYPES)
     for (const type of TYPES) {
       expect(getElementDef(type)?.category).toBe('commerce')

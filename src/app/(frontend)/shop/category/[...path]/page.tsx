@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { currentLabelDictionary, labelFor } from '@/features/multilingual/labelServer'
+import { translateLabel } from '@/features/multilingual/labelText'
 import React from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -32,7 +34,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const found = await load(path).catch((): null => null)
   if (!found) return { title: 'Not found', robots: { index: false, follow: false } }
   // The canonical address is the full path, whichever way the visitor arrived.
-  return buildMetadata({ title: found.category.name, path: categoryUrl('shop', found.rows, found.category.id, await readShopBase()) })
+  return buildMetadata({ title: await labelFor('shop-category', found.category.name), path: categoryUrl('shop', found.rows, found.category.id, await readShopBase()) })
 }
 
 /** A shop category page: breadcrumbs, links to sub categories, and the products of the category and everything below it. */
@@ -56,18 +58,19 @@ export default async function ShopCategoryPage({ params }: Params) {
   const shopBase = await readShopBase()
   const subs = subCategoryLinks('shop', rows, category.id, shopBase)
   const url = categoryUrl('shop', rows, category.id, shopBase)
+  const labels = await currentLabelDictionary()
 
   const body = (
     <div className="page-shell">
       <BreadcrumbsElement items={categoryCrumbs('shop', rows, category.id, shopBase)} separator=">" />
       <header className="page-header">
-        <h1>{category.name}</h1>
+        <h1>{await labelFor('shop-category', category.name)}</h1>
       </header>
       {subs.length > 0 && (
         <nav aria-label="Sub categories" className="mb-8 flex flex-wrap gap-4 text-[0.8rem] uppercase tracking-[0.06em]">
           {subs.map((s) => (
             <Link key={s.href} href={s.href} className="border-b border-transparent opacity-60 hover:border-[var(--color-gold)] hover:opacity-100">
-              {s.name}
+              {translateLabel(labels, 'shop-category', s.name)}
             </Link>
           ))}
         </nav>

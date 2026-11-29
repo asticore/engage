@@ -7,6 +7,8 @@ import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { startSpark } from '@/components/site/SparkLoader'
 
+import './site-planner.css'
+
 import { PAGE_STATUSES, addPage, movePage, nextToFill, progress, removePage, reorderPage, shiftPage, treeOrder, updatePage, updateSettings, type Plan } from './plan'
 
 type Summary = { id: number; name: string; updatedAt: string; pages: number }
@@ -103,20 +105,20 @@ export function SitePlannerPanel(): React.ReactElement {
 
   if (!current) {
     return (
-      <div>
-        {message && <p role="status">{message}</p>}
-        <button type="button" className="btn" onClick={startNew}>{t('planner.new')}</button>
+      <div className="sp-root">
+        {message && <p role="status" className="sp-status">{message}</p>}
+        <button type="button" className="sp-btn sp-btn--primary" onClick={startNew}>{t('planner.new')}</button>
         {plans.length > 0 && (
-          <ul>
+          <ul className="sp-list">
             {plans.map((p) => (
               <li key={p.id}>
-                <button type="button" onClick={() => open(p.id)}>{p.name}</button> {t('planner.pageCount', { count: String(p.pages) })}
-                {' '}<button type="button" onClick={() => remove(p.id)}>{t('planner.delete')}</button>
+                <button type="button" className="sp-link" onClick={() => open(p.id)}>{p.name}</button> <span className="sp-muted">{t('planner.pageCount', { count: String(p.pages) })}</span>
+                {' '}<button type="button" className="sp-btn sp-btn--small sp-btn--danger" onClick={() => remove(p.id)}>{t('planner.delete')}</button>
               </li>
             ))}
           </ul>
         )}
-        {plans.length === 0 && <p>{t('planner.noPlans')}</p>}
+        {plans.length === 0 && <p className="sp-muted">{t('planner.noPlans')}</p>}
       </div>
     )
   }
@@ -125,29 +127,34 @@ export function SitePlannerPanel(): React.ReactElement {
   const stats = progress(current.plan)
   const next = nextToFill(current.plan)
   return (
-    <div>
-      <p><button type="button" onClick={() => { setCurrent(null); void load() }}>{t('planner.back')}</button></p>
-      {!aiReady && <p role="alert">{t('planner.noKey')}</p>}
-      <label>{t('planner.planName')} <input type="text" value={current.name} onChange={(e) => patch({ name: e.target.value })} /></label>
-      <p><label>{t('planner.describe')}<br /><textarea rows={4} cols={70} value={current.idea} onChange={(e) => patch({ idea: e.target.value })} placeholder={t('planner.describePlaceholder')} /></label></p>
-      <p>
-        <button type="button" onClick={askQuestions} disabled={!aiReady || busy !== '' || current.idea.trim().length < 10}>{busy === 'questions' ? t('planner.thinking') : t('planner.askQuestions')}</button>{' '}
-        <button type="button" onClick={generate} disabled={!aiReady || busy !== '' || current.idea.trim().length < 10}>{busy === 'generate' ? t('planner.planning') : t('planner.makePlan')}</button>
-      </p>
-      {questions.map((q, i) => (
-        <p key={q}><label>{q}<br /><input type="text" size={70} value={answerList[i] ?? ''} onChange={(e) => setAnswerList((a) => { const n = [...a]; n[i] = e.target.value; return n })} /></label></p>
-      ))}
-      {message && <p role="status">{message}</p>}
+    <div className="sp-root">
+      <p><button type="button" className="sp-btn sp-btn--small" onClick={() => { setCurrent(null); void load() }}>{t('planner.back')}</button></p>
+      {!aiReady && <p role="alert" className="sp-alert">{t('planner.noKey')}</p>}
+      <section className="sp-card">
+        <label className="sp-field">{t('planner.planName')} <input type="text" value={current.name} onChange={(e) => patch({ name: e.target.value })} /></label>
+        <label className="sp-field">{t('planner.describe')}<textarea rows={4} value={current.idea} onChange={(e) => patch({ idea: e.target.value })} placeholder={t('planner.describePlaceholder')} /></label>
+        <div className="sp-actions">
+          <button type="button" className="sp-btn" onClick={askQuestions} disabled={!aiReady || busy !== '' || current.idea.trim().length < 10}>{busy === 'questions' ? t('planner.thinking') : t('planner.askQuestions')}</button>
+          <button type="button" className="sp-btn sp-btn--primary" onClick={generate} disabled={!aiReady || busy !== '' || current.idea.trim().length < 10}>{busy === 'generate' ? t('planner.planning') : t('planner.makePlan')}</button>
+        </div>
+        {questions.map((q, i) => (
+          <label key={q} className="sp-field">{q}<input type="text" value={answerList[i] ?? ''} onChange={(e) => setAnswerList((a) => { const n = [...a]; n[i] = e.target.value; return n })} /></label>
+        ))}
+        {message && <p role="status" className="sp-status">{message}</p>}
+      </section>
 
-      <h2>{t('planner.brandHeading')}</h2>
-      <p><label>{t('planner.brandVoice')}<br /><textarea rows={2} cols={70} maxLength={500} value={current.plan.brandVoice ?? ''} onChange={(e) => setPlan(updateSettings(current.plan, { brandVoice: e.target.value }))} placeholder={t('planner.brandVoicePlaceholder')} /></label></p>
-      <p><label>{t('planner.template')} <select value={current.plan.templateId ?? ''} onChange={(e) => setPlan(updateSettings(current.plan, { templateId: e.target.value ? Number(e.target.value) : null }))}><option value="">{t('planner.blankPage')}</option>{templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label></p>
+      <section className="sp-card">
+        <h2 className="sp-heading">{t('planner.brandHeading')}</h2>
+        <label className="sp-field">{t('planner.brandVoice')}<textarea rows={2} maxLength={500} value={current.plan.brandVoice ?? ''} onChange={(e) => setPlan(updateSettings(current.plan, { brandVoice: e.target.value }))} placeholder={t('planner.brandVoicePlaceholder')} /></label>
+        <label className="sp-field">{t('planner.template')} <select value={current.plan.templateId ?? ''} onChange={(e) => setPlan(updateSettings(current.plan, { templateId: e.target.value ? Number(e.target.value) : null }))}><option value="">{t('planner.blankPage')}</option>{templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+      </section>
 
-      <h2>{t('planner.pagesHeading', { count: String(stats.total) })}</h2>
-      <p>{t('planner.progress', { idea: String(stats.idea), briefed: String(stats.briefed), drafted: String(stats.drafted), done: String(stats.done) })}{next ? ` ${t('planner.nextToFill', { title: next.title })}` : ''}</p>
+      <h2 className="sp-heading">{t('planner.pagesHeading', { count: String(stats.total) })}</h2>
+      <p className="sp-muted">{t('planner.progress', { idea: String(stats.idea), briefed: String(stats.briefed), drafted: String(stats.drafted), done: String(stats.done) })}{next ? ` ${t('planner.nextToFill', { title: next.title })}` : ''}</p>
       {order.map((p) => (
         <fieldset
           key={p.id}
+          className={`sp-card sp-card--page${dragId === p.id ? ' is-dragging' : ''}`}
           draggable
           onDragStart={() => setDragId(p.id)}
           onDragEnd={() => setDragId(null)}
@@ -159,35 +166,39 @@ export function SitePlannerPanel(): React.ReactElement {
             setPlan(reorderPage(current.plan, dragId, p.id, e.clientY < box.top + box.height / 2 ? 'before' : 'after'))
             setDragId(null)
           }}
-          style={{ marginLeft: p.depth * 24, marginBottom: 8, opacity: dragId === p.id ? 0.5 : 1 }}
+          style={{ marginLeft: p.depth * 24 }}
         >
           <legend>{p.title} <code>{p.path}</code></legend>
-          <p style={{ margin: 0 }}>
+          <p className="sp-muted" style={{ margin: '0 0 12px 0' }}>
             {t('planner.dragOrMove')}{' '}
-            <button type="button" aria-label={t('planner.moveUpLabel', { title: p.title })} onClick={() => setPlan(shiftPage(current.plan, p.id, -1))}>{t('planner.moveUp')}</button>{' '}
-            <button type="button" aria-label={t('planner.moveDownLabel', { title: p.title })} onClick={() => setPlan(shiftPage(current.plan, p.id, 1))}>{t('planner.moveDown')}</button>
+            <button type="button" className="sp-btn sp-btn--small" aria-label={t('planner.moveUpLabel', { title: p.title })} onClick={() => setPlan(shiftPage(current.plan, p.id, -1))}>{t('planner.moveUp')}</button>{' '}
+            <button type="button" className="sp-btn sp-btn--small" aria-label={t('planner.moveDownLabel', { title: p.title })} onClick={() => setPlan(shiftPage(current.plan, p.id, 1))}>{t('planner.moveDown')}</button>
           </p>
-          <label>{t('planner.title')} <input type="text" value={p.title} onChange={(e) => setPlan(updatePage(current.plan, p.id, { title: e.target.value }))} /></label>{' '}
-          <label>{t('planner.status')} <select value={p.status} onChange={(e) => setPlan(updatePage(current.plan, p.id, { status: e.target.value as (typeof PAGE_STATUSES)[number] }))}>{PAGE_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select></label>{' '}
-          <label>{t('planner.under')} <select value={p.parentId ?? ''} onChange={(e) => setPlan(movePage(current.plan, p.id, e.target.value || null))}><option value="">{t('planner.topLevel')}</option>{current.plan.pages.filter((o) => o.id !== p.id).map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}</select></label>
-          <p><label>{t('planner.brief')}<br /><textarea rows={2} cols={70} value={p.brief} onChange={(e) => setPlan(updatePage(current.plan, p.id, { brief: e.target.value }))} /></label></p>
-          <p><label>{t('planner.sections')}<br /><textarea rows={3} cols={50} value={p.sections.join('\n')} onChange={(e) => setPlan(updatePage(current.plan, p.id, { sections: e.target.value.split('\n') }))} /></label></p>
-          <button type="button" onClick={() => suggestSections(p.id)} disabled={!aiReady || busy !== ''}>{busy === `sections-${p.id}` ? t('planner.thinking') : t('planner.suggestSections')}</button>{' '}
-          {p.pageId ? <a href={`${adminCollectionPath('pages')}/${p.pageId}`}>{t('planner.openPage')}</a> : null}{' '}
-          {p.pageId && current.id ? <a href={`${adminHref(`/visual-editor/collection/pages/${p.pageId}`)}?aiPlan=${current.id}&aiPage=${p.id}`}>{t('planner.fillWithAi')}</a> : null}{' '}
-          <button type="button" onClick={() => setPlan(removePage(current.plan, p.id))}>{t('planner.remove')}</button>
+          <div className="sp-row">
+            <label className="sp-field">{t('planner.title')} <input type="text" value={p.title} onChange={(e) => setPlan(updatePage(current.plan, p.id, { title: e.target.value }))} /></label>
+            <label className="sp-field">{t('planner.status')} <select value={p.status} onChange={(e) => setPlan(updatePage(current.plan, p.id, { status: e.target.value as (typeof PAGE_STATUSES)[number] }))}>{PAGE_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select></label>
+            <label className="sp-field">{t('planner.under')} <select value={p.parentId ?? ''} onChange={(e) => setPlan(movePage(current.plan, p.id, e.target.value || null))}><option value="">{t('planner.topLevel')}</option>{current.plan.pages.filter((o) => o.id !== p.id).map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}</select></label>
+          </div>
+          <label className="sp-field">{t('planner.brief')}<textarea rows={2} value={p.brief} onChange={(e) => setPlan(updatePage(current.plan, p.id, { brief: e.target.value }))} /></label>
+          <label className="sp-field">{t('planner.sections')}<textarea rows={3} value={p.sections.join('\n')} onChange={(e) => setPlan(updatePage(current.plan, p.id, { sections: e.target.value.split('\n') }))} /></label>
+          <div className="sp-actions">
+            <button type="button" className="sp-btn sp-btn--small" onClick={() => suggestSections(p.id)} disabled={!aiReady || busy !== ''}>{busy === `sections-${p.id}` ? t('planner.thinking') : t('planner.suggestSections')}</button>
+            {p.pageId ? <a className="sp-btn sp-btn--small" href={`${adminCollectionPath('pages')}/${p.pageId}`}>{t('planner.openPage')}</a> : null}
+            {p.pageId && current.id ? <a className="sp-btn sp-btn--small" href={`${adminHref(`/visual-editor/collection/pages/${p.pageId}`)}?aiPlan=${current.id}&aiPage=${p.id}`}>{t('planner.fillWithAi')}</a> : null}
+            <button type="button" className="sp-btn sp-btn--small sp-btn--danger" onClick={() => setPlan(removePage(current.plan, p.id))}>{t('planner.remove')}</button>
+          </div>
         </fieldset>
       ))}
-      <p>
-        <label>{t('planner.addPage')} <input type="text" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} /></label>{' '}
-        <button type="button" onClick={() => { setPlan(addPage(current.plan, newTitle, null)); setNewTitle('') }} disabled={!newTitle.trim()}>{t('planner.add')}</button>{' '}
-        <button type="button" onClick={suggest} disabled={!aiReady || busy !== '' || stats.total === 0}>{busy === 'suggest' ? t('planner.thinking') : t('planner.suggestMore')}</button>
-      </p>
+      <div className="sp-card sp-row">
+        <label className="sp-field">{t('planner.addPage')} <input type="text" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} /></label>
+        <button type="button" className="sp-btn" onClick={() => { setPlan(addPage(current.plan, newTitle, null)); setNewTitle('') }} disabled={!newTitle.trim()}>{t('planner.add')}</button>
+        <button type="button" className="sp-btn" onClick={suggest} disabled={!aiReady || busy !== '' || stats.total === 0}>{busy === 'suggest' ? t('planner.thinking') : t('planner.suggestMore')}</button>
+      </div>
       <PlanDiagram plan={current.plan} />
-      <p>
-        <button type="button" className="btn" onClick={save} disabled={busy !== ''}>{busy === 'save' ? t('planner.saving') : t('planner.savePlan')}</button>{' '}
-        <button type="button" onClick={createPages} disabled={busy !== '' || stats.total === 0}>{busy === 'create' ? t('planner.creating') : t('planner.createDraft')}</button>
-      </p>
+      <div className="sp-actions">
+        <button type="button" className="sp-btn sp-btn--primary" onClick={save} disabled={busy !== ''}>{busy === 'save' ? t('planner.saving') : t('planner.savePlan')}</button>
+        <button type="button" className="sp-btn" onClick={createPages} disabled={busy !== '' || stats.total === 0}>{busy === 'create' ? t('planner.creating') : t('planner.createDraft')}</button>
+      </div>
     </div>
   )
 }
@@ -218,9 +229,9 @@ function PlanDiagram({ plan }: { plan: Plan }): React.ReactElement | null {
   // Remount when the plan changes so Spark draws the new tree.
   const signature = plan.pages.map((p) => `${p.id}:${p.parentId ?? ''}:${p.title}:${p.status}`).join('|')
   return (
-    <section aria-labelledby="planner-diagram-heading">
-      <h2 id="planner-diagram-heading">{t('planner.diagram')}</h2>
-      <div style={{ overflowX: 'auto' }}>
+    <section className="sp-card" aria-labelledby="planner-diagram-heading">
+      <h2 id="planner-diagram-heading" className="sp-heading">{t('planner.diagram')}</h2>
+      <div className="sp-diagram">
         <ul key={signature} className="spark-diagram-tree" data-spark-title={t('planner.diagramLabel', { count: String(plan.pages.length) })} data-spark-collapsible="false">
           {branch(null)}
         </ul>
