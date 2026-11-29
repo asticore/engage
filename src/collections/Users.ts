@@ -19,7 +19,7 @@ const validateUserRoleChange: CollectionBeforeChangeHook = async (args: unknown)
   const { data, originalDoc, req, operation } = args as {
     data: { roles?: unknown }
     originalDoc?: { id?: number; roles?: string[] | null }
-    req: { user?: Parameters<typeof validateRoleChange>[0]['actor']; engine: { find: (args: Record<string, unknown>) => Promise<{ docs: unknown[] }> } }
+    req: { user?: Parameters<typeof validateRoleChange>[0]['actor'] }
     operation?: string
   }
 
@@ -31,24 +31,16 @@ const validateUserRoleChange: CollectionBeforeChangeHook = async (args: unknown)
   if (!newRoles || !Array.isArray(newRoles)) return
   if (!originalDoc?.id) return
 
-  // Count remaining admins from the database
-  const { docs: adminDocs } = await req.engine.find({
-    collection: 'users',
-    where: { roles: { in: ['admin'] } },
-    limit: 0,
-    overrideAccess: true,
-  })
-
-  const adminCount = (adminDocs as unknown[]).length
-  const isRemovingAdmin = originalDoc.roles?.includes('admin') && !newRoles.includes('admin')
-  const newAdminCount = isRemovingAdmin ? adminCount - 1 : adminCount
+  // Admins right now, before this change (validateRoleChange refuses removing the admin when this is 1).
+  const { countAdmins } = await import('@/features/security/adminCount')
+  const adminCount = await countAdmins()
 
   // Validate the role change
   const validation = validateRoleChange({
     actor: req.user,
     target: originalDoc,
     newRoles,
-    adminCount: newAdminCount,
+    adminCount,
   })
 
   if (!validation.ok) {
@@ -67,14 +59,14 @@ const requireStepUpForAdminGrant: CollectionBeforeChangeHook = async (args: unkn
   const { data, originalDoc, req } = args as {
     data: { roles?: unknown }
     originalDoc?: { roles?: string[] | null }
-    req: { user?: { id?: number | string } | null; headers?: Headers; engine: { find: (args: Record<string, unknown>) => Promise<{ docs: unknown[] }> } }
+    req: { user?: { id?: number | string } | null; headers?: Headers }
   }
   if (!grantsAdmin(originalDoc?.roles, data.roles)) return
   const actorId = Number(req.user?.id)
   if (!req.user || !Number.isInteger(actorId) || !req.headers) return
 
-  const { docs } = await req.engine.find({ collection: 'users', where: { roles: { in: ['admin'] } }, limit: 1, depth: 0, overrideAccess: true })
-  if (docs.length === 0) return
+  const { countAdmins } = await import('@/features/security/adminCount')
+  if ((await countAdmins()) === 0) return
 
   const secret = process.env.ENGAGE_SECRET || ''
   if (secret && (await hasValidStepUp(readCookie(req.headers.get('cookie'), STEP_UP_COOKIE), actorId, secret))) return
@@ -113,8 +105,10 @@ export const Users: CollectionConfig = {
     delete: isAdmin,
   },
   auth: true,
-  hooks: { afterChange: [revokeSessionsOnPasswordChange, recordPasswordAfterChange, webhookUserAfterChange] },
-  beforeChange: [allowedDomainsGuard, requireStepUpForAdminGrant, validateUserRoleChange, sanitizePermissionOverrides, authorshipBeforeChange, enforcePasswordPolicyBeforeChange],
+  hooks: {
+    beforeChange: [allowedDomainsGuard, requireStepUpForAdminGrant, validateUserRoleChange, sanitizePermissionOverrides, authorshipBeforeChange, enforcePasswordPolicyBeforeChange],
+    afterChange: [revokeSessionsOnPasswordChange, recordPasswordAfterChange, webhookUserAfterChange],
+  },
   fields: [
     allowedDomainsField,
     ...authorshipFields,
