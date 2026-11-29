@@ -2,6 +2,10 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## Unreleased
+
+- **Fix: fresh install header and footer.** The header shows the Engage mark beside the placeholder site name until a logo or site name is set. Shop and Events no longer appear in the default menu while those sections are off, and the footer Visit column hides until there are contact details.
+
 ## 1.5.8
 
 - **Start login popup.** The first login now shows a popup asking for your own email and a new password together, before two-step setup and the site questions.

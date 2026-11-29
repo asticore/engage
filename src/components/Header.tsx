@@ -15,9 +15,10 @@ export type NavLink = {
   children?: NavLink[]
 }
 
-const defaultLinks = (shopHref: string): NavLink[] => [
-  { href: shopHref, label: 'Shop' },
-  { href: '/events', label: 'Events' },
+/** The menu shown while none is set up: Shop and Events only appear while those sections are on (both start off on a fresh install). */
+export const defaultLinks = (shopHref: string, shopEnabled = false, eventsEnabled = false): NavLink[] => [
+  ...(shopEnabled ? [{ href: shopHref, label: 'Shop' }] : []),
+  ...(eventsEnabled ? [{ href: '/events', label: 'Events' }] : []),
   { href: '/#about', label: 'About' },
 ]
 
@@ -32,6 +33,9 @@ export const Header: React.FC<{
   desktopLayout?: 'logo-left' | 'logo-center' | 'logo-right'
   mobileLayout?: 'slide-in' | 'fullscreen'
   showCart?: boolean
+  /** Whether the Shop and Events sections are on; they only get a default menu link while on. */
+  shopEnabled?: boolean
+  eventsEnabled?: boolean
   announcementBar?: { enabled?: boolean; text?: string | null; linkUrl?: string | null; dismissible?: boolean | null } | null
   socials?: { show?: boolean; links?: { platform?: string | null; url?: string | null }[] | null } | null
   /** Locale-aware URLs for the logo and the cart (the layout passes the prefixed ones on a locale page). */
@@ -48,6 +52,8 @@ export const Header: React.FC<{
   desktopLayout = 'logo-left',
   mobileLayout = 'slide-in',
   showCart = true,
+  shopEnabled = false,
+  eventsEnabled = false,
   announcementBar,
   socials,
   homeHref = '/',
@@ -58,13 +64,19 @@ export const Header: React.FC<{
   const [dismissed, setDismissed] = useState(false)
   const { cart } = useCart()
   const itemCount = cart?.items?.reduce((sum, item) => sum + (item.quantity || 0), 0) || 0
-  const links = navLinks && navLinks.length > 0 ? navLinks : defaultLinks(shop())
+  const links = navLinks && navLinks.length > 0 ? navLinks : defaultLinks(shop(), shopEnabled, eventsEnabled)
   const socialLinks = (socials?.links || []).filter((link) => link.url)
 
   const logo =
     showLogo && logoUrl ? (
       // Explicit size keeps the header from jumping when the logo arrives. Falls back to a typical logo shape for old media.
       <img decoding="async" fetchPriority="high" src={logoUrl} alt={siteName} width={logoWidth || 160} height={logoHeight || 40} className="max-h-10 w-auto" />
+    ) : showLogo && siteName === DEFAULT_SITE_NAME ? (
+      // A fresh install has no logo and no site name yet: show the neutral Engage mark beside the placeholder name.
+      <span className="inline-flex items-center gap-2.5">
+        <img decoding="async" src="/engage-mark.svg" alt="" width={32} height={32} className="h-8 w-8" />
+        {siteName}
+      </span>
     ) : (
       siteName
     )
