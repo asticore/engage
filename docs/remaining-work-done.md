@@ -4750,3 +4750,5 @@ Checked against the code, not live.
 #### AUTH-018h2 · Account switcher server-flow test (built 29 Nov 2026)
 
 **18h2 (1) switchTo test (built 29 Nov 2026).** `tests/int/account-switcher-flow.int.spec.ts` mocks `cookies()` and the engine and covers: parks the account being left, drops a revoked target, refuses an admin target, never parks a leaving admin, unknown target. Item (3) was by design.
+
+**18h2 (2) 'Back to <email>' (closed 29 Nov 2026).** Already covered: the account switcher renders in the sign-in shell too, so after 'Add another account' each parked account shows a 'Switch to <email>' button, and a failed sign-in leaves them one tap away. Item 18j leftovers (access helper in shop orders, form submissions, approvals) need organisation and team columns that do not exist yet, so they moved to Task 4.
