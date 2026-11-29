@@ -2,6 +2,7 @@ import { brandFrom, type EmailBrand } from './design/brand'
 import { validateEmailBlocks } from './design/validate'
 import type { EmailBlock } from './design/types'
 import { EMAIL_TEMPLATE_DEFAULTS } from './templateDefaults'
+import { splitKey } from './languageWording'
 
 /**
  * Checks and shapes what the Email designer screen saves. Pure: the route
@@ -11,8 +12,8 @@ import { EMAIL_TEMPLATE_DEFAULTS } from './templateDefaults'
  */
 
 export type DesignSaveRequest =
-  | { kind: 'template'; key: string; subject: string; blocks: EmailBlock[] }
-  | { kind: 'reset'; key: string }
+  | { kind: 'template'; key: string; locale: string | null; subject: string; blocks: EmailBlock[] }
+  | { kind: 'reset'; key: string; locale: string | null }
   /** `logo` is the media id chosen for the logo, or null for none. The brand's logoUrl is never stored. */
   | { kind: 'brand'; brand: EmailBrand; logo: number | null }
 
@@ -23,7 +24,12 @@ export const DESIGNABLE_TEMPLATE_KEYS: readonly string[] = Object.keys(EMAIL_TEM
 
 const SUBJECT_CAP = 300
 
-const isKnownKey = (key: unknown): key is string => typeof key === 'string' && DESIGNABLE_TEMPLATE_KEYS.includes(key)
+/** A designable key, plain (`accountReset`) or for one language (`accountReset@fr`). */
+const isKnownKey = (key: unknown): key is string => {
+  if (typeof key !== 'string') return false
+  const { base, valid } = splitKey(key)
+  return valid && DESIGNABLE_TEMPLATE_KEYS.includes(base)
+}
 
 /** The column that holds one template's design, e.g. accountReset -> accountResetDesign. */
 export const designField = (key: string): string => `${key}Design`
@@ -45,7 +51,9 @@ export const parseDesignSave = (body: unknown): ParsedDesignSave => {
 
   if (!isKnownKey(data.key)) return { ok: false, error: 'That email template does not exist.' }
 
-  if (data.kind === 'reset') return { ok: true, request: { kind: 'reset', key: data.key } }
+  const { base, locale } = splitKey(data.key)
+
+  if (data.kind === 'reset') return { ok: true, request: { kind: 'reset', key: base, locale } }
 
   if (data.kind !== 'template') return { ok: false, error: 'Choose what to save.' }
 
@@ -56,7 +64,7 @@ export const parseDesignSave = (body: unknown): ParsedDesignSave => {
   const checked = validateEmailBlocks(data.blocks)
   if (!checked.ok) return { ok: false, error: checked.error }
 
-  return { ok: true, request: { kind: 'template', key: data.key, subject, blocks: checked.blocks } }
+  return { ok: true, request: { kind: 'template', key: base, locale, subject, blocks: checked.blocks } }
 }
 
 /**

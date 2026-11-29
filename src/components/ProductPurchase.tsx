@@ -3,6 +3,7 @@
 import { useShopPath } from '@/features/seo/ShopBaseContext'
 import { announceCartAdded } from '@/features/ecommerce/lib/miniCart'
 import { useStoreText } from '@/features/uiStrings/StoreTextsContext'
+import { useLabel } from '@/features/multilingual/LabelTextsContext'
 import { useCart } from '@/engine/commerce/react'
 import Link from 'next/link'
 import React, { useMemo, useState } from 'react'
@@ -131,6 +132,7 @@ function AddControl({ productId, variationId, disabled, label, limits, buyerPric
 
 export function ProductPurchase({ productId, view, grouped = [], giftConfig, composite, hiddenPriceText }: { productId: number; view: ProductView; grouped?: GroupedChild[]; giftConfig?: GiftCardConfig; composite?: CompositeView | null; hiddenPriceText?: string }) {
   const t = useStoreText()
+  const label = useLabel()
   const shop = useShopPath()
   const [selection, setSelection] = useState<Record<string, string>>({})
   const { setImageUrl } = useVariationImage()
@@ -162,7 +164,7 @@ export function ProductPurchase({ productId, view, grouped = [], giftConfig, com
             <a className="btn btn--primary mt-3 inline-block" href={view.external.url} target="_blank" rel="noopener noreferrer nofollow sponsored">
               {view.external.label}
             </a>
-            <p className="mt-2 text-[0.8rem] opacity-70">{t('store.affiliateDisclosure')}</p>
+            <p className="mt-2 text-[0.8rem] opacity-70">{view.external.disclosure ?? t('store.affiliateDisclosure')}</p>
           </>
         ) : (
           <p>{t('store.productUnavailable')}</p>
@@ -200,7 +202,7 @@ export function ProductPurchase({ productId, view, grouped = [], giftConfig, com
         {shown ? <PriceLine price={shown.price} regular={shown.regular} onSale={shown.onSale} /> : <PriceLine price={view.priceMin} regular={null} onSale={false} from={view.priceMin !== view.priceMax} />}
         {view.options.map((option) => (
           <label key={option.name} className="mb-3 block">
-            <span className="mb-1 block text-[0.8rem] uppercase tracking-[0.06em]">{option.name}</span>
+            <span className="mb-1 block text-[0.8rem] uppercase tracking-[0.06em]">{label('attribute-name', option.name)}</span>
             <select
               className="w-full border border-[var(--color-line)] p-2"
               value={selection[option.name] ?? ''}
@@ -213,7 +215,7 @@ export function ProductPurchase({ productId, view, grouped = [], giftConfig, com
               <option value="">{t('store.chooseOption')}</option>
               {option.values.map((value) => (
                 <option key={value} value={value}>
-                  {value}
+                  {label('attribute-value', value)}
                 </option>
               ))}
             </select>
