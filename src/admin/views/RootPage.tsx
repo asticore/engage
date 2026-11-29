@@ -17,6 +17,7 @@ import { assertTwoFactorSatisfied, graceNoticeFor, twoFactorStatus } from '@/fea
 import { passwordChangeIsDue } from '@/features/security/passwordCheck'
 import { isDefaultAdminEmail } from '@/features/security/defaultAdmin'
 import { firstLoginRedirect } from '@/features/security/firstLoginGate'
+import { installSetupOpen } from '@/features/setup/wizardStore'
 import { getSecuritySettings } from '@/features/security/settings'
 
 const TWO_FACTOR_VIEW_PATH = '/security/two-factor'
@@ -193,13 +194,18 @@ async function renderRootPage({ params, searchParams }: Args) {
     twoFactorMustEnrol = Boolean(status?.mustEnrol && status.enrolPath)
     twoFactorEnrolPath = status?.enrolPath
   }
+  const setupLanding = pathname === '/setup' || pathname.startsWith('/setup/')
+  // On the wizard the start login is exempt from the profile redirect: its account step does the same change.
   const target = firstLoginRedirect({
-    pathname,
+    pathname: setupLanding && profileChangeDue ? `${collectionRoute('users')}/${adminUserId}` : pathname,
     profilePath: `${collectionRoute('users')}/${adminUserId}`,
     profileChangeDue,
     twoFactorMustEnrol,
     twoFactorPath: TWO_FACTOR_VIEW_PATH,
   })
+  // One-time install wizard: it replaces the profile popup for the start login and is the landing page until finished.
+  const setupOpen = context.isAdmin && target !== 'twoFactor' ? await installSetupOpen().catch((): false => false) : false
+  if (setupOpen && !setupLanding && (target === 'profile' || pathname === '/')) redirect(adminHref('/setup', await getAdminRoot()))
   if (target === 'profile') redirect(`${adminCollectionPath('users')}/${adminUserId}`)
   if (target === 'twoFactor' && twoFactorEnrolPath) redirect(twoFactorEnrolPath)
 
