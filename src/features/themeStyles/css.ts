@@ -233,6 +233,10 @@ function buildGlobals(g: ThemeGlobals, saved: boolean): string {
     `--eg-shadow-sm:${SHADOWS.soft};--eg-shadow-md:${SHADOWS.medium};--eg-shadow-lg:${SHADOWS.strong};`,
   ].join('')
   out.push(`:root{${rootVars}}`)
+  const chartVars = g.charts.series.map((v, i) => (col(v) ? `--eg-chart-${i + 1}:${col(v)};` : '')).join('') + (col(g.charts.gridColour) ? `--eg-chart-grid:${col(g.charts.gridColour)};` : '')
+  const effectVars = (g.effects.speed !== 100 ? `--eg-effect-speed:${g.effects.speed / 100};--eg-effect-duration-scale:${+(100 / g.effects.speed).toFixed(3)};` : '')
+  if (chartVars || effectVars) out.push(`:root{${chartVars}${effectVars}}`)
+  if (g.effects.reducedMotion === 'always') out.push('*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}')
   if (saved) {
     out.push(`:root{--max-width:${px(c.maxWidth)};--eg-gap:${px(c.gapDesktop)};--eg-section-pad:${px(c.sectionPaddingDesktop)};}`)
     out.push(`@media (max-width: ${tablet}px){:root{--eg-gap:${px(c.gapTablet)};--eg-section-pad:${px(c.sectionPaddingTablet)};}}`)

@@ -443,3 +443,29 @@ describe('theme styles part 2: globals and presets', () => {
     expect(html).not.toMatch(/padding/)
   })
 })
+
+describe('chart and effect defaults (Task 25 6c)', () => {
+  it('defaults keep the built-in look', () => {
+    const g = sanitizeGlobals(null)
+    expect(g.charts.series).toEqual(['', '', '', '', '', ''])
+    expect(g.effects).toEqual({ speed: 100, reducedMotion: 'auto' })
+  })
+  it('sanitises junk and unknown colour tokens', () => {
+    const g = sanitizeGlobals({ charts: { series: ['@primary', '@nope', 'javascript:x', '#ff0000'], gridColour: '@border' }, effects: { speed: 999, reducedMotion: 'x' } })
+    expect(g.charts.series).toHaveLength(6)
+    expect(g.charts.series[0]).toBe('@primary')
+    expect(g.charts.series[1]).toBe('')
+    expect(g.charts.series[3]).toBe('#ff0000')
+    expect(g.charts.gridColour).toBe('@border')
+    expect(g.effects).toEqual({ speed: 200, reducedMotion: 'auto' })
+  })
+  it('emits chart variables and reduced motion only when set', () => {
+    const base = sanitizeThemeStyles(null)
+    const css = buildThemeStylesCss({ ...base, globals: { ...base.globals, charts: { series: ['@accent', '', '', '', '', ''], gridColour: '' }, effects: { speed: 50, reducedMotion: 'always' } } }, { saved: true } as never)
+    expect(css).toContain('--eg-chart-1:var(--eg-c-accent)')
+    expect(css).not.toContain('--eg-chart-2')
+    expect(css).toContain('--eg-effect-speed:0.5')
+    expect(css).toContain('animation-duration:0.01ms')
+    expect(buildThemeStylesCss(base, { saved: true } as never)).not.toContain('--eg-chart-')
+  })
+})

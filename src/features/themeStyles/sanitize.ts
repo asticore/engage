@@ -5,6 +5,7 @@
  */
 import {
   DEFAULT_BUTTONS,
+  CHART_SERIES_SLOTS,
   DEFAULT_COLOURS,
   DEFAULT_GLOBALS,
   DEFAULT_TABLES,
@@ -310,6 +311,9 @@ export function sanitizeGlobals(input: unknown, colourIds?: ReadonlySet<string>)
   const im = asRecord(root.images)
   const c = asRecord(root.containers)
   const sc = asRecord(root.scales)
+  const ch = asRecord(root.charts)
+  const ef = asRecord(root.effects)
+  const rawSeries = Array.isArray(ch.series) ? ch.series : []
   const bp = asRecord(root.breakpoints)
   const tablet = sanitizeNumber(bp.tablet, 600, 1280, d.breakpoints.tablet)
   let mobile = sanitizeNumber(bp.mobile, 320, 900, d.breakpoints.mobile)
@@ -349,6 +353,14 @@ export function sanitizeGlobals(input: unknown, colourIds?: ReadonlySet<string>)
       sectionPaddingDesktop: sanitizeNumber(c.sectionPaddingDesktop, 0, 240, d.containers.sectionPaddingDesktop),
       sectionPaddingTablet: sanitizeNumber(c.sectionPaddingTablet, 0, 240, d.containers.sectionPaddingTablet),
       sectionPaddingMobile: sanitizeNumber(c.sectionPaddingMobile, 0, 240, d.containers.sectionPaddingMobile),
+    },
+    charts: {
+      series: Array.from({ length: CHART_SERIES_SLOTS }, (_, i) => ref(rawSeries[i], ids, '')),
+      gridColour: ref(ch.gridColour, ids, ''),
+    },
+    effects: {
+      speed: Math.round(sanitizeNumber(ef.speed, 50, 200, d.effects.speed)),
+      reducedMotion: pick(ef.reducedMotion, ['auto', 'always'] as const, d.effects.reducedMotion),
     },
     scales: {
       radiusSm: sanitizeNumber(sc.radiusSm, 0, 999, d.scales.radiusSm),
