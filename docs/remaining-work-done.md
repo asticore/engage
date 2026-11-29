@@ -2012,6 +2012,15 @@ The tooltip text (`?`) of every field now looks up `desc.field.<config path>` (a
 
 **Where to find it:** /admin/settings/shop-extra-settings > Promo badges (hover the ? beside a field, switch admin language)
 
+<a id="i18n-014"></a>
+#### I18N-014 · Wholesale, packaging and pickup field text in all languages
+
+_Date: 29 Nov 2026 · Original group: Task 30 (commerce gaps)_
+
+Labels and tooltips for the Wholesale mode fields in Shop switches, the Wholesale only product checkbox, the Packaging fields (units per carton, cartons per pallet, sell in multiples of, round up, minimum cartons) and the Ready for pickup order fields (`label.field.*`, `desc.field.*`) are now translated into the twelve other languages. `public/ui-strings/*.json` regenerated with `node scripts/gen-ui-strings.mjs`. The Ready for pickup filter on the Orders list already existed.
+
+**Where to find it:** /admin/globals/shop-extra-settings (Wholesale mode), a product's Packaging group, an order's sidebar, with the admin language changed.
+
 <a id="cat-aff"></a>
 ### AFF: Affiliates, agencies and franchising
 
@@ -3739,6 +3748,10 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ---
 
 ## Part 2: Log by date
+
+### 29 Nov 2026
+
+- [I18N-014](#i18n-014) Task 30 wholesale, packaging and pickup field text in all languages
 
 ### 28 Nov 2026
 
