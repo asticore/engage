@@ -6,6 +6,7 @@ import { getStripeClient } from '@/features/ecommerce/payments/stripeAdapter'
 import { sendAdminNewOrderEmail, sendOrderEmail } from '@/features/ecommerce/server/emails'
 import { sendEmail } from '@/features/email'
 import { loadStrings, t } from '@/features/uiStrings'
+import type { UiStringKey } from '@/features/uiStrings/keys'
 import { totalCents, type QuoteEmailKey } from './logic'
 import { renderQuoteMail } from './mail'
 import * as store from './store'
@@ -32,7 +33,7 @@ export const dateText = (iso: string | null): string => (iso ? new Intl.DateTime
 export const kindLabelOf = (r: store.QuoteRequest, locale?: string | null): string => t(r.kind === 'bid' ? 'email.quoteKind.bid' : r.kind === 'item' ? 'email.quoteKind.item' : 'email.quoteKind.quote', locale)
 
 /** Fills a quote email's tags from the request. Never throws: a mail failure must not undo a saved request. */
-export async function sendQuoteEmail(engine: Engine, key: QuoteEmailKey, request: store.QuoteRequest, extra: { to: 'customer' | 'admin'; origin?: string; token?: string; message?: string; orderNumber?: string }): Promise<void> {
+export async function sendQuoteEmail(engine: Engine, key: QuoteEmailKey, request: store.QuoteRequest, extra: { to: 'customer' | 'admin'; origin?: string; token?: string; message?: string; messageKey?: UiStringKey; orderNumber?: string }): Promise<void> {
   try {
     let to = request.email
     if (extra.to === 'admin') {
@@ -62,7 +63,7 @@ export async function sendQuoteEmail(engine: Engine, key: QuoteEmailKey, request
         orderNumber: extra.orderNumber ?? '',
         siteName: await siteName(engine),
       },
-      extra.message,
+      extra.message ?? (extra.messageKey ? t(extra.messageKey, locale) : undefined),
       engine as never,
       locale,
     )

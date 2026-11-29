@@ -55,7 +55,8 @@ export const checkEventCapacity: CollectionBeforeChangeHook = async ({ data, req
     req,
   })
 
-  const personRefusal = perPersonRefusal(event.maxPerPerson, activeRsvps(existing.docs as RsvpRow[]) as { email?: unknown; guestCount?: unknown }[], data.email, typeof data.guestCount === 'number' ? data.guestCount : 1)
+  const { requestText } = await import('../features/uiStrings/requestText')
+  const personRefusal = perPersonRefusal(event.maxPerPerson, activeRsvps(existing.docs as RsvpRow[]) as { email?: unknown; guestCount?: unknown }[], data.email, typeof data.guestCount === 'number' ? data.guestCount : 1, await requestText())
   if (personRefusal) throw new Error(personRefusal)
   if (!hasCapacity) return data
 

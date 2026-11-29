@@ -185,6 +185,13 @@ export const ShopExtraSettings: GlobalConfig = {
       admin: { description: 'Sent once each when a parcel is out for delivery, delivered, or has a delivery problem (needs tracking updates from a carrier, a webhook or you).' },
     },
     {
+      name: 'trackingSms',
+      type: 'checkbox',
+      label: 'Text the customer when a parcel is out for delivery',
+      defaultValue: true,
+      admin: { description: 'One text per parcel, to the phone number on the order (international format). Only sent when the site has a Twilio connection in Integrations; with no connection nothing is sent.' },
+    },
+    {
       name: 'readyPickupEmail',
       type: 'checkbox',
       label: 'Email the customer when a pickup order is ready',

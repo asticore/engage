@@ -46,7 +46,7 @@ export const MemberSettings: GlobalConfig = {
       },
     },
     // Spend controls for texted sign-in codes (Task 36, 18f). Live here, not in Integrations, because
-    // eg_integrations is near the D1 100-column cap. Columns sms_codes_*, see 20270327_100000_sms_two_factor.ts.
+    // eg_integrations is near the D1 100-column cap. Columns sms_codes_*, see 20270327_110000_sms_two_factor.ts.
     {
       type: 'group',
       name: 'smsCodes',

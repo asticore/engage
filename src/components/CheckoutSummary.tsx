@@ -42,19 +42,19 @@ export const CheckoutSummary: React.FC<{ showItems?: boolean; heading?: string }
           <dt>{t('store.subtotal')}</dt><dd>{money(quote.subtotalCents)}</dd>
           {quote.discountCents > 0 && (<><dt>Discount ({quote.coupon?.code})</dt><dd>-{money(quote.discountCents)}</dd></>)}
           {quote.shippingOptions.length > 0 && (<><dt>{t('store.shipping')}</dt><dd>{money(quote.shippingCents)}</dd></>)}
-          {(quote.giftWrapCents ?? 0) > 0 && (<><dt>Gift wrap</dt><dd>{money(quote.giftWrapCents ?? 0)}</dd></>)}
+          {(quote.giftWrapCents ?? 0) > 0 && (<><dt>{t('store.checkout.giftWrap')}</dt><dd>{money(quote.giftWrapCents ?? 0)}</dd></>)}
           {quote.taxLines.map((tl) => (<React.Fragment key={tl.name + tl.ratePct}><dt>{tl.name} ({tl.ratePct}%){quote.pricesIncludeTax ? ' included' : ''}</dt><dd>{money(tl.taxCents)}</dd></React.Fragment>))}
           <dt className="font-bold">Total</dt><dd className="font-bold">{money(quote.totalCents)}</dd>
           {quote.storedValue && quote.storedValue.coveredCents > 0 && (
             <>
-              {quote.storedValue.cards.map((c) => (<React.Fragment key={c.code}><dt>Gift card {c.code}</dt><dd>-{money(c.cents)}</dd></React.Fragment>))}
+              {quote.storedValue.cards.map((c) => (<React.Fragment key={c.code}><dt>{t('store.checkout.giftCardCode', { code: c.code })}</dt><dd>-{money(c.cents)}</dd></React.Fragment>))}
               {quote.storedValue.creditCents > 0 && (<><dt>{t('store.storeCredit')}</dt><dd>-{money(quote.storedValue.creditCents)}</dd></>)}
-              <dt className="font-bold">To pay by card</dt><dd className="font-bold">{money(quote.storedValue.payableCents)}</dd>
+              <dt className="font-bold">{t('store.checkout.payByCard')}</dt><dd className="font-bold">{money(quote.storedValue.payableCents)}</dd>
             </>
           )}
         </dl>
       ) : (
-        <p className="opacity-70">Enter your address to see the total.</p>
+        <p className="opacity-70">{t('store.checkout.enterAddressTotal')}</p>
       )}
     </section>
   )
