@@ -2,6 +2,10 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.6
+
+- **Fix: every page returned an error on a fresh install.** The first-run Home page could not be saved while Forms and Blog were off, because clearing old block and relation rows failed on references to tables not created yet. The site now seeds and renders on the first request.
+
 ## 1.5.5
 
 - **Design panel:** text shadow on hover, a third box shadow layer, border colour and style per device, a different background image per device, a Static position option, and Link all sides in the border sides popover. New text is translated in every language.
