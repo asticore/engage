@@ -392,3 +392,14 @@ Brand marks live in `src/components/branding/`, and the browser-tab identity (ti
 - **Logging is opt-in** in the Cloudflare panel because it draws on your quota. The custom console logger in `src/localapi/logger.ts` exists because the default logger uses `pino-pretty`, which needs Node APIs Workers does not have and fails with `fs.write is not implemented`. It is production-only; dev keeps the prettier default.
 - **No image processing.** `crop` and `focalPoint` are disabled on the Media collection because `sharp` is not available on Workers. Resizing/optimisation is expected to come from Cloudflare's image pipeline instead.
 - **"Failed to publish diagnostic channel message"** entries in observability logs come from the `undici` HTTP client and are noise rather than a fault.
+
+## How releases and customer updates work
+
+- **One worker per customer.** The install repo's `wrangler.jsonc` fixes the worker name (`engage-site`). Updates redeploy that same worker. Only running the Deploy button again creates another worker.
+- **The worker knows its own version.** Each release bundles `package.json`, so the running code reports its own version. The update check compares it with the latest GitHub release.
+- **Releases are opt-in for customers.** Merging to `main` changes nothing for them. Tagging `vX.Y.Z` (same number as `version` in `package.json`) builds the release files on GitHub and makes the release available. Nothing is deployed to any customer by a release.
+- **Updating a customer site.** The super admin sees the Update popup and clicks **Update site code**. The site backs up to R2, then commits the new version into `engage.config.json` in the customer's own install repo on their GitHub. Cloudflare rebuilds and redeploys the same worker. **Update tables** runs separately when the database is behind.
+- **`"version": "latest"` is read only when a build runs.** A build runs when the admin clicks Update or someone retries the build in Cloudflare. A pinned version stays put.
+- **Token needed.** One-click update needs a fine-grained GitHub token for the install repo (Contents read and write), pasted once in the popup. Without it, retry the build in Cloudflare by hand.
+- **Static-only releases** (admin assets, builder scripts, Spark, Shine) reach every site with no click.
+- **Start login.** A fresh install signs in with `example@example.com` / `admin`. A popup then asks for the owner's own email and a new password together, before two-step setup and the site questions. Username and email, and Change password, are separate dropdowns on the profile.
