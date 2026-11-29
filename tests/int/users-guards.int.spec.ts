@@ -2,7 +2,14 @@
 // The Users beforeChange guards must run, and each must block what it is there to block. They once sat outside
 // `hooks`, so the engine never called them. Runs against a real migrated and seeded D1; wipe .wrangler/state first
 // when the local D1 already holds data.
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+
+// Its own in-memory D1, so no other spec sharing the local database can lock it or leave rows behind.
+vi.mock('@/cms/db/d1Binding', async () => {
+  const { getPlatformProxy } = await import('wrangler')
+  const proxy = await getPlatformProxy<{ D1: D1Database }>({ persist: false })
+  return { resolveD1Binding: async (): Promise<D1Database> => proxy.env.D1 }
+})
 
 import { Users } from '@/collections/Users'
 import { allowedDomainsGuard } from '@/features/domains/access'
@@ -27,7 +34,13 @@ describe('Users guards', () => {
     const { initialise } = await import('@/migrations/ensureInitialised')
     engine = await getEngine()
     await initialise(engine)
-    start = ((await engine.find({ collection: 'users', overrideAccess: true, limit: 5, depth: 0 })).docs as U[])[0]
+    const lookup = () => engine.find({ collection: 'users', overrideAccess: true, limit: 1, depth: 0, where: { email: { equals: DEFAULT_ADMIN_EMAIL } } })
+    let found = await lookup()
+    if (found.totalDocs === 0) {
+      await engine.create({ collection: 'users', overrideAccess: true, data: { email: DEFAULT_ADMIN_EMAIL, password: DEFAULT_ADMIN_PASSWORD, roles: ['admin'] } as never })
+      found = await lookup()
+    }
+    start = found.docs[0] as U
     editor = (await engine.create({ collection: 'users', overrideAccess: true, data: { email: 'editor@site.test', password: GOOD_PASSWORD, roles: ['editor'] } as never })) as U
   }, 600000)
 
