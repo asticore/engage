@@ -1646,6 +1646,14 @@ _Date: 29 Nov 2026_
 
 **Where to find it:** account page > Appointments, /book/manage/<token>, booking and card expiry emails, event RSVP form errors, quote offer form errors, /admin/approval review queue; keys in `src/features/uiStrings/keys.ts`
 
+#### COM-056 · Task 32 carrier tracking polling for Australia Post, DHL, UPS, FedEx (30 Nov 2026)
+
+_Date: 30 Nov 2026_
+
+**Task 32 13b carrier polling (30 Nov 2026):** the hourly tracking job now also asks Australia Post (Shipping and Mailing API `/track`, uses the ShipPing keys), DHL Express (MyDHL `/shipments/{n}/tracking`), UPS (Track API `/api/track/v1/details`) and FedEx (Track API `/track/v1/trackingnumbers`) where each parcel is. Sendle already did. Code in `src/features/ecommerce/shipping/carrier-tracking.ts`, one `track` method per adapter. ShipStation has no tracking-events API of its own, so ShipStation parcels keep using the webhook or the manual update. Written from each carrier's public API reference and tested with canned answers only (`tests/int/carrier-tracking-poll.int.spec.ts`); none has run against a real carrier account yet, so the live checks are in Task 47. Rates and labels for StarTrack, Couriers Please and Shippit (13c) are not built, they need those test accounts and API docs.
+
+**Where to find it:** hourly job `pollTracking` in `src/features/ecommerce/server/tracking.ts`; order timeline in admin and `/account/orders/<id>`
+
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
 
@@ -3944,6 +3952,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [COM-053](#com-053) Task 32 shop subscription dunning
 - [COM-054](#com-054) Task 32 round 2 translations, first part
 - [COM-055](#com-055) Task 32 round 2 translations, second part
+- [COM-056](#com-056) Task 32 carrier tracking polling (Australia Post, DHL, UPS, FedEx)
 
 ### 23 Nov 2026
 

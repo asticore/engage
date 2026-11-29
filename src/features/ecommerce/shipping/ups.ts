@@ -1,7 +1,8 @@
 import { fetchJson } from './http'
+import { upsTrack } from './carrier-tracking'
 import { oauthToken } from './oauth'
 import { asList, carrierRefusal, countryOf, dollarsToCents, firstMessage, nextBusinessDate, parcelNumbers, requestId, singleParcel, streetLines, testModeBlocked } from './rest-helpers'
-import type { Address, CarrierAdapter, CarrierCredentials, ConnectionResult, LabelRequest, LabelResult, RateQuote, RateRequest } from './types'
+import type { Address, CarrierAdapter, CarrierCredentials, ConnectionResult, LabelRequest, LabelResult, RateQuote, RateRequest, TrackingLookup } from './types'
 
 const LIVE = 'https://onlinetools.ups.com'
 const TEST = 'https://wwwcie.ups.com'
@@ -86,6 +87,10 @@ const signIn = (creds: CarrierCredentials): Promise<string> =>
  */
 export class UpsAdapter implements CarrierAdapter {
   readonly id = 'ups' as const
+
+  async track(creds: CarrierCredentials, shipment: TrackingLookup) {
+    return upsTrack(creds, shipment, host(creds))
+  }
 
   async testConnection(creds: CarrierCredentials): Promise<ConnectionResult> {
     if (!creds.values.clientId?.trim() || !creds.values.clientSecret?.trim()) return { ok: false, message: 'Enter the UPS client ID and client secret first.' }
