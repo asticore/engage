@@ -4858,6 +4858,16 @@ Checked against the code, not live.
 **16l Plan diagram on Spark (built 28 Nov 2026).** The Site planner's Plan diagram is now a real nested list with class `spark-diagram-tree` (Spark Tree diagram), started with `startSpark()`, instead of hand drawn SVG. The status shows as a node tone (briefed info, drafted warning, done success; idea has none) and in the label. Without JS it stays a readable nested list; Spark adds role=tree, connectors and keyboard movement. The list remounts when the plan changes. `diagramLayout` stays in `plan.ts` (tested). Code: `src/features/sitePlanner/SitePlannerPanel.tsx`. Live check: open Settings > Site planner with a plan and check the diagram draws, changes as pages are edited, and the Spark script loads in the admin.
 
 
+#### AUTH-018m · Login form element: other sign-in methods (built 29 Nov 2026)
+
+**18m Login form element sign-in methods (built 29 Nov 2026).** New public no-store endpoint `GET /api/auth-options?place=account|members` (`src/app/(engage)/api/auth-options/route.ts`, `src/features/accounts/authOptions.ts`) returns only booleans (password open, username sign-in, magic link, email code, passkey) and the usable social providers' id and label, the same data the sign-in screen already shows. `LoginFormElement` fetches it in the browser and renders the social buttons, emailed options and passkey, so a cached page stays cached. Live check is in Task 47. The 18l note about a bare 404 for a blocked social provider was already fixed (the start route redirects with `blocked-<id>`), and the 'password per sign-in place' note is already built (`passwordOpenFor`), so both were removed.
+
+
+#### AUTH-018h2 · Account switcher server-flow test (built 29 Nov 2026)
+
+**18h2 (1) switchTo test (built 29 Nov 2026).** `tests/int/account-switcher-flow.int.spec.ts` mocks `cookies()` and the engine and covers: parks the account being left, drops a revoked target, refuses an admin target, never parks a leaving admin, unknown target. Item (3) was by design.
+
+**18h2 (2) 'Back to <email>' (closed 29 Nov 2026).** Already covered: the account switcher renders in the sign-in shell too, so after 'Add another account' each parked account shows a 'Switch to <email>' button, and a failed sign-in leaves them one tap away. Item 18j leftovers (access helper in shop orders, form submissions, approvals) need organisation and team columns that do not exist yet, so they moved to Task 4.
 #### SEO-023 · 16l Site planner screen restyle (built 29 Nov 2026)
 
 **16l Site planner screen on Shine tokens (built 29 Nov 2026).** The Site planner screen now uses cards, fields, buttons, status and alert styles in `src/features/sitePlanner/site-planner.css` (classes `sp-`), coloured with the Shine tokens (`--shine-*`) and falling back to the admin theme tokens so light and dark both work. Page cards keep drag and drop. No new strings, no migration. Code: `SitePlannerPanel.tsx`. Live check: Task 47, Site planner restyle.
