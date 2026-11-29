@@ -143,7 +143,8 @@ export const FEATURES: FeatureDef[] = [
     key: 'speed',
     label: 'Speed',
     description: 'Caching, asset optimisation and script-loading controls.',
-    defaultEnabled: false,
+    // On for fresh installs: without it no public page is cached and every visit renders from D1 (about 50 queries).
+    defaultEnabled: true,
     collections: [],
     globals: ['speed-settings'],
     tables: [],
