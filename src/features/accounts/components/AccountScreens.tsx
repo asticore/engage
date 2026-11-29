@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { describeQuantity, packagingStep } from '@/features/ecommerce/lib/packaging'
 import { notFound } from 'next/navigation'
 import React from 'react'
 import type { Product } from '@/engage-types'
@@ -224,7 +225,7 @@ export const OrderScreen: React.FC<{ id: string }> = async ({ id }) => {
                 return (
                   <tr key={line.id ?? index}>
                     <td>{title}</td>
-                    <td>{tx('orders.quantity', { quantity: line.quantity })}</td>
+                    <td>{tx('orders.quantity', { quantity: describeQuantity(Number(line.quantity ?? 0), product && typeof product === 'object' ? packagingStep(product as never) : 1) })}</td>
                   </tr>
                 )
               })}

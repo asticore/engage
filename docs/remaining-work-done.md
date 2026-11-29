@@ -1654,6 +1654,15 @@ _Date: 30 Nov 2026_
 
 **Where to find it:** hourly job `pollTracking` in `src/features/ecommerce/server/tracking.ts`; order timeline in admin and `/account/orders/<id>`
 
+<a id="com-058"></a>
+#### COM-058 · Carton wording in cart, account, refund panel and manifest
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11a leftovers)_
+
+Lines sold by the carton or pallet now read "2 cartons (24 units)" instead of a bare unit count: storefront cart and mini cart show "(2 cartons)" beside the quantity (`cartonNote` in `components/CartParts.tsx`), the account order page and the order edit refund panel use `describeQuantity`, and the printable order manifest carries `cartonSize` from the order snapshot. The CSV manifest stays in units. Order emails never printed line quantities, so nothing changed there. Invoice and packing slip already did this.
+
+**Where to find it:** a product with units per carton and Sell in multiples of carton, in the cart, /account/orders/<id>, an order's refund panel and the manifest print.
+
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
 
@@ -3928,6 +3937,8 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ## Part 2: Log by date
 
 ### 30 Nov 2026
+
+- [COM-058](#com-058) Task 30 carton wording in cart, account, refund panel and manifest
 
 - [FRM-013](#frm-013) Task 39 comments closed: pages, products, element, own edit, report, paging, notices, ban list
 
