@@ -28,6 +28,7 @@ export const AUTH_ROUTES: ReadonlyArray<readonly [string, string]> = [
   ['post', '/api/users/login'],
   ['post', '/api/users/login-2fa'],
   ['post', '/api/users/login-2fa-email'],
+  ['post', '/api/users/login-2fa-sms'],
   ['post', '/api/users/logout'],
   ['post', '/api/users/refresh-token'],
   ['post', '/api/users/forgot-password'],
