@@ -84,7 +84,7 @@ export const Footer: React.FC<{
         </div>
 
         <div className={columnsClass}>
-          {[...columns, contactColumn].map((column, index) => (
+          {[...columns, ...(contactColumn.links.length > 0 ? [contactColumn] : [])].map((column, index) => (
             <div key={index}>
               <h3 className="mb-3 font-[family-name:var(--font-body)] text-[0.75rem] uppercase tracking-[0.08em] text-[var(--color-gold-light)]">
                 {column.title}

@@ -355,6 +355,8 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
             desktopLayout={(header?.desktopLayout as 'logo-left' | 'logo-center' | 'logo-right') || 'logo-left'}
             mobileLayout={(header?.mobileLayout as 'slide-in' | 'fullscreen') || 'slide-in'}
             showCart={features?.ecommerce !== false && header?.showCart !== false}
+            shopEnabled={features?.ecommerce === true}
+            eventsEnabled={features?.events === true}
             announcementBar={header?.announcementBar}
             socials={domainSocials(header?.socials, domain)}
             homeHref={localizeForRequest('/')}
