@@ -13,7 +13,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [SPD](#cat-spd) | Speed, builds and updates | 18 |
 | [STY](#cat-sty) | Spark, Shine and fonts | 18 |
 | [SEC](#cat-sec) | Security, sign-in and privacy | 54 |
-| [INT](#cat-int) | Integrations, API and webhooks | 19 |
+| [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
 | [COM](#cat-com) | Commerce and shop | 51 |
 | [FRM](#cat-frm) | Forms, comments and spam | 11 |
@@ -1015,6 +1015,14 @@ _Date: 16 Nov 2026 · Original group: Built in the 15 to 32 run (16 Nov 2026), m
 **Where to find it:** /admin/shop/orders > order > Shipping panel (timeline and manual update); /admin/globals/shop-extra-settings, Email the customer as their parcel moves; webhook at /api/shipment-tracking
 
 <a id="int-018"></a>
+#### INT-020 · Task 11, 11x Weather element uses the saved weather connection (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Task 11, 11x (29 Nov 2026).** The Weather element and the `{{weather.*}}` dynamic tags read the provider and key saved in Settings > General > Maps and weather on the server (`loadConfiguredWeather` in `src/features/weather/providers.ts`, called from `Wave70Server.tsx` and `DynamicText.tsx`); the key never reaches the browser. A provider with no saved key falls back to Open-Meteo. The code was already in place; this closes the item and adds `tests/int/weather-configured-provider.int.spec.ts` (default is Open-Meteo, a saved WeatherAPI key switches the data source, missing key falls back, the key is not in the returned data). The visual check stays in Task 47 (live check Task 11).
+
+**Where to find it:** Weather element in the visual editor; provider and key in /admin/settings/general > Maps and weather
+
 #### INT-019 · Task 15 34j Two-way Google Calendar sync (23 Nov 2026)
 
 _Date: 23 Nov 2026_
@@ -3739,6 +3747,10 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ---
 
 ## Part 2: Log by date
+
+### 29 Nov 2026
+
+- [INT-020](#int-020) Task 11 11x Weather element uses the saved weather connection
 
 ### 28 Nov 2026
 

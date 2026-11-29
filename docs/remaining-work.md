@@ -197,8 +197,7 @@ Skipped by default: PayPal/Stripe buttons, WebGL.
 - Naming: nothing authored uses the old engine vendor name; engine only via `src/engine/`; export format `engage-template`. Migrations are additive and idempotent. Server components never call functions exported from 'use client' files.
 
 ### Task 11. Maps and weather connections (new, 15 Nov 2026) (was Task 30)
-Task 11 has no open build items; only its live check remains (last section).
-- [ ] **11x Weather element uses the saved weather connection (moved from Task 10 on 24 Nov 2026).** The Weather element (`Wave70Elements.tsx`, `src/features/weather/openMeteo.ts`) is keyless Open-Meteo. When a keyed provider is saved in Settings > General > Maps and weather, read the provider and key on the server (never sent to the browser) and use it. Done when: switching the provider in settings changes the data source with no change to the page.
+Task 11 has no open build items; only its live check remains (last section). The Weather element already follows the saved weather connection (closed as INT-020 in the done file).
 
 ### Task 14. Templates, examples and the theme builder: leftovers (33a to 33i built 23 Nov 2026, see done file BLD-051) (was Task 33)
 - [ ] **33 leftovers (what is left after 23 Nov 2026).** Waits on other work, not buildable here: (1) the `asticore/engage-templates` repo itself (apply `docs/engage-templates-draft/` there; separate repo); (2) `$loop` references inside a built archive item are resolved by that repo's build, Engage already inserts the template and its loop separately; (3) item `parameters` form on insert needs Task 32c; (4) Clone a site AI step (asks what you like, builds a shop or archive example) needs Task 2 AI. Small open piece: a Load more button on the archive made by New loop (numbered pages and the archive filter are built).
