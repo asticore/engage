@@ -3258,6 +3258,12 @@ Chart and Table data has a grid editor (add and remove rows and columns, import 
 **Where to find it:** Visual editor, Chart, Table, Image carousel, Card; Forms, Submissions tab
 
 <a id="bld-078"></a>
+#### BLD-090 · Task 9 leftovers built in engage-templates (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 9_
+
+Matt's rule (23 Nov): no new non-core elements, so the leftovers are sections in `asticore/engage-templates` (PR 1) made from existing elements and options: Snippet (`content-code-snippet-copy`), Text path (`hero-wave-headline`), Drawer (`header-drawer-menu`), inline SVG (`features-icon-art-row`), image scroller (`gallery-image-scroller`), image layers (`gallery-image-layers`), scroll navigation dots (`process-scroll-dots-steps`) and Load more (`blog-posts-load-more`, `commerce-products-load-more`). Examples (Hover card and others) are in Task 46. Live check: Task 47.
+
 #### BLD-081 · Task 9 content, layout and marketing options and examples (23 Nov 2026)
 
 _Date: 23 Nov 2026 · Original group: Task 9, 28a to 28c_
