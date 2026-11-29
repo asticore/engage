@@ -18,6 +18,7 @@ export function MediaTagsEdit({ id }: { id: number }) {
   const [keys, setKeys] = useState<Record<Provider, boolean> | null>(null)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
+  const [suggested, setSuggested] = useState<number[]>([])
 
   useEffect(() => {
     let alive = true
@@ -52,14 +53,24 @@ export function MediaTagsEdit({ id }: { id: number }) {
     setError('')
     setNote('')
     setBusy(true)
-    const r = await postJson<{ results: Array<{ status: string; tagIds?: number[]; reason?: string }> }>('/api/admin-media-ai-tags', { ids: [id], provider, apply: true })
+    setSuggested([])
+    const r = await postJson<{ results: Array<{ status: string; tagIds?: number[]; reason?: string }> }>('/api/admin-media-ai-tags', { ids: [id], provider })
     setBusy(false)
     if (r.ok !== true) return setError(r.error)
     const item = r.data.results[0]
-    if (item?.status === 'tagged') {
-      setSelected((cur) => [...new Set([...cur, ...(item.tagIds ?? [])])])
-      setNote(`Added ${item.tagIds?.length ?? 0} tag${item.tagIds?.length === 1 ? '' : 's'}. Untick any that do not fit.`)
-    } else setError(item?.reason ?? 'No tags were suggested.')
+    const fresh = (item?.tagIds ?? []).filter((x) => !selected.includes(x))
+    if (item?.status === 'suggested' && fresh.length > 0) {
+      setSuggested(fresh)
+      setNote('Suggested tags. Add the ones that fit.')
+    } else setError(item?.status === 'suggested' ? 'Every suggested tag is already on this file.' : (item?.reason ?? 'No tags were suggested.'))
+  }
+
+  const accept = async (tagIds: number[]) => {
+    setError('')
+    const r = await postJson<{ ok: boolean }>('/api/admin-media-tags', { action: 'assign', mediaIds: [id], tagIds, remove: false })
+    if (r.ok !== true) return setError(r.error)
+    setSelected((cur) => [...new Set([...cur, ...tagIds])])
+    setSuggested((cur) => cur.filter((x) => !tagIds.includes(x)))
   }
 
   return (
@@ -87,7 +98,17 @@ export function MediaTagsEdit({ id }: { id: number }) {
           </button>
         </div>
       ) : null}
-      {note ? <p role="status" className="m-0 text-[12px] text-[var(--theme-elevation-600)]">{note}</p> : null}
+      {suggested.length > 0 && tags ? (
+        <div className="flex flex-wrap items-center gap-[8px]">
+          {suggested.map((tagId) => (
+            <button key={tagId} type="button" className="btn" onClick={() => void accept([tagId])}>
+              + {pathOf(tags, tagId)}
+            </button>
+          ))}
+          <button type="button" className="btn" onClick={() => void accept(suggested)}>Add all</button>
+        </div>
+      ) : null}
+      {note && suggested.length > 0 ? <p role="status" className="m-0 text-[12px] text-[var(--theme-elevation-600)]">{note}</p> : null}
       {error ? <p role="alert" className="m-0 text-[12px] text-[var(--theme-error-500,#c00)]">{error}</p> : null}
     </section>
   )

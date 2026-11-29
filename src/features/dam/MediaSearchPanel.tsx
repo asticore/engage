@@ -23,7 +23,7 @@ const toParams = (f: SearchFilters, page: number): string => {
 }
 
 /** Advanced media search: every filter in one form, saved searches and smart collections. */
-export function MediaSearchPanel() {
+export function MediaSearchPanel({ light = false }: { light?: boolean } = {}) {
   const adminHref = useAdminHref()
   const [f, setF] = useState<SearchFilters>(EMPTY_FILTERS)
   const [page, setPage] = useState(1)
@@ -34,21 +34,21 @@ export function MediaSearchPanel() {
   const [name, setName] = useState('')
 
   const loadMeta = useCallback(async () => {
-    const res = await fetch('/api/admin-media-dam?searchMeta=1')
-    if (res.ok) setMeta((await res.json()) as Meta)
-  }, [])
+    const res = await fetch(light ? '/api/admin-media-search?meta=1' : '/api/admin-media-dam?searchMeta=1')
+    if (res.ok) setMeta({ saved: [], fields: [], collections: [], tags: [], ...((await res.json()) as Partial<Meta>) })
+  }, [light])
   useEffect(() => {
     void loadMeta()
   }, [loadMeta])
 
   const run = useCallback(async (filters: SearchFilters, p: number) => {
-    const res = await fetch(`/api/admin-media-dam?${toParams(filters, p)}`)
+    const res = await fetch(`${light ? '/api/admin-media-search' : '/api/admin-media-dam'}?${toParams(filters, p)}`)
     const body = (await res.json().catch(() => ({}))) as { docs?: Doc[]; total?: number; error?: string }
     if (!res.ok) return setMessage(body.error ?? 'The search did not work.')
     setMessage('')
     setDocs(body.docs ?? [])
     setTotal(body.total ?? 0)
-  }, [])
+  }, [light])
   useEffect(() => {
     void run(EMPTY_FILTERS, 1)
   }, [run])
@@ -108,7 +108,7 @@ export function MediaSearchPanel() {
             </label>
           </div>
           <div className="cluster">
-            <label className="field">Status
+            {light ? null : <><label className="field">Status
               <select className="input" value={f.status} onChange={(e) => set('status', e.target.value as SearchFilters['status'])}>
                 <option value="">Any</option><option value="draft">Draft</option><option value="in_review">In review</option><option value="approved">Approved</option><option value="archived">Archived</option>
               </select>
@@ -126,7 +126,7 @@ export function MediaSearchPanel() {
                   </select>
                 ) : <input className="input" value={f.meta[fd.key] ?? ''} onChange={(e) => set('meta', { ...f.meta, [fd.key]: e.target.value })} />}
               </label>
-            ))}
+            ))}</>}
             <label className="field">Sort
               <select className="input" value={f.sort} onChange={(e) => set('sort', e.target.value as SearchFilters['sort'])}>
                 <option value="newest">Newest</option><option value="oldest">Oldest</option><option value="name">Name</option><option value="size">Biggest</option>
@@ -140,7 +140,7 @@ export function MediaSearchPanel() {
         </div>
       </form>
 
-      <div className="card"><div className="card-body stack">
+      {light ? null : <div className="card"><div className="card-body stack">
         <strong>Saved searches and smart collections</strong>
         <div className="cluster">
           <label className="field">Name<input className="input" value={name} onChange={(e) => setName(e.target.value)} /></label>
@@ -158,7 +158,7 @@ export function MediaSearchPanel() {
             ))}
           </ul>
         )}
-      </div></div>
+      </div></div>}
 
       <p role="status">{total} file{total === 1 ? '' : 's'} found.</p>
       <ul style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12, padding: 0, margin: 0, listStyle: 'none' }}>
