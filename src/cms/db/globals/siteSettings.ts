@@ -63,6 +63,8 @@ export type SiteSettingsDoc = {
     scrollProgress?: boolean | null
     revealOnScroll?: boolean | null
     hideNativeCursor?: boolean | null
+    preloader?: boolean | null
+    preloaderSpinner?: string | null
   } | null
   accountSettings?: { requireEmailVerification?: boolean | null } | null
   features?: Partial<Record<FeatureKey, boolean | null>> | null

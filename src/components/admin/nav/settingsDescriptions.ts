@@ -64,6 +64,8 @@ export const SETTINGS_FIELD_HELP: Record<string, string> = {
   'site-settings:pageEffects.cursor': 'Custom mouse cursor style. Choose none for the normal cursor.',
   'site-settings:pageEffects.scrollProgress': 'Shows a thin bar at the top that fills as the visitor scrolls.',
   'site-settings:pageEffects.revealOnScroll': 'Content fades in as it scrolls into view.',
+  'site-settings:pageEffects.preloader': 'Shows a full-screen loading animation that fades out once the page has loaded. Off for search engines and for visitors who ask for less motion.',
+  'site-settings:pageEffects.preloaderSpinner': 'The look of the loading animation.',
   'site-pages:maintenance.headline': 'Heading shown on the page while maintenance mode is on.',
   'site-details:business.phone': 'Business phone number for the site.',
   'site-details:business.email': 'Business email address for the site.',

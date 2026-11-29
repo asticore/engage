@@ -146,7 +146,7 @@ Important: entries marked uncertain must be checked against the live product bef
 | Particles, Ken Burns, morph, glass | built | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain |
 | Mouse effects (cursor, magnetic, tilt) | built | uncertain | yes | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain |
 | Hover and unfold card presets | planned (Task 9) | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain |
-| Scroll-linked motion effects | planned (Task 19) | uncertain | yes | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain |
+| Scroll-linked motion effects | built (Task 12, Task 19) | uncertain | yes | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain |
 | Animated gradient and multi-layer parallax | planned (Task 10) | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain |
 | Scroll interactions (click, scroll, hover triggers) | planned (Task 15) | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain | uncertain |
 

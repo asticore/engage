@@ -10,11 +10,11 @@ import type { SubscriptionRecord } from './records'
  * hold them when they are off. Never throws: a failed email must not fail a payment.
  */
 
-export type SubscriptionEmailKind = 'new' | 'renewal' | 'failed' | 'cancelled'
+export type SubscriptionEmailKind = 'new' | 'renewal' | 'failed' | 'retry' | 'cancelled' | 'recovered'
 
 type Copy = { subject: string; lines: string[] }
 
-function copyFor(kind: SubscriptionEmailKind, rec: SubscriptionRecord, extra: { amountCents?: number; orderId?: number }): Copy {
+function copyFor(kind: SubscriptionEmailKind, rec: SubscriptionRecord, extra: { amountCents?: number; orderId?: number; graceEnds?: string | null }): Copy {
   const product = rec.productName || 'your subscription'
   const currency = rec.currency || 'AUD'
   const price = formatCents(rec.amountCents ?? 0, currency)
@@ -50,6 +50,13 @@ function copyFor(kind: SubscriptionEmailKind, rec: SubscriptionRecord, extra: { 
           manage,
         ],
       }
+    case 'retry':
+      return {
+        subject: `We tried your payment for ${product} again`,
+        lines: [`We tried your card again for ${product} and it did not go through.`, extra.graceEnds ? `Please update your card before ${new Date(extra.graceEnds).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}, or the subscription will be cancelled.` : 'Please update your card.', manage],
+      }
+    case 'recovered':
+      return { subject: `Thanks, your payment for ${product} went through`, lines: [`Your payment for ${product} went through and everything is back to normal.`, manage] }
     case 'cancelled':
       return {
         subject: `Your subscription to ${product} has ended`,
@@ -58,7 +65,7 @@ function copyFor(kind: SubscriptionEmailKind, rec: SubscriptionRecord, extra: { 
   }
 }
 
-export async function sendSubscriptionEmail(kind: SubscriptionEmailKind, rec: SubscriptionRecord, extra: { amountCents?: number; orderId?: number } = {}): Promise<boolean> {
+export async function sendSubscriptionEmail(kind: SubscriptionEmailKind, rec: SubscriptionRecord, extra: { amountCents?: number; orderId?: number; graceEnds?: string | null } = {}): Promise<boolean> {
   try {
     const to = typeof rec.customerEmail === 'string' ? rec.customerEmail.trim() : ''
     if (!to) return false

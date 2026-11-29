@@ -85,7 +85,7 @@ export const WAVE26_ELEMENTS: ElementDef[] = [
     type: 'image', label: 'Image', icon: '🖼', category: 'media',
     description: 'A single picture with optional link, caption and shape.',
     fields: [
-      { name: 'image', label: 'Image', type: 'media' }, text('url', 'Or image address', { helpText: 'Used when no image is chosen above.' }), text('alt', 'Alt text', { helpText: 'Describe the picture for people who cannot see it.' }),
+      { name: 'image', label: 'Image', type: 'media', supportsMergeTags: true }, text('url', 'Or image address', { helpText: 'Used when no image is chosen above.' }), text('alt', 'Alt text', { helpText: 'Describe the picture for people who cannot see it.' }),
       text('caption', 'Caption'), link(), select('ratio', 'Shape', RATIO_OPTIONS), select('fit', 'Fit', opts('cover', 'contain')), slider('width', 'Width (%)', 5, 100), ALIGN,
       { name: 'lightbox', label: 'Open in a larger view', type: 'checkbox', helpText: 'Ignored when the image has a link. Escape closes the view.' },
     ],
@@ -267,7 +267,7 @@ export const WAVE26_ELEMENTS: ElementDef[] = [
   {
     type: 'image-box', label: 'Image box', icon: '▣', category: 'marketing', hidden: true,
     description: 'A picture with a title and short text beneath.',
-    fields: [{ name: 'image', label: 'Image', type: 'media' }, text('url', 'Or image address'), text('alt', 'Alt text'), text('title', 'Title'), area('text', 'Text'), link(), select('tag', 'Title tag', opts('h2', 'h3', 'h4', 'h5', 'h6', 'p')), ALIGN],
+    fields: [{ name: 'image', label: 'Image', type: 'media', supportsMergeTags: true }, text('url', 'Or image address'), text('alt', 'Alt text'), text('title', 'Title'), area('text', 'Text'), link(), select('tag', 'Title tag', opts('h2', 'h3', 'h4', 'h5', 'h6', 'p')), ALIGN],
     defaultProps: () => ({ title: 'Image box', text: 'A short description under the picture.', tag: 'h3', align: 'left' }),
   },
   // ---- layout ----

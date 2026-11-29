@@ -2,7 +2,8 @@ import type Stripe from 'stripe'
 
 import { formatCents } from '../lib/money'
 import { sendSubscriptionEmail } from './emails'
-import { SUBSCRIPTION_STATUS_LABELS, type SubscriptionStatus } from './plan'
+import { SUBSCRIPTION_STATUS_LABELS } from './plan'
+import { clearSubscriptionDunning, dunningSettings, startSubscriptionDunning } from './dunning'
 import { createRenewalOrder, type InvoiceLike } from './renewal'
 import { createRecordFromSubscription, findRecordByStripeSubscription, idOfRelation, updateRecord, withHistory, type HistoryEntry, type StripeSubscriptionLike, type SubEngine, type SubscriptionRecord } from './records'
 import { periodEndOf, statusFromStripe, subscriptionIdOf, type StripeLike } from './stripe'
@@ -107,12 +108,8 @@ async function onInvoiceFailed(deps: WebhookDeps, invoiceObject: unknown, now: s
   if (!subscriptionId) return false
   const record = await findRecordByStripeSubscription(deps.engine, subscriptionId)
   if (!record) return false
-  const keepsOwnStatus = record.status === 'cancelling' || record.status === 'paused' || record.status === 'cancelled'
-  await updateRecord(deps.engine, record.id, {
-    ...(keepsOwnStatus ? {} : { status: 'past-due' as SubscriptionStatus }),
-    history: withHistory(record, [{ at: now, text: 'A payment failed. Stripe will try again.' }]),
-  })
-  await sendSubscriptionEmail('failed', record)
+  const attempt = Number((invoiceObject as { attempt_count?: number }).attempt_count ?? 0)
+  await startSubscriptionDunning(deps.engine, record, attempt, await dunningSettings(deps.engine), new Date(now))
   emitSubscription('subscription.payment_failed', record)
   return true
 }
@@ -175,6 +172,7 @@ async function onInvoicePaid(deps: WebhookDeps, invoice: InvoiceLike & { id: str
     history: withHistory(record, entries),
   })
 
+  if (paid > 0) await clearSubscriptionDunning(deps.engine, record)
   if (isPayment && reason === 'subscription_cycle') {
     await sendSubscriptionEmail('renewal', record, { amountCents: paid, orderId })
   }

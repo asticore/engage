@@ -11,8 +11,11 @@ import { findTranslations, type TranslationRow } from './store'
  */
 export const loadLocaleRows = cache(async (locale: string): Promise<TranslationRow[]> => {
   const engine = await getEngine()
-  return findTranslations(engine as unknown as Parameters<typeof findTranslations>[0], {
-    locale,
-    sourceKind: 'collection',
-  })
+  const reader = engine as unknown as Parameters<typeof findTranslations>[0]
+  // Documents and site-wide text (header, footer, site name: globalText.ts) both overlay from this read.
+  const [documents, globals] = await Promise.all([
+    findTranslations(reader, { locale, sourceKind: 'collection' }),
+    findTranslations(reader, { locale, sourceKind: 'global' }),
+  ])
+  return [...documents, ...globals]
 })

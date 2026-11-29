@@ -1,7 +1,8 @@
 import { fetchJson } from './http'
+import { fedexTrack } from './carrier-tracking'
 import { oauthToken } from './oauth'
 import { asList, carrierRefusal, countryOf, dollarsToCents, firstMessage, nextBusinessDate, parcelNumbers, singleParcel, streetLines, testModeBlocked, titleCase } from './rest-helpers'
-import type { Address, CarrierAdapter, CarrierCredentials, ConnectionResult, LabelRequest, LabelResult, RateQuote, RateRequest } from './types'
+import type { Address, CarrierAdapter, CarrierCredentials, ConnectionResult, LabelRequest, LabelResult, RateQuote, RateRequest, TrackingLookup } from './types'
 
 const LIVE = 'https://apis.fedex.com'
 const TEST = 'https://apis-sandbox.fedex.com'
@@ -83,6 +84,10 @@ function pickCharge(details: FedexCharge[] | undefined): number {
  */
 export class FedExAdapter implements CarrierAdapter {
   readonly id = 'fedex' as const
+
+  async track(creds: CarrierCredentials, shipment: TrackingLookup) {
+    return fedexTrack(creds, shipment, host(creds))
+  }
 
   async testConnection(creds: CarrierCredentials): Promise<ConnectionResult> {
     if (!creds.values.apiKey?.trim() || !creds.values.secretKey?.trim()) return { ok: false, message: 'Enter the FedEx API key and secret key first.' }

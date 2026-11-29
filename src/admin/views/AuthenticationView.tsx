@@ -43,7 +43,7 @@ export async function AuthenticationView() {
     ssoConnections = all.filter((c) => c.enabled).length
     ssoEnforced = all.filter((c) => c.enabled && c.enforce).length
   }
-  const rows = describeAuthMethods(settings, social, { featureOn, apiKeysOn: settings.apiKeys.enabled, activeTokens }, { featureOn: ssoOn, connections: ssoConnections, enforced: ssoEnforced })
+  const rows = describeAuthMethods(settings, social, { featureOn, apiKeysOn: settings.apiKeys.enabled, activeTokens }, { featureOn: ssoOn, connections: ssoConnections, enforced: ssoEnforced }, { connected: await import('@/features/security/twoFactorRuntime').then((m) => m.smsState()).then((s) => s.available, (): boolean => false) })
   const matrix = await readMatrix()
   const flagged = await import('@/features/ecommerce/server/db').then(async ({ rawD1 }) => loadBotFlags((await rawD1()) as never, 7, new Date())).catch((): null => null)
   const spamLine = await import('@/features/ecommerce/server/db').then(async ({ rawD1 }) => describeSpamCounts(await loadSpamCounts((await rawD1()) as never, new Date()))).catch(() => '')

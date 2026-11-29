@@ -15,6 +15,6 @@ export async function saveQuoteAndSend(d1: store.D1, engine: unknown, bid: store
   if (!saved) return false
   await store.addActivity(d1, bid.id, 'system', 'Highest offer when offers closed. Quote sent at the offered price.', iso)
   const fresh = (await store.getRequest(d1, bid.id)) ?? bid
-  await sendQuoteEmail(engine as never, 'quote', fresh, { to: 'customer', origin, token, message: 'Good news: your offer was the highest when offers closed. Here is your quote at the price you offered.' })
+  await sendQuoteEmail(engine as never, 'quote', fresh, { to: 'customer', origin, token, messageKey: 'email.quote.winnerMessage' })
   return true
 }

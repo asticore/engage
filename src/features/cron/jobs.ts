@@ -96,7 +96,7 @@ export const JOB_RUNNERS: Record<string, JobRunner> = {
     const { runQuoteSweep } = await import('@/features/quotes/expiry')
     return {
       bookingHolds: await (await import('@/features/bookings/payment')).releaseExpiredHolds(env.D1 as never, now),
-      bookingReminders: await runBookingReminders(env.D1 as never, now, site.siteName || 'Our team', sendEmail as never),
+      bookingReminders: await runBookingReminders(env.D1 as never, now, site.siteName || 'Our team', sendEmail as never, async (email) => (await import('@/features/email/recipientLocale')).localeForRecipient(engine as never, email)),
       quotes: await runQuoteSweep(env.D1 as never, now, site.siteName || 'Our team', sendEmail as never, engine as never),
       auctions: await (await import('@/features/quotes/auctions')).runAuctionSweep(env.D1 as never, engine, now, (await import('@/utilities/siteOrigin')).configuredSiteOrigin()),
     }
@@ -107,7 +107,11 @@ export const JOB_RUNNERS: Record<string, JobRunner> = {
   },
   'member-dunning': async ({ engine, now }) => {
     const { sweepDunning } = await import('@/features/members/dunningRun')
-    const dunning = await sweepDunning(engine as never, now)
+    const dunning = { ...(await sweepDunning(engine as never, now)), shopSubscriptions: await (async () => {
+      const { sweepSubscriptionDunning } = await import('@/features/ecommerce/subscriptions/dunning')
+      const { stripeClient } = await import('@/features/members/billing')
+      return sweepSubscriptionDunning(engine as never, stripeClient() as never, now)
+    })() }
     // Once a day (03:00 UTC): warn people whose saved card is about to expire.
     if (now.getUTCHours() !== 3) return dunning
     const { sweepCardExpiry } = await import('@/features/billing/cardExpiry')

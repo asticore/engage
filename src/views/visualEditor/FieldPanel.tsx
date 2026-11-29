@@ -1324,7 +1324,8 @@ const FieldInput: React.FC<{ field: EditorField; value: unknown; onChange: (v: u
   const [formError, setFormError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
 
-  const mediaId = field.type === 'media' && typeof value === 'number' ? value : undefined
+  const dynamicFallback = field.type === 'media' && value && typeof value === 'object' ? (value as { fallback?: unknown }).fallback : undefined
+  const mediaId = field.type === 'media' ? (typeof value === 'number' ? value : typeof dynamicFallback === 'number' ? dynamicFallback : undefined) : undefined
   useEffect(() => {
     if (mediaId === undefined) return
     fetch(`/api/media/${mediaId}?depth=0`, { credentials: 'include' })
@@ -1335,7 +1336,7 @@ const FieldInput: React.FC<{ field: EditorField; value: unknown; onChange: (v: u
 
   const thumb: MediaThumb | null =
     field.type === 'media'
-      ? typeof value === 'number'
+      ? typeof value === 'number' || typeof dynamicFallback === 'number'
         ? fetchedThumb
         : value && typeof value === 'object'
           ? (value as MediaThumb)
@@ -1503,10 +1504,50 @@ const FieldInput: React.FC<{ field: EditorField; value: unknown; onChange: (v: u
           />
         </label>
       )
-    case 'media':
+    case 'media': {
+      const dynamic = field.supportsMergeTags && value && typeof value === 'object' && typeof (value as { tag?: unknown }).tag === 'string' ? (value as { tag: string; fallback?: number }) : null
+      if (dynamic) {
+        return (
+          <div className="ve-field ve-field--full">
+            <span className="ve-field__labelrow">
+              <span>{field.label}</span>
+              <MergeTagPicker onInsert={(tag) => onChange({ ...dynamic, tag })} />
+            </span>
+            <input type="text" value={dynamic.tag} placeholder="{{image}}" onChange={(e) => onChange({ ...dynamic, tag: e.target.value })} />
+            <span className="ve-field__help">Picture comes from the item or page this block is shown on. If it is empty, the fallback picture is used.</span>
+            <div className="ve-media-field">
+              {thumb?.url ? <img src={thumb.url} alt={thumb.alt || ''} className="ve-media-field__thumb" /> : <div className="ve-media-field__empty">No fallback picture</div>}
+              <div className="ve-media-field__actions">
+                <button type="button" className="ve-btn ve-btn--ghost" onClick={() => setPickerOpen(true)}>
+                  {dynamic.fallback ? 'Change fallback' : 'Choose fallback'}
+                </button>
+                <button type="button" className="ve-btn ve-btn--ghost" onClick={() => onChange(dynamic.fallback ?? null)}>
+                  Use a fixed image
+                </button>
+              </div>
+            </div>
+            {pickerOpen && (
+              <MediaPicker
+                onClose={() => setPickerOpen(false)}
+                onSelect={(id) => {
+                  onChange({ ...dynamic, fallback: id })
+                  setPickerOpen(false)
+                }}
+              />
+            )}
+          </div>
+        )
+      }
       return (
         <div className="ve-field ve-field--full">
-          <span>{field.label}</span>
+          <span className="ve-field__labelrow">
+            <span>{field.label}</span>
+            {field.supportsMergeTags && (
+              <button type="button" className="ve-btn ve-btn--ghost" onClick={() => onChange({ tag: '{{image}}', ...(typeof value === 'number' ? { fallback: value } : {}) })}>
+                Use a tag
+              </button>
+            )}
+          </span>
           <div className="ve-media-field">
             {thumb?.url ? (
               <img src={thumb.url} alt={thumb.alt || ''} className="ve-media-field__thumb" />
@@ -1543,6 +1584,7 @@ const FieldInput: React.FC<{ field: EditorField; value: unknown; onChange: (v: u
           )}
         </div>
       )
+    }
     case 'mediaMulti': {
       const ids: number[] = Array.isArray(value)
         ? (value as unknown[]).map((v) => (typeof v === 'number' ? v : (v as { id: number })?.id)).filter(Boolean)
@@ -1708,7 +1750,7 @@ const FieldInput: React.FC<{ field: EditorField; value: unknown; onChange: (v: u
     case 'repeater':
       return <RepeaterCards field={field} value={value} onChange={onChange} />
     case 'link':
-      return <LinkField value={value} onChange={onChange} label={field.label} helpText={field.helpText} />
+      return <LinkField value={value} onChange={onChange} label={field.label} helpText={field.helpText} renderTagPicker={(insert) => <MergeTagPicker onInsert={insert} />} />
     case 'icon':
       return <IconPickerField value={value} onChange={onChange} label={field.label} helpText={field.helpText} source={field.iconSet} />
     case 'typography':

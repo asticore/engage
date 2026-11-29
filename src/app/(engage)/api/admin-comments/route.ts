@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server'
 
 import { getAdminContext } from '@/admin/auth'
-import { cleanSettings, COMMENT_STATUSES, MAX_CONTENT, type CommentStatus } from '@/features/comments/core'
+import { cleanSettings, COMMENT_STATUSES, MAX_CONTENT, REF_TYPES, setItemClosed, type CommentStatus, type RefType } from '@/features/comments/core'
+import { notifyPublished } from '@/features/comments/notify'
 import * as store from '@/features/comments/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { adminRequestRefusal } from '@/features/forms/origin'
 import { getFeatureFlags } from '@/utilities/features'
+import { configuredSiteOrigin } from '@/utilities/siteOrigin'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,6 +23,16 @@ async function guard(request: Request, write: boolean) {
   if (!context.isAdmin) return { response: json({ error: 'Only an admin can manage comments.' }, 403) }
   if (!(await getFeatureFlags()).comments) return { response: json({ error: 'Switch Comments on in Site Settings first.' }, 409) }
   return { context }
+}
+
+/** One line in the activity log for a moderation step. Best effort; a missing line never undoes the step. */
+async function logStep(who: { id?: number | string; email?: string }, detail: string): Promise<void> {
+  try {
+    const [{ audit }, { readSecuritySettingsFromD1 }] = await Promise.all([import('@/features/security/auditLog'), import('@/features/security/settings')])
+    await audit({ action: 'update', actorId: who.id ?? null, actorEmail: who.email ?? null, collectionSlug: 'comments', detail }, await readSecuritySettingsFromD1())
+  } catch {
+    // See auditLog.ts.
+  }
 }
 
 const ids = (v: unknown): number[] => (Array.isArray(v) ? v.map((n) => Math.floor(Number(n))).filter((n) => Number.isFinite(n) && n > 0) : [])
@@ -49,25 +61,51 @@ export async function POST(request: Request): Promise<Response> {
 
   if (body.action === 'status') {
     if (!COMMENT_STATUSES.includes(body.status as CommentStatus)) return json({ error: 'Unknown status.' }, 400)
-    await store.setStatus(d1, ids(body.ids), body.status as CommentStatus, now)
+    const picked = ids(body.ids)
+    const before = body.status === 'approved' ? await store.getMany(d1, picked) : []
+    await store.setStatus(d1, picked, body.status as CommentStatus, now)
+    await logStep(g.context.user as { id?: number | string; email?: string }, `Comments set to ${String(body.status)}: ${picked.slice(0, 20).join(', ')}${picked.length > 20 ? ` and ${picked.length - 20} more` : ''}`)
+    // Comments approved here, that were not up before, tell the person replied to and the post author.
+    const origin = configuredSiteOrigin()
+    if (origin && before.length > 0 && (await store.getSettings(d1)).notifyAuthors) {
+      for (const c of before.filter((r) => r.status !== 'approved').slice(0, 20)) await notifyPublished(d1, c, { origin })
+    }
     return json({ ok: true })
   }
   if (body.action === 'delete') {
-    await store.deleteComments(d1, ids(body.ids))
+    const picked = ids(body.ids)
+    await store.deleteComments(d1, picked)
+    await logStep(g.context.user as { id?: number | string; email?: string }, `Comments deleted: ${picked.slice(0, 20).join(', ')}${picked.length > 20 ? ` and ${picked.length - 20} more` : ''}`)
+    return json({ ok: true })
+  }
+  if (body.action === 'dismiss') {
+    await store.clearReports(d1, ids(body.ids))
     return json({ ok: true })
   }
   if (body.action === 'reply') {
     const content = typeof body.content === 'string' ? body.content.trim().slice(0, MAX_CONTENT) : ''
     const parent = ids([body.parent])[0]
     const post = ids([body.post])[0]
+    const type: RefType = REF_TYPES.includes(body.type as RefType) ? (body.type as RefType) : 'post'
     if (!content || !parent || !post) return json({ error: 'Write a reply first.' }, 400)
     const user = g.context.user as { id?: number | string; name?: string; email?: string }
-    await store.insertComment(d1, { refType: 'post', refId: post, parentId: parent, name: user.name || 'Site team', email: user.email ?? '', userId: Number(user.id) || null, content, status: 'approved', fromTeam: true, ipHash: '' }, now)
+    await store.insertComment(d1, { refType: type, refId: post, parentId: parent, name: user.name || 'Site team', email: user.email ?? '', userId: Number(user.id) || null, content, status: 'approved', fromTeam: true, ipHash: '' }, now)
     await store.setStatus(d1, [parent], 'approved', now)
     return json({ ok: true })
   }
   if (body.action === 'settings') {
     await store.saveSettings(d1, cleanSettings(body.settings as Record<string, unknown>))
+    await logStep(g.context.user as { id?: number | string; email?: string }, 'Comment settings saved')
+    return json({ ok: true })
+  }
+  if (body.action === 'close') {
+    // Close or open the comments of one post, page or product.
+    const id = ids([body.id])[0]
+    const type: RefType = REF_TYPES.includes(body.type as RefType) ? (body.type as RefType) : 'post'
+    if (!id) return json({ error: 'Missing item.' }, 400)
+    const current = await store.getSettings(d1)
+    await store.saveSettings(d1, { ...current, closedItems: setItemClosed(current.closedItems, type, id, body.closed === true) })
+    await logStep(g.context.user as { id?: number | string; email?: string }, `Comments ${body.closed === true ? 'closed' : 'opened'} on ${type} ${id}`)
     return json({ ok: true })
   }
   return json({ error: 'Unknown action.' }, 400)
