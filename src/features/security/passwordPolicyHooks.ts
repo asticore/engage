@@ -34,6 +34,26 @@ export const enforcePasswordPolicyBeforeChange: CollectionBeforeChangeHook = asy
   if (problem) throw new Error(problem)
 }
 
+/**
+ * The start login (example@example.com / admin) must change both: the email alone would clear the first-login gate
+ * and leave the shipped password in place. Only a signed-in actor editing the start account is checked.
+ */
+export const requireNewStartLoginPassword: CollectionBeforeChangeHook = async (args: unknown): Promise<void> => {
+  const { data, originalDoc, req, operation } = args as {
+    data?: { password?: unknown; email?: unknown }
+    originalDoc?: { email?: string }
+    req?: Req
+    operation?: string
+  }
+  if (!req?.user || operation !== 'update') return
+  const { DEFAULT_ADMIN_PASSWORD, isDefaultAdminEmail } = await import('./defaultAdmin')
+  if (!isDefaultAdminEmail(originalDoc?.email)) return
+  const hasPassword = typeof data?.password === 'string' && data.password.length > 0
+  const leavingStartEmail = typeof data?.email === 'string' && !isDefaultAdminEmail(data.email)
+  if (leavingStartEmail && !hasPassword) throw new Error('Choose a new password together with the new email. The start password cannot stay.')
+  if (hasPassword && data?.password === DEFAULT_ADMIN_PASSWORD) throw new Error('Choose a password other than the start password.')
+}
+
 export const recordPasswordAfterChange: CollectionAfterChangeHook = async (args) => {
   const { doc, data } = args as unknown as { doc?: { id?: number | string }; data?: { password?: unknown } }
   if (typeof data?.password !== 'string' || data.password.length === 0) return doc as never

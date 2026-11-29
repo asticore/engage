@@ -5,6 +5,7 @@ Release notes for Engage. The update popup's Changelog link opens the matching G
 ## 1.5.6
 
 - **Fix: every page returned an error on a fresh install.** The first-run Home page could not be saved while Forms and Blog were off, because clearing old block and relation rows failed on references to tables not created yet. The site now seeds and renders on the first request.
+- **Start login:** changing the start email now also requires a new password (the start password `admin` is refused), so the first login really changes both before two-step setup and the dashboard.
 
 ## 1.5.5
 
