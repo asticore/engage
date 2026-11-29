@@ -4,6 +4,7 @@ Release notes for Engage. The update popup's Changelog link opens the matching G
 
 ## 1.5.6
 
+- **Security fix: the Users safety checks now run.** Six checks on user saves (Allowed domains permission, confirmation before adding an administrator, last-admin and own-admin-role protection, permission override clean-up, author stamping, password rules for signed-in changes) were registered where the engine never called them. They now run, and the two that counted admins read the roles table correctly.
 - **Fix: every page returned an error on a fresh install.** The first-run Home page could not be saved while Forms and Blog were off, because clearing old block and relation rows failed on references to tables not created yet. The site now seeds and renders on the first request.
 
 ## 1.5.5
