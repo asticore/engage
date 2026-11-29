@@ -22,7 +22,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [I18N](#cat-i18n) | Languages and translations | 17 |
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
-| [BLD](#cat-bld) | Visual builder, templates and elements | 82 |
+| [BLD](#cat-bld) | Visual builder, templates and elements | 83 |
 | [ADM](#cat-adm) | Admin and settings | 39 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
@@ -3005,6 +3005,15 @@ _Date: 23 Nov 2026_
 
 **Where to find it:** Visual editor > selected block > Design > Spacing (size limits), Typography (text shadow and stroke), Advanced > Transform (flip)
 
+<a id="bld-094"></a>
+#### BLD-094 · Task 18 dynamic link and image sources (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 18 (was Task 37)_
+
+Links and pictures can take their value from the item or page they sit on. Link fields already resolved merge tags on the public site (loops and single pages) and `linkHref` refuses `javascript:` and `data:` afterwards; the link field now shows the tag picker. Image fields on Image, Image box and Card (Image) have a "Use a tag" button: the picture is stored as `{ tag: '{{image}}', fallback: <media id> }`, the tag resolves with the other merge tags, `substituteMedia` (shared by the live site, the canvas and the HTML export) turns it into the picture address, and an empty or unsafe result (`javascript:`, `data:`, `mailto:`, `//host`) falls back to the chosen picture, else no image. Server resolution only; pages stay edge cached. Decisions taken (recommended in the task, no objection from Matt): fields are link fields everywhere plus the main image of Image, Image box and Card; empty value uses the fallback picture.
+
+**Where to find it:** Visual editor, Image, Image box, Card, any Link field (Tags button), inside a loop item template or single template. Tests: `tests/int/dynamic-media.int.spec.ts`
+
 <a id="bld-090"></a>
 #### BLD-091 · Task 12 design panel parity, second slice (31e, 31h part) (28 Nov 2026)
 
@@ -3810,6 +3819,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ### 28 Nov 2026
 
 - [I18N-013](#i18n-013) Task 2 promo badge field descriptions
+- [BLD-094](#bld-094) Task 18 dynamic link and image sources
 - [BLD-090](#bld-090) Task 3 Before and after and Popup elements, Spark and Shine audit closed
 - [BLD-093](#bld-093) Task 12 field kit patterns: units, Normal | Hover tabs, breakpoints
 - [BLD-092](#bld-092) Task 12 motion, background, divider and transform controls
