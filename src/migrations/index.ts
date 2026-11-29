@@ -261,6 +261,7 @@ import * as migration_20270322_100000_spam_rule_action from './20270322_100000_s
 import * as migration_20270321_100000_update_popup_probe from './20270321_100000_update_popup_probe';
 import * as migration_20270322_100000_seo_site_audit from './20270322_100000_seo_site_audit';
 import * as migration_20270322_100000_blog_question_sets from './20270322_100000_blog_question_sets';
+import * as migration_20270326_100000_email_language_wording from './20270326_100000_email_language_wording';
 import * as migration_20270325_100000_site_setup from './20270325_100000_site_setup';
 import * as migration_20270324_100000_faq_votes from './20270324_100000_faq_votes';
 import * as migration_20270324_110000_breadcrumb_style from './20270324_110000_breadcrumb_style';
@@ -1602,5 +1603,10 @@ export const migrations = [
     up: migration_20270325_100000_site_setup.up,
     down: migration_20270325_100000_site_setup.down,
     name: '20270325_100000_site_setup',
+  },
+  {
+    up: migration_20270326_100000_email_language_wording.up,
+    down: migration_20270326_100000_email_language_wording.down,
+    name: '20270326_100000_email_language_wording',
   },
 ];

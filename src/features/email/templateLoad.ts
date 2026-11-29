@@ -4,6 +4,7 @@ import { type EmailBrand, brandFrom } from './design/brand'
 import { brandFromStored, designedBlocks, renderWithDesign } from './designRender'
 import { type RenderedEmail, type StoredTemplates, type TemplateValues, templateFrom } from './renderTemplate'
 import { builtInEmailTemplates } from './builtInTemplates'
+import { wordingFor } from './languageWording'
 import type { EmailTemplateKey } from './templateDefaults'
 
 type Reader = { findGlobal: (args: never) => Promise<unknown> }
@@ -42,6 +43,9 @@ export const renderEmailTemplate = async (
   } catch {
     stored = null
   }
+  // The owner's own version in the recipient's language wins; otherwise the default wording and the built-in translation.
+  const own = wordingFor(stored, locale, key)
+  if (own) return renderWithDesign({ subject: own.subject, body: '' }, values, own.blocks, brand)
   const design = designedBlocks((stored as Record<string, unknown> | null | undefined)?.[`${key}Design`])
   const builtIn = await builtInEmailTemplates(locale)
   return renderWithDesign(templateFrom(stored, key, builtIn), values, design, brand)

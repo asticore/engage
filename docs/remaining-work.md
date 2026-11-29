@@ -317,14 +317,7 @@ Audit 15 Nov: `timeline` (`wave36Defs.ts:57`) is defined but `hidden: true`; `so
   - Tests: find the existing release tests with `grep -rl publishRelease tests`. Add cases: an unapproved page blocks the release and nothing changes; an approved page publishes; `releasesForDoc` lookup; fresh-install spec for the index.
   - Done when: a release with one unapproved page stays open with the approval message; after approval the release publishes; the page shows its release.
 
-### Task 16. Regions and language gaps (from the closed Task 5 audit, new 15 Nov 2026) (was Task 35)
-Report: the Regions audit appendix, closed Task 5 gaps.
-- [ ] **35a Region model.** A region (name, domains, languages, currency, countries) that content and prices can be limited to; start by wiring the domain `currencyHint` to the default display currency on that domain (gap 2). Decision for Matt: regions as a new entity, or only domains plus currency.
-- [ ] **35b More translatable text.** Category names, navigation and menu labels, header and footer text, form labels and messages, site title and tagline, product attributes and variation labels, post category and tag names, event SEO fields, custom fields.
-- [ ] **35c Owner-edited email wording per language.** Let Email templates hold a version per active language, falling back to the built-in translation.
-- [ ] **35d Hard-coded English check.** A test that fails when a public component renders a literal English sentence outside the store text table.
-
-#### Reference: Regions, languages and domains audit (also source of Task 17)
+### Reference: Regions, languages and domains audit (source of Task 17; Task 16, built from it, is archived as I18N-014 to I18N-017)
 ###### Regions, languages and domains audit (Tasks 5 and 6, 15 Nov 2026)
 
 Checked by reading the code, not live. Paths are under `src/`.
@@ -1003,6 +996,9 @@ Every built item that still needs a live check is listed here, in groups. Tick a
 - [ ] Task 15a contrast: open the public site and the admin in light and dark. Tab through buttons, links and fields and check the focus ring is clearly visible on every one. Check disabled buttons and fields are readable but look off. Check form fields have a visible border and still look right.
 - [ ] Task 15b sizes: on a phone, check buttons are comfortable to tap (about 44 px high) on the public site and in the admin, and that nothing needs sideways scrolling when you zoom the page to 200 percent.
 - [ ] Task 15c editor warnings: in the visual editor give a block a gradient background with white text and a pale second stop, a picture background with text and no overlay, a hover colour that is too pale, and a faint focus ring. Open the Checks panel and check each is listed with a suggestion, and that clicking one selects the block.
+- [ ] Task 16 (regions) currency hint: in Domains, set a second domain's currency hint to an enabled display currency, open that domain in a private window and check prices show in it; pick another currency in the switcher and check your choice wins.
+- [ ] Task 16 (35b) site text: with two languages on, open Translations, translate the site name, a menu item, a footer link, a form field label, a post category and a product attribute value into the second language, approve them, open the site in that language and check each shows translated while links, filters and the variation picker still work.
+- [ ] Task 16 (35c) email per language: turn on two languages, open the Email designer, pick an email marked with the second language, change the subject and a line, Save; trigger that email (for example a password reset) with the account language set to it and check your wording arrives; press Reset and check the built-in translation returns.
 - [ ] Task 16a A/B in the editor: switch A/B testing on in Site Settings. Open a saved page in the visual editor, Navigator tab, open A/B tests and check the ideas look sensible. Create a test from one, press Edit variant, change the headline, go back, Start the test, open the page in a private window and check you see the original or the variant, and that the results screen counts visitors.
 - [ ] Task 16b Pinterest: add your Pinterest Tag ID under Tracking connections, accept marketing cookies on the site and check the tag fires (Pinterest Tag Helper), then decline and check it does not load. Add a Share buttons element with Pinterest ticked and a picture address and check Pin it opens Pinterest with the picture.
 - [ ] Task 16j em dashes: switch the admin to Russian and read the translate banner, the event reminder and renewal emails and the editor hints to check the wording is natural.
