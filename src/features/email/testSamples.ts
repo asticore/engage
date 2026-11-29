@@ -58,6 +58,9 @@ export const TEST_SAMPLE_VALUES: Record<string, TemplateValues> = {
   quoteCounter: { name: 'Sam', email: 'sam@example.com', number: 'QR-A1B2C3', note: 'Could you do it for less?\n\nWould pay: $320.00' },
   quoteAccepted: { name: 'Sam', number: 'QR-A1B2C3', total: '$360.00', orderNumber: '1042' },
   quoteDeclined: { name: 'Sam', number: 'QR-A1B2C3' },
+  trackingOutForDelivery: { customer_name: 'Sam', order_id: '1042', carrier: 'Australia Post', tracking_number: 'AP123456789', tracking_url: `${SITE}/track/AP123456789`, latest: 'Left at front door', site_name: 'Example Co' },
+  trackingDelivered: { customer_name: 'Sam', order_id: '1042', carrier: 'Australia Post', tracking_number: 'AP123456789', tracking_url: `${SITE}/track/AP123456789`, latest: 'Left at front door', site_name: 'Example Co' },
+  trackingException: { customer_name: 'Sam', order_id: '1042', carrier: 'Australia Post', tracking_number: 'AP123456789', tracking_url: `${SITE}/track/AP123456789`, latest: 'Left at front door', site_name: 'Example Co' },
 }
 
 /** A generic sample for any template that has no specific one. */
@@ -88,6 +91,9 @@ export const TEMPLATE_LABELS: Record<string, string> = {
   quoteCounter: 'Counter-offer (to you)',
   quoteAccepted: 'Quote accepted (to you)',
   quoteDeclined: 'Quote declined (to you)',
+  trackingOutForDelivery: 'Out for delivery (to customer)',
+  trackingDelivered: 'Delivered (to customer)',
+  trackingException: 'Delivery problem (to customer)',
 }
 
 /** The subject of a test send, so it is never mistaken for a real email. */

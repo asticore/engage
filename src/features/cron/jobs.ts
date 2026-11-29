@@ -107,7 +107,11 @@ export const JOB_RUNNERS: Record<string, JobRunner> = {
   },
   'member-dunning': async ({ engine, now }) => {
     const { sweepDunning } = await import('@/features/members/dunningRun')
-    const dunning = await sweepDunning(engine as never, now)
+    const dunning = { ...(await sweepDunning(engine as never, now)), shopSubscriptions: await (async () => {
+      const { sweepSubscriptionDunning } = await import('@/features/ecommerce/subscriptions/dunning')
+      const { stripeClient } = await import('@/features/members/billing')
+      return sweepSubscriptionDunning(engine as never, stripeClient() as never, now)
+    })() }
     // Once a day (03:00 UTC): warn people whose saved card is about to expire.
     if (now.getUTCHours() !== 3) return dunning
     const { sweepCardExpiry } = await import('@/features/billing/cardExpiry')
