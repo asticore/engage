@@ -1,6 +1,14 @@
 // @vitest-environment node
 import React from 'react'
 import { expect, it, vi } from 'vitest'
+
+// Its own in-memory D1, so no other spec sharing the local database can lock it or leave rows behind.
+vi.mock('@/cms/db/d1Binding', async () => {
+  const { getPlatformProxy } = await import('wrangler')
+  const proxy = await getPlatformProxy<{ D1: D1Database }>({ persist: false })
+  return { resolveD1Binding: async (): Promise<D1Database> => proxy.env.D1 }
+})
+
 vi.mock('next/headers', () => ({
   headers: async (): Promise<Headers> => new Headers({ host: 'localhost:3000' }),
   cookies: async (): Promise<{ get: () => undefined; getAll: () => unknown[]; has: () => boolean }> => ({ get: () => undefined, getAll: () => [], has: () => false }),
@@ -25,7 +33,6 @@ async function html(node: React.ReactNode) {
 }
 
 // A fresh install's first requests: seed completes, then the home page and the 404 page render inside the layout.
-// Wipe .wrangler/state first when the local D1 already holds data.
 it('render', async () => {
   const { getEngine } = await import('@/lib/engine')
   const { initialise } = await import('@/migrations/ensureInitialised')

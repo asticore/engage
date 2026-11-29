@@ -8,7 +8,7 @@ import { validateRoleChange, sanitizeOverrides } from '@/features/roles/permissi
 import { slugify } from '@/utilities/formatSlug'
 import { STEP_UP_COOKIE, STEP_UP_MESSAGE, grantsAdmin, hasValidStepUp, readCookie } from '@/features/security/stepUp'
 import { revokeSessionsOnPasswordChange } from '@/features/security/passwordSessionHook'
-import { enforcePasswordPolicyBeforeChange, recordPasswordAfterChange } from '@/features/security/passwordPolicyHooks'
+import { enforcePasswordPolicyBeforeChange, recordPasswordAfterChange, requireNewStartLoginPassword } from '@/features/security/passwordPolicyHooks'
 import { authorshipFields, authorshipBeforeChange } from '../fields/authorship'
 import { ADMIN_UI_LOCALES, ADMIN_UI_LOCALE_LABELS } from '@/features/uiStrings/locales'
 
@@ -106,7 +106,7 @@ export const Users: CollectionConfig = {
   },
   auth: true,
   hooks: {
-    beforeChange: [allowedDomainsGuard, requireStepUpForAdminGrant, validateUserRoleChange, sanitizePermissionOverrides, authorshipBeforeChange, enforcePasswordPolicyBeforeChange],
+    beforeChange: [requireNewStartLoginPassword, allowedDomainsGuard, requireStepUpForAdminGrant, validateUserRoleChange, sanitizePermissionOverrides, authorshipBeforeChange, enforcePasswordPolicyBeforeChange],
     afterChange: [revokeSessionsOnPasswordChange, recordPasswordAfterChange, webhookUserAfterChange],
   },
   fields: [
