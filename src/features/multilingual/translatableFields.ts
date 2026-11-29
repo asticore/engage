@@ -19,6 +19,7 @@
 import { blockTextAddresses, type BlockGroup } from './blockText'
 import { richTextSubFields } from './richText'
 import { parseTiers, tierPath } from '@/features/editScreens/tiers'
+import { expand } from './globalText'
 
 /** The field path of a document's slug, when it is translatable (see localizedSlugs.ts). */
 export const SLUG_FIELD = 'slug'
@@ -44,6 +45,8 @@ export type TranslatableSourceDef = {
   blocksField?: string
   /** Hand-written fields that are always translatable (block text is added per document). */
   fields: TranslatableFieldDef[]
+  /** Text inside arrays, by pattern (`fields.*.label`): one translatable field per position, in document order. */
+  listFields?: { path: string; label: string; size: 'text' | 'long' }[]
   /** A JSON array of tiers whose `name` and `description` are translatable, keyed by tier id. */
   tiersField?: string
 }
@@ -116,6 +119,25 @@ export const TRANSLATABLE_COLLECTIONS: TranslatableSourceDef[] = [
     ],
   },
   {
+    // Form wording: title, field labels, placeholders, help text, choice labels and the messages. Field names and
+    // choice values are never translated: they are what an entry stores.
+    slug: 'forms',
+    label: 'Forms',
+    titleField: 'title',
+    fields: [
+      { path: 'title', label: 'Title', size: 'text' },
+      { path: 'settings.submitButtonLabel', label: 'Submit button', size: 'text' },
+      { path: 'settings.successMessage', label: 'Success message', size: 'long' },
+      { path: 'settings.errorMessage', label: 'Error message', size: 'long' },
+    ],
+    listFields: [
+      { path: 'fields.*.label', label: 'Field label', size: 'text' },
+      { path: 'fields.*.placeholder', label: 'Placeholder', size: 'text' },
+      { path: 'fields.*.helpText', label: 'Help text', size: 'long' },
+      { path: 'fields.*.options.*.label', label: 'Choice', size: 'text' },
+    ],
+  },
+  {
     slug: 'faqs',
     label: 'FAQs',
     titleField: 'question',
@@ -143,6 +165,12 @@ export function fieldsForDocument(slug: string, doc: unknown): TranslatableField
   if (!source) return []
   const fixed = source.fields.flatMap((field) => (field.richText ? richTextFieldsFor(field, doc) : [field]))
   if (source.tiersField) fixed.push(...tierFieldsFor(doc, source.tiersField))
+  for (const pattern of source.listFields ?? []) {
+    for (const hit of expand(doc, pattern.path.split('.'), [])) {
+      const where = hit.path.split('.').filter((part) => /^\d+$/.test(part)).map((index) => Number(index) + 1)
+      fixed.push({ path: hit.path, label: `${pattern.label}${where.length ? ` ${where.join('.')}` : ''}`, size: pattern.size })
+    }
+  }
   fixed.push(...customFieldTextFor(slug, doc))
   if (!source.blocksField) return fixed
   const blockFields: TranslatableFieldDef[] = blockTextAddresses(doc, source.blocksField).map((address) => ({

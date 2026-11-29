@@ -40,3 +40,27 @@ describe('site-wide text translations', () => {
     expect(globalTextFields('footer', footer).map((f) => f.path)).toEqual(['columns.0.title', 'columns.0.links.0.label', 'copyrightText'])
   })
 })
+
+describe('translatable form wording', () => {
+  it('lists form labels, choices and messages and overlays them by position', async () => {
+    const { fieldsForDocument } = await import('@/features/multilingual/translatableFields')
+    const { overlayDocument } = await import('@/features/multilingual/overlay')
+    const form = {
+      id: 7,
+      title: 'Contact',
+      settings: { submitButtonLabel: 'Send' },
+      fields: [
+        { name: 'topic', label: 'Topic', options: [{ label: 'Sales', value: 'sales' }] },
+        { name: 'msg', label: 'Message', placeholder: 'Tell us more' },
+      ],
+    }
+    const paths = fieldsForDocument('forms', form).map((f) => f.path)
+    expect(paths).toEqual(['title', 'settings.submitButtonLabel', 'settings.successMessage', 'settings.errorMessage', 'fields.0.label', 'fields.1.label', 'fields.1.placeholder', 'fields.0.options.0.label'])
+    const out = overlayDocument(form, 'forms', 7, (_id, path) => ({ 'fields.0.label': 'Sujet', 'fields.0.options.0.label': 'Ventes' })[path] ?? null, true)
+    expect(out.fields[0]?.label).toBe('Sujet')
+    expect(out.fields[0]?.options?.[0]).toEqual({ label: 'Ventes', value: 'sales' })
+    expect(out.fields[0]?.name).toBe('topic')
+    expect(Array.isArray(out.fields)).toBe(true)
+    expect(form.fields[0]?.label).toBe('Topic')
+  })
+})

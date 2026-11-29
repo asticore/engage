@@ -53,7 +53,7 @@ export const globalSourceId = (slug: string): string => `global:${slug}`
 export type GlobalTextField = { path: string; label: string; size: 'text' | 'long'; text: string }
 
 /** Every path a pattern matches in the document, with the text found there. Empty and non-text values are skipped. */
-function expand(doc: unknown, parts: string[], prefix: string[]): { path: string; text: string }[] {
+export function expand(doc: unknown, parts: string[], prefix: string[]): { path: string; text: string }[] {
   if (parts.length === 0) {
     return typeof doc === 'string' && doc.trim().length > 0 ? [{ path: prefix.join('.'), text: doc }] : []
   }
