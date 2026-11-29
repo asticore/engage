@@ -1892,6 +1892,15 @@ _Date: 16 Nov 2026 · Original group: Built in the 15 to 32 run (16 Nov 2026), m
 
 **Where to find it:** /admin/content/media > left folder tree (All files and folders; drag files or folders; New, Rename, Delete folder)
 
+#### MED-011 · Media share link password limit and rendition browser cache (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 41 leftovers (24f, 24g)_
+
+**Share link password attempts are limited.** After 10 wrong passwords from one client on one link within 10 minutes the link answers "Too many tries" (429) until the window ends; counted in D1 through `hitShared`. **Rendition download** from the admin is now cached by the browser for 5 minutes (`private, max-age=300`).
+
+**Where to find it:** `/api/media-share/<token>`, `/api/admin-media-rendition`
+
+
 <a id="cat-i18n"></a>
 ### I18N: Languages and translations
 
@@ -3740,6 +3749,10 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 
 ## Part 2: Log by date
 
+### 29 Nov 2026
+
+- [MED-011](#med-011) Media share link password limit and rendition browser cache
+
 ### 28 Nov 2026
 
 - [I18N-013](#i18n-013) Task 2 promo badge field descriptions
@@ -4017,6 +4030,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [MED-008](#med-008) 29b and 29e Asset manager, first slice (built 16 Nov 2026; switch on under Site Settings, Features, Asset mana
 - [MED-009](#med-009) 19b Media tags and sub-tags (built 16 Nov 2026; switch on under Site Settings, Features, Media tags)
 - [MED-010](#med-010) 19a Media tree view (built 16 Nov 2026)
+- [MED-011](#med-011) Media share link password limit and rendition browser cache (29 Nov 2026)
 - [MEM-005](#mem-005) 18j Organisation access helper (built 16 Nov 2026)
 - [MEM-006](#mem-006) 18a Dunning and retry for failed membership payments (built 16 Nov 2026; card-expiring warning and live Stripe
 - [MEM-007](#mem-007) Task 22c company theming and portal layout (16 Nov)
