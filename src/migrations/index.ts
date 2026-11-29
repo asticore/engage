@@ -1639,6 +1639,8 @@ export const migrations = [
     up: migration_20270327_110000_sms_two_factor.up,
     down: migration_20270327_110000_sms_two_factor.down,
     name: '20270327_110000_sms_two_factor',
+  },
+  {
     up: migration_20270328_100000_comments_more.up,
     down: migration_20270328_100000_comments_more.down,
     name: '20270328_100000_comments_more',
