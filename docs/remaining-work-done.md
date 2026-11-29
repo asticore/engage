@@ -1727,6 +1727,13 @@ _Date: 22 Nov 2026 · Original group: Task 9, 28d Live review sources (built 22 
 
 **Where to find it:** /admin/settings/content > Form settings > Spam (Test CAPTCHA keys button, Appearance: Visible or Invisible); fallback reCAPTCHA keys: /admin/settings/site > Integrations
 
+<a id="frm-013"></a>
+#### FRM-013 · Task 39 comments closed: pages, products, element, own edit, report, paging, notices, ban list (30 Nov 2026)
+
+_Date: 30 Nov 2026_
+
+**Comments, the rest (22a to 22e, closed 30 Nov 2026).** Comments stay off until the Comments section is switched on in Site Settings under Features (`defaultEnabled: false`). New: comments work on posts, pages and products (`ref_type`), through a Post comments element (type `post-comments`, in Site elements; it reads the post, page or product being viewed, and a blog post whose layout already holds the element does not also show the built-in block). Comments settings (Admin > Comments): comments per page (0 shows all, top level only, with Previous and Next), newest first, an on or off switch for the moderator email (the `COMMENT_EMAILS_OFF=1` variable still works), email to the post author and to the person replied to when a comment goes up (bulk mail, so each carries an unsubscribe link and unsubscribed addresses are skipped; the commenter is never emailed about their own comment), signed-in people may edit or delete their own comment for 30 minutes, Gravatar pictures (off by default; only a SHA-256 hash of the email reaches the page), and a ban list of emails, domains and phrases (a match is dropped quietly and looks accepted). Visitors can press Report: three reports send an approved comment back to Pending, the admin list shows the count and Clear reports resets it. Each list row has Close comments here or Open comments here for that one item (stored as `type:id` in `closed_items`). Settings saves, status changes, deletes and per-item closes are written to the activity log (action update, collection comments). The comment form already honours the per-place CAPTCHA mode (19a), so 26a for Comments is covered. Third-party embeds stay out (decided: native only). Code: `src/features/comments/{core,store,notify,moderatorMail}.ts`, `components/{CommentsSection,CommentsPanel}.tsx`, `/api/comments`, `/api/admin-comments`, `src/components/blocks/elements/Wave63Server.tsx`, `src/lib/elements/wave63Defs.ts`, `BlockContext.commentRef`, migration `20270328_100000_comments_more`, tests in `tests/int/comments-core.int.spec.ts`. Live check: "Live check comments (Task 39)".
+
 <a id="frm-012"></a>
 #### FRM-012 · Task 39 comments: privacy export and erase, sort, schema.org markup (29 Nov 2026)
 
@@ -3903,6 +3910,10 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ---
 
 ## Part 2: Log by date
+
+### 30 Nov 2026
+
+- [FRM-013](#frm-013) Task 39 comments closed: pages, products, element, own edit, report, paging, notices, ban list
 
 ### 29 Nov 2026
 

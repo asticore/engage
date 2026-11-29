@@ -197,9 +197,12 @@ export default async function BlogPostPage({
         <BlockRenderer key={block.id || index} block={block} index={index} />
       ))}
 
-      <div className="mx-auto max-w-[720px]">
-        <PostComments postId={Number(post.id)} />
-      </div>
+      {/* The built-in comments block is skipped when the layout already has a Post comments element. */}
+      {JSON.stringify(annotated.blocks).includes('"post-comments"') ? null : (
+        <div className="mx-auto max-w-[720px]">
+          <PostComments postId={Number(post.id)} />
+        </div>
+      )}
     </article>
   )
   return renderWithTemplate({

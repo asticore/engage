@@ -63,6 +63,7 @@ export function postBlockContext(post: Record<string, unknown>, path: string, si
   const image = post.featuredImage && typeof post.featuredImage === 'object' ? rec(post.featuredImage) : null
   const categories = (Array.isArray(post.categories) ? post.categories : []).map((c) => str(rec(c).name)).filter((n) => !!n)
   return {
+    commentRef: { type: 'post', id: Number(post.id) },
     post: {
       title: post.title,
       date: post.publishedDate,
