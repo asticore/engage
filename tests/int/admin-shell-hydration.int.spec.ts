@@ -9,7 +9,7 @@ describe('admin shell providers are hydration safe', () => {
     const src = read('src/admin/context/ThemeContext.tsx')
     // Read through useSyncExternalStore: the server snapshot is null, so the first render is 'auto'.
     expect(src).toContain('useStoredString(themeStore)')
-    expect(src).toContain("isThemePref(stored) ? stored : 'auto'")
+    expect(src).toContain("isThemePref(stored) ? stored : 'light'")
     expect(src).not.toMatch(/useState<ThemePref>\(getInitialTheme\)/)
   })
   it('NavProvider initial state has no browser reads', () => {

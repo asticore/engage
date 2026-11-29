@@ -289,6 +289,8 @@ html {
 }
 
 body {
+  /* Shine's reset paints the body white; without this the dark theme showed light text on white. */
+  background-color: var(--ac-ground);
   font-family: var(--font-sans, 'Open Sans', ui-sans-serif, system-ui, sans-serif);
   color: var(--theme-elevation-900);
   font-size: calc(var(--base) * 0.8);
@@ -411,6 +413,11 @@ button {
   background-color: var(--ac-surface);
   border: 1px solid var(--theme-elevation-150);
   border-radius: var(--style-radius-l);
+}
+
+/* Shine's .card sets its own dark text; in the dark theme that was dark text on a dark surface. */
+.card {
+  color: var(--theme-text);
 }
 
 .document-fields__edit,
