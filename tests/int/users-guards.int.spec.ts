@@ -36,7 +36,7 @@ describe('Users guards', () => {
 
   it('lists every guard under hooks.beforeChange and none outside it', () => {
     expect((Users as { beforeChange?: unknown }).beforeChange).toBeUndefined()
-    expect(Users.hooks?.beforeChange?.length).toBe(6)
+    expect(Users.hooks?.beforeChange?.length).toBe(7)
     expect(Users.hooks?.beforeChange).toContain(allowedDomainsGuard)
   })
 
