@@ -96,7 +96,7 @@ export const JOB_RUNNERS: Record<string, JobRunner> = {
     const { runQuoteSweep } = await import('@/features/quotes/expiry')
     return {
       bookingHolds: await (await import('@/features/bookings/payment')).releaseExpiredHolds(env.D1 as never, now),
-      bookingReminders: await runBookingReminders(env.D1 as never, now, site.siteName || 'Our team', sendEmail as never),
+      bookingReminders: await runBookingReminders(env.D1 as never, now, site.siteName || 'Our team', sendEmail as never, async (email) => (await import('@/features/email/recipientLocale')).localeForRecipient(engine as never, email)),
       quotes: await runQuoteSweep(env.D1 as never, now, site.siteName || 'Our team', sendEmail as never, engine as never),
       auctions: await (await import('@/features/quotes/auctions')).runAuctionSweep(env.D1 as never, engine, now, (await import('@/utilities/siteOrigin')).configuredSiteOrigin()),
     }

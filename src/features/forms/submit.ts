@@ -149,7 +149,7 @@ async function feedRequest(engine: SubmitEngine, feed: NonNullable<import('./typ
   const d1 = (await rawD1()) as never as import('@/features/quotes/store').D1
   if (parsed.value.kind === 'bid' && parsed.value.productId) {
     const terms = await store.productBidTerms(d1, parsed.value.productId).catch((): null => null)
-    const refusal = terms ? bidRefusal(terms, parsed.value.offerCents, new Date()) : null
+    const refusal = terms ? bidRefusal(terms, parsed.value.offerCents, new Date(), await (await import('@/features/uiStrings/requestText')).requestText()) : null
     if (refusal) {
       engine.logger.info({ reason: refusal }, 'A form offer was refused')
       return

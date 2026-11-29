@@ -1,4 +1,6 @@
 import { buildEventIcs } from '@/features/editScreens/ics'
+import { textToHtml } from '@/features/email/renderTemplate'
+import { t } from '@/features/uiStrings/t'
 import { localDateIn } from '@/features/editScreens/timeZone'
 import { datesFrom, slotsForDate, type Slot } from './engine'
 import { hashToken, newBookingNumber, newManageToken, type CustomerInput } from './logic'
@@ -53,27 +55,22 @@ export function cancelError(booking: store.Booking, now: Date): string | null {
   return null
 }
 
-const localText = (ms: number, timeZone: string): string => new Intl.DateTimeFormat('en-AU', { dateStyle: 'full', timeStyle: 'short', timeZone }).format(new Date(ms))
+const localText = (ms: number, timeZone: string, locale?: string | null): string => new Intl.DateTimeFormat(!locale || locale.toLowerCase().startsWith('en') ? 'en-AU' : locale, { dateStyle: 'full', timeStyle: 'short', timeZone }).format(new Date(ms))
 
-export function confirmationEmail(booking: store.Booking, typeTitle: string, origin: string, token: string, siteName: string): { subject: string; text: string; html: string } {
-  const when = localText(booking.startMs, booking.timeZone)
-  const manage = `${origin}/book/manage/${token}`
-  const calendar = `${origin}/api/booking-ics?token=${token}`
-  const subject = `Booking confirmed: ${typeTitle} on ${when}`
-  const text = `Hi ${booking.customerName},\n\nYour booking is confirmed.\n\n${typeTitle}\n${when} (${booking.timeZone})\nBooking number ${booking.number}\n\nAdd to your calendar: ${calendar}\nNeed to cancel? ${manage}\n\n${siteName}`
-  const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5"><p>Hi ${esc(booking.customerName)},</p><p>Your booking is confirmed.</p><p><strong>${esc(typeTitle)}</strong><br>${esc(when)} (${esc(booking.timeZone)})<br>Booking number ${esc(booking.number)}</p><p><a href="${calendar}">Add to your calendar</a><br><a href="${manage}">Need to cancel?</a></p><p>${esc(siteName)}</p></div>`
-  return { subject, text, html }
+/** The booking confirmation. `locale` is the customer's language; load its strings first (`loadStrings`). English without one. */
+export function confirmationEmail(booking: store.Booking, typeTitle: string, origin: string, token: string, siteName: string, locale?: string | null): { subject: string; text: string; html: string } {
+  const when = localText(booking.startMs, booking.timeZone, locale)
+  const values = { name: booking.customerName, title: typeTitle, when, timeZone: booking.timeZone, number: booking.number, calendar: `${origin}/api/booking-ics?token=${token}`, manage: `${origin}/book/manage/${token}`, siteName }
+  const text = t('email.bookingConfirmed.body', locale, values)
+  return { subject: t('email.bookingConfirmed.subject', locale, values), text, html: textToHtml(text) }
 }
 
 /** The reminder sent a day before. The cancel link is only in the confirmation email (only its hash is stored), so this one points back to it. */
-export function reminderEmail(booking: store.Booking, typeTitle: string, siteName: string): { subject: string; text: string; html: string } {
-  const when = localText(booking.startMs, booking.timeZone)
-  const subject = `Reminder: ${typeTitle} on ${when}`
-  const text = `Hi ${booking.customerName},\n\nA reminder of your booking.\n\n${typeTitle}\n${when} (${booking.timeZone})\nBooking number ${booking.number}\n\nNeed to cancel? Use the link in your confirmation email.\n\n${siteName}`
-  const esc = (v: string): string => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  const html = `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5"><p>Hi ${esc(booking.customerName)},</p><p>A reminder of your booking.</p><p><strong>${esc(typeTitle)}</strong><br>${esc(when)} (${esc(booking.timeZone)})<br>Booking number ${esc(booking.number)}</p><p>Need to cancel? Use the link in your confirmation email.</p><p>${esc(siteName)}</p></div>`
-  return { subject, text, html }
+export function reminderEmail(booking: store.Booking, typeTitle: string, siteName: string, locale?: string | null): { subject: string; text: string; html: string } {
+  const when = localText(booking.startMs, booking.timeZone, locale)
+  const values = { name: booking.customerName, title: typeTitle, when, timeZone: booking.timeZone, number: booking.number, siteName }
+  const text = t('email.bookingReminder.body', locale, values)
+  return { subject: t('email.bookingReminder.subject', locale, values), text, html: textToHtml(text) }
 }
 
 export function bookingIcs(booking: store.Booking, typeTitle: string, location: string, origin: string): string {
