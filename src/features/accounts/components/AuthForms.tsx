@@ -11,6 +11,8 @@ import {
   registerAction,
   requestLoginAction,
   verifyCodeAction,
+  requestPhoneCodeAction,
+  verifyPhoneCodeAction,
   resendVerificationAction,
   resetPasswordAction,
   signInAction,
@@ -37,6 +39,8 @@ export const SignInForm: React.FC<{
   justReset?: boolean
   initialPendingToken?: string
   passwordless?: { magicLink: boolean; emailCode: boolean }
+  /** Sign in with a texted code: Twilio is connected and the owner has not blocked it here. */
+  phoneSignIn?: boolean
   /** Passkey sign-in is offered only when the owner switched it on. */
   passkey?: boolean
   /** Which public sign-in this is. Posted as `area` so the server applies the right blocked methods. */
@@ -47,7 +51,7 @@ export const SignInForm: React.FC<{
   usernameSignIn?: boolean
   /** The spam challenge, when Form settings require it on sign-in. */
   captcha?: React.ReactNode
-}> = ({ next, justReset, initialPendingToken, passwordless, passkey, usernameSignIn, place = 'account', passwordOpen = true, captcha }) => {
+}> = ({ next, justReset, initialPendingToken, passwordless, phoneSignIn, passkey, usernameSignIn, place = 'account', passwordOpen = true, captcha }) => {
   const [state, action] = useActionState<ActionState, FormData>(signInAction, IDLE)
   const [passkeyPending, setPasskeyPending] = React.useState('')
   const tx = usePortalText()
@@ -106,6 +110,7 @@ export const SignInForm: React.FC<{
     {passwordless && (passwordless.magicLink || passwordless.emailCode) && (
       <PasswordlessPanel magicLink={passwordless.magicLink} emailCode={passwordless.emailCode} next={next} place={place} />
     )}
+    {phoneSignIn && <PhoneSignInPanel next={next} place={place} />}
     </>
   )
 }
@@ -338,6 +343,60 @@ export const PasswordlessPanel: React.FC<{ magicLink: boolean; emailCode: boolea
         )}
       </form>
     </div>
+  )
+}
+
+/** Sign in with a confirmed mobile number: ask for a texted code, then enter it. The answer never shows whether the number has an account. */
+export const PhoneSignInPanel: React.FC<{ next: string; place?: 'account' | 'members' }> = ({ next, place = 'account' }) => {
+  const [state, action] = useActionState<ActionState, FormData>(requestPhoneCodeAction, IDLE)
+  const [phone, setPhone] = React.useState('')
+  const tx = usePortalText()
+
+  if (state.status === 'success') return <VerifyPhoneCodeForm phone={state.phone ?? phone} next={next} place={place} />
+
+  return (
+    <div className="account-passwordless">
+      <form action={action} className="account-form">
+        <input type="hidden" name="next" value={next} />
+        <input type="hidden" name="area" value={place} />
+        <PlaceCaptcha place="passwordlessRequest" />
+        <label>
+          {tx('auth.phoneLabel')}
+          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+61400000000" required value={phone} onChange={(event) => setPhone(event.target.value)} />
+        </label>
+        <Note state={state} />
+        <button type="submit" className="btn btn--style-secondary">
+          {tx('auth.phoneSignInButton')}
+        </button>
+      </form>
+    </div>
+  )
+}
+
+/** The code step after a texted code request. A two-step account is then asked for its second step. */
+export const VerifyPhoneCodeForm: React.FC<{ phone: string; next: string; place?: 'account' | 'members' }> = ({ phone, next, place = 'account' }) => {
+  const [state, action] = useActionState<ActionState, FormData>(verifyPhoneCodeAction, IDLE)
+  const tx = usePortalText()
+
+  if (state.pendingToken) return <CodeStep pendingToken={state.pendingToken} next={next} />
+
+  return (
+    <form action={action} className="account-form">
+      <p>{tx('auth.codeTextedOnce')}</p>
+      <input type="hidden" name="phone" value={phone} />
+      <input type="hidden" name="next" value={next} />
+      <input type="hidden" name="area" value={place} />
+      <PlaceCaptcha place="passwordlessVerify" />
+      <label>
+        {tx('auth.code')}
+        <input name="code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} autoFocus required />
+      </label>
+      <Note state={state} />
+      <SubmitButton>{tx('auth.signIn')}</SubmitButton>
+      <div className="account-link-row">
+        <Link href={place === 'members' ? '/account/member-sign-in' : '/account/sign-in'}>{tx('auth.startAgain')}</Link>
+      </div>
+    </form>
   )
 }
 

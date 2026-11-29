@@ -261,6 +261,16 @@ export async function sendChallengeSmsAction(pendingToken: string): Promise<TwoF
 /** The number with all but its last three digits hidden, for showing back to its owner. */
 const maskPhone = (phone: string | null | undefined): string => (phone ? `${phone.slice(0, 3)}${'•'.repeat(Math.max(0, phone.length - 6))}${phone.slice(-3)}` : '')
 
+/** True when a different account has already confirmed this number (one number, one account, so it can sign someone in). */
+async function phoneUsedElsewhere(engine: Awaited<ReturnType<typeof getEngine>>, phone: string, userId: number): Promise<boolean> {
+  const found = await engine
+    .find({ collection: 'users', where: { twoFactorPhone: { equals: phone } }, limit: 2, depth: 0, overrideAccess: true })
+    .catch(() => ({ docs: [] as unknown[] }))
+  return found.docs.some((doc) => Number((doc as { id: number | string }).id) !== Number(userId))
+}
+
+const PHONE_UNUSABLE = 'That number cannot be used. Try a different one.'
+
 /** Step one of SMS enrolment: texts a code to the number typed in. The code is bound to that number. */
 export async function beginSmsTwoFactorAction(phone: string): Promise<TwoFactorActionResult> {
   const blocked = refuseWhileImpersonating(await headers())
@@ -272,6 +282,7 @@ export async function beginSmsTwoFactorAction(phone: string): Promise<TwoFactorA
   if (!(await smsState()).available) return { ok: false, message: 'Text codes are not turned on for this site.' }
 
   const number = normalisePhone(phone)
+  if (number && (await phoneUsedElsewhere(engine, number, user.id))) return { ok: false, message: PHONE_UNUSABLE }
   const sent = await sendSmsOtp(await defaultSmsOtpDeps(), { userId: user.id, phone: number ?? String(phone ?? ''), purpose: 'sms-enrol' })
   await record(engine, user, 'two-factor.sms-sent', sent.ok ? 'enrolment code sent' : 'enrolment code refused')
   return { ok: sent.ok, message: sent.message }
@@ -289,6 +300,7 @@ export async function confirmSmsTwoFactorAction(phone: string, code: string): Pr
 
   const number = normalisePhone(phone)
   if (!number) return { ok: false, message: 'Enter your mobile number in international format, such as +61400000000.' }
+  if (await phoneUsedElsewhere(engine, number, user.id)) return { ok: false, message: PHONE_UNUSABLE }
   const deps = await defaultSmsOtpDeps()
   const result = await confirmSmsEnrolment(store, user, number, (id) => verifySmsOtp(deps, { userId: id, code: String(code ?? ''), purpose: 'sms-enrol', phone: number }))
   if (!result.ok) {

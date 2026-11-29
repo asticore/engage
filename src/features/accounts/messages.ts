@@ -68,6 +68,7 @@ const EXACT: Record<string, PortalStringKey> = {
   'Text codes are not available for that country on this site.': 'srv.smsCountryBlocked',
   'Text codes are paused for today on this site. Use another way.': 'srv.smsCapReached',
   'Text codes are not turned on for this site.': 'srv.smsOff',
+  'If that number is on an account, we have texted it a code. It works once and lasts 10 minutes.': 'srv.smsPhoneNeutral',
   'Text codes are not available.': 'srv.smsNotAvailable',
   'Your mobile number was removed.': 'srv.smsRemoved',
   'No mobile number is set.': 'srv.smsNoNumber',

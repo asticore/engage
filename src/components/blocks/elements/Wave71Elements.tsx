@@ -32,7 +32,7 @@ export function LoginFormElement(props: P): React.ReactElement {
   }, [])
   return (
     <div className="w71-form">
-      <SignInForm next={next} passwordless={opts?.passwordless} passkey={opts?.passkey} usernameSignIn={opts?.usernameSignIn} passwordOpen={opts?.passwordOpen ?? true} />
+      <SignInForm next={next} passwordless={opts?.passwordless} phoneSignIn={opts?.smsCode} passkey={opts?.passkey} usernameSignIn={opts?.usernameSignIn} passwordOpen={opts?.passwordOpen ?? true} />
       {opts && <SocialButtons providers={opts.providers} next={next} area="account" />}
     </div>
   )

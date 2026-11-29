@@ -18,7 +18,9 @@ export type SsoInfo = { featureOn: boolean; connections: number; enforced: numbe
 
 export type AgentAccessInfo = { featureOn: boolean; apiKeysOn: boolean; activeTokens: number }
 
-export function describeAuthMethods(settings: SecuritySettings, social: SocialConfig, agents?: AgentAccessInfo, sso?: SsoInfo): MethodRow[] {
+export type SmsInfo = { connected: boolean }
+
+export function describeAuthMethods(settings: SecuritySettings, social: SocialConfig, agents?: AgentAccessInfo, sso?: SsoInfo, sms?: SmsInfo): MethodRow[] {
   const rows: MethodRow[] = [
     { id: 'password', label: 'Password', status: 'on', detail: 'Always available. Password rules are in Security settings.', href: SECURITY },
     {
@@ -39,6 +41,17 @@ export function describeAuthMethods(settings: SecuritySettings, social: SocialCo
     },
     { id: 'magic-link', label: 'Magic link', status: settings.passwordless.magicLinkEnabled ? 'on' : 'off', detail: 'Sign in from a link sent by email.', href: SECURITY, toggle: true },
     { id: 'email-code', label: 'Email code', status: settings.passwordless.emailCodeEnabled ? 'on' : 'off', detail: 'Sign in with a one-time code sent by email.', href: SECURITY, toggle: true },
+    ...(sms
+      ? [
+          {
+            id: 'sms-code',
+            label: 'Text message code',
+            status: (sms.connected ? 'on' : 'off') as MethodStatus,
+            detail: sms.connected ? 'People with a confirmed mobile number can sign in with a texted code. Block it per sign-in place below.' : 'Not offered. Connect Twilio in Integrations (Text messages) to switch it on.',
+            href: '/globals/integrations',
+          },
+        ]
+      : []),
     { id: 'passkeys', label: 'Passkeys', status: settings.passkeys.enabled ? 'on' : 'off', detail: 'Sign in with a fingerprint, face or device lock.', href: '/security/passkeys', toggle: true },
     {
       id: 'two-factor',
