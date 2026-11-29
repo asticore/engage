@@ -192,11 +192,15 @@ export async function ListView({
   const pickupView = collectionSlug === 'orders' && searchParams.status === 'ready-pickup'
   // Orders: Delivery problem (a parcel whose tracking reached the exception status, see ecom/lib/tracking.ts).
   const problemView = collectionSlug === 'orders' && searchParams.status === 'delivery-problem'
+  // Orders: Delayed (shipped over a week ago and still processing, which means no parcel has been delivered; delivered orders complete themselves).
+  const delayedView = collectionSlug === 'orders' && searchParams.status === 'delayed'
   const pickupClause: Where | null = pickupView
     ? { readyForPickup: { equals: true } }
     : problemView
       ? { shipments: { like: '"status":"exception"' } }
-      : null
+      : delayedView
+        ? { and: [{ status: { equals: 'processing' } }, { shippedAt: { less_than: new Date(Date.now() - 7 * 86_400_000).toISOString() } }] }
+        : null
   const baseWhere = trashClause ? (findArgs.where ? { and: [findArgs.where, trashClause] } : trashClause) : findArgs.where
   const extraClause = bannedClause ?? pickupClause
   const listWhere = extraClause ? (baseWhere ? { and: [baseWhere, extraClause] } : extraClause) : baseWhere
@@ -404,7 +408,7 @@ export async function ListView({
 
       {collectionSlug === 'orders' && activeTab.view === 'list' && (
         <nav aria-label="Order filter" className="es-trash-links">
-          <a aria-current={!pickupView && !problemView ? 'true' : undefined} href={adminCollectionPath(collectionSlug)}>
+          <a aria-current={!pickupView && !problemView && !delayedView ? 'true' : undefined} href={adminCollectionPath(collectionSlug)}>
             All
           </a>
           <a aria-current={pickupView ? 'true' : undefined} href={`${adminCollectionPath(collectionSlug)}?status=ready-pickup`}>
@@ -412,6 +416,9 @@ export async function ListView({
           </a>
           <a aria-current={problemView ? 'true' : undefined} href={`${adminCollectionPath(collectionSlug)}?status=delivery-problem`}>
             Delivery problem
+          </a>
+          <a aria-current={delayedView ? 'true' : undefined} href={`${adminCollectionPath(collectionSlug)}?status=delayed`}>
+            Delayed
           </a>
         </nav>
       )}

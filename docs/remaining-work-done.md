@@ -15,7 +15,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [SEC](#cat-sec) | Security, sign-in and privacy | 54 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
-| [COM](#cat-com) | Commerce and shop | 51 |
+| [COM](#cat-com) | Commerce and shop | 54 |
 | [FRM](#cat-frm) | Forms, comments and spam | 11 |
 | [MEM](#cat-mem) | Members, companies and portal | 11 |
 | [MED](#cat-med) | Media and files | 10 |
@@ -1602,6 +1602,32 @@ _Date: 17 Nov 2026_
 **Task 11d wholesale mode (17 Nov):** Shop switches > Wholesale mode (off by default): role name (default `wholesale`), hide prices from signed-out visitors or from everyone but approved wholesale accounts with custom text, minimum order value for wholesale accounts, and open applications. Hidden prices are removed server side from product cards, the product page (the view sent to the browser carries no prices, JSON-LD offers and the template price merge tag are dropped), the shop archive and its filters, and the cart quote and checkout refuse with the same text (`priceCart` in `server/pricing.ts`, `signedIn` input). Products have a Wholesale only checkbox (`wholesale_only`, migration `20270318_100000_wholesale`): hidden from lists, search, related and upsells (`excludeProtected`), 404 on the product page, refused on add to cart (`cartHooks.ts`) and at checkout, and filtered from REST and GraphQL reads (`wholesaleReadClause`). Minimum order is checked at the final checkout for wholesale accounts (admins exempt). Registration: `/account/wholesale` (signed-in customers, `/api/wholesale-apply`, rate limited) stores a pending row in `eg_wholesale_applications`; the Wholesale admin screen (`/admin/wholesale`, `/api/admin-wholesale`, admin only, audited) approves, rejects or removes access, and approving creates a company account owned by the applicant. Approved accounts get the wholesale role in their customer types (`customerTypesForUser`), so existing tiers and rules by role apply. Customer tags (`eg_customer_tags`, edited on the Wholesale screen) are customer types `tag:<name>` and a pricing rule condition "Customers with a tag". The product page shows the viewer's own tiers and a Wholesale minimum order note from the lowest wholesale tier quantity. Code: `lib/wholesale.ts` (pure), `server/wholesale.ts`, `components/WholesalePanel.tsx`, `WholesaleApplyForm.tsx`, test `tests/int/wholesale.int.spec.ts`. Follow-up (17 Nov): wholesale-only now applies to bundles at checkout, approving or rejecting an application emails the applicant (`sendDecisionEmail`, template name `wholesale.decision`, plain text, the admin's optional note included), and the cart estimate shows the minimum order and how much to add (`wholesaleMinOrder` in the `/api/shop-quote` answer). Follow-up (17 Nov): with wholesale mode on and prices hidden the public product feeds publish no rows (a feed has no viewer, so prices would show to everyone); secret-address custom feeds keep their prices and still leave wholesale-only products out. The cart minimum-order notice, product page minimum note, hidden-price text (when the owner leaves it blank), apply form, account page, admin Wholesale screen, Settings link and the approve/reject emails now use the shared UI strings (`store.wholesale.*`, `portal.wholesale.*`, `wholesale.*`, `email.wholesale.*`) in all twelve languages; an owner-typed hidden-price text is shown as typed.
 
 **Where to find it:** /admin/globals/shop-extra-settings, Wholesale mode (role, Hide prices from, minimum order, Accept wholesale applications); /admin/wholesale; product Wholesale only tick box
+
+#### COM-052 · Task 32 tracking emails editable, order completes, Delayed filter (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Task 32 13b leftovers (29 Nov 2026):** the three tracking emails (out for delivery, delivered, delivery problem) are now in Email templates and the email designer (keys `trackingOutForDelivery`, `trackingDelivered`, `trackingException`; tags `{{customer_name}}`, `{{order_id}}`, `{{carrier}}`, `{{tracking_number}}`, `{{tracking_url}}`, `{{latest}}`, `{{site_name}}`). A blank field keeps the old built-in wording (`TRACKING_EMAILS` in `ecom/lib/tracking.ts`), and the Shop switches tracking-emails switch still turns them off. When every parcel on an order is delivered, a processing order is set to completed (refunded, held or cancelled orders are left alone). Orders list has a Delayed filter: shipped over a week ago and still processing. Migration `20270325_110000_tracking_email_templates`. Tests in `tests/int/tracking-complete-order.int.spec.ts`. `shop-shipping-flow.int.spec.ts` loads and passes again. English only (see the Task 32 translation item still open).
+
+**Out for delivery text (29 Nov 2026):** Shop switches has Text the customer when a parcel is out for delivery (on by default; migration `20270327_100000_tracking_sms_switch`). Nothing is sent unless the site has a Twilio connection (Integrations > Communications > SMS), because `sendSms` refuses without one. Also needs the order's shipping phone in international format and a carrier, webhook or manual tracking update marking the parcel out for delivery; one text per parcel (`sendOutForDeliveryText` in `src/features/sms/shippedText.ts`, called from `recordTracking`). Tests in `tests/int/out-for-delivery-text.int.spec.ts`.
+
+**Where to find it:** /admin/globals/email-templates (Out for delivery, Delivered, Delivery problem), the Email design page, /admin/collections/orders (Delayed link), `src/features/ecommerce/server/tracking.ts`
+
+#### COM-053 · Task 32 shop subscription dunning (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Task 32 13a leftover dunning (29 Nov 2026):** a failed shop subscription payment now starts a run with the same schedule as memberships (Settings, Members, Billing: retry days and grace days). First failure sets Past due, records the dates on the subscription and emails the customer. The hourly `member-dunning` job retries the open Stripe invoice on the schedule, emails a reminder after each failed retry, and cancels the Stripe subscription (status Cancelled, Subscription cancelled email) when the grace period ends. A paid invoice clears the run and sends a Payment went through email. Pure rules are shared with memberships (`src/features/members/dunning.ts`); effects in `src/features/ecommerce/subscriptions/dunning.ts`. Migration `20270325_120000_subscription_dunning` adds four columns to `eg_product_subscriptions`. Tests in `tests/int/subscription-dunning.int.spec.ts`. Not run against live Stripe: see Task 47.
+
+**Where to find it:** /admin/collections/product-subscriptions (History lines, Past due status), /admin/settings (Members, Billing schedule), `src/features/ecommerce/subscriptions/dunning.ts`
+
+#### COM-054 · Task 32 round 2 text, first part translated (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Task 32 round 2 translations, first part (29 Nov 2026):** the three tracking emails (`email.tracking*` keys, used when a customer's language is known) and the storefront text for the checkout form (preparing, continue to payment, three error messages), the order bump fallback line, the booking widget confirmation (booked, emailed, manage link), and the service badge, Duration and With rows with hour and minute words (`store.checkout.*`, `store.bump.*`, `store.booking.*`, `store.service.*`, `store.duration.*`) are in all 13 dictionaries. `serviceBadge`, `serviceDetails` and `durationText` take an optional translator; English output is unchanged without one. Tests: the existing coverage and static-JSON specs.
+
+**Where to find it:** the public shop checkout (/checkout), a service product card and page, the booking widget on a bookable page; keys in `src/features/uiStrings/keys.ts`
 
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
@@ -3353,6 +3379,12 @@ Chart and Table data has a grid editor (add and remove rows and columns, import 
 **Where to find it:** Visual editor, Chart, Table, Image carousel, Card; Forms, Submissions tab
 
 <a id="bld-078"></a>
+#### BLD-090 · Task 9 leftovers built in engage-templates (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 9_
+
+Matt's rule (23 Nov): no new non-core elements, so the leftovers are sections in `asticore/engage-templates` (PR 1) made from existing elements and options: Snippet (`content-code-snippet-copy`), Text path (`hero-wave-headline`), Drawer (`header-drawer-menu`), inline SVG (`features-icon-art-row`), image scroller (`gallery-image-scroller`), image layers (`gallery-image-layers`), scroll navigation dots (`process-scroll-dots-steps`) and Load more (`blog-posts-load-more`, `commerce-products-load-more`). Examples (Hover card and others) are in Task 46. Live check: Task 47.
+
 #### BLD-081 · Task 9 content, layout and marketing options and examples (23 Nov 2026)
 
 _Date: 23 Nov 2026 · Original group: Task 9, 28a to 28c_
@@ -3869,6 +3901,12 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [BLD-092](#bld-092) Task 12 motion, background, divider and transform controls
 - [BLD-091](#bld-091) Task 12 design panel parity, second slice
 
+### 29 Nov 2026
+
+- [COM-052](#com-052) Task 32 tracking emails editable, order completes, Delayed filter
+- [COM-053](#com-053) Task 32 shop subscription dunning
+- [COM-054](#com-054) Task 32 round 2 translations, first part
+
 ### 23 Nov 2026
 
 - [BLD-088](#bld-088) Task 10 29b Form styling options
@@ -3883,6 +3921,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [BLD-084](#bld-084) Task 10 29d Product meta brand and tags, variation images
 - [BLD-083](#bld-083) Task 10 29b My account element
 - [BLD-082](#bld-082) Task 3 chart and table data, grid editor, Spark carousel, flip and typed text
+- [BLD-090](#bld-090) Task 9 leftovers built in engage-templates
 - [BLD-081](#bld-081) Task 9 content, layout and marketing options and examples
 - [BLD-080](#bld-080) Hover gradient background
 - [BLD-079](#bld-079) Task 15 34a2 Timeline from events or posts
@@ -4869,6 +4908,16 @@ Checked against the code, not live.
 **16l Plan diagram on Spark (built 28 Nov 2026).** The Site planner's Plan diagram is now a real nested list with class `spark-diagram-tree` (Spark Tree diagram), started with `startSpark()`, instead of hand drawn SVG. The status shows as a node tone (briefed info, drafted warning, done success; idea has none) and in the label. Without JS it stays a readable nested list; Spark adds role=tree, connectors and keyboard movement. The list remounts when the plan changes. `diagramLayout` stays in `plan.ts` (tested). Code: `src/features/sitePlanner/SitePlannerPanel.tsx`. Live check: open Settings > Site planner with a plan and check the diagram draws, changes as pages are edited, and the Spark script loads in the admin.
 
 
+#### AUTH-018m · Login form element: other sign-in methods (built 29 Nov 2026)
+
+**18m Login form element sign-in methods (built 29 Nov 2026).** New public no-store endpoint `GET /api/auth-options?place=account|members` (`src/app/(engage)/api/auth-options/route.ts`, `src/features/accounts/authOptions.ts`) returns only booleans (password open, username sign-in, magic link, email code, passkey) and the usable social providers' id and label, the same data the sign-in screen already shows. `LoginFormElement` fetches it in the browser and renders the social buttons, emailed options and passkey, so a cached page stays cached. Live check is in Task 47. The 18l note about a bare 404 for a blocked social provider was already fixed (the start route redirects with `blocked-<id>`), and the 'password per sign-in place' note is already built (`passwordOpenFor`), so both were removed.
+
+
+#### AUTH-018h2 · Account switcher server-flow test (built 29 Nov 2026)
+
+**18h2 (1) switchTo test (built 29 Nov 2026).** `tests/int/account-switcher-flow.int.spec.ts` mocks `cookies()` and the engine and covers: parks the account being left, drops a revoked target, refuses an admin target, never parks a leaving admin, unknown target. Item (3) was by design.
+
+**18h2 (2) 'Back to <email>' (closed 29 Nov 2026).** Already covered: the account switcher renders in the sign-in shell too, so after 'Add another account' each parked account shows a 'Switch to <email>' button, and a failed sign-in leaves them one tap away. Item 18j leftovers (access helper in shop orders, form submissions, approvals) need organisation and team columns that do not exist yet, so they moved to Task 4.
 #### SEO-023 · 16l Site planner screen restyle (built 29 Nov 2026)
 
 **16l Site planner screen on Shine tokens (built 29 Nov 2026).** The Site planner screen now uses cards, fields, buttons, status and alert styles in `src/features/sitePlanner/site-planner.css` (classes `sp-`), coloured with the Shine tokens (`--shine-*`) and falling back to the admin theme tokens so light and dark both work. Page cards keep drag and drop. No new strings, no migration. Code: `SitePlannerPanel.tsx`. Live check: Task 47, Site planner restyle.

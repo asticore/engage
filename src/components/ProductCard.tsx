@@ -42,8 +42,9 @@ export async function ProductCard({
   const shopBase = await readShopBase()
   const { cfg, buyer } = await wholesaleViewer()
   const priceHidden = pricesHiddenFor(cfg, buyer)
-  const storeDict = priceHidden ? await storeTexts() : null
-  const tx = (key: UiStringKey) => (storeDict ? translateWith(storeDict, key) : '')
+  const storeDict = await storeTexts()
+  const tx = (key: UiStringKey) => (priceHidden && storeDict ? translateWith(storeDict, key) : '')
+  const serviceLabel = serviceBadge(product as never, (key, vars) => translateWith(storeDict, key, vars))
   const imageURL = getImageURL(product)
   const catalogue = product as unknown as CatalogueProduct
   const range = priceRange(catalogue)
@@ -88,7 +89,7 @@ export async function ProductCard({
         <span className="text-[0.7rem] uppercase tracking-[0.1em] text-[var(--color-gold)]">
           {product.category || 'Boutique'}
         </span>
-        {serviceBadge(product as never) ? <span className="ml-2 text-[0.7rem] uppercase tracking-[0.1em] opacity-70">{serviceBadge(product as never)}</span> : null}
+        {serviceLabel ? <span className="ml-2 text-[0.7rem] uppercase tracking-[0.1em] opacity-70">{serviceLabel}</span> : null}
         <h3>{product.title}</h3>
         <p className="mt-1 font-[family-name:var(--font-display)] text-[1.25rem]">
           {priceHidden ? <span className="text-[0.85rem] opacity-70">{cfg.hiddenText || tx('store.wholesale.hiddenPrice')}</span> : <ProductCardPrice info={info} range={range} variable={variable} fallback={product.priceInAUD} />}
