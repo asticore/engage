@@ -5,6 +5,10 @@ import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { brandFromStored, designedBlocks, storedLogo } from '@/features/email/designRender'
 import { DESIGNABLE_TEMPLATE_KEYS, designField } from '@/features/email/designerSave'
 import { EMAIL_TEMPLATE_DEFAULTS } from '@/features/email/templateDefaults'
+import { builtInEmailTemplates } from '@/features/email/builtInTemplates'
+import { languageKey, wordingFor } from '@/features/email/languageWording'
+import { readMultilingualSettingsFromD1 } from '@/features/multilingual/settings'
+import { localeLabel } from '@/features/multilingual/locales'
 import { EmailDesignerClient } from './email-designer/EmailDesignerClient.nossr'
 import { type DesignerTemplate } from './email-designer/EmailDesignerClient'
 import { starterBlocks, templateLabel } from './email-designer/designerModel'
@@ -33,7 +37,7 @@ export async function EmailDesignerView() {
   const brand = brandFromStored(brandDoc)
   const logo = storedLogo(brandDoc)
 
-  const templates: DesignerTemplate[] = DESIGNABLE_TEMPLATE_KEYS.map((key) => {
+  const baseTemplates: DesignerTemplate[] = DESIGNABLE_TEMPLATE_KEYS.map((key) => {
     const defaults = EMAIL_TEMPLATE_DEFAULTS[key as keyof typeof EMAIL_TEMPLATE_DEFAULTS]
     const group = groupOf(stored, key)
     // A stored design that no longer checks out counts as no design, so the screen never shows broken blocks.
@@ -44,10 +48,33 @@ export async function EmailDesignerView() {
       label: templateLabel(key),
       subject: textOf(group?.subject, defaults.subject),
       defaultSubject: defaults.subject,
+      defaultBody: defaults.body,
       hasDesign: design !== null,
       blocks: design ?? starterBlocks(body),
     }
   })
+
+  // One extra entry per email for each other active language: the owner's own version, or the built-in translation to start from.
+  const settings = await readMultilingualSettingsFromD1().catch((): null => null)
+  const others = settings && settings.enabled ? settings.activeLocales.filter((code) => code !== settings.defaultLocale) : []
+  const translated: DesignerTemplate[] = []
+  for (const locale of others) {
+    const builtIn = await builtInEmailTemplates(locale)
+    for (const base of baseTemplates) {
+      const key = base.key as keyof typeof EMAIL_TEMPLATE_DEFAULTS
+      const own = wordingFor(stored, locale, key)
+      translated.push({
+        key: languageKey(base.key, locale),
+        label: `${base.label} (${localeLabel(locale)})`,
+        subject: own?.subject ?? builtIn[key].subject,
+        defaultSubject: builtIn[key].subject,
+        defaultBody: builtIn[key].body,
+        hasDesign: own !== null,
+        blocks: own?.blocks ?? starterBlocks(builtIn[key].body),
+      })
+    }
+  }
+  const templates = [...baseTemplates, ...translated]
 
   return <EmailDesignerClient templates={templates} brand={brand} logo={logo} />
 }
