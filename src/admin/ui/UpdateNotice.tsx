@@ -149,6 +149,18 @@ export function UpdateNotice() {
             {!connected ? (
               <div className="stack" data-testid="update-connect">
                 <span className="text-muted">One time setup: paste a GitHub token for your install repository (fine-grained, this repository only, Contents read and write). It is stored encrypted on this site.</span>
+                <details data-testid="update-token-help">
+                  <summary>How to create the token</summary>
+                  <ol className="stack text-muted" style={{ paddingLeft: 18, margin: '8px 0 0' }}>
+                    <li>On GitHub open Settings, Developer settings, Personal access tokens, Fine-grained tokens, then Generate new token.</li>
+                    <li>Name it (for example engage-updates) and set an expiry.</li>
+                    <li>Resource owner: your account or organisation that owns the install repository.</li>
+                    <li>Repository access: Only select repositories, then choose only your install repository.</li>
+                    <li>Repository permissions: set Contents to Read and write. Leave everything else as it is (Metadata read is added automatically).</li>
+                    <li>Click Generate token, copy it once, and paste it below. Never share it in chat or email.</li>
+                    <li>Repository (owner/name) can stay blank when the token reaches only that one repository.</li>
+                  </ol>
+                </details>
                 <input className="input" type="password" autoComplete="off" placeholder="GitHub token" value={token} onChange={(e) => setToken(e.target.value)} />
                 <input className="input" type="text" autoComplete="off" placeholder="Repository (owner/name), optional" value={repo} onChange={(e) => setRepo(e.target.value)} />
                 <div className="cluster">
