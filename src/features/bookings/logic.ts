@@ -10,7 +10,41 @@ const int = (v: unknown, min: number, max: number, fallback: number): number => 
 
 export const slugOf = (input: string): string => input.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80)
 
-export type TypeInput = { title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; priceCents: number; refundHours: number; holdMinutes: number; depositPercent: number } & TypeRules
+export type TypeInput = { title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; priceCents: number; refundHours: number; holdMinutes: number; depositPercent: number; questions: string; privateDetails: boolean } & TypeRules
+
+export type Question = { label: string; required: boolean }
+
+/** The questions asked when booking: one per line, a leading * makes it required. At most 8, 200 characters each. Returns the cleaned text. */
+export function cleanQuestions(raw: unknown): string {
+  return parseQuestions(raw).map((q) => `${q.required ? '*' : ''}${q.label}`).join('\n')
+}
+
+export function parseQuestions(raw: unknown): Question[] {
+  if (typeof raw !== 'string') return []
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 8)
+    .map((line) => ({ required: line.startsWith('*'), label: line.replace(/^\*+\s*/, '').slice(0, 200) }))
+    .filter((q) => q.label)
+}
+
+/** Checks the customer's answers (in question order) and returns the notes text to store with the booking: each answer on its own line after any notes. */
+export function answersToNotes(questions: Question[], answers: unknown, notes: string): { ok: true; notes: string } | { ok: false; error: string } {
+  const given = Array.isArray(answers) ? answers : []
+  const lines: string[] = []
+  for (let i = 0; i < questions.length; i += 1) {
+    const q = questions[i]
+    const answer = typeof given[i] === 'string' ? given[i].trim().slice(0, 500) : ''
+    if (!answer && q.required) return { ok: false, error: `Please answer: ${q.label}` }
+    if (answer) lines.push(`${q.label}: ${answer}`)
+  }
+  return { ok: true, notes: [notes, ...lines].filter(Boolean).join('\n').slice(0, 4000) }
+}
+
+/** The title shown in emails, calendar feeds and webhooks: the type's own, or a plain fallback when the type hides its details. */
+export const shownTitle = (type: { title: string; privateDetails: boolean } | null | undefined, fallback: string): string => (type ? (type.privateDetails ? fallback : type.title) : fallback)
 
 export function parseTypeInput(raw: unknown): { ok: true; value: TypeInput } | { ok: false; error: string } {
   if (!raw || typeof raw !== 'object') return { ok: false, error: 'Send the booking type details.' }
@@ -33,6 +67,8 @@ export function parseTypeInput(raw: unknown): { ok: true; value: TypeInput } | {
       refundHours: int(r.refundHours, 0, 24 * 365, 24),
       depositPercent: int(r.depositPercent, 0, 99, 0),
       holdMinutes: int(r.holdMinutes, HOLD_MINUTES, 1440, HOLD_MINUTES),
+      questions: cleanQuestions(r.questions),
+      privateDetails: r.privateDetails === true,
       durationMinutes: int(r.durationMinutes, 5, 1440, 30),
       stepMinutes: int(r.stepMinutes, 5, 1440, 30),
       bufferBeforeMinutes: int(r.bufferBeforeMinutes, 0, 600, 0),

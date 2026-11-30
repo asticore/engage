@@ -1,5 +1,6 @@
 import { loadStrings, t } from '@/features/uiStrings'
 
+import { shownTitle } from './logic'
 import { reminderEmail } from './service'
 import * as store from './store'
 
@@ -23,7 +24,7 @@ export async function runBookingReminders(d1: store.D1, now: Date, siteName: str
         await store.markReminded(d1, booking.id, now.toISOString())
         const locale = localeFor ? await localeFor(booking.customerEmail).catch((): null => null) : null
         if (locale) await loadStrings(locale)
-        await send({ to: booking.customerEmail, template: 'booking.reminder', ...reminderEmail(booking, type?.title ?? t('email.booking.fallbackTitle', locale), siteName, locale) })
+        await send({ to: booking.customerEmail, template: 'booking.reminder', ...reminderEmail(booking, shownTitle(type, t('email.booking.fallbackTitle', locale)), siteName, locale) })
         sent += 1
       } catch {
         // One failed email does not stop the rest.

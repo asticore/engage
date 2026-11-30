@@ -56,6 +56,8 @@ const toType = (r: Row): BookingType => ({
   refundHours: Number(r.refund_hours ?? 24),
   depositPercent: Number(r.deposit_percent ?? 0),
   holdMinutes: Math.max(30, Number(r.hold_minutes ?? 30)),
+  questions: String(r.questions ?? ''),
+  privateDetails: Number(r.private_details ?? 0) !== 0,
 })
 const toBooking = (r: Row): Booking => ({
   id: Number(r.id),
@@ -116,9 +118,9 @@ export async function getTypeBySlug(d1: D1, slug: string): Promise<BookingType |
 export async function saveType(d1: D1, id: number | null, t: TypeInput, nowIso: string): Promise<string | null> {
   const clash = await all(d1, 'SELECT id FROM eg_booking_types WHERE slug = ?1', t.slug)
   if (clash[0] && Number(clash[0].id) !== id) return `The address "${t.slug}" is already used by another booking type.`
-  const v = [t.title, t.slug, t.description, t.resourceId, t.durationMinutes, t.stepMinutes, t.bufferBeforeMinutes, t.bufferAfterMinutes, t.minNoticeMinutes, t.maxAdvanceDays, t.capacity, t.locationText, t.active ? 1 : 0, nowIso, t.priceCents, t.refundHours, t.depositPercent, t.holdMinutes]
-  if (id) await run(d1, 'UPDATE eg_booking_types SET title=?1, slug=?2, description=?3, resource_id=?4, duration_minutes=?5, step_minutes=?6, buffer_before=?7, buffer_after=?8, min_notice_minutes=?9, max_advance_days=?10, capacity=?11, location_text=?12, active=?13, updated_at=?14, price_cents=?15, refund_hours=?16, deposit_percent=?17, hold_minutes=?18 WHERE id=?19', ...v, id)
-  else await run(d1, 'INSERT INTO eg_booking_types (title, slug, description, resource_id, duration_minutes, step_minutes, buffer_before, buffer_after, min_notice_minutes, max_advance_days, capacity, location_text, active, updated_at, created_at, price_cents, refund_hours, deposit_percent, hold_minutes) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?14,?15,?16,?17,?18)', ...v)
+  const v = [t.title, t.slug, t.description, t.resourceId, t.durationMinutes, t.stepMinutes, t.bufferBeforeMinutes, t.bufferAfterMinutes, t.minNoticeMinutes, t.maxAdvanceDays, t.capacity, t.locationText, t.active ? 1 : 0, nowIso, t.priceCents, t.refundHours, t.depositPercent, t.holdMinutes, t.questions, t.privateDetails ? 1 : 0]
+  if (id) await run(d1, 'UPDATE eg_booking_types SET title=?1, slug=?2, description=?3, resource_id=?4, duration_minutes=?5, step_minutes=?6, buffer_before=?7, buffer_after=?8, min_notice_minutes=?9, max_advance_days=?10, capacity=?11, location_text=?12, active=?13, updated_at=?14, price_cents=?15, refund_hours=?16, deposit_percent=?17, hold_minutes=?18, questions=?19, private_details=?20 WHERE id=?21', ...v, id)
+  else await run(d1, 'INSERT INTO eg_booking_types (title, slug, description, resource_id, duration_minutes, step_minutes, buffer_before, buffer_after, min_notice_minutes, max_advance_days, capacity, location_text, active, updated_at, created_at, price_cents, refund_hours, deposit_percent, hold_minutes, questions, private_details) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?14,?15,?16,?17,?18,?19,?20)', ...v)
   return null
 }
 export async function deleteType(d1: D1, id: number): Promise<void> {

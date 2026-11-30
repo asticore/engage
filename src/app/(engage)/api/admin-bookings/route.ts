@@ -91,7 +91,7 @@ export async function POST(request: Request): Promise<Response> {
       await store.setBookingStatus(d1, id, body.status, now)
       if (body.status === 'cancelled') {
         const changed = await store.getBooking(d1, id)
-        if (changed) await (await import('@/features/bookings/webhook')).emitBookingEvent('booking.cancelled', changed, (await store.getType(d1, changed.typeId))?.title ?? '')
+        if (changed) await (await import('@/features/bookings/webhook')).emitBookingEvent('booking.cancelled', changed, (await store.getType(d1, changed.typeId).then((t) => (t?.privateDetails ? '' : (t?.title ?? '')))))
       }
       return json({ ok: true })
     }

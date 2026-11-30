@@ -4,10 +4,10 @@ import { useCallback, useEffect, useState } from 'react'
 
 type Override = { id: number; date: string; kind: 'open' | 'closed'; start: string | null; end: string | null; note: string }
 type Resource = { id: number; feedKey?: string; title: string; timeZone: string; active: boolean; hours: string; overrides: Override[] }
-type BType = { id: number; title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; durationMinutes: number; stepMinutes: number; bufferBeforeMinutes: number; bufferAfterMinutes: number; minNoticeMinutes: number; maxAdvanceDays: number; capacity: number; priceCents: number; refundHours: number; depositPercent: number; holdMinutes: number }
+type BType = { id: number; title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; durationMinutes: number; stepMinutes: number; bufferBeforeMinutes: number; bufferAfterMinutes: number; minNoticeMinutes: number; maxAdvanceDays: number; capacity: number; priceCents: number; refundHours: number; depositPercent: number; holdMinutes: number; questions: string; privateDetails: boolean }
 type Booking = { id: number; number: string; typeId: number; status: string; startAt: string; timeZone: string; customerName: string; customerEmail: string; customerPhone: string; notes: string; amountCents: number; paymentIntentId: string | null; refundedCents: number; paidCents: number }
 
-const blankType = { id: 0, title: '', slug: '', description: '', resourceId: null as number | null, locationText: '', active: true, durationMinutes: 30, stepMinutes: 30, bufferBeforeMinutes: 0, bufferAfterMinutes: 0, minNoticeMinutes: 60, maxAdvanceDays: 60, capacity: 1, priceCents: 0, refundHours: 24, depositPercent: 0, holdMinutes: 30 }
+const blankType = { id: 0, title: '', slug: '', description: '', resourceId: null as number | null, locationText: '', active: true, durationMinutes: 30, stepMinutes: 30, bufferBeforeMinutes: 0, bufferAfterMinutes: 0, minNoticeMinutes: 60, maxAdvanceDays: 60, capacity: 1, priceCents: 0, refundHours: 24, depositPercent: 0, holdMinutes: 30, questions: '', privateDetails: false }
 
 /** Booking types, the people or places that are booked with their weekly hours, and the bookings made. */
 export function BookingsAdminPanel() {
@@ -135,6 +135,10 @@ export function BookingsAdminPanel() {
             </label>
           </div>
           <label className="field">Description<textarea className="input" rows={2} value={type.description} onChange={(e) => setType({ ...type, description: e.target.value })} /></label>
+          <label className="field">Questions to ask when booking (one per line, start a line with * to require an answer; answers show in the booking notes)
+            <textarea className="input" rows={3} value={type.questions} onChange={(e) => setType({ ...type, questions: e.target.value })} />
+          </label>
+          <label className="field"><span><input type="checkbox" checked={type.privateDetails} onChange={(e) => setType({ ...type, privateDetails: e.target.checked })} /> Keep details private: emails, calendar feeds and webhooks show a plain &quot;Your booking&quot; or &quot;Appointment&quot; instead of the service name</span></label>
           <label className="field">Where (address or &quot;video call&quot;)<input className="input" value={type.locationText} onChange={(e) => setType({ ...type, locationText: e.target.value })} /></label>
           <div className="cluster">
             {num('durationMinutes', 'Length (minutes)')}
