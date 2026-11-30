@@ -3555,6 +3555,16 @@ The form block's look gains per-form colour options in the form's settings (Look
 
 **Where to find it:** Visual editor, Form settings, Look (Focus border, Label, Button background, and the other colour boxes)
 <a id="bld-090"></a>
+#### BLD-096 · Task 20 Talk to a selected element in the visual builder (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 20, merged with Task 15 34i_
+
+Reviewed what existed: Build with AI already edited any selected element (BLD-066), refined by chat, showed progress, and inserted as one undo step. Merged into one design with three additions. **Explain with an example:** a new `explain` action on `/api/admin-ai-builder`; the answer is plain text (tags, code fences and length stripped by `cleanExplainReply`), shown in the panel and never inserted, so nothing on the page changes. **Where new sections go:** with an element selected, the section mode asks End of page, After the selection or Inside the selection (a section only); `placementTarget` picks the spot and `aiInsertNear` in `VisualEditor.tsx` inserts it as one undo step with the same lock rules. **Rules:** the same permission check as the rest of the builder (admins or pages update; 401 and 403 refuse before any call), the monthly spend cap, usage and audit counts, and draft-only (the editor holds changes until saved). Effects stay inside the Spark and Shine elements and settings the guide lists; the validator drops anything else. Tests: `tests/int/ai-selection-chat-task20.int.spec.ts`.
+
+**Where to find it:** Visual editor > Build with AI (or select an element > Edit with AI) > Explain with an example, and Where should the new section go?
+
+**Live check:** select a Heading with an AI key connected, ask "What does Align do? Give an example" and see text only; choose After the selection and build a section: it lands below the heading's section; Undo removes it.
+
 #### BLD-090 · Task 3 Before and after and Popup elements, Spark and Shine audit closed (28 Nov 2026)
 
 _Date: 28 Nov 2026 · Original group: Task 3, 40d_
@@ -4001,6 +4011,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ### 28 Nov 2026
 
 - [I18N-013](#i18n-013) Task 2 promo badge field descriptions
+- [BLD-096](#bld-096) Task 20 Talk to a selected element: explain, placement, rules
 - [BLD-094](#bld-094) Task 18 dynamic link and image sources
 - [BLD-095](#bld-095) Task 19 Scroll-linked motion and page loading screen
 - [BLD-090](#bld-090) Task 3 Before and after and Popup elements, Spark and Shine audit closed

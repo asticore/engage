@@ -366,12 +366,6 @@ Report: the Regions audit appendix, closed Task 6 gaps.
 - [ ] **36f** After "Connect domain", a status check for DNS and certificate with plain-language next steps.
 
 
-### Task 20. Visual builder AI: talk to a selected element or section (new, 22 Nov 2026)
-Matt: review the visual builder so that when someone selects an element or section and an AI provider is connected, they can talk to it to change it, add sections, and have it explain what it did, including with examples.
-- [ ] Review what exists first (AI on a selected element is also in old Task 34) and merge the two into one design.
-- [ ] Chat panel tied to the selection: change text, design and effects (Spark and Shine only), add sections after or inside the selection, explain a setting with an example.
-- [ ] Same permission rules and draft-only rule as the home page assistant; changes show as an undoable edit in the editor.
-- [ ] Tests for permission refusal, undo and that output passes the sanitiser.
 
 ### Task 22. Home page AI assistant with a site guide (new, 22 Nov 2026)
 Matt: when an AI provider is connected, signed-in people can talk to an assistant from the portal home page and tell it what to do.
@@ -772,6 +766,7 @@ Matt: right after the admin page review and before the live checks, audit the se
 Matt (23 Nov): stop adding elements. Anything that is not a core element belongs in `engage-templates`, not in Engage. This task builds ready-made examples (pricing comparison, schedule, leaderboard, and others such as team, FAQ, feature grid, testimonials) by combining the existing core elements (Chart, Table, Card, Heading, Accordion, Counter and the like) on a page, saved as templates or examples. No new element types. Done when: each example inserts from the Examples picker, renders on a phone and on desktop in light and dark, and uses only core elements. Code: the Examples picker and `engage-templates`.
 
 ### Task 47. Live checks (Matt, with his own accounts)
+- [ ] Live check Task 20 (29 Nov): with an AI key connected, select a Heading, open Build with AI, ask "What does Align do? Give an example" then press Explain with an example: text only, page unchanged. Pick After the selection, build a section: it lands below, Undo removes it. Inside the selection on a Section puts it in the first column.
 Matt (22 Nov 2026): live checks are a task of their own, last in the order. Tick an item when checked on the live site; delete it once it passes. Add new items here when a built task only needs a live check.
 
 Every built item that still needs a live check is listed here, in groups. Tick an item when checked on the live site; delete it once it passes.

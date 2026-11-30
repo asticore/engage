@@ -118,7 +118,7 @@ export type AiRequestInput = {
 export type AiHistoryEntry = { role: 'user' | 'assistant'; text: string }
 
 export type AiBuilderRequest = {
-  action: 'plan' | 'build'
+  action: 'plan' | 'build' | 'explain'
   provider: AiProvider
   mode: AiMode
   brief: string
@@ -147,7 +147,7 @@ export function trimHistory(entries: readonly unknown[] | null | undefined, max:
 }
 
 /** Builds the JSON body for a plan or build call. Empty optional fields are left out. */
-export function buildAiRequest(action: 'plan' | 'build', input: AiRequestInput): AiBuilderRequest {
+export function buildAiRequest(action: 'plan' | 'build' | 'explain', input: AiRequestInput): AiBuilderRequest {
   const body: AiBuilderRequest = {
     action,
     provider: input.provider,
@@ -505,4 +505,31 @@ export async function readBuilderStream(stream: ReadableStream<Uint8Array>, onPr
   handle(parser.flush())
   if (!asRecord(result)?.ok) throw new AiBuilderError('The AI builder stopped before finishing. Try again.')
   return result
+}
+
+/** Reads { explanation } from an explain call. Plain text only; returns null when there is none. */
+export function normaliseExplain(data: unknown): string | null {
+  const text = asRecord(data)?.explanation
+  return typeof text === 'string' && text.trim() ? text.trim() : null
+}
+
+export type AiPlacement = 'end' | 'after' | 'inside'
+
+/**
+ * Where new AI sections go for a selection. A node path alternates node index and column index, so a
+ * node has an odd length. 'after' lands next to the selection in its own list; 'inside' lands at the
+ * end of the first column of a selected section. Returns null when it cannot be done (nothing selected,
+ * or 'inside' on something that is not a container).
+ */
+export function placementTarget(
+  placement: AiPlacement,
+  path: readonly number[] | null,
+  columnBlockCount: number,
+  isContainer: boolean,
+  topLevelCount: number,
+): { containerPath: number[]; at: number } | null {
+  if (placement === 'end' || !path || path.length % 2 === 0) return placement === 'end' ? { containerPath: [], at: topLevelCount } : null
+  if (placement === 'after') return { containerPath: path.slice(0, -1), at: (path[path.length - 1] as number) + 1 }
+  if (!isContainer) return null
+  return { containerPath: [...path, 0], at: columnBlockCount }
 }
