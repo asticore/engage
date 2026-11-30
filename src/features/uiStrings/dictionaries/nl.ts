@@ -1638,6 +1638,7 @@ const nl: UiDictionary = {
   "store.manage.awaitingPayment": "Wachten op betaling. Deze tijd wordt 30 minuten voor je vastgehouden. Als je net hebt betaald, ververs de pagina straks.",
   "store.manage.balanceDue": "Nog te betalen saldo: {amount}",
   "store.manage.payBalance": "Saldo betalen",
+  "store.booking.taxIncluded": "Inclusief {amount} belasting",
   "store.manage.refundUnreachable": "We konden de betaalprovider niet bereiken om dit terug te betalen. Er is niets geannuleerd. Probeer het opnieuw of neem contact met ons op.",
   "store.manage.refunded": "{amount} wordt teruggestort op je kaart.",
   "store.manage.noRefund": "Dit is minder dan {hours} uur voor de start geannuleerd, dus het wordt niet terugbetaald.",

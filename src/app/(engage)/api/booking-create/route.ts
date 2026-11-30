@@ -27,7 +27,12 @@ export async function POST(request: Request): Promise<Response> {
   const d1 = (await rawD1()) as never as store.D1
   const type = await store.getTypeBySlug(d1, String(body.type ?? '')).catch((): null => null)
   if (!type) return json({ error: 'Not found' }, 404)
-  const result = await createForType(d1, type, String(body.start ?? ''), customer.value, new Date())
+  let amountCents: number | undefined
+  if (type.priceCents > 0) {
+    const { getEngine } = await import('@/lib/engine')
+    amountCents = (await (await import('@/features/bookings/payment')).bookingPricing((await getEngine()) as never, type.priceCents)).amountCents
+  }
+  const result = await createForType(d1, type, String(body.start ?? ''), customer.value, new Date(), amountCents)
   if (result.ok === false) return json({ error: result.error }, result.status)
   const origin = new URL(request.url).origin
   if (result.booking.status === 'pending_payment') {

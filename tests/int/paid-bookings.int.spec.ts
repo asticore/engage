@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { HOLD_MINUTES, balanceCentsOf, depositCentsFor, holdActive, paidCentsOf, parseTypeInput, refundCentsFor, staffRefundCents } from '@/features/bookings/logic'
-import { onBookingPaid, refundAcross, releaseExpiredHolds } from '@/features/bookings/payment'
+import { bookingPricing, onBookingPaid, refundAcross, releaseExpiredHolds, taxInside } from '@/features/bookings/payment'
 import type { Booking } from '@/features/bookings/store'
 
 const now = new Date('2026-11-17T00:00:00Z')
@@ -152,5 +152,26 @@ describe('deposits and the balance', () => {
     expect(log[0]?.slice(1, 4)).toEqual(['pi_bal', 5000, now.toISOString()])
     rows[0] = { ...rows[0], balance_intent_id: 'pi_bal' }
     expect(await onBookingPaid(d1, engine, intent, 'https://x.example', now)).toBe('already')
+  })
+})
+
+describe('tax on paid bookings', () => {
+  const engineWith = (tax: Record<string, unknown>) => ({
+    findGlobal: async () => ({ tax }),
+    find: async () => ({ docs: [] as unknown[] }),
+    findByID: async (): Promise<null> => null,
+  })
+  it('keeps the price when prices include tax and finds the tax inside', async () => {
+    const engine = engineWith({ pricesIncludeTax: true, storeRatePct: 10 }) as never
+    expect(await bookingPricing(engine, 11_000)).toEqual({ amountCents: 11_000, taxCents: 1000 })
+    expect(await taxInside(engine, 11_000)).toBe(1000)
+  })
+  it('adds the tax when prices exclude it', async () => {
+    const engine = engineWith({ pricesIncludeTax: false, storeRatePct: 10 }) as never
+    expect(await bookingPricing(engine, 10_000)).toEqual({ amountCents: 11_000, taxCents: 1000 })
+  })
+  it('charges no tax when tax is off or the booking is free', async () => {
+    expect(await bookingPricing(engineWith({ enabled: false }) as never, 10_000)).toEqual({ amountCents: 10_000, taxCents: 0 })
+    expect(await bookingPricing(engineWith({}) as never, 0)).toEqual({ amountCents: 0, taxCents: 0 })
   })
 })

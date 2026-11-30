@@ -2,6 +2,8 @@ import type Stripe from 'stripe'
 
 import { formatMoney } from '@/features/ecommerce/lib/money'
 import { loadShopCurrency } from '@/features/ecommerce/lib/shopCurrency'
+import { calcTax } from '@/features/ecommerce/lib/tax'
+import { loadShopConfig } from '@/features/ecommerce/server/pricing'
 import { loadPaymentSettings, resolveStripeSecret } from '@/features/ecommerce/payments/config'
 import { getStripeClient } from '@/features/ecommerce/payments/stripeAdapter'
 
@@ -23,6 +25,33 @@ async function stripeFor(engine: Engine): Promise<Stripe | null> {
   const settings = await loadPaymentSettings(engine as never)
   const key = resolveStripeSecret(settings)
   return key ? getStripeClient(key) : null
+}
+
+/**
+ * What a booking costs with the shop's tax settings (standard class, the shop's default country, since a booking has no
+ * address). Prices that include tax stay as they are; prices that exclude tax get the tax added, so `amountCents` is always
+ * the whole amount the customer pays. `taxCents` is the tax inside it.
+ */
+export async function bookingPricing(engine: Engine, priceCents: number): Promise<{ amountCents: number; taxCents: number }> {
+  if (priceCents <= 0) return { amountCents: 0, taxCents: 0 }
+  try {
+    const cfg = await loadShopConfig(engine as never)
+    const res = calcTax({ lines: [{ key: 'booking', amountCents: priceCents, taxClass: 'standard' }], rates: cfg.rates, settings: cfg.tax, address: { country: cfg.tax.defaultCountry } })
+    return { amountCents: priceCents + res.addedCents, taxCents: res.taxCents }
+  } catch {
+    return { amountCents: priceCents, taxCents: 0 }
+  }
+}
+
+/** The tax inside an amount the customer already paid (the amount includes it). */
+export async function taxInside(engine: Engine, grossCents: number): Promise<number> {
+  if (grossCents <= 0) return 0
+  try {
+    const cfg = await loadShopConfig(engine as never)
+    return calcTax({ lines: [{ key: 'booking', amountCents: grossCents, taxClass: 'standard' }], rates: cfg.rates, settings: { ...cfg.tax, pricesIncludeTax: true }, address: { country: cfg.tax.defaultCountry } }).taxCents
+  } catch {
+    return 0
+  }
 }
 
 /** A Stripe Checkout Session for one unpaid booking. Returns the page address, or null when cards are not set up. */
@@ -105,7 +134,9 @@ export async function onBookingPaid(d1: store.D1, engine: Engine, intent: Pick<S
     const { loadStrings, t } = await import('@/features/uiStrings')
     const locale = await localeForRecipient(engine as never, booking.customerEmail).catch((): null => null)
     if (locale) await loadStrings(locale)
-    const mail = confirmationEmail({ ...booking, status: 'confirmed' }, type?.title ?? t('email.booking.fallbackTitle', locale), origin, token, site?.siteName || 'Our team', locale)
+    const taxCents = await taxInside(engine, booking.amountCents)
+    const taxNote = taxCents > 0 ? t('store.booking.taxIncluded', locale, { amount: formatMoney(taxCents, (await loadShopCurrency(engine as never)) || 'AUD') }) : ''
+    const mail = confirmationEmail({ ...booking, status: 'confirmed' }, type?.title ?? t('email.booking.fallbackTitle', locale), origin, token, site?.siteName || 'Our team', locale, taxNote)
     const { sendEmail } = await import('@/features/email')
     await sendEmail({ to: booking.customerEmail, template: 'booking.confirmed', ...mail })
   } catch {

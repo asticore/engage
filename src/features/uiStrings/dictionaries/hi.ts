@@ -1638,6 +1638,7 @@ const hi: UiDictionary = {
   "store.manage.awaitingPayment": "भुगतान की प्रतीक्षा है। यह समय आपके लिए 30 मिनट तक रोका गया है। यदि आपने अभी भुगतान किया है, तो कृपया थोड़ी देर में पेज रीफ़्रेश करें।",
   "store.manage.balanceDue": "बकाया शेष राशि: {amount}",
   "store.manage.payBalance": "शेष राशि का भुगतान करें",
+  "store.booking.taxIncluded": "इसमें {amount} का कर शामिल है",
   "store.manage.refundUnreachable": "इसका रिफ़ंड करने के लिए हम भुगतान प्रदाता तक नहीं पहुँच सके। कुछ भी रद्द नहीं हुआ है। कृपया पुनः प्रयास करें या हमसे संपर्क करें।",
   "store.manage.refunded": "{amount} आपके कार्ड पर वापस किए जाएँगे।",
   "store.manage.noRefund": "यह शुरू होने से {hours} घंटे से कम पहले रद्द किया गया था, इसलिए इसका रिफ़ंड नहीं मिलेगा।",

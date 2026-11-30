@@ -1638,6 +1638,7 @@ const ko: UiDictionary = {
   "store.manage.awaitingPayment": "결제를 기다리고 있습니다. 이 시간은 30분 동안 고객님을 위해 보류됩니다. 방금 결제하셨다면 잠시 후 페이지를 새로 고침해 주세요.",
   "store.manage.balanceDue": "남은 결제 금액: {amount}",
   "store.manage.payBalance": "잔액 결제하기",
+  "store.booking.taxIncluded": "세금 {amount} 포함",
   "store.manage.refundUnreachable": "환불을 위해 결제 서비스 제공업체에 연결할 수 없었습니다. 아무것도 취소되지 않았습니다. 다시 시도하시거나 문의해 주세요.",
   "store.manage.refunded": "카드로 {amount} 환불이 진행됩니다.",
   "store.manage.noRefund": "시작 {hours}시간 전 이내에 취소되어 환불되지 않습니다.",
