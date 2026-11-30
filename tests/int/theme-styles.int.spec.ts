@@ -476,9 +476,9 @@ describe('map defaults (Task 25 6c)', () => {
   it('sanitises and resolves tokens to hex', async () => {
     const { themeMapDefaults } = await import('@/features/themeStyles/mapDefaults')
     const base = sanitizeThemeStyles(null)
-    expect(themeMapDefaults(base)).toEqual({ markerColour: '', style: '' })
+    expect(themeMapDefaults(base)).toMatchObject({ markerColour: '', style: '' })
     const g = sanitizeGlobals({ maps: { markerColour: '@accent', style: 'dark' } })
-    expect(g.maps).toEqual({ markerColour: '@accent', style: 'dark' })
+    expect(g.maps).toMatchObject({ markerColour: '@accent', style: 'dark' })
     expect(sanitizeGlobals({ maps: { style: 'bogus' } }).maps.style).toBe('')
     const hex = themeMapDefaults({ ...base, globals: { ...base.globals, maps: g.maps } }).markerColour
     expect(hex).toMatch(/^#[0-9a-f]{6}$/i)
@@ -494,5 +494,25 @@ describe('chart contrast checks (Task 25 6c)', () => {
     const issues = chartContrastIssues(bad)
     expect(issues.some((i) => i.startsWith('Series 1'))).toBe(true)
     expect(issues.some((i) => i.startsWith('Tooltip text'))).toBe(true)
+  })
+})
+
+describe('map look defaults (Task 25 6c)', () => {
+  it('sanitises size, picture, popup colours and Google style JSON', async () => {
+    const { sanitizeGoogleStyle } = await import('@/features/themeStyles/sanitize')
+    const { googleStyleParams, buildMapView } = await import('@/features/mapsWeather/mapView')
+    const { DEFAULT_MAPS_WEATHER } = await import('@/features/mapsWeather/config')
+    const m = sanitizeGlobals({ maps: { markerSize: 999, markerImage: 'http://x/y.png', popupBg: '@surface', followDark: 'yes' } }).maps
+    expect(m.markerSize).toBe(48)
+    expect(m.markerImage).toBe('')
+    expect(m.popupBg).toBe('@surface')
+    expect(m.followDark).toBe(false)
+    expect(sanitizeGlobals({ maps: { markerImage: 'https://cdn.example.com/pin.png' } }).maps.markerImage).toBe('https://cdn.example.com/pin.png')
+    expect(sanitizeGoogleStyle('not json')).toBe('')
+    expect(sanitizeGoogleStyle('[{"featureType":"water","stylers":[{"color":"#112233"},{"evil":"x"}]}]')).toBe('[{"featureType":"water","stylers":[{"color":"#112233"}]}]')
+    expect(googleStyleParams(sanitizeGoogleStyle('[{"featureType":"water","elementType":"geometry","stylers":[{"color":"#112233"}]}]'))).toBe('&style=feature%3Awater%7Celement%3Ageometry%7Ccolor%3A0x112233')
+    const view = buildMapView({ config: DEFAULT_MAPS_WEATHER, address: 'x', point: { lat: 1, lng: 2 }, zoom: 10, width: 600, height: 300, markers: [], markerSize: 30, followDark: true })
+    expect(view.engine?.size).toBe(30)
+    expect(view.engine?.dark?.filter).toContain('invert')
   })
 })

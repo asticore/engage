@@ -8,7 +8,7 @@ import { LIMITS, type ShadowLevel, type ThemeStyles } from '@/features/themeStyl
 
 import { ColourRefInput } from './ColourRefInput'
 import { chartContrastIssues, setGlobal, spaceScalePreview, validateBreakpoints } from './editorLogic'
-import { NumberField, SelectField, WEIGHT_OPTIONS } from './fields'
+import { NumberField, SelectField, TextField, WEIGHT_OPTIONS } from './fields'
 
 type Props = { styles: ThemeStyles; onChange: (next: ThemeStyles) => void }
 
@@ -27,6 +27,8 @@ export function LayoutControls({ styles, onChange }: Props) {
   const set = (path: string, value: unknown) => onChange(setGlobal(styles, path, value))
   const breakpointError = validateBreakpoints(g.breakpoints)
   const cssId = useId()
+  const gStyleId = useId()
+  const darkId = useId()
   const cssCount = g.customCss.length
   const overLimit = cssCount > LIMITS.customCss
 
@@ -99,6 +101,20 @@ export function LayoutControls({ styles, onChange }: Props) {
         <div className="ts-grid">
           <ColourRefInput label="Map marker colour" value={g.maps.markerColour} colours={colours} allowEmpty onChange={(v) => set('maps.markerColour', v)} />
           <SelectField<ThemeStyles['globals']['maps']['style']> label="Map style" value={g.maps.style} options={[{ value: '', label: 'Use Maps and weather setting' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'grayscale', label: 'Grayscale' }, { value: 'satellite', label: 'Satellite' }, { value: 'terrain', label: 'Terrain' }]} onChange={(v) => set('maps.style', v)} />
+        </div>
+        <div className="ts-grid">
+          <NumberField label="Map marker size (px)" value={g.maps.markerSize} min={14} max={48} onChange={(v) => set('maps.markerSize', v)} />
+          <TextField label="Map marker picture (https address, optional)" value={g.maps.markerImage} onChange={(v) => set('maps.markerImage', v)} />
+          <ColourRefInput label="Map popup background" value={g.maps.popupBg} colours={colours} allowEmpty onChange={(v) => set('maps.popupBg', v)} />
+          <ColourRefInput label="Map popup text" value={g.maps.popupText} colours={colours} allowEmpty onChange={(v) => set('maps.popupText', v)} />
+        </div>
+        <div className="ts-field">
+          <label htmlFor={darkId} className="ts-label"><input id={darkId} type="checkbox" checked={g.maps.followDark} onChange={(e) => set('maps.followDark', e.target.checked)} /> Maps follow the site dark mode</label>
+        </div>
+        <div className="ts-field">
+          <label htmlFor={gStyleId} className="ts-label">Google map style JSON (optional)</label>
+          <textarea id={gStyleId} className="ts-input ts-input--mono ts-textarea" rows={4} spellCheck={false} value={g.maps.googleStyle} onChange={(e) => set('maps.googleStyle', e.target.value)} />
+          <p className="ts-help">Paste the JSON from a Google Maps styling tool. It styles the Google static map (key needed); the plain Google embed cannot be styled. Invalid JSON is dropped when saved.</p>
         </div>
         <h4 className="ts-section">Effect defaults</h4>
         <div className="ts-grid">

@@ -213,7 +213,20 @@ export type ChartGlobals = { series: string[]; gridColour: string; tooltipBg: st
 export type EffectGlobals = { speed: number; reducedMotion: 'auto' | 'always' }
 
 /** Site defaults for maps: marker colour (a colour or `@token`) and style. Empty keeps the Maps and weather settings. An element's own value wins. */
-export type MapGlobals = { markerColour: string; style: '' | 'light' | 'dark' | 'grayscale' | 'satellite' | 'terrain' }
+export type MapGlobals = {
+  markerColour: string
+  style: '' | 'light' | 'dark' | 'grayscale' | 'satellite' | 'terrain'
+  /** Marker size in px (dot width, or picture width and height). */
+  markerSize: number
+  /** Default marker picture, an https address; empty keeps the coloured dot. */
+  markerImage: string
+  popupBg: string
+  popupText: string
+  /** Switch the map to its dark look when the site is in dark mode. */
+  followDark: boolean
+  /** Pasted Google map style JSON (an array of styles). Used by the Google static map only. */
+  googleStyle: string
+}
 
 export const CHART_SERIES_SLOTS = 6
 
@@ -411,7 +424,7 @@ export const DEFAULT_GLOBALS: ThemeGlobals = {
     sectionPaddingMobile: 40,
   },
   charts: { series: ['', '', '', '', '', ''], gridColour: '', tooltipBg: '', tooltipText: '', radius: 5 },
-  maps: { markerColour: '', style: '' },
+  maps: { markerColour: '', style: '', markerSize: 22, markerImage: '', popupBg: '', popupText: '', followDark: false, googleStyle: '' },
   effects: { speed: 100, reducedMotion: 'auto' },
   scales: { radiusSm: 4, radiusMd: 10, radiusLg: 20, spaceBase: 4 },
   breakpoints: { tablet: 1024, mobile: 640 },

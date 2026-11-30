@@ -301,6 +301,34 @@ export function sanitizeCustomCss(v: unknown): string {
   return s
 }
 
+/** Pasted Google map style JSON: kept only when it is an array of up to 40 style objects and at most 6000 characters. Re-serialised, so nothing else survives. */
+export function sanitizeGoogleStyle(v: unknown): string {
+  if (typeof v !== 'string' || v.length > 6000 || !v.trim()) return ''
+  try {
+    const data: unknown = JSON.parse(v)
+    if (!Array.isArray(data) || data.length === 0 || data.length > 40) return ''
+    const clean = data.filter((x) => x && typeof x === 'object' && !Array.isArray(x)).map((x) => {
+      const r = x as Record<string, unknown>
+      return {
+        ...(typeof r.featureType === 'string' && /^[a-z._]{1,60}$/.test(r.featureType) ? { featureType: r.featureType } : {}),
+        ...(typeof r.elementType === 'string' && /^[a-z._]{1,60}$/.test(r.elementType) ? { elementType: r.elementType } : {}),
+        stylers: (Array.isArray(r.stylers) ? r.stylers : []).slice(0, 8).flatMap((s): Array<Record<string, string | number | boolean>> => {
+          if (!s || typeof s !== 'object') return []
+          const [k, val] = Object.entries(s as Record<string, unknown>)[0] ?? []
+          if (!k || !/^(color|hue|lightness|saturation|gamma|visibility|weight|invert_lightness)$/.test(k)) return []
+          if (typeof val === 'string' && /^[#a-z0-9.]{1,12}$/i.test(val)) return [{ [k]: val }]
+          if (typeof val === 'number' && Number.isFinite(val)) return [{ [k]: val }]
+          if (typeof val === 'boolean') return [{ [k]: val }]
+          return []
+        }),
+      }
+    }).filter((x) => x.stylers.length > 0)
+    return clean.length ? JSON.stringify(clean) : ''
+  } catch {
+    return ''
+  }
+}
+
 /** Sanitises the globals block field by field. Missing or junk input gives the defaults. */
 export function sanitizeGlobals(input: unknown, colourIds?: ReadonlySet<string>): ThemeGlobals {
   const ids = colourIds ?? new Set(DEFAULT_COLOURS.map((c) => c.id))
@@ -365,6 +393,12 @@ export function sanitizeGlobals(input: unknown, colourIds?: ReadonlySet<string>)
     maps: {
       markerColour: ref(mp.markerColour, ids, ''),
       style: pick(mp.style, ['', 'light', 'dark', 'grayscale', 'satellite', 'terrain'] as const, ''),
+      markerSize: Math.round(sanitizeNumber(mp.markerSize, 14, 48, d.maps.markerSize)),
+      markerImage: typeof mp.markerImage === 'string' && /^https:\/\/[^\s"'()<>\\]{1,500}$/.test(mp.markerImage.trim()) ? mp.markerImage.trim() : '',
+      popupBg: ref(mp.popupBg, ids, ''),
+      popupText: ref(mp.popupText, ids, ''),
+      followDark: mp.followDark === true,
+      googleStyle: sanitizeGoogleStyle(mp.googleStyle),
     },
     effects: {
       speed: Math.round(sanitizeNumber(ef.speed, 50, 200, d.effects.speed)),
