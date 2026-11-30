@@ -44,7 +44,7 @@ const oneLine = (text: string | undefined, max: number): string => (text ?? '').
 export const GUIDE_MAX_CHARS = 20_000
 
 /** Element types the builder never uses: they need a record, a relation, or a table/form context. */
-const EXCLUDED_ELEMENT_TYPES = new Set(['content-slot', 'data-view', 'ad', 'embed-code', 'page-effects', 'request-button', 'language-switcher', 'archive-filter', 'loop-grid', 'chat-button', 'taxonomy-list', 'cart-lines', 'cart-lines-compact', 'cart-totals', 'cart-extras', 'cart-summary', 'cart-link', 'product-images', 'product-stock', 'product-short-description', 'product-meta', 'product-tabs', 'product-rating', 'world-clock', 'dark-mode-toggle', 'billing-toggle', 'lottie-player', 'calendar', 'progress-tracker', 'social-feed'])
+const EXCLUDED_ELEMENT_TYPES = new Set(['content-slot', 'data-view', 'ad', 'embed-code', 'page-effects', 'request-button', 'booking-widget', 'language-switcher', 'archive-filter', 'loop-grid', 'chat-button', 'taxonomy-list', 'cart-lines', 'cart-lines-compact', 'cart-totals', 'cart-extras', 'cart-summary', 'cart-link', 'product-images', 'product-stock', 'product-short-description', 'product-meta', 'product-tabs', 'product-rating', 'world-clock', 'dark-mode-toggle', 'billing-toggle', 'lottie-player', 'calendar', 'progress-tracker', 'social-feed'])
 
 /** A catalogue line longer than this loses its last fields (whole fields only) and ends with "...". Long elements such as charts are covered by the usage hints. */
 const MAX_ELEMENT_LINE = 200

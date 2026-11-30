@@ -25,6 +25,7 @@ import { TimelineFeedElement } from './TimelineFeedServer'
 import { WAVE67_COMPONENTS } from './Wave67Server'
 import { AFFILIATE_COMPONENTS } from './AffiliateServer'
 import { REQUEST_BUTTON_COMPONENTS } from './RequestButtonServer'
+import { BOOKING_WIDGET_COMPONENTS } from './BookingWidgetServer'
 import { EMBED_CODE_COMPONENTS } from './EmbedCodeServer'
 import { TEMPLATE_PART_COMPONENTS } from './TemplatePartServer'
 import { COMING_SOON_COMPONENTS } from './ComingSoonServer'
@@ -425,6 +426,7 @@ const SITE_RENDERERS: Record<string, React.ComponentType<P>> = {
   'timeline-feed': TimelineFeedElement as unknown as React.ComponentType<P>,
   ...AFFILIATE_COMPONENTS,
   ...REQUEST_BUTTON_COMPONENTS,
+  ...BOOKING_WIDGET_COMPONENTS,
   ...EMBED_CODE_COMPONENTS,
   ...TEMPLATE_PART_COMPONENTS,
   ...COMING_SOON_COMPONENTS,
