@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-import { hashToken, isManageToken } from '@/features/bookings/logic'
+import { balanceCentsOf, hashToken, isManageToken } from '@/features/bookings/logic'
 import { cancelError } from '@/features/bookings/service'
 import * as store from '@/features/bookings/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
@@ -10,6 +10,16 @@ import { getFeatureFlags } from '@/utilities/features'
 export const dynamic = 'force-dynamic'
 
 const json = (body: unknown, status = 200): Response => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
+
+async function shopCurrencyOf(): Promise<string> {
+  try {
+    const { getEngine } = await import('@/lib/engine')
+    const { loadShopCurrency } = await import('@/features/ecommerce/lib/shopCurrency')
+    return (await loadShopCurrency((await getEngine()) as never)) || 'AUD'
+  } catch {
+    return 'AUD'
+  }
+}
 
 async function load(request: Request, token: unknown) {
   if (!(await getFeatureFlags()).bookings) return { response: json({ error: 'Not found' }, 404) }
@@ -22,9 +32,9 @@ async function load(request: Request, token: unknown) {
   return { d1, booking }
 }
 
-const view = async (d1: store.D1, b: store.Booking) => ({ number: b.number, status: b.status, start: b.startAt, end: b.endAt, timeZone: b.timeZone, typeTitle: (await store.getType(d1, b.typeId))?.title ?? 'Booking', customerName: b.customerName, cancellable: cancelError(b, new Date()) === null })
+const view = async (d1: store.D1, b: store.Booking) => ({ number: b.number, status: b.status, start: b.startAt, end: b.endAt, timeZone: b.timeZone, typeTitle: (await store.getType(d1, b.typeId))?.title ?? 'Booking', customerName: b.customerName, cancellable: cancelError(b, new Date()) === null, balanceCents: b.status === 'confirmed' && !b.balanceIntentId ? balanceCentsOf(b) : 0, currency: await shopCurrencyOf() })
 
-/** GET ?token=: the booking behind a private link. POST { token, action: 'cancel' }: cancels it, before it starts. */
+/** GET ?token=: the booking behind a private link. POST { token, action: 'cancel' }: cancels it, before it starts. POST { token, action: 'payBalance' }: the card page for what is left after a deposit. */
 export async function GET(request: Request): Promise<Response> {
   const found = await load(request, new URL(request.url).searchParams.get('token'))
   if (!found.booking) return found.response!
@@ -35,6 +45,13 @@ export async function POST(request: Request): Promise<Response> {
   const body = (await request.json().catch((): null => null)) as { token?: unknown; action?: unknown } | null
   const found = await load(request, body?.token)
   if (!found.booking) return found.response!
+  if (body?.action === 'payBalance') {
+    const { getEngine } = await import('@/lib/engine')
+    const { createBalanceCheckout } = await import('@/features/bookings/payment')
+    const type = await store.getType(found.d1, found.booking.typeId)
+    const url = await createBalanceCheckout((await getEngine()) as never, found.booking, type?.title ?? 'Booking', String(body.token), new URL(request.url).origin).catch((): null => null)
+    return url ? json({ url }) : json({ error: 'There is nothing to pay, or card payments are not available right now.' }, 409)
+  }
   if (body?.action !== 'cancel') return json({ error: 'Unknown action.' }, 400)
   const error = cancelError(found.booking, new Date())
   if (error) return json({ error }, 409)

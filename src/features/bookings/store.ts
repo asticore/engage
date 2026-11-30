@@ -31,6 +31,8 @@ export type Booking = {
   paymentIntentId: string | null
   paidAt: string | null
   refundedCents: number
+  paidCents: number
+  balanceIntentId: string | null
   createdAtMs: number
 }
 
@@ -52,6 +54,7 @@ const toType = (r: Row): BookingType => ({
   capacity: Number(r.capacity ?? 1),
   priceCents: Number(r.price_cents ?? 0),
   refundHours: Number(r.refund_hours ?? 24),
+  depositPercent: Number(r.deposit_percent ?? 0),
 })
 const toBooking = (r: Row): Booking => ({
   id: Number(r.id),
@@ -74,6 +77,8 @@ const toBooking = (r: Row): Booking => ({
   paymentIntentId: r.payment_intent_id ? String(r.payment_intent_id) : null,
   paidAt: r.paid_at ? String(r.paid_at) : null,
   refundedCents: Number(r.refunded_cents ?? 0),
+  paidCents: Number(r.paid_cents ?? 0),
+  balanceIntentId: r.balance_intent_id ? String(r.balance_intent_id) : null,
   createdAtMs: r.created_at ? Date.parse(String(r.created_at)) || 0 : 0,
 })
 
@@ -110,9 +115,9 @@ export async function getTypeBySlug(d1: D1, slug: string): Promise<BookingType |
 export async function saveType(d1: D1, id: number | null, t: TypeInput, nowIso: string): Promise<string | null> {
   const clash = await all(d1, 'SELECT id FROM eg_booking_types WHERE slug = ?1', t.slug)
   if (clash[0] && Number(clash[0].id) !== id) return `The address "${t.slug}" is already used by another booking type.`
-  const v = [t.title, t.slug, t.description, t.resourceId, t.durationMinutes, t.stepMinutes, t.bufferBeforeMinutes, t.bufferAfterMinutes, t.minNoticeMinutes, t.maxAdvanceDays, t.capacity, t.locationText, t.active ? 1 : 0, nowIso, t.priceCents, t.refundHours]
-  if (id) await run(d1, 'UPDATE eg_booking_types SET title=?1, slug=?2, description=?3, resource_id=?4, duration_minutes=?5, step_minutes=?6, buffer_before=?7, buffer_after=?8, min_notice_minutes=?9, max_advance_days=?10, capacity=?11, location_text=?12, active=?13, updated_at=?14, price_cents=?15, refund_hours=?16 WHERE id=?17', ...v, id)
-  else await run(d1, 'INSERT INTO eg_booking_types (title, slug, description, resource_id, duration_minutes, step_minutes, buffer_before, buffer_after, min_notice_minutes, max_advance_days, capacity, location_text, active, updated_at, created_at, price_cents, refund_hours) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?14,?15,?16)', ...v)
+  const v = [t.title, t.slug, t.description, t.resourceId, t.durationMinutes, t.stepMinutes, t.bufferBeforeMinutes, t.bufferAfterMinutes, t.minNoticeMinutes, t.maxAdvanceDays, t.capacity, t.locationText, t.active ? 1 : 0, nowIso, t.priceCents, t.refundHours, t.depositPercent]
+  if (id) await run(d1, 'UPDATE eg_booking_types SET title=?1, slug=?2, description=?3, resource_id=?4, duration_minutes=?5, step_minutes=?6, buffer_before=?7, buffer_after=?8, min_notice_minutes=?9, max_advance_days=?10, capacity=?11, location_text=?12, active=?13, updated_at=?14, price_cents=?15, refund_hours=?16, deposit_percent=?17 WHERE id=?18', ...v, id)
+  else await run(d1, 'INSERT INTO eg_booking_types (title, slug, description, resource_id, duration_minutes, step_minutes, buffer_before, buffer_after, min_notice_minutes, max_advance_days, capacity, location_text, active, updated_at, created_at, price_cents, refund_hours, deposit_percent) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?14,?15,?16,?17)', ...v)
   return null
 }
 export async function deleteType(d1: D1, id: number): Promise<void> {
@@ -206,8 +211,13 @@ export async function listBookingsByEmail(d1: D1, email: string, limit = 100): P
 }
 
 /** Moves an unpaid booking to confirmed once its payment arrived. Returns true only for the call that did the move, so a replayed webhook does nothing twice. */
-export async function markPaid(d1: D1, id: number, intentId: string, nowIso: string): Promise<boolean> {
-  const res = await d1.prepare("UPDATE eg_bookings SET status = 'confirmed', payment_intent_id = ?1, paid_at = ?2, updated_at = ?2 WHERE id = ?3 AND status = 'pending_payment'").bind(intentId, nowIso, id).run()
+export async function markPaid(d1: D1, id: number, intentId: string, nowIso: string, paidCents = 0): Promise<boolean> {
+  const res = await d1.prepare("UPDATE eg_bookings SET status = 'confirmed', payment_intent_id = ?1, paid_at = ?2, updated_at = ?2, paid_cents = ?4 WHERE id = ?3 AND status = 'pending_payment'").bind(intentId, nowIso, id, paidCents).run()
+  return ((res.meta as { changes?: number } | undefined)?.changes ?? 0) > 0
+}
+/** Records the online balance payment once (a replay changes nothing). Returns false when it was already recorded. */
+export async function markBalancePaid(d1: D1, id: number, intentId: string, totalPaidCents: number, nowIso: string): Promise<boolean> {
+  const res = await d1.prepare('UPDATE eg_bookings SET balance_intent_id = ?1, paid_cents = ?2, updated_at = ?3 WHERE id = ?4 AND balance_intent_id IS NULL').bind(intentId, totalPaidCents, nowIso, id).run()
   return ((res.meta as { changes?: number } | undefined)?.changes ?? 0) > 0
 }
 export async function setRefunded(d1: D1, id: number, refundedCents: number, nowIso: string): Promise<void> {

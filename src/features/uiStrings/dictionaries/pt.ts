@@ -1636,6 +1636,8 @@ const pt: UiDictionary = {
   "store.manage.addToCalendar": "Adicionar ao calendário",
   "store.manage.cancel": "Cancelar esta reserva",
   "store.manage.awaitingPayment": "Aguardando pagamento. Este horário fica reservado para você por 30 minutos. Se você acabou de pagar, atualize a página em instantes.",
+  "store.manage.balanceDue": "Saldo ainda a pagar: {amount}",
+  "store.manage.payBalance": "Pagar o saldo",
   "store.manage.refundUnreachable": "Não conseguimos contatar o provedor de pagamento para reembolsar isto. Nada foi cancelado. Tente novamente ou entre em contato conosco.",
   "store.manage.refunded": "{amount} serão reembolsados ao seu cartão.",
   "store.manage.noRefund": "Foi cancelada com menos de {hours} horas de antecedência do início, por isso não há reembolso.",

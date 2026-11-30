@@ -2864,6 +2864,8 @@ const he: UiDictionary = {
   "store.manage.addToCalendar": "הוסף ליומן",
   "store.manage.cancel": "בטל את ההזמנה הזו",
   "store.manage.awaitingPayment": "ממתין לתשלום. השעה הזו שמורה עבורך למשך 30 דקות. אם זה עתה שילמת, רענן את הדף בעוד רגע.",
+  "store.manage.balanceDue": "יתרה לתשלום: {amount}",
+  "store.manage.payBalance": "שלמו את היתרה",
   "store.manage.refundUnreachable": "לא הצלחנו להגיע לספק התשלומים כדי להחזיר את הכסף. שום דבר לא בוטל. נסה שוב או צור איתנו קשר.",
   "store.manage.refunded": "סכום של {amount} יוחזר לכרטיס שלך.",
   "store.manage.noRefund": "ההזמנה בוטלה פחות מ-{hours} שעות לפני תחילתה, ולכן אינה מוחזרת.",

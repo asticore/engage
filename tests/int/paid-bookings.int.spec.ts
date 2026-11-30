@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { HOLD_MINUTES, holdActive, parseTypeInput, refundCentsFor, staffRefundCents } from '@/features/bookings/logic'
-import { onBookingPaid, releaseExpiredHolds } from '@/features/bookings/payment'
+import { HOLD_MINUTES, balanceCentsOf, depositCentsFor, holdActive, paidCentsOf, parseTypeInput, refundCentsFor, staffRefundCents } from '@/features/bookings/logic'
+import { onBookingPaid, refundAcross, releaseExpiredHolds } from '@/features/bookings/payment'
 import type { Booking } from '@/features/bookings/store'
 
 const now = new Date('2026-11-17T00:00:00Z')
@@ -78,5 +78,75 @@ describe('staff refunds from the bookings list', () => {
     expect(staffRefundCents({ amountCents: 5000, refundedCents: 0, requested: '0' }).ok).toBe(false)
     expect(staffRefundCents({ amountCents: 5000, refundedCents: 4000, requested: '20' }).ok).toBe(false)
     expect(staffRefundCents({ amountCents: 5000, refundedCents: 5000, requested: '' }).ok).toBe(false)
+  })
+})
+
+describe('deposits and the balance', () => {
+  it('charges the whole price unless the type asks for a deposit percent', () => {
+    expect(depositCentsFor(10_000, 0)).toBe(10_000)
+    expect(depositCentsFor(10_000, 30)).toBe(3000)
+    expect(depositCentsFor(999, 50)).toBe(500)
+    expect(depositCentsFor(10_000, 100)).toBe(10_000)
+    expect(depositCentsFor(0, 30)).toBe(0)
+  })
+
+  it('reads the deposit percent from the type form and keeps it between 0 and 99', () => {
+    const parsed = parseTypeInput({ title: 'Wedding', priceCents: 50_000, depositPercent: 25 })
+    expect(parsed.ok && parsed.value.depositPercent).toBe(25)
+    const chat = parseTypeInput({ title: 'Chat' })
+    expect(chat.ok && chat.value.depositPercent).toBe(0)
+    const big = parseTypeInput({ title: 'X', depositPercent: 500 })
+    expect(big.ok && big.value.depositPercent).toBe(99)
+  })
+
+  it('works out what is paid and what is still owed', () => {
+    expect(paidCentsOf({ amountCents: 5000, paidCents: 0, paymentIntentId: null })).toBe(0)
+    expect(paidCentsOf({ amountCents: 5000, paidCents: 0, paymentIntentId: 'pi_old' })).toBe(5000)
+    expect(paidCentsOf({ amountCents: 5000, paidCents: 1500, paymentIntentId: 'pi_1' })).toBe(1500)
+    expect(balanceCentsOf({ amountCents: 5000, paidCents: 1500, paymentIntentId: 'pi_1' })).toBe(3500)
+    expect(balanceCentsOf({ amountCents: 5000, paidCents: 0, paymentIntentId: 'pi_old' })).toBe(0)
+    expect(balanceCentsOf({ amountCents: 5000, paidCents: 0, paymentIntentId: null })).toBe(0)
+  })
+
+  it('refunds the balance payment first and then the deposit, never more than each holds', async (): Promise<void> => {
+    const refunds: { payment_intent: string; amount: number }[] = []
+    const stripe = {
+      paymentIntents: { retrieve: async (id: string): Promise<{ amount_received: number }> => ({ amount_received: id === 'pi_bal' ? 3500 : 1500 }) },
+      refunds: {
+        list: async (): Promise<{ data: { amount: number; status: string }[] }> => ({ data: [] }),
+        create: async (args: { payment_intent: string; amount: number }): Promise<unknown> => {
+          refunds.push(args)
+          return {}
+        },
+      },
+    }
+    const sent = await refundAcross(stripe as never, { balanceIntentId: 'pi_bal', paymentIntentId: 'pi_dep' }, 4000)
+    expect(sent).toBe(4000)
+    expect(refunds).toEqual([{ payment_intent: 'pi_bal', amount: 3500 }, { payment_intent: 'pi_dep', amount: 500 }])
+    refunds.length = 0
+    expect(await refundAcross(stripe as never, { balanceIntentId: null, paymentIntentId: 'pi_dep' }, 9000)).toBe(1500)
+    expect(refunds).toEqual([{ payment_intent: 'pi_dep', amount: 1500 }])
+  })
+
+  it('records the balance payment once and ignores a replay', async (): Promise<void> => {
+    const engine = { findGlobal: async (): Promise<null> => null, find: async (): Promise<{ docs: never[] }> => ({ docs: [] }) }
+    const rows = [row(7, 'confirmed', now.toISOString(), { payment_intent_id: 'pi_dep', paid_cents: 1500, amount_cents: 5000, balance_intent_id: null })]
+    const log: unknown[][] = []
+    const d1 = {
+      prepare: (sql: string) => ({
+        bind: (...args: unknown[]) => ({
+          all: async <T>(): Promise<{ results: T[] }> => ({ results: (sql.includes('WHERE id = ?1') ? rows.filter((r) => r.id === args[0]) : []) as T[] }),
+          run: async (): Promise<{ meta: { changes: number } }> => {
+            log.push([sql, ...args])
+            return { meta: { changes: sql.includes('balance_intent_id IS NULL') ? 1 : 0 } }
+          },
+        }),
+      }),
+    }
+    const intent = { id: 'pi_bal', amount_received: 3500, metadata: { bookingId: '7', kind: 'balance' } }
+    expect(await onBookingPaid(d1, engine, intent, 'https://x.example', now)).toBe('balance-paid')
+    expect(log[0]?.slice(1, 4)).toEqual(['pi_bal', 5000, now.toISOString()])
+    rows[0] = { ...rows[0], balance_intent_id: 'pi_bal' }
+    expect(await onBookingPaid(d1, engine, intent, 'https://x.example', now)).toBe('already')
   })
 })

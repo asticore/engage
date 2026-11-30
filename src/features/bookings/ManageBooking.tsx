@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { useStoreLocale, useStoreText } from '@/features/uiStrings/StoreTextsContext'
 import type { UiStringKey } from '@/features/uiStrings/keys'
 
-type View = { number: string; status: string; start: string; timeZone: string; typeTitle: string; customerName: string; cancellable: boolean; note?: string }
+type View = { number: string; status: string; start: string; timeZone: string; typeTitle: string; customerName: string; cancellable: boolean; balanceCents?: number; currency?: string; note?: string }
 
 /** The page behind the private link in the confirmation email: see the booking and cancel it. */
 export function ManageBooking({ token }: { token: string }) {
@@ -37,6 +37,19 @@ export function ManageBooking({ token }: { token: string }) {
     }
   }
 
+  const payBalance = async (): Promise<void> => {
+    setBusy(true)
+    setError('')
+    try {
+      const res = await fetch('/api/booking-manage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, action: 'payBalance' }) })
+      const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
+      if (res.ok && body.url) window.location.assign(body.url)
+      else setError(body.error ?? t('store.appointments.failed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (!view) return error ? <p role="alert" className="badge">{error}</p> : <p>{t('store.manage.loading')}</p>
   const when = new Intl.DateTimeFormat(!locale || locale.toLowerCase().startsWith('en') ? 'en-AU' : locale, { dateStyle: 'full', timeStyle: 'short', timeZone: view.timeZone }).format(new Date(view.start))
   return (
@@ -48,6 +61,12 @@ export function ManageBooking({ token }: { token: string }) {
         {view.status === 'confirmed' ? <a className="btn" href={`/api/booking-ics?token=${token}`}>{t('store.manage.addToCalendar')}</a> : null}
         {view.cancellable ? <button type="button" className="btn" disabled={busy} onClick={() => void cancel()}>{t('store.manage.cancel')}</button> : null}
         {view.status === 'pending_payment' ? <p className="text-muted">{t('store.manage.awaitingPayment')}</p> : null}
+        {view.balanceCents ? (
+          <>
+            <p>{t('store.manage.balanceDue', { amount: new Intl.NumberFormat(!locale || locale.toLowerCase().startsWith('en') ? 'en-AU' : locale, { style: 'currency', currency: view.currency || 'AUD' }).format(view.balanceCents / 100) })}</p>
+            <button type="button" className="btn" disabled={busy} onClick={() => void payBalance()}>{t('store.manage.payBalance')}</button>
+          </>
+        ) : null}
         {view.note ? <p>{view.note}</p> : null}
         {error ? <p role="alert" className="badge">{error}</p> : null}
       </div>
