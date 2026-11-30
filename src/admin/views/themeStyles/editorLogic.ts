@@ -338,23 +338,24 @@ function modeColour(ref: string, colours: readonly ThemeColour[], dark: boolean)
 }
 
 /** Readability problems in the chart and tooltip colours: series and grid need 3:1 against the page, tooltip text 4.5:1 against its box, in light and dark. */
-export function chartContrastIssues(styles: ThemeStyles): string[] {
-  const out: string[] = []
+export type ChartContrastIssue = { kind: 'series' | 'tooltip'; dark: boolean; ratio: number; n?: number }
+
+export function chartContrastIssues(styles: ThemeStyles): ChartContrastIssue[] {
+  const out: ChartContrastIssue[] = []
   const { colours, globals } = styles
   const c = globals.charts
   for (const dark of [false, true]) {
-    const mode = dark ? 'dark' : 'light'
     const page = modeColour('@background', colours, dark)
     c.series.forEach((s, i) => {
       if (!s) return
       const ratio = contrastRatio(modeColour(s, colours, dark), page)
-      if (ratio !== null && ratio < 3) out.push(`Series ${i + 1} is hard to see on the ${mode} page (${ratio.toFixed(1)}:1, needs 3:1).`)
+      if (ratio !== null && ratio < 3) out.push({ kind: 'series', dark, ratio, n: i + 1 })
     })
     if (c.tooltipBg || c.tooltipText) {
       const bg = modeColour(c.tooltipBg || '@text', colours, dark)
       const fg = modeColour(c.tooltipText || '@background', colours, dark)
       const ratio = contrastRatio(fg, bg)
-      if (ratio !== null && !meetsAA(ratio)) out.push(`Tooltip text is hard to read in ${mode} mode (${ratio.toFixed(1)}:1, needs 4.5:1).`)
+      if (ratio !== null && !meetsAA(ratio)) out.push({ kind: 'tooltip', dark, ratio })
     }
   }
   return out
