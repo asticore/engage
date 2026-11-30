@@ -3555,7 +3555,7 @@ The form block's look gains per-form colour options in the form's settings (Look
 
 **Where to find it:** Visual editor, Form settings, Look (Focus border, Label, Button background, and the other colour boxes)
 <a id="bld-090"></a>
-#### BLD-091 · Task 20 Talk to a selected element in the visual builder (29 Nov 2026)
+#### BLD-096 · Task 20 Talk to a selected element in the visual builder (29 Nov 2026)
 
 _Date: 29 Nov 2026 · Original group: Task 20, merged with Task 15 34i_
 
@@ -4011,7 +4011,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ### 28 Nov 2026
 
 - [I18N-013](#i18n-013) Task 2 promo badge field descriptions
-- [BLD-091](#bld-091) Task 20 Talk to a selected element: explain, placement, rules
+- [BLD-096](#bld-096) Task 20 Talk to a selected element: explain, placement, rules
 - [BLD-094](#bld-094) Task 18 dynamic link and image sources
 - [BLD-095](#bld-095) Task 19 Scroll-linked motion and page loading screen
 - [BLD-090](#bld-090) Task 3 Before and after and Popup elements, Spark and Shine audit closed
