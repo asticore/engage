@@ -158,8 +158,8 @@ describe('deposits and the balance', () => {
 describe('tax on paid bookings', () => {
   const engineWith = (tax: Record<string, unknown>) => ({
     findGlobal: async () => ({ tax }),
-    find: async () => ({ docs: [] }),
-    findByID: async () => null,
+    find: async () => ({ docs: [] as unknown[] }),
+    findByID: async (): Promise<null> => null,
   })
   it('keeps the price when prices include tax and finds the tax inside', async () => {
     const engine = engineWith({ pricesIncludeTax: true, storeRatePct: 10 }) as never
