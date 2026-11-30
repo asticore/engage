@@ -9,6 +9,8 @@ import { startSpark } from '@/components/site/SparkLoader'
 
 import './site-planner.css'
 
+import { BaseInterview, ConnectionsStep, SiteOverview, Wireframe } from './PlanOverview'
+import { BASE_QUESTIONS, answersFromInterview, dedupeQuestions } from './overview'
 import { PAGE_STATUSES, addPage, movePage, nextToFill, progress, removePage, reorderPage, shiftPage, treeOrder, updatePage, updateSettings, type Plan } from './plan'
 
 type Summary = { id: number; name: string; updatedAt: string; pages: number }
@@ -27,6 +29,8 @@ export function SitePlannerPanel(): React.ReactElement {
   const [current, setCurrent] = useState<Saved | null>(null)
   const [questions, setQuestions] = useState<string[]>([])
   const [answerList, setAnswerList] = useState<string[]>([])
+  const [baseAnswers, setBaseAnswers] = useState<Record<string, string>>({})
+  const [wirePage, setWirePage] = useState<string | null>(null)
   const [newTitle, setNewTitle] = useState('')
   const [busy, setBusy] = useState('')
   const [templates, setTemplates] = useState<Array<{ id: number; name: string }>>([])
@@ -52,7 +56,7 @@ export function SitePlannerPanel(): React.ReactElement {
     const { ok, data } = await call('GET', `?id=${id}`)
     if (ok) { setCurrent(data.plan as Saved); setQuestions([]); setAnswerList([]); setMessage('') }
   }
-  const startNew = () => { setCurrent({ id: 0, name: t('planner.defaultName'), idea: '', answers: '', plan: { pages: [] } }); setQuestions([]); setAnswerList([]); setMessage('') }
+  const startNew = () => { setCurrent({ id: 0, name: t('planner.defaultName'), idea: '', answers: '', plan: { pages: [] } }); setQuestions([]); setAnswerList([]); setBaseAnswers({}); setWirePage(null); setMessage('') }
   const patch = (p: Partial<Saved>) => setCurrent((c) => (c ? { ...c, ...p } : c))
   const setPlan = (plan: Plan) => patch({ plan })
 
@@ -60,16 +64,17 @@ export function SitePlannerPanel(): React.ReactElement {
     setBusy(label); setMessage('')
     try { await fn() } catch { setMessage(t('planner.error')) } finally { setBusy('') }
   }
-  const answersText = () => questions.map((q, i) => `${q}\n${answerList[i] ?? ''}`).join('\n\n') || current?.answers || ''
+  const baseLabels = () => Object.fromEntries(BASE_QUESTIONS.map((id) => [id, t(`planner.q.${id}` as 'planner.q.business')]))
+  const answersText = () => answersFromInterview(baseAnswers, baseLabels(), questions.map((q, i) => ({ question: q, answer: answerList[i] ?? '' }))) || current?.answers || ''
 
   const askQuestions = () => run('questions', async () => {
     const { ok, data } = await call('POST', '', { action: 'questions', idea: current?.idea, brandVoice: current?.plan.brandVoice })
-    if (ok) { setQuestions(data.questions as string[]); setAnswerList([]) } else setMessage(String(data.error))
+    if (ok) { setQuestions(dedupeQuestions(data.questions as string[], Object.values(baseLabels()))); setAnswerList([]) } else setMessage(String(data.error))
   })
   const generate = () => run('generate', async () => {
     const answers = answersText()
     const { ok, data } = await call('POST', '', { action: 'generate', idea: current?.idea, answers, brandVoice: current?.plan.brandVoice })
-    if (ok) { patch({ plan: updateSettings(data.plan as Plan, { brandVoice: current?.plan.brandVoice, templateId: current?.plan.templateId }), answers }); setMessage(t('planner.planMade')) } else setMessage(String(data.error))
+    if (ok) { patch({ plan: updateSettings(data.plan as Plan, { brandVoice: current?.plan.brandVoice, templateId: current?.plan.templateId, goal: current?.plan.goal, audience: current?.plan.audience, themeId: current?.plan.themeId, connections: current?.plan.connections }), answers }); setMessage(t('planner.planMade')) } else setMessage(String(data.error))
   })
   const suggest = () => run('suggest', async () => {
     const { ok, data } = await call('POST', '', { action: 'suggest', idea: current?.idea, plan: current?.plan, brandVoice: current?.plan.brandVoice })
@@ -97,6 +102,13 @@ export function SitePlannerPanel(): React.ReactElement {
       setMessage(failed.length ? t('planner.createdFailed', { count: String(data.created), list: failed.join(', ') }) : t('planner.created', { count: String(data.created) }))
       await load()
     } else setMessage(String(data.error))
+  })
+  const applyTheme = () => run('theme', async () => {
+    if (!current) return
+    const saved = await call('POST', '', { action: 'save', id: current.id || undefined, name: current.name, idea: current.idea, answers: current.answers, plan: current.plan })
+    const planId = Number(saved.data.id)
+    const { ok, data } = await call('POST', '', { action: 'apply-theme', id: planId })
+    if (ok) { patch({ id: planId }); setMessage(t('planner.theme.applied')) } else setMessage(String(data.error))
   })
   const remove = async (id: number) => {
     if (!window.confirm(t('planner.confirmDelete'))) return
@@ -133,6 +145,8 @@ export function SitePlannerPanel(): React.ReactElement {
       <section className="sp-card">
         <label className="sp-field">{t('planner.planName')} <input type="text" value={current.name} onChange={(e) => patch({ name: e.target.value })} /></label>
         <label className="sp-field">{t('planner.describe')}<textarea rows={4} value={current.idea} onChange={(e) => patch({ idea: e.target.value })} placeholder={t('planner.describePlaceholder')} /></label>
+        <ConnectionsStep plan={current.plan} setPlan={setPlan} aiReady={aiReady} />
+        <BaseInterview answers={baseAnswers} setAnswers={setBaseAnswers} />
         <div className="sp-actions">
           <button type="button" className="sp-btn" onClick={askQuestions} disabled={!aiReady || busy !== '' || current.idea.trim().length < 10}>{busy === 'questions' ? t('planner.thinking') : t('planner.askQuestions')}</button>
           <button type="button" className="sp-btn sp-btn--primary" onClick={generate} disabled={!aiReady || busy !== '' || current.idea.trim().length < 10}>{busy === 'generate' ? t('planner.planning') : t('planner.makePlan')}</button>
@@ -148,6 +162,15 @@ export function SitePlannerPanel(): React.ReactElement {
         <label className="sp-field">{t('planner.brandVoice')}<textarea rows={2} maxLength={500} value={current.plan.brandVoice ?? ''} onChange={(e) => setPlan(updateSettings(current.plan, { brandVoice: e.target.value }))} placeholder={t('planner.brandVoicePlaceholder')} /></label>
         <label className="sp-field">{t('planner.template')} <select value={current.plan.templateId ?? ''} onChange={(e) => setPlan(updateSettings(current.plan, { templateId: e.target.value ? Number(e.target.value) : null }))}><option value="">{t('planner.blankPage')}</option>{templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
       </section>
+
+      <section className="sp-card">
+        <SiteOverview plan={current.plan} setPlan={setPlan} onOpenWireframe={setWirePage} onApplyTheme={applyTheme} />
+      </section>
+      {wirePage && (
+        <section className="sp-card">
+          <Wireframe plan={current.plan} setPlan={setPlan} pageId={wirePage} onClose={() => setWirePage(null)} />
+        </section>
+      )}
 
       <h2 className="sp-heading">{t('planner.pagesHeading', { count: String(stats.total) })}</h2>
       <p className="sp-muted">{t('planner.progress', { idea: String(stats.idea), briefed: String(stats.briefed), drafted: String(stats.drafted), done: String(stats.done) })}{next ? ` ${t('planner.nextToFill', { title: next.title })}` : ''}</p>
