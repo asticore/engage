@@ -461,9 +461,11 @@ describe('chart and effect defaults (Task 25 6c)', () => {
   })
   it('emits chart variables and reduced motion only when set', () => {
     const base = sanitizeThemeStyles(null)
-    const css = buildThemeStylesCss({ ...base, globals: { ...base.globals, charts: { series: ['@accent', '', '', '', '', ''], gridColour: '' }, effects: { speed: 50, reducedMotion: 'always' } } }, { saved: true } as never)
+    const css = buildThemeStylesCss({ ...base, globals: { ...base.globals, charts: { series: ['@accent', '', '', '', '', ''], gridColour: '', tooltipBg: '@primary', tooltipText: '', radius: 9 }, effects: { speed: 50, reducedMotion: 'always' } } }, { saved: true } as never)
     expect(css).toContain('--eg-chart-1:var(--eg-c-accent)')
     expect(css).not.toContain('--eg-chart-2')
+    expect(css).toContain('--eg-chart-tip-bg:var(--eg-c-primary)')
+    expect(css).toContain('--eg-chart-radius:9px')
     expect(css).toContain('--eg-effect-speed:0.5')
     expect(css).toContain('animation-duration:0.01ms')
     expect(buildThemeStylesCss(base, { saved: true } as never)).not.toContain('--eg-chart-')

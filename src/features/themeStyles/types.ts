@@ -207,7 +207,7 @@ export type BreakpointGlobals = {
 }
 
 /** Chart series colours (six slots, each a colour or `@token`; empty keeps the built-in colour) and the grid line colour. */
-export type ChartGlobals = { series: string[]; gridColour: string }
+export type ChartGlobals = { series: string[]; gridColour: string; tooltipBg: string; tooltipText: string; radius: number }
 
 /** Site defaults for Spark effects: speed as a percent of normal, and whether to ignore motion when the visitor allows it. */
 export type EffectGlobals = { speed: number; reducedMotion: 'auto' | 'always' }
@@ -410,7 +410,7 @@ export const DEFAULT_GLOBALS: ThemeGlobals = {
     sectionPaddingTablet: 56,
     sectionPaddingMobile: 40,
   },
-  charts: { series: ['', '', '', '', '', ''], gridColour: '' },
+  charts: { series: ['', '', '', '', '', ''], gridColour: '', tooltipBg: '', tooltipText: '', radius: 5 },
   maps: { markerColour: '', style: '' },
   effects: { speed: 100, reducedMotion: 'auto' },
   scales: { radiusSm: 4, radiusMd: 10, radiusLg: 20, spaceBase: 4 },

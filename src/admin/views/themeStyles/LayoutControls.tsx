@@ -85,6 +85,11 @@ export function LayoutControls({ styles, onChange }: Props) {
           ))}
           <ColourRefInput label="Grid and axis lines" value={g.charts.gridColour} colours={colours} allowEmpty onChange={(v) => set('charts.gridColour', v)} />
         </div>
+        <div className="ts-grid">
+          <ColourRefInput label="Tooltip background" value={g.charts.tooltipBg} colours={colours} allowEmpty onChange={(v) => set('charts.tooltipBg', v)} />
+          <ColourRefInput label="Tooltip text" value={g.charts.tooltipText} colours={colours} allowEmpty onChange={(v) => set('charts.tooltipText', v)} />
+          <NumberField label="Chart corner radius (px)" value={g.charts.radius} min={0} max={24} onChange={(v) => set('charts.radius', v)} />
+        </div>
         <h4 className="ts-section">Map defaults</h4>
         <div className="ts-grid">
           <ColourRefInput label="Map marker colour" value={g.maps.markerColour} colours={colours} allowEmpty onChange={(v) => set('maps.markerColour', v)} />
