@@ -20,6 +20,8 @@ export type LoopRequest = {
   orderBy: LoopGridOrder
   count: number
   columns: number
+  /** Load more button instead of numbered pages. */
+  loadMore: boolean
   placeOn: LoopPlacement[]
 }
 
@@ -43,7 +45,7 @@ export function parseLoopRequest(raw: unknown): { ok: true; value: LoopRequest }
     value: {
       name, source, orderBy, placeOn,
       category: text(body.category, 80), tag: text(body.tag, 80), author: text(body.author, 80), type: text(body.type, 80),
-      count: clamp(body.count, 9, 1, 48), columns: clamp(body.columns, 3, 1, 4),
+      count: clamp(body.count, 9, 1, 48), columns: clamp(body.columns, 3, 1, 4), loadMore: body.loadMore === true,
     },
   }
 }
@@ -67,7 +69,7 @@ export function loopGridSection(templateId: string | number, request: LoopReques
   return section([
     el('loop-grid', {
       loopTemplate: String(templateId), source: request.source, category: request.category, tag: request.tag, author: request.author, type: request.type,
-      orderBy: request.orderBy, count: request.count, columns: request.columns, pagination: true,
+      orderBy: request.orderBy, count: request.count, columns: request.columns, pagination: true, loadMore: request.loadMore,
     }),
   ])
 }

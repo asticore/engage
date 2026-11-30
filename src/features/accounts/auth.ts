@@ -317,7 +317,7 @@ export const signInWithCode = async (
   pendingToken: string,
   code: string,
   client?: SessionClient,
-  options: { method?: 'email' | 'app' | 'passkey'; trustDevice?: boolean; passkeyVerifiedUserId?: number } = {},
+  options: { method?: 'email' | 'sms' | 'app' | 'passkey'; trustDevice?: boolean; passkeyVerifiedUserId?: number } = {},
 ): Promise<SignInResult> => {
   if (!pendingToken || (options.method !== 'passkey' && !code.trim())) return { ok: false, message: CODE_FAILED }
 

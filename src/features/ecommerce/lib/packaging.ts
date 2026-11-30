@@ -16,6 +16,23 @@ export type Packaging = {
   minCartons?: number | null
 }
 
+/**
+ * The packaging rules for one option of a variable product. A variation can set its own units per carton,
+ * cartons per pallet, sell-in-multiples and minimum cartons; anything it leaves blank (or "Same as product")
+ * comes from the product. Round up is on when either the product or the variation turns it on.
+ */
+export function effectivePackaging(product: Packaging, variation?: Packaging | null): Packaging {
+  if (!variation) return product
+  const sell = variation.sellInMultiplesOf
+  return {
+    unitsPerCarton: whole(variation.unitsPerCarton) ? variation.unitsPerCarton : product.unitsPerCarton,
+    cartonsPerPallet: whole(variation.cartonsPerPallet) ? variation.cartonsPerPallet : product.cartonsPerPallet,
+    sellInMultiplesOf: sell && sell !== 'inherit' ? sell : product.sellInMultiplesOf,
+    roundUp: variation.roundUp === true || product.roundUp === true,
+    minCartons: whole(variation.minCartons) ? variation.minCartons : product.minCartons,
+  }
+}
+
 const whole = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) && value >= 1 ? Math.floor(value) : 0)
 
 /** Units in one carton, or 1 when the product has no carton size. */

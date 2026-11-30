@@ -70,7 +70,11 @@ export async function onBookingPaid(d1: store.D1, engine: Engine, intent: Pick<S
     const type = await store.getType(d1, booking.typeId)
     const site = (await engine.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true }).catch((): null => null)) as { siteName?: string } | null
     const token = String(intent.metadata?.bookingToken ?? '')
-    const mail = confirmationEmail({ ...booking, status: 'confirmed' }, type?.title ?? 'Your booking', origin, token, site?.siteName || 'Our team')
+    const { localeForRecipient } = await import('@/features/email/recipientLocale')
+    const { loadStrings, t } = await import('@/features/uiStrings')
+    const locale = await localeForRecipient(engine as never, booking.customerEmail).catch((): null => null)
+    if (locale) await loadStrings(locale)
+    const mail = confirmationEmail({ ...booking, status: 'confirmed' }, type?.title ?? t('email.booking.fallbackTitle', locale), origin, token, site?.siteName || 'Our team', locale)
     const { sendEmail } = await import('@/features/email')
     await sendEmail({ to: booking.customerEmail, template: 'booking.confirmed', ...mail })
   } catch {
@@ -85,18 +89,19 @@ export async function onBookingPaid(d1: store.D1, engine: Engine, intent: Pick<S
  */
 export async function cancelWithRefund(d1: store.D1, engine: Engine, booking: store.Booking, now = new Date()): Promise<{ cancelled: boolean; refundedCents: number; note: string }> {
   const type = await store.getType(d1, booking.typeId)
+  const tr = await (await import('@/features/uiStrings/requestText')).requestText()
   let refunded = 0
   let note = ''
   if (booking.paymentIntentId && booking.amountCents > 0) {
     refunded = refundCentsFor({ amountCents: booking.amountCents, refundedCents: booking.refundedCents, refundHours: type?.refundHours ?? 24, startMs: booking.startMs, now })
     if (refunded > 0) {
       const stripe = await stripeFor(engine)
-      if (!stripe) return { cancelled: false, refundedCents: 0, note: 'We could not reach the payment provider to refund this. Nothing was cancelled. Please try again or contact us.' }
+      if (!stripe) return { cancelled: false, refundedCents: 0, note: tr('store.manage.refundUnreachable') }
       await stripe.refunds.create({ payment_intent: booking.paymentIntentId, amount: refunded })
       await store.setRefunded(d1, booking.id, booking.refundedCents + refunded, now.toISOString())
-      note = `${formatMoney(refunded, (await loadShopCurrency(engine as never)) || 'AUD')} will be refunded to your card.`
+      note = tr('store.manage.refunded', { amount: formatMoney(refunded, (await loadShopCurrency(engine as never)) || 'AUD') })
     } else {
-      note = `This was cancelled less than ${type?.refundHours ?? 24} hours before the start, so it is not refunded.`
+      note = tr('store.manage.noRefund', { hours: type?.refundHours ?? 24 })
     }
   }
   await store.setBookingStatus(d1, booking.id, 'cancelled', now.toISOString())

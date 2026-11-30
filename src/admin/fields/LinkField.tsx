@@ -13,7 +13,9 @@ export const LinkField: React.FC<{
   onChange: (v: LinkValue | undefined) => void
   label: string
   helpText?: string
-}> = ({ value, onChange, label, helpText }) => {
+  /** Rendered beside the label: the merge tag picker, given its insert callback. */
+  renderTagPicker?: (insert: (tag: string) => void) => React.ReactNode
+}> = ({ value, onChange, label, helpText, renderTagPicker }) => {
   // Legacy elements stored a plain URL string; read it as {url} so it shows and survives a toggle.
   const linkData = (typeof value === 'string' ? { url: value } : value && typeof value === 'object' ? value : {}) as LinkValue
   const url = linkData.url || ''
@@ -53,7 +55,10 @@ export const LinkField: React.FC<{
 
   return (
     <div className="ve-field ve-field--full">
-      <span>{label}</span>
+      <span className="ve-field__labelrow">
+        <span>{label}</span>
+        {renderTagPicker?.((tag) => handleUrlChange(url + tag))}
+      </span>
       <input
         type="text"
         placeholder="https://example.com or /page or mailto:..."

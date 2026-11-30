@@ -128,9 +128,9 @@ export function renderQuoteEmail(key: QuoteEmailKey, values: TemplateValues, bod
 }
 
 /** Why an offer on a product is refused, or null. Terms come from the product's Offers section. Pure. */
-export function bidRefusal(terms: { minimumCents: number; endsAt: string | null }, offerCents: number | null, now: Date): string | null {
-  if (terms.endsAt && Date.parse(terms.endsAt) <= now.getTime()) return 'Offers on this product have closed.'
-  if (terms.minimumCents > 0 && (offerCents ?? 0) < terms.minimumCents) return `The lowest offer taken is ${(terms.minimumCents / 100).toFixed(2)}.`
+export function bidRefusal(terms: { minimumCents: number; endsAt: string | null }, offerCents: number | null, now: Date, tr?: (key: 'store.bid.closed' | 'store.bid.minimum', vars?: Record<string, string | number>) => string): string | null {
+  if (terms.endsAt && Date.parse(terms.endsAt) <= now.getTime()) return tr ? tr('store.bid.closed') : 'Offers on this product have closed.'
+  if (terms.minimumCents > 0 && (offerCents ?? 0) < terms.minimumCents) return tr ? tr('store.bid.minimum', { amount: (terms.minimumCents / 100).toFixed(2) }) : `The lowest offer taken is ${(terms.minimumCents / 100).toFixed(2)}.`
   return null
 }
 

@@ -88,4 +88,15 @@ describe('a fixed-source grid pages on any page', () => {
     expect(html).not.toContain('Post 3')
     expect(html).not.toContain('aria-label="Pagination"')
   })
+
+  it('Load more keeps earlier cards and links to one more step', async () => {
+    queryRef.current = { page: '2' }
+    const el = await LoopGridElement({ loopTemplate: 'card', source: 'posts', count: 2, pagination: true, loadMore: true })
+    const html = renderToStaticMarkup(el as React.ReactElement)
+    expect(html).toContain('Post 1')
+    expect(html).toContain('Post 4')
+    expect(html).toContain('Load more')
+    expect(html).toContain('href="/news?page=3"')
+    expect(html).not.toContain('aria-current="page"')
+  })
 })

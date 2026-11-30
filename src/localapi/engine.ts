@@ -84,6 +84,7 @@ import {
   login as authLogin,
   loginWithSecondFactor as authLoginSecondFactor,
   sendSecondFactorEmail as authSendSecondFactorEmail,
+  sendSecondFactorSms as authSendSecondFactorSms,
   pendingTokenUser as authPendingTokenUser,
   loginAsUser as authLoginAsUser,
   type SessionOverride,
@@ -115,7 +116,7 @@ import { audit, setAuditSink } from '@/features/security/auditLog'
 import { setLoginAlertSink } from '@/features/security/loginAlert'
 import { readSecuritySettingsFromD1 } from '@/features/security/settings'
 import { pendingTokenOps } from '@/features/security/pendingTokenStore'
-import { emailOtpOps, trustedDeviceOps } from '@/features/security/twoFactorRuntime'
+import { emailOtpOps, smsOtpOps, trustedDeviceOps } from '@/features/security/twoFactorRuntime'
 import { createD1CategoryStore } from '@/features/apiKeys/categoryStore'
 import { authenticateApiKey, createD1ApiKeyStore, presentedApiKey, type ApiKeyContext, type ApiKeyDeps, type D1Like } from '@/features/apiKeys'
 import { resolveD1Binding } from '@/cms/db/connect'
@@ -179,9 +180,11 @@ export type Engine = {
   updateGlobal: (args: CommonOpts & { slug: string; data: Record<string, unknown>; expectedUpdatedAt?: string | null }) => Promise<Doc>
   login: (args: { collection: string; data: { email: string; password: string }; client?: SessionClient }) => Promise<{ user: AuthUserDoc; token?: string; exp?: number; twoFactorRequired?: boolean; pendingToken?: string; pendingBinding?: string }>
   /** Step two of a two-step sign-in: the pending token `login` returned plus an authenticator or backup code. */
-  loginSecondFactor: (args: { collection: string; data: { pendingToken: string; code: string; method?: 'email' | 'app' | 'passkey' }; client?: SessionClient; /** Server-only: set after a passkey assertion was verified for this user. */ passkeyVerifiedUserId?: number }) => Promise<{ user: AuthUserDoc; token?: string; exp?: number; trustedDevice?: { token: string; maxAgeSeconds: number } }>
+  loginSecondFactor: (args: { collection: string; data: { pendingToken: string; code: string; method?: 'email' | 'sms' | 'app' | 'passkey' }; client?: SessionClient; /** Server-only: set after a passkey assertion was verified for this user. */ passkeyVerifiedUserId?: number }) => Promise<{ user: AuthUserDoc; token?: string; exp?: number; trustedDevice?: { token: string; maxAgeSeconds: number } }>
   /** Emails the second-step code for a pending sign-in (the pending token proves the password step passed). */
   sendSecondFactorEmail: (args: { collection: string; data: { pendingToken: string }; client?: SessionClient }) => Promise<{ ok: boolean; message: string }>
+  /** Texts the second-step code for a pending sign-in, to the number confirmed on the account. */
+  sendSecondFactorSms: (args: { collection: string; data: { pendingToken: string }; client?: SessionClient }) => Promise<{ ok: boolean; message: string }>
   /** The account a still-valid pending token names, or null. */
   pendingTokenUser: (args: { pendingToken: string; client?: SessionClient }) => Promise<number | null>
   /** Session (or a pending second-factor token) for an already-proven identity - social login. Locked accounts are refused; two-step accounts still need their code. */
@@ -260,6 +263,7 @@ function buildAuthDb(): AuthDbOps {
     updateByID: (id, data) => updateUserAuthRow(id, data),
     sessions: defaultUserSessionStore,
     emailOtp: emailOtpOps,
+    smsOtp: smsOtpOps,
     trustedDevices: trustedDeviceOps,
     pendingTokens: pendingTokenOps,
   }
@@ -488,6 +492,7 @@ export function createEngine(): Engine {
     loginSecondFactor: (args) => authLoginSecondFactor(authDb, { pendingToken: args.data.pendingToken, code: args.data.code, method: args.data.method, passkeyVerifiedUserId: args.passkeyVerifiedUserId, secret, client: args.client }),
     pendingTokenUser: (args) => authPendingTokenUser(authDb, { pendingToken: args.pendingToken, secret, client: args.client }),
     sendSecondFactorEmail: (args) => authSendSecondFactorEmail(authDb, { pendingToken: args.data.pendingToken, secret, client: args.client }),
+    sendSecondFactorSms: (args) => authSendSecondFactorSms(authDb, { pendingToken: args.data.pendingToken, secret, client: args.client }),
     resetPassword: (args) => authResetPassword(authDb, { token: args.data.token, password: args.data.password, secret, client: args.client }),
     forgotPassword: (args) => authForgotPassword(authDb, { email: args.data.email.trim().toLowerCase(), expirationMs: args.expiration ?? 60 * 60 * 1000 }),
     auth: async (args) => {

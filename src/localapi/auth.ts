@@ -665,6 +665,7 @@ export type AuthUserRow = {
   twoFactorConfirmedAt?: string | null
   twoFactorLastUsedStep?: number | null
   twoFactorBackupHashes?: string | null
+  twoFactorPhone?: string | null
   /** How the account last signed in ('password', 'magic-link', 'email-code', 'passkey', or a social provider id) and when. Set by `finishLogin`. */
   lastLoginMethod?: string | null
   lastLoginAt?: string | null
@@ -682,7 +683,7 @@ export type AuthUserRow = {
  */
 export type AuthUserDoc = Omit<
   AuthUserRow,
-  'salt' | 'hash' | 'loginAttempts' | 'lockUntil' | 'resetPasswordToken' | 'resetPasswordExpiration' | 'sessions' | 'twoFactorSecret' | 'twoFactorConfirmedAt' | 'twoFactorLastUsedStep' | 'twoFactorBackupHashes'
+  'salt' | 'hash' | 'loginAttempts' | 'lockUntil' | 'resetPasswordToken' | 'resetPasswordExpiration' | 'sessions' | 'twoFactorSecret' | 'twoFactorConfirmedAt' | 'twoFactorLastUsedStep' | 'twoFactorBackupHashes' | 'twoFactorPhone'
 >
 
 /**
@@ -730,6 +731,8 @@ export type AuthDbOps = {
   sessions?: UserSessionStore
   /** Emailed six-digit codes as a second step. Absent: the email method is simply unavailable. */
   emailOtp?: EmailOtpOps
+  /** Texted six-digit codes as a second step. Absent, or Twilio not connected: the SMS method is simply unavailable. */
+  smsOtp?: SmsOtpOps
   /** "Remember this device". Absent: every sign-in asks for its code. */
   trustedDevices?: TrustedDeviceOps
   /** Single-use pending two-step tokens. Absent: a token can be used again until it expires. */
@@ -743,6 +746,13 @@ export type EmailOtpOps = {
   verify: (userId: number, code: string) => Promise<boolean>
   /** Emails a new code to the account address. */
   send: (user: { id: number; email: string }) => Promise<{ ok: boolean; message: string }>
+}
+
+export type SmsOtpOps = {
+  /** True when `code` is the live texted login code for this user. Consumes it. */
+  verify: (userId: number, code: string) => Promise<boolean>
+  /** Texts a new code to the number already confirmed on the account. */
+  send: (user: { id: number; phone: string }) => Promise<{ ok: boolean; message: string }>
 }
 
 export type TrustedDeviceOps = {
@@ -978,6 +988,7 @@ export function toAuthUserDoc(row: AuthUserRow): AuthUserDoc {
     twoFactorConfirmedAt: _twoFactorConfirmedAt,
     twoFactorLastUsedStep: _twoFactorLastUsedStep,
     twoFactorBackupHashes: _twoFactorBackupHashes,
+    twoFactorPhone: _twoFactorPhone,
     ...doc
   } = row
   return doc
@@ -1093,7 +1104,7 @@ export async function loginAsUser(db: AuthDbOps, args: LoginAsUserArgs): Promise
   return finishLogin(db, row, now, args.secret, undefined, args.client, args.session, args.method)
 }
 
-export type LoginSecondFactorArgs = { pendingToken: string; code: string; secret: string; client?: SessionClient; /** 'email' checks the emailed code instead of an authenticator or backup code. 'passkey' takes no code: it is accepted only when `passkeyVerifiedUserId` (set by the server after it checked the assertion) equals the pending token's user. */ method?: 'email' | 'app' | 'passkey'; /** Server-only. Never read from a request body. */ passkeyVerifiedUserId?: number }
+export type LoginSecondFactorArgs = { pendingToken: string; code: string; secret: string; client?: SessionClient; /** 'email' checks the emailed code instead of an authenticator or backup code. 'passkey' takes no code: it is accepted only when `passkeyVerifiedUserId` (set by the server after it checked the assertion) equals the pending token's user. */ method?: 'email' | 'sms' | 'app' | 'passkey'; /** Server-only. Never read from a request body. */ passkeyVerifiedUserId?: number }
 
 /**
  * Step two of a two-step sign-in. A wrong code counts toward the same
@@ -1122,7 +1133,8 @@ export async function loginWithSecondFactor(db: AuthDbOps, args: LoginSecondFact
     }
   }
   const emailOk = args.method === 'email' && db.emailOtp ? await db.emailOtp.verify(row.id, args.code).catch((): boolean => false) : false
-  const check = args.method === 'passkey' ? { ok: true } : args.method === 'email' ? { ok: emailOk } : await verifySecondFactor(db, row, args.code, { now })
+  const smsOk = args.method === 'sms' && db.smsOtp && row.twoFactorPhone ? await db.smsOtp.verify(row.id, args.code).catch((): boolean => false) : false
+  const check = args.method === 'passkey' ? { ok: true } : args.method === 'email' ? { ok: emailOk } : args.method === 'sms' ? { ok: smsOk } : await verifySecondFactor(db, row, args.code, { now })
   if (!check.ok) {
     const updated = await incrementAndCheckLock(db, row, now)
     if (isLocked(updated.lockUntil, now)) throw new LockedAuth()
@@ -1174,6 +1186,20 @@ export async function sendSecondFactorEmail(db: AuthDbOps, args: { pendingToken:
   checkLoginPermission(row, Date.now())
   if (!db.emailOtp || !requiresSecondFactor(row)) return { ok: false, message: 'Email codes are not available.' }
   return db.emailOtp.send({ id: row.id, email: row.email })
+}
+
+/**
+ * Texts the second-step code for a pending sign-in, to the number already confirmed on the account.
+ * Same proof as the emailed code. Refused when SMS is not wired or the account has no confirmed number.
+ */
+export async function sendSecondFactorSms(db: AuthDbOps, args: { pendingToken: string; secret: string; client?: SessionClient }): Promise<{ ok: boolean; message: string }> {
+  const claims = typeof args.pendingToken === 'string' ? verifyJWT(args.pendingToken, args.secret) : null
+  if (!claims || claims.purpose !== PENDING_PURPOSE || typeof claims.id !== 'number') throw new TwoFactorCodeError()
+  if (!pendingBindingHolds(claims, args.client?.pendingBinding)) throw new TwoFactorCodeError()
+  const row = await db.findByID(claims.id)
+  checkLoginPermission(row, Date.now())
+  if (!db.smsOtp || !requiresSecondFactor(row) || !row.twoFactorPhone) return { ok: false, message: 'Text codes are not available.' }
+  return db.smsOtp.send({ id: row.id, phone: row.twoFactorPhone })
 }
 
 /* -------------------------------------------------------------------------- */

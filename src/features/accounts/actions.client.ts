@@ -19,5 +19,7 @@ export const changeEmailAction: typeof import('./actions').changeEmailAction = r
 export const changePasswordAction: typeof import('./actions').changePasswordAction = rpc('features/accounts/actions', 'changePasswordAction') as never
 export const requestLoginAction: typeof import('./actions').requestLoginAction = rpc('features/accounts/actions', 'requestLoginAction') as never
 export const verifyCodeAction: typeof import('./actions').verifyCodeAction = rpc('features/accounts/actions', 'verifyCodeAction') as never
+export const requestPhoneCodeAction: typeof import('./actions').requestPhoneCodeAction = rpc('features/accounts/actions', 'requestPhoneCodeAction') as never
+export const verifyPhoneCodeAction: typeof import('./actions').verifyPhoneCodeAction = rpc('features/accounts/actions', 'verifyPhoneCodeAction') as never
 export const sendOwnConfirmationAction: typeof import('./actions').sendOwnConfirmationAction = rpc('features/accounts/actions', 'sendOwnConfirmationAction') as never
 export const confirmLinkAction: typeof import('./actions').confirmLinkAction = rpc('features/accounts/actions', 'confirmLinkAction') as never

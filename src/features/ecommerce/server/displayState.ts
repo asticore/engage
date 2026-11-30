@@ -7,11 +7,11 @@ import { pickSelected, type StorefrontCurrencyState } from '../lib/displayCurren
 import { listDisplayCurrencyRows, storefrontOptions } from './displayCurrencies'
 import { rawD1 } from './db'
 
-export async function loadDisplayState(base: string, cookieValue: string | undefined): Promise<StorefrontCurrencyState> {
+export async function loadDisplayState(base: string, cookieValue: string | undefined, domainHint?: string | null): Promise<StorefrontCurrencyState> {
   try {
     const d1 = await rawD1()
     const options = storefrontOptions(await listDisplayCurrencyRows(d1 as never), base)
-    return { base, selected: pickSelected(cookieValue, options), options }
+    return { base, selected: pickSelected(cookieValue, options) ?? pickSelected(domainHint, options), options }
   } catch {
     return { base, selected: null, options: [] }
   }

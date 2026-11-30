@@ -1615,6 +1615,17 @@ async function handleSecondFactorEmail(engine: Engine, collection: string, reque
   return Response.json({ ok: result.ok, message: result.message }, { status: result.ok ? 200 : 400 })
 }
 
+/** `POST /login-2fa-sms` - texts the second-step code to the number confirmed on the account. Same rules as the email route. */
+async function handleSecondFactorSms(engine: Engine, collection: string, request: Request): Promise<Response> {
+  const decision = hit(`two-factor-sms:${clientKey(request)}`, 5)
+  if (decision.limited) {
+    return Response.json({ errors: [{ name: 'TooManyRequests', message: 'Too many attempts. Wait a few minutes and sign in again.' }] }, { status: 429, headers: { 'Retry-After': String(decision.retryAfterSeconds) } })
+  }
+  const { data } = await readRequestBody(request)
+  const result = await engine.sendSecondFactorSms({ collection, data: { pendingToken: stringField(data, 'pendingToken') }, client: sessionClient(request) })
+  return Response.json({ ok: result.ok, message: result.message }, { status: result.ok ? 200 : 400 })
+}
+
 /**
  * `POST /login-2fa` - second step of a two-step sign-in: `{ pendingToken, code }`
  * (an authenticator code or a backup code). Same response as `/login` on success.
@@ -1639,7 +1650,8 @@ async function handleLoginSecondFactor(engine: Engine, collection: string, reque
 
   const { data } = await readRequestBody(request)
   try {
-    const method = stringField(data, 'method') === 'email' ? 'email' : 'app'
+    const asked = stringField(data, 'method')
+    const method = asked === 'email' ? 'email' : asked === 'sms' ? 'sms' : 'app'
     const client = { ...sessionClient(request), trustDevice: (data as Record<string, unknown>).trustDevice === true }
     const result = await engine.loginSecondFactor({ collection, data: { pendingToken: stringField(data, 'pendingToken'), code: stringField(data, 'code'), method }, client })
     await audit({ action: 'two-factor.verified', actorId: result.user.id, actorEmail: result.user.email, collectionSlug: collection, ...context }, settings).catch((): void => undefined)
@@ -1771,7 +1783,7 @@ async function handleUnlock(engine: Engine, collection: string, request: Request
 /* Dispatch                                                                    */
 /* -------------------------------------------------------------------------- */
 
-const AUTH_ROUTE_NAMES = new Set(['login', 'login-2fa', 'login-2fa-email', 'logout', 'me', 'refresh-token', 'forgot-password', 'reset-password', 'unlock'])
+const AUTH_ROUTE_NAMES = new Set(['login', 'login-2fa', 'login-2fa-email', 'login-2fa-sms', 'logout', 'me', 'refresh-token', 'forgot-password', 'reset-password', 'unlock'])
 
 /* -------------------------------------------------------------------------- */
 /* Versions: GET /:c/versions, GET /:c/versions/:id, POST /:c/versions/:id    */
@@ -2054,6 +2066,7 @@ export async function handleRestRequest(request: Request, slug: string[], engine
         if (seg === 'login') return await handleLogin(engine, collectionSlug, request)
         if (seg === 'login-2fa') return await handleLoginSecondFactor(engine, collectionSlug, request)
         if (seg === 'login-2fa-email') return await handleSecondFactorEmail(engine, collectionSlug, request)
+        if (seg === 'login-2fa-sms') return await handleSecondFactorSms(engine, collectionSlug, request)
         if (seg === 'logout') return await handleLogout(engine, collectionSlug, request)
         if (seg === 'refresh-token') return await handleRefreshToken(engine, collectionSlug, request)
         if (seg === 'forgot-password') return await handleForgotPassword(engine, collectionSlug, request)

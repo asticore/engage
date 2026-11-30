@@ -235,6 +235,19 @@ export const SiteSettings: GlobalConfig = {
         },
         { name: 'scrollProgress', type: 'checkbox', defaultValue: false, label: 'Scroll progress bar' },
         { name: 'revealOnScroll', type: 'checkbox', defaultValue: false, label: 'Fade content in as it scrolls into view' },
+        { name: 'preloader', type: 'checkbox', defaultValue: false, label: 'Loading screen until the page has loaded' },
+        {
+          name: 'preloaderSpinner',
+          type: 'select',
+          defaultValue: 'ring',
+          label: 'Loading screen style',
+          admin: { description: 'Shown only while the loading screen is on. Fades out after the page loads. Skipped for search engines.' },
+          options: [
+            { label: 'Ring', value: 'ring' }, { label: 'Dots', value: 'dots' }, { label: 'Bars', value: 'bars' },
+            { label: 'Pulse', value: 'pulse' }, { label: 'Orbit', value: 'orbit' }, { label: 'Wave', value: 'wave' },
+            { label: 'Square', value: 'square' },
+          ],
+        },
         {
           name: 'hideNativeCursor',
           type: 'checkbox',

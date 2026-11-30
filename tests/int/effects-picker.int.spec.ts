@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { applyEffect, currentEffect, EFFECT_CATALOG, effectById, readEffectOptions } from '@/features/effects/catalog'
+import { applyEffect, applySkeleton, currentEffect, currentSkeleton, EFFECT_CATALOG, effectById, readEffectOptions } from '@/features/effects/catalog'
 
 describe('effects picker model', () => {
   it('lists the Spark effects with unique ids and classes, including diagrams and every chart type', () => {
@@ -34,5 +34,16 @@ describe('effects picker model', () => {
     expect(applyEffect({}, 'toast', { duration: '4\nx|y' }).customAttrs).toBe('data-spark-duration|4 x y')
     const eight = 'a b c d e f g h'
     expect(applyEffect({ cssClasses: eight }, 'shimmer').cssClasses?.split(' ')).toHaveLength(8)
+  })
+})
+
+describe('Shine skeleton placeholder', () => {
+  it('adds, swaps and removes the skeleton classes and keeps other classes', () => {
+    const on = applySkeleton('hero', 'skeleton-card')
+    expect(on).toBe('hero skeleton skeleton-card')
+    expect(currentSkeleton(on)).toBe('skeleton-card')
+    expect(applySkeleton(on, 'skeleton-text')).toBe('hero skeleton skeleton-text')
+    expect(applySkeleton(on, '')).toBe('hero')
+    expect(applySkeleton('skeleton skeleton-text', '')).toBeUndefined()
   })
 })

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { ASSET_PRESETS, SHINE_CSS_FALLBACK, SHINE_CSS_INTEGRITY, SHINE_CSS_URL, SPARK_BASE_URL, SPARK_FALLBACK_BASE, SPARK_LOADER_INTEGRITY } from '@/features/frontendAssets/builtin'
+import { ASSET_PRESETS, SHINE_CSS_FALLBACK, SHINE_CSS_INTEGRITY, SHINE_CSS_URL, SHINE_WIDGETS_CSS_FALLBACK, SHINE_WIDGETS_CSS_INTEGRITY, SHINE_WIDGETS_CSS_URL, SPARK_BASE_URL, SPARK_FALLBACK_BASE, SPARK_LOADER_INTEGRITY } from '@/features/frontendAssets/builtin'
 import { assetCspAdditions, assetsFor, cleanUrl, extendPolicy, MAX_ASSETS, normaliseAssets, validateAssets } from '@/features/frontendAssets/config'
 
 const sri = (file: string): string => `sha384-${createHash('sha384').update(readFileSync(join(process.cwd(), 'public', file))).digest('base64')}`
@@ -18,6 +18,8 @@ describe('Shine and Spark release references', () => {
   it('the bundled fallback copies match the integrity hashes', () => {
     expect(sri(SHINE_CSS_FALLBACK)).toBe(SHINE_CSS_INTEGRITY)
     expect(sri(`${SPARK_FALLBACK_BASE}spark.auto.min.js`)).toBe(SPARK_LOADER_INTEGRITY)
+    expect(sri(SHINE_WIDGETS_CSS_FALLBACK)).toBe(SHINE_WIDGETS_CSS_INTEGRITY)
+    expect(SHINE_WIDGETS_CSS_URL).toMatch(/shine@[0-9a-f]{40}\/dist\/shine-widgets\.min\.css$/)
   })
   it('the public stylesheet no longer bundles Shine', () => {
     const css = readFileSync(join(process.cwd(), 'src/app/(frontend)/styles.css'), 'utf8')

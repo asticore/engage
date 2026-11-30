@@ -28,6 +28,7 @@ import { passkeySignInAvailable } from '../passkeysWiring'
 import { LastUsedBadge } from './LastUsedBadge'
 import { PlaceCaptcha } from '@/features/security/PlaceCaptcha'
 import { inspectLink, safeLandingPath } from '@/features/passwordless'
+import { phoneSignInAvailable } from '../phoneSignInWiring'
 import { requestClient } from '../session'
 import { accountTexts } from '../portalCopy'
 import { passwordHintSay, socialMessageText } from '../messages'
@@ -76,6 +77,7 @@ export const SignInScreen: React.FC<{
   // Off unless the owner switched passkeys on. Existing sign-in screens render exactly as before.
   const passkey = await passkeySignInAvailable(engine, place)
   const passwordOpen = await passwordOpenFor(engine, place)
+  const phoneSignIn = await phoneSignInAvailable(place)
   const usernameSignIn = await getSecuritySettings(engine as never).then((v) => v.usernameSignIn.enabled, (): boolean => false)
 
   const sso = await ssoAvailable()
@@ -87,7 +89,7 @@ export const SignInScreen: React.FC<{
         </p>
       )}
       <LastUsedBadge>
-        <SignInForm next={safeNext} justReset={justReset} initialPendingToken={pending} passwordless={passwordless} passkey={passkey} usernameSignIn={usernameSignIn} place={place} passwordOpen={passwordOpen} captcha={<PlaceCaptcha place="signIn" />} />
+        <SignInForm next={safeNext} justReset={justReset} initialPendingToken={pending} passwordless={passwordless} phoneSignIn={phoneSignIn} passkey={passkey} usernameSignIn={usernameSignIn} place={place} passwordOpen={passwordOpen} captcha={<PlaceCaptcha place="signIn" />} />
         {!pending && oneTap && place === 'account' ? <GoogleOneTap next={safeNext} /> : null}
         {!pending && (
           <SocialButtons

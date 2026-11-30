@@ -40,6 +40,8 @@ export type LoopGridSettings = {
   count: number
   columns: number
   pagination: boolean
+  /** Pager style: numbered pages (default) or a Load more link that shows more cards on the same page. */
+  loadMore: boolean
   /** The URL parameter that carries this grid's page number (`page` unless the grid sets its own). */
   pageParam: string
   linkCards: boolean
@@ -62,6 +64,7 @@ export function parseLoopGridSettings(p: Record<string, unknown>): LoopGridSetti
     count: Math.round(num(p.count, 9, 1, 48)),
     columns: Math.round(num(p.columns, 3, 1, 4)),
     pagination: flag(p.pagination, false),
+    loadMore: flag(p.loadMore, false),
     pageParam: loopPageParam(p.pageParam),
     linkCards: flag(p.linkCards, true),
     display: p.display === 'carousel' ? 'carousel' : 'grid',

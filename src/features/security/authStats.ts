@@ -5,7 +5,7 @@ import { lastDays } from '@/views/dashboard/dashboardData'
  * over rows of (action, created_at), so it is easy to test; `loadAuthStats` does the one read.
  */
 
-export type AuthRow = { action: string; created_at: string }
+export type AuthRow = { action: string; created_at: string; detail?: string | null }
 export type AuthStats = {
   days: { day: string; failed: number; success: number }[]
   methods: { id: string; label: string; count: number }[]
@@ -20,10 +20,22 @@ const METHODS: Record<string, string> = {
   'passkey.login': 'Passkey',
 }
 
+const PROVIDERS: Record<string, string> = { google: 'Google', github: 'GitHub', apple: 'Apple', discord: 'Discord', microsoft: 'Microsoft', facebook: 'Facebook' }
+
+/** Social sign-ins are split by provider when the audit detail names one ("google: signed in"); other rows stay under plain "Social". */
+function methodKey(row: AuthRow): { id: string; label: string } {
+  if (row.action === 'social.login') {
+    const provider = /^([a-z]+):/.exec(String(row.detail ?? ''))?.[1]
+    if (provider && PROVIDERS[provider]) return { id: `social.login:${provider}`, label: `Social: ${PROVIDERS[provider]}` }
+  }
+  return { id: row.action, label: METHODS[row.action] }
+}
+
 export function buildAuthStats(rows: readonly AuthRow[], days: number, now: Date): AuthStats {
   const list = lastDays(days, now)
   const byDay = new Map(list.map((day) => [day, { day, failed: 0, success: 0 }]))
   const methods = new Map<string, number>()
+  const labels = new Map<string, string>()
   let failedTotal = 0
   let successTotal = 0
   for (const row of rows) {
@@ -35,12 +47,14 @@ export function buildAuthStats(rows: readonly AuthRow[], days: number, now: Date
     } else if (METHODS[row.action]) {
       bucket.success += 1
       successTotal += 1
-      methods.set(row.action, (methods.get(row.action) ?? 0) + 1)
+      const key = methodKey(row)
+      labels.set(key.id, key.label)
+      methods.set(key.id, (methods.get(key.id) ?? 0) + 1)
     }
   }
   return {
     days: list.map((d) => byDay.get(d)!),
-    methods: [...methods].map(([id, count]) => ({ id, label: METHODS[id], count })).sort((a, b) => b.count - a.count),
+    methods: [...methods].map(([id, count]) => ({ id, label: labels.get(id) ?? id, count })).sort((a, b) => b.count - a.count),
     failedTotal,
     successTotal,
   }
@@ -53,7 +67,7 @@ export async function loadAuthStats(db: D1Like, days: number, now: Date): Promis
   try {
     const since = `${lastDays(days, now)[0]}T00:00:00.000Z`
     const { results } = await db
-      .prepare("SELECT action, created_at FROM `eg_audit_log` WHERE created_at >= ? AND action IN ('login.success','login.failed','social.login','passwordless.login','passkey.login') ORDER BY created_at DESC LIMIT 20000")
+      .prepare("SELECT action, created_at, detail FROM `eg_audit_log` WHERE created_at >= ? AND action IN ('login.success','login.failed','social.login','passwordless.login','passkey.login') ORDER BY created_at DESC LIMIT 20000")
       .bind(since)
       .all()
     return buildAuthStats((results ?? []) as AuthRow[], days, now)

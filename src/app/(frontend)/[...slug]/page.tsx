@@ -118,7 +118,7 @@ export default async function BuiltPage({
   }
   const audioConfig = normalisePageAudio(audioGroup, audioMediaUrl)
 
-  setBlockContext({ page: { title: page.title }, path: currentPath })
+  setBlockContext({ page: { title: page.title }, commentRef: { type: 'page', id: Number(page.id) }, path: currentPath })
   return (
     <div className="built-page">
       <AdsPageScope collection="pages" noAds={(page as { noAds?: boolean }).noAds} />

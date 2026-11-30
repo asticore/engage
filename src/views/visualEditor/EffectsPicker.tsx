@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 
-import { applyEffect, currentEffect, effectById, EFFECT_CATALOG, readEffectOptions } from '@/features/effects/catalog'
+import { applyEffect, applySkeleton, currentEffect, currentSkeleton, effectById, EFFECT_CATALOG, readEffectOptions, SKELETON_SHAPES } from '@/features/effects/catalog'
 import { readSuggestedEffect } from '@/features/effects/suggested'
 
 /**
@@ -62,6 +62,14 @@ export const EffectsPicker: React.FC<{
           )}
         </div>
       ))}
+      <div className="ve-row">
+        <label className="ve-row__label" htmlFor="ve-skeleton-picker">Placeholder (Shine)</label>
+        <select id="ve-skeleton-picker" value={currentSkeleton(cssClasses)} onChange={(e) => onChange({ cssClasses: applySkeleton(cssClasses, e.target.value), customAttrs })}>
+          <option value="">None</option>
+          {SKELETON_SHAPES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+        </select>
+        <p className="ve-row__help">A grey loading shape. Adds the classes <code>skeleton</code> and the shape class.</p>
+      </div>
     </div>
   )
 }
