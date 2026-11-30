@@ -1709,6 +1709,13 @@ Every bulk create batch is now stored (last 30, in `eg_kv` key `bulk-create-hist
 
 **Where to find it:** Settings, Bulk create, Recent batches. Code: `src/features/bulkCreate/history.ts`, `run.ts`, `/api/admin-bulk-create`.
 
+#### COM-063 · Bulk create screen in all languages, template choice settled (11g)
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11g leftovers)_
+
+The Bulk create screen (Settings, Bulk create) text comes from the admin strings in all 13 languages. Template choice stays pages only: posts have no template, and a product's layout is its own block builder, so there is nothing to pick at creation. Nothing left open for 11g except the AI first draft (a live check, needs AI keys).
+
+
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
 
@@ -4011,6 +4018,7 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 - [STY-020](#sty-020) Task 25 style picks and site defaults for charts, maps and effects
 - [COM-061](#com-061) Task 30 donation extras: monthly toggle, campaign total, tax receipt
 - [COM-062](#com-062) Task 30 bulk create batch history and 30 day undo
+- [COM-063](#com-063) Task 30 bulk create screen translated, template choice settled
 
 - [COM-060](#com-060) Task 30 product editor tabs and first-product checklist
 
