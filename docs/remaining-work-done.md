@@ -3248,6 +3248,8 @@ _Date: 23 Nov 2026_
 
 - 30 Nov 2026: engage-templates repo applied schema version 2 (templates repo PR 2): kinds `site-template`, `loop`, `popup`, `siteKind`, `$loop`, theme pairs, `colourSet`, `parameters`, bundled pictures, five examples. Engage reads `meta.parameters` and shows them as a small form before insert (`src/features/templateRepos/parameters.ts`, `/api/template-libraries/use` `values`, `TemplateBrowser.tsx`). **Where to find it:** visual editor Templates tab, a library item with inputs.
 
+- 30 Nov 2026: Find a design (Templates hub > Suggested missing). Pick what to build (header, footer, shop or blog archive, single product, post or event, 404, search, loop, popup), say what you like and optionally give a site address; the assistant ranks up to three matching examples from your template libraries (it never writes markup; picks become switched-off drafts in the visual builder on your theme). Likes, notes and sites are remembered in `eg_design_taste` (migration `20270402_100000_design_taste`) and can be cleared. Code in `src/features/designAssist/`, route `/api/admin-design-assist`, UI `FindDesign.tsx`. Task 14 closed. **Where to find it:** Templates > Find a design.
+
 #### BLD-052 · Task 13 container layout: gaps, unit widths, overflow, tag, block order (23 Nov 2026)
 
 _Date: 23 Nov 2026_

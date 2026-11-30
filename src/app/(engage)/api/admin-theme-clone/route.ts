@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { getAdminContext } from '@/admin/auth'
-import { assertSafe } from '@/features/dam/importUrl'
 import { adminRequestRefusal } from '@/features/forms/origin'
 import { extractThemeFromText } from '@/features/themeStyles/cloneSite'
+import { readSiteText } from '@/features/themeStyles/readSite'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,17 +11,6 @@ const NO_STORE = { 'Cache-Control': 'no-store' }
 const PAGE_LIMIT = 400_000
 const SHEET_LIMIT = 300_000
 const MAX_SHEETS = 3
-
-/** Reads at most `limit` characters of a text response, following no redirects (a redirect could point at a local host). */
-async function readText(url: URL, limit: number): Promise<string> {
-  assertSafe(url)
-  const res = await fetch(url, { redirect: 'manual', headers: { Accept: 'text/html,text/css' }, signal: AbortSignal.timeout(8000) })
-  if (!res.ok) throw new Error(`The site answered ${res.status}.`)
-  const type = res.headers.get('content-type') ?? ''
-  if (!/text\/(html|css)|application\/xhtml/i.test(type)) throw new Error('That address did not return a web page.')
-  const text = await res.text()
-  return text.slice(0, limit)
-}
 
 /**
  * POST /api/admin-theme-clone { url }: reads a public web page and its first stylesheets and returns a proposed palette,
@@ -42,7 +31,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     } catch {
       return NextResponse.json({ ok: false, error: 'Enter the full address, starting with https://.' }, { status: 400, headers: NO_STORE })
     }
-    const html = await readText(page, PAGE_LIMIT)
+    const html = await readSiteText(page, PAGE_LIMIT)
     let text = html
     const sheets = [...html.matchAll(/<link[^>]+rel=["']stylesheet["'][^>]*>/gi)]
       .map((m) => /href=["']([^"']+)["']/i.exec(m[0])?.[1])
@@ -50,7 +39,7 @@ export async function POST(request: NextRequest): Promise<Response> {
       .slice(0, MAX_SHEETS)
     for (const href of sheets) {
       try {
-        text += `\n${await readText(new URL(href, page), SHEET_LIMIT)}`
+        text += `\n${await readSiteText(new URL(href, page), SHEET_LIMIT)}`
       } catch {
         // A stylesheet that cannot be read (another host, blocked, too slow) is skipped; the page's own styles still count.
       }
