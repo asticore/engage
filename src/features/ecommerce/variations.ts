@@ -35,6 +35,12 @@ export type VariationRow = {
   stockStatus?: StockStatus | null
   image?: number | { id: number } | null
   weight?: number | null
+  /** Packaging overrides for this option (lib/packaging.ts effectivePackaging). */
+  unitsPerCarton?: number | null
+  cartonsPerPallet?: number | null
+  sellInMultiplesOf?: string | null
+  roundUp?: boolean | null
+  minCartons?: number | null
   length?: number | null
   width?: number | null
   height?: number | null

@@ -1654,6 +1654,50 @@ _Date: 30 Nov 2026_
 
 **Where to find it:** hourly job `pollTracking` in `src/features/ecommerce/server/tracking.ts`; order timeline in admin and `/account/orders/<id>`
 
+<a id="com-058"></a>
+#### COM-058 · Carton wording in cart, account, refund panel and manifest
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11a leftovers)_
+
+Lines sold by the carton or pallet now read "2 cartons (24 units)" instead of a bare unit count: storefront cart and mini cart show "(2 cartons)" beside the quantity (`cartonNote` in `components/CartParts.tsx`), the account order page and the order edit refund panel use `describeQuantity`, and the printable order manifest carries `cartonSize` from the order snapshot. The CSV manifest stays in units. Order emails never printed line quantities, so nothing changed there. Invoice and packing slip already did this.
+
+**Where to find it:** a product with units per carton and Sell in multiples of carton, in the cart, /account/orders/<id>, an order's refund panel and the manifest print.
+
+<a id="com-059"></a>
+#### COM-059 · Carton and pallet packaging per variation
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11a leftovers)_
+
+Each variation can set its own units per carton, cartons per pallet, sell in multiples of (Same as product by default), round up and minimum cartons; anything left blank follows the product (`effectivePackaging` in `lib/packaging.ts`). The cart check (`resolveCartLine`), round-up on add (`cartHooks.ts`), the order line carton size (`pricing.ts`), the product page quantity box (per-option `qtyLimits` in `storefront.ts`, used by `ProductPurchase.tsx`) and the cart wording all use the chosen option's packaging. Migration `20270329_100000_variation_packaging` adds the columns to the variation table and its version copy. Help text translated into the twelve other languages. Test: `tests/int/packaging-quantity.int.spec.ts`.
+
+**Where to find it:** a variable product, Variations, an option's carton fields.
+
+<a id="com-060"></a>
+#### COM-060 · Product editor tabs and first-product checklist (11j)
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11j)_
+
+The product editor groups its option cards into tabs: General (name fields, attributes, variations, bundle and kit contents, donation), Pricing (pricing, quantity limits, order bump, bids), Inventory (stock, service, pre-order), Shipping (shipping and tax, downloads), Packaging, and Advanced (everything else). Every tab stays mounted so unsaved edits survive switching. A new product shows a four-step checklist. Tab names and checklist text are translated into the twelve other languages. Field labels and help text were already plain language with tooltips. Code: `src/admin/views/ProductTabs.tsx`, wired in `EditForm.tsx`, styles in `edit-collapse.css`, test `tests/int/product-tabs.int.spec.ts`. Left as accepted: advanced cards still show for every product type (their own conditions already hide the ones that do not apply); Composite (11b) is already built (COM-034); save for later is not offered for kit lines or lines with add-ons.
+
+**Where to find it:** /admin/collections/products/create and any product.
+
+<a id="com-061"></a>
+#### COM-061 · Donation extras: monthly toggle, campaign total, tax receipt (11i)
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11i leftovers)_
+
+A donation product can name a monthly donation product (Donation group, Make it monthly product, a second donation that is a subscription); the donate box then shows a Make it monthly tick box and adds that product at the chosen amount. With a campaign name the product page shows how much the campaign has raised (paid donation lines of every product with that campaign, `campaignRaised` in `shopReports/queries.ts`), and a progress bar and "raised of goal" when a goal is set. The account order page links to Print donation receipt (`/account/orders/<id>/receipt`): a printable receipt for the signed-in customer's own order listing only the donation lines, the campaign and each product's receipt wording (`donationReceiptOrder` in `lib/donations.ts`, reusing the invoice layout with the Receipt title). New text translated into the twelve other languages. No migration (a many-to-one list, stored in the relationship table, because the product version table is at D1's column limit). Tests in `tests/int/donations.int.spec.ts`. The goal progress bar as a visual-editor commerce widget stays with Task 29d.
+
+**Where to find it:** a donation product (Donation group), its product page, and /account/orders/<id> after a donation.
+
+#### COM-062 · Bulk create batch history and longer undo (11g)
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11g leftovers)_
+
+Every bulk create batch is now stored (last 30, in `eg_kv` key `bulk-create-history`). Settings, Bulk create shows a Recent batches list with an Undo button per batch that still works after a reload. Undo removes drafts that are unpublished and either under a day old, or under 30 days old and never edited since they were made. Edited or published drafts are kept and reported.
+
+**Where to find it:** Settings, Bulk create, Recent batches. Code: `src/features/bulkCreate/history.ts`, `run.ts`, `/api/admin-bulk-create`.
+
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
 
@@ -2154,6 +2198,14 @@ _Date: 29 Nov 2026 · Original group: Task 16 (35d)_
 
 **Where to find it:** tests/int/hardcoded-english.int.spec.ts (run with the unit tests)
 
+<a id="i18n-018"></a>
+#### I18N-018 · Wholesale, packaging and pickup field text in all languages
+
+_Date: 29 Nov 2026 · Original group: Task 30 (commerce gaps)_
+
+Labels and tooltips for the Wholesale mode fields in Shop switches, the Wholesale only product checkbox, the Packaging fields (units per carton, cartons per pallet, sell in multiples of, round up, minimum cartons) and the Ready for pickup order fields (`label.field.*`, `desc.field.*`) are now translated into the twelve other languages. `public/ui-strings/*.json` regenerated with `node scripts/gen-ui-strings.mjs`. The Ready for pickup filter on the Orders list already existed.
+
+**Where to find it:** /admin/globals/shop-extra-settings (Wholesale mode), a product's Packaging group, an order's sidebar, with the admin language changed.
 <a id="cat-aff"></a>
 ### AFF: Affiliates, agencies and franchising
 
@@ -3181,6 +3233,8 @@ _Date: 23 Nov 2026_
 **Where to find it:** Templates > Examples; Templates (New loop, Create now); Theme styles (Domains, Clone a site, Theme guide, edit buttons, sample homepage)
 
 ##<a id="bld-052"></a>
+- 29 Nov 2026: Load more option for the Loop grid and New loop archive (`loadMore` prop, no scripts, shows all cards up to the requested page). **Where to find it:** Templates > New loop, Load more checkbox; Loop grid options.
+
 #### BLD-052 · Task 13 container layout: gaps, unit widths, overflow, tag, block order (23 Nov 2026)
 
 _Date: 23 Nov 2026_
@@ -3503,6 +3557,16 @@ The form block's look gains per-form colour options in the form's settings (Look
 
 **Where to find it:** Visual editor, Form settings, Look (Focus border, Label, Button background, and the other colour boxes)
 <a id="bld-090"></a>
+#### BLD-096 · Task 20 Talk to a selected element in the visual builder (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 20, merged with Task 15 34i_
+
+Reviewed what existed: Build with AI already edited any selected element (BLD-066), refined by chat, showed progress, and inserted as one undo step. Merged into one design with three additions. **Explain with an example:** a new `explain` action on `/api/admin-ai-builder`; the answer is plain text (tags, code fences and length stripped by `cleanExplainReply`), shown in the panel and never inserted, so nothing on the page changes. **Where new sections go:** with an element selected, the section mode asks End of page, After the selection or Inside the selection (a section only); `placementTarget` picks the spot and `aiInsertNear` in `VisualEditor.tsx` inserts it as one undo step with the same lock rules. **Rules:** the same permission check as the rest of the builder (admins or pages update; 401 and 403 refuse before any call), the monthly spend cap, usage and audit counts, and draft-only (the editor holds changes until saved). Effects stay inside the Spark and Shine elements and settings the guide lists; the validator drops anything else. Tests: `tests/int/ai-selection-chat-task20.int.spec.ts`.
+
+**Where to find it:** Visual editor > Build with AI (or select an element > Edit with AI) > Explain with an example, and Where should the new section go?
+
+**Live check:** select a Heading with an AI key connected, ask "What does Align do? Give an example" and see text only; choose After the selection and build a section: it lands below the heading's section; Undo removes it.
+
 #### BLD-090 · Task 3 Before and after and Popup elements, Spark and Shine audit closed (28 Nov 2026)
 
 _Date: 28 Nov 2026 · Original group: Task 3, 40d_
@@ -3921,6 +3985,15 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 
 ### 30 Nov 2026
 
+- [COM-061](#com-061) Task 30 donation extras: monthly toggle, campaign total, tax receipt
+- [COM-062](#com-062) Task 30 bulk create batch history and 30 day undo
+
+- [COM-060](#com-060) Task 30 product editor tabs and first-product checklist
+
+- [COM-059](#com-059) Task 30 carton and pallet packaging per variation
+
+- [COM-058](#com-058) Task 30 carton wording in cart, account, refund panel and manifest
+
 - [FRM-013](#frm-013) Task 39 comments closed: pages, products, element, own edit, report, paging, notices, ban list
 
 ### 29 Nov 2026
@@ -3930,6 +4003,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [MED-012](#med-012) Task 41 closed: Media stays a CMS asset library, full DAM dropped
 - [MED-011](#med-011) Media share link password limit and rendition browser cache
 - [INT-020](#int-020) Task 11 11x Weather element uses the saved weather connection
+- [I18N-018](#i18n-018) Task 30 wholesale, packaging and pickup field text in all languages
 - [I18N-014](#i18n-014) Task 16 regions: domain currency, region choice
 - [I18N-015](#i18n-015) Task 16 more translatable text
 - [I18N-016](#i18n-016) Task 16 email wording per language
@@ -3939,6 +4013,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ### 28 Nov 2026
 
 - [I18N-013](#i18n-013) Task 2 promo badge field descriptions
+- [BLD-096](#bld-096) Task 20 Talk to a selected element: explain, placement, rules
 - [BLD-094](#bld-094) Task 18 dynamic link and image sources
 - [BLD-095](#bld-095) Task 19 Scroll-linked motion and page loading screen
 - [BLD-090](#bld-090) Task 3 Before and after and Popup elements, Spark and Shine audit closed

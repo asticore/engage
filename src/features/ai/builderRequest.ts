@@ -31,7 +31,7 @@ export const BUILDER_REQUEST_LIMITS = {
 
 export const BUILDER_PROVIDER_LABELS: Record<AiProvider, string> = { claude: 'Claude', openai: 'OpenAI' }
 
-export type BuilderAction = 'plan' | 'build'
+export type BuilderAction = 'plan' | 'build' | 'explain'
 
 export type BuilderRequest = {
   action: BuilderAction
@@ -59,13 +59,13 @@ const isPlain = (value: unknown): value is Record<string, unknown> => Boolean(va
 
 const PROVIDERS: readonly AiProvider[] = ['claude', 'openai']
 const MODES: readonly BuilderMode[] = ['section', 'page', 'edit']
-const ACTIONS: readonly BuilderAction[] = ['plan', 'build']
+const ACTIONS: readonly BuilderAction[] = ['plan', 'build', 'explain']
 
 /** Reads and limits one request body. Every failure is a 400 with a message the admin can act on. */
 export function parseBuilderRequest(body: unknown): ParsedRequest {
   if (!isPlain(body)) return { ok: false, error: 'Send JSON with an action, a provider, a mode and a brief.' }
   const { action, provider, mode } = body
-  if (!ACTIONS.includes(action as BuilderAction)) return { ok: false, error: 'Choose plan or build.' }
+  if (!ACTIONS.includes(action as BuilderAction)) return { ok: false, error: 'Choose plan, build or explain.' }
   if (!PROVIDERS.includes(provider as AiProvider)) return { ok: false, error: 'Choose Claude or OpenAI.' }
   if (!MODES.includes(mode as BuilderMode)) return { ok: false, error: 'Choose a section, a page or an edit.' }
 
@@ -122,7 +122,7 @@ export function parseBuilderRequest(body: unknown): ParsedRequest {
 
   let selection: unknown
   let selectionText: string | undefined
-  if (mode === 'edit') {
+  if (mode === 'edit' || (action === 'explain' && body.selection !== undefined && body.selection !== null)) {
     if (body.selection === undefined || body.selection === null) return { ok: false, error: 'Select a section to edit first.' }
     if (typeof body.selection !== 'object') return { ok: false, error: 'The selected section is not valid.' }
     selectionText = JSON.stringify(body.selection)
@@ -220,6 +220,31 @@ const BUILD_INSTRUCTIONS = [
   SHARED_RULES,
 ].join('\n')
 
+const EXPLAIN_INSTRUCTIONS = [
+  'EXPLAINING',
+  'The admin is asking a question about their page or about one setting. Answer in plain text only: short paragraphs, no JSON, no HTML, no code fence.',
+  'Say what the setting or element does and what changes on the page. When it helps, give one short worked example with concrete values (for example "set Columns to 3 and the cards sit side by side on desktop").',
+  'Use only settings and elements that exist in the guide above. If <selection> is given, explain that element. Do not change anything; this is an answer, not an edit.',
+  'Keep the answer under 250 words.',
+  SHARED_RULES,
+].join('\n')
+
+export const EXPLAIN_MAX_CHARS = 2500
+
+export function explainSystemPrompt(ctx: GuideContext): string {
+  return `${buildGuide(ctx)}\n\n${EXPLAIN_INSTRUCTIONS}`
+}
+
+/** Reads an explain reply: plain text only. Tags are removed and the length is capped, so it is safe to show as text. */
+export function cleanExplainReply(text: string): string {
+  const stripped = text
+    .replace(/```[a-z]*\n?/gi, '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/\u0000/g, '')
+    .trim()
+  return stripped.length > EXPLAIN_MAX_CHARS ? `${stripped.slice(0, EXPLAIN_MAX_CHARS).trimEnd()}...` : stripped
+}
+
 export function planSystemPrompt(ctx: GuideContext): string {
   return `${buildGuide(ctx)}\n\n${PLAN_INSTRUCTIONS}`
 }
@@ -245,7 +270,9 @@ export function requestText(req: BuilderRequest, action: BuilderAction): string 
     parts.push(`<outline>\n${neutral(JSON.stringify(req.outline))}\n</outline>`)
   }
   if (req.selectionText !== undefined) {
-    parts.push(`<selection>\n${neutral(req.selectionText)}\n</selection>\nReturn the full replacement for this section.`)
+    parts.push(
+      `<selection>\n${neutral(req.selectionText)}\n</selection>` + (action === 'explain' ? '' : '\nReturn the full replacement for this section.'),
+    )
   }
   if (req.history.length > 0) {
     const lines = req.history.map((item) => `${item.role === 'user' ? 'Admin' : 'You'}: ${neutral(item.text)}`).join('\n')
@@ -256,7 +283,7 @@ export function requestText(req: BuilderRequest, action: BuilderAction): string 
       `<current>\n${neutral(req.currentText)}\n</current>\nThe brief above is a follow-up change to the result in <current>. Return the full updated result in the same format, keeping everything the brief does not change.`,
     )
   }
-  parts.push(action === 'plan' ? 'Plan the content now.' : 'Build the content now.')
+  parts.push(action === 'plan' ? 'Plan the content now.' : action === 'explain' ? 'Answer the question in the brief now.' : 'Build the content now.')
   return parts.join('\n\n')
 }
 

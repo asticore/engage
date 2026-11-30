@@ -12,7 +12,7 @@ import { PREORDER_STOCK_MESSAGE, preorderInfo, type PreorderInfo } from './lib/p
 import { normaliseAddOnDefs, type AddOnView } from './lib/addOns'
 import { serviceDetails } from './lib/service'
 import { donationView, withDonationAddOns, type DonationView } from './lib/donations'
-import { packagingLimits } from './lib/packaging'
+import { effectivePackaging, packagingLimits } from './lib/packaging'
 
 export type VariationView = {
   id: string
@@ -27,6 +27,8 @@ export type VariationView = {
   sku: string | null
   imageUrl: string | null
   preorder: PreorderInfo
+  /** Set when this option has its own carton or pallet packaging: the quantity box uses it instead of the product's. */
+  qtyLimits?: { min: number; max: number | null; step: number }
 }
 
 import { outboundHref } from './outboundShared'
@@ -119,6 +121,14 @@ export function buildProductView(product: ProductInput, now: Date = new Date(), 
               sku: variation.sku || product.sku || null,
               imageUrl: imageUrlOf(variation.image, media),
               preorder,
+              ...(hasOwnPackaging(variation)
+                ? {
+                    qtyLimits: {
+                      ...packagingLimits(effectivePackaging(product, variation), typeof product.minQty === 'number' && product.minQty >= 1 ? Math.floor(product.minQty) : 1),
+                      max: typeof product.maxQty === 'number' && product.maxQty >= 1 ? Math.floor(product.maxQty) : null,
+                    },
+                  }
+                : {}),
             }
           })
       : []
@@ -198,4 +208,9 @@ export function offersJsonLd(view: ProductView, currency = 'AUD', url?: string):
   }
   const status = view.preorder?.active ? 'https://schema.org/PreOrder' : availability(view.stockStatus)
   return { '@type': 'Offer', priceCurrency: currency, price: view.price, availability: status, ...(url ? { url } : {}) }
+}
+
+/** True when a variation sets any packaging of its own. */
+function hasOwnPackaging(variation: VariationRow): boolean {
+  return Boolean(variation.unitsPerCarton || variation.cartonsPerPallet || variation.minCartons || variation.roundUp || (variation.sellInMultiplesOf && variation.sellInMultiplesOf !== 'inherit'))
 }

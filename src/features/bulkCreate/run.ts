@@ -8,8 +8,19 @@ export type BulkEngine = {
   delete: (a: Record<string, unknown>) => Promise<unknown>
 }
 
-/** How long after creating a draft the batch can still be undone. A published or edited-by-hand-later draft is never undone. */
+/** For a day after creating a draft the batch can always be undone (while it is still a draft). A published draft is never undone. */
 export const UNDO_WINDOW_MS = 24 * 3_600_000
+/** After that, a batch from the saved history can still be undone for this long, only for drafts nobody has edited since. */
+export const UNDO_UNTOUCHED_WINDOW_MS = 30 * 24 * 3_600_000
+/** A draft saved within this long of being created counts as not edited by hand (the create itself saves more than once). */
+export const UNTOUCHED_SLACK_MS = 2 * 60_000
+
+/** True when the draft's last save is about when it was made: nobody has worked on it. Pure. */
+export function isUntouched(doc: { createdAt?: unknown; updatedAt?: unknown }): boolean {
+  const created = Date.parse(String(doc.createdAt ?? ''))
+  const updated = Date.parse(String(doc.updatedAt ?? ''))
+  return Number.isFinite(created) && Number.isFinite(updated) && updated - created <= UNTOUCHED_SLACK_MS
+}
 
 export async function loadExistingDocs(engine: BulkEngine, collection: BulkCreateCollection): Promise<ExistingDocs> {
   const found = await engine.find({ collection, limit: 5000, depth: 0, pagination: false, overrideAccess: true })
@@ -92,8 +103,13 @@ export async function undoBulk(engine: BulkEngine, user: unknown, collection: Bu
         continue
       }
       const created = Date.parse(String(doc.createdAt ?? ''))
-      if (!Number.isFinite(created) || now.getTime() - created > UNDO_WINDOW_MS) {
-        out.kept.push({ id, reason: 'It is more than a day old.' })
+      const age = now.getTime() - created
+      if (!Number.isFinite(created) || age > UNDO_UNTOUCHED_WINDOW_MS) {
+        out.kept.push({ id, reason: 'It is more than 30 days old.' })
+        continue
+      }
+      if (age > UNDO_WINDOW_MS && !isUntouched(doc)) {
+        out.kept.push({ id, reason: 'It is more than a day old and has been edited.' })
         continue
       }
       await engine.delete({ collection, id, user })

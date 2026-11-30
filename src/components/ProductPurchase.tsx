@@ -69,6 +69,7 @@ function AddControl({ productId, variationId, disabled, label, limits, buyerPric
   const [priceText, setPriceText] = useState(() => (named?.suggested != null ? named.suggested.toFixed(2) : ''))
   const [message, setMessage] = useState('')
   const [added, setAdded] = useState(false)
+  const [monthly, setMonthly] = useState(false)
 
   const add = async () => {
     setMessage('')
@@ -92,7 +93,7 @@ function AddControl({ productId, variationId, disabled, label, limits, buyerPric
       if (value === undefined || value === '' || value === false) return []
       return [{ id: def.id, value }]
     })
-    const failure = await addItem({ product: productId, variation: variationId ?? null, ...(priceCents !== undefined ? { priceCents } : {}), ...(addOnAnswers.length > 0 ? { addOns: addOnAnswers } : {}) }, snap(qty))
+    const failure = await addItem({ product: monthly && donation?.monthlyProductId ? donation.monthlyProductId : productId, variation: variationId ?? null, ...(priceCents !== undefined ? { priceCents } : {}), ...(addOnAnswers.length > 0 ? { addOns: addOnAnswers } : {}) }, snap(qty))
     if (failure) setMessage(failure)
     else {
       setAdded(true)
@@ -103,6 +104,18 @@ function AddControl({ productId, variationId, disabled, label, limits, buyerPric
   return (
     <div className="mt-3">
       <div className="flex flex-wrap items-end gap-3">
+        {donation && donation.raisedText && donation.campaign ? (
+          <p className="w-full" role="status">
+            {donation.goalText ? t('store.donation.raisedOfGoal', { raised: donation.raisedText, goal: donation.goalText }) : t('store.donation.raised', { raised: donation.raisedText })}
+          </p>
+        ) : null}
+        {donation && donation.goal && donation.raised != null ? <progress className="w-full" max={donation.goal} value={Math.min(donation.raised, donation.goal)} aria-label={t('store.donation.progress')} /> : null}
+        {donation?.monthlyProductId ? (
+          <label className="flex w-full items-center gap-2">
+            <input type="checkbox" checked={monthly} onChange={(event) => setMonthly(event.target.checked)} />
+            {t('store.donation.monthly')}
+          </label>
+        ) : null}
         {donation && donation.amounts.length > 0 ? (
           <div className="flex w-full flex-wrap gap-2" role="group" aria-label="Suggested amounts">
             {donation.amounts.map((amount) => (
@@ -235,7 +248,7 @@ export function ProductPurchase({ productId, view, grouped = [], giftConfig, com
         )}
         {shown ? <PreorderNotice info={shown.preorder} /> : null}
         <PricingRuleNotes notes={view.pricingNotes} />
-        <AddControl productId={productId} variationId={shown?.id ?? null} disabled={!shown || !shown.purchasable} limits={view.qtyLimits} label={shown?.preorder.active ? PREORDER_LABEL : undefined} addOns={view.addOns} />
+        <AddControl productId={productId} variationId={shown?.id ?? null} disabled={!shown || !shown.purchasable} limits={shown?.qtyLimits ?? view.qtyLimits} label={shown?.preorder.active ? PREORDER_LABEL : undefined} addOns={view.addOns} />
       </div>
     )
   }

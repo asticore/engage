@@ -1,4 +1,5 @@
 import { formatWeight, type UnitSystem } from './units'
+import { describeQuantity } from './packaging'
 import { escapeHtml } from './invoice'
 
 /**
@@ -23,7 +24,7 @@ export type ManifestOrder = {
   orderNumber?: string | null
   shippingAddress?: Record<string, unknown> | null
   customerEmail?: string | null
-  lineItems?: { name?: string; sku?: string | null; quantity?: number }[] | null
+  lineItems?: { name?: string; sku?: string | null; quantity?: number; cartonSize?: number | null }[] | null
   shipments?: ShipmentRecord[] | null
   trackingNumber?: string | null
   trackingCarrier?: string | null
@@ -36,7 +37,7 @@ export type ManifestRow = {
   recipient: string
   phone: string
   addressLines: string[]
-  items: { name: string; sku: string; quantity: number }[]
+  items: { name: string; sku: string; quantity: number; cartonSize?: number | null }[]
   weightKg: number
   carrier: string
   service: string
@@ -76,7 +77,7 @@ export function buildManifest(orders: ManifestOrder[], opts: { number: string; d
         recipient,
         phone: s(a, 'phone'),
         addressLines,
-        items: (order.lineItems ?? []).map((l) => ({ name: l.name ?? '', sku: l.sku ?? '', quantity: l.quantity ?? 0 })),
+        items: (order.lineItems ?? []).map((l) => ({ name: l.name ?? '', sku: l.sku ?? '', quantity: l.quantity ?? 0, cartonSize: l.cartonSize ?? null })),
         weightKg: typeof sh.weightKg === 'number' ? sh.weightKg : (opts.itemWeightKg?.(order) ?? order.weightKg ?? 0),
         carrier: sh.carrier ?? '',
         service: sh.service ?? '',
@@ -162,7 +163,7 @@ export function renderManifestHtml(manifest: Manifest, opts: { storeName: string
 <td>#${escapeHtml(r.orderNumber)}</td>
 <td><strong>${escapeHtml(r.recipient)}</strong>${r.phone ? `<div class="muted">${escapeHtml(r.phone)}</div>` : ''}</td>
 <td class="addr">${r.addressLines.map((l) => `<div>${escapeHtml(l)}</div>`).join('')}</td>
-<td>${r.items.map((it) => `<div>${escapeHtml(it.quantity)} x ${escapeHtml(it.name)}${it.sku ? ` <span class="muted">(${escapeHtml(it.sku)})</span>` : ''}</div>`).join('')}</td>
+<td>${r.items.map((it) => `<div>${escapeHtml(describeQuantity(it.quantity, it.cartonSize))} x ${escapeHtml(it.name)}${it.sku ? ` <span class="muted">(${escapeHtml(it.sku)})</span>` : ''}</div>`).join('')}</td>
 <td class="num">${escapeHtml(formatWeight(r.weightKg, opts.unitSystem))}</td>
 <td>${code39Svg(r.trackingNumber)}<div class="code">${escapeHtml(r.trackingNumber)}</div><div class="muted">${escapeHtml(r.carrier)}${r.service ? ` - ${escapeHtml(r.service)}` : ''}</div></td>
 <td class="sig"></td>

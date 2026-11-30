@@ -1,5 +1,6 @@
 'use client'
 
+import { describeQuantity } from '../lib/packaging'
 import React from 'react'
 
 import { type LineView } from './refundView'
@@ -40,7 +41,7 @@ export function OrderRefundLines({
       <tbody>
         {lines.map((l) => (
           <tr key={l.index}>
-            <td>{l.name} <span className="muted">(bought {l.quantity})</span></td>
+            <td>{l.name} <span className="muted">(bought {describeQuantity(l.quantity, l.cartonSize)})</span></td>
             <td className="num">{money(l.paid)}</td>
             <td className="num">{money(l.doneAmount)}{l.doneUnits > 0 ? ` (${l.doneUnits} unit${l.doneUnits === 1 ? '' : 's'})` : ''}</td>
             <td className="num">

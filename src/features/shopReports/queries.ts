@@ -216,3 +216,15 @@ export async function loadLocations(d1: D1, range: ReportRange, pageValue: unkno
     page,
   }
 }
+
+/** Dollars given to one campaign so far: paid donation lines of every product with that campaign name, all time. */
+export async function campaignRaised(d1: D1, campaign: string): Promise<number> {
+  const found = await rows<Record<string, unknown>>(
+    d1,
+    `SELECT COALESCE(SUM(CAST(json_extract(li.value,'$.lineCents') AS INTEGER) - COALESCE(CAST(json_extract(li.value,'$.discountCents') AS INTEGER),0)),0) AS total
+     FROM eg_orders o, json_each(o.line_items) AS li
+     WHERE o.status IN ${PAID_IN} AND TRIM(json_extract(li.value,'$.donation.campaign')) = ?1`,
+    [campaign],
+  )
+  return Math.max(0, num(found[0]?.total)) / 100
+}

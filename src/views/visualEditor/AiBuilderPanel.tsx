@@ -35,6 +35,8 @@ import {
   moveOutlineItem,
   normaliseBuild,
   normalisePlan,
+  normaliseExplain,
+  type AiPlacement,
   pickProvider,
   postAiBuilder,
   removeOutlineItem,
@@ -67,6 +69,8 @@ export type AiBuilderPanelProps = {
   onInsertAtEnd: (sections: SectionNode[]) => boolean
   /** Replaces the section with this _id (one undo step). Returns false when the selection moved or it is locked. */
   onReplaceSelected: (sections: SectionNode[], sectionId: string | undefined) => boolean
+  /** Adds sections after or inside the selected node (one undo step). Returns false when the editor refused. */
+  onInsertNear?: (sections: SectionNode[], sectionId: string | undefined, placement: AiPlacement) => boolean
   /** The dialog has its own title, so the panel's heading is hidden there. Defaults to true. */
   showTitle?: boolean
   /** Set when the editor was opened from the site planner's Fill this page with AI: the planned page's brief and sections, and the next planned page. */
@@ -77,7 +81,7 @@ export type PlannerFill = { brief: string; title: string; nextHref: string | nul
 
 type Step = 'brief' | 'questions' | 'outline' | 'result'
 type ProviderLoad = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; providers: AiProviders }
-type BuiltResult = AiBuildResult & { mode: AiMode; selectionId?: string }
+type BuiltResult = AiBuildResult & { mode: AiMode; selectionId?: string; placement?: AiPlacement }
 
 const newId = (): string => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
 
@@ -101,7 +105,7 @@ function messageOf(err: unknown): string {
   return 'Could not reach the AI builder. Check your connection and try again.'
 }
 
-export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selectedSection, onInsertAtEnd, onReplaceSelected, showTitle = true, plannerFill }) => {
+export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selectedSection, onInsertAtEnd, onReplaceSelected, onInsertNear, showTitle = true, plannerFill }) => {
   const t = useAdminT()
   const ids = useId()
   const [load, setLoad] = useState<ProviderLoad>({ status: 'loading' })
@@ -120,6 +124,9 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
   const [busy, setBusy] = useState<'plan' | 'build' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [inserted, setInserted] = useState(false)
+  const [placement, setPlacement] = useState<AiPlacement>('end')
+  const [explainText, setExplainText] = useState<string | null>(null)
+  const [explaining, setExplaining] = useState(false)
   // Opened from the site planner: start with the planned page's brief and sections, as a whole page. Once only.
   const seededFill = useRef<string | null>(null)
   useEffect(() => {
@@ -194,7 +201,7 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
     abortRef.current = controller
     setElapsed(0)
     setChars(0)
-    setBusy(body.action)
+    setBusy(body.action === 'explain' ? 'build' : body.action)
     setError(null)
     try {
       return parse(await postAiBuilder(body, controller.signal, setChars))
@@ -206,6 +213,34 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
         abortRef.current = null
         setBusy(null)
       }
+    }
+  }
+
+  /** Asks a question about the selection or a setting. Plain text back; nothing on the page changes. */
+  const explainIt = async () => {
+    if (!provider || briefError || explaining) return
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    setExplaining(true)
+    setExplainText(null)
+    setError(null)
+    try {
+      const body = buildAiRequest('explain', {
+        provider,
+        mode: selectedSection ? 'edit' : 'section',
+        brief,
+        selection: selectedSection ?? undefined,
+        pageTitle,
+      })
+      const text = normaliseExplain(await postAiBuilder(body, controller.signal))
+      if (text) setExplainText(text)
+      else setError('The AI did not return an answer. Try again.')
+    } catch (err) {
+      if (!controller.signal.aborted) setError(messageOf(err))
+    } finally {
+      if (abortRef.current === controller) abortRef.current = null
+      setExplaining(false)
     }
   }
 
@@ -244,10 +279,10 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
   /** Builds the sections. Pass the outline to build from it, or undefined to build from the brief alone. */
   const runBuild = async (items: AiOutlineItem[] | undefined) => {
     if (!provider) return
-    const selectionId = mode === 'edit' ? selectedSection?._id : undefined
     const result = await callApi(makeRequest(provider, 'build', answerLog, items), normaliseBuild)
     if (result) {
-      setBuilt({ ...result, mode, selectionId })
+      const near = mode === 'section' && selectedSection !== null && placement !== 'end'
+      setBuilt({ ...result, mode, selectionId: mode === 'edit' || near ? selectedSection?._id : undefined, placement: near ? placement : undefined })
       setPrevBuilt(null)
       setHistory(trimHistory([{ role: 'user', text: brief }, { role: 'assistant', text: describeResult(result) }]))
       setInserted(false)
@@ -271,7 +306,7 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
     const result = await callApi(body, normaliseBuild)
     if (result) {
       setPrevBuilt(built)
-      setBuilt({ ...result, mode: built.mode, selectionId: built.selectionId })
+      setBuilt({ ...result, mode: built.mode, selectionId: built.selectionId, placement: built.placement })
       setHistory(trimHistory([...history, { role: 'user', text }, { role: 'assistant', text: describeResult(result) }]))
       setRefineText('')
     }
@@ -313,7 +348,12 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
 
   const insertBuilt = () => {
     if (!built || inserted) return
-    const ok = built.mode === 'edit' ? onReplaceSelected(built.sections, built.selectionId) : onInsertAtEnd(built.sections)
+    const ok =
+      built.mode === 'edit'
+        ? onReplaceSelected(built.sections, built.selectionId)
+        : built.placement && onInsertNear
+          ? onInsertNear(built.sections, built.selectionId, built.placement)
+          : onInsertAtEnd(built.sections)
     if (ok) {
       setInserted(true)
       setError(null)
@@ -382,6 +422,19 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
         </p>
       </fieldset>
 
+      {mode === 'section' && selectedSection && onInsertNear && (
+        <div className="ve-ai__group">
+          <label htmlFor={`${ids}-placement`} className="ve-ai__legend">
+            Where should the new section go?
+          </label>
+          <select id={`${ids}-placement`} className="ve-ai__select" value={placement} onChange={(event) => setPlacement(event.target.value as AiPlacement)}>
+            <option value="end">At the end of the page</option>
+            <option value="after">After the selection</option>
+            <option value="inside">Inside the selection (a section only)</option>
+          </select>
+        </div>
+      )}
+
       <div className="ve-ai__group">
         <div className="ve-ai__row" onKeyDown={(event) => {
           if (event.key !== 'Escape' || !tipOpen) return
@@ -417,6 +470,20 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
         <span className="ve-ai__counter">
           {brief.length} / {AI_LIMITS.brief}
         </span>
+      </div>
+
+      <div className="ve-ai__group">
+        <button type="button" className="ve-ai__btn ve-ai__btn--small" disabled={!provider || Boolean(briefError) || explaining} onClick={() => void explainIt()}>
+          {explaining ? 'Explaining...' : 'Explain with an example (changes nothing)'}
+        </button>
+        <p className="ve-ai__hint">
+          {selectedSection ? 'Ask about the selected element, for example: what does Columns do? Give an example.' : 'Ask how a setting works. Select an element to ask about it.'}
+        </p>
+        {explainText && (
+          <div className="ve-ai__note" role="status" style={{ whiteSpace: 'pre-wrap' }}>
+            {explainText}
+          </div>
+        )}
       </div>
 
       <div className="ve-ai__group">

@@ -17,6 +17,8 @@ import { SavedForLaterList, useSavedForLater } from '@/components/SavedForLater'
 import { useCart } from '@/engine/commerce/react'
 import type { Product } from '@/engage-types'
 import { resolveCartLine, type CatalogueProduct } from '@/features/ecommerce/catalogue'
+import { effectivePackaging, packagingStep } from '@/features/ecommerce/lib/packaging'
+import { findVariation, type VariationRow } from '@/features/ecommerce/variations'
 import { addOnSummary, readAddOnChoices } from '@/features/ecommerce/lib/addOns'
 import { useBundleInfo } from '@/features/ecommerce/lib/useBundleInfo'
 import { useCompositeInfo } from '@/features/ecommerce/lib/useCompositeInfo'
@@ -93,7 +95,7 @@ export const CartLinesPart: React.FC = () => {
                 >
                   -
                 </button>
-                <span aria-label={`Quantity ${item.quantity}`}>{item.quantity}</span>
+                <span aria-label={`Quantity ${item.quantity}`}>{item.quantity}{cartonNote(product, item.quantity, item.variation)}</span>
                 <button
                   type="button"
                   className="h-7 w-7 cursor-pointer border border-[var(--color-ink)] bg-transparent"
@@ -224,7 +226,7 @@ export const MiniCartLinesPart: React.FC<{ onNavigate?: () => void }> = ({ onNav
                 <button type="button" aria-label={`Decrease quantity of ${title}`} className="h-7 w-7 cursor-pointer border border-[var(--color-ink)] bg-transparent" onClick={() => void decrementItem(item.id)} disabled={isLoading}>
                   -
                 </button>
-                <span aria-label={`Quantity ${item.quantity}`}>{item.quantity}</span>
+                <span aria-label={`Quantity ${item.quantity}`}>{item.quantity}{cartonNote(product, item.quantity, item.variation)}</span>
                 <button type="button" aria-label={`Increase quantity of ${title}`} className="h-7 w-7 cursor-pointer border border-[var(--color-ink)] bg-transparent" onClick={() => void incrementItem(item.id)} disabled={isLoading}>
                   +
                 </button>
@@ -237,4 +239,16 @@ export const MiniCartLinesPart: React.FC<{ onNavigate?: () => void }> = ({ onNav
         })}
       </ul>
   )
+}
+
+/** "(2 cartons)" beside the unit count when the product is sold by the carton or pallet. */
+function cartonNote(product: unknown, quantity: number, variationId?: string | null): string {
+  if (typeof product !== 'object' || product === null) return ''
+  const rows = (product as { variations?: VariationRow[] | null }).variations
+  const pack = effectivePackaging(product as never, findVariation(rows, variationId ?? null) as never)
+  const step = packagingStep(pack)
+  if (step <= 1 || quantity <= 0 || quantity % step !== 0) return ''
+  const n = quantity / step
+  const word = pack.sellInMultiplesOf === 'pallet' ? 'pallet' : 'carton'
+  return ` (${n} ${word}${n === 1 ? '' : 's'})`
 }
