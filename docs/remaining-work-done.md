@@ -11,7 +11,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | Code | Category | Entries |
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 18 |
-| [STY](#cat-sty) | Spark, Shine and fonts | 19 |
+| [STY](#cat-sty) | Spark, Shine and fonts | 20 |
 | [SEC](#cat-sec) | Security, sign-in and privacy | 54 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 84 |
-| [ADM](#cat-adm) | Admin and settings | 39 |
+| [ADM](#cat-adm) | Admin and settings | 40 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -373,6 +373,17 @@ _Date: 29 Nov 2026 · Original group: Task 21 (Review Shine and Spark for new fe
 **Task 21.** Reviewed both repos against the pins. Spark v0.4.0 (same commit as Spark main): the picker catalogue (120 entries) already lists every Spark feature including the data widgets (`table`, `rating`, `calendar`, `steps`, `lottie`, `timeline`, `chart-polar`), all vendored in `public/vendor/spark/features`. Shine main has an unreleased widgets add-on (`dist/shine-widgets.min.css`: data table, timeline, stepper, star rating, skeleton, calendar), which Spark widgets use for their markup when present. Built: the add-on is loaded on every public and portal page after Shine, pinned to Shine commit `6b7c165` through jsDelivr with an integrity hash (`SHINE_WIDGETS_*` in `src/features/frontendAssets/builtin.ts`), with the vendored fallback `public/vendor/shine/shine-widgets.min.css` and the same swap script as Shine; and a Placeholder (Shine) choice in the Design panel effects picker (Text line, Title, Avatar, Card, Divider line; adds `skeleton` plus the shape class; `applySkeleton` in `features/effects/catalog.ts`). Issues appendix: every Spark issue 1 to 8 and Shine issue 1 to 6 is built in its repo, so none to open. When Shine tags a release with the add-on, change `SHINE_WIDGETS_REF`, the hash and the vendored copy together (tests check the hash against the vendored file).
 
 **Where to find it:** Visual editor > Design panel > Effect (Spark) and Placeholder (Shine); live check in Task 47 (Task 21 line)
+
+<a id="sty-020"></a>
+#### STY-020 · Task 25 style guide and theming: style picks and site defaults for charts, maps and effects
+
+_Date: 30 Nov 2026 · Original group: Task 25 (was Task 6)_
+
+**Style picks.** Theming > Presets > "Styles you like": ten style cards (`src/features/themeStyles/styleCards.ts`) with drawn thumbnails (`StyleThumb.tsx`), a reason line per pick (translated), and a generated theme (blended colour, corner radius, heading font, button case, light or dark) from the picks. The seed (site name and Shuffle) shifts the palette so two sites with the same picks differ. The result is an ordinary theme, saved with Save changes, so there is one style system only. The suggested effect is remembered and offered in the Effects picker; it is never applied automatically (effects stay chosen from the picker).
+
+**6c Charts, maps and effects (PRs 734, 752, 754, 756 and the translations PR).** Theming > Layout > "Charts and effects" holds site defaults stored in `globals.charts`, `globals.maps` and `globals.effects` (`src/features/themeStyles/types.ts`, sanitised in `sanitize.ts`, emitted in `css.ts`). Charts: six series colours, grid colour, tooltip background and text, corner radius, emitted as `--eg-chart-1..6`, `--eg-chart-grid`, `--eg-chart-tip-bg`, `--eg-chart-tip-text`, `--eg-chart-radius` and used by data view charts with the old colours as fallback. Colours can be theme tokens so they follow light and dark. Contrast warnings (3:1 for series, 4.5:1 for tooltip text, light and dark) show under the fields. Maps: marker colour, size and picture, style, popup background and text, "Maps follow the site dark mode" and a pasted Google style JSON. Order of precedence: the element's own value, then the theme default, then Maps and weather settings. Dark follow swaps the tiles for MapTiler and Mapbox and the filter for OpenStreetMap when `html[data-theme="dark"]`. Google style JSON styles the keyed Google static map only (the plain embed cannot be styled). Effects: speed (percent) and a reduced-motion switch (`--eg-effect-speed`, and an always-reduce rule). Nothing set means the old look. All labels are in the 13 dictionaries (`ly.ce.*`). Tests: `tests/int/theme-styles.int.spec.ts` (defaults, sanitising, CSS output, contrast, map defaults).
+
+**Where to find it:** /admin/theme-styles > Layout > Charts and effects; style picks in Presets > Styles you like; live check in Task 47 (Task 25 line)
 
 <a id="cat-sec"></a>
 ### SEC: Security, sign-in and privacy
@@ -1697,6 +1708,13 @@ _Date: 30 Nov 2026 · Original group: Task 30 (11g leftovers)_
 Every bulk create batch is now stored (last 30, in `eg_kv` key `bulk-create-history`). Settings, Bulk create shows a Recent batches list with an Undo button per batch that still works after a reload. Undo removes drafts that are unpublished and either under a day old, or under 30 days old and never edited since they were made. Edited or published drafts are kept and reported.
 
 **Where to find it:** Settings, Bulk create, Recent batches. Code: `src/features/bulkCreate/history.ts`, `run.ts`, `/api/admin-bulk-create`.
+
+#### COM-063 · Bulk create screen in all languages, template choice settled (11g)
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11g leftovers)_
+
+The Bulk create screen (Settings, Bulk create) text comes from the admin strings in all 13 languages. Template choice stays pages only: posts have no template, and a product's layout is its own block builder, so there is nothing to pick at creation. Nothing left open for 11g except the AI first draft (a live check, needs AI keys).
+
 
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
@@ -3981,12 +3999,26 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 
 ---
 
+<a id="adm-040"></a>
+#### ADM-040 · Home page AI assistant
+
+_Date: 29 Nov 2026 · Original group: Task 22_
+
+Signed-in people who may create or edit pages or posts get an Assistant panel on the account home page (`AssistantPanel`, shown only when an AI provider key is set). Start suggestions (Create a page, Write a post, Review a page or post, Check my SEO, How do I) fill the chat. The assistant reads a site guide (`buildSiteGuide`: pages, posts, products, forms, features on, how-tos), generated from the site and editable by administrators in the panel (saved in `eg_kv`, key `assistant-guide`; clearing restores the generated one). Permissions reuse the roles `can` check with the user's custom role matrix (`authorizeAction`), and the engine runs as the user so collection access applies too; a refusal shows the reason. Only four draft actions exist (create or edit page or post); every write passes `draft: true`, nothing publishes, deletes or changes settings. Each action writes an activity log entry naming the user and "through the assistant". Reuses the AI provider keys, model, monthly cap and usage log (mode `assistant`). Code: `src/features/assistant/`, `/api/assistant`, test `tests/int/assistant.int.spec.ts` (refusal without page rights, no publish path, drafts only).
+
+**Where to find it:** account home page (/account), Assistant panel; guide editor under Site guide (administrators)
+
+---
+
+
 ## Part 2: Log by date
 
 ### 30 Nov 2026
 
+- [STY-020](#sty-020) Task 25 style picks and site defaults for charts, maps and effects
 - [COM-061](#com-061) Task 30 donation extras: monthly toggle, campaign total, tax receipt
 - [COM-062](#com-062) Task 30 bulk create batch history and 30 day undo
+- [COM-063](#com-063) Task 30 bulk create screen translated, template choice settled
 
 - [COM-060](#com-060) Task 30 product editor tabs and first-product checklist
 
@@ -3998,6 +4030,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 
 ### 29 Nov 2026
 
+- [ADM-040](#adm-040) Task 22 home page AI assistant
 - [MED-013](#med-013) Advanced search without the Asset manager, AI tag suggestions to accept
 - [STY-019](#sty-019) Task 21 Shine and Spark review, widgets add-on, Skeleton picker
 - [MED-012](#med-012) Task 41 closed: Media stays a CMS asset library, full DAM dropped
