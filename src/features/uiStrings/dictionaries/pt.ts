@@ -4693,6 +4693,24 @@ const pt: UiDictionary = {
   'label.field.readyForPickup': 'Pronto para retirada',
   'desc.field.readyForPickup': 'Para um pedido de retirada local: marque quando o pedido puder ser retirado. O cliente recebe um e-mail uma vez.',
   'label.field.readyForPickupAt': 'Pronto para retirada em',
+  // --- variation packaging help text ---
+  'desc.field.variations.unitsPerCarton': 'Unidades em uma caixa desta opção. Deixe em branco para usar a configuração do produto.',
+  'desc.field.variations.cartonsPerPallet': 'Caixas em um pallet desta opção. Deixe em branco para usar a configuração do produto.',
+  'desc.field.variations.sellInMultiplesOf': 'Como esta opção é vendida. «Igual ao produto» segue o grupo de embalagem do produto.',
+  'desc.field.variations.roundUp': 'Arredonda para cima uma quantidade fora do padrão desta opção até a próxima caixa ou pallet completo. Também fica ativo quando o produto arredonda para cima.',
+  'desc.field.variations.minCartons': 'Menor número de caixas desta opção por pedido. Deixe em branco para usar a configuração do produto.',
+  // --- product editor tabs ---
+  'product.tab.general': 'Geral',
+  'product.tab.pricing': 'Preços',
+  'product.tab.inventory': 'Estoque',
+  'product.tab.shipping': 'Envio',
+  'product.tab.packaging': 'Embalagem',
+  'product.tab.advanced': 'Avançado',
+  'product.checklist.title': 'Seu primeiro produto em quatro passos',
+  'product.checklist.general': 'Geral: dê um nome, uma descrição e uma imagem.',
+  'product.checklist.pricing': 'Preços: defina o preço.',
+  'product.checklist.inventory': 'Estoque: ative o controle de estoque se você contar as unidades.',
+  'product.checklist.save': 'Salve e depois abra a página da loja para vê-lo.',
 }
 
 export default pt

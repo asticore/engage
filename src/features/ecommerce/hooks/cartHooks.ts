@@ -13,10 +13,11 @@
  * The original engine.
  */
 
-import { normalizeQuantity } from '../lib/packaging'
+import { effectivePackaging, normalizeQuantity } from '../lib/packaging'
 import crypto from 'crypto'
 
 import { resolveCartLine, type CatalogueProduct } from '../catalogue'
+import { findVariation, type VariationRow } from '../variations'
 
 import { giftCardLine, loadTierContext, type CartItemInput } from '../server/pricing'
 import { resolveTierPrice } from '../lib/priceTiers'
@@ -139,7 +140,10 @@ export const beforeChangeCart = async ({ data, originalDoc, operation, req }: Re
         continue
       }
       // A product that rounds up takes the next full carton or pallet instead of refusing the quantity.
-      if (product && (product as { roundUp?: boolean | null }).roundUp) item.quantity = normalizeQuantity(item.quantity, product as never)
+      if (product) {
+        const pack = effectivePackaging(product as never, findVariation((product as { variations?: VariationRow[] | null }).variations, item.variation ?? null) as never)
+        if (pack.roundUp) item.quantity = normalizeQuantity(item.quantity, pack)
+      }
       const key = `${productId}|${item.variation ?? ''}`
       const already = seen.get(key) ?? 0
       seen.set(key, already + item.quantity)

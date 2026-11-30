@@ -4692,6 +4692,24 @@ const zhHans: UiDictionary = {
   'label.field.readyForPickup': '可取货',
   'desc.field.readyForPickup': '用于本地自提订单:订单可以领取时勾选此项。客户会收到一次邮件通知。',
   'label.field.readyForPickupAt': '可取货时间',
+  // --- variation packaging help text ---
+  'desc.field.variations.unitsPerCarton': '此选项每箱的单位数量。留空则使用商品设置。',
+  'desc.field.variations.cartonsPerPallet': '此选项每托盘的箱数。留空则使用商品设置。',
+  'desc.field.variations.sellInMultiplesOf': '此选项的销售方式。「与商品相同」将跟随商品的包装组。',
+  'desc.field.variations.roundUp': '将此选项的非整箱或非整托数量向上取整到下一个整箱或整托。商品设置为向上取整时同样生效。',
+  'desc.field.variations.minCartons': '每个订单此选项的最少箱数。留空则使用商品设置。',
+  // --- product editor tabs ---
+  'product.tab.general': '常规',
+  'product.tab.pricing': '价格',
+  'product.tab.inventory': '库存',
+  'product.tab.shipping': '配送',
+  'product.tab.packaging': '包装',
+  'product.tab.advanced': '高级',
+  'product.checklist.title': '四步添加你的第一个商品',
+  'product.checklist.general': '常规：填写名称、描述并上传图片。',
+  'product.checklist.pricing': '价格：设置售价。',
+  'product.checklist.inventory': '库存：如果需要统计库存，请开启库存跟踪。',
+  'product.checklist.save': '保存后，打开店铺页面查看效果。',
 }
 
 export default zhHans

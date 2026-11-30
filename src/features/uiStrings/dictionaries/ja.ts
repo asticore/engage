@@ -4693,6 +4693,24 @@ const ja: UiDictionary = {
   'label.field.readyForPickup': '受け取り準備完了',
   'desc.field.readyForPickup': '店舗受け取り注文用です。注文を受け取れる状態になったらチェックしてください。顧客にはメールが1回送信されます。',
   'label.field.readyForPickupAt': '受け取り準備完了日時',
+  // --- variation packaging help text ---
+  'desc.field.variations.unitsPerCarton': 'このオプションのカートン1箱あたりの数量です。空欄の場合は商品の設定を使用します。',
+  'desc.field.variations.cartonsPerPallet': 'このオプションのパレット1枚あたりのカートン数です。空欄の場合は商品の設定を使用します。',
+  'desc.field.variations.sellInMultiplesOf': 'このオプションの販売単位です。「商品と同じ」の場合は商品の梱包グループに従います。',
+  'desc.field.variations.roundUp': 'このオプションの端数の数量を、次のカートンまたはパレットの単位まで切り上げます。商品が切り上げ設定の場合もオンになります。',
+  'desc.field.variations.minCartons': '1注文あたりのこのオプションの最小カートン数です。空欄の場合は商品の設定を使用します。',
+  // --- product editor tabs ---
+  'product.tab.general': '一般',
+  'product.tab.pricing': '価格',
+  'product.tab.inventory': '在庫',
+  'product.tab.shipping': '配送',
+  'product.tab.packaging': '梱包',
+  'product.tab.advanced': '詳細設定',
+  'product.checklist.title': '4つのステップで最初の商品を登録',
+  'product.checklist.general': '一般: 名前、説明、画像を入力します。',
+  'product.checklist.pricing': '価格: 販売価格を設定します。',
+  'product.checklist.inventory': '在庫: 在庫を数えている場合は在庫管理を有効にします。',
+  'product.checklist.save': '保存してから、ショップページを開いて確認します。',
 }
 
 export default ja

@@ -4693,6 +4693,24 @@ const ru: UiDictionary = {
   'label.field.readyForPickup': 'Готово к выдаче',
   'desc.field.readyForPickup': 'Для заказа с самовывозом: отметьте, когда заказ можно забрать. Клиент получает письмо один раз.',
   'label.field.readyForPickupAt': 'Готово к выдаче в',
+  // --- variation packaging help text ---
+  'desc.field.variations.unitsPerCarton': 'Количество единиц в одной коробке этого варианта. Если поле пустое, используется настройка товара.',
+  'desc.field.variations.cartonsPerPallet': 'Количество коробок на одном паллете этого варианта. Если поле пустое, используется настройка товара.',
+  'desc.field.variations.sellInMultiplesOf': 'Как продаётся этот вариант. «Как у товара» следует группе упаковки товара.',
+  'desc.field.variations.roundUp': 'Округлять нецелое количество этого варианта до следующей полной коробки или паллета. Также включено, если товар округляется вверх.',
+  'desc.field.variations.minCartons': 'Минимальное количество коробок этого варианта в одном заказе. Если поле пустое, используется настройка товара.',
+  // --- product editor tabs ---
+  'product.tab.general': 'Основное',
+  'product.tab.pricing': 'Цены',
+  'product.tab.inventory': 'Склад',
+  'product.tab.shipping': 'Доставка',
+  'product.tab.packaging': 'Упаковка',
+  'product.tab.advanced': 'Дополнительно',
+  'product.checklist.title': 'Первый товар в четыре шага',
+  'product.checklist.general': 'Основное: укажите название, описание и фото.',
+  'product.checklist.pricing': 'Цены: укажите цену.',
+  'product.checklist.inventory': 'Склад: включите учёт остатков, если вы ведёте учёт товара.',
+  'product.checklist.save': 'Сохраните, затем откройте страницу магазина, чтобы увидеть товар.',
 }
 
 export default ru
