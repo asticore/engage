@@ -26,7 +26,7 @@ async function stripeFor(engine: Engine): Promise<Stripe | null> {
 }
 
 /** A Stripe Checkout Session for one unpaid booking. Returns the page address, or null when cards are not set up. */
-export async function createBookingCheckout(engine: Engine, booking: store.Booking, typeTitle: string, token: string, origin: string, depositPercent = 0): Promise<string | null> {
+export async function createBookingCheckout(engine: Engine, booking: store.Booking, typeTitle: string, token: string, origin: string, depositPercent = 0, holdMinutes = HOLD_MINUTES): Promise<string | null> {
   const stripe = await stripeFor(engine)
   if (!stripe) return null
   const currency = (await loadShopCurrency(engine as never)).toLowerCase()
@@ -39,7 +39,7 @@ export async function createBookingCheckout(engine: Engine, booking: store.Booki
     line_items: [{ quantity: 1, price_data: { currency, unit_amount: dueNow, product_data: { name: label.slice(0, 250) } } }],
     payment_intent_data: { metadata: meta },
     metadata: meta,
-    expires_at: Math.floor(Date.now() / 1000) + HOLD_MINUTES * 60 + 60,
+    expires_at: Math.floor(Date.now() / 1000) + Math.max(HOLD_MINUTES, holdMinutes) * 60 + 60,
     success_url: `${origin}/book/manage/${token}?paid=1`,
     cancel_url: `${origin}/book/manage/${token}`,
   })
@@ -164,8 +164,9 @@ export async function cancelWithRefund(d1: store.D1, engine: Engine, booking: st
 export async function releaseExpiredHolds(d1: store.D1, now: Date): Promise<number> {
   let released = 0
   try {
+    const holds = new Map((await store.listTypes(d1)).map((t) => [t.id, t.holdMinutes]))
     for (const booking of await store.pendingPayment(d1)) {
-      if (booking.createdAtMs > 0 && holdActive(booking.createdAtMs, now)) continue
+      if (booking.createdAtMs > 0 && holdActive(booking.createdAtMs, now, holds.get(booking.typeId))) continue
       await store.setBookingStatus(d1, booking.id, 'cancelled', now.toISOString())
       released += 1
     }

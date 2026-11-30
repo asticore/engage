@@ -10,7 +10,7 @@ const int = (v: unknown, min: number, max: number, fallback: number): number => 
 
 export const slugOf = (input: string): string => input.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80)
 
-export type TypeInput = { title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; priceCents: number; refundHours: number; depositPercent: number } & TypeRules
+export type TypeInput = { title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; priceCents: number; refundHours: number; holdMinutes: number; depositPercent: number } & TypeRules
 
 export function parseTypeInput(raw: unknown): { ok: true; value: TypeInput } | { ok: false; error: string } {
   if (!raw || typeof raw !== 'object') return { ok: false, error: 'Send the booking type details.' }
@@ -32,6 +32,7 @@ export function parseTypeInput(raw: unknown): { ok: true; value: TypeInput } | {
       priceCents: int(r.priceCents, 0, 10_000_000, 0),
       refundHours: int(r.refundHours, 0, 24 * 365, 24),
       depositPercent: int(r.depositPercent, 0, 99, 0),
+      holdMinutes: int(r.holdMinutes, HOLD_MINUTES, 1440, HOLD_MINUTES),
       durationMinutes: int(r.durationMinutes, 5, 1440, 30),
       stepMinutes: int(r.stepMinutes, 5, 1440, 30),
       bufferBeforeMinutes: int(r.bufferBeforeMinutes, 0, 600, 0),
@@ -143,11 +144,11 @@ export function parseResourceInput(raw: unknown): { ok: true; value: { title: st
   return { ok: true, value: { title, timeZone, active: r.active !== false } }
 }
 
-/** A paid booking is held for this long while the customer pays. Stripe's own minimum for a Checkout Session is 30 minutes. */
+/** A paid booking is held for at least this long while the customer pays (each type can ask for longer, up to a day). Stripe's own minimum for a Checkout Session is 30 minutes. */
 export const HOLD_MINUTES = 30
 
 /** True while an unpaid booking still holds its time. Pure. */
-export const holdActive = (createdAtMs: number, now: Date): boolean => now.getTime() - createdAtMs < HOLD_MINUTES * 60_000
+export const holdActive = (createdAtMs: number, now: Date, holdMinutes: number = HOLD_MINUTES): boolean => now.getTime() - createdAtMs < Math.max(HOLD_MINUTES, holdMinutes || 0) * 60_000
 
 /**
  * What a customer cancelling a paid booking gets back. The whole payment when the cancel is at least `refundHours`

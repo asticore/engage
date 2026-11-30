@@ -18,6 +18,8 @@ describe('paid booking rules', () => {
   it('holds a time for the hold window', () => {
     expect(holdActive(now.getTime() - (HOLD_MINUTES - 1) * 60_000, now)).toBe(true)
     expect(holdActive(now.getTime() - (HOLD_MINUTES + 1) * 60_000, now)).toBe(false)
+    expect(holdActive(now.getTime() - 120 * 60_000, now, 180)).toBe(true)
+    expect(holdActive(now.getTime() - 120 * 60_000, now, 10)).toBe(false)
   })
 
   it('reads price and refund window from the type form', () => {
