@@ -836,6 +836,7 @@ export interface Product {
   donationGoal?: number | null;
   donationAnonymous?: boolean | null;
   donationReceiptText?: string | null;
+  donationMonthlyProduct?: number | null;
   unitsPerCarton?: number | null;
   cartonsPerPallet?: number | null;
   sellInMultiplesOf?: 'unit' | 'carton' | 'pallet' | null;
