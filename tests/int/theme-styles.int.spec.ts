@@ -492,8 +492,8 @@ describe('chart contrast checks (Task 25 6c)', () => {
     expect(chartContrastIssues(base)).toEqual([])
     const bad = { ...base, globals: { ...base.globals, charts: { ...base.globals.charts, series: ['#fefefe', '', '', '', '', ''], tooltipBg: '#ffffff', tooltipText: '#fafafa' } } }
     const issues = chartContrastIssues(bad)
-    expect(issues.some((i) => i.startsWith('Series 1'))).toBe(true)
-    expect(issues.some((i) => i.startsWith('Tooltip text'))).toBe(true)
+    expect(issues.some((i) => i.kind === 'series' && i.n === 1)).toBe(true)
+    expect(issues.some((i) => i.kind === 'tooltip')).toBe(true)
   })
 })
 

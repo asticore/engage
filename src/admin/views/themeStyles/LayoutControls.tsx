@@ -77,49 +77,52 @@ export function LayoutControls({ styles, onChange }: Props) {
         </div>
       </section>
 
-      <section className="ts-item" aria-label="Charts and effects">
-        <h3 className="ts-item__title">Charts and effects</h3>
-        <p className="ts-help">Set once, every chart and effect on the site follows. Colours can be theme colours, so they switch with light and dark. None keeps the built-in look.</p>
-        <h4 className="ts-section">Chart series colours</h4>
+      <section className="ts-item" aria-label={t('ly.ce.title')}>
+        <h3 className="ts-item__title">{t('ly.ce.title')}</h3>
+        <p className="ts-help">{t('ly.ce.help')}</p>
+        <h4 className="ts-section">{t('ly.ce.series')}</h4>
         <div className="ts-grid">
           {g.charts.series.map((value, i) => (
-            <ColourRefInput key={i} label={`Series ${i + 1}`} value={value} colours={colours} allowEmpty onChange={(v) => set('charts', { ...g.charts, series: g.charts.series.map((x, j) => (j === i ? v : x)) })} />
+            <ColourRefInput key={i} label={t('ly.ce.seriesN', { n: String(i + 1) })} value={value} colours={colours} allowEmpty onChange={(v) => set('charts', { ...g.charts, series: g.charts.series.map((x, j) => (j === i ? v : x)) })} />
           ))}
-          <ColourRefInput label="Grid and axis lines" value={g.charts.gridColour} colours={colours} allowEmpty onChange={(v) => set('charts.gridColour', v)} />
+          <ColourRefInput label={t('ly.ce.grid')} value={g.charts.gridColour} colours={colours} allowEmpty onChange={(v) => set('charts.gridColour', v)} />
         </div>
         <div className="ts-grid">
-          <ColourRefInput label="Tooltip background" value={g.charts.tooltipBg} colours={colours} allowEmpty onChange={(v) => set('charts.tooltipBg', v)} />
-          <ColourRefInput label="Tooltip text" value={g.charts.tooltipText} colours={colours} allowEmpty onChange={(v) => set('charts.tooltipText', v)} />
-          <NumberField label="Chart corner radius (px)" value={g.charts.radius} min={0} max={24} onChange={(v) => set('charts.radius', v)} />
+          <ColourRefInput label={t('ly.ce.tipBg')} value={g.charts.tooltipBg} colours={colours} allowEmpty onChange={(v) => set('charts.tooltipBg', v)} />
+          <ColourRefInput label={t('ly.ce.tipText')} value={g.charts.tooltipText} colours={colours} allowEmpty onChange={(v) => set('charts.tooltipText', v)} />
+          <NumberField label={t('ly.ce.radius')} value={g.charts.radius} min={0} max={24} onChange={(v) => set('charts.radius', v)} />
         </div>
         {chartContrastIssues(styles).length > 0 ? (
           <ul className="ts-help" role="status">
-            {chartContrastIssues(styles).map((issue) => <li key={issue}>{issue}</li>)}
+            {chartContrastIssues(styles).map((issue) => {
+              const text = t(issue.kind === 'series' ? 'ly.ce.warnSeries' : 'ly.ce.warnTip', { n: String(issue.n ?? ''), mode: t(issue.dark ? 'ly.ce.modeDark' : 'ly.ce.modeLight'), ratio: issue.ratio.toFixed(1) })
+              return <li key={text}>{text}</li>
+            })}
           </ul>
         ) : null}
-        <h4 className="ts-section">Map defaults</h4>
+        <h4 className="ts-section">{t('ly.ce.mapDefaults')}</h4>
         <div className="ts-grid">
-          <ColourRefInput label="Map marker colour" value={g.maps.markerColour} colours={colours} allowEmpty onChange={(v) => set('maps.markerColour', v)} />
-          <SelectField<ThemeStyles['globals']['maps']['style']> label="Map style" value={g.maps.style} options={[{ value: '', label: 'Use Maps and weather setting' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'grayscale', label: 'Grayscale' }, { value: 'satellite', label: 'Satellite' }, { value: 'terrain', label: 'Terrain' }]} onChange={(v) => set('maps.style', v)} />
+          <ColourRefInput label={t('ly.ce.mapColour')} value={g.maps.markerColour} colours={colours} allowEmpty onChange={(v) => set('maps.markerColour', v)} />
+          <SelectField<ThemeStyles['globals']['maps']['style']> label={t('ly.ce.mapStyle')} value={g.maps.style} options={[{ value: '', label: t('ly.ce.mapStyleSite') }, { value: 'light', label: t('ly.ce.styleLight') }, { value: 'dark', label: t('ly.ce.styleDark') }, { value: 'grayscale', label: t('ly.ce.styleGray') }, { value: 'satellite', label: t('ly.ce.styleSat') }, { value: 'terrain', label: t('ly.ce.styleTerrain') }]} onChange={(v) => set('maps.style', v)} />
         </div>
         <div className="ts-grid">
-          <NumberField label="Map marker size (px)" value={g.maps.markerSize} min={14} max={48} onChange={(v) => set('maps.markerSize', v)} />
-          <TextField label="Map marker picture (https address, optional)" value={g.maps.markerImage} onChange={(v) => set('maps.markerImage', v)} />
-          <ColourRefInput label="Map popup background" value={g.maps.popupBg} colours={colours} allowEmpty onChange={(v) => set('maps.popupBg', v)} />
-          <ColourRefInput label="Map popup text" value={g.maps.popupText} colours={colours} allowEmpty onChange={(v) => set('maps.popupText', v)} />
+          <NumberField label={t('ly.ce.markerSize')} value={g.maps.markerSize} min={14} max={48} onChange={(v) => set('maps.markerSize', v)} />
+          <TextField label={t('ly.ce.markerImage')} value={g.maps.markerImage} onChange={(v) => set('maps.markerImage', v)} />
+          <ColourRefInput label={t('ly.ce.popupBg')} value={g.maps.popupBg} colours={colours} allowEmpty onChange={(v) => set('maps.popupBg', v)} />
+          <ColourRefInput label={t('ly.ce.popupText')} value={g.maps.popupText} colours={colours} allowEmpty onChange={(v) => set('maps.popupText', v)} />
         </div>
         <div className="ts-field">
-          <label htmlFor={darkId} className="ts-label"><input id={darkId} type="checkbox" checked={g.maps.followDark} onChange={(e) => set('maps.followDark', e.target.checked)} /> Maps follow the site dark mode</label>
+          <label htmlFor={darkId} className="ts-label"><input id={darkId} type="checkbox" checked={g.maps.followDark} onChange={(e) => set('maps.followDark', e.target.checked)} /> {t('ly.ce.followDark')}</label>
         </div>
         <div className="ts-field">
-          <label htmlFor={gStyleId} className="ts-label">Google map style JSON (optional)</label>
+          <label htmlFor={gStyleId} className="ts-label">{t('ly.ce.gstyle')}</label>
           <textarea id={gStyleId} className="ts-input ts-input--mono ts-textarea" rows={4} spellCheck={false} value={g.maps.googleStyle} onChange={(e) => set('maps.googleStyle', e.target.value)} />
-          <p className="ts-help">Paste the JSON from a Google Maps styling tool. It styles the Google static map (key needed); the plain Google embed cannot be styled. Invalid JSON is dropped when saved.</p>
+          <p className="ts-help">{t('ly.ce.gstyleHelp')}</p>
         </div>
-        <h4 className="ts-section">Effect defaults</h4>
+        <h4 className="ts-section">{t('ly.ce.effectDefaults')}</h4>
         <div className="ts-grid">
-          <NumberField label="Effect speed (percent of normal)" value={g.effects.speed} min={50} max={200} step={10} onChange={(v) => set('effects.speed', v)} help="100 is normal. Higher is faster." />
-          <SelectField<'auto' | 'always'> label="Reduced motion" value={g.effects.reducedMotion} options={[{ value: 'auto', label: 'Follow the visitor setting' }, { value: 'always', label: 'Always reduce motion' }]} onChange={(v) => set('effects.reducedMotion', v)} />
+          <NumberField label={t('ly.ce.speed')} value={g.effects.speed} min={50} max={200} step={10} onChange={(v) => set('effects.speed', v)} help={t('ly.ce.speedHelp')} />
+          <SelectField<'auto' | 'always'> label={t('ly.ce.motion')} value={g.effects.reducedMotion} options={[{ value: 'auto', label: t('ly.ce.motionAuto') }, { value: 'always', label: t('ly.ce.motionAlways') }]} onChange={(v) => set('effects.reducedMotion', v)} />
         </div>
       </section>
 
