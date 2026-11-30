@@ -73,6 +73,21 @@ export function reminderEmail(booking: store.Booking, typeTitle: string, siteNam
   return { subject: t('email.bookingReminder.subject', locale, values), text, html: textToHtml(text) }
 }
 
+/** One calendar a staff member subscribes to: every upcoming booking of one resource. */
+export function resourceCalendar(bookings: store.Booking[], typeTitles: Map<number, string>, resourceTitle: string, origin: string): string {
+  const CRLF = '\r\n'
+  const body: string[] = []
+  for (const b of bookings) {
+    const one = buildEventIcs({ uid: `booking-${b.number}@${new URL(origin).host}`, stamp: new Date(), start: new Date(b.startMs), end: new Date(b.endMs), summary: `${typeTitles.get(b.typeId) ?? 'Booking'}: ${b.customerName}`, description: [b.customerEmail, b.customerPhone, b.notes].filter(Boolean).join(' | ') || undefined, url: origin })
+    const lines = one.split(CRLF)
+    const a = lines.indexOf('BEGIN:VEVENT')
+    const z = lines.lastIndexOf('END:VEVENT')
+    if (a >= 0 && z > a) body.push(...lines.slice(a, z + 1))
+  }
+  const name = resourceTitle.replace(/[\r\n;,\\]/g, ' ')
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Website//Bookings//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${name}`, ...body, 'END:VCALENDAR'].join(CRLF) + CRLF
+}
+
 export function bookingIcs(booking: store.Booking, typeTitle: string, location: string, origin: string): string {
   return buildEventIcs({ uid: `booking-${booking.number}@${new URL(origin).host}`, stamp: new Date(), start: new Date(booking.startMs), end: new Date(booking.endMs), summary: typeTitle, location: location || undefined, url: origin })
 }

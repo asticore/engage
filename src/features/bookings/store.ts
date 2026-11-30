@@ -196,6 +196,11 @@ export async function listBookings(d1: D1, filter: { status?: string; from?: num
   return (await all(d1, sql, ...args)).map(toBooking)
 }
 
+/** Confirmed and completed bookings of one resource that end after `fromMs`, soonest first (for its calendar feed). */
+export async function listForResource(d1: D1, resourceId: number, fromMs: number, limit = 500): Promise<Booking[]> {
+  return (await all(d1, "SELECT * FROM eg_bookings WHERE resource_id = ?1 AND status IN ('confirmed','completed') AND end_ms >= ?2 ORDER BY start_ms LIMIT ?3", resourceId, fromMs, Math.max(1, Math.min(limit, 1000)))).map(toBooking)
+}
+
 /** Confirmed bookings that start within `withinMs` of now and have not had their reminder yet, soonest first. */
 export async function dueReminders(d1: D1, nowMs: number, withinMs: number, limit = 100): Promise<Booking[]> {
   const rows = await all(d1, "SELECT * FROM eg_bookings WHERE status = 'confirmed' AND reminder_sent_at IS NULL AND start_ms > ?1 AND start_ms <= ?2 ORDER BY start_ms ASC LIMIT ?3", nowMs, nowMs + withinMs, Math.max(1, Math.min(limit, 500)))
