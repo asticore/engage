@@ -124,6 +124,8 @@ export const EXPORT_MOVEMENT_FIELDS = ['id', 'kind', 'direction', 'amount', 'bal
 export const EXPORT_CART_FIELDS = ['id', 'items', 'subtotal', 'currency', 'email', 'purchasedAt', 'createdAt', 'updatedAt'] as const
 export const EXPORT_REVIEW_FIELDS = ['id', 'product', 'name', 'rating', 'text', 'status', 'verifiedOwner', 'createdAt'] as const
 
+export const EXPORT_COMMENT_FIELDS = ['id', 'postId', 'parentId', 'content', 'status', 'createdAt'] as const
+
 export type ExportInput = {
   user: Record<string, unknown>
   addresses: Record<string, unknown>[]
@@ -135,6 +137,8 @@ export type ExportInput = {
   creditMovements?: Record<string, unknown>[]
   carts?: Record<string, unknown>[]
   reviews?: Record<string, unknown>[]
+  /** Comments the customer wrote on posts (matched by account or email). */
+  comments?: Record<string, unknown>[]
   requestedAt: string
 }
 
@@ -159,6 +163,7 @@ export function buildExportDocument(input: ExportInput): Record<string, unknown>
     storeCreditMovements: (input.creditMovements ?? []).map((m) => pick(m, EXPORT_MOVEMENT_FIELDS)),
     carts: (input.carts ?? []).map((c) => pick(c, EXPORT_CART_FIELDS)),
     reviews: (input.reviews ?? []).map((r) => pick(r, EXPORT_REVIEW_FIELDS)),
+    comments: (input.comments ?? []).map((c) => pick(c, EXPORT_COMMENT_FIELDS)),
     notIncluded: [
       'Wishlist: kept in your browser on this device, not on the site.',
       'Cookie choices: kept without your account, so they cannot be linked to you.',

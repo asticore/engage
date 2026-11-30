@@ -10,6 +10,12 @@ const labelled = (pairs: [string, string][]) => pairs.map(([value, label]) => ({
 
 export const WAVE63_ELEMENTS: ElementDef[] = [
   {
+    type: 'post-comments', label: 'Post comments', icon: String.fromCodePoint(0x1f4ac), category: 'siteMeta',
+    description: 'The comments and the comment form for the post, page or product being viewed. Shows nothing while the Comments section is off. Moderation, closing and spam rules come from Comments in the admin.',
+    fields: [],
+    defaultProps: () => ({}),
+  },
+  {
     type: 'post-title', label: 'Post title', icon: String.fromCodePoint(0x1f4dd), category: 'siteMeta',
     description: 'The title of the post, product or page being viewed.',
     fields: [{ name: 'level', label: 'Heading level', type: 'select', width: 'half', options: labelled([['h1', 'Heading 1'], ['h2', 'Heading 2'], ['h3', 'Heading 3'], ['h4', 'Heading 4'], ['h5', 'Heading 5'], ['h6', 'Heading 6']]) }],

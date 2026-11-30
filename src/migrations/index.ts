@@ -261,11 +261,19 @@ import * as migration_20270322_100000_spam_rule_action from './20270322_100000_s
 import * as migration_20270321_100000_update_popup_probe from './20270321_100000_update_popup_probe';
 import * as migration_20270322_100000_seo_site_audit from './20270322_100000_seo_site_audit';
 import * as migration_20270322_100000_blog_question_sets from './20270322_100000_blog_question_sets';
+import * as migration_20270326_100000_email_language_wording from './20270326_100000_email_language_wording';
 import * as migration_20270325_100000_site_setup from './20270325_100000_site_setup';
+import * as migration_20270325_110000_tracking_email_templates from './20270325_110000_tracking_email_templates';
+import * as migration_20270325_120000_subscription_dunning from './20270325_120000_subscription_dunning';
+import * as migration_20270326_100000_page_preloader from './20270326_100000_page_preloader';
+import * as migration_20270327_100000_tracking_sms_switch from './20270327_100000_tracking_sms_switch';
+import * as migration_20270327_110000_sms_two_factor from './20270327_110000_sms_two_factor';
+import * as migration_20270328_100000_comments_more from './20270328_100000_comments_more';
 import * as migration_20270324_100000_faq_votes from './20270324_100000_faq_votes';
 import * as migration_20270324_110000_breadcrumb_style from './20270324_110000_breadcrumb_style';
 import * as migration_20270318_200000_bid_json_column from './20270318_200000_bid_json_column';
 import * as migration_20270322_110000_captcha_appearance from './20270322_110000_captcha_appearance';
+import * as migration_20270329_100000_variation_packaging from './20270329_100000_variation_packaging';
 
 export const migrations = [
   {
@@ -1602,5 +1610,45 @@ export const migrations = [
     up: migration_20270325_100000_site_setup.up,
     down: migration_20270325_100000_site_setup.down,
     name: '20270325_100000_site_setup',
+  },
+  {
+    up: migration_20270325_110000_tracking_email_templates.up,
+    down: migration_20270325_110000_tracking_email_templates.down,
+    name: '20270325_110000_tracking_email_templates',
+  },
+  {
+    up: migration_20270325_120000_subscription_dunning.up,
+    down: migration_20270325_120000_subscription_dunning.down,
+    name: '20270325_120000_subscription_dunning',
+  },
+  {
+    up: migration_20270326_100000_email_language_wording.up,
+    down: migration_20270326_100000_email_language_wording.down,
+    name: '20270326_100000_email_language_wording',
+  },
+  {
+    up: migration_20270326_100000_page_preloader.up,
+    down: migration_20270326_100000_page_preloader.down,
+    name: '20270326_100000_page_preloader',
+  },
+  {
+    up: migration_20270327_100000_tracking_sms_switch.up,
+    down: migration_20270327_100000_tracking_sms_switch.down,
+    name: '20270327_100000_tracking_sms_switch',
+  },
+  {
+    up: migration_20270327_110000_sms_two_factor.up,
+    down: migration_20270327_110000_sms_two_factor.down,
+    name: '20270327_110000_sms_two_factor',
+  },
+  {
+    up: migration_20270328_100000_comments_more.up,
+    down: migration_20270328_100000_comments_more.down,
+    name: '20270328_100000_comments_more',
+  },
+  {
+    up: migration_20270329_100000_variation_packaging.up,
+    down: migration_20270329_100000_variation_packaging.down,
+    name: '20270329_100000_variation_packaging',
   },
 ];

@@ -11,18 +11,18 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | Code | Category | Entries |
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 18 |
-| [STY](#cat-sty) | Spark, Shine and fonts | 18 |
+| [STY](#cat-sty) | Spark, Shine and fonts | 19 |
 | [SEC](#cat-sec) | Security, sign-in and privacy | 54 |
-| [INT](#cat-int) | Integrations, API and webhooks | 19 |
+| [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
-| [COM](#cat-com) | Commerce and shop | 51 |
+| [COM](#cat-com) | Commerce and shop | 55 |
 | [FRM](#cat-frm) | Forms, comments and spam | 11 |
 | [MEM](#cat-mem) | Members, companies and portal | 11 |
 | [MED](#cat-med) | Media and files | 10 |
-| [I18N](#cat-i18n) | Languages and translations | 13 |
+| [I18N](#cat-i18n) | Languages and translations | 17 |
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
-| [BLD](#cat-bld) | Visual builder, templates and elements | 82 |
+| [BLD](#cat-bld) | Visual builder, templates and elements | 84 |
 | [ADM](#cat-adm) | Admin and settings | 39 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
@@ -364,6 +364,15 @@ _Date: 23 Nov 2026 · Original group: Task 3 (Spark and Shine for every element)
 **40b Charts.** The Chart element lists every Spark chart, diagram and visualisation (21 charts, 8 diagrams, 10 viz types from `features/effects/catalogData.ts`); option fields are generated from each effect's meta (`src/lib/elements/sparkChartFields.ts`), stored as `o_<id>_<attr>` and rendered as `data-spark-*` (`components/blocks/elements/sparkData.ts`). Data is CSV (header row = series names); the 12 value limit is gone. Charts from the first version (`chartType` bar, line, pie, radar, polar and "label | value" rows) convert when read, so no migration. Series colours follow the theme unless set; a visually hidden table repeats the data. The editor canvas starts Spark for chart and table (`views/visualEditor/SparkCanvasPreview.tsx`). Old SVG renderer and its CSS removed. Tests: `tests/int/elements-wave48.int.spec.ts`, `tests/int/spark-elements.int.spec.ts`.
 
 **Where to find it:** Visual editor > Elements > Chart (21 charts, 8 diagrams, 10 viz types); options in the element panel
+
+<a id="sty-019"></a>
+#### STY-019 · Task 21 Shine and Spark review, widgets add-on, Skeleton picker
+
+_Date: 29 Nov 2026 · Original group: Task 21 (Review Shine and Spark for new features to bring into the visual builder)_
+
+**Task 21.** Reviewed both repos against the pins. Spark v0.4.0 (same commit as Spark main): the picker catalogue (120 entries) already lists every Spark feature including the data widgets (`table`, `rating`, `calendar`, `steps`, `lottie`, `timeline`, `chart-polar`), all vendored in `public/vendor/spark/features`. Shine main has an unreleased widgets add-on (`dist/shine-widgets.min.css`: data table, timeline, stepper, star rating, skeleton, calendar), which Spark widgets use for their markup when present. Built: the add-on is loaded on every public and portal page after Shine, pinned to Shine commit `6b7c165` through jsDelivr with an integrity hash (`SHINE_WIDGETS_*` in `src/features/frontendAssets/builtin.ts`), with the vendored fallback `public/vendor/shine/shine-widgets.min.css` and the same swap script as Shine; and a Placeholder (Shine) choice in the Design panel effects picker (Text line, Title, Avatar, Card, Divider line; adds `skeleton` plus the shape class; `applySkeleton` in `features/effects/catalog.ts`). Issues appendix: every Spark issue 1 to 8 and Shine issue 1 to 6 is built in its repo, so none to open. When Shine tags a release with the add-on, change `SHINE_WIDGETS_REF`, the hash and the vendored copy together (tests check the hash against the vendored file).
+
+**Where to find it:** Visual editor > Design panel > Effect (Spark) and Placeholder (Shine); live check in Task 47 (Task 21 line)
 
 <a id="cat-sec"></a>
 ### SEC: Security, sign-in and privacy
@@ -1015,6 +1024,14 @@ _Date: 16 Nov 2026 · Original group: Built in the 15 to 32 run (16 Nov 2026), m
 **Where to find it:** /admin/shop/orders > order > Shipping panel (timeline and manual update); /admin/globals/shop-extra-settings, Email the customer as their parcel moves; webhook at /api/shipment-tracking
 
 <a id="int-018"></a>
+#### INT-020 · Task 11, 11x Weather element uses the saved weather connection (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Task 11, 11x (29 Nov 2026).** The Weather element and the `{{weather.*}}` dynamic tags read the provider and key saved in Settings > General > Maps and weather on the server (`loadConfiguredWeather` in `src/features/weather/providers.ts`, called from `Wave70Server.tsx` and `DynamicText.tsx`); the key never reaches the browser. A provider with no saved key falls back to Open-Meteo. The code was already in place; this closes the item and adds `tests/int/weather-configured-provider.int.spec.ts` (default is Open-Meteo, a saved WeatherAPI key switches the data source, missing key falls back, the key is not in the returned data). The visual check stays in Task 47 (live check Task 11).
+
+**Where to find it:** Weather element in the visual editor; provider and key in /admin/maps-weather (Settings > General > Maps and weather)
+
 #### INT-019 · Task 15 34j Two-way Google Calendar sync (23 Nov 2026)
 
 _Date: 23 Nov 2026_
@@ -1595,10 +1612,102 @@ _Date: 17 Nov 2026_
 
 **Where to find it:** /admin/globals/shop-extra-settings, Wholesale mode (role, Hide prices from, minimum order, Accept wholesale applications); /admin/wholesale; product Wholesale only tick box
 
+#### COM-052 · Task 32 tracking emails editable, order completes, Delayed filter (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Task 32 13b leftovers (29 Nov 2026):** the three tracking emails (out for delivery, delivered, delivery problem) are now in Email templates and the email designer (keys `trackingOutForDelivery`, `trackingDelivered`, `trackingException`; tags `{{customer_name}}`, `{{order_id}}`, `{{carrier}}`, `{{tracking_number}}`, `{{tracking_url}}`, `{{latest}}`, `{{site_name}}`). A blank field keeps the old built-in wording (`TRACKING_EMAILS` in `ecom/lib/tracking.ts`), and the Shop switches tracking-emails switch still turns them off. When every parcel on an order is delivered, a processing order is set to completed (refunded, held or cancelled orders are left alone). Orders list has a Delayed filter: shipped over a week ago and still processing. Migration `20270325_110000_tracking_email_templates`. Tests in `tests/int/tracking-complete-order.int.spec.ts`. `shop-shipping-flow.int.spec.ts` loads and passes again. English only (see the Task 32 translation item still open).
+
+**Out for delivery text (29 Nov 2026):** Shop switches has Text the customer when a parcel is out for delivery (on by default; migration `20270327_100000_tracking_sms_switch`). Nothing is sent unless the site has a Twilio connection (Integrations > Communications > SMS), because `sendSms` refuses without one. Also needs the order's shipping phone in international format and a carrier, webhook or manual tracking update marking the parcel out for delivery; one text per parcel (`sendOutForDeliveryText` in `src/features/sms/shippedText.ts`, called from `recordTracking`). Tests in `tests/int/out-for-delivery-text.int.spec.ts`.
+
+**Where to find it:** /admin/globals/email-templates (Out for delivery, Delivered, Delivery problem), the Email design page, /admin/collections/orders (Delayed link), `src/features/ecommerce/server/tracking.ts`
+
+#### COM-053 · Task 32 shop subscription dunning (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Task 32 13a leftover dunning (29 Nov 2026):** a failed shop subscription payment now starts a run with the same schedule as memberships (Settings, Members, Billing: retry days and grace days). First failure sets Past due, records the dates on the subscription and emails the customer. The hourly `member-dunning` job retries the open Stripe invoice on the schedule, emails a reminder after each failed retry, and cancels the Stripe subscription (status Cancelled, Subscription cancelled email) when the grace period ends. A paid invoice clears the run and sends a Payment went through email. Pure rules are shared with memberships (`src/features/members/dunning.ts`); effects in `src/features/ecommerce/subscriptions/dunning.ts`. Migration `20270325_120000_subscription_dunning` adds four columns to `eg_product_subscriptions`. Tests in `tests/int/subscription-dunning.int.spec.ts`. Not run against live Stripe: see Task 47.
+
+**Where to find it:** /admin/collections/product-subscriptions (History lines, Past due status), /admin/settings (Members, Billing schedule), `src/features/ecommerce/subscriptions/dunning.ts`
+
+#### COM-054 · Task 32 round 2 text, first part translated (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Task 32 round 2 translations, first part (29 Nov 2026):** the three tracking emails (`email.tracking*` keys, used when a customer's language is known) and the storefront text for the checkout form (preparing, continue to payment, three error messages), the order bump fallback line, the booking widget confirmation (booked, emailed, manage link), and the service badge, Duration and With rows with hour and minute words (`store.checkout.*`, `store.bump.*`, `store.booking.*`, `store.service.*`, `store.duration.*`) are in all 13 dictionaries. `serviceBadge`, `serviceDetails` and `durationText` take an optional translator; English output is unchanged without one. Tests: the existing coverage and static-JSON specs.
+
+**Where to find it:** the public shop checkout (/checkout), a service product card and page, the booking widget on a bookable page; keys in `src/features/uiStrings/keys.ts`
+
+#### COM-055 · Task 32 round 2 text, second part translated (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Task 32 round 2 translations, second part (29 Nov 2026):** the rest of the round 2 text is in all 13 dictionaries: the card expiry warning email, the booking confirmation and reminder emails, the quote default message and the auction winner message, the Appointments section of the account page and its cancel button, the booking manage page and its refund notes, the account-appointments and booking-create error messages, the event places per person messages, the bid refusal messages, and the Overdue tag on the review queue (reuses `tb.overdue`). Emails go out in the customer's account language (`localeForRecipient`), the booking confirmation in the visitor's language; no language is stored on bookings or subscriptions. Messages a route sends back use `requestText()` (`src/features/uiStrings/requestText.ts`). English wording is unchanged. Tests: the coverage and static-JSON specs plus `tests/int/booking-reminders.int.spec.ts`. Not translated and left English on purpose: the Overdue review email subject and the approval workflow help text (admin screens and staff emails).
+
+**Where to find it:** account page > Appointments, /book/manage/<token>, booking and card expiry emails, event RSVP form errors, quote offer form errors, /admin/approval review queue; keys in `src/features/uiStrings/keys.ts`
+
+#### COM-056 · Task 32 carrier tracking polling for Australia Post, DHL, UPS, FedEx (30 Nov 2026)
+
+_Date: 30 Nov 2026_
+
+**Task 32 13b carrier polling (30 Nov 2026):** the hourly tracking job now also asks Australia Post (Shipping and Mailing API `/track`, uses the ShipPing keys), DHL Express (MyDHL `/shipments/{n}/tracking`), UPS (Track API `/api/track/v1/details`) and FedEx (Track API `/track/v1/trackingnumbers`) where each parcel is. Sendle already did. Code in `src/features/ecommerce/shipping/carrier-tracking.ts`, one `track` method per adapter. ShipStation has no tracking-events API of its own, so ShipStation parcels keep using the webhook or the manual update. Written from each carrier's public API reference and tested with canned answers only (`tests/int/carrier-tracking-poll.int.spec.ts`); none has run against a real carrier account yet, so the live checks are in Task 47. Rates and labels for StarTrack, Couriers Please and Shippit (13c) are not built, they need those test accounts and API docs.
+
+**Where to find it:** hourly job `pollTracking` in `src/features/ecommerce/server/tracking.ts`; order timeline in admin and `/account/orders/<id>`
+
+<a id="com-058"></a>
+#### COM-058 · Carton wording in cart, account, refund panel and manifest
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11a leftovers)_
+
+Lines sold by the carton or pallet now read "2 cartons (24 units)" instead of a bare unit count: storefront cart and mini cart show "(2 cartons)" beside the quantity (`cartonNote` in `components/CartParts.tsx`), the account order page and the order edit refund panel use `describeQuantity`, and the printable order manifest carries `cartonSize` from the order snapshot. The CSV manifest stays in units. Order emails never printed line quantities, so nothing changed there. Invoice and packing slip already did this.
+
+**Where to find it:** a product with units per carton and Sell in multiples of carton, in the cart, /account/orders/<id>, an order's refund panel and the manifest print.
+
+<a id="com-059"></a>
+#### COM-059 · Carton and pallet packaging per variation
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11a leftovers)_
+
+Each variation can set its own units per carton, cartons per pallet, sell in multiples of (Same as product by default), round up and minimum cartons; anything left blank follows the product (`effectivePackaging` in `lib/packaging.ts`). The cart check (`resolveCartLine`), round-up on add (`cartHooks.ts`), the order line carton size (`pricing.ts`), the product page quantity box (per-option `qtyLimits` in `storefront.ts`, used by `ProductPurchase.tsx`) and the cart wording all use the chosen option's packaging. Migration `20270329_100000_variation_packaging` adds the columns to the variation table and its version copy. Help text translated into the twelve other languages. Test: `tests/int/packaging-quantity.int.spec.ts`.
+
+**Where to find it:** a variable product, Variations, an option's carton fields.
+
+<a id="com-060"></a>
+#### COM-060 · Product editor tabs and first-product checklist (11j)
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11j)_
+
+The product editor groups its option cards into tabs: General (name fields, attributes, variations, bundle and kit contents, donation), Pricing (pricing, quantity limits, order bump, bids), Inventory (stock, service, pre-order), Shipping (shipping and tax, downloads), Packaging, and Advanced (everything else). Every tab stays mounted so unsaved edits survive switching. A new product shows a four-step checklist. Tab names and checklist text are translated into the twelve other languages. Field labels and help text were already plain language with tooltips. Code: `src/admin/views/ProductTabs.tsx`, wired in `EditForm.tsx`, styles in `edit-collapse.css`, test `tests/int/product-tabs.int.spec.ts`. Left as accepted: advanced cards still show for every product type (their own conditions already hide the ones that do not apply); Composite (11b) is already built (COM-034); save for later is not offered for kit lines or lines with add-ons.
+
+**Where to find it:** /admin/collections/products/create and any product.
+
+<a id="com-061"></a>
+#### COM-061 · Donation extras: monthly toggle, campaign total, tax receipt (11i)
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11i leftovers)_
+
+A donation product can name a monthly donation product (Donation group, Make it monthly product, a second donation that is a subscription); the donate box then shows a Make it monthly tick box and adds that product at the chosen amount. With a campaign name the product page shows how much the campaign has raised (paid donation lines of every product with that campaign, `campaignRaised` in `shopReports/queries.ts`), and a progress bar and "raised of goal" when a goal is set. The account order page links to Print donation receipt (`/account/orders/<id>/receipt`): a printable receipt for the signed-in customer's own order listing only the donation lines, the campaign and each product's receipt wording (`donationReceiptOrder` in `lib/donations.ts`, reusing the invoice layout with the Receipt title). New text translated into the twelve other languages. No migration (a many-to-one list, stored in the relationship table, because the product version table is at D1's column limit). Tests in `tests/int/donations.int.spec.ts`. The goal progress bar as a visual-editor commerce widget stays with Task 29d.
+
+**Where to find it:** a donation product (Donation group), its product page, and /account/orders/<id> after a donation.
+
+#### COM-062 · Bulk create batch history and longer undo (11g)
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11g leftovers)_
+
+Every bulk create batch is now stored (last 30, in `eg_kv` key `bulk-create-history`). Settings, Bulk create shows a Recent batches list with an Undo button per batch that still works after a reload. Undo removes drafts that are unpublished and either under a day old, or under 30 days old and never edited since they were made. Edited or published drafts are kept and reported.
+
+**Where to find it:** Settings, Bulk create, Recent batches. Code: `src/features/bulkCreate/history.ts`, `run.ts`, `/api/admin-bulk-create`.
+
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
 
 <a id="frm-001"></a>
+#### COM-052 · Checkout order summary element (23d leftover, 29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Checkout order summary element (23d leftover, 29 Nov 2026):** new visual editor element Checkout order summary (Commerce group, heading and Show the items options) shows the cart items and the live totals (discount, shipping, gift wrap, tax, gift cards, store credit, total, to pay by card). It reads the quote that `CheckoutExtras` already fetches from `/api/shop-quote` through a small shared store (`src/components/checkoutSummaryStore.ts`), so the checkout form's payment, shipping, coupon and address state is untouched. While the element is on the page the form hides its own totals; without it the form is unchanged. Code: `src/components/CheckoutSummary.tsx`, `wave74Defs.ts`, `Wave74Elements.tsx`, `tests/int/wave74-elements.int.spec.ts`. No migration. Closes Task 40.
+
 #### FRM-001 · Task 20 forms and embeds (31 Oct)
 
 _Date: 31 Oct 2026_
@@ -1669,6 +1778,20 @@ _Date: 22 Nov 2026 · Original group: Task 9, 28d Live review sources (built 22 
 **Site-wide CAPTCHA keys, test and look (Task 5, 21a, built 22 Nov 2026).** Form settings > Spam protection has Test CAPTCHA keys (site key shape plus a siteverify call with a made-up token, for Turnstile or reCAPTCHA, whichever is chosen; route `admin-integration-checks` check `captcha`, `checkTurnstileKeys` in `remoteChecks.ts`) and Appearance (Visible or Invisible: Turnstile `interaction-only`; reCAPTCHA v3 is always invisible), used by forms and every sign-in/place widget. When the reCAPTCHA keys are empty in Form settings, the keys on the Integrations page are used (`getFormSettings`), so one saved pair serves everything. The places list (forms, sign-in, register, reset, magic link, comments, chat, reviews, back-in-stock, RSVP, checkout, offline orders) was built in 19a; a newsletter signup is an ordinary form, so it follows the forms setting. Migration `20270322_110000_captcha_appearance`. Live check: CAPTCHA keys and look.
 
 **Where to find it:** /admin/settings/content > Form settings > Spam (Test CAPTCHA keys button, Appearance: Visible or Invisible); fallback reCAPTCHA keys: /admin/settings/site > Integrations
+
+<a id="frm-013"></a>
+#### FRM-013 · Task 39 comments closed: pages, products, element, own edit, report, paging, notices, ban list (30 Nov 2026)
+
+_Date: 30 Nov 2026_
+
+**Comments, the rest (22a to 22e, closed 30 Nov 2026).** Comments stay off until the Comments section is switched on in Site Settings under Features (`defaultEnabled: false`). New: comments work on posts, pages and products (`ref_type`), through a Post comments element (type `post-comments`, in Site elements; it reads the post, page or product being viewed, and a blog post whose layout already holds the element does not also show the built-in block). Comments settings (Admin > Comments): comments per page (0 shows all, top level only, with Previous and Next), newest first, an on or off switch for the moderator email (the `COMMENT_EMAILS_OFF=1` variable still works), email to the post author and to the person replied to when a comment goes up (bulk mail, so each carries an unsubscribe link and unsubscribed addresses are skipped; the commenter is never emailed about their own comment), signed-in people may edit or delete their own comment for 30 minutes, Gravatar pictures (off by default; only a SHA-256 hash of the email reaches the page), and a ban list of emails, domains and phrases (a match is dropped quietly and looks accepted). Visitors can press Report: three reports send an approved comment back to Pending, the admin list shows the count and Clear reports resets it. Each list row has Close comments here or Open comments here for that one item (stored as `type:id` in `closed_items`). Settings saves, status changes, deletes and per-item closes are written to the activity log (action update, collection comments). The comment form already honours the per-place CAPTCHA mode (19a), so 26a for Comments is covered. Third-party embeds stay out (decided: native only). Code: `src/features/comments/{core,store,notify,moderatorMail}.ts`, `components/{CommentsSection,CommentsPanel}.tsx`, `/api/comments`, `/api/admin-comments`, `src/components/blocks/elements/Wave63Server.tsx`, `src/lib/elements/wave63Defs.ts`, `BlockContext.commentRef`, migration `20270328_100000_comments_more`, tests in `tests/int/comments-core.int.spec.ts`. Live check: "Live check comments (Task 39)".
+
+<a id="frm-012"></a>
+#### FRM-012 · Task 39 comments: privacy export and erase, sort, schema.org markup (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+**Comments privacy, sort and markup (22a, 22b, 22c leftovers, built 29 Nov 2026).** Privacy export now lists the customer's comments (matched by account or email: id, post, parent, text, status, date; no address hash). Privacy erase keeps comments as site content but rewrites the name to "Former commenter" and clears the email, account link and address hash (the count shows as `comments` in the request result). Public comment block: a Sort by choice (Oldest first or Newest first, top level, in the browser), a permalink on each date, and schema.org `Comment` and `Person` markup (author, name, dateCreated, text). Code: `src/features/privacy/{core,export,erase}.ts`, `src/features/comments/components/CommentsSection.tsx`, test in `tests/int/privacy-requests.int.spec.ts`. Live check: "Live check comments privacy and markup (Task 39)".
 
 <a id="frm-009"></a>
 #### FRM-011 · Task 15 34h5b Shared lists on custom fields (26 Nov 2026)
@@ -1892,6 +2015,33 @@ _Date: 16 Nov 2026 · Original group: Built in the 15 to 32 run (16 Nov 2026), m
 
 **Where to find it:** /admin/content/media > left folder tree (All files and folders; drag files or folders; New, Rename, Delete folder)
 
+#### MED-011 · Media share link password limit and rendition browser cache (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 41 leftovers (24f, 24g)_
+
+**Share link password attempts are limited.** After 10 wrong passwords from one client on one link within 10 minutes the link answers "Too many tries" (429) until the window ends; counted in D1 through `hitShared`. **Rendition download** from the admin is now cached by the browser for 5 minutes (`private, max-age=300`).
+
+**Where to find it:** `/api/media-share/<token>`, `/api/admin-media-rendition`
+
+#### MED-012 · Media as a CMS asset library: closed, full DAM dropped (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 41_
+
+**Scope decision (Matt, 29 Nov 2026):** Media should be an asset library for a CMS (easy navigation, find and view content), not a full digital asset manager. The built parts stay: folder tree, tags, search, versions and safe delete, rights and expiry, share links, private files, renditions, import, quotas. The remaining DAM-only leftovers are dropped, not planned: shareable and smart collections extras, IPTC and XMP, AI tagging on upload, dominant colour and used or unused filters, search-result bulk actions, duplicate reuse choice, age retention, approval workflow, rights badges, licence expiry email, brand portal page, PDF and audio thumbnails, Google Drive picker, stored renditions, documented assets API. Ask again if one is wanted later. The live checks for built parts stay in Live checks.
+
+**Where to find it:** `/admin/content/media`
+
+#### MED-013 · Advanced search without the Asset manager, AI tag suggestions to accept (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Matt request after Task 41_
+
+**Advanced search is on by default.** The Advanced search link on the Media page always shows, and the page works with the Asset manager off: words (file name, alt, caption, credit, folder), type, folder, tag (when Media tags is on), dates, size, width, height and shape, newest, oldest, name or biggest. Status, licence, collection, custom details and saved searches still need the Asset manager. Route `/api/admin-media-search` (no rights table needed). **Suggest tags with AI** on a single file now lists the suggestions as buttons to add one at a time or all, instead of adding them at once. It still picks only from your existing tags.
+
+**Where to find it:** `/admin/content/media` > Advanced search; a file page > Tags > Suggest tags with AI
+
+
+
+
 <a id="cat-i18n"></a>
 ### I18N: Languages and translations
 
@@ -2012,6 +2162,50 @@ The tooltip text (`?`) of every field now looks up `desc.field.<config path>` (a
 
 **Where to find it:** /admin/settings/shop-extra-settings > Promo badges (hover the ? beside a field, switch admin language)
 
+<a id="i18n-014"></a>
+#### I18N-014 · Regions: domain currency and region choice
+
+_Date: 29 Nov 2026 · Original group: Task 16 (35a)_
+
+Regions stay as domains plus currency (no separate region entity): a domain already carries its language, and its currency hint is now used. When the shopper has not picked a currency in the switcher, the domain's `currencyHint` is the display currency, if that currency is enabled under Display currencies. The shopper's own choice always wins.
+
+**Where to find it:** /admin Domains > currency hint; storefront currency switcher
+
+<a id="i18n-015"></a>
+#### I18N-015 · More translatable text
+
+_Date: 29 Nov 2026 · Original group: Task 16 (35b)_
+
+On the Translations screen: event SEO title and description; site name and tagline; header menu and dropdown labels and the announcement bar; footer blurb, column titles, links, address and copyright line (listed as "Site text", shown in the visitor's language by the layout); form title, field labels, placeholders, help text, choice labels and messages (field names and choice values are never translated); post category and tag names, shop category names and product attribute names and values (listed as "Names", display only, so links, filters and variation matching keep using the stored name). A missing translation shows the original. Custom field text was already translatable.
+
+**Where to find it:** /admin Translations (types Site text, Names, Forms; open one and add a language)
+
+<a id="i18n-016"></a>
+#### I18N-016 · Email wording per language
+
+_Date: 29 Nov 2026 · Original group: Task 16 (35c)_
+
+The Email designer lists each email once per active language ("Password reset (French)"), starting from the built-in translation. Saving stores the subject and design for that language; the email goes out in the recipient's language using it, and a language with no saved version keeps the built-in translation. Reset returns to the built-in translation. Stored in the `languageWording` column of `eg_email_templates` (migration 20270326_100000_email_language_wording).
+
+**Where to find it:** /admin Email designer > Email to design (entries marked with a language)
+
+<a id="i18n-017"></a>
+#### I18N-017 · Hard-coded English check
+
+_Date: 29 Nov 2026 · Original group: Task 16 (35d)_
+
+`tests/int/hardcoded-english.int.spec.ts` counts literal English sentences in public components per file and fails when a file gains one beyond its baseline, so new visitor text has to go through the store text table. The existing sentences are the baseline; translate them and lower the counts over time.
+
+**Where to find it:** tests/int/hardcoded-english.int.spec.ts (run with the unit tests)
+
+<a id="i18n-018"></a>
+#### I18N-018 · Wholesale, packaging and pickup field text in all languages
+
+_Date: 29 Nov 2026 · Original group: Task 30 (commerce gaps)_
+
+Labels and tooltips for the Wholesale mode fields in Shop switches, the Wholesale only product checkbox, the Packaging fields (units per carton, cartons per pallet, sell in multiples of, round up, minimum cartons) and the Ready for pickup order fields (`label.field.*`, `desc.field.*`) are now translated into the twelve other languages. `public/ui-strings/*.json` regenerated with `node scripts/gen-ui-strings.mjs`. The Ready for pickup filter on the Orders list already existed.
+
+**Where to find it:** /admin/globals/shop-extra-settings (Wholesale mode), a product's Packaging group, an order's sidebar, with the admin language changed.
 <a id="cat-aff"></a>
 ### AFF: Affiliates, agencies and franchising
 
@@ -2104,6 +2298,15 @@ _Date: 17 Nov 2026 · Original group: Task 23 last leftovers (holds, countdown, 
 **Outbound clicks report (26d, built 17 Nov 2026).** Shop > Outbound clicks lists clicks on external and affiliate product buttons for all products over the last 30 days, by product and source. Code: `readAllClicks` in `src/features/ecommerce/outbound.ts`, `src/admin/views/OutboundClicksView.tsx`, nav entry in `navStructure.ts`. Live check: "Live check outbound clicks report (26d)".
 
 **Where to find it:** /admin/outbound-clicks (Shop group, Outbound clicks report, last 30 days)
+
+<a id="aff-012"></a>
+#### AFF-012 · Cloak switch and per-product disclosure (26d leftovers, built 29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 43 affiliate programs and referral tracking_
+
+**Cloak switch and per-product disclosure (26d leftovers, built 29 Nov 2026).** Shop > Outbound clicks has a shop-wide switch for cloaked `/go/<id>` Buy links (admin only, on by default). Each external product has Cloaked link (shop setting, on, off) and its own Disclosure line under External product, saved with its own button; a blank line uses the site text `store.affiliateDisclosure`. With cloaking off the button goes straight to the address and the click is not counted. Stored as one JSON row in `eg_kv` (key `outbound-links`, read cached 30 seconds, read only for external products) because `eg_shop_settings` and `_eg_products_v` are at the D1 column limit, so no migration. Code: `outboundLinks.ts`, `outboundShared.ts` (`normaliseOutboundLinks`, `resolveOutbound`), `/api/admin-outbound-links`, `OutboundCloakSwitch.tsx`, `OutboundLinkSettingsField.tsx`, `tests/int/outbound-link-settings.int.spec.ts`. Live check in Task 47.
+
+**Where to find it:** /admin/outbound-clicks (switch) and an external product's edit page (External product)
 
 <a id="aff-011"></a>
 #### AFF-011 · 22d Franchising, first version (built 17 Nov 2026)
@@ -2946,6 +3149,15 @@ _Date: 23 Nov 2026_
 
 **Where to find it:** Visual editor > selected block > Design > Spacing (size limits), Typography (text shadow and stroke), Advanced > Transform (flip)
 
+<a id="bld-094"></a>
+#### BLD-094 · Task 18 dynamic link and image sources (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 18 (was Task 37)_
+
+Links and pictures can take their value from the item or page they sit on. Link fields already resolved merge tags on the public site (loops and single pages) and `linkHref` refuses `javascript:` and `data:` afterwards; the link field now shows the tag picker. Image fields on Image, Image box and Card (Image) have a "Use a tag" button: the picture is stored as `{ tag: '{{image}}', fallback: <media id> }`, the tag resolves with the other merge tags, `substituteMedia` (shared by the live site, the canvas and the HTML export) turns it into the picture address, and an empty or unsafe result (`javascript:`, `data:`, `mailto:`, `//host`) falls back to the chosen picture, else no image. Server resolution only; pages stay edge cached. Decisions taken (recommended in the task, no objection from Matt): fields are link fields everywhere plus the main image of Image, Image box and Card; empty value uses the fallback picture.
+
+**Where to find it:** Visual editor, Image, Image box, Card, any Link field (Tags button), inside a loop item template or single template. Tests: `tests/int/dynamic-media.int.spec.ts`
+
 <a id="bld-090"></a>
 #### BLD-091 · Task 12 design panel parity, second slice (31e, 31h part) (28 Nov 2026)
 
@@ -3258,6 +3470,12 @@ Chart and Table data has a grid editor (add and remove rows and columns, import 
 **Where to find it:** Visual editor, Chart, Table, Image carousel, Card; Forms, Submissions tab
 
 <a id="bld-078"></a>
+#### BLD-090 · Task 9 leftovers built in engage-templates (29 Nov 2026)
+
+_Date: 29 Nov 2026 · Original group: Task 9_
+
+Matt's rule (23 Nov): no new non-core elements, so the leftovers are sections in `asticore/engage-templates` (PR 1) made from existing elements and options: Snippet (`content-code-snippet-copy`), Text path (`hero-wave-headline`), Drawer (`header-drawer-menu`), inline SVG (`features-icon-art-row`), image scroller (`gallery-image-scroller`), image layers (`gallery-image-layers`), scroll navigation dots (`process-scroll-dots-steps`) and Load more (`blog-posts-load-more`, `commerce-products-load-more`). Examples (Hover card and others) are in Task 46. Live check: Task 47.
+
 #### BLD-081 · Task 9 content, layout and marketing options and examples (23 Nov 2026)
 
 _Date: 23 Nov 2026 · Original group: Task 9, 28a to 28c_
@@ -3391,6 +3609,19 @@ Map element: new "How the map appears" choice (behind a Show map button, the def
 Google maps use the keyless embed unless Settings > Maps and weather says the Google key has the Embed API enabled.
 
 **Where to find it:** Visual editor > Map element > Settings; visual editor top bar > gear icon
+
+<a id="bld-095"></a>
+#### BLD-095 · Task 19 Scroll-linked motion and page loading screen (29 Nov 2026)
+
+_Date: 29 Nov 2026_
+
+Scroll-linked motion was already built as Scrolling effects in Task 12 (see BLD-091: `scrollY`, `scrollX`, `scrollRotate`, `scrollScale`, `scrollOpacity`, `scrollBlur`, `scrollStart`, `scrollEnd`, per-device off, class `be-fx-scroll` in `effects.css`, CSS `animation-timeline: view()` only, so no effect in browsers without it, and none under reduced motion). The one-effect `scrollFx` design in the old Task 19 text is replaced by that built version, and the Firefox question is closed: no effect there, page stays normal, no script fallback.
+
+New in this task (19z): the Preloader is now also a site-wide page effect. Settings > General > Effects has "Loading screen until the page has loaded" and "Loading screen style" (Ring, Dots, Bars, Pulse, Orbit, Wave, Square, Spark spinners). It shows a full-screen cover that fades out after load, is skipped for search engines and for visitors who ask for less motion, and needs no element on the page. The Preloader element stays for per-page use. Off by default.
+
+**Code:** `src/components/site/siteEffectsConfig.ts` (`preloader`, `PRELOADER_SPINNERS`), `SiteEffects.tsx` (renders `PreloaderElement`), `src/globals/SiteSettings.ts`, `src/cms/db/globals/siteSettings.ts`, migration `20270326_100000_page_preloader` (`page_effects_preloader`, `page_effects_preloader_spinner`), baseline regenerated, tests in `tests/int/site-effects.int.spec.ts`.
+
+**Where to find it:** Admin > Settings > General > Effects. Live check is in Task 47.
 
 <a id="cat-adm"></a>
 ### ADM: Admin and settings
@@ -3750,14 +3981,52 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 
 ## Part 2: Log by date
 
+### 30 Nov 2026
+
+- [COM-061](#com-061) Task 30 donation extras: monthly toggle, campaign total, tax receipt
+- [COM-062](#com-062) Task 30 bulk create batch history and 30 day undo
+
+- [COM-060](#com-060) Task 30 product editor tabs and first-product checklist
+
+- [COM-059](#com-059) Task 30 carton and pallet packaging per variation
+
+- [COM-058](#com-058) Task 30 carton wording in cart, account, refund panel and manifest
+
+- [FRM-013](#frm-013) Task 39 comments closed: pages, products, element, own edit, report, paging, notices, ban list
+
+### 29 Nov 2026
+
+- [MED-013](#med-013) Advanced search without the Asset manager, AI tag suggestions to accept
+- [STY-019](#sty-019) Task 21 Shine and Spark review, widgets add-on, Skeleton picker
+- [MED-012](#med-012) Task 41 closed: Media stays a CMS asset library, full DAM dropped
+- [MED-011](#med-011) Media share link password limit and rendition browser cache
+- [INT-020](#int-020) Task 11 11x Weather element uses the saved weather connection
+- [I18N-018](#i18n-018) Task 30 wholesale, packaging and pickup field text in all languages
+- [I18N-014](#i18n-014) Task 16 regions: domain currency, region choice
+- [I18N-015](#i18n-015) Task 16 more translatable text
+- [I18N-016](#i18n-016) Task 16 email wording per language
+- [I18N-017](#i18n-017) Task 16 hard-coded English check
+- [FRM-012](#frm-012) Task 39 comments privacy export and erase, sort, schema.org markup
+
 ### 28 Nov 2026
 
 - [I18N-013](#i18n-013) Task 2 promo badge field descriptions
 - [BLD-091](#bld-091) Task 20 Talk to a selected element: explain, placement, rules
+- [BLD-094](#bld-094) Task 18 dynamic link and image sources
+- [BLD-095](#bld-095) Task 19 Scroll-linked motion and page loading screen
 - [BLD-090](#bld-090) Task 3 Before and after and Popup elements, Spark and Shine audit closed
 - [BLD-093](#bld-093) Task 12 field kit patterns: units, Normal | Hover tabs, breakpoints
 - [BLD-092](#bld-092) Task 12 motion, background, divider and transform controls
 - [BLD-091](#bld-091) Task 12 design panel parity, second slice
+
+### 29 Nov 2026
+
+- [COM-052](#com-052) Task 32 tracking emails editable, order completes, Delayed filter
+- [COM-053](#com-053) Task 32 shop subscription dunning
+- [COM-054](#com-054) Task 32 round 2 translations, first part
+- [COM-055](#com-055) Task 32 round 2 translations, second part
+- [COM-056](#com-056) Task 32 carrier tracking polling (Australia Post, DHL, UPS, FedEx)
+- [COM-057](#com-057) Account Quotes section in other languages (12c leftover, built 29 Nov 2026)
 
 ### 23 Nov 2026
 
@@ -3773,6 +4042,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [BLD-084](#bld-084) Task 10 29d Product meta brand and tags, variation images
 - [BLD-083](#bld-083) Task 10 29b My account element
 - [BLD-082](#bld-082) Task 3 chart and table data, grid editor, Spark carousel, flip and typed text
+- [BLD-090](#bld-090) Task 9 leftovers built in engage-templates
 - [BLD-081](#bld-081) Task 9 content, layout and marketing options and examples
 - [BLD-080](#bld-080) Hover gradient background
 - [BLD-079](#bld-079) Task 15 34a2 Timeline from events or posts
@@ -3879,6 +4149,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [ADM-037](#adm-037) Tasks 5 and 6 follow-ups (17 Nov)
 - [ADM-038](#adm-038) Task 10 activity log feed and release notes (17 Nov 2026)
 - [AFF-010](#aff-010) Outbound clicks report (26d, built 17 Nov 2026)
+- [AFF-012](#aff-012) Cloak switch and per-product disclosure (26d leftovers, built 29 Nov 2026)
 - [AFF-011](#aff-011) 22d Franchising, first version (built 17 Nov 2026)
 - [AFF-012](#aff-012) 17f Client reports, PDF and logo (built 17 Nov 2026)
 - [AFF-013](#aff-013) 17f Client reports, sections, dates and Google numbers (built 17 Nov 2026)
@@ -3931,6 +4202,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [COM-049](#com-049) 11e field mapping and update schedule (built 17 Nov 2026)
 - [COM-050](#com-050) 11e feed cache (built 17 Nov 2026)
 - [COM-051](#com-051) Task 11d wholesale mode (17 Nov)
+- [COM-052](#com-052) Checkout order summary element (23d leftover, 29 Nov 2026)
 - [EVT-005](#evt-005) Paid bookings (12b leftover, built 17 Nov 2026)
 - [EVT-006](#evt-006) Event places per person (12d leftover, built 17 Nov 2026)
 - [EVT-007](#evt-007) Appointments in the account portal (12b leftover, built 17 Nov 2026)
@@ -4028,6 +4300,9 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [MED-008](#med-008) 29b and 29e Asset manager, first slice (built 16 Nov 2026; switch on under Site Settings, Features, Asset mana
 - [MED-009](#med-009) 19b Media tags and sub-tags (built 16 Nov 2026; switch on under Site Settings, Features, Media tags)
 - [MED-010](#med-010) 19a Media tree view (built 16 Nov 2026)
+- [MED-013](#med-013) Advanced search without the Asset manager, AI tag suggestions to accept (29 Nov 2026)
+- [MED-012](#med-012) Media as a CMS asset library, full DAM dropped (29 Nov 2026)
+- [MED-011](#med-011) Media share link password limit and rendition browser cache (29 Nov 2026)
 - [MEM-005](#mem-005) 18j Organisation access helper (built 16 Nov 2026)
 - [MEM-006](#mem-006) 18a Dunning and retry for failed membership payments (built 16 Nov 2026; card-expiring warning and live Stripe
 - [MEM-007](#mem-007) Task 22c company theming and portal layout (16 Nov)
@@ -4741,6 +5016,7 @@ Checked against the code, not live.
 - Open-now cleanups (2026-11-26): bookings comments now cite the Bookings plan appendix (the `repo-issues` pointer no longer exists in code); `auditExport` added to the consent log, event RSVP, form submission, shop report and shop manifest CSV downloads (data view download not found in code, nothing to log). Not type-checked or tested here (no node_modules in this container); CI to confirm.
 - 16f FAQ related questions and FAQs in site search and suggest (2026-11-28): [SEO-028](#seo-028).
 - Task 6 votes, per-language types, events and products feeds, 16d breadcrumb style (2026-11-28): [SEO-029](#seo-029).
+- Cloak switch and per-product disclosure, 26d leftovers (2026-11-29): [AFF-012](#aff-012).
 
 
 #### SEO-021 · 16p Tap target check in the site audit (built 28 Nov 2026)
@@ -4751,3 +5027,31 @@ Checked against the code, not live.
 #### SEO-022 · 16l Plan diagram uses Spark (built 28 Nov 2026)
 
 **16l Plan diagram on Spark (built 28 Nov 2026).** The Site planner's Plan diagram is now a real nested list with class `spark-diagram-tree` (Spark Tree diagram), started with `startSpark()`, instead of hand drawn SVG. The status shows as a node tone (briefed info, drafted warning, done success; idea has none) and in the label. Without JS it stays a readable nested list; Spark adds role=tree, connectors and keyboard movement. The list remounts when the plan changes. `diagramLayout` stays in `plan.ts` (tested). Code: `src/features/sitePlanner/SitePlannerPanel.tsx`. Live check: open Settings > Site planner with a plan and check the diagram draws, changes as pages are edited, and the Spark script loads in the admin.
+
+#### COM-057 · Account Quotes section in other languages (12c leftover, built 29 Nov 2026)
+
+**Account Quotes section in other languages (12c leftover, built 29 Nov 2026).** The account Quotes and requests section (`MyQuotes.tsx`, `OpenQuote.tsx`) reads 15 new `portal.quotes.*` keys (title, request kind, status, quoted amount, valid until, Open quote, error) in the English table and all twelve dictionaries, using the visitor's portal language; the amount is formatted with the portal format locale. `OpenQuote` (client) gets its text as props. No migration. Live check: see Task 47 (Quotes section in the account in a non-English language).
+
+
+#### AUTH-018m · Login form element: other sign-in methods (built 29 Nov 2026)
+
+**18m Login form element sign-in methods (built 29 Nov 2026).** New public no-store endpoint `GET /api/auth-options?place=account|members` (`src/app/(engage)/api/auth-options/route.ts`, `src/features/accounts/authOptions.ts`) returns only booleans (password open, username sign-in, magic link, email code, passkey) and the usable social providers' id and label, the same data the sign-in screen already shows. `LoginFormElement` fetches it in the browser and renders the social buttons, emailed options and passkey, so a cached page stays cached. Live check is in Task 47. The 18l note about a bare 404 for a blocked social provider was already fixed (the start route redirects with `blocked-<id>`), and the 'password per sign-in place' note is already built (`passwordOpenFor`), so both were removed.
+
+
+#### AUTH-018h2 · Account switcher server-flow test (built 29 Nov 2026)
+
+**18h2 (1) switchTo test (built 29 Nov 2026).** `tests/int/account-switcher-flow.int.spec.ts` mocks `cookies()` and the engine and covers: parks the account being left, drops a revoked target, refuses an admin target, never parks a leaving admin, unknown target. Item (3) was by design.
+
+**18h2 (2) 'Back to <email>' (closed 29 Nov 2026).** Already covered: the account switcher renders in the sign-in shell too, so after 'Add another account' each parked account shows a 'Switch to <email>' button, and a failed sign-in leaves them one tap away. Item 18j leftovers (access helper in shop orders, form submissions, approvals) need organisation and team columns that do not exist yet, so they moved to Task 4.
+#### SEO-023 · 16l Site planner screen restyle (built 29 Nov 2026)
+
+**16l Site planner screen on Shine tokens (built 29 Nov 2026).** The Site planner screen now uses cards, fields, buttons, status and alert styles in `src/features/sitePlanner/site-planner.css` (classes `sp-`), coloured with the Shine tokens (`--shine-*`) and falling back to the admin theme tokens so light and dark both work. Page cards keep drag and drop. No new strings, no migration. Code: `SitePlannerPanel.tsx`. Live check: Task 47, Site planner restyle.
+
+
+#### AUTH-018f · SMS codes as a second step (built 29 Nov 2026)
+
+**18f SMS two-factor (built 29 Nov 2026).** Off unless Twilio is connected (Integrations > Communications > Text messages): with no connection no SMS option shows anywhere. A person confirms a mobile number (code texted, bound to that number) in the two-step panel; with no other second step this switches two-step on and returns the ten backup codes once, otherwise the phone is just another way to answer. At sign-in the second step offers 'Text me a code instead' next to the authenticator and email options (customer sign-in, admin sign-in and `POST /api/users/login-2fa-sms` plus `method: sms` on `login-2fa`). Code rules match the emailed code (10 minutes, five tries, once). Spend controls in Members settings (Integrations is at the D1 column limit): Sign-in codes per day (default 200, 0 stops them), Codes per number per hour (default 5) and an optional country-code allow list. Every send, failure and enrolment is in the audit log (`two-factor.sms-sent`, `two-factor.failed`, `two-factor.enrolled`). Number removal needs the password or a code; resetting a person's two-step clears the number. Code: `src/features/security/twoFactorSms.ts` (pure), `twoFactorRuntime.ts` (`smsState`, `smsOtpOps`), `twoFactorActions.ts`, `SecondFactorChoice.tsx`, `TwoFactorPanel.tsx`, `localapi/auth.ts` (`sendSecondFactorSms`), migration `20270327_110000_sms_two_factor` (users.two_factor_phone and three Integrations columns), 21 portal strings in all 13 languages. Tests: `tests/int/two-factor-sms.int.spec.ts`. Live check in Task 47.
+
+**18c per-provider detail (built 29 Nov 2026).** The dashboard's Sign-in methods used card now splits social sign-ins by provider (Social: Google, Social: GitHub and so on) using the provider named in the audit entry; single sign-on and older entries stay under plain Social. Code: `src/features/security/authStats.ts`; test in `tests/int/auth-stats.int.spec.ts`. Live check: Task 18c dashboard line in Task 47 now also shows the provider rows.
+
+**18f phone number sign-in (built 29 Nov 2026), closes Task 36.** Sign in with a confirmed mobile number plus a texted code, no password. Off unless Twilio is connected and the SMS code row is on in the sign-in methods matrix (`sms-code` in `authMatrix.ts`, `authMethods.ts`, shown as not connected without Twilio). Code: `src/features/accounts/phoneSignIn.ts` (`requestPhoneCode`, `verifyPhoneCode`), wiring in `phoneSignInWiring.ts`, actions `requestPhoneCodeAction` and `verifyPhoneCodeAction`, `PhoneSignInPanel` in `AuthForms.tsx`, `smsCode` in the auth options endpoint so the Login form element shows it. The answer to a code request is the same for every number (no enumeration); a number held by more than one account, an admin (unless admins are allowed), or a locked account gets no text. The second step still applies after the code, as with magic link. One number, one account: SMS enrolment refuses a number another account has confirmed (a generic message, so numbers cannot be probed). Tests: `tests/int/phone-sign-in.int.spec.ts`. Per-role factors: required second step per role already existed (AUTH-018d); allowed methods per place (admin, account, members) are the sign-in methods matrix, which covers the per-role allowed list and the members versus customers sign-in path (18l). Live checks: Task 47.

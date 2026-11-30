@@ -222,7 +222,9 @@ export function LoginView({ redirectTo: redirectToProp }: { redirectTo?: string 
               <p className="admin-login__hint">
                 {method === 'email'
                   ? 'Enter the 6-digit code we emailed you.'
-                  : 'Enter the 6-digit code from your authenticator app, or one of your backup codes.'}
+                  : method === 'sms'
+                    ? 'Enter the 6-digit code we texted you.'
+                    : 'Enter the 6-digit code from your authenticator app, or one of your backup codes.'}
               </p>
               <SecondFactorChoice pendingToken={pendingToken} method={method} onMethod={setMethod} trust={trust} onTrust={setTrust} disabled={isLoading} next={finalRedirectTo} area="admin" />
             </div>

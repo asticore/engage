@@ -33,6 +33,29 @@ export function shippedOrderPhone(order: Doc): string | null {
 
 type Engine = Parameters<typeof loadSmsSettings>[0]
 
+/** The text body for a parcel out for delivery. Plain text. */
+export function outForDeliveryTextBody(order: Doc, shipment: Doc, siteName = ''): string {
+  const number = String(order.orderNumber || order.id || '')
+  const url = typeof shipment.trackingUrl === 'string' && shipment.trackingUrl ? shipment.trackingUrl : typeof order.trackingUrl === 'string' ? order.trackingUrl : ''
+  const sender = siteName ? `${siteName}: ` : ''
+  return `${sender}Your order #${number} is out for delivery today.${url ? ` Track it: ${url}` : ''}`
+}
+
+/** Sends the out-for-delivery text unless Shop switches turned it off. With no Twilio connection `sendSms` sends nothing. Never throws. */
+export async function sendOutForDeliveryText(engine: Engine, order: Doc, shipment: Doc): Promise<SmsResult | { ok: false; reason: 'off' | 'no-phone' }> {
+  try {
+    const find = (slug: string): Promise<Doc> => (engine as unknown as { findGlobal: (a: Doc) => Promise<Doc> }).findGlobal({ slug, depth: 0, overrideAccess: true }).catch((): Doc => ({}))
+    const switches = await find('shop-extra-settings')
+    if (switches.trackingSms === false || switches.trackingSms === 0) return { ok: false, reason: 'off' }
+    const to = shippedOrderPhone(order)
+    if (!to) return { ok: false, reason: 'no-phone' }
+    const site = (await find('site-settings')) as { siteName?: string }
+    return await sendSms(to, outForDeliveryTextBody(order, shipment, site.siteName ?? ''))
+  } catch {
+    return { ok: false, reason: 'off' }
+  }
+}
+
 /** Sends the shipped text when the switch is on and the order has a usable phone. Returns whether a text went out. */
 export async function sendShippedOrderText(engine: Engine, order: Doc): Promise<SmsResult | { ok: false; reason: 'off' | 'no-phone' }> {
   try {

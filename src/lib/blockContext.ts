@@ -11,6 +11,8 @@ export type BlockContext = {
   product?: { id?: number; title?: unknown; price?: unknown; inventory?: number | null; ratingAverage?: number | null; ratingCount?: number | null; featuredImage?: { url?: unknown; alt?: unknown }; sku?: string; gtin?: string; shortDescription?: string; category?: string; images?: Array<{ url: string; alt: string }>; lowStockThreshold?: number | null; backorders?: string; description?: unknown; weight?: number; dimensions?: string; brand?: string; tags?: string[] }
   /** Public event fields. `location` is the venue name and address as one line. */
   event?: { title?: unknown; date?: unknown; location?: unknown; summary?: unknown }
+  /** The post or page being viewed (products use `product.id`), for the Post comments element. */
+  commentRef?: { type: 'post' | 'page'; id: number }
   /** URL path of the page being viewed, for breadcrumbs. */
   path?: string
   /** The archive being viewed (blog, shop, category, tag, author): one page of public items for the archive-grid widget. */

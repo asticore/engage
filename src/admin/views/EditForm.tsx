@@ -45,6 +45,7 @@ import dynamic from 'next/dynamic'
 import { SeoCard } from './SeoCard'
 import { TrashBanner } from '@/features/editScreens/admin/TrashBanner'
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
+import { ProductTabs } from './ProductTabs'
 import { CollapseAllBar } from '@/admin/components/CollapseAllBar'
 import { RedirectPromptDialog } from './RedirectPromptDialog'
 import { useDocumentSave, type SaveTarget } from './useDocumentSave'
@@ -287,7 +288,7 @@ export const EditForm: React.FC<EditFormProps> = ({
               <div className="collection-edit__form">
                 {main.length > 0 && (
                   <CollapsibleCard id="main-fields" title={t('edit.contentCard')}>
-                    <FieldRenderer fields={main} readOnly={readOnly} />
+                    {collectionSlug === 'products' ? <ProductTabs fields={main} readOnly={readOnly} isNew={id === undefined} /> : <FieldRenderer fields={main} readOnly={readOnly} />}
                   </CollapsibleCard>
                 )}
                 {settings.length > 0 && (

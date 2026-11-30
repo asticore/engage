@@ -13,8 +13,13 @@ describe('site effects', () => {
     expect(siteEffectsFor({ pageEffects: { enabled: true, cursor: 'none' } }, '/')).toBeNull()
   })
   it('returns the chosen effects', () => {
-    expect(siteEffectsFor(on, '/about')).toEqual({ cursor: 'ring', scrollProgress: true, revealOnScroll: false, hideNativeCursor: false })
+    expect(siteEffectsFor(on, '/about')).toEqual({ cursor: 'ring', scrollProgress: true, revealOnScroll: false, preloader: null, hideNativeCursor: false })
     expect(siteEffectsFor({ pageEffects: { enabled: true, cursor: 'bogus', revealOnScroll: true } }, '/')?.cursor).toBe('none')
+  })
+  it('turns the loading screen on by itself, with a valid spinner', () => {
+    expect(siteEffectsFor({ pageEffects: { enabled: true, preloader: true, preloaderSpinner: 'orbit' } }, '/')?.preloader).toBe('orbit')
+    expect(siteEffectsFor({ pageEffects: { enabled: true, preloader: true, preloaderSpinner: 'x' } }, '/')?.preloader).toBe('ring')
+    expect(siteEffectsFor({ pageEffects: { enabled: true, preloaderSpinner: 'orbit' } }, '/')).toBeNull()
   })
   it('skips the editor canvas and admin', () => {
     expect(siteEffectsFor(on, '/visual-editor-canvas')).toBeNull()
@@ -24,7 +29,7 @@ describe('site effects', () => {
   })
   it('declares the group with defaults off and matching migration columns', () => {
     const g = SiteSettings.fields.find((f) => (f as { name?: string }).name === 'pageEffects') as { fields: { name: string; defaultValue?: unknown }[] }
-    expect(g.fields.map((f) => f.name)).toEqual(['enabled', 'cursor', 'scrollProgress', 'revealOnScroll', 'hideNativeCursor'])
+    expect(g.fields.map((f) => f.name)).toEqual(['enabled', 'cursor', 'scrollProgress', 'revealOnScroll', 'preloader', 'preloaderSpinner', 'hideNativeCursor'])
     expect(g.fields.find((f) => f.name === 'enabled')?.defaultValue).toBe(false)
     expect(PAGE_EFFECT_COLUMNS.map((c) => c[0])).toEqual([
       'page_effects_enabled', 'page_effects_cursor', 'page_effects_scroll_progress', 'page_effects_reveal_on_scroll',

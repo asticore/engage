@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useCart } from '@/engine/commerce/react'
 import { useShopCurrency } from '@/components/ShopCurrencyContext'
 import { formatMoney } from '@/features/ecommerce/lib/money'
+import { useStoreText } from '@/features/uiStrings/StoreTextsContext'
 
 type Offer = { id: number; title: string; price: number; headline: string }
 type Line = { id: string; product?: unknown }
@@ -22,6 +23,7 @@ export function OrderBump(): React.ReactElement | null {
   const currency = useShopCurrency()
   const [offer, setOffer] = useState<Offer | null>(null)
   const [busy, setBusy] = useState(false)
+  const t = useStoreText()
   const lines = ((cart?.items ?? []) as unknown as Line[]).filter((l) => productIdOf(l) !== null)
   const ids = lines.map((l) => productIdOf(l) as number)
   const key = ids.join(',')
@@ -61,7 +63,7 @@ export function OrderBump(): React.ReactElement | null {
   return (
     <label className="flex items-center gap-2 border border-dashed border-[var(--color-line)] p-3">
       <input type="checkbox" checked={Boolean(bumpLine)} disabled={busy} onChange={(e) => void toggle(e.target.checked)} />
-      <span>{offer.headline || `Add ${offer.title} (+${formatMoney(Math.round(offer.price * 100), currency)})`}</span>
+      <span>{offer.headline || t('store.bump.addFallback', { title: offer.title, price: formatMoney(Math.round(offer.price * 100), currency) })}</span>
     </label>
   )
 }

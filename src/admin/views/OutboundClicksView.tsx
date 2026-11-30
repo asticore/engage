@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation'
 
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
+import { OutboundCloakSwitch } from '@/admin/views/OutboundCloakSwitch'
 import { readAllClicks } from '@/features/ecommerce/outbound'
+import { readOutboundLinks } from '@/features/ecommerce/outboundLinks'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 
@@ -14,6 +16,7 @@ export async function OutboundClicksView() {
   if (!(context.isAdmin || context.can('products', 'read'))) return <p>You do not have access to this report.</p>
   const from = new Date(Date.now() - 30 * DAY_MS).toISOString().slice(0, 10)
   const rows = await readAllClicks(from)
+  const links = await readOutboundLinks()
   const total = rows.reduce((n, r) => n + r.clicks, 0)
   return (
     <div className="settings-page">
@@ -21,6 +24,7 @@ export async function OutboundClicksView() {
         <h1 className="settings-page__title">Outbound clicks</h1>
         <p className="settings-page__description">Clicks on the buy buttons of external and affiliate products in the last 30 days, by product and source. Counts only: no visitor is identified.</p>
       </div>
+      {context.isAdmin ? <OutboundCloakSwitch initial={links.cloak} /> : null}
       <p>{total} clicks in total.</p>
       <table>
         <thead>

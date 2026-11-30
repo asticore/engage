@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { resolveCartLine, type CatalogueProduct } from '@/features/ecommerce/catalogue'
 import { renderInvoiceHtml, renderPackingSlipHtml } from '@/features/ecommerce/lib/invoice'
-import { describeQuantity, normalizeQuantity, packagingError, packagingLimits, packagingStep } from '@/features/ecommerce/lib/packaging'
+import { describeQuantity, effectivePackaging, normalizeQuantity, packagingError, packagingLimits, packagingStep } from '@/features/ecommerce/lib/packaging'
 import { BASE_COLUMNS, exportProductsCsv, parseProductsCsv } from '@/features/ecommerce/csv'
 
 const carton: CatalogueProduct = { id: 1, title: 'Bolts', productType: 'simple', priceInAUD: 2, manageStock: false, unitsPerCarton: 12, sellInMultiplesOf: 'carton' }
@@ -52,5 +52,35 @@ describe('carton and pallet quantities', () => {
     const plan = parseProductsCsv(csv)
     expect(plan.errors).toEqual([])
     expect(plan.products[0].data).toMatchObject({ unitsPerCarton: 12, sellInMultiplesOf: 'carton', roundUp: true, minCartons: 2 })
+  })
+})
+
+describe('packaging per variation', () => {
+  const variable: CatalogueProduct = {
+    id: 2,
+    title: 'Screws',
+    productType: 'variable',
+    manageStock: false,
+    unitsPerCarton: 12,
+    sellInMultiplesOf: 'carton',
+    variations: [
+      { id: 'a', attributeValues: 'Size=S', priceInAUD: 1, enabled: true },
+      { id: 'b', attributeValues: 'Size=L', priceInAUD: 2, enabled: true, unitsPerCarton: 50, sellInMultiplesOf: 'inherit' },
+      { id: 'c', attributeValues: 'Size=XL', priceInAUD: 3, enabled: true, sellInMultiplesOf: 'unit' },
+    ],
+  } as never
+
+  it('a blank variation follows the product, an own carton size wins', () => {
+    expect(packagingStep(effectivePackaging(variable as never, variable.variations?.[0] as never))).toBe(12)
+    expect(packagingStep(effectivePackaging(variable as never, variable.variations?.[1] as never))).toBe(50)
+    expect(packagingStep(effectivePackaging(variable as never, variable.variations?.[2] as never))).toBe(1)
+  })
+
+  it('the cart checks the chosen option, not the product', () => {
+    expect(resolveCartLine(variable, 'a', 12)).toMatchObject({ ok: true })
+    expect(resolveCartLine(variable, 'a', 50)).toMatchObject({ ok: false })
+    expect(resolveCartLine(variable, 'b', 50)).toMatchObject({ ok: true })
+    expect(resolveCartLine(variable, 'b', 12)).toMatchObject({ ok: false })
+    expect(resolveCartLine(variable, 'c', 5)).toMatchObject({ ok: true })
   })
 })

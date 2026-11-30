@@ -16,7 +16,7 @@ export async function CommentsView() {
     <div className="settings-page">
       <div className="settings-page__header">
         <h1 className="settings-page__title">Comments</h1>
-        <p className="settings-page__description">Readers can comment on blog posts. Choose below whether every comment waits for you, only a first comment does, or comments with links do. Approve, mark as spam or delete in bulk, and reply as the site team.</p>
+        <p className="settings-page__description">Readers can comment on blog posts, pages and products (add the Post comments element to a page or template; blog posts show it by default). Choose below whether every comment waits for you, only a first comment does, or comments with links do. Approve, mark as spam or delete in bulk, and reply as the site team.</p>
       </div>
       <CommentsPanel />
     </div>

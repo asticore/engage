@@ -5,6 +5,7 @@ import { rawD1 } from '@/features/ecommerce/server/db'
 import { emailLockRefusal } from '@/features/roles/settingLocks'
 import { listSettingLocks } from '@/features/roles/settingLocksStore'
 import { adminRequestRefusal } from '@/features/forms/origin'
+import { removePatch, savePatch } from '@/features/email/languageWording'
 import { brandPatch, parseDesignSave, resetPatch, templatePatch, type DesignSaveRequest } from '@/features/email/designerSave'
 
 export const dynamic = 'force-dynamic'
@@ -30,6 +31,12 @@ const apply = async (engine: DesignEngine, user: unknown, request: DesignSaveReq
     return
   }
   const stored = await engine.findGlobal({ slug: 'email-templates', depth: 0, user })
+  if (request.locale) {
+    const data =
+      request.kind === 'reset' ? removePatch(stored, request.locale, request.key) : savePatch(stored, request.locale, request.key, request.subject, request.blocks)
+    await engine.updateGlobal({ slug: 'email-templates', data, user })
+    return
+  }
   const data =
     request.kind === 'reset'
       ? resetPatch(request.key)

@@ -69,6 +69,15 @@ export const CommentsPanel: React.FC = () => {
           <label><input type="checkbox" checked={settings.signedInAuto} onChange={(e) => set({ signedInAuto: e.target.checked })} /> Publish signed-in people at once</label>
           <label>Reply levels<br /><input type="number" min={1} max={5} value={settings.maxDepth} onChange={(e) => set({ maxDepth: Number(e.target.value) })} /></label>
           <label>Close after days (0 never)<br /><input type="number" min={0} max={3650} value={settings.closeAfterDays} onChange={(e) => set({ closeAfterDays: Number(e.target.value) })} /></label>
+          <label>Comments per page (0 shows all)<br /><input type="number" min={0} max={100} value={settings.perPage} onChange={(e) => set({ perPage: Number(e.target.value) })} /></label>
+          <label><input type="checkbox" checked={settings.newestFirst} onChange={(e) => set({ newestFirst: e.target.checked })} /> Newest comments first</label>
+          <label><input type="checkbox" checked={settings.moderatorEmail} onChange={(e) => set({ moderatorEmail: e.target.checked })} /> Email admins when a comment waits for approval</label>
+          <label><input type="checkbox" checked={settings.notifyAuthors} onChange={(e) => set({ notifyAuthors: e.target.checked })} /> Email the post author and the person replied to (with an unsubscribe link)</label>
+          <label><input type="checkbox" checked={settings.allowOwnEdit} onChange={(e) => set({ allowOwnEdit: e.target.checked })} /> Let signed-in people edit or delete their own comment for 30 minutes</label>
+          <label><input type="checkbox" checked={settings.gravatar} onChange={(e) => set({ gravatar: e.target.checked })} /> Show Gravatar pictures (sends a hash of each commenter&apos;s email to Gravatar when the page loads)</label>
+          <label style={{ flexBasis: '100%' }}>Ban list: emails, domains (example.com) or phrases, one per line. A match is dropped quietly.<br />
+            <textarea rows={3} style={{ width: '100%' }} maxLength={4000} value={settings.banned} onChange={(e) => set({ banned: e.target.value })} />
+          </label>
           <label style={{ flexBasis: '100%' }}>Blocked words, one per line (a match is marked spam)<br />
             <textarea rows={3} style={{ width: '100%' }} maxLength={2000} value={settings.blockedWords} onChange={(e) => set({ blockedWords: e.target.value })} />
           </label>
@@ -90,6 +99,7 @@ export const CommentsPanel: React.FC = () => {
           <button type="button" onClick={() => void bulk('approved')}>Approve</button>
           <button type="button" onClick={() => void bulk('spam')}>Mark as spam</button>
           <button type="button" onClick={() => void bulk('trash')}>Trash</button>
+          <button type="button" onClick={() => void post({ action: 'dismiss', ids: picked }, 'Reports cleared.')}>Clear reports</button>
           <button type="button" onClick={() => void post({ action: 'delete', ids: picked }, 'Deleted.')}>Delete for good</button>
         </div>
       )}
@@ -117,8 +127,14 @@ export const CommentsPanel: React.FC = () => {
                   <br />
                   <span style={{ whiteSpace: 'pre-line' }}>{c.content}</span>
                 </td>
-                <td>{c.postTitle || `#${c.refId}`}</td>
-                <td>{c.status}</td>
+                <td>
+                  {c.postTitle || `#${c.refId}`} <small>({c.refType})</small>
+                  <br />
+                  <button type="button" onClick={() => void post({ action: 'close', type: c.refType, id: c.refId, closed: !(settings?.closedItems ?? '').split(',').includes(`${c.refType}:${c.refId}`) }, 'Saved.')}>
+                    {(settings?.closedItems ?? '').split(',').includes(`${c.refType}:${c.refId}`) ? 'Open comments here' : 'Close comments here'}
+                  </button>
+                </td>
+                <td>{c.status}{c.reported > 0 ? ` (${c.reported} reported)` : ''}</td>
                 <td>{c.createdAt.slice(0, 10)}</td>
                 <td><button type="button" onClick={() => { setReplyTo(c); setReply('') }}>Reply</button></td>
               </tr>
@@ -131,7 +147,7 @@ export const CommentsPanel: React.FC = () => {
         <form
           onSubmit={async (e) => {
             e.preventDefault()
-            if (await post({ action: 'reply', parent: replyTo.id, post: replyTo.refId, content: reply }, 'Reply posted.')) setReplyTo(null)
+            if (await post({ action: 'reply', parent: replyTo.id, post: replyTo.refId, type: replyTo.refType, content: reply }, 'Reply posted.')) setReplyTo(null)
           }}
           style={{ display: 'grid', gap: '0.5rem', maxWidth: '36rem' }}
         >

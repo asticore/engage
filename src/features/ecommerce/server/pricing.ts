@@ -1,6 +1,7 @@
 import { customerStatsForEmail, NO_STATS } from './customerStats'
-import { packagingStep } from '../lib/packaging'
+import { effectivePackaging, packagingStep } from '../lib/packaging'
 import { resolveCartLine, type CatalogueProduct } from '../catalogue'
+import { findVariation, type VariationRow } from '../variations'
 import { resolveCheckoutFields, validateCheckoutValues, type CheckoutField } from '../lib/checkoutFields'
 import { normalizeCode, type CouponDoc } from '../lib/coupons'
 import { normalizeEmail } from '../lib/email'
@@ -278,7 +279,7 @@ export async function loadPricedLines(engine: PricingEngine, items: CartItemInpu
       heightCm: typeof p.height === 'number' ? p.height : null,
       shippingClass: idOf(p.shippingClass),
       requiresShipping: !virtual,
-      cartonSize: packagingStep(p as never) > 1 ? packagingStep(p as never) : null,
+      cartonSize: lineCartonSize(p, variationId),
       // carried for the order snapshot
       ...({ wholesaleOnly: p.wholesaleOnly === true, variationId, priceTier: tierNote, preorder: resolved.ok && resolved.preorder ? { releaseDate: p.preorderReleaseDate ?? null, note: p.preorderNote ?? null } : null, addOns: addOnChoices, donation: donationLine(p as never) } as object),
     } as PricedLine)
@@ -464,3 +465,9 @@ export async function priceCart(engine: PricingEngine, input: PriceInput, cfg?: 
 }
 
 export { validateCheckoutValues }
+/** Units per carton or pallet for a priced line (the chosen option's own packaging when it has one), or null. */
+function lineCartonSize(product: Doc, variationId: string | null): number | null {
+  const variation = findVariation(product.variations as VariationRow[] | null | undefined, variationId)
+  const step = packagingStep(effectivePackaging(product as never, variation as never))
+  return step > 1 ? step : null
+}

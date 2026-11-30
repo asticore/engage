@@ -3,6 +3,7 @@
 import { useShopPath } from '@/features/seo/ShopBaseContext'
 import { announceCartAdded } from '@/features/ecommerce/lib/miniCart'
 import { useStoreText } from '@/features/uiStrings/StoreTextsContext'
+import { useLabel } from '@/features/multilingual/LabelTextsContext'
 import { useCart } from '@/engine/commerce/react'
 import Link from 'next/link'
 import React, { useMemo, useState } from 'react'
@@ -68,6 +69,7 @@ function AddControl({ productId, variationId, disabled, label, limits, buyerPric
   const [priceText, setPriceText] = useState(() => (named?.suggested != null ? named.suggested.toFixed(2) : ''))
   const [message, setMessage] = useState('')
   const [added, setAdded] = useState(false)
+  const [monthly, setMonthly] = useState(false)
 
   const add = async () => {
     setMessage('')
@@ -91,7 +93,7 @@ function AddControl({ productId, variationId, disabled, label, limits, buyerPric
       if (value === undefined || value === '' || value === false) return []
       return [{ id: def.id, value }]
     })
-    const failure = await addItem({ product: productId, variation: variationId ?? null, ...(priceCents !== undefined ? { priceCents } : {}), ...(addOnAnswers.length > 0 ? { addOns: addOnAnswers } : {}) }, snap(qty))
+    const failure = await addItem({ product: monthly && donation?.monthlyProductId ? donation.monthlyProductId : productId, variation: variationId ?? null, ...(priceCents !== undefined ? { priceCents } : {}), ...(addOnAnswers.length > 0 ? { addOns: addOnAnswers } : {}) }, snap(qty))
     if (failure) setMessage(failure)
     else {
       setAdded(true)
@@ -102,6 +104,18 @@ function AddControl({ productId, variationId, disabled, label, limits, buyerPric
   return (
     <div className="mt-3">
       <div className="flex flex-wrap items-end gap-3">
+        {donation && donation.raisedText && donation.campaign ? (
+          <p className="w-full" role="status">
+            {donation.goalText ? t('store.donation.raisedOfGoal', { raised: donation.raisedText, goal: donation.goalText }) : t('store.donation.raised', { raised: donation.raisedText })}
+          </p>
+        ) : null}
+        {donation && donation.goal && donation.raised != null ? <progress className="w-full" max={donation.goal} value={Math.min(donation.raised, donation.goal)} aria-label={t('store.donation.progress')} /> : null}
+        {donation?.monthlyProductId ? (
+          <label className="flex w-full items-center gap-2">
+            <input type="checkbox" checked={monthly} onChange={(event) => setMonthly(event.target.checked)} />
+            {t('store.donation.monthly')}
+          </label>
+        ) : null}
         {donation && donation.amounts.length > 0 ? (
           <div className="flex w-full flex-wrap gap-2" role="group" aria-label="Suggested amounts">
             {donation.amounts.map((amount) => (
@@ -131,6 +145,7 @@ function AddControl({ productId, variationId, disabled, label, limits, buyerPric
 
 export function ProductPurchase({ productId, view, grouped = [], giftConfig, composite, hiddenPriceText }: { productId: number; view: ProductView; grouped?: GroupedChild[]; giftConfig?: GiftCardConfig; composite?: CompositeView | null; hiddenPriceText?: string }) {
   const t = useStoreText()
+  const label = useLabel()
   const shop = useShopPath()
   const [selection, setSelection] = useState<Record<string, string>>({})
   const { setImageUrl } = useVariationImage()
@@ -162,7 +177,7 @@ export function ProductPurchase({ productId, view, grouped = [], giftConfig, com
             <a className="btn btn--primary mt-3 inline-block" href={view.external.url} target="_blank" rel="noopener noreferrer nofollow sponsored">
               {view.external.label}
             </a>
-            <p className="mt-2 text-[0.8rem] opacity-70">{t('store.affiliateDisclosure')}</p>
+            <p className="mt-2 text-[0.8rem] opacity-70">{view.external.disclosure ?? t('store.affiliateDisclosure')}</p>
           </>
         ) : (
           <p>{t('store.productUnavailable')}</p>
@@ -200,7 +215,7 @@ export function ProductPurchase({ productId, view, grouped = [], giftConfig, com
         {shown ? <PriceLine price={shown.price} regular={shown.regular} onSale={shown.onSale} /> : <PriceLine price={view.priceMin} regular={null} onSale={false} from={view.priceMin !== view.priceMax} />}
         {view.options.map((option) => (
           <label key={option.name} className="mb-3 block">
-            <span className="mb-1 block text-[0.8rem] uppercase tracking-[0.06em]">{option.name}</span>
+            <span className="mb-1 block text-[0.8rem] uppercase tracking-[0.06em]">{label('attribute-name', option.name)}</span>
             <select
               className="w-full border border-[var(--color-line)] p-2"
               value={selection[option.name] ?? ''}
@@ -213,7 +228,7 @@ export function ProductPurchase({ productId, view, grouped = [], giftConfig, com
               <option value="">{t('store.chooseOption')}</option>
               {option.values.map((value) => (
                 <option key={value} value={value}>
-                  {value}
+                  {label('attribute-value', value)}
                 </option>
               ))}
             </select>
@@ -233,7 +248,7 @@ export function ProductPurchase({ productId, view, grouped = [], giftConfig, com
         )}
         {shown ? <PreorderNotice info={shown.preorder} /> : null}
         <PricingRuleNotes notes={view.pricingNotes} />
-        <AddControl productId={productId} variationId={shown?.id ?? null} disabled={!shown || !shown.purchasable} limits={view.qtyLimits} label={shown?.preorder.active ? PREORDER_LABEL : undefined} addOns={view.addOns} />
+        <AddControl productId={productId} variationId={shown?.id ?? null} disabled={!shown || !shown.purchasable} limits={shown?.qtyLimits ?? view.qtyLimits} label={shown?.preorder.active ? PREORDER_LABEL : undefined} addOns={view.addOns} />
       </div>
     )
   }

@@ -238,6 +238,7 @@ export interface User {
   emailVerifyTokenHash?: string | null;
   emailVerifyExpiresAt?: string | null;
   twoFactorBackupHashes?: string | null;
+  twoFactorPhone?: string | null;
   adminLanguage?: string | null;
   /**
    * Profile picture shown in the admin sidebar. Set on My preferences.

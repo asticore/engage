@@ -230,6 +230,16 @@ describe('data export', () => {
     expect(counts).toMatchObject({ carts: 1, reviews: 1 })
   })
 
+  it('anonymises comments on erase and keeps them as site content', async () => {
+    const { engine } = fakeEngine({ orders: [], addresses: [], 'event-rsvps': [], carts: [], 'product-reviews': [] })
+    const { d1, calls } = fakeD1()
+    const counts = await eraseCustomerData(engine, d1 as never, 7, 'Ana@Example.com')
+    const call = calls.find((c) => c.sql.includes('UPDATE eg_comments'))
+    expect(call?.args).toEqual([7, 'ana@example.com'])
+    expect(call?.sql).not.toContain('DELETE')
+    expect(counts.comments).toBe(1)
+  })
+
   it('leaves guest bookings out of the export until the customer address is verified', async () => {
     const { engine } = fakeEngine({ orders: [], addresses: [], 'event-rsvps': [{ id: 5, name: 'Ana', email: 'ana@example.com', guestCount: 1 }] })
     const { d1 } = fakeD1()
