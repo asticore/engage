@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { useStoreText } from '@/features/uiStrings/StoreTextsContext'
 
 type Day = { date: string; slots: { start: string; local: string }[] }
-type Data = { type: { title: string; description: string; durationMinutes: number; locationText: string }; timeZone: string; days: Day[] }
+type Data = { type: { title: string; description: string; durationMinutes: number; locationText: string; questions?: { label: string; required: boolean }[] }; timeZone: string; days: Day[] }
 
 const dayLabel = (date: string): string => new Intl.DateTimeFormat('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 
@@ -17,6 +17,7 @@ export function BookingWidget({ slug }: { slug: string }) {
   const [date, setDate] = useState('')
   const [start, setStart] = useState('')
   const [form, setForm] = useState({ name: '', email: '', phone: '', notes: '' })
+  const [answers, setAnswers] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState<{ number: string; manageUrl: string } | null>(null)
 
@@ -39,7 +40,7 @@ export function BookingWidget({ slug }: { slug: string }) {
     setBusy(true)
     setError('')
     try {
-      const res = await fetch('/api/booking-create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: slug, start, ...form }) })
+      const res = await fetch('/api/booking-create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: slug, start, ...form, answers }) })
       const body = (await res.json().catch(() => ({}))) as { error?: string; number?: string; manageUrl?: string; payUrl?: string }
       if (!res.ok) {
         setError(body.error ?? 'That did not work.')
@@ -97,6 +98,9 @@ export function BookingWidget({ slug }: { slug: string }) {
           <label className="field">Your name<input className="input" required autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
           <label className="field">Email<input className="input" type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
           <label className="field">Phone (optional)<input className="input" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
+          {(data.type.questions ?? []).map((q, i) => (
+            <label key={i} className="field">{q.label}{q.required ? '' : ' (optional)'}<input className="input" required={q.required} value={answers[i] ?? ''} onChange={(e) => setAnswers((cur) => { const next = [...cur]; next[i] = e.target.value; return next })} /></label>
+          ))}
           <label className="field">Anything we should know (optional)<textarea className="input" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
           <button type="submit" className="btn" disabled={busy}>{busy ? 'Booking…' : 'Confirm booking'}</button>
         </form>

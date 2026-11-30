@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 
+import { parseQuestions } from '@/features/bookings/logic'
 import { availability } from '@/features/bookings/service'
 import * as store from '@/features/bookings/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
@@ -27,5 +28,5 @@ export async function GET(request: Request): Promise<Response> {
   const resource = type.resourceId ? await store.getResource(d1, type.resourceId) : null
   const result = await availability(d1, type, from ?? localDateIn(now, resource?.timeZone ?? 'Australia/Sydney'), days, now)
   if (!result) return json({ error: 'Not found' }, 404)
-  return json({ type: { title: type.title, description: type.description, durationMinutes: type.durationMinutes, locationText: type.locationText }, ...result })
+  return json({ type: { title: type.title, description: type.description, durationMinutes: type.durationMinutes, locationText: type.locationText, questions: parseQuestions(type.questions) }, ...result })
 }

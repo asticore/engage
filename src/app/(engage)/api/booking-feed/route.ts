@@ -15,6 +15,6 @@ export async function GET(request: Request): Promise<Response> {
   const resource = await store.getResource(d1, id).catch((): null => null)
   if (!resource) return new Response('Not found', { status: 404 })
   const bookings = await store.listForResource(d1, id, Date.now() - 7 * 86_400_000).catch((): store.Booking[] => [])
-  const titles = new Map((await store.listTypes(d1).catch((): store.BookingType[] => [])).map((t) => [t.id, t.title]))
+  const titles = new Map((await store.listTypes(d1).catch((): store.BookingType[] => [])).map((t) => [t.id, t.privateDetails ? 'Appointment' : t.title]))
   return new Response(resourceCalendar(bookings, titles, resource.title, new URL(request.url).origin), { headers: { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'private, no-store' } })
 }

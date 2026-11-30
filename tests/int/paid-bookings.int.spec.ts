@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { bookingEventData } from '@/features/bookings/webhook'
 import { pickEventFields } from '@/features/webhooks/events'
 import { rescheduleError, resourceCalendar } from '@/features/bookings/service'
+import { answersToNotes, cleanQuestions, parseQuestions, shownTitle } from '@/features/bookings/logic'
 import { HOLD_MINUTES, feedKeyFor, feedKeyOk, balanceCentsOf, depositCentsFor, holdActive, paidCentsOf, parseTypeInput, refundCentsFor, staffRefundCents } from '@/features/bookings/logic'
 import { bookingPricing, onBookingPaid, refundAcross, releaseExpiredHolds, taxInside } from '@/features/bookings/payment'
 import type { Booking } from '@/features/bookings/store'
@@ -222,5 +223,32 @@ describe('booking webhooks', () => {
     expect(sent).not.toHaveProperty('notes')
     expect(sent).not.toHaveProperty('customerPhone')
     expect(sent).not.toHaveProperty('manageTokenHash')
+  })
+})
+
+describe('booking questions and privacy', () => {
+  it('parses questions, marks required ones and caps the list', () => {
+    expect(parseQuestions('*Allergies?\n\n  Who referred you  \n')).toEqual([{ required: true, label: 'Allergies?' }, { required: false, label: 'Who referred you' }])
+    expect(parseQuestions(Array.from({ length: 12 }, (_, i) => `Q${i}`).join('\n'))).toHaveLength(8)
+    expect(parseQuestions(42)).toEqual([])
+    expect(cleanQuestions('* Allergies?\nWho referred you')).toBe('*Allergies?\nWho referred you')
+  })
+  it('turns answers into notes and refuses a missing required answer', () => {
+    const qs = parseQuestions('*Allergies?\nWho referred you')
+    expect(answersToNotes(qs, ['Nuts', ''], 'Hello')).toEqual({ ok: true, notes: 'Hello\nAllergies?: Nuts' })
+    expect(answersToNotes(qs, ['  ', 'Sam'], '')).toEqual({ ok: false, error: 'Please answer: Allergies?' })
+    expect(answersToNotes([], undefined, 'Just notes')).toEqual({ ok: true, notes: 'Just notes' })
+  })
+  it('hides the type name only when privacy is on', () => {
+    expect(shownTitle({ title: 'Therapy', privateDetails: true }, 'Your booking')).toBe('Your booking')
+    expect(shownTitle({ title: 'Therapy', privateDetails: false }, 'Your booking')).toBe('Therapy')
+    expect(shownTitle(null, 'Your booking')).toBe('Your booking')
+  })
+  it('keeps the new type settings when parsing', () => {
+    const parsed = parseTypeInput({ title: 'X', questions: '*A\nB', privateDetails: true })
+    expect(parsed.ok && parsed.value.questions).toBe('*A\nB')
+    expect(parsed.ok && parsed.value.privateDetails).toBe(true)
+    const plain = parseTypeInput({ title: 'X' })
+    expect(plain.ok && plain.value.privateDetails).toBe(false)
   })
 })

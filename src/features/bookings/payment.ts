@@ -7,7 +7,7 @@ import { loadShopConfig } from '@/features/ecommerce/server/pricing'
 import { loadPaymentSettings, resolveStripeSecret } from '@/features/ecommerce/payments/config'
 import { getStripeClient } from '@/features/ecommerce/payments/stripeAdapter'
 
-import { HOLD_MINUTES, balanceCentsOf, depositCentsFor, holdActive, paidCentsOf, refundCentsFor, staffRefundCents } from './logic'
+import { HOLD_MINUTES, balanceCentsOf, shownTitle, depositCentsFor, holdActive, paidCentsOf, refundCentsFor, staffRefundCents } from './logic'
 import { confirmationEmail } from './service'
 import * as store from './store'
 import { emitBookingEvent } from './webhook'
@@ -135,10 +135,10 @@ export async function onBookingPaid(d1: store.D1, engine: Engine, intent: Pick<S
     const { loadStrings, t } = await import('@/features/uiStrings')
     const locale = await localeForRecipient(engine as never, booking.customerEmail).catch((): null => null)
     if (locale) await loadStrings(locale)
-    await emitBookingEvent('booking.made', { ...booking, status: 'confirmed' }, type?.title ?? '')
+    await emitBookingEvent('booking.made', { ...booking, status: 'confirmed' }, shownTitle(type, ''))
     const taxCents = await taxInside(engine, booking.amountCents)
     const taxNote = taxCents > 0 ? t('store.booking.taxIncluded', locale, { amount: formatMoney(taxCents, (await loadShopCurrency(engine as never)) || 'AUD') }) : ''
-    const mail = confirmationEmail({ ...booking, status: 'confirmed' }, type?.title ?? t('email.booking.fallbackTitle', locale), origin, token, site?.siteName || 'Our team', locale, taxNote)
+    const mail = confirmationEmail({ ...booking, status: 'confirmed' }, shownTitle(type, t('email.booking.fallbackTitle', locale)), origin, token, site?.siteName || 'Our team', locale, taxNote)
     const { sendEmail } = await import('@/features/email')
     await sendEmail({ to: booking.customerEmail, template: 'booking.confirmed', ...mail })
   } catch {
@@ -190,7 +190,7 @@ export async function cancelWithRefund(d1: store.D1, engine: Engine, booking: st
     }
   }
   await store.setBookingStatus(d1, booking.id, 'cancelled', now.toISOString())
-  await emitBookingEvent('booking.cancelled', { ...booking, status: 'cancelled' }, type?.title ?? '')
+  await emitBookingEvent('booking.cancelled', { ...booking, status: 'cancelled' }, shownTitle(type, ''))
   return { cancelled: true, refundedCents: refunded, note }
 }
 
