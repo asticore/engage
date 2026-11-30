@@ -71,8 +71,8 @@ describe('donation tax receipt', () => {
 
 describe('monthly donation link', () => {
   it('exposes the monthly product id (plain or populated) and ignores junk', () => {
-    expect(donationView({ isDonation: true, donationMonthlyProduct: 7 })?.monthlyProductId).toBe(7)
-    expect(donationView({ isDonation: true, donationMonthlyProduct: { id: 9 } })?.monthlyProductId).toBe(9)
-    expect(donationView({ isDonation: true, donationMonthlyProduct: null })?.monthlyProductId).toBeNull()
+    expect(donationView({ isDonation: true, donationMonthlyProduct: [7] })?.monthlyProductId).toBe(7)
+    expect(donationView({ isDonation: true, donationMonthlyProduct: [{ id: 9 }] })?.monthlyProductId).toBe(9)
+    expect(donationView({ isDonation: true, donationMonthlyProduct: [] })?.monthlyProductId).toBeNull()
   })
 })

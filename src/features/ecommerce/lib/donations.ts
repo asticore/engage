@@ -14,7 +14,7 @@ export type DonationFields = {
   donationAnonymous?: boolean | null
   donationReceiptText?: string | null
   /** A subscription donation product offered as "make it monthly" (id, or the populated product). */
-  donationMonthlyProduct?: number | { id: number } | null
+  donationMonthlyProduct?: Array<number | { id: number }> | null
 }
 
 export type DonationView = { amounts: number[]; max: number | null; campaign: string; goal: number | null; anonymous: boolean; /** Dollars given to the campaign so far (paid orders), set by the product page when the campaign has a name. */ raised?: number | null; /** The same, formatted in the shop currency, for the line under the amounts. */ raisedText?: string; goalText?: string; /** Product id the donate box adds instead when the buyer ticks Make it monthly. */ monthlyProductId?: number | null }
@@ -37,7 +37,8 @@ export const isDonation = (product: DonationFields | null | undefined): boolean 
 
 const positive = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null)
 
-const monthlyId = (v: unknown): number | null => {
+const monthlyId = (list: unknown): number | null => {
+  const v = Array.isArray(list) ? list[0] : list
   const id = typeof v === 'number' ? v : v && typeof v === 'object' ? (v as { id?: unknown }).id : null
   return typeof id === 'number' && Number.isInteger(id) && id > 0 ? id : null
 }
