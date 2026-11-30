@@ -4693,6 +4693,12 @@ const ko: UiDictionary = {
   'label.field.readyForPickup': '픽업 준비 완료',
   'desc.field.readyForPickup': '현지 픽업 주문용입니다. 주문을 찾아갈 수 있을 때 체크하세요. 고객에게 이메일이 한 번 발송됩니다.',
   'label.field.readyForPickupAt': '픽업 준비 완료 시점',
+  // --- variation packaging help text ---
+  'desc.field.variations.unitsPerCarton': '이 옵션의 카턴 1개에 들어가는 수량입니다. 비워 두면 상품 설정을 사용합니다.',
+  'desc.field.variations.cartonsPerPallet': '이 옵션의 팔레트 1개에 들어가는 카턴 수입니다. 비워 두면 상품 설정을 사용합니다.',
+  'desc.field.variations.sellInMultiplesOf': '이 옵션의 판매 단위입니다. \'상품과 동일\'은 상품의 포장 그룹을 따릅니다.',
+  'desc.field.variations.roundUp': '이 옵션의 수량이 카턴이나 팔레트 단위에 맞지 않으면 다음 단위로 올림합니다. 상품이 올림 설정일 때도 켜집니다.',
+  'desc.field.variations.minCartons': '주문당 이 옵션의 최소 카턴 수입니다. 비워 두면 상품 설정을 사용합니다.',
 }
 
 export default ko

@@ -4693,6 +4693,12 @@ const ar: UiDictionary = {
   'label.field.readyForPickup': 'جاهز للاستلام',
   'desc.field.readyForPickup': 'لطلب الاستلام المحلي: حدد هذا الخيار عندما يصبح الطلب جاهزاً للاستلام. يُرسل بريد إلكتروني إلى العميل مرة واحدة.',
   'label.field.readyForPickupAt': 'جاهز للاستلام في',
+  // --- variation packaging help text ---
+  'desc.field.variations.unitsPerCarton': 'عدد الوحدات في كرتون واحد من هذا الخيار. اتركه فارغا لاستخدام إعداد المنتج.',
+  'desc.field.variations.cartonsPerPallet': 'عدد الكرتونات على منصة واحدة من هذا الخيار. اتركه فارغا لاستخدام إعداد المنتج.',
+  'desc.field.variations.sellInMultiplesOf': 'طريقة بيع هذا الخيار. «نفس المنتج» يتبع مجموعة التغليف الخاصة بالمنتج.',
+  'desc.field.variations.roundUp': 'رفع كمية هذا الخيار غير المكتملة إلى الكرتون أو المنصة الكاملة التالية. يكون مفعلا أيضا عندما يقرب المنتج الكميات لأعلى.',
+  'desc.field.variations.minCartons': 'أقل عدد من كرتونات هذا الخيار في كل طلب. اتركه فارغا لاستخدام إعداد المنتج.',
 }
 
 export default ar

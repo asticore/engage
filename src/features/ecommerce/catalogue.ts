@@ -8,7 +8,7 @@
 import { effectivePrice, type PriceFields } from './pricing'
 import { allowsBackorders, canPurchase, computeStockStatus, type StockFields, type StockStatus } from './stock'
 import { decodeAttributeValues, findVariation, type VariationRow } from './variations'
-import { packagingError } from './lib/packaging'
+import { effectivePackaging, packagingError } from './lib/packaging'
 import { quantityError, validateNamedPrice } from './lib/qtyLimits'
 import { checkDonationMax } from './lib/donations'
 import { isPreorderActive, type PreorderFields } from './lib/preorder'
@@ -99,7 +99,8 @@ export function resolveCartLine(
   const total = quantity + Math.max(0, alreadyInCart)
   const limitError = quantityError(quantity, product, total)
   if (limitError) return { ok: false, error: limitError }
-  const packError = packagingError(quantity, product)
+  // A variable product checks packaging against the chosen option (it may carry its own carton size).
+  const packError = type === 'variable' ? null : packagingError(quantity, product)
   if (packError) return { ok: false, error: packError }
   const title = product.title || 'Item'
   const preorder = isPreorderActive(product, now, preordersOn)
@@ -107,6 +108,8 @@ export function resolveCartLine(
   if (type === 'variable') {
     const variation = findVariation(product.variations, variationId)
     if (!variation || variation.enabled === false) return { ok: false, error: 'Choose an available option.' }
+    const variationPackError = packagingError(quantity, effectivePackaging(product, variation))
+    if (variationPackError) return { ok: false, error: variationPackError }
     // A variation that does not manage its own stock draws on the product's.
     const stock: StockFields = variation.manageStock ? variation : product.manageStock ? product : variation
     if (!canPurchase(stock, total) && !preorder) return { ok: false, error: 'That option is out of stock.' }

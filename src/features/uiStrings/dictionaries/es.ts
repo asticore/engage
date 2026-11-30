@@ -4693,6 +4693,12 @@ const es: UiDictionary = {
   'label.field.readyForPickup': 'Listo para recoger',
   'desc.field.readyForPickup': 'Para un pedido de recogida local: marca esto cuando el pedido pueda recogerse. Se envía un correo al cliente una vez.',
   'label.field.readyForPickupAt': 'Listo para recoger en',
+  // --- variation packaging help text ---
+  'desc.field.variations.unitsPerCarton': 'Unidades en una caja de esta opción. Déjelo en blanco para usar la configuración del producto.',
+  'desc.field.variations.cartonsPerPallet': 'Cajas en un palé de esta opción. Déjelo en blanco para usar la configuración del producto.',
+  'desc.field.variations.sellInMultiplesOf': 'Cómo se vende esta opción. «Igual que el producto» sigue el grupo de embalaje del producto.',
+  'desc.field.variations.roundUp': 'Sube una cantidad incompleta de esta opción a la siguiente caja o palé completo. También se activa cuando el producto redondea hacia arriba.',
+  'desc.field.variations.minCartons': 'Mínimo de cajas de esta opción por pedido. Déjelo en blanco para usar la configuración del producto.',
 }
 
 export default es

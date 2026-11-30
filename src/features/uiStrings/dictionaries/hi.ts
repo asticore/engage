@@ -4693,6 +4693,12 @@ const hi: UiDictionary = {
   'label.field.readyForPickup': 'पिकअप के लिए तैयार',
   'desc.field.readyForPickup': 'स्थानीय पिकअप ऑर्डर के लिए: जब ऑर्डर लिया जा सकने लायक हो तब इसे चिह्नित करें। ग्राहक को एक बार ईमेल भेजा जाता है।',
   'label.field.readyForPickupAt': 'पिकअप के लिए तैयार है',
+  // --- variation packaging help text ---
+  'desc.field.variations.unitsPerCarton': 'इस विकल्प के एक कार्टन में इकाइयाँ। उत्पाद की सेटिंग इस्तेमाल करने के लिए खाली छोड़ें।',
+  'desc.field.variations.cartonsPerPallet': 'इस विकल्प के एक पैलेट पर कार्टन। उत्पाद की सेटिंग इस्तेमाल करने के लिए खाली छोड़ें।',
+  'desc.field.variations.sellInMultiplesOf': 'यह विकल्प कैसे बेचा जाता है। „उत्पाद के समान” उत्पाद के पैकेजिंग समूह का पालन करता है।',
+  'desc.field.variations.roundUp': 'इस विकल्प की अधूरी मात्रा को अगले पूरे कार्टन या पैलेट तक बढ़ाएँ। उत्पाद ऊपर की ओर राउंड करता हो तो यह भी चालू रहता है।',
+  'desc.field.variations.minCartons': 'प्रति ऑर्डर इस विकल्प के न्यूनतम कार्टन। उत्पाद की सेटिंग इस्तेमाल करने के लिए खाली छोड़ें।',
 }
 
 export default hi

@@ -4692,6 +4692,12 @@ const zhHans: UiDictionary = {
   'label.field.readyForPickup': '可取货',
   'desc.field.readyForPickup': '用于本地自提订单:订单可以领取时勾选此项。客户会收到一次邮件通知。',
   'label.field.readyForPickupAt': '可取货时间',
+  // --- variation packaging help text ---
+  'desc.field.variations.unitsPerCarton': '此选项每箱的单位数量。留空则使用商品设置。',
+  'desc.field.variations.cartonsPerPallet': '此选项每托盘的箱数。留空则使用商品设置。',
+  'desc.field.variations.sellInMultiplesOf': '此选项的销售方式。「与商品相同」将跟随商品的包装组。',
+  'desc.field.variations.roundUp': '将此选项的非整箱或非整托数量向上取整到下一个整箱或整托。商品设置为向上取整时同样生效。',
+  'desc.field.variations.minCartons': '每个订单此选项的最少箱数。留空则使用商品设置。',
 }
 
 export default zhHans

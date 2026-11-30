@@ -4589,6 +4589,12 @@ const he: UiDictionary = {
   'label.field.readyForPickup': 'מוכן לאיסוף',
   'desc.field.readyForPickup': 'להזמנת איסוף מקומי: סמן כאשר ניתן לאסוף את ההזמנה. הלקוח מקבל אימייל פעם אחת.',
   'label.field.readyForPickupAt': 'מוכן לאיסוף ב',
+  // --- variation packaging help text ---
+  'desc.field.variations.unitsPerCarton': 'יחידות בקרטון אחד של אפשרות זו. השאר ריק כדי להשתמש בהגדרת המוצר.',
+  'desc.field.variations.cartonsPerPallet': 'קרטונים על משטח אחד של אפשרות זו. השאר ריק כדי להשתמש בהגדרת המוצר.',
+  'desc.field.variations.sellInMultiplesOf': 'אופן המכירה של אפשרות זו. „זהה למוצר” עוקב אחר קבוצת האריזה של המוצר.',
+  'desc.field.variations.roundUp': 'עיגול כמות לא שלמה של אפשרות זו לקרטון או למשטח המלא הבא. פעיל גם כאשר המוצר מעגל כלפי מעלה.',
+  'desc.field.variations.minCartons': 'המספר המינימלי של קרטונים מאפשרות זו בכל הזמנה. השאר ריק כדי להשתמש בהגדרת המוצר.',
 }
 
 export default he

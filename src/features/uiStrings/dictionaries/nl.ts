@@ -4693,6 +4693,12 @@ const nl: UiDictionary = {
   'label.field.readyForPickup': 'Klaar voor ophalen',
   'desc.field.readyForPickup': 'Voor een bestelling die lokaal wordt opgehaald: vink dit aan wanneer de bestelling opgehaald kan worden. De klant krijgt eenmalig een e-mail.',
   'label.field.readyForPickupAt': 'Klaar voor ophalen op',
+  // --- variation packaging help text ---
+  'desc.field.variations.unitsPerCarton': 'Aantal stuks in één doos van deze optie. Leeg laten om de productinstelling te gebruiken.',
+  'desc.field.variations.cartonsPerPallet': 'Aantal dozen op één pallet van deze optie. Leeg laten om de productinstelling te gebruiken.',
+  'desc.field.variations.sellInMultiplesOf': 'Hoe deze optie wordt verkocht. Zoals product volgt de verpakkingsgroep van het product.',
+  'desc.field.variations.roundUp': 'Een aantal van deze optie dat niet past, naar boven afronden naar de volgende volledige doos of pallet. Staat ook aan als het product naar boven afrondt.',
+  'desc.field.variations.minCartons': 'Minimaal aantal dozen van deze optie per bestelling. Leeg laten om de productinstelling te gebruiken.',
 }
 
 export default nl

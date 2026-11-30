@@ -4693,6 +4693,12 @@ const fr: UiDictionary = {
   'label.field.readyForPickup': 'Prêt pour le retrait',
   'desc.field.readyForPickup': 'Pour une commande à retirer sur place : cochez cette case quand la commande peut être retirée. Le client reçoit un e-mail une seule fois.',
   'label.field.readyForPickupAt': 'Prêt pour le retrait à',
+  // --- variation packaging help text ---
+  'desc.field.variations.unitsPerCarton': 'Unités dans un carton de cette option. Laisser vide pour utiliser le réglage du produit.',
+  'desc.field.variations.cartonsPerPallet': 'Cartons sur une palette de cette option. Laisser vide pour utiliser le réglage du produit.',
+  'desc.field.variations.sellInMultiplesOf': 'Mode de vente de cette option. « Identique au produit » suit le groupe d\'emballage du produit.',
+  'desc.field.variations.roundUp': 'Arrondir une quantité incomplète de cette option au carton ou à la palette complète suivant. Activé aussi lorsque le produit arrondit.',
+  'desc.field.variations.minCartons': 'Nombre minimum de cartons de cette option par commande. Laisser vide pour utiliser le réglage du produit.',
 }
 
 export default fr

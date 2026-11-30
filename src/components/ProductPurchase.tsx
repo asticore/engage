@@ -235,7 +235,7 @@ export function ProductPurchase({ productId, view, grouped = [], giftConfig, com
         )}
         {shown ? <PreorderNotice info={shown.preorder} /> : null}
         <PricingRuleNotes notes={view.pricingNotes} />
-        <AddControl productId={productId} variationId={shown?.id ?? null} disabled={!shown || !shown.purchasable} limits={view.qtyLimits} label={shown?.preorder.active ? PREORDER_LABEL : undefined} addOns={view.addOns} />
+        <AddControl productId={productId} variationId={shown?.id ?? null} disabled={!shown || !shown.purchasable} limits={shown?.qtyLimits ?? view.qtyLimits} label={shown?.preorder.active ? PREORDER_LABEL : undefined} addOns={view.addOns} />
       </div>
     )
   }

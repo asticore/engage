@@ -273,6 +273,7 @@ import * as migration_20270324_100000_faq_votes from './20270324_100000_faq_vote
 import * as migration_20270324_110000_breadcrumb_style from './20270324_110000_breadcrumb_style';
 import * as migration_20270318_200000_bid_json_column from './20270318_200000_bid_json_column';
 import * as migration_20270322_110000_captcha_appearance from './20270322_110000_captcha_appearance';
+import * as migration_20270329_100000_variation_packaging from './20270329_100000_variation_packaging';
 
 export const migrations = [
   {
@@ -1644,5 +1645,10 @@ export const migrations = [
     up: migration_20270328_100000_comments_more.up,
     down: migration_20270328_100000_comments_more.down,
     name: '20270328_100000_comments_more',
+  },
+  {
+    up: migration_20270329_100000_variation_packaging.up,
+    down: migration_20270329_100000_variation_packaging.down,
+    name: '20270329_100000_variation_packaging',
   },
 ];

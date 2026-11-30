@@ -1663,6 +1663,15 @@ Lines sold by the carton or pallet now read "2 cartons (24 units)" instead of a 
 
 **Where to find it:** a product with units per carton and Sell in multiples of carton, in the cart, /account/orders/<id>, an order's refund panel and the manifest print.
 
+<a id="com-059"></a>
+#### COM-059 · Carton and pallet packaging per variation
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11a leftovers)_
+
+Each variation can set its own units per carton, cartons per pallet, sell in multiples of (Same as product by default), round up and minimum cartons; anything left blank follows the product (`effectivePackaging` in `lib/packaging.ts`). The cart check (`resolveCartLine`), round-up on add (`cartHooks.ts`), the order line carton size (`pricing.ts`), the product page quantity box (per-option `qtyLimits` in `storefront.ts`, used by `ProductPurchase.tsx`) and the cart wording all use the chosen option's packaging. Migration `20270329_100000_variation_packaging` adds the columns to the variation table and its version copy. Help text translated into the twelve other languages. Test: `tests/int/packaging-quantity.int.spec.ts`.
+
+**Where to find it:** a variable product, Variations, an option's carton fields.
+
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
 
@@ -3937,6 +3946,8 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ## Part 2: Log by date
 
 ### 30 Nov 2026
+
+- [COM-059](#com-059) Task 30 carton and pallet packaging per variation
 
 - [COM-058](#com-058) Task 30 carton wording in cart, account, refund panel and manifest
 
