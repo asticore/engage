@@ -31,6 +31,8 @@ export type Booking = {
   paymentIntentId: string | null
   paidAt: string | null
   refundedCents: number
+  paidCents: number
+  balanceIntentId: string | null
   createdAtMs: number
 }
 
@@ -52,6 +54,10 @@ const toType = (r: Row): BookingType => ({
   capacity: Number(r.capacity ?? 1),
   priceCents: Number(r.price_cents ?? 0),
   refundHours: Number(r.refund_hours ?? 24),
+  depositPercent: Number(r.deposit_percent ?? 0),
+  holdMinutes: Math.max(30, Number(r.hold_minutes ?? 30)),
+  questions: String(r.questions ?? ''),
+  privateDetails: Number(r.private_details ?? 0) !== 0,
 })
 const toBooking = (r: Row): Booking => ({
   id: Number(r.id),
@@ -74,6 +80,8 @@ const toBooking = (r: Row): Booking => ({
   paymentIntentId: r.payment_intent_id ? String(r.payment_intent_id) : null,
   paidAt: r.paid_at ? String(r.paid_at) : null,
   refundedCents: Number(r.refunded_cents ?? 0),
+  paidCents: Number(r.paid_cents ?? 0),
+  balanceIntentId: r.balance_intent_id ? String(r.balance_intent_id) : null,
   createdAtMs: r.created_at ? Date.parse(String(r.created_at)) || 0 : 0,
 })
 
@@ -110,9 +118,9 @@ export async function getTypeBySlug(d1: D1, slug: string): Promise<BookingType |
 export async function saveType(d1: D1, id: number | null, t: TypeInput, nowIso: string): Promise<string | null> {
   const clash = await all(d1, 'SELECT id FROM eg_booking_types WHERE slug = ?1', t.slug)
   if (clash[0] && Number(clash[0].id) !== id) return `The address "${t.slug}" is already used by another booking type.`
-  const v = [t.title, t.slug, t.description, t.resourceId, t.durationMinutes, t.stepMinutes, t.bufferBeforeMinutes, t.bufferAfterMinutes, t.minNoticeMinutes, t.maxAdvanceDays, t.capacity, t.locationText, t.active ? 1 : 0, nowIso, t.priceCents, t.refundHours]
-  if (id) await run(d1, 'UPDATE eg_booking_types SET title=?1, slug=?2, description=?3, resource_id=?4, duration_minutes=?5, step_minutes=?6, buffer_before=?7, buffer_after=?8, min_notice_minutes=?9, max_advance_days=?10, capacity=?11, location_text=?12, active=?13, updated_at=?14, price_cents=?15, refund_hours=?16 WHERE id=?17', ...v, id)
-  else await run(d1, 'INSERT INTO eg_booking_types (title, slug, description, resource_id, duration_minutes, step_minutes, buffer_before, buffer_after, min_notice_minutes, max_advance_days, capacity, location_text, active, updated_at, created_at, price_cents, refund_hours) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?14,?15,?16)', ...v)
+  const v = [t.title, t.slug, t.description, t.resourceId, t.durationMinutes, t.stepMinutes, t.bufferBeforeMinutes, t.bufferAfterMinutes, t.minNoticeMinutes, t.maxAdvanceDays, t.capacity, t.locationText, t.active ? 1 : 0, nowIso, t.priceCents, t.refundHours, t.depositPercent, t.holdMinutes, t.questions, t.privateDetails ? 1 : 0]
+  if (id) await run(d1, 'UPDATE eg_booking_types SET title=?1, slug=?2, description=?3, resource_id=?4, duration_minutes=?5, step_minutes=?6, buffer_before=?7, buffer_after=?8, min_notice_minutes=?9, max_advance_days=?10, capacity=?11, location_text=?12, active=?13, updated_at=?14, price_cents=?15, refund_hours=?16, deposit_percent=?17, hold_minutes=?18, questions=?19, private_details=?20 WHERE id=?21', ...v, id)
+  else await run(d1, 'INSERT INTO eg_booking_types (title, slug, description, resource_id, duration_minutes, step_minutes, buffer_before, buffer_after, min_notice_minutes, max_advance_days, capacity, location_text, active, updated_at, created_at, price_cents, refund_hours, deposit_percent, hold_minutes, questions, private_details) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?14,?15,?16,?17,?18,?19,?20)', ...v)
   return null
 }
 export async function deleteType(d1: D1, id: number): Promise<void> {
@@ -164,6 +172,20 @@ export async function createBooking(d1: D1, b: NewBooking, nowIso: string): Prom
   return (await getBooking(d1, id)) ?? null
 }
 
+/**
+ * Moves a booking to another start time on the same resource. Insert-then-verify like `createBooking`: the new time is
+ * written, then checked against the other bookings, and put back if someone else took it first. Clears the sent reminder.
+ */
+export async function moveBooking(d1: D1, b: Booking, startMs: number, endMs: number, capacity: number, nowIso: string): Promise<boolean> {
+  const write = (s: number, e: number, clearReminder: boolean) =>
+    run(d1, `UPDATE eg_bookings SET start_ms = ?1, end_ms = ?2, start_at = ?3, end_at = ?4, updated_at = ?5${clearReminder ? ', reminder_sent_at = NULL' : ''} WHERE id = ?6`, s, e, new Date(s).toISOString(), new Date(e).toISOString(), nowIso, b.id)
+  await write(startMs, endMs, true)
+  const overlapping = (await all(d1, "SELECT id, units FROM eg_bookings WHERE resource_id = ?1 AND status IN ('pending_payment','confirmed','completed') AND start_ms < ?3 AND end_ms > ?2", b.resourceId, startMs, endMs)).map((r) => ({ id: Number(r.id), units: Number(r.units ?? 1) }))
+  if (winsSlot(b.id, overlapping, capacity)) return true
+  await write(b.startMs, b.endMs, false)
+  return false
+}
+
 export async function getBooking(d1: D1, id: number): Promise<Booking | null> {
   const rows = await all(d1, 'SELECT * FROM eg_bookings WHERE id = ?1', id)
   return rows[0] ? toBooking(rows[0]) : null
@@ -190,6 +212,11 @@ export async function listBookings(d1: D1, filter: { status?: string; from?: num
   return (await all(d1, sql, ...args)).map(toBooking)
 }
 
+/** Confirmed and completed bookings of one resource that end after `fromMs`, soonest first (for its calendar feed). */
+export async function listForResource(d1: D1, resourceId: number, fromMs: number, limit = 500): Promise<Booking[]> {
+  return (await all(d1, "SELECT * FROM eg_bookings WHERE resource_id = ?1 AND status IN ('confirmed','completed') AND end_ms >= ?2 ORDER BY start_ms LIMIT ?3", resourceId, fromMs, Math.max(1, Math.min(limit, 1000)))).map(toBooking)
+}
+
 /** Confirmed bookings that start within `withinMs` of now and have not had their reminder yet, soonest first. */
 export async function dueReminders(d1: D1, nowMs: number, withinMs: number, limit = 100): Promise<Booking[]> {
   const rows = await all(d1, "SELECT * FROM eg_bookings WHERE status = 'confirmed' AND reminder_sent_at IS NULL AND start_ms > ?1 AND start_ms <= ?2 ORDER BY start_ms ASC LIMIT ?3", nowMs, nowMs + withinMs, Math.max(1, Math.min(limit, 500)))
@@ -206,8 +233,13 @@ export async function listBookingsByEmail(d1: D1, email: string, limit = 100): P
 }
 
 /** Moves an unpaid booking to confirmed once its payment arrived. Returns true only for the call that did the move, so a replayed webhook does nothing twice. */
-export async function markPaid(d1: D1, id: number, intentId: string, nowIso: string): Promise<boolean> {
-  const res = await d1.prepare("UPDATE eg_bookings SET status = 'confirmed', payment_intent_id = ?1, paid_at = ?2, updated_at = ?2 WHERE id = ?3 AND status = 'pending_payment'").bind(intentId, nowIso, id).run()
+export async function markPaid(d1: D1, id: number, intentId: string, nowIso: string, paidCents = 0): Promise<boolean> {
+  const res = await d1.prepare("UPDATE eg_bookings SET status = 'confirmed', payment_intent_id = ?1, paid_at = ?2, updated_at = ?2, paid_cents = ?4 WHERE id = ?3 AND status = 'pending_payment'").bind(intentId, nowIso, id, paidCents).run()
+  return ((res.meta as { changes?: number } | undefined)?.changes ?? 0) > 0
+}
+/** Records the online balance payment once (a replay changes nothing). Returns false when it was already recorded. */
+export async function markBalancePaid(d1: D1, id: number, intentId: string, totalPaidCents: number, nowIso: string): Promise<boolean> {
+  const res = await d1.prepare('UPDATE eg_bookings SET balance_intent_id = ?1, paid_cents = ?2, updated_at = ?3 WHERE id = ?4 AND balance_intent_id IS NULL').bind(intentId, totalPaidCents, nowIso, id).run()
   return ((res.meta as { changes?: number } | undefined)?.changes ?? 0) > 0
 }
 export async function setRefunded(d1: D1, id: number, refundedCents: number, nowIso: string): Promise<void> {

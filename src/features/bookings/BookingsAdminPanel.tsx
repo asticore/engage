@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useState } from 'react'
 
 type Override = { id: number; date: string; kind: 'open' | 'closed'; start: string | null; end: string | null; note: string }
-type Resource = { id: number; title: string; timeZone: string; active: boolean; hours: string; overrides: Override[] }
-type BType = { id: number; title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; durationMinutes: number; stepMinutes: number; bufferBeforeMinutes: number; bufferAfterMinutes: number; minNoticeMinutes: number; maxAdvanceDays: number; capacity: number; priceCents: number; refundHours: number }
-type Booking = { id: number; number: string; typeId: number; status: string; startAt: string; timeZone: string; customerName: string; customerEmail: string; customerPhone: string; notes: string; amountCents: number; paymentIntentId: string | null; refundedCents: number }
+type Resource = { id: number; feedKey?: string; title: string; timeZone: string; active: boolean; hours: string; overrides: Override[] }
+type BType = { id: number; title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; durationMinutes: number; stepMinutes: number; bufferBeforeMinutes: number; bufferAfterMinutes: number; minNoticeMinutes: number; maxAdvanceDays: number; capacity: number; priceCents: number; refundHours: number; depositPercent: number; holdMinutes: number; questions: string; privateDetails: boolean }
+type Booking = { id: number; number: string; typeId: number; status: string; startAt: string; timeZone: string; customerName: string; customerEmail: string; customerPhone: string; notes: string; amountCents: number; paymentIntentId: string | null; refundedCents: number; paidCents: number }
 
-const blankType = { id: 0, title: '', slug: '', description: '', resourceId: null as number | null, locationText: '', active: true, durationMinutes: 30, stepMinutes: 30, bufferBeforeMinutes: 0, bufferAfterMinutes: 0, minNoticeMinutes: 60, maxAdvanceDays: 60, capacity: 1, priceCents: 0, refundHours: 24 }
+const blankType = { id: 0, title: '', slug: '', description: '', resourceId: null as number | null, locationText: '', active: true, durationMinutes: 30, stepMinutes: 30, bufferBeforeMinutes: 0, bufferAfterMinutes: 0, minNoticeMinutes: 60, maxAdvanceDays: 60, capacity: 1, priceCents: 0, refundHours: 24, depositPercent: 0, holdMinutes: 30, questions: '', privateDetails: false }
 
 /** Booking types, the people or places that are booked with their weekly hours, and the bookings made. */
 export function BookingsAdminPanel() {
@@ -67,6 +67,11 @@ export function BookingsAdminPanel() {
             <label className="field">Weekly hours, one line each, like &quot;mon-fri 09:00-17:00&quot;
               <textarea className="input" rows={4} value={hours[r.id] ?? ''} onChange={(e) => setHours({ ...hours, [r.id]: e.target.value })} />
             </label>
+            {r.feedKey ? (
+              <label className="field">Calendar feed for staff (subscribe in Google Calendar, Apple Calendar or Outlook; keep it private)
+                <input className="input" readOnly value={`${typeof window === 'undefined' ? '' : window.location.origin}/api/booking-feed?resource=${r.id}&key=${r.feedKey}`} onFocus={(e) => e.currentTarget.select()} />
+              </label>
+            ) : null}
             <div className="cluster">
               <button type="button" className="btn" onClick={() => void post({ action: 'setHours', id: r.id, hours: hours[r.id] ?? '' }, 'Hours saved.')}>Save hours</button>
               <button type="button" className="btn" onClick={() => void post({ action: 'saveResource', id: r.id, title: r.title, timeZone: r.timeZone, active: !r.active })}>{r.active ? 'Turn off' : 'Turn on'}</button>
@@ -130,6 +135,10 @@ export function BookingsAdminPanel() {
             </label>
           </div>
           <label className="field">Description<textarea className="input" rows={2} value={type.description} onChange={(e) => setType({ ...type, description: e.target.value })} /></label>
+          <label className="field">Questions to ask when booking (one per line, start a line with * to require an answer; answers show in the booking notes)
+            <textarea className="input" rows={3} value={type.questions} onChange={(e) => setType({ ...type, questions: e.target.value })} />
+          </label>
+          <label className="field"><span><input type="checkbox" checked={type.privateDetails} onChange={(e) => setType({ ...type, privateDetails: e.target.checked })} /> Keep details private: emails, calendar feeds and webhooks show a plain &quot;Your booking&quot; or &quot;Appointment&quot; instead of the service name</span></label>
           <label className="field">Where (address or &quot;video call&quot;)<input className="input" value={type.locationText} onChange={(e) => setType({ ...type, locationText: e.target.value })} /></label>
           <div className="cluster">
             {num('durationMinutes', 'Length (minutes)')}
@@ -140,6 +149,8 @@ export function BookingsAdminPanel() {
             {num('maxAdvanceDays', 'Book up to (days ahead)')}
             {num('capacity', 'People per time')}
             {num('priceCents', 'Price in cents (0 is free)')}
+            {num('depositPercent', 'Deposit taken when booking (percent, 0 is the whole price)')}
+            {num('holdMinutes', 'Hold time while paying (minutes, at least 30)')}
             {num('refundHours', 'Full refund if cancelled this many hours before')}
           </div>
           <label className="field"><span><input type="checkbox" checked={type.active} onChange={(e) => setType({ ...type, active: e.target.checked })} /> Taking bookings</span></label>
@@ -172,12 +183,12 @@ export function BookingsAdminPanel() {
                 <td>{b.customerName}<br />{b.customerEmail}{b.customerPhone ? ` ${b.customerPhone}` : ''}{b.notes ? <><br />{b.notes}</> : null}</td>
                 <td>
                   {b.status.replace('_', ' ')}
-                  {b.paymentIntentId && b.amountCents > 0 ? <><br /><span className="text-muted">Paid {(b.amountCents / 100).toFixed(2)}{b.refundedCents > 0 ? `, refunded ${(b.refundedCents / 100).toFixed(2)}` : ''}</span></> : null}
+                  {b.paymentIntentId && b.amountCents > 0 ? <><br /><span className="text-muted">Paid {((b.paidCents > 0 ? b.paidCents : b.amountCents) / 100).toFixed(2)}{b.paidCents > 0 && b.paidCents < b.amountCents ? ` of ${(b.amountCents / 100).toFixed(2)}` : ''}{b.refundedCents > 0 ? `, refunded ${(b.refundedCents / 100).toFixed(2)}` : ''}</span></> : null}
                 </td>
                 <td>
-                  {b.paymentIntentId && b.amountCents > b.refundedCents ? (
+                  {b.paymentIntentId && (b.paidCents > 0 ? b.paidCents : b.amountCents) > b.refundedCents ? (
                     <div className="cluster">
-                      <input className="input" inputMode="decimal" aria-label="Refund amount" placeholder={`All left (${((b.amountCents - b.refundedCents) / 100).toFixed(2)})`} value={refundAmount[b.id] ?? ''} onChange={(e) => setRefundAmount({ ...refundAmount, [b.id]: e.target.value })} />
+                      <input className="input" inputMode="decimal" aria-label="Refund amount" placeholder={`All left (${(((b.paidCents > 0 ? b.paidCents : b.amountCents) - b.refundedCents) / 100).toFixed(2)})`} value={refundAmount[b.id] ?? ''} onChange={(e) => setRefundAmount({ ...refundAmount, [b.id]: e.target.value })} />
                       <button type="button" className="btn" onClick={() => void post({ action: 'refund', id: b.id, amount: refundAmount[b.id] ?? '' }, 'Refund sent.')}>Refund</button>
                     </div>
                   ) : null}

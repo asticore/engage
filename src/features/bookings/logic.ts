@@ -10,7 +10,41 @@ const int = (v: unknown, min: number, max: number, fallback: number): number => 
 
 export const slugOf = (input: string): string => input.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80)
 
-export type TypeInput = { title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; priceCents: number; refundHours: number } & TypeRules
+export type TypeInput = { title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; priceCents: number; refundHours: number; holdMinutes: number; depositPercent: number; questions: string; privateDetails: boolean } & TypeRules
+
+export type Question = { label: string; required: boolean }
+
+/** The questions asked when booking: one per line, a leading * makes it required. At most 8, 200 characters each. Returns the cleaned text. */
+export function cleanQuestions(raw: unknown): string {
+  return parseQuestions(raw).map((q) => `${q.required ? '*' : ''}${q.label}`).join('\n')
+}
+
+export function parseQuestions(raw: unknown): Question[] {
+  if (typeof raw !== 'string') return []
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 8)
+    .map((line) => ({ required: line.startsWith('*'), label: line.replace(/^\*+\s*/, '').slice(0, 200) }))
+    .filter((q) => q.label)
+}
+
+/** Checks the customer's answers (in question order) and returns the notes text to store with the booking: each answer on its own line after any notes. */
+export function answersToNotes(questions: Question[], answers: unknown, notes: string): { ok: true; notes: string } | { ok: false; error: string } {
+  const given = Array.isArray(answers) ? answers : []
+  const lines: string[] = []
+  for (let i = 0; i < questions.length; i += 1) {
+    const q = questions[i]
+    const answer = typeof given[i] === 'string' ? given[i].trim().slice(0, 500) : ''
+    if (!answer && q.required) return { ok: false, error: `Please answer: ${q.label}` }
+    if (answer) lines.push(`${q.label}: ${answer}`)
+  }
+  return { ok: true, notes: [notes, ...lines].filter(Boolean).join('\n').slice(0, 4000) }
+}
+
+/** The title shown in emails, calendar feeds and webhooks: the type's own, or a plain fallback when the type hides its details. */
+export const shownTitle = (type: { title: string; privateDetails: boolean } | null | undefined, fallback: string): string => (type ? (type.privateDetails ? fallback : type.title) : fallback)
 
 export function parseTypeInput(raw: unknown): { ok: true; value: TypeInput } | { ok: false; error: string } {
   if (!raw || typeof raw !== 'object') return { ok: false, error: 'Send the booking type details.' }
@@ -31,6 +65,10 @@ export function parseTypeInput(raw: unknown): { ok: true; value: TypeInput } | {
       active: r.active !== false,
       priceCents: int(r.priceCents, 0, 10_000_000, 0),
       refundHours: int(r.refundHours, 0, 24 * 365, 24),
+      depositPercent: int(r.depositPercent, 0, 99, 0),
+      holdMinutes: int(r.holdMinutes, HOLD_MINUTES, 1440, HOLD_MINUTES),
+      questions: cleanQuestions(r.questions),
+      privateDetails: r.privateDetails === true,
       durationMinutes: int(r.durationMinutes, 5, 1440, 30),
       stepMinutes: int(r.stepMinutes, 5, 1440, 30),
       bufferBeforeMinutes: int(r.bufferBeforeMinutes, 0, 600, 0),
@@ -103,6 +141,23 @@ export async function hashToken(token: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+/** The secret in a resource's calendar feed address: an HMAC of the resource id under the site secret, so nothing is stored and the key cannot be guessed. */
+export async function feedKeyFor(secret: string, resourceId: number): Promise<string> {
+  if (!secret) return ''
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`booking-feed:${resourceId}`))
+  return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32)
+}
+
+/** True when `given` is the feed key for this resource. Constant time. */
+export async function feedKeyOk(secret: string, resourceId: number, given: unknown): Promise<boolean> {
+  const want = await feedKeyFor(secret, resourceId)
+  if (!want || typeof given !== 'string' || given.length !== want.length) return false
+  let diff = 0
+  for (let i = 0; i < want.length; i += 1) diff |= want.charCodeAt(i) ^ given.charCodeAt(i)
+  return diff === 0
+}
+
 export const isManageToken = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{32}$/.test(v)
 
 const DAY_NAMES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
@@ -142,11 +197,11 @@ export function parseResourceInput(raw: unknown): { ok: true; value: { title: st
   return { ok: true, value: { title, timeZone, active: r.active !== false } }
 }
 
-/** A paid booking is held for this long while the customer pays. Stripe's own minimum for a Checkout Session is 30 minutes. */
+/** A paid booking is held for at least this long while the customer pays (each type can ask for longer, up to a day). Stripe's own minimum for a Checkout Session is 30 minutes. */
 export const HOLD_MINUTES = 30
 
 /** True while an unpaid booking still holds its time. Pure. */
-export const holdActive = (createdAtMs: number, now: Date): boolean => now.getTime() - createdAtMs < HOLD_MINUTES * 60_000
+export const holdActive = (createdAtMs: number, now: Date, holdMinutes: number = HOLD_MINUTES): boolean => now.getTime() - createdAtMs < Math.max(HOLD_MINUTES, holdMinutes || 0) * 60_000
 
 /**
  * What a customer cancelling a paid booking gets back. The whole payment when the cancel is at least `refundHours`
@@ -157,6 +212,16 @@ export function refundCentsFor(args: { amountCents: number; refundedCents: numbe
   if (left === 0) return 0
   return args.startMs - args.now.getTime() >= args.refundHours * 3_600_000 ? left : 0
 }
+
+/** What is charged when the booking is made: the whole price, or the deposit when the type asks for a percentage (1 to 99) up front. Pure. */
+export const depositCentsFor = (amountCents: number, percent: number): number =>
+  percent >= 1 && percent <= 99 && amountCents > 0 ? Math.min(amountCents, Math.max(1, Math.ceil((amountCents * percent) / 100))) : amountCents
+
+/** What the customer has paid so far. Bookings paid before deposits existed have no paid amount stored, so a paid one counts as paid in full. Pure. */
+export const paidCentsOf = (b: { amountCents: number; paidCents: number; paymentIntentId: string | null }): number => (b.paidCents > 0 ? b.paidCents : b.paymentIntentId ? b.amountCents : 0)
+
+/** What is still to pay on a confirmed booking (the balance after a deposit). Pure. */
+export const balanceCentsOf = (b: { amountCents: number; paidCents: number; paymentIntentId: string | null }): number => (b.paymentIntentId ? Math.max(0, b.amountCents - paidCentsOf(b)) : 0)
 
 /**
  * What staff refund by hand from the bookings list: the whole remaining payment, or an amount typed in (in the shop's
