@@ -83,6 +83,8 @@ export type TemplateFile = {
   tree: TemplateNode[]
   assets: Array<Record<string, string>>
   requires: Record<string, unknown>
+  /** Inputs the item asks for on insert (`meta.parameters`), already cleaned. Absent when none. */
+  parameters?: import('./parameters').TemplateParameter[]
 }
 
 /**

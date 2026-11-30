@@ -1,5 +1,6 @@
 'use client'
 
+import type { TemplateParameter } from '@/features/templateRepos/parameters'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { SectionNode } from '@/lib/sectionTree'
@@ -143,6 +144,8 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
   const [styleFilter, setStyleFilter] = useState('')
   const [themeFilter, setThemeFilter] = useState<'' | 'light' | 'dark'>('')
   const [previewDark, setPreviewDark] = useState(false)
+  // An item that asks for inputs on insert: its form, filled with the defaults first.
+  const [ask, setAsk] = useState<{ card: Card; parameters: TemplateParameter[]; values: Record<string, string> } | null>(null)
 
   useEffect(() => {
     setPalette(readPalette(rootRef.current))
@@ -299,7 +302,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
   const visible = activeCategory === 'all' ? byFilter : byFilter.filter((card) => card.category === activeCategory)
 
   const pickRepo = useCallback(
-    async (card: Card) => {
+    async (card: Card, values?: Record<string, string>) => {
       if (!card.repo || loadingKey) return
       setLoadingKey(card.key)
       try {
@@ -309,9 +312,16 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ library: card.repo.libraryId, item: card.repo.slug, prefer: previewDark ? 'dark' : themeFilter || 'light' }),
+          body: JSON.stringify({ library: card.repo.libraryId, item: card.repo.slug, prefer: previewDark ? 'dark' : themeFilter || 'light', ...(values ? { values } : {}) }),
         })
-        const json = (await res.json().catch((): null => null)) as { ok?: boolean; error?: string; tree?: unknown } | null
+        const json = (await res.json().catch((): null => null)) as { ok?: boolean; error?: string; tree?: unknown; needsValues?: boolean; parameters?: TemplateParameter[] } | null
+        if (res.ok && json?.needsValues && Array.isArray(json.parameters) && json.parameters.length > 0) {
+          const start: Record<string, string> = {}
+          for (const p of json.parameters) start[p.name] = p.default === undefined ? '' : String(p.default)
+          setAsk({ card, parameters: json.parameters, values: start })
+          return
+        }
+        setAsk(null)
         const tree = asNodes(json?.tree)
         if (!res.ok || !json || json.ok === false || tree.length === 0) {
           throw new Error(json?.error || 'That example could not be loaded.')
@@ -483,6 +493,41 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         </div>
       )}
 
+      {ask && (
+        <form
+          className="ve-tpl__params"
+          aria-label={`Settings for ${ask.card.name}`}
+          onSubmit={(e) => {
+            e.preventDefault()
+            void pickRepo(ask.card, ask.values)
+          }}
+        >
+          <strong>{ask.card.name}</strong>
+          {ask.parameters.map((p) => {
+            const id = `ve-tpl-param-${p.name}`
+            const set = (v: string) => setAsk((cur) => (cur ? { ...cur, values: { ...cur.values, [p.name]: v } } : cur))
+            const value = ask.values[p.name] ?? ''
+            return (
+              <label key={p.name} htmlFor={id} className="ve-tpl__param">
+                {p.label}
+                {p.type === 'choice' ? (
+                  <select id={id} value={value} onChange={(e) => set(e.target.value)}>
+                    {(p.options ?? []).map((o) => (
+                      <option key={o} value={o}>{o}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input id={id} type={p.type === 'number' ? 'number' : p.type === 'colour' ? 'text' : 'text'} value={value} onChange={(e) => set(e.target.value)} />
+                )}
+              </label>
+            )
+          })}
+          <div className="ve-tpl__param-actions">
+            <button type="submit" disabled={!!loadingKey}>Insert</button>
+            <button type="button" onClick={() => setAsk(null)}>Cancel</button>
+          </div>
+        </form>
+      )}
       {toast && (
         <div className="ve-tpl__toast" role="alert">
           {toast}

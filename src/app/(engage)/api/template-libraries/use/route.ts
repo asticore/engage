@@ -2,6 +2,7 @@ import { findLibraryItem, pickThemeVariant } from '@/features/templateLibraries/
 import { loadItemTemplate } from '@/features/templateLibraries/loader'
 import { importItemPictures, libraryJson, libraryUseAccess } from '@/features/templateLibraries/server'
 import { SLUG_RE } from '@/features/templateRepos/manifest'
+import { applyParameters } from '@/features/templateRepos/parameters'
 import { clientKey, hit } from '@/features/security/rateLimit'
 import { storeEngine } from '@/features/templateLibraries/server'
 
@@ -36,7 +37,15 @@ export async function POST(request: Request): Promise<Response> {
     const template = await loadItemTemplate(found.row.config, item, {}, found.token)
     if (!template.ok) return libraryJson({ ok: false, error: template.error }, 502)
 
-    const imported = await importItemPictures(access.context, found.row.config, template.value, `${found.row.url}#${item.file}`, body?.allowRawHtml === true)
+    // An item that asks for inputs is not inserted until the form values arrive (defaults are used when the form is skipped).
+    const parameters = template.value.parameters ?? []
+    const values = body?.values && typeof body.values === 'object' && !Array.isArray(body.values) ? (body.values as Record<string, unknown>) : null
+    if (parameters.length > 0 && !values) {
+      return libraryJson({ ok: true, needsValues: true, parameters, title: item.title, slug: item.slug })
+    }
+    const filled = parameters.length > 0 ? { ...template.value, tree: applyParameters(template.value.tree, parameters, values ?? {}).tree } : template.value
+
+    const imported = await importItemPictures(access.context, found.row.config, filled, `${found.row.url}#${item.file}`, body?.allowRawHtml === true)
     if (!imported.ok) return libraryJson({ ok: false, error: imported.error }, 422)
     return libraryJson({ ok: true, tree: imported.tree, title: item.title, slug: item.slug, kind: item.kind, saved: imported.saved, reused: imported.reused, themed: imported.themed })
   } catch (error) {

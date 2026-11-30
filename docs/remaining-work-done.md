@@ -3246,6 +3246,8 @@ _Date: 23 Nov 2026_
 ##<a id="bld-052"></a>
 - 29 Nov 2026: Load more option for the Loop grid and New loop archive (`loadMore` prop, no scripts, shows all cards up to the requested page). **Where to find it:** Templates > New loop, Load more checkbox; Loop grid options.
 
+- 30 Nov 2026: engage-templates repo applied schema version 2 (templates repo PR 2): kinds `site-template`, `loop`, `popup`, `siteKind`, `$loop`, theme pairs, `colourSet`, `parameters`, bundled pictures, five examples. Engage reads `meta.parameters` and shows them as a small form before insert (`src/features/templateRepos/parameters.ts`, `/api/template-libraries/use` `values`, `TemplateBrowser.tsx`). **Where to find it:** visual editor Templates tab, a library item with inputs.
+
 #### BLD-052 · Task 13 container layout: gaps, unit widths, overflow, tag, block order (23 Nov 2026)
 
 _Date: 23 Nov 2026_
