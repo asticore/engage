@@ -1714,6 +1714,7 @@ export const UI_STRING_SOURCE = {
   "store.manage.awaitingPayment": "Waiting for payment. This time is held for you for 30 minutes. If you have just paid, refresh in a moment.",
   "store.manage.balanceDue": "Balance still to pay: {amount}",
   "store.manage.payBalance": "Pay the balance",
+  "store.booking.taxIncluded": "Includes tax of {amount}",
   "store.manage.refundUnreachable": "We could not reach the payment provider to refund this. Nothing was cancelled. Please try again or contact us.",
   "store.manage.refunded": "{amount} will be refunded to your card.",
   "store.manage.noRefund": "This was cancelled less than {hours} hours before the start, so it is not refunded.",
