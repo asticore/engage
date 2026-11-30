@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getAdminContext } from '@/admin/auth'
 import { adminRequestRefusal } from '@/features/forms/origin'
 import { BULK_CREATE_COLLECTIONS, applyBulkDefaults, parseBulkInput, type BulkCreateCollection } from '@/features/bulkCreate/plan'
+import { addBatch, markBatchUndone, readBulkHistory, writeBulkHistory } from '@/features/bulkCreate/history'
 import { previewBulk, runBulk, undoBulk, type BulkEngine } from '@/features/bulkCreate/run'
 
 export const dynamic = 'force-dynamic'
@@ -43,11 +44,20 @@ export async function POST(request: Request): Promise<Response> {
   const engine = context.engine as unknown as BulkEngine
   const who = context.user as { id?: number | string; email?: string }
   try {
+    if (body.action === 'history') {
+      return json({ batches: (await readBulkHistory()).filter((b) => b.collection === collection) })
+    }
     if (body.action === 'undo') {
-      const ids = (Array.isArray(body.ids) ? body.ids : []).map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 200)
+      // A batch from the saved history is undone by its stored ids (never ids sent by the browser).
+      const batchId = typeof (body as { batchId?: unknown }).batchId === 'string' ? (body as { batchId: string }).batchId : ''
+      const history = batchId ? await readBulkHistory() : []
+      const batch = history.find((b) => b.id === batchId && b.collection === collection)
+      if (batchId && !batch) return json({ error: 'That batch is no longer in the history.' }, 404)
+      const ids = batch ? batch.items.map((i) => i.id) : (Array.isArray(body.ids) ? body.ids : []).map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 200)
       if (ids.length === 0) return json({ error: 'Nothing to undo.' }, 400)
       const result = await undoBulk(engine, context.user, collection, ids, new Date())
       await audit('bulk.undone', who, `removed ${result.removed} draft ${collection} from a bulk batch`)
+      if (batch) await writeBulkHistory(markBatchUndone(history, batch.id, new Date().toISOString()))
       return json(result)
     }
     if (body.action === 'options') {
@@ -80,6 +90,7 @@ export async function POST(request: Request): Promise<Response> {
         else d.locale = ''
       }
       const result = await runBulk(engine, context.user, collection, parsed.rows, { status, locale: str(d.locale), defaultLocale })
+      await writeBulkHistory(addBatch(await readBulkHistory(), { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, at: new Date().toISOString(), collection, by: who.email ?? '', items: result.created }))
       await audit('bulk.created', who, `created ${result.created.length} ${status === 'published' && collection === 'pages' ? 'published' : 'draft'} ${collection} in one batch (${result.failed.length} failed, ${result.skipped} skipped)`)
       return json({ ...result, warnings: parsed.errors })
     }

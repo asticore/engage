@@ -1690,6 +1690,14 @@ A donation product can name a monthly donation product (Donation group, Make it 
 
 **Where to find it:** a donation product (Donation group), its product page, and /account/orders/<id> after a donation.
 
+#### COM-062 · Bulk create batch history and longer undo (11g)
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11g leftovers)_
+
+Every bulk create batch is now stored (last 30, in `eg_kv` key `bulk-create-history`). Settings, Bulk create shows a Recent batches list with an Undo button per batch that still works after a reload. Undo removes drafts that are unpublished and either under a day old, or under 30 days old and never edited since they were made. Edited or published drafts are kept and reported.
+
+**Where to find it:** Settings, Bulk create, Recent batches. Code: `src/features/bulkCreate/history.ts`, `run.ts`, `/api/admin-bulk-create`.
+
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
 
@@ -3966,6 +3974,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ### 30 Nov 2026
 
 - [COM-061](#com-061) Task 30 donation extras: monthly toggle, campaign total, tax receipt
+- [COM-062](#com-062) Task 30 bulk create batch history and 30 day undo
 
 - [COM-060](#com-060) Task 30 product editor tabs and first-product checklist
 
