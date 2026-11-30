@@ -13,9 +13,11 @@ export type DonationFields = {
   donationGoal?: number | null
   donationAnonymous?: boolean | null
   donationReceiptText?: string | null
+  /** A subscription donation product offered as "make it monthly" (id, or the populated product). */
+  donationMonthlyProduct?: Array<number | { id: number }> | null
 }
 
-export type DonationView = { amounts: number[]; max: number | null; campaign: string; goal: number | null; anonymous: boolean }
+export type DonationView = { amounts: number[]; max: number | null; campaign: string; goal: number | null; anonymous: boolean; /** Dollars given to the campaign so far (paid orders), set by the product page when the campaign has a name. */ raised?: number | null; /** The same, formatted in the shop currency, for the line under the amounts. */ raisedText?: string; goalText?: string; /** Product id the donate box adds instead when the buyer ticks Make it monthly. */ monthlyProductId?: number | null }
 
 export const ANONYMOUS_ADD_ON_ID = 'donation-anonymous'
 
@@ -35,6 +37,12 @@ export const isDonation = (product: DonationFields | null | undefined): boolean 
 
 const positive = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null)
 
+const monthlyId = (list: unknown): number | null => {
+  const v = Array.isArray(list) ? list[0] : list
+  const id = typeof v === 'number' ? v : v && typeof v === 'object' ? (v as { id?: unknown }).id : null
+  return typeof id === 'number' && Number.isInteger(id) && id > 0 ? id : null
+}
+
 export function donationView(product: DonationFields): DonationView | null {
   if (!isDonation(product)) return null
   const max = positive(product.donationMax)
@@ -44,6 +52,7 @@ export function donationView(product: DonationFields): DonationView | null {
     campaign: typeof product.donationCampaign === 'string' ? product.donationCampaign.trim().slice(0, 120) : '',
     goal: positive(product.donationGoal),
     anonymous: product.donationAnonymous === true,
+    monthlyProductId: monthlyId(product.donationMonthlyProduct),
   }
 }
 
@@ -83,4 +92,32 @@ export function donationReceipt(lineItems: unknown, format: (cents: number) => s
   })
   const texts = [...new Set(lines.map((l) => l.donation?.receiptText ?? '').filter(Boolean))]
   return [...thanks, ...texts].join('\n')
+}
+
+type ReceiptOrderLike = {
+  id?: number | string
+  orderNumber?: string | null
+  createdAt?: string | null
+  currency?: string | null
+  customerEmail?: string | null
+  shippingAddress?: Record<string, unknown> | null
+  lineItems?: LineLike[] | null
+  [key: string]: unknown
+}
+
+/**
+ * An order cut down to its donation lines for a tax receipt: no shipping, tax, coupons or other products, and
+ * the total is the donations alone. Null when the order has no donation line. `receiptText` is each distinct
+ * receipt wording once, to print under the table.
+ */
+export function donationReceiptOrder<T extends ReceiptOrderLike>(order: T): { order: T; receiptText: string } | null {
+  const lines = (Array.isArray(order.lineItems) ? order.lineItems : []).filter((l) => l && l.donation)
+  if (lines.length === 0) return null
+  const total = lines.reduce((n, l) => n + (Number(l.lineCents) || 0), 0)
+  const texts = [...new Set(lines.map((l) => l.donation?.receiptText ?? '').filter(Boolean))]
+  const named = lines.map((l) => ({ ...l, name: l.donation?.campaign ? `${l.name ?? 'Donation'} (${l.donation.campaign})` : l.name }))
+  return {
+    order: { ...order, lineItems: named, subtotal: total, discountTotal: 0, shippingTotal: 0, taxTotal: 0, taxLines: [], couponLines: [], shippingMethod: null, refundedTotal: 0, giftCardTotal: 0, storeCreditTotal: 0, amount: total, customerNote: null },
+    receiptText: texts.join('\n'),
+  }
 }

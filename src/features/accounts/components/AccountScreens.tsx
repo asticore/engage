@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { donationReceiptOrder } from '@/features/ecommerce/lib/donations'
 import { describeQuantity, packagingStep } from '@/features/ecommerce/lib/packaging'
 import { notFound } from 'next/navigation'
 import React from 'react'
@@ -233,6 +234,10 @@ export const OrderScreen: React.FC<{ id: string }> = async ({ id }) => {
           </table>
         )}
       </section>
+
+      {donationReceiptOrder({ lineItems: ((full as { lineItems?: never[] } | null)?.lineItems ?? []) as never }) ? (
+        <p><a href={`/account/orders/${order.id}/receipt`} target="_blank" rel="noopener">{tx('orders.donationReceipt')}</a></p>
+      ) : null}
 
       {full?.shippingMethod?.type === 'local_pickup' && full.shippingMethod.pickup?.name ? (
         <section className="account-section">

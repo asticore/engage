@@ -357,6 +357,7 @@ export const donationFields: Field[] = [
       { name: 'donationCampaign', type: 'text', admin: { condition: (data) => Boolean(data?.isDonation), description: 'The cause or campaign this donation goes to. Shop reports total donations by campaign.' } },
       { name: 'donationGoal', type: 'number', min: 0, admin: { condition: (data) => Boolean(data?.isDonation), components: PRICE_ADMIN, description: 'Optional fundraising goal for the campaign, for a progress bar.' } },
       { name: 'donationAnonymous', type: 'checkbox', defaultValue: false, admin: { condition: (data) => Boolean(data?.isDonation), description: 'Show a "Give anonymously" tick box.' } },
+      { name: 'donationMonthlyProduct', type: 'relationship', relationTo: 'products', hasMany: true, maxRows: 1, filterOptions: { productType: { equals: 'simple' }, isDonation: { equals: true } }, admin: { condition: (data) => Boolean(data?.isDonation), description: 'Optional. A second donation product that is a subscription. The donate box then shows a Make it monthly tick box that gives the chosen amount every month through that product.' } },
       { name: 'donationReceiptText', type: 'textarea', admin: { condition: (data) => Boolean(data?.isDonation), description: 'Added to the confirmation email, for example your ABN and "Donations of $2 or more are tax deductible".' } },
     ],
   },

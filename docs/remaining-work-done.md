@@ -1681,6 +1681,15 @@ The product editor groups its option cards into tabs: General (name fields, attr
 
 **Where to find it:** /admin/collections/products/create and any product.
 
+<a id="com-061"></a>
+#### COM-061 · Donation extras: monthly toggle, campaign total, tax receipt (11i)
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11i leftovers)_
+
+A donation product can name a monthly donation product (Donation group, Make it monthly product, a second donation that is a subscription); the donate box then shows a Make it monthly tick box and adds that product at the chosen amount. With a campaign name the product page shows how much the campaign has raised (paid donation lines of every product with that campaign, `campaignRaised` in `shopReports/queries.ts`), and a progress bar and "raised of goal" when a goal is set. The account order page links to Print donation receipt (`/account/orders/<id>/receipt`): a printable receipt for the signed-in customer's own order listing only the donation lines, the campaign and each product's receipt wording (`donationReceiptOrder` in `lib/donations.ts`, reusing the invoice layout with the Receipt title). New text translated into the twelve other languages. No migration (a many-to-one list, stored in the relationship table, because the product version table is at D1's column limit). Tests in `tests/int/donations.int.spec.ts`. The goal progress bar as a visual-editor commerce widget stays with Task 29d.
+
+**Where to find it:** a donation product (Donation group), its product page, and /account/orders/<id> after a donation.
+
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
 
@@ -3955,6 +3964,8 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ## Part 2: Log by date
 
 ### 30 Nov 2026
+
+- [COM-061](#com-061) Task 30 donation extras: monthly toggle, campaign total, tax receipt
 
 - [COM-060](#com-060) Task 30 product editor tabs and first-product checklist
 
