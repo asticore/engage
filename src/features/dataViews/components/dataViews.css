@@ -3,15 +3,15 @@
   --dv-ink: var(--color-ink, #1f2230);
   --dv-bg: var(--color-cream, #f5f3f5);
   --dv-surface: #fff;
-  --dv-line: var(--color-line, rgba(31, 34, 48, 0.14));
+  --dv-line: var(--eg-chart-grid, var(--color-line, rgba(31, 34, 48, 0.14)));
   --dv-zebra: rgba(31, 34, 48, 0.04);
   --dv-accent: var(--color-gold, #2e3192);
-  --dv-c1: var(--color-gold, #2e3192);
-  --dv-c2: var(--color-gold-light, #00a9ff);
-  --dv-c3: var(--color-ink, #1f2230);
-  --dv-c4: color-mix(in srgb, var(--dv-c1) 55%, #fff);
-  --dv-c5: color-mix(in srgb, var(--dv-c2) 55%, #fff);
-  --dv-c6: color-mix(in srgb, var(--dv-c3) 55%, #fff);
+  --dv-c1: var(--eg-chart-1, var(--color-gold, #2e3192));
+  --dv-c2: var(--eg-chart-2, var(--color-gold-light, #00a9ff));
+  --dv-c3: var(--eg-chart-3, var(--color-ink, #1f2230));
+  --dv-c4: var(--eg-chart-4, color-mix(in srgb, var(--dv-c1) 55%, #fff));
+  --dv-c5: var(--eg-chart-5, color-mix(in srgb, var(--dv-c2) 55%, #fff));
+  --dv-c6: var(--eg-chart-6, color-mix(in srgb, var(--dv-c3) 55%, #fff));
   --dv-c7: color-mix(in srgb, var(--dv-c1) 55%, #000);
   --dv-c8: color-mix(in srgb, var(--dv-c2) 55%, #000);
   color: var(--dv-ink);
@@ -24,7 +24,7 @@
   --dv-ink: #e9e8ee;
   --dv-bg: #16171d;
   --dv-surface: #1e2028;
-  --dv-line: rgba(233, 232, 238, 0.18);
+  --dv-line: var(--eg-chart-grid, rgba(233, 232, 238, 0.18));
   --dv-zebra: rgba(233, 232, 238, 0.05);
 }
 

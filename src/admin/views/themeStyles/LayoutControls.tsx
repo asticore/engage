@@ -75,6 +75,28 @@ export function LayoutControls({ styles, onChange }: Props) {
         </div>
       </section>
 
+      <section className="ts-item" aria-label="Charts and effects">
+        <h3 className="ts-item__title">Charts and effects</h3>
+        <p className="ts-help">Set once, every chart and effect on the site follows. Colours can be theme colours, so they switch with light and dark. None keeps the built-in look.</p>
+        <h4 className="ts-section">Chart series colours</h4>
+        <div className="ts-grid">
+          {g.charts.series.map((value, i) => (
+            <ColourRefInput key={i} label={`Series ${i + 1}`} value={value} colours={colours} allowEmpty onChange={(v) => set('charts', { ...g.charts, series: g.charts.series.map((x, j) => (j === i ? v : x)) })} />
+          ))}
+          <ColourRefInput label="Grid and axis lines" value={g.charts.gridColour} colours={colours} allowEmpty onChange={(v) => set('charts.gridColour', v)} />
+        </div>
+        <h4 className="ts-section">Map defaults</h4>
+        <div className="ts-grid">
+          <ColourRefInput label="Map marker colour" value={g.maps.markerColour} colours={colours} allowEmpty onChange={(v) => set('maps.markerColour', v)} />
+          <SelectField<ThemeStyles['globals']['maps']['style']> label="Map style" value={g.maps.style} options={[{ value: '', label: 'Use Maps and weather setting' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'grayscale', label: 'Grayscale' }, { value: 'satellite', label: 'Satellite' }, { value: 'terrain', label: 'Terrain' }]} onChange={(v) => set('maps.style', v)} />
+        </div>
+        <h4 className="ts-section">Effect defaults</h4>
+        <div className="ts-grid">
+          <NumberField label="Effect speed (percent of normal)" value={g.effects.speed} min={50} max={200} step={10} onChange={(v) => set('effects.speed', v)} help="100 is normal. Higher is faster." />
+          <SelectField<'auto' | 'always'> label="Reduced motion" value={g.effects.reducedMotion} options={[{ value: 'auto', label: 'Follow the visitor setting' }, { value: 'always', label: 'Always reduce motion' }]} onChange={(v) => set('effects.reducedMotion', v)} />
+        </div>
+      </section>
+
       <section className="ts-item" aria-label={t('aria.layout.containers')}>
         <h3 className="ts-item__title">Containers</h3>
         <div className="ts-grid">
