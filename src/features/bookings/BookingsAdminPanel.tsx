@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 type Override = { id: number; date: string; kind: 'open' | 'closed'; start: string | null; end: string | null; note: string }
-type Resource = { id: number; title: string; timeZone: string; active: boolean; hours: string; overrides: Override[] }
+type Resource = { id: number; feedKey?: string; title: string; timeZone: string; active: boolean; hours: string; overrides: Override[] }
 type BType = { id: number; title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; durationMinutes: number; stepMinutes: number; bufferBeforeMinutes: number; bufferAfterMinutes: number; minNoticeMinutes: number; maxAdvanceDays: number; capacity: number; priceCents: number; refundHours: number; depositPercent: number; holdMinutes: number }
 type Booking = { id: number; number: string; typeId: number; status: string; startAt: string; timeZone: string; customerName: string; customerEmail: string; customerPhone: string; notes: string; amountCents: number; paymentIntentId: string | null; refundedCents: number; paidCents: number }
 
@@ -67,6 +67,11 @@ export function BookingsAdminPanel() {
             <label className="field">Weekly hours, one line each, like &quot;mon-fri 09:00-17:00&quot;
               <textarea className="input" rows={4} value={hours[r.id] ?? ''} onChange={(e) => setHours({ ...hours, [r.id]: e.target.value })} />
             </label>
+            {r.feedKey ? (
+              <label className="field">Calendar feed for staff (subscribe in Google Calendar, Apple Calendar or Outlook; keep it private)
+                <input className="input" readOnly value={`${typeof window === 'undefined' ? '' : window.location.origin}/api/booking-feed?resource=${r.id}&key=${r.feedKey}`} onFocus={(e) => e.currentTarget.select()} />
+              </label>
+            ) : null}
             <div className="cluster">
               <button type="button" className="btn" onClick={() => void post({ action: 'setHours', id: r.id, hours: hours[r.id] ?? '' }, 'Hours saved.')}>Save hours</button>
               <button type="button" className="btn" onClick={() => void post({ action: 'saveResource', id: r.id, title: r.title, timeZone: r.timeZone, active: !r.active })}>{r.active ? 'Turn off' : 'Turn on'}</button>

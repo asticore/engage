@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { getAdminContext } from '@/admin/auth'
-import { hoursToText, isBookingStatus, parseHoursText, parseOverride, parseResourceInput, parseTypeInput } from '@/features/bookings/logic'
+import { feedKeyFor, hoursToText, isBookingStatus, parseHoursText, parseOverride, parseResourceInput, parseTypeInput } from '@/features/bookings/logic'
 import * as store from '@/features/bookings/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { adminRequestRefusal } from '@/features/forms/origin'
@@ -29,7 +29,8 @@ export async function GET(request: Request): Promise<Response> {
   if (denied) return denied
   const d1 = (await rawD1()) as never as store.D1
   const resources = await store.listResources(d1)
-  const detailed = await Promise.all(resources.map(async (r) => ({ ...r, hours: hoursToText(await store.rulesFor(d1, r.id)), overrides: await store.overridesFor(d1, r.id) })))
+  const secret = process.env.ENGAGE_SECRET || ''
+  const detailed = await Promise.all(resources.map(async (r) => ({ ...r, feedKey: await feedKeyFor(secret, r.id), hours: hoursToText(await store.rulesFor(d1, r.id)), overrides: await store.overridesFor(d1, r.id) })))
   const status = new URL(request.url).searchParams.get('status')
   const bookings = await store.listBookings(d1, { status: isBookingStatus(status) ? status : undefined })
   return json({ resources: detailed, types: await store.listTypes(d1), bookings })

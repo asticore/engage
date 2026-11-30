@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { HOLD_MINUTES, balanceCentsOf, depositCentsFor, holdActive, paidCentsOf, parseTypeInput, refundCentsFor, staffRefundCents } from '@/features/bookings/logic'
+import { resourceCalendar } from '@/features/bookings/service'
+import { HOLD_MINUTES, feedKeyFor, feedKeyOk, balanceCentsOf, depositCentsFor, holdActive, paidCentsOf, parseTypeInput, refundCentsFor, staffRefundCents } from '@/features/bookings/logic'
 import { bookingPricing, onBookingPaid, refundAcross, releaseExpiredHolds, taxInside } from '@/features/bookings/payment'
 import type { Booking } from '@/features/bookings/store'
 
@@ -173,5 +174,25 @@ describe('tax on paid bookings', () => {
   it('charges no tax when tax is off or the booking is free', async () => {
     expect(await bookingPricing(engineWith({ enabled: false }) as never, 10_000)).toEqual({ amountCents: 10_000, taxCents: 0 })
     expect(await bookingPricing(engineWith({}) as never, 0)).toEqual({ amountCents: 0, taxCents: 0 })
+  })
+})
+
+describe('resource calendar feed', () => {
+  it('derives a stable key per resource and checks it', async () => {
+    const a = await feedKeyFor('secret', 1)
+    expect(a).toMatch(/^[a-f0-9]{32}$/)
+    expect(await feedKeyFor('secret', 2)).not.toBe(a)
+    expect(await feedKeyOk('secret', 1, a)).toBe(true)
+    expect(await feedKeyOk('secret', 2, a)).toBe(false)
+    expect(await feedKeyOk('other', 1, a)).toBe(false)
+    expect(await feedKeyFor('', 1)).toBe('')
+    expect(await feedKeyOk('', 1, '')).toBe(false)
+  })
+  it('lists each booking as one event', () => {
+    const b = { number: 'B1', typeId: 7, startMs: Date.UTC(2026, 11, 1, 1), endMs: Date.UTC(2026, 11, 1, 2), customerName: 'Sam', customerEmail: 's@x.example', customerPhone: '', notes: '' } as never
+    const ics = resourceCalendar([b], new Map([[7, 'Cut']]), 'Alex', 'https://x.example')
+    expect(ics).toContain('X-WR-CALNAME:Alex')
+    expect(ics).toContain('SUMMARY:Cut: Sam')
+    expect(ics.match(/BEGIN:VEVENT/g)?.length).toBe(1)
   })
 })

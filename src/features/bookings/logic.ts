@@ -105,6 +105,23 @@ export async function hashToken(token: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+/** The secret in a resource's calendar feed address: an HMAC of the resource id under the site secret, so nothing is stored and the key cannot be guessed. */
+export async function feedKeyFor(secret: string, resourceId: number): Promise<string> {
+  if (!secret) return ''
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`booking-feed:${resourceId}`))
+  return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32)
+}
+
+/** True when `given` is the feed key for this resource. Constant time. */
+export async function feedKeyOk(secret: string, resourceId: number, given: unknown): Promise<boolean> {
+  const want = await feedKeyFor(secret, resourceId)
+  if (!want || typeof given !== 'string' || given.length !== want.length) return false
+  let diff = 0
+  for (let i = 0; i < want.length; i += 1) diff |= want.charCodeAt(i) ^ given.charCodeAt(i)
+  return diff === 0
+}
+
 export const isManageToken = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{32}$/.test(v)
 
 const DAY_NAMES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
