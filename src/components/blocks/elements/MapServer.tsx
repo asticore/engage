@@ -33,7 +33,7 @@ export async function MapServerElement(p: P): Promise<React.ReactElement> {
     const config = await readMapsWeather()
     const theme = themeMapDefaults((await loadThemeStyles()).styles)
     const point = address ? await geocodeAddress(address) : null
-    view = buildMapView({ config, provider: p.provider, style: p.style || theme.style, address, point, zoom, width: 1000, height, markers: parseMarkers(p.markers), markerColour: p.markerColour || theme.markerColour, interactive: p.interactive, cluster: p.cluster, lockScroll: p.lockScroll, markerImage: p.markerImage })
+    view = buildMapView({ config, provider: p.provider, style: p.style || theme.style, address, point, zoom, width: 1000, height, markers: parseMarkers(p.markers), markerColour: p.markerColour || theme.markerColour, interactive: p.interactive, cluster: p.cluster, lockScroll: p.lockScroll, markerImage: p.markerImage || theme.markerImage, markerSize: theme.markerSize, followDark: p.followDark ?? theme.followDark, googleStyle: theme.googleStyle })
   } catch {
     view = null
   }

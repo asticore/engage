@@ -16,6 +16,10 @@ export type MapEngineSpec = {
   cluster: boolean
   lockScroll: boolean
   markerImage: string
+  /** Marker size in px. */
+  size: number
+  /** When set, the map uses these tiles and filter while the site is in dark mode. */
+  dark?: { tiles: string; filter: string }
   /** CSS filter that gives the OpenStreetMap tiles a dark or grayscale look when no keyed style is available. */
   filter: string
 }
@@ -79,6 +83,25 @@ export type MapInput = {
   cluster?: unknown
   lockScroll?: unknown
   markerImage?: unknown
+  /** Theming defaults: marker size in px, follow the site dark mode, and pasted Google style JSON. */
+  markerSize?: unknown
+  followDark?: unknown
+  googleStyle?: unknown
+}
+
+/** Google static map `style` parameters from sanitised style JSON (see sanitizeGoogleStyle). Empty when none. */
+export function googleStyleParams(json: unknown): string {
+  if (typeof json !== 'string' || !json) return ''
+  try {
+    const list = JSON.parse(json) as Array<{ featureType?: string; elementType?: string; stylers?: Array<Record<string, unknown>> }>
+    return list.slice(0, 40).map((s) => {
+      const parts = [s.featureType ? `feature:${s.featureType}` : '', s.elementType ? `element:${s.elementType}` : '']
+      for (const st of s.stylers ?? []) for (const [k, v] of Object.entries(st)) parts.push(`${k}:${typeof v === 'string' && v.startsWith('#') ? `0x${v.slice(1)}` : String(v)}`)
+      return `&style=${encodeURIComponent(parts.filter(Boolean).join('|'))}`
+    }).join('')
+  } catch {
+    return ''
+  }
 }
 
 const truthy = (v: unknown, fallback: boolean): boolean => (v === undefined || v === '' || v === null ? fallback : v === true || v === 'true')
@@ -140,7 +163,7 @@ export function buildMapView(input: MapInput): MapView {
       ? `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(key)}&q=${encodeURIComponent(place)}&zoom=${zoom}&maptype=${GOOGLE_TYPE[style]}`
       : `https://www.google.com/maps?q=${encodeURIComponent(place)}&z=${zoom}&t=${style === 'satellite' ? 'k' : style === 'terrain' ? 'p' : 'm'}&output=embed`
     const marks = pins.map((p) => `${p.lat},${p.lng}`).join('|')
-    const staticSrc = keyed && centre ? `https://maps.googleapis.com/maps/api/staticmap?center=${centre.lat},${centre.lng}&zoom=${zoom}&size=${Math.min(w, 640)}x${Math.min(h, 640)}&maptype=${GOOGLE_TYPE[style]}&markers=color:0x${colour}|${encodeURIComponent(marks)}&key=${encodeURIComponent(key)}` : null
+    const staticSrc = keyed && centre ? `https://maps.googleapis.com/maps/api/staticmap?center=${centre.lat},${centre.lng}&zoom=${zoom}&size=${Math.min(w, 640)}x${Math.min(h, 640)}&maptype=${GOOGLE_TYPE[style]}&markers=color:0x${colour}|${encodeURIComponent(marks)}${googleStyleParams(input.googleStyle)}&key=${encodeURIComponent(key)}` : null
     return { provider, embedSrc, staticSrc, directionsUrl: centre ? `https://www.google.com/maps/dir/?api=1&destination=${centre.lat},${centre.lng}` : directionsUrl }
   }
 
@@ -159,7 +182,9 @@ export function buildMapView(input: MapInput): MapView {
     cluster: truthy(input.cluster, true),
     lockScroll: truthy(input.lockScroll, true),
     markerImage: cleanImage(input.markerImage),
+    size: Math.round(clamp(Number(input.markerSize) || 22, 14, 48)),
   }
+  const followDark = truthy(input.followDark, false)
 
   if (provider === 'maptiler') {
     const s = MAPTILER_STYLE[style]
@@ -169,7 +194,7 @@ export function buildMapView(input: MapInput): MapView {
       embedSrc: `https://api.maptiler.com/maps/${s}/?key=${encodeURIComponent(key)}#${zoom}/${centre.lat}/${centre.lng}`,
       staticSrc: `https://api.maptiler.com/maps/${s}/static/${centre.lng},${centre.lat},${zoom}/${Math.min(w, 2048)}x${Math.min(h, 2048)}.png?key=${encodeURIComponent(key)}&markers=${marks}|color:%23${colour}`,
       directionsUrl,
-      engine: wantEngine ? { ...engineBase, tiles: `https://api.maptiler.com/maps/${s}/256/{z}/{x}/{y}.png?key=${encodeURIComponent(key)}`, attribution: '\u00a9 MapTiler \u00a9 OpenStreetMap contributors', filter: '' } : undefined,
+      engine: wantEngine ? { ...engineBase, tiles: `https://api.maptiler.com/maps/${s}/256/{z}/{x}/{y}.png?key=${encodeURIComponent(key)}`, attribution: '\u00a9 MapTiler \u00a9 OpenStreetMap contributors', filter: '', dark: followDark && style !== 'dark' ? { tiles: `https://api.maptiler.com/maps/${MAPTILER_STYLE.dark}/256/{z}/{x}/{y}.png?key=${encodeURIComponent(key)}`, filter: '' } : undefined } : undefined,
     }
   }
 
@@ -182,7 +207,7 @@ export function buildMapView(input: MapInput): MapView {
       embedSrc: null,
       staticSrc,
       directionsUrl,
-      engine: wantEngine ? { ...engineBase, tiles: `https://api.mapbox.com/styles/v1/mapbox/${s}/tiles/256/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(key)}`, attribution: '\u00a9 Mapbox \u00a9 OpenStreetMap contributors', filter: '' } : undefined,
+      engine: wantEngine ? { ...engineBase, tiles: `https://api.mapbox.com/styles/v1/mapbox/${s}/tiles/256/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(key)}`, attribution: '\u00a9 Mapbox \u00a9 OpenStreetMap contributors', filter: '', dark: followDark && style !== 'dark' ? { tiles: `https://api.mapbox.com/styles/v1/mapbox/${MAPBOX_STYLE.dark}/tiles/256/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(key)}`, filter: '' } : undefined } : undefined,
     }
   }
 
@@ -192,6 +217,6 @@ export function buildMapView(input: MapInput): MapView {
     staticSrc: null,
     directionsUrl,
     noscriptSrc: osmTileUrl(centre.lat, centre.lng, zoom),
-    engine: wantEngine ? { ...engineBase, tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '\u00a9 OpenStreetMap contributors', filter: OSM_FILTER[style] } : undefined,
+    engine: wantEngine ? { ...engineBase, tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '\u00a9 OpenStreetMap contributors', filter: OSM_FILTER[style], dark: followDark && style !== 'dark' ? { tiles: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', filter: OSM_FILTER.dark } : undefined } : undefined,
   }
 }

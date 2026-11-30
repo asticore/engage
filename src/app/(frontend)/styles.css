@@ -994,4 +994,7 @@ html[data-billing='yearly'] .el-pricing__m { display: none; }
 .el-map__preview ~ .el-map__label, .el-map__preview ~ .el-map__action, .el-map__preview ~ svg { background: var(--color-cream, #fff); color: var(--color-ink, #1f2230); padding: 2px 8px; }
 .el-map__engine, .el-map__canvas { position: absolute; inset: 0; }
 .el-map__canvas .maplibregl-canvas-container canvas.maplibregl-canvas { filter: var(--el-map-filter, none); }
+.el-map__canvas .maplibregl-popup-content { background: var(--eg-map-popup-bg, #fff); color: var(--eg-map-popup-text, inherit); }
+.el-map__canvas .maplibregl-popup-anchor-top .maplibregl-popup-tip, .el-map__canvas .maplibregl-popup-anchor-top-left .maplibregl-popup-tip, .el-map__canvas .maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--eg-map-popup-bg, #fff); }
+.el-map__canvas .maplibregl-popup-anchor-bottom .maplibregl-popup-tip, .el-map__canvas .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip, .el-map__canvas .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--eg-map-popup-bg, #fff); }
 .el-map__loading { position: absolute; left: 8px; top: 8px; padding: 2px 8px; background: var(--color-cream, #fff); color: var(--color-ink, #1f2230); font-size: 0.8125rem; }

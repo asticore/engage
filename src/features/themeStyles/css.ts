@@ -235,7 +235,7 @@ function buildGlobals(g: ThemeGlobals, saved: boolean): string {
   out.push(`:root{${rootVars}}`)
   const chartVars = g.charts.series.map((v, i) => (col(v) ? `--eg-chart-${i + 1}:${col(v)};` : '')).join('') + (col(g.charts.gridColour) ? `--eg-chart-grid:${col(g.charts.gridColour)};` : '')
   const chartLook = (col(g.charts.tooltipBg) ? `--eg-chart-tip-bg:${col(g.charts.tooltipBg)};` : '') + (col(g.charts.tooltipText) ? `--eg-chart-tip-text:${col(g.charts.tooltipText)};` : '') + (g.charts.radius !== 5 ? `--eg-chart-radius:${px(g.charts.radius)};` : '')
-  const mapVars = col(g.maps.markerColour) ? `--eg-map-marker:${col(g.maps.markerColour)};` : ''
+  const mapVars = (col(g.maps.markerColour) ? `--eg-map-marker:${col(g.maps.markerColour)};` : '') + (col(g.maps.popupBg) ? `--eg-map-popup-bg:${col(g.maps.popupBg)};` : '') + (col(g.maps.popupText) ? `--eg-map-popup-text:${col(g.maps.popupText)};` : '')
   const effectVars = (g.effects.speed !== 100 ? `--eg-effect-speed:${g.effects.speed / 100};--eg-effect-duration-scale:${+(100 / g.effects.speed).toFixed(3)};` : '')
   if (chartVars || chartLook || effectVars || mapVars) out.push(`:root{${chartVars}${chartLook}${mapVars}${effectVars}}`)
   if (g.effects.reducedMotion === 'always') out.push('*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}')

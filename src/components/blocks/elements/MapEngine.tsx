@@ -58,6 +58,17 @@ function loadLib(): Promise<Lib> {
 export const MapEngine = ({ spec, title, onFail }: { spec: MapEngineSpec; title: string; onFail: () => void }) => {
   const box = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
+  // Follow the site dark mode when the theme asks for it (html[data-theme='dark']).
+  const [dark, setDark] = useState(false)
+  useEffect(() => {
+    if (!spec.dark) return
+    const read = () => setDark(document.documentElement.getAttribute('data-theme') === 'dark')
+    read()
+    const obs = new MutationObserver(read)
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => obs.disconnect()
+  }, [spec.dark])
+  const look = dark && spec.dark ? spec.dark : { tiles: spec.tiles, filter: spec.filter }
 
   useEffect(() => {
     let map: MapInstance | null = null
@@ -71,7 +82,7 @@ export const MapEngine = ({ spec, title, onFail }: { spec: MapEngineSpec; title:
           zoom: Math.max(spec.zoom - 1, 0),
           cooperativeGestures: spec.lockScroll,
           attributionControl: { compact: true, customAttribution: spec.attribution },
-          style: { version: 8, sources: { base: { type: 'raster', tiles: [spec.tiles], tileSize: 256, maxzoom: 19 } }, layers: [{ id: 'base', type: 'raster', source: 'base' }] },
+          style: { version: 8, sources: { base: { type: 'raster', tiles: [look.tiles], tileSize: 256, maxzoom: 19 } }, layers: [{ id: 'base', type: 'raster', source: 'base' }] },
         })
         map.addControl(new lib.NavigationControl(), 'top-right')
         const m = map
@@ -96,9 +107,9 @@ export const MapEngine = ({ spec, title, onFail }: { spec: MapEngineSpec; title:
             el.type = 'button'
             el.setAttribute('aria-label', p.label || 'Map marker')
             if (spec.markerImage) {
-              el.style.cssText = `width:32px;height:32px;border:0;padding:0;background:url("${spec.markerImage}") center/contain no-repeat;cursor:pointer`
+              el.style.cssText = `width:${spec.size + 10}px;height:${spec.size + 10}px;border:0;padding:0;background:url("${spec.markerImage}") center/contain no-repeat;cursor:pointer`
             } else {
-              el.style.cssText = `width:22px;height:22px;border:3px solid #fff;border-radius:50%;background:${colour};box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer;padding:0`
+              el.style.cssText = `width:${spec.size}px;height:${spec.size}px;border:3px solid #fff;border-radius:50%;background:${colour};box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer;padding:0`
             }
             const marker = new lib.Marker({ element: el }) as unknown as { setLngLat(c: [number, number]): unknown; setPopup(p: unknown): unknown; addTo(m: unknown): unknown }
             marker.setLngLat([p.lng, p.lat])
@@ -116,10 +127,10 @@ export const MapEngine = ({ spec, title, onFail }: { spec: MapEngineSpec; title:
       dead = true
       map?.remove()
     }
-  }, [spec, onFail])
+  }, [spec, onFail, look.tiles])
 
   return (
-    <div className="el-map__engine" role="region" aria-label={title} style={spec.filter ? ({ '--el-map-filter': spec.filter } as React.CSSProperties) : undefined}>
+    <div className="el-map__engine" role="region" aria-label={title} style={look.filter ? ({ '--el-map-filter': look.filter } as React.CSSProperties) : undefined}>
       <div ref={box} className="el-map__canvas" />
       {!ready && <span className="el-map__loading">Loading map...</span>}
     </div>
