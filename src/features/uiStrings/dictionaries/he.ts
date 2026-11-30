@@ -4832,7 +4832,7 @@ const he: UiDictionary = {
   'bulkCreate.colResult': 'תוצאה',
   'bulkCreate.willCreate': 'ייווצר',
   'bulkCreate.summary': 'נוצרו {created} טיוטות. {skipped} דולגו, {failed} נכשלו.',
-  'bulkCreate.undoHint': 'אלה טיוטות. ביטול מסיר אותן כל עוד אף אחת לא פורסמה. טיוטות שלא נערכו ניתנות לביטול למשך 30 יום, טיוטות שנערכו — למשך יום.',
+  'bulkCreate.undoHint': 'אלה טיוטות. ביטול מסיר אותן כל עוד אף אחת לא פורסמה. טיוטות שלא נערכו ניתנות לביטול למשך 30 יום, טיוטות שנערכו למשך יום.',
   'bulkCreate.undoBatch': 'ביטול קבוצה זו',
   'bulkCreate.recent': 'קבוצות אחרונות',
   'bulkCreate.batchLine': '{count} טיוטות',
