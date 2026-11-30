@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { HOLD_MINUTES, holdActive, parseTypeInput, refundCentsFor } from '@/features/bookings/logic'
+import { HOLD_MINUTES, holdActive, parseTypeInput, refundCentsFor, staffRefundCents } from '@/features/bookings/logic'
 import { onBookingPaid, releaseExpiredHolds } from '@/features/bookings/payment'
 import type { Booking } from '@/features/bookings/store'
 
@@ -59,5 +59,24 @@ describe('paid booking flow', () => {
     const d1 = fakeD1([row(5, 'confirmed', now.toISOString(), { payment_intent_id: 'pi_1' })], [])
     expect(await onBookingPaid(d1, engine, { id: 'pi_1', amount_received: 5000, metadata: {} }, 'https://x.example', now)).toBe('unknown')
     expect(await onBookingPaid(d1, engine, { id: 'pi_1', amount_received: 5000, metadata: { bookingId: '5' } }, 'https://x.example', now)).toBe('already')
+  })
+})
+
+describe('staff refunds from the bookings list', () => {
+  it('refunds what is left when no amount is typed', () => {
+    expect(staffRefundCents({ amountCents: 5000, refundedCents: 0, requested: '' })).toEqual({ ok: true, cents: 5000 })
+    expect(staffRefundCents({ amountCents: 5000, refundedCents: 1250, requested: undefined })).toEqual({ ok: true, cents: 3750 })
+  })
+
+  it('takes a typed part amount in dollars', () => {
+    expect(staffRefundCents({ amountCents: 5000, refundedCents: 0, requested: '12.50' })).toEqual({ ok: true, cents: 1250 })
+    expect(staffRefundCents({ amountCents: 5000, refundedCents: 0, requested: 20 })).toEqual({ ok: true, cents: 2000 })
+  })
+
+  it('refuses bad amounts, too much, and a booking with nothing left', () => {
+    expect(staffRefundCents({ amountCents: 5000, refundedCents: 0, requested: 'abc' }).ok).toBe(false)
+    expect(staffRefundCents({ amountCents: 5000, refundedCents: 0, requested: '0' }).ok).toBe(false)
+    expect(staffRefundCents({ amountCents: 5000, refundedCents: 4000, requested: '20' }).ok).toBe(false)
+    expect(staffRefundCents({ amountCents: 5000, refundedCents: 5000, requested: '' }).ok).toBe(false)
   })
 })

@@ -35,7 +35,7 @@ export async function GET(request: Request): Promise<Response> {
   return json({ resources: detailed, types: await store.listTypes(d1), bookings })
 }
 
-/** POST { action, ... }: saveResource, deleteResource, setHours, addOverride, deleteOverride, saveType, deleteType, setStatus. Admin only. */
+/** POST { action, ... }: saveResource, deleteResource, setHours, addOverride, deleteOverride, saveType, deleteType, setStatus, refund. Admin only. */
 export async function POST(request: Request): Promise<Response> {
   const denied = await guard(request, true)
   if (denied) return denied
@@ -89,6 +89,15 @@ export async function POST(request: Request): Promise<Response> {
       if (!hasId || !isBookingStatus(body.status)) return json({ error: 'Pick a booking and a status.' }, 400)
       await store.setBookingStatus(d1, id, body.status, now)
       return json({ ok: true })
+    }
+    case 'refund': {
+      if (!hasId) return json({ error: 'Pick a booking.' }, 400)
+      const booking = await store.getBooking(d1, id)
+      if (!booking) return json({ error: 'That booking was not found.' }, 404)
+      const { getEngine } = await import('@/lib/engine')
+      const { staffRefund } = await import('@/features/bookings/payment')
+      const result = await staffRefund(d1, (await getEngine()) as never, booking, body.amount)
+      return result.ok ? json({ ok: true, refundedCents: result.refundedCents, totalRefundedCents: result.totalRefundedCents }) : json({ error: result.error }, 409)
     }
     default:
       return json({ error: 'Unknown action.' }, 400)

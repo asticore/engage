@@ -157,3 +157,19 @@ export function refundCentsFor(args: { amountCents: number; refundedCents: numbe
   if (left === 0) return 0
   return args.startMs - args.now.getTime() >= args.refundHours * 3_600_000 ? left : 0
 }
+
+/**
+ * What staff refund by hand from the bookings list: the whole remaining payment, or an amount typed in (in the shop's
+ * currency, such as 12.50). Never more than what is left. Pure.
+ */
+export function staffRefundCents(args: { amountCents: number; refundedCents: number; requested: unknown }): { ok: true; cents: number } | { ok: false; error: string } {
+  const left = Math.max(0, args.amountCents - args.refundedCents)
+  if (left === 0) return { ok: false, error: 'Nothing is left to refund on this booking.' }
+  const raw = typeof args.requested === 'string' ? args.requested.trim() : typeof args.requested === 'number' ? String(args.requested) : ''
+  if (raw === '') return { ok: true, cents: left }
+  if (!/^\d+(\.\d{1,2})?$/.test(raw)) return { ok: false, error: 'Type the amount like 12.50, or leave it blank to refund everything left.' }
+  const cents = Math.round(Number(raw) * 100)
+  if (cents <= 0) return { ok: false, error: 'The amount must be more than zero.' }
+  if (cents > left) return { ok: false, error: 'That is more than is left to refund.' }
+  return { ok: true, cents }
+}
