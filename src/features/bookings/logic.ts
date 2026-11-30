@@ -158,6 +158,12 @@ export async function feedKeyOk(secret: string, resourceId: number, given: unkno
   return diff === 0
 }
 
+/** The ids of the resources linked to a staff login email (case-insensitive). Pure. */
+export function resourceIdsForStaff(resources: { id: number; staffEmail: string }[], email: unknown): number[] {
+  const mine = typeof email === 'string' ? email.trim().toLowerCase() : ''
+  return mine ? resources.filter((r) => r.staffEmail && r.staffEmail.toLowerCase() === mine).map((r) => r.id) : []
+}
+
 export const isManageToken = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{32}$/.test(v)
 
 const DAY_NAMES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
@@ -184,7 +190,7 @@ export function parseHoursText(textValue: string): { ok: true; rules: Rule[] } |
 /** Opening times back to editable text, one line per window. */
 export const hoursToText = (rules: Rule[]): string => rules.map((r) => `${DAY_NAMES[r.weekday]} ${r.start}-${r.end}`).join('\n')
 
-export function parseResourceInput(raw: unknown): { ok: true; value: { title: string; timeZone: string; active: boolean } } | { ok: false; error: string } {
+export function parseResourceInput(raw: unknown): { ok: true; value: { title: string; timeZone: string; active: boolean; staffEmail?: string } } | { ok: false; error: string } {
   const r = (raw ?? {}) as Record<string, unknown>
   const title = text(r.title, 120)
   if (!title) return { ok: false, error: 'Give the person or place a name.' }
@@ -194,7 +200,12 @@ export function parseResourceInput(raw: unknown): { ok: true; value: { title: st
   } catch {
     return { ok: false, error: `"${timeZone}" is not a time zone, for example Australia/Brisbane.` }
   }
-  return { ok: true, value: { title, timeZone, active: r.active !== false } }
+  let staffEmail: string | undefined
+  if (typeof r.staffEmail === 'string') {
+    staffEmail = r.staffEmail.trim().toLowerCase().slice(0, 200)
+    if (staffEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(staffEmail)) return { ok: false, error: 'Enter a full email address for the staff login, or leave it blank.' }
+  }
+  return { ok: true, value: { title, timeZone, active: r.active !== false, ...(staffEmail !== undefined ? { staffEmail } : {}) } }
 }
 
 /** A paid booking is held for at least this long while the customer pays (each type can ask for longer, up to a day). Stripe's own minimum for a Checkout Session is 30 minutes. */
