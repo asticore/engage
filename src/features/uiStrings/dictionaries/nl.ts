@@ -4699,6 +4699,18 @@ const nl: UiDictionary = {
   'desc.field.variations.sellInMultiplesOf': 'Hoe deze optie wordt verkocht. Zoals product volgt de verpakkingsgroep van het product.',
   'desc.field.variations.roundUp': 'Een aantal van deze optie dat niet past, naar boven afronden naar de volgende volledige doos of pallet. Staat ook aan als het product naar boven afrondt.',
   'desc.field.variations.minCartons': 'Minimaal aantal dozen van deze optie per bestelling. Leeg laten om de productinstelling te gebruiken.',
+  // --- product editor tabs ---
+  'product.tab.general': 'Algemeen',
+  'product.tab.pricing': 'Prijs',
+  'product.tab.inventory': 'Voorraad',
+  'product.tab.shipping': 'Verzending',
+  'product.tab.packaging': 'Verpakking',
+  'product.tab.advanced': 'Geavanceerd',
+  'product.checklist.title': 'Je eerste product in vier stappen',
+  'product.checklist.general': 'Algemeen: geef het een naam, beschrijving en afbeelding.',
+  'product.checklist.pricing': 'Prijs: stel de prijs in.',
+  'product.checklist.inventory': 'Voorraad: zet voorraadregistratie aan als je voorraad bijhoudt.',
+  'product.checklist.save': 'Sla op en open daarna de winkelpagina om het te zien.',
 }
 
 export default nl

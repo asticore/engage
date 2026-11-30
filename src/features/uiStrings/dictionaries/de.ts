@@ -4700,6 +4700,18 @@ const de: UiDictionary = {
   'desc.field.variations.sellInMultiplesOf': 'Wie diese Option verkauft wird. „Wie Produkt“ übernimmt die Verpackungsgruppe des Produkts.',
   'desc.field.variations.roundUp': 'Eine unvollständige Menge dieser Option auf den nächsten vollen Karton oder die nächste volle Palette aufrunden. Auch aktiv, wenn das Produkt aufrundet.',
   'desc.field.variations.minCartons': 'Kleinste Anzahl Kartons dieser Option pro Bestellung. Leer lassen, um die Produkteinstellung zu verwenden.',
+  // --- product editor tabs ---
+  'product.tab.general': 'Allgemein',
+  'product.tab.pricing': 'Preise',
+  'product.tab.inventory': 'Lager',
+  'product.tab.shipping': 'Versand',
+  'product.tab.packaging': 'Verpackung',
+  'product.tab.advanced': 'Erweitert',
+  'product.checklist.title': 'Dein erstes Produkt in vier Schritten',
+  'product.checklist.general': 'Allgemein: Gib einen Namen, eine Beschreibung und ein Bild ein.',
+  'product.checklist.pricing': 'Preise: Lege den Preis fest.',
+  'product.checklist.inventory': 'Lager: Aktiviere die Bestandsverfolgung, wenn du Bestand zählst.',
+  'product.checklist.save': 'Speichern, dann die Shopseite öffnen, um es zu sehen.',
 }
 
 export default de

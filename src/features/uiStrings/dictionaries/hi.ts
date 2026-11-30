@@ -4699,6 +4699,18 @@ const hi: UiDictionary = {
   'desc.field.variations.sellInMultiplesOf': 'यह विकल्प कैसे बेचा जाता है। „उत्पाद के समान” उत्पाद के पैकेजिंग समूह का पालन करता है।',
   'desc.field.variations.roundUp': 'इस विकल्प की अधूरी मात्रा को अगले पूरे कार्टन या पैलेट तक बढ़ाएँ। उत्पाद ऊपर की ओर राउंड करता हो तो यह भी चालू रहता है।',
   'desc.field.variations.minCartons': 'प्रति ऑर्डर इस विकल्प के न्यूनतम कार्टन। उत्पाद की सेटिंग इस्तेमाल करने के लिए खाली छोड़ें।',
+  // --- product editor tabs ---
+  'product.tab.general': 'सामान्य',
+  'product.tab.pricing': 'मूल्य',
+  'product.tab.inventory': 'इन्वेंटरी',
+  'product.tab.shipping': 'शिपिंग',
+  'product.tab.packaging': 'पैकेजिंग',
+  'product.tab.advanced': 'उन्नत',
+  'product.checklist.title': 'चार चरणों में आपका पहला उत्पाद',
+  'product.checklist.general': 'सामान्य: इसका नाम, विवरण और एक तस्वीर डालें।',
+  'product.checklist.pricing': 'मूल्य: कीमत तय करें।',
+  'product.checklist.inventory': 'इन्वेंटरी: अगर आप स्टॉक गिनते हैं तो स्टॉक ट्रैकिंग चालू करें।',
+  'product.checklist.save': 'सेव करें, फिर उसे देखने के लिए स्टोर पेज खोलें।',
 }
 
 export default hi

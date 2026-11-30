@@ -4595,6 +4595,18 @@ const he: UiDictionary = {
   'desc.field.variations.sellInMultiplesOf': 'אופן המכירה של אפשרות זו. „זהה למוצר” עוקב אחר קבוצת האריזה של המוצר.',
   'desc.field.variations.roundUp': 'עיגול כמות לא שלמה של אפשרות זו לקרטון או למשטח המלא הבא. פעיל גם כאשר המוצר מעגל כלפי מעלה.',
   'desc.field.variations.minCartons': 'המספר המינימלי של קרטונים מאפשרות זו בכל הזמנה. השאר ריק כדי להשתמש בהגדרת המוצר.',
+  // --- product editor tabs ---
+  'product.tab.general': 'כללי',
+  'product.tab.pricing': 'תמחור',
+  'product.tab.inventory': 'מלאי',
+  'product.tab.shipping': 'משלוח',
+  'product.tab.packaging': 'אריזה',
+  'product.tab.advanced': 'מתקדם',
+  'product.checklist.title': 'המוצר הראשון שלך בארבעה שלבים',
+  'product.checklist.general': 'כללי: תן לו שם, תיאור ותמונה.',
+  'product.checklist.pricing': 'תמחור: קבע את המחיר.',
+  'product.checklist.inventory': 'מלאי: הפעל מעקב מלאי אם אתה סופר מלאי.',
+  'product.checklist.save': 'שמור, ואז פתח את דף החנות כדי לראות אותו.',
 }
 
 export default he

@@ -1672,6 +1672,15 @@ Each variation can set its own units per carton, cartons per pallet, sell in mul
 
 **Where to find it:** a variable product, Variations, an option's carton fields.
 
+<a id="com-060"></a>
+#### COM-060 · Product editor tabs and first-product checklist (11j)
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11j)_
+
+The product editor groups its option cards into tabs: General (name fields, attributes, variations, bundle and kit contents, donation), Pricing (pricing, quantity limits, order bump, bids), Inventory (stock, service, pre-order), Shipping (shipping and tax, downloads), Packaging, and Advanced (everything else). Every tab stays mounted so unsaved edits survive switching. A new product shows a four-step checklist. Tab names and checklist text are translated into the twelve other languages. Field labels and help text were already plain language with tooltips. Code: `src/admin/views/ProductTabs.tsx`, wired in `EditForm.tsx`, styles in `edit-collapse.css`, test `tests/int/product-tabs.int.spec.ts`. Left as accepted: advanced cards still show for every product type (their own conditions already hide the ones that do not apply); Composite (11b) is already built (COM-034); save for later is not offered for kit lines or lines with add-ons.
+
+**Where to find it:** /admin/collections/products/create and any product.
+
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
 
@@ -3946,6 +3955,8 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 ## Part 2: Log by date
 
 ### 30 Nov 2026
+
+- [COM-060](#com-060) Task 30 product editor tabs and first-product checklist
 
 - [COM-059](#com-059) Task 30 carton and pallet packaging per variation
 

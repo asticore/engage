@@ -4750,6 +4750,18 @@ export const UI_STRING_SOURCE = {
   "desc.field.variations.sellInMultiplesOf": "How this option is sold. Same as product follows the Packaging group of the product.",
   "desc.field.variations.roundUp": "Raise an off-size quantity of this option to the next full carton or pallet. Also on when the product rounds up.",
   "desc.field.variations.minCartons": "Fewest cartons of this option per order. Blank uses the product setting.",
+  // --- product editor tabs ---
+  "product.tab.general": "General",
+  "product.tab.pricing": "Pricing",
+  "product.tab.inventory": "Inventory",
+  "product.tab.shipping": "Shipping",
+  "product.tab.packaging": "Packaging",
+  "product.tab.advanced": "Advanced",
+  "product.checklist.title": "Your first product in four steps",
+  "product.checklist.general": "General: give it a name, a description and a picture.",
+  "product.checklist.pricing": "Pricing: set the price.",
+  "product.checklist.inventory": "Inventory: turn on stock tracking if you count stock.",
+  "product.checklist.save": "Save, then open the shop page to see it.",
 } as const
 
 export type UiStringKey = keyof typeof UI_STRING_SOURCE

@@ -4699,6 +4699,18 @@ const ar: UiDictionary = {
   'desc.field.variations.sellInMultiplesOf': 'طريقة بيع هذا الخيار. «نفس المنتج» يتبع مجموعة التغليف الخاصة بالمنتج.',
   'desc.field.variations.roundUp': 'رفع كمية هذا الخيار غير المكتملة إلى الكرتون أو المنصة الكاملة التالية. يكون مفعلا أيضا عندما يقرب المنتج الكميات لأعلى.',
   'desc.field.variations.minCartons': 'أقل عدد من كرتونات هذا الخيار في كل طلب. اتركه فارغا لاستخدام إعداد المنتج.',
+  // --- product editor tabs ---
+  'product.tab.general': 'عام',
+  'product.tab.pricing': 'التسعير',
+  'product.tab.inventory': 'المخزون',
+  'product.tab.shipping': 'الشحن',
+  'product.tab.packaging': 'التغليف',
+  'product.tab.advanced': 'متقدم',
+  'product.checklist.title': 'منتجك الأول في أربع خطوات',
+  'product.checklist.general': 'عام: أضف اسمًا ووصفًا وصورة.',
+  'product.checklist.pricing': 'التسعير: حدد السعر.',
+  'product.checklist.inventory': 'المخزون: فعّل تتبع المخزون إذا كنت تحسب الكمية.',
+  'product.checklist.save': 'احفظ، ثم افتح صفحة المتجر لرؤيته.',
 }
 
 export default ar

@@ -4699,6 +4699,18 @@ const fr: UiDictionary = {
   'desc.field.variations.sellInMultiplesOf': 'Mode de vente de cette option. « Identique au produit » suit le groupe d\'emballage du produit.',
   'desc.field.variations.roundUp': 'Arrondir une quantité incomplète de cette option au carton ou à la palette complète suivant. Activé aussi lorsque le produit arrondit.',
   'desc.field.variations.minCartons': 'Nombre minimum de cartons de cette option par commande. Laisser vide pour utiliser le réglage du produit.',
+  // --- product editor tabs ---
+  'product.tab.general': 'Général',
+  'product.tab.pricing': 'Prix',
+  'product.tab.inventory': 'Stock',
+  'product.tab.shipping': 'Expédition',
+  'product.tab.packaging': 'Emballage',
+  'product.tab.advanced': 'Avancé',
+  'product.checklist.title': 'Votre premier produit en quatre étapes',
+  'product.checklist.general': 'Général : donnez-lui un nom, une description et une image.',
+  'product.checklist.pricing': 'Prix : définissez le prix.',
+  'product.checklist.inventory': 'Stock : activez le suivi des stocks si vous comptez vos articles.',
+  'product.checklist.save': 'Enregistrez, puis ouvrez la page de la boutique pour le voir.',
 }
 
 export default fr
