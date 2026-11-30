@@ -17,7 +17,7 @@ function fakes(changes = 1) {
     update: async (a: unknown) => { updated.push(a as Record<string, unknown>); return {} },
   }
   const sqls: string[] = []
-  const d1 = { prepare: (q: string) => ({ bind: () => ({ run: async () => { sqls.push(q); return { meta: { changes } } }, first: async () => null, all: async () => ({ results: [] }) }) }) }
+  const d1 = { prepare: (q: string) => ({ bind: () => ({ run: async () => { sqls.push(q); return { meta: { changes } } }, first: async (): Promise<null> => null, all: async (): Promise<{ results: unknown[] }> => ({ results: [] as unknown[] }) }) }) }
   return { created, updated, engine, d1: d1 as never, sqls }
 }
 
