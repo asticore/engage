@@ -89,6 +89,10 @@ export async function POST(request: Request): Promise<Response> {
     case 'setStatus': {
       if (!hasId || !isBookingStatus(body.status)) return json({ error: 'Pick a booking and a status.' }, 400)
       await store.setBookingStatus(d1, id, body.status, now)
+      if (body.status === 'cancelled') {
+        const changed = await store.getBooking(d1, id)
+        if (changed) await (await import('@/features/bookings/webhook')).emitBookingEvent('booking.cancelled', changed, (await store.getType(d1, changed.typeId))?.title ?? '')
+      }
       return json({ ok: true })
     }
     case 'refund': {

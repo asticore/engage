@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { bookingEventData } from '@/features/bookings/webhook'
+import { pickEventFields } from '@/features/webhooks/events'
 import { rescheduleError, resourceCalendar } from '@/features/bookings/service'
 import { HOLD_MINUTES, feedKeyFor, feedKeyOk, balanceCentsOf, depositCentsFor, holdActive, paidCentsOf, parseTypeInput, refundCentsFor, staffRefundCents } from '@/features/bookings/logic'
 import { bookingPricing, onBookingPaid, refundAcross, releaseExpiredHolds, taxInside } from '@/features/bookings/payment'
@@ -209,5 +211,16 @@ describe('customer reschedule rules', () => {
     expect(rescheduleError(booking(48, 'pending_payment'), type, now)).not.toBeNull()
     expect(rescheduleError(booking(48, 'confirmed', 9), type, now)).not.toBeNull()
     expect(rescheduleError(booking(48), null, now)).not.toBeNull()
+  })
+})
+
+describe('booking webhooks', () => {
+  it('sends only the allowed booking fields', () => {
+    const b = { id: 4, number: 'B4', typeId: 2, status: 'cancelled', startAt: 'a', endAt: 'b', customerName: 'Sam', customerEmail: 's@x.example', customerPhone: '0400', notes: 'private', amountCents: 5000, manageTokenHash: 'h' } as never
+    const sent = pickEventFields('booking.cancelled', bookingEventData(b, 'Cut'))
+    expect(sent).toMatchObject({ id: 4, number: 'B4', typeTitle: 'Cut', status: 'cancelled', customerEmail: 's@x.example', amount: 5000 })
+    expect(sent).not.toHaveProperty('notes')
+    expect(sent).not.toHaveProperty('customerPhone')
+    expect(sent).not.toHaveProperty('manageTokenHash')
   })
 })

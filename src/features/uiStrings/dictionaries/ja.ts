@@ -3849,6 +3849,8 @@ const ja: UiDictionary = {
   'tip.testedOn': '{date} にテスト。',
   'tip.editsGlobalSection': 'このグローバルセクションへの変更は、使用しているすべてのページに反映されます。',
   "webhooks.event.booking.made": "予約が作成された",
+  "webhooks.event.booking.cancelled": "予約キャンセル",
+  "webhooks.event.booking.rescheduled": "予約の日時変更",
   "webhooks.retention.title": "ログの保持期間",
   "webhooks.retention.help": "配信ログと受信リクエストログのエントリを保持する期間です。古いエントリは定期ジョブで削除されます。下のボタンで今すぐ削除することもできます。",
   "webhooks.retention.label": "ログエントリの保持期間",

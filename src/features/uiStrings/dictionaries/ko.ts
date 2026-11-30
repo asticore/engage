@@ -3849,6 +3849,8 @@ const ko: UiDictionary = {
   'tip.testedOn': '{date}에 테스트함.',
   'tip.editsGlobalSection': '이 전역 섹션을 수정하면 이를 사용하는 모든 페이지가 업데이트됩니다.',
   "webhooks.event.booking.made": "예약 완료",
+  "webhooks.event.booking.cancelled": "예약 취소됨",
+  "webhooks.event.booking.rescheduled": "예약 시간 변경됨",
   "webhooks.retention.title": "로그 보관 기간",
   "webhooks.retention.help": "전송 로그와 수신 요청 로그를 보관하는 기간입니다. 오래된 항목은 예약 작업으로 삭제되며, 아래 버튼으로 지금 바로 삭제할 수도 있습니다.",
   "webhooks.retention.label": "로그 항목 보관 기간",

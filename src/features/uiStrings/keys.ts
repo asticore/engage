@@ -3964,6 +3964,8 @@ export const UI_STRING_SOURCE = {
   'tip.testedOn': 'Tested {date}.',
   'tip.editsGlobalSection': 'Edits to this global section update every page that uses it.',
   "webhooks.event.booking.made": "Booking made",
+  "webhooks.event.booking.cancelled": "Booking cancelled",
+  "webhooks.event.booking.rescheduled": "Booking moved",
   "webhooks.retention.title": "Log retention",
   "webhooks.retention.help": "How long the delivery log and the inbound request log keep their entries. Older entries are removed by the scheduled job, or now with the button below.",
   "webhooks.retention.label": "Keep log entries for",

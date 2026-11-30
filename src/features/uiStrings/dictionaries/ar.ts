@@ -3849,6 +3849,8 @@ const ar: UiDictionary = {
   'tip.testedOn': 'تم الاختبار في {date}.',
   'tip.editsGlobalSection': 'التعديلات على هذا القسم العام تحدّث كل صفحة تستخدمه.',
   "webhooks.event.booking.made": "تم إجراء حجز",
+  "webhooks.event.booking.cancelled": "تم إلغاء حجز",
+  "webhooks.event.booking.rescheduled": "تم نقل موعد حجز",
   "webhooks.retention.title": "مدة الاحتفاظ بالسجل",
   "webhooks.retention.help": "المدة التي يحتفظ فيها سجل التسليم وسجل الطلبات الواردة بإدخالاتهما. تُحذف الإدخالات الأقدم عبر المهمة المجدولة، أو فوراً بالزر أدناه.",
   "webhooks.retention.label": "الاحتفاظ بإدخالات السجل لمدة",

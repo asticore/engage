@@ -71,6 +71,7 @@ export async function POST(request: Request): Promise<Response> {
     } catch {
       // The booking is moved; a mail failure must not say it was not.
     }
+    await (await import('@/features/bookings/webhook')).emitBookingEvent('booking.rescheduled', moved.booking, type.title)
     return json(await view(found.d1, moved.booking))
   }
   if (body?.action !== 'cancel') return json({ error: 'Unknown action.' }, 400)

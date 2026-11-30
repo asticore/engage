@@ -4280,6 +4280,8 @@ const he: UiDictionary = {
   'webhooks.event.affiliate.payout.recorded': 'תשלום לשותף נרשם',
   'webhooks.event.audit.recorded': 'רשומת יומן פעילות',
   'webhooks.event.booking.made': 'הזמנה נוצרה',
+  'webhooks.event.booking.cancelled': 'הזמנה בוטלה',
+  'webhooks.event.booking.rescheduled': 'הזמנה הועברה',
   'webhooks.event.content.created': 'תוכן נוצר',
   'webhooks.event.content.published': 'תוכן פורסם',
   'webhooks.event.content.unpublished': 'פרסום התוכן בוטל',
