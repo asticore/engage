@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { balanceCentsOf, hashToken, isManageToken } from '@/features/bookings/logic'
-import { cancelError } from '@/features/bookings/service'
+import { cancelError, confirmationEmail, rescheduleBooking, rescheduleError } from '@/features/bookings/service'
 import * as store from '@/features/bookings/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { hitShared } from '@/features/security/rateLimit'
@@ -32,7 +32,10 @@ async function load(request: Request, token: unknown) {
   return { d1, booking }
 }
 
-const view = async (d1: store.D1, b: store.Booking) => ({ number: b.number, status: b.status, start: b.startAt, end: b.endAt, timeZone: b.timeZone, typeTitle: (await store.getType(d1, b.typeId))?.title ?? 'Booking', customerName: b.customerName, cancellable: cancelError(b, new Date()) === null, balanceCents: b.status === 'confirmed' && !b.balanceIntentId ? balanceCentsOf(b) : 0, currency: await shopCurrencyOf() })
+const view = async (d1: store.D1, b: store.Booking) => {
+  const type = await store.getType(d1, b.typeId)
+  return { number: b.number, status: b.status, start: b.startAt, end: b.endAt, timeZone: b.timeZone, typeTitle: type?.title ?? 'Booking', customerName: b.customerName, cancellable: cancelError(b, new Date()) === null, typeSlug: type?.slug ?? '', canReschedule: rescheduleError(b, type, new Date()) === null, balanceCents: b.status === 'confirmed' && !b.balanceIntentId ? balanceCentsOf(b) : 0, currency: await shopCurrencyOf() }
+}
 
 /** GET ?token=: the booking behind a private link. POST { token, action: 'cancel' }: cancels it, before it starts. POST { token, action: 'payBalance' }: the card page for what is left after a deposit. */
 export async function GET(request: Request): Promise<Response> {
@@ -51,6 +54,24 @@ export async function POST(request: Request): Promise<Response> {
     const type = await store.getType(found.d1, found.booking.typeId)
     const url = await createBalanceCheckout((await getEngine()) as never, found.booking, type?.title ?? 'Booking', String(body.token), new URL(request.url).origin).catch((): null => null)
     return url ? json({ url }) : json({ error: 'There is nothing to pay, or card payments are not available right now.' }, 409)
+  }
+  if (body?.action === 'reschedule') {
+    const type = await store.getType(found.d1, found.booking.typeId)
+    if (!type) return json({ error: 'Not found' }, 404)
+    const moved = await rescheduleBooking(found.d1, found.booking, type, String((body as { start?: unknown }).start ?? ''), new Date())
+    if (moved.ok === false) return json({ error: moved.error }, moved.status)
+    try {
+      const { getEngine } = await import('@/lib/engine')
+      const engine = (await getEngine()) as never as { findGlobal: (a: unknown) => Promise<{ siteName?: string }> }
+      const site = (await engine.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true }).catch((): { siteName?: string } => ({}))) ?? {}
+      const locale = await (await import('@/features/email/recipientLocale')).requestLocale()
+      if (locale) await (await import('@/features/uiStrings')).loadStrings(locale)
+      const mail = confirmationEmail(moved.booking, type.title, new URL(request.url).origin, String(body.token), site.siteName || 'Our team', locale)
+      await (await import('@/features/email')).sendEmail({ to: moved.booking.customerEmail, template: 'booking.confirmed', ...mail })
+    } catch {
+      // The booking is moved; a mail failure must not say it was not.
+    }
+    return json(await view(found.d1, moved.booking))
   }
   if (body?.action !== 'cancel') return json({ error: 'Unknown action.' }, 400)
   const error = cancelError(found.booking, new Date())

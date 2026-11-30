@@ -170,6 +170,20 @@ export async function createBooking(d1: D1, b: NewBooking, nowIso: string): Prom
   return (await getBooking(d1, id)) ?? null
 }
 
+/**
+ * Moves a booking to another start time on the same resource. Insert-then-verify like `createBooking`: the new time is
+ * written, then checked against the other bookings, and put back if someone else took it first. Clears the sent reminder.
+ */
+export async function moveBooking(d1: D1, b: Booking, startMs: number, endMs: number, capacity: number, nowIso: string): Promise<boolean> {
+  const write = (s: number, e: number, clearReminder: boolean) =>
+    run(d1, `UPDATE eg_bookings SET start_ms = ?1, end_ms = ?2, start_at = ?3, end_at = ?4, updated_at = ?5${clearReminder ? ', reminder_sent_at = NULL' : ''} WHERE id = ?6`, s, e, new Date(s).toISOString(), new Date(e).toISOString(), nowIso, b.id)
+  await write(startMs, endMs, true)
+  const overlapping = (await all(d1, "SELECT id, units FROM eg_bookings WHERE resource_id = ?1 AND status IN ('pending_payment','confirmed','completed') AND start_ms < ?3 AND end_ms > ?2", b.resourceId, startMs, endMs)).map((r) => ({ id: Number(r.id), units: Number(r.units ?? 1) }))
+  if (winsSlot(b.id, overlapping, capacity)) return true
+  await write(b.startMs, b.endMs, false)
+  return false
+}
+
 export async function getBooking(d1: D1, id: number): Promise<Booking | null> {
   const rows = await all(d1, 'SELECT * FROM eg_bookings WHERE id = ?1', id)
   return rows[0] ? toBooking(rows[0]) : null
