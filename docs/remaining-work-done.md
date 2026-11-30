@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 84 |
-| [ADM](#cat-adm) | Admin and settings | 39 |
+| [ADM](#cat-adm) | Admin and settings | 40 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -3992,6 +3992,18 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 
 ---
 
+<a id="adm-040"></a>
+#### ADM-040 · Home page AI assistant
+
+_Date: 29 Nov 2026 · Original group: Task 22_
+
+Signed-in people who may create or edit pages or posts get an Assistant panel on the account home page (`AssistantPanel`, shown only when an AI provider key is set). Start suggestions (Create a page, Write a post, Review a page or post, Check my SEO, How do I) fill the chat. The assistant reads a site guide (`buildSiteGuide`: pages, posts, products, forms, features on, how-tos), generated from the site and editable by administrators in the panel (saved in `eg_kv`, key `assistant-guide`; clearing restores the generated one). Permissions reuse the roles `can` check with the user's custom role matrix (`authorizeAction`), and the engine runs as the user so collection access applies too; a refusal shows the reason. Only four draft actions exist (create or edit page or post); every write passes `draft: true`, nothing publishes, deletes or changes settings. Each action writes an activity log entry naming the user and "through the assistant". Reuses the AI provider keys, model, monthly cap and usage log (mode `assistant`). Code: `src/features/assistant/`, `/api/assistant`, test `tests/int/assistant.int.spec.ts` (refusal without page rights, no publish path, drafts only).
+
+**Where to find it:** account home page (/account), Assistant panel; guide editor under Site guide (administrators)
+
+---
+
+
 ## Part 2: Log by date
 
 ### 30 Nov 2026
@@ -4010,6 +4022,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 
 ### 29 Nov 2026
 
+- [ADM-040](#adm-040) Task 22 home page AI assistant
 - [MED-013](#med-013) Advanced search without the Asset manager, AI tag suggestions to accept
 - [STY-019](#sty-019) Task 21 Shine and Spark review, widgets add-on, Skeleton picker
 - [MED-012](#med-012) Task 41 closed: Media stays a CMS asset library, full DAM dropped
