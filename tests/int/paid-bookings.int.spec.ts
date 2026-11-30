@@ -90,13 +90,15 @@ describe('deposits and the balance', () => {
     expect(depositCentsFor(0, 30)).toBe(0)
   })
 
-  it('reads the deposit percent from the type form and keeps it between 0 and 99', () => {
+  it('reads the deposit percent from the type form and falls back to 0 outside 0 to 99', () => {
     const parsed = parseTypeInput({ title: 'Wedding', priceCents: 50_000, depositPercent: 25 })
     expect(parsed.ok && parsed.value.depositPercent).toBe(25)
     const chat = parseTypeInput({ title: 'Chat' })
     expect(chat.ok && chat.value.depositPercent).toBe(0)
     const big = parseTypeInput({ title: 'X', depositPercent: 500 })
-    expect(big.ok && big.value.depositPercent).toBe(99)
+    expect(big.ok && big.value.depositPercent).toBe(0)
+    const top = parseTypeInput({ title: 'X', depositPercent: 99 })
+    expect(top.ok && top.value.depositPercent).toBe(99)
   })
 
   it('works out what is paid and what is still owed', () => {
