@@ -39,6 +39,8 @@ import { aggregateRatingJsonLd, summariseRatings } from '@/features/ecommerce/re
 import { readOutboundLinks } from '@/features/ecommerce/outboundLinks'
 import { resolveOutbound } from '@/features/ecommerce/outboundShared'
 import { buildProductView, offersJsonLd, withoutPrices } from '@/features/ecommerce/storefront'
+import { rawD1 } from '@/features/ecommerce/server/db'
+import { campaignRaised } from '@/features/shopReports/queries'
 import { preordersEnabledFrom } from '@/features/ecommerce/server/shopExtra'
 import { shopRulesConfigFrom } from '@/features/ecommerce/server/pricingRules'
 import { productPageNotes } from '@/features/ecommerce/lib/pricingRules'
@@ -193,6 +195,12 @@ export default async function ProductPage({
     t: ((dict) => (key, vars) => translateWith(dict, key, vars))(await storeTexts()),
     pricingNotes: [...(moq ? [translateWith(await storeTexts(), 'store.wholesale.moq', { qty: moq })] : []), ...(shopRules.rulesOn ? productPageNotes(shopRules.rules) : []), ...breakNotes, ...variationBreakNotes],
   })
+
+  // A donation campaign shows how much it has raised (one extra read, donation products only).
+  if (fullView.donation?.campaign) {
+    const raised = await campaignRaised(await rawD1(), fullView.donation.campaign).catch((): null => null)
+    fullView.donation = { ...fullView.donation, raised, ...(raised != null ? { raisedText: fmtMoney(raised), ...(fullView.donation.goal ? { goalText: fmtMoney(fullView.donation.goal) } : {}) } : {}) }
+  }
 
   // External and affiliate products only: the shop's cloak switch and this product's own choices (one cached read of eg_kv).
   if (fullView.external) {

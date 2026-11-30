@@ -274,6 +274,7 @@ import * as migration_20270324_110000_breadcrumb_style from './20270324_110000_b
 import * as migration_20270318_200000_bid_json_column from './20270318_200000_bid_json_column';
 import * as migration_20270322_110000_captcha_appearance from './20270322_110000_captcha_appearance';
 import * as migration_20270329_100000_variation_packaging from './20270329_100000_variation_packaging';
+import * as migration_20270329_110000_donation_monthly from './20270329_110000_donation_monthly';
 
 export const migrations = [
   {
@@ -1650,5 +1651,10 @@ export const migrations = [
     up: migration_20270329_100000_variation_packaging.up,
     down: migration_20270329_100000_variation_packaging.down,
     name: '20270329_100000_variation_packaging',
+  },
+  {
+    up: migration_20270329_110000_donation_monthly.up,
+    down: migration_20270329_110000_donation_monthly.down,
+    name: '20270329_110000_donation_monthly',
   },
 ];
