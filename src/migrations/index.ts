@@ -275,6 +275,7 @@ import * as migration_20270318_200000_bid_json_column from './20270318_200000_bi
 import * as migration_20270322_110000_captcha_appearance from './20270322_110000_captcha_appearance';
 import * as migration_20270329_100000_variation_packaging from './20270329_100000_variation_packaging';
 import * as migration_20270330_100000_booking_deposits from './20270330_100000_booking_deposits';
+import * as migration_20270331_100000_booking_hold_minutes from './20270331_100000_booking_hold_minutes';
 
 export const migrations = [
   {
@@ -1656,5 +1657,10 @@ export const migrations = [
     up: migration_20270330_100000_booking_deposits.up,
     down: migration_20270330_100000_booking_deposits.down,
     name: '20270330_100000_booking_deposits',
+  },
+  {
+    up: migration_20270331_100000_booking_hold_minutes.up,
+    down: migration_20270331_100000_booking_hold_minutes.down,
+    name: '20270331_100000_booking_hold_minutes',
   },
 ];

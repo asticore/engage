@@ -35,7 +35,7 @@ export async function POST(request: Request): Promise<Response> {
     try {
       const { getEngine } = await import('@/lib/engine')
       const { createBookingCheckout } = await import('@/features/bookings/payment')
-      const payUrl = await createBookingCheckout((await getEngine()) as never, result.booking, type.title, result.token, origin, type.depositPercent)
+      const payUrl = await createBookingCheckout((await getEngine()) as never, result.booking, type.title, result.token, origin, type.depositPercent, type.holdMinutes)
       if (payUrl) return json({ ok: true, number: result.booking.number, payUrl, manageUrl: `${origin}/book/manage/${result.token}`, start: result.booking.startAt })
     } catch {
       // Fall through: release the time below.
