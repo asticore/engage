@@ -134,7 +134,7 @@ describe('deposits and the balance', () => {
     expect(sent).toBe(4000)
     expect(refunds).toEqual([{ payment_intent: 'pi_bal', amount: 3500 }, { payment_intent: 'pi_dep', amount: 500 }])
     refunds.length = 0
-    expect(await refundAcross(stripe as never, { balanceIntentId: null, paymentIntentId: 'pi_dep' }, 9000)).toBe(1500)
+    expect(await refundAcross(stripe as never, { balanceIntentId: null, orderId: null, paymentIntentId: 'pi_dep' }, 9000)).toBe(1500)
     expect(refunds).toEqual([{ payment_intent: 'pi_dep', amount: 1500 }])
   })
 
