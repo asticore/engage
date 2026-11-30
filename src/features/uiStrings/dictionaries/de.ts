@@ -1637,6 +1637,8 @@ const de: UiDictionary = {
   "store.manage.addToCalendar": "Zum Kalender hinzufügen",
   "store.manage.cancel": "Diese Buchung stornieren",
   "store.manage.awaitingPayment": "Warte auf Zahlung. Diese Zeit ist 30 Minuten für dich reserviert. Wenn du gerade bezahlt hast, lade die Seite gleich neu.",
+  "store.manage.balanceDue": "Noch zu zahlender Restbetrag: {amount}",
+  "store.manage.payBalance": "Restbetrag bezahlen",
   "store.manage.refundUnreachable": "Wir konnten den Zahlungsanbieter für die Rückerstattung nicht erreichen. Es wurde nichts storniert. Bitte versuche es erneut oder kontaktiere uns.",
   "store.manage.refunded": "{amount} werden auf deine Karte zurückerstattet.",
   "store.manage.noRefund": "Diese Buchung wurde weniger als {hours} Stunden vor Beginn storniert und wird daher nicht erstattet.",

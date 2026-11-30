@@ -1636,6 +1636,8 @@ const ru: UiDictionary = {
   "store.manage.addToCalendar": "Добавить в календарь",
   "store.manage.cancel": "Отменить это бронирование",
   "store.manage.awaitingPayment": "Ожидаем оплату. Это время зарезервировано для тебя на 30 минут. Если ты только что оплатил, обнови страницу через минуту.",
+  "store.manage.balanceDue": "Остаток к оплате: {amount}",
+  "store.manage.payBalance": "Оплатить остаток",
   "store.manage.refundUnreachable": "Не удалось связаться с платёжным сервисом для возврата. Ничего не отменено. Попробуй ещё раз или свяжись с нами.",
   "store.manage.refunded": "{amount} будут возвращены на твою карту.",
   "store.manage.noRefund": "Отмена произошла менее чем за {hours} ч до начала, поэтому деньги не возвращаются.",

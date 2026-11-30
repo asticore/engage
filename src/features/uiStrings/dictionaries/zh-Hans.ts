@@ -1635,6 +1635,8 @@ const zhHans: UiDictionary = {
   "store.manage.addToCalendar": "添加到日历",
   "store.manage.cancel": "取消此预订",
   "store.manage.awaitingPayment": "等待付款。此时段为你保留 30 分钟。如果你刚刚付款，请稍后刷新页面。",
+  "store.manage.balanceDue": "待付余额：{amount}",
+  "store.manage.payBalance": "支付余款",
   "store.manage.refundUnreachable": "无法联系付款服务商办理退款。没有取消任何内容。请重试或与我们联系。",
   "store.manage.refunded": "{amount} 将退还到你的银行卡。",
   "store.manage.noRefund": "该预订在开始前不足 {hours} 小时取消，因此不予退款。",

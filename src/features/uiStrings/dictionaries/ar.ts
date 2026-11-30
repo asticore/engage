@@ -1636,6 +1636,8 @@ const ar: UiDictionary = {
   "store.manage.addToCalendar": "أضف إلى التقويم",
   "store.manage.cancel": "إلغاء هذا الحجز",
   "store.manage.awaitingPayment": "بانتظار الدفع. هذا الموعد محجوز لك لمدة 30 دقيقة. إن كنت قد دفعت للتو، حدّث الصفحة بعد لحظة.",
+  "store.manage.balanceDue": "الرصيد المتبقي للدفع: {amount}",
+  "store.manage.payBalance": "ادفع الرصيد",
   "store.manage.refundUnreachable": "تعذر الاتصال بمزود الدفع لاسترداد المبلغ. لم يتم إلغاء أي شيء. يرجى المحاولة مرة أخرى أو التواصل معنا.",
   "store.manage.refunded": "سيُعاد {amount} إلى بطاقتك.",
   "store.manage.noRefund": "تم الإلغاء قبل أقل من {hours} ساعات من موعد البدء، لذا لن يُسترد المبلغ.",

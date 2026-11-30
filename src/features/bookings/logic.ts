@@ -10,7 +10,7 @@ const int = (v: unknown, min: number, max: number, fallback: number): number => 
 
 export const slugOf = (input: string): string => input.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80)
 
-export type TypeInput = { title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; priceCents: number; refundHours: number } & TypeRules
+export type TypeInput = { title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; priceCents: number; refundHours: number; depositPercent: number } & TypeRules
 
 export function parseTypeInput(raw: unknown): { ok: true; value: TypeInput } | { ok: false; error: string } {
   if (!raw || typeof raw !== 'object') return { ok: false, error: 'Send the booking type details.' }
@@ -31,6 +31,7 @@ export function parseTypeInput(raw: unknown): { ok: true; value: TypeInput } | {
       active: r.active !== false,
       priceCents: int(r.priceCents, 0, 10_000_000, 0),
       refundHours: int(r.refundHours, 0, 24 * 365, 24),
+      depositPercent: int(r.depositPercent, 0, 99, 0),
       durationMinutes: int(r.durationMinutes, 5, 1440, 30),
       stepMinutes: int(r.stepMinutes, 5, 1440, 30),
       bufferBeforeMinutes: int(r.bufferBeforeMinutes, 0, 600, 0),
@@ -157,6 +158,16 @@ export function refundCentsFor(args: { amountCents: number; refundedCents: numbe
   if (left === 0) return 0
   return args.startMs - args.now.getTime() >= args.refundHours * 3_600_000 ? left : 0
 }
+
+/** What is charged when the booking is made: the whole price, or the deposit when the type asks for a percentage (1 to 99) up front. Pure. */
+export const depositCentsFor = (amountCents: number, percent: number): number =>
+  percent >= 1 && percent <= 99 && amountCents > 0 ? Math.min(amountCents, Math.max(1, Math.ceil((amountCents * percent) / 100))) : amountCents
+
+/** What the customer has paid so far. Bookings paid before deposits existed have no paid amount stored, so a paid one counts as paid in full. Pure. */
+export const paidCentsOf = (b: { amountCents: number; paidCents: number; paymentIntentId: string | null }): number => (b.paidCents > 0 ? b.paidCents : b.paymentIntentId ? b.amountCents : 0)
+
+/** What is still to pay on a confirmed booking (the balance after a deposit). Pure. */
+export const balanceCentsOf = (b: { amountCents: number; paidCents: number; paymentIntentId: string | null }): number => (b.paymentIntentId ? Math.max(0, b.amountCents - paidCentsOf(b)) : 0)
 
 /**
  * What staff refund by hand from the bookings list: the whole remaining payment, or an amount typed in (in the shop's
