@@ -140,7 +140,7 @@ export const buildMetadata = async (opts: {
       : template.includes('%s')
         ? template.replace('%s', pageTitle)
         : pageTitle
-  const description = opts.seo?.metaDescription || resolved?.description || settings?.seo?.defaultDescription || undefined
+  const description = opts.seo?.metaDescription || resolved?.description || settings?.seo?.defaultDescription || (settings as { tagline?: string | null } | null)?.tagline?.trim() || undefined
 
   // Share title and description fall back to the page's normal ones.
   const socialTitle = opts.seo?.socialTitle || title

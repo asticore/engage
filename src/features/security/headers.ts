@@ -140,6 +140,9 @@ export function securityHeaders(
     headers['X-Content-Type-Options'] = 'nosniff'
   }
 
+  // Keeps the page's window group private from other sites; popups (sign-in, payment) still work.
+  headers['Cross-Origin-Opener-Policy'] = 'same-origin-allow-popups'
+
   if (config.referrerPolicy) {
     headers['Referrer-Policy'] = config.referrerPolicy
   }
