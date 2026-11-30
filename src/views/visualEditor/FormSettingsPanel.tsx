@@ -202,7 +202,7 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
                 <input type="number" min={1} value={checkout.quantity} onChange={(event) => setCheckout({ quantity: Number(event.target.value) || 1 })} />
               </label>
               <label className="ve-field ve-field--full">
-                <span>Or choose the product from a field</span>
+                <span>{t('feed.productField')}</span>
                 {fieldSelect(checkout.choiceField, (name) => setCheckout({ choiceField: name }))}
                 <span className="ve-field__help">A choice or dropdown field whose option values are product numbers, such as 12, or 12:variationId. It overrides the product above.</span>
               </label>
@@ -217,39 +217,39 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
           ) : null}
         </Section>
 
-        <Section title="Send as a request">
+        <Section title={t('feed.title')}>
           <label className="ve-field ve-field--checkbox">
             <input type="checkbox" checked={feed.enabled} onChange={(event) => setFeed({ enabled: event.target.checked })} />
-            <span>Each entry also becomes a quote request, offer or item request</span>
+            <span>{t('feed.enable')}</span>
           </label>
           {feed.enabled ? (
             <>
-              <p className="ve-panel__hint">Needs Quotes and requests switched on in Site Settings. The entry is still saved, and the customer and the shop get the usual request emails.</p>
+              <p className="ve-panel__hint">{t('feed.hint')}</p>
               <label className="ve-field ve-field--full">
-                <span>Request type</span>
+                <span>{t('feed.type')}</span>
                 <select value={feed.kind} onChange={(event) => setFeed({ kind: event.target.value as typeof feed.kind })}>
-                  <option value="quote">Quote request</option>
-                  <option value="bid">Offer (bid)</option>
-                  <option value="item">Item request</option>
+                  <option value="quote">{t('quotes.admin.kind.quote')}</option>
+                  <option value="bid">{t('feed.kind.bid')}</option>
+                  <option value="item">{t('quotes.admin.kind.item')}</option>
                 </select>
               </label>
               <label className="ve-field ve-field--full">
-                <span>Product (optional)</span>
+                <span>{t('feed.product')}</span>
                 <select value={feed.productId ?? ''} onChange={(event) => setFeed({ productId: event.target.value === '' ? null : Number(event.target.value) })}>
-                  <option value="">None</option>
-                  {feed.productId && !products.some((p) => p.id === feed.productId) ? <option value={feed.productId}>Product {feed.productId}</option> : null}
+                  <option value="">{t('feed.none')}</option>
+                  {feed.productId && !products.some((p) => p.id === feed.productId) ? <option value={feed.productId}>{t('feed.productN', { id: feed.productId })}</option> : null}
                   {products.map((p) => <option key={p.id} value={p.id}>{p.title} (#{p.id})</option>)}
                 </select>
               </label>
               <label className="ve-field ve-field--full">
                 <span>Or choose the product from a field</span>
                 {fieldSelect(feed.productField, (name) => setFeed({ productField: name }))}
-                <span className="ve-field__help">A choice or dropdown field whose option values are product numbers, such as 12. It overrides the product above.</span>
+                <span className="ve-field__help">{t('feed.productFieldHelp')}</span>
               </label>
-              <p className="ve-panel__hint">Fill the request from these fields (pick a field, or None to skip). Name and email are needed; details default to all the answers.</p>
+              <p className="ve-panel__hint">{t('feed.fillHint')}</p>
               {FEED_FIELDS.map((field) => (
                 <label className="ve-field ve-field--full" key={field}>
-                  <span>{{ name: 'Name', email: 'Email', phone: 'Phone', quantity: 'Quantity', details: 'Details', deadline: 'Needed by (date)', offer: 'Offer amount (offers only)' }[field]}</span>
+                  <span>{t(`feed.field.${field}` as 'feed.field.name')}</span>
                   {fieldSelect(feed.map[field] || '', (name) => setFeedMap(field, name))}
                 </label>
               ))}
