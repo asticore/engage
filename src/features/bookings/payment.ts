@@ -5,7 +5,7 @@ import { loadShopCurrency } from '@/features/ecommerce/lib/shopCurrency'
 import { loadPaymentSettings, resolveStripeSecret } from '@/features/ecommerce/payments/config'
 import { getStripeClient } from '@/features/ecommerce/payments/stripeAdapter'
 
-import { HOLD_MINUTES, holdActive, refundCentsFor } from './logic'
+import { HOLD_MINUTES, holdActive, refundCentsFor, staffRefundCents } from './logic'
 import { confirmationEmail } from './service'
 import * as store from './store'
 
@@ -121,4 +121,24 @@ export async function releaseExpiredHolds(d1: store.D1, now: Date): Promise<numb
     // Bookings not set up yet.
   }
   return released
+}
+
+/**
+ * A refund staff ask for from the bookings list, whole or partial, at any time (the cancel-window rule only limits
+ * customers). The booking keeps its status. Returns the refunded cents or an error to show.
+ */
+export async function staffRefund(d1: store.D1, engine: Engine, booking: store.Booking, requested: unknown, now = new Date()): Promise<{ ok: true; refundedCents: number; totalRefundedCents: number } | { ok: false; error: string }> {
+  if (!booking.paymentIntentId || booking.amountCents <= 0) return { ok: false, error: 'This booking was not paid by card here.' }
+  const plan = staffRefundCents({ amountCents: booking.amountCents, refundedCents: booking.refundedCents, requested })
+  if (plan.ok === false) return plan
+  const stripe = await stripeFor(engine)
+  if (!stripe) return { ok: false, error: 'Card payments are not set up, so the refund could not be sent.' }
+  try {
+    await stripe.refunds.create({ payment_intent: booking.paymentIntentId, amount: plan.cents })
+  } catch {
+    return { ok: false, error: 'The payment provider refused the refund. Check the payment in your Stripe dashboard.' }
+  }
+  const total = booking.refundedCents + plan.cents
+  await store.setRefunded(d1, booking.id, total, now.toISOString())
+  return { ok: true, refundedCents: plan.cents, totalRefundedCents: total }
 }

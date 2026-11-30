@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 type Override = { id: number; date: string; kind: 'open' | 'closed'; start: string | null; end: string | null; note: string }
 type Resource = { id: number; title: string; timeZone: string; active: boolean; hours: string; overrides: Override[] }
 type BType = { id: number; title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; durationMinutes: number; stepMinutes: number; bufferBeforeMinutes: number; bufferAfterMinutes: number; minNoticeMinutes: number; maxAdvanceDays: number; capacity: number; priceCents: number; refundHours: number }
-type Booking = { id: number; number: string; typeId: number; status: string; startAt: string; timeZone: string; customerName: string; customerEmail: string; customerPhone: string; notes: string }
+type Booking = { id: number; number: string; typeId: number; status: string; startAt: string; timeZone: string; customerName: string; customerEmail: string; customerPhone: string; notes: string; amountCents: number; paymentIntentId: string | null; refundedCents: number }
 
 const blankType = { id: 0, title: '', slug: '', description: '', resourceId: null as number | null, locationText: '', active: true, durationMinutes: 30, stepMinutes: 30, bufferBeforeMinutes: 0, bufferAfterMinutes: 0, minNoticeMinutes: 60, maxAdvanceDays: 60, capacity: 1, priceCents: 0, refundHours: 24 }
 
@@ -19,6 +19,7 @@ export function BookingsAdminPanel() {
   const [hours, setHours] = useState<Record<number, string>>({})
   const [override, setOverride] = useState({ resourceId: 0, date: '', kind: 'closed', start: '', end: '', note: '' })
   const [filter, setFilter] = useState('')
+  const [refundAmount, setRefundAmount] = useState<Record<number, string>>({})
 
   const load = useCallback(async (): Promise<void> => {
     const res = await fetch(`/api/admin-bookings${filter ? `?status=${filter}` : ''}`)
@@ -169,8 +170,17 @@ export function BookingsAdminPanel() {
                 <td>{new Intl.DateTimeFormat('en-AU', { dateStyle: 'medium', timeStyle: 'short', timeZone: b.timeZone }).format(new Date(b.startAt))}</td>
                 <td>{data.types.find((t) => t.id === b.typeId)?.title ?? ''}</td>
                 <td>{b.customerName}<br />{b.customerEmail}{b.customerPhone ? ` ${b.customerPhone}` : ''}{b.notes ? <><br />{b.notes}</> : null}</td>
-                <td>{b.status.replace('_', ' ')}</td>
                 <td>
+                  {b.status.replace('_', ' ')}
+                  {b.paymentIntentId && b.amountCents > 0 ? <><br /><span className="text-muted">Paid {(b.amountCents / 100).toFixed(2)}{b.refundedCents > 0 ? `, refunded ${(b.refundedCents / 100).toFixed(2)}` : ''}</span></> : null}
+                </td>
+                <td>
+                  {b.paymentIntentId && b.amountCents > b.refundedCents ? (
+                    <div className="cluster">
+                      <input className="input" inputMode="decimal" aria-label="Refund amount" placeholder={`All left (${((b.amountCents - b.refundedCents) / 100).toFixed(2)})`} value={refundAmount[b.id] ?? ''} onChange={(e) => setRefundAmount({ ...refundAmount, [b.id]: e.target.value })} />
+                      <button type="button" className="btn" onClick={() => void post({ action: 'refund', id: b.id, amount: refundAmount[b.id] ?? '' }, 'Refund sent.')}>Refund</button>
+                    </div>
+                  ) : null}
                   {b.status === 'confirmed' ? (
                     <div className="cluster">
                       <button type="button" className="btn" onClick={() => void post({ action: 'setStatus', id: b.id, status: 'completed' })}>Completed</button>
