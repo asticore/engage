@@ -3850,6 +3850,8 @@ const de: UiDictionary = {
   'tip.testedOn': 'Getestet am {date}.',
   'tip.editsGlobalSection': 'Änderungen an diesem globalen Abschnitt aktualisieren jede Seite, die ihn verwendet.',
   "webhooks.event.booking.made": "Buchung eingegangen",
+  "webhooks.event.booking.cancelled": "Buchung storniert",
+  "webhooks.event.booking.rescheduled": "Buchung verschoben",
   "webhooks.retention.title": "Protokollaufbewahrung",
   "webhooks.retention.help": "Wie lange das Zustellprotokoll und das Protokoll eingehender Anfragen ihre Einträge behalten. Ältere Einträge entfernt der geplante Job oder sofort der Button unten.",
   "webhooks.retention.label": "Protokolleinträge behalten für",

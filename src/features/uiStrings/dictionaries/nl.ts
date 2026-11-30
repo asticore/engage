@@ -3849,6 +3849,8 @@ const nl: UiDictionary = {
   'tip.testedOn': 'Getest op {date}.',
   'tip.editsGlobalSection': 'Wijzigingen in deze globale sectie werken elke pagina bij die deze gebruikt.',
   "webhooks.event.booking.made": "Boeking gemaakt",
+  "webhooks.event.booking.cancelled": "Boeking geannuleerd",
+  "webhooks.event.booking.rescheduled": "Boeking verplaatst",
   "webhooks.retention.title": "Logbewaring",
   "webhooks.retention.help": "Hoe lang het verzendlogboek en het logboek van inkomende verzoeken hun items bewaren. Oudere items worden verwijderd door de geplande taak, of nu met de knop hieronder.",
   "webhooks.retention.label": "Logitems bewaren gedurende",

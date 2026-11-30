@@ -3848,6 +3848,8 @@ const zhHans: UiDictionary = {
   'tip.testedOn': '测试于 {date}。',
   'tip.editsGlobalSection': '修改此全局区块会更新所有使用它的页面。',
   "webhooks.event.booking.made": "已创建预订",
+  "webhooks.event.booking.cancelled": "预订已取消",
+  "webhooks.event.booking.rescheduled": "预订已改期",
   "webhooks.retention.title": "日志保留",
   "webhooks.retention.help": "投递日志和入站请求日志保留记录的时长。较早的记录会由计划任务删除，也可以使用下方按钮立即删除。",
   "webhooks.retention.label": "保留日志记录的时长",

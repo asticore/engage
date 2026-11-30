@@ -48,6 +48,7 @@ export async function POST(request: Request): Promise<Response> {
     await store.setBookingStatus(d1, result.booking.id, 'cancelled', new Date().toISOString())
     return json({ error: (await (await import('@/features/uiStrings/requestText')).requestText())('store.booking.paymentUnavailable') }, 503)
   }
+  await (await import('@/features/bookings/webhook')).emitBookingEvent('booking.made', result.booking, type.title)
   try {
     const { getEngine } = await import('@/lib/engine')
     const site = (await ((await getEngine()) as never as { findGlobal: (a: unknown) => Promise<{ siteName?: string }> }).findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true }).catch((): { siteName?: string } => ({}))) ?? {}

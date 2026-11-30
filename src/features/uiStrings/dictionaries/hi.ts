@@ -3849,6 +3849,8 @@ const hi: UiDictionary = {
   'tip.testedOn': '{date} को परीक्षण किया गया।',
   'tip.editsGlobalSection': 'इस वैश्विक अनुभाग में बदलाव उन सभी पृष्ठों को अपडेट करते हैं जो इसका उपयोग करते हैं।',
   "webhooks.event.booking.made": "बुकिंग हुई",
+  "webhooks.event.booking.cancelled": "बुकिंग रद्द हुई",
+  "webhooks.event.booking.rescheduled": "बुकिंग का समय बदला",
   "webhooks.retention.title": "लॉग रखने की अवधि",
   "webhooks.retention.help": "डिलीवरी लॉग और इनबाउंड अनुरोध लॉग कितने समय तक प्रविष्टियाँ रखें। पुरानी प्रविष्टियाँ निर्धारित कार्य द्वारा हटाई जाती हैं, या नीचे के बटन से अभी हटाई जा सकती हैं।",
   "webhooks.retention.label": "लॉग प्रविष्टियाँ इतने समय तक रखें",

@@ -3849,6 +3849,8 @@ const ru: UiDictionary = {
   'tip.testedOn': 'Проверено {date}.',
   'tip.editsGlobalSection': 'Изменения в этом общем разделе обновляют все страницы, которые его используют.',
   "webhooks.event.booking.made": "Бронирование создано",
+  "webhooks.event.booking.cancelled": "Бронирование отменено",
+  "webhooks.event.booking.rescheduled": "Бронирование перенесено",
   "webhooks.retention.title": "Хранение журнала",
   "webhooks.retention.help": "Как долго журнал доставки и журнал входящих запросов хранят записи. Старые записи удаляет запланированное задание или кнопка ниже, которую можно нажать сразу.",
   "webhooks.retention.label": "Хранить записи журнала",

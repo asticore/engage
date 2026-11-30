@@ -3849,6 +3849,8 @@ const es: UiDictionary = {
   'tip.testedOn': 'Probado el {date}.',
   'tip.editsGlobalSection': 'Los cambios en esta sección global actualizan todas las páginas que la usan.',
   "webhooks.event.booking.made": "Reserva realizada",
+  "webhooks.event.booking.cancelled": "Reserva cancelada",
+  "webhooks.event.booking.rescheduled": "Reserva cambiada de hora",
   "webhooks.retention.title": "Retención del registro",
   "webhooks.retention.help": "Durante cuánto tiempo el registro de envíos y el registro de solicitudes entrantes conservan sus entradas. Las entradas antiguas las elimina la tarea programada, o ahora con el botón de abajo.",
   "webhooks.retention.label": "Conservar las entradas del registro durante",
