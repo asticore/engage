@@ -97,7 +97,8 @@ export async function POST(request: Request): Promise<Response> {
       const { getEngine } = await import('@/lib/engine')
       const { staffRefund } = await import('@/features/bookings/payment')
       const result = await staffRefund(d1, (await getEngine()) as never, booking, body.amount)
-      return result.ok ? json({ ok: true, refundedCents: result.refundedCents, totalRefundedCents: result.totalRefundedCents }) : json({ error: result.error }, 409)
+      if (result.ok === false) return json({ error: result.error }, 409)
+      return json({ ok: true, refundedCents: result.refundedCents, totalRefundedCents: result.totalRefundedCents })
     }
     default:
       return json({ error: 'Unknown action.' }, 400)
