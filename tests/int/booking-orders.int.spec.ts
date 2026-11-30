@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { bookingOrderLine, createOrderForBooking, orderAmountFor, syncOrderPaid, syncOrderRefund } from '@/features/bookings/orderLink'
+import { bookingOfOrder } from '@/features/bookings/orderBadge'
 import type { Booking } from '@/features/bookings/store'
 
 const booking = (over: Partial<Booking> = {}): Booking => ({
@@ -75,5 +76,12 @@ describe('a booking is an order', () => {
     expect((f.updated[0] as { data: { amount: number } }).data.amount).toBe(10000)
     expect((f.updated[1] as { data: Record<string, unknown> }).data).toEqual({ refundedTotal: 4000 })
     expect((f.updated[2] as { data: Record<string, unknown> }).data).toEqual({ refundedTotal: 10000, status: 'refunded' })
+  })
+
+  it('reads the booking back from the order lines for the badge', () => {
+    const line = bookingOrderLine(booking(), 'Haircut', 0)
+    expect(bookingOfOrder([{ productId: 5 }, line])).toEqual({ id: 7, number: 'BK-7', startAt: '2027-01-02T10:00' })
+    expect(bookingOfOrder([{ productId: 5 }])).toBeNull()
+    expect(bookingOfOrder(undefined)).toBeNull()
   })
 })

@@ -256,6 +256,10 @@ export async function setOrderId(d1: D1, id: number, orderId: number): Promise<b
   const res = await d1.prepare('UPDATE eg_bookings SET order_id = ?1 WHERE id = ?2 AND order_id IS NULL').bind(orderId, id).run()
   return ((res.meta as { changes?: number } | undefined)?.changes ?? 0) > 0
 }
+/** Paid bookings that have no order yet, oldest first (for the backfill). Cancelled and fully refunded ones are left out. */
+export async function paidWithoutOrder(d1: D1, limit = 20): Promise<Booking[]> {
+  return (await all(d1, "SELECT * FROM eg_bookings WHERE order_id IS NULL AND payment_intent_id IS NOT NULL AND paid_cents > 0 AND status IN ('confirmed','completed') AND refunded_cents < paid_cents ORDER BY id LIMIT ?1", limit)).map(toBooking)
+}
 /** Unpaid bookings whose hold has run out (still pending_payment). */
 export async function pendingPayment(d1: D1, limit = 200): Promise<Booking[]> {
   return (await all(d1, "SELECT * FROM eg_bookings WHERE status = 'pending_payment' ORDER BY id LIMIT ?1", limit)).map(toBooking)
