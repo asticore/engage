@@ -85,6 +85,10 @@ Deploy button on a fresh Cloudflare account, not verified. Covers migrations `20
 ## Done
 Finished work is listed in `remaining-work-done.md` (same folder, the only other file), one line per task or PR. Add new Done lines there, not here.
 
+## Future ideas (parked, not tasks)
+Ideas Matt chose not to build now. Nothing here is waiting on anyone.
+- **Post-purchase one-click upsell (11h, parked 30 Nov 2026).** Matt does not want cards stored on the site and does not want to use Stripe for it. Options if ever revived: an offer before payment (order bump, already built), or a second checkout step. Also parked with it: a real link between the order and the form entry (today the entry number only goes in the order note when the Order notes checkout field is on), and the text in the other twelve languages.
+
 ## Tasks (in order, 46 open; renumbered 22 Nov 2026 in Matt's order)
 Open tasks are numbered 1 to 47 in the order they should be built (renumbered 22 Nov 2026 by Matt; earlier 16 Nov). Each heading shows its old number as "(was Task N)". Item letters and sub-ids elsewhere in this file (11a, 19c, 29c, live check lines) and "closed Task N" in the done file use the OLD numbers, so look them up by the "was" number. Live checks are Task 47, whose list is the last section of this file. Finished work is referred to as "closed Task N": N is the number it had when it closed, as used in the done file. The audits, plans and reports that these tasks depend on are in the Reference sections after the tasks.
 
@@ -410,8 +414,6 @@ Built: a feature section `taskboard` (Site Settings, Features; off by default) a
 
 ### Task 30. Commerce gaps: quantities, pricing, feeds, bulk and checkout (new, 14 Nov 2026) (was Task 11)
 - [ ] 11g leftovers: template and layout choice for posts and products in bulk create, and the bulk create panel text in the other twelve languages.
-- [ ] 11h leftovers: the one-click post-purchase upsell, toggled per product (parked 17 Nov 2026 until Matt answers the question under Decisions waiting on Matt: save the card at checkout and charge off-session, or send the offer to a quick Stripe checkout; Claude recommended the quick checkout because it changes no card-saving consent; either way it needs a live Stripe test); a real link between the order and the form entry (today the entry number is added to the order note only when the Order notes checkout field is switched on); the text in the other twelve languages.
-- **Decision waiting on Matt:** One-click post-purchase upsell (11h): how should it take payment? Option A: save the card at checkout and charge it off-session (true one-click, but checkout must show Stripe's save-card consent text and it needs live Stripe testing). Option B (Claude recommended): the offer leads to a quick Stripe checkout for the upsell product, no card saving or consent change, one extra step. Option C: skip it for now. The decision card is still open in the original thread.
 
 ### Task 31. Selling modes: services, quotes, bids, hoarders, approvals (new, 14 Nov 2026) (was Task 12)
 - [ ] 12a leftovers: booking or quote based selling (waits on 17b and 17c), a service badge on orders, deposits for service products (bookings have deposits; orders have no partial payments).
