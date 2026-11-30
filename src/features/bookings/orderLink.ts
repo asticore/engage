@@ -86,3 +86,22 @@ export async function syncOrderRefund(engine: OrderEngine, booking: Pick<store.B
     // Same as above.
   }
 }
+
+/**
+ * Cron: makes the order for paid bookings that have none, such as bookings paid before bookings became orders.
+ * A few per run, oldest first; each booking links once, so reruns are safe. Returns how many orders were made.
+ */
+export async function backfillBookingOrders(d1: store.D1, engine: OrderEngine & { findGlobal?: unknown }, currency: string, limit = 20): Promise<number> {
+  let made = 0
+  try {
+    const rows = await store.paidWithoutOrder(d1, limit)
+    const titles = new Map((await store.listTypes(d1)).map((t) => [t.id, t.title]))
+    for (const booking of rows) {
+      const id = await createOrderForBooking(d1, engine, booking, titles.get(booking.typeId) || 'Booking', { taxCents: 0, currency })
+      if (id) made += 1
+    }
+  } catch {
+    // Bookings not set up yet.
+  }
+  return made
+}
