@@ -1,5 +1,6 @@
 import { loadStrings, t } from '@/features/uiStrings'
 
+import { shownTitle } from './logic'
 import { reminderEmail } from './service'
 import * as store from './store'
 
