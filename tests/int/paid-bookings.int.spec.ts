@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { resourceCalendar } from '@/features/bookings/service'
+import { rescheduleError, resourceCalendar } from '@/features/bookings/service'
 import { HOLD_MINUTES, feedKeyFor, feedKeyOk, balanceCentsOf, depositCentsFor, holdActive, paidCentsOf, parseTypeInput, refundCentsFor, staffRefundCents } from '@/features/bookings/logic'
 import { bookingPricing, onBookingPaid, refundAcross, releaseExpiredHolds, taxInside } from '@/features/bookings/payment'
 import type { Booking } from '@/features/bookings/store'
@@ -194,5 +194,20 @@ describe('resource calendar feed', () => {
     expect(ics).toContain('X-WR-CALNAME:Alex')
     expect(ics).toContain('SUMMARY:Cut: Sam')
     expect(ics.match(/BEGIN:VEVENT/g)?.length).toBe(1)
+  })
+})
+
+describe('customer reschedule rules', () => {
+  const type = { resourceId: 3, refundHours: 24 } as never
+  const booking = (hoursAway: number, status = 'confirmed', resourceId = 3) => ({ status, resourceId, startMs: now.getTime() + hoursAway * 3_600_000 }) as never
+  it('allows a confirmed booking outside the cancel window', () => {
+    expect(rescheduleError(booking(48), type, now)).toBeNull()
+  })
+  it('refuses inside the window, after it started, when not confirmed, or on another resource', () => {
+    expect(rescheduleError(booking(2), type, now)).toMatch(/24 hours/)
+    expect(rescheduleError(booking(-1), type, now)).not.toBeNull()
+    expect(rescheduleError(booking(48, 'pending_payment'), type, now)).not.toBeNull()
+    expect(rescheduleError(booking(48, 'confirmed', 9), type, now)).not.toBeNull()
+    expect(rescheduleError(booking(48), null, now)).not.toBeNull()
   })
 })

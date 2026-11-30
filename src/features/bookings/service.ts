@@ -55,6 +55,29 @@ export function cancelError(booking: store.Booking, now: Date): string | null {
   return null
 }
 
+/** Why a customer cannot move this booking, or null: confirmed, not started, and outside the type's cancel window. */
+export function rescheduleError(booking: store.Booking, type: store.BookingType | null, now: Date): string | null {
+  const base = cancelError(booking, now)
+  if (base) return base
+  if (!type || type.resourceId !== booking.resourceId) return 'This booking can no longer be moved here.'
+  if (booking.startMs - now.getTime() < type.refundHours * 3_600_000) return `This booking can only be moved ${type.refundHours} hours or more before it starts.`
+  return null
+}
+
+/** Moves a booking to a time the engine offers right now. The old time is released only when the new one is won. */
+export async function rescheduleBooking(d1: store.D1, booking: store.Booking, type: store.BookingType, startIso: string, now: Date): Promise<{ ok: true; booking: store.Booking } | { ok: false; status: number; error: string }> {
+  const error = rescheduleError(booking, type, now)
+  if (error) return { ok: false, status: 409, error }
+  const resource = await store.getResource(d1, booking.resourceId)
+  const startMs = Date.parse(startIso)
+  if (!resource || !Number.isFinite(startMs)) return { ok: false, status: 400, error: 'Pick a time from the list.' }
+  const avail = await availability(d1, type, localDateIn(new Date(startMs), resource.timeZone), 1, now)
+  if (!avail?.days[0]?.slots.some((s) => Date.parse(s.start) === startMs)) return { ok: false, status: 409, error: TAKEN_MESSAGE }
+  if (!(await store.moveBooking(d1, booking, startMs, startMs + type.durationMinutes * 60_000, type.capacity, now.toISOString()))) return { ok: false, status: 409, error: TAKEN_MESSAGE }
+  const moved = await store.getBooking(d1, booking.id)
+  return moved ? { ok: true, booking: moved } : { ok: false, status: 404, error: 'Not found' }
+}
+
 const localText = (ms: number, timeZone: string, locale?: string | null): string => new Intl.DateTimeFormat(!locale || locale.toLowerCase().startsWith('en') ? 'en-AU' : locale, { dateStyle: 'full', timeStyle: 'short', timeZone }).format(new Date(ms))
 
 /** The booking confirmation. `locale` is the customer's language; load its strings first (`loadStrings`). English without one. */
