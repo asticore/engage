@@ -42,9 +42,10 @@ export async function sendQuoteEmail(engine: Engine, key: QuoteEmailKey, request
       if (!to) return
     }
     let locale: string | null = null
-    if (extra.to === 'customer') {
+    {
+      // The customer's own language, or the shop owner's (the account with the notification address) for staff emails.
       const { localeForRecipient } = await import('@/features/email/recipientLocale')
-      locale = await localeForRecipient(engine as never, request.email).catch((): null => null)
+      locale = await localeForRecipient(engine as never, to).catch((): null => null)
       if (locale) await loadStrings(locale)
     }
     const total = request.totalCents ?? totalCents(request.lines)
