@@ -7,7 +7,7 @@ import { useId } from 'react'
 import { LIMITS, type ShadowLevel, type ThemeStyles } from '@/features/themeStyles/types'
 
 import { ColourRefInput } from './ColourRefInput'
-import { setGlobal, spaceScalePreview, validateBreakpoints } from './editorLogic'
+import { chartContrastIssues, setGlobal, spaceScalePreview, validateBreakpoints } from './editorLogic'
 import { NumberField, SelectField, WEIGHT_OPTIONS } from './fields'
 
 type Props = { styles: ThemeStyles; onChange: (next: ThemeStyles) => void }
@@ -90,6 +90,11 @@ export function LayoutControls({ styles, onChange }: Props) {
           <ColourRefInput label="Tooltip text" value={g.charts.tooltipText} colours={colours} allowEmpty onChange={(v) => set('charts.tooltipText', v)} />
           <NumberField label="Chart corner radius (px)" value={g.charts.radius} min={0} max={24} onChange={(v) => set('charts.radius', v)} />
         </div>
+        {chartContrastIssues(styles).length > 0 ? (
+          <ul className="ts-help" role="status">
+            {chartContrastIssues(styles).map((issue) => <li key={issue}>{issue}</li>)}
+          </ul>
+        ) : null}
         <h4 className="ts-section">Map defaults</h4>
         <div className="ts-grid">
           <ColourRefInput label="Map marker colour" value={g.maps.markerColour} colours={colours} allowEmpty onChange={(v) => set('maps.markerColour', v)} />

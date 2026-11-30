@@ -484,3 +484,15 @@ describe('map defaults (Task 25 6c)', () => {
     expect(hex).toMatch(/^#[0-9a-f]{6}$/i)
   })
 })
+
+describe('chart contrast checks (Task 25 6c)', () => {
+  it('flags unreadable series and tooltips, passes defaults', async () => {
+    const { chartContrastIssues } = await import('@/admin/views/themeStyles/editorLogic')
+    const base = sanitizeThemeStyles(null)
+    expect(chartContrastIssues(base)).toEqual([])
+    const bad = { ...base, globals: { ...base.globals, charts: { ...base.globals.charts, series: ['#fefefe', '', '', '', '', ''], tooltipBg: '#ffffff', tooltipText: '#fafafa' } } }
+    const issues = chartContrastIssues(bad)
+    expect(issues.some((i) => i.startsWith('Series 1'))).toBe(true)
+    expect(issues.some((i) => i.startsWith('Tooltip text'))).toBe(true)
+  })
+})
