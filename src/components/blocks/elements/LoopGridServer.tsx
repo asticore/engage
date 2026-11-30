@@ -75,6 +75,7 @@ type Plan = {
   /** Link to another page of this grid. */
   pageHref: (page: number) => string
   pagination: boolean
+  loadMore: boolean
   linkCards: boolean
   columns: number
   display: 'grid' | 'carousel'
@@ -98,6 +99,8 @@ async function planFor(props: P): Promise<Plan | null> {
     // Explicit sources page through their own list, numbered by this grid's param; archive mode uses the archive's page.
     const requested = ownPaging ? (s.pagination ? parsePage(query[s.pageParam]) : 1) : archive?.page ?? 1
     const paged = ownPaging ? paginate(all, requested, s.count) : { items: all, page: 1, pages: 1, total: all.length }
+    // Load more: show every card up to the requested page, so the link only asks for one more step.
+    if (ownPaging && s.pagination && s.loadMore) paged.items = all.slice(0, paged.page * s.count)
     if (paged.items.length === 0) return null
     return {
       blocks,
@@ -109,6 +112,7 @@ async function planFor(props: P): Promise<Plan | null> {
         ? (n: number) => localizeForRequest(loopPageHref(path, query, s.pageParam, n))
         : (n: number) => localizeForRequest(archivePageHref(archive ? archive.basePath : path, n)),
       pagination: s.pagination,
+      loadMore: s.loadMore,
       linkCards: s.linkCards,
       columns: s.columns,
       display: s.display,
@@ -124,7 +128,13 @@ export async function LoopGridElement(props: P): Promise<React.ReactElement | nu
   if (!plan) return null
   // Numbered pager for a fixed source. Inside an archive the archive's own pager (below the page) is used instead.
   const pager =
-    plan.ownPaging && plan.pagination && plan.pages > 1 ? (
+    plan.ownPaging && plan.pagination && plan.loadMore ? (
+      plan.page < plan.pages ? (
+        <nav className="mt-8 flex justify-center" aria-label="Pagination">
+          <Link href={plan.pageHref(plan.page + 1)} rel="next" className="loop-grid__more" scroll={false}>Load more</Link>
+        </nav>
+      ) : null
+    ) : plan.ownPaging && plan.pagination && plan.pages > 1 ? (
       <nav className="mt-8 flex flex-wrap items-center justify-between gap-3" aria-label="Pagination">
         {plan.page > 1 ? <Link href={plan.pageHref(plan.page - 1)} rel="prev">Previous</Link> : <span />}
         <ul className="flex flex-wrap items-center gap-1" style={{ listStyle: 'none', padding: 0, margin: 0 }}>

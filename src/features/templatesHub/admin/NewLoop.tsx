@@ -15,13 +15,13 @@ const panel = 'rounded-[6px] border border-[var(--theme-elevation-150,#cac7d1)] 
  * chosen archive. The same loop can sit on the blog and the shop archive with different settings by running this twice.
  */
 export const NewLoop: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const [form, setForm] = useState({ name: '', source: 'posts', category: '', tag: '', author: '', orderBy: 'newest', count: 9, columns: 3 })
+  const [form, setForm] = useState({ name: '', source: 'posts', category: '', tag: '', author: '', orderBy: 'newest', count: 9, columns: 3, loadMore: false })
   const [blog, setBlog] = useState(true)
   const [shop, setShop] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState<Result | null>(null)
-  const set = (key: string, value: string | number) => setForm((f) => ({ ...f, [key]: value }))
+  const set = (key: string, value: string | number | boolean) => setForm((f) => ({ ...f, [key]: value }))
 
   const create = async () => {
     setBusy(true)
@@ -64,6 +64,7 @@ export const NewLoop: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         {field('Count per page', <input type="number" min={1} max={48} value={form.count} onChange={(e) => set('count', Number(e.target.value))} style={{ width: 90 }} />)}
         {field('Columns', <input type="number" min={1} max={4} value={form.columns} onChange={(e) => set('columns', Number(e.target.value))} style={{ width: 70 }} />)}
       </div>
+      <label style={{ fontSize: 13 }}><input type="checkbox" checked={form.loadMore} onChange={(e) => set('loadMore', e.target.checked)} /> Load more button instead of numbered pages</label>
       <fieldset style={{ border: 0, padding: 0, margin: 0, fontSize: 13 }}>
         <legend>Place on</legend>
         <label><input type="checkbox" checked={blog} onChange={(e) => setBlog(e.target.checked)} /> Blog archive</label>{' '}
