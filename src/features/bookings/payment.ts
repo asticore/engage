@@ -9,6 +9,7 @@ import { getStripeClient } from '@/features/ecommerce/payments/stripeAdapter'
 
 import { HOLD_MINUTES, balanceCentsOf, shownTitle, depositCentsFor, holdActive, paidCentsOf, refundCentsFor, staffRefundCents } from './logic'
 import { confirmationEmail } from './service'
+import { createOrderForBooking, syncOrderPaid, syncOrderRefund } from './orderLink'
 import * as store from './store'
 import { emitBookingEvent } from './webhook'
 
@@ -114,6 +115,7 @@ export async function onBookingPaid(d1: store.D1, engine: Engine, intent: Pick<S
     // The rest of the price, paid online after a deposit. Recorded once; a replay changes nothing.
     if (booking.balanceIntentId === intent.id || booking.status !== 'confirmed') return 'already'
     const recorded = await store.markBalancePaid(d1, id, intent.id, paidCentsOf(booking) + intent.amount_received, now.toISOString())
+    if (recorded) await syncOrderPaid(engine as never, { ...booking, paidCents: paidCentsOf(booking) + intent.amount_received })
     return recorded ? 'balance-paid' : 'already'
   }
   if (booking.status !== 'pending_payment') {
@@ -137,6 +139,7 @@ export async function onBookingPaid(d1: store.D1, engine: Engine, intent: Pick<S
     if (locale) await loadStrings(locale)
     await emitBookingEvent('booking.made', { ...booking, status: 'confirmed' }, shownTitle(type, ''))
     const taxCents = await taxInside(engine, booking.amountCents)
+    await createOrderForBooking(d1, engine as never, { ...booking, status: 'confirmed', paymentIntentId: intent.id, paidCents: intent.amount_received }, shownTitle(type, t('email.booking.fallbackTitle', locale)), { taxCents, currency: (await loadShopCurrency(engine as never)) || 'AUD' })
     const taxNote = taxCents > 0 ? t('store.booking.taxIncluded', locale, { amount: formatMoney(taxCents, (await loadShopCurrency(engine as never)) || 'AUD') }) : ''
     const mail = confirmationEmail({ ...booking, status: 'confirmed' }, shownTitle(type, t('email.booking.fallbackTitle', locale)), origin, token, site?.siteName || 'Our team', locale, taxNote)
     const { sendEmail } = await import('@/features/email')
@@ -184,6 +187,7 @@ export async function cancelWithRefund(d1: store.D1, engine: Engine, booking: st
       if (!stripe) return { cancelled: false, refundedCents: 0, note: tr('store.manage.refundUnreachable') }
       refunded = await refundAcross(stripe, booking, refunded)
       await store.setRefunded(d1, booking.id, booking.refundedCents + refunded, now.toISOString())
+      await syncOrderRefund(engine as never, booking, booking.refundedCents + refunded)
       note = tr('store.manage.refunded', { amount: formatMoney(refunded, (await loadShopCurrency(engine as never)) || 'AUD') })
     } else {
       note = tr('store.manage.noRefund', { hours: type?.refundHours ?? 24 })
@@ -229,5 +233,6 @@ export async function staffRefund(d1: store.D1, engine: Engine, booking: store.B
   if (sent <= 0) return { ok: false, error: 'The payments on this booking hold nothing more to refund. Check them in your Stripe dashboard.' }
   const total = booking.refundedCents + sent
   await store.setRefunded(d1, booking.id, total, now.toISOString())
+  await syncOrderRefund(engine as never, booking, total)
   return { ok: true, refundedCents: sent, totalRefundedCents: total }
 }

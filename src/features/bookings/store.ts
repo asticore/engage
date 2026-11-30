@@ -33,6 +33,8 @@ export type Booking = {
   refundedCents: number
   paidCents: number
   balanceIntentId: string | null
+  /** The order made for this booking once it was paid (a booking is an order); null before that and for free bookings. */
+  orderId: number | null
   createdAtMs: number
 }
 
@@ -82,6 +84,7 @@ const toBooking = (r: Row): Booking => ({
   refundedCents: Number(r.refunded_cents ?? 0),
   paidCents: Number(r.paid_cents ?? 0),
   balanceIntentId: r.balance_intent_id ? String(r.balance_intent_id) : null,
+  orderId: r.order_id ? Number(r.order_id) : null,
   createdAtMs: r.created_at ? Date.parse(String(r.created_at)) || 0 : 0,
 })
 
@@ -247,6 +250,11 @@ export async function markBalancePaid(d1: D1, id: number, intentId: string, tota
 }
 export async function setRefunded(d1: D1, id: number, refundedCents: number, nowIso: string): Promise<void> {
   await run(d1, 'UPDATE eg_bookings SET refunded_cents = ?1, updated_at = ?2 WHERE id = ?3', refundedCents, nowIso, id)
+}
+/** Links a booking to its order. Only the first link sticks, so a replayed webhook cannot make a second order count. Returns true when this call set it. */
+export async function setOrderId(d1: D1, id: number, orderId: number): Promise<boolean> {
+  const res = await d1.prepare('UPDATE eg_bookings SET order_id = ?1 WHERE id = ?2 AND order_id IS NULL').bind(orderId, id).run()
+  return ((res.meta as { changes?: number } | undefined)?.changes ?? 0) > 0
 }
 /** Unpaid bookings whose hold has run out (still pending_payment). */
 export async function pendingPayment(d1: D1, limit = 200): Promise<Booking[]> {
