@@ -264,17 +264,17 @@
 .dv-swatch {
   width: 0.8rem;
   height: 0.8rem;
-  border-radius: 2px;
+  border-radius: min(var(--eg-chart-radius, 2px), 0.4rem);
   display: inline-block;
 }
 .dv-tooltip {
   position: absolute;
   transform: translate(-50%, calc(-100% - 8px));
   pointer-events: none;
-  background: var(--dv-ink);
-  color: var(--dv-surface);
+  background: var(--eg-chart-tip-bg, var(--dv-ink));
+  color: var(--eg-chart-tip-text, var(--dv-surface));
   padding: 0.3rem 0.5rem;
-  border-radius: 5px;
+  border-radius: var(--eg-chart-radius, 5px);
   font-size: 0.8rem;
   white-space: nowrap;
   z-index: 2;

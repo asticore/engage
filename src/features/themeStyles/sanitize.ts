@@ -358,6 +358,9 @@ export function sanitizeGlobals(input: unknown, colourIds?: ReadonlySet<string>)
     charts: {
       series: Array.from({ length: CHART_SERIES_SLOTS }, (_, i) => ref(rawSeries[i], ids, '')),
       gridColour: ref(ch.gridColour, ids, ''),
+      tooltipBg: ref(ch.tooltipBg, ids, ''),
+      tooltipText: ref(ch.tooltipText, ids, ''),
+      radius: Math.round(sanitizeNumber(ch.radius, 0, 24, d.charts.radius)),
     },
     maps: {
       markerColour: ref(mp.markerColour, ids, ''),
