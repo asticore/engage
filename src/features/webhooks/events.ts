@@ -31,6 +31,7 @@ export const WEBHOOK_EVENTS = [
   'task.assigned',
   'task.commented',
   'task.due',
+  'comment.posted',
 ] as const
 
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number]
@@ -68,6 +69,7 @@ export const EVENT_LABEL_KEYS: Record<WebhookEvent, string> = {
   'task.assigned': 'webhooks.event.task.assigned',
   'task.commented': 'webhooks.event.task.commented',
   'task.due': 'webhooks.event.task.due',
+  'comment.posted': 'webhooks.event.comment.posted',
 }
 
 /** The fields each event may send. `values` on form.submitted is the entry's answers, as the form webhook sends them. */
@@ -98,6 +100,7 @@ export const EVENT_FIELDS: Record<WebhookEvent, readonly string[]> = {
   'task.assigned': ['id', 'boardId', 'title', 'assigneeId', 'dueDate', 'priority', 'createdAt'],
   'task.commented': ['id', 'boardId', 'title', 'assigneeId', 'dueDate', 'priority', 'createdAt'],
   'task.due': ['id', 'boardId', 'title', 'assigneeId', 'dueDate', 'priority', 'createdAt'],
+  'comment.posted': ['id', 'refType', 'refId', 'title', 'parentId', 'name', 'content', 'createdAt'],
 }
 
 /** Keeps only the fields an event allows. Missing fields are left out; `undefined` never reaches the body. */

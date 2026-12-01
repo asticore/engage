@@ -6,7 +6,7 @@ import type { WebhookEvent } from '@/features/webhooks/events'
  * Triggers reuse the site's event names (the same ones webhooks use), so every place that raises an event can notify.
  */
 
-export type NotificationTrigger = Extract<WebhookEvent, 'order.created' | 'order.paid' | 'order.refunded' | 'form.submitted' | 'booking.made' | 'user.registered' | 'content.published' | 'stock.low' | 'course.enrolled' | 'subscription.started' | 'subscription.cancelled' | 'subscription.payment_failed' | 'task.assigned' | 'task.commented' | 'task.due'>
+export type NotificationTrigger = Extract<WebhookEvent, 'order.created' | 'order.paid' | 'order.refunded' | 'form.submitted' | 'booking.made' | 'user.registered' | 'content.published' | 'stock.low' | 'course.enrolled' | 'subscription.started' | 'subscription.cancelled' | 'subscription.payment_failed' | 'task.assigned' | 'task.commented' | 'task.due' | 'comment.posted'>
 
 export const NOTIFICATION_TRIGGERS: { key: NotificationTrigger; label: string; recipients: ('customer' | 'admin' | 'custom')[] }[] = [
   { key: 'order.created', label: 'Order placed', recipients: ['customer', 'admin', 'custom'] },
@@ -25,6 +25,7 @@ export const NOTIFICATION_TRIGGERS: { key: NotificationTrigger; label: string; r
   { key: 'task.assigned', label: 'Task assigned', recipients: ['customer', 'admin', 'custom'] },
   { key: 'task.commented', label: 'Task commented on', recipients: ['customer', 'admin', 'custom'] },
   { key: 'task.due', label: 'Task due soon', recipients: ['customer', 'admin', 'custom'] },
+  { key: 'comment.posted', label: 'Comment posted', recipients: ['admin', 'custom'] },
 ]
 
 export type MergeTag = { tag: string; label: string }
@@ -49,6 +50,7 @@ export const MERGE_TAGS: Record<NotificationTrigger, MergeTag[]> = {
   'subscription.payment_failed': [...COMMON, { tag: 'subscription_id', label: 'Subscription number' }, { tag: 'product_name', label: 'Product' }, { tag: 'customer_email', label: 'Customer email' }, { tag: 'status', label: 'Status' }],
   'task.assigned': [...COMMON, { tag: 'task_title', label: 'Task title' }, { tag: 'board_name', label: 'Board name' }, { tag: 'due_date', label: 'Due date' }, { tag: 'priority', label: 'Priority' }, { tag: 'person', label: 'Person who made the change' }],
   'task.commented': [...COMMON, { tag: 'task_title', label: 'Task title' }, { tag: 'board_name', label: 'Board name' }, { tag: 'due_date', label: 'Due date' }, { tag: 'priority', label: 'Priority' }, { tag: 'person', label: 'Person who made the change' }],
+  'comment.posted': [...COMMON, { tag: 'comment_name', label: 'Commenter name' }, { tag: 'comment_text', label: 'Comment' }, { tag: 'page_title', label: 'Post or page title' }, { tag: 'comment_id', label: 'Comment number' }],
   'task.due': [...COMMON, { tag: 'task_title', label: 'Task title' }, { tag: 'board_name', label: 'Board name' }, { tag: 'due_date', label: 'Due date' }, { tag: 'priority', label: 'Priority' }, { tag: 'person', label: 'Person who made the change' }],
 }
 
@@ -84,6 +86,8 @@ export function notificationValues(event: NotificationTrigger, data: Record<stri
     case 'subscription.cancelled':
     case 'subscription.payment_failed':
       return { ...base, subscription_id: text(data.id), product_name: text(data.productName), customer_email: text(data.customerEmail), status: text(data.status) }
+    case 'comment.posted':
+      return { ...base, comment_name: text(data.name), comment_text: text(data.content), page_title: text(data.title), comment_id: text(data.id) }
     case 'task.assigned':
     case 'task.commented':
     case 'task.due':

@@ -4356,6 +4356,7 @@ const he: UiDictionary = {
   'webhooks.event.task.assigned': 'משימה הוקצתה',
   'webhooks.event.task.commented': 'הוגבה על משימה',
   'webhooks.event.task.due': 'משימה קרובה לתאריך היעד',
+  'webhooks.event.comment.posted': 'Comment posted',
   'webhooks.event.tracking-event.saved': 'אירוע מעקב נשמר',
   'webhooks.event.user.registered': 'חשבון נוצר',
   'webhooks.field.auditActions': 'לשלוח רק את הפעולות האלה (לא חובה)',

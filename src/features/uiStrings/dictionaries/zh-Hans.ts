@@ -4504,6 +4504,7 @@ const zhHans: UiDictionary = {
   "webhooks.event.task.assigned": "任务已分配",
   "webhooks.event.task.commented": "任务有新评论",
   "webhooks.event.task.due": "任务即将到期",
+  "webhooks.event.comment.posted": "Comment posted",
   "tb.archive": "归档",
   "tb.restore": "恢复",
   "tb.showArchived": "显示已归档",

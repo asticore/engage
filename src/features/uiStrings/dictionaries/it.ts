@@ -4505,6 +4505,7 @@ const it: UiDictionary = {
   "webhooks.event.task.assigned": "Attività assegnata",
   "webhooks.event.task.commented": "Attività commentata",
   "webhooks.event.task.due": "Attività in scadenza",
+  "webhooks.event.comment.posted": "Comment posted",
   "tb.archive": "Archivia",
   "tb.restore": "Ripristina",
   "tb.showArchived": "Mostra archiviate",

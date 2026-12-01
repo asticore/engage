@@ -4505,6 +4505,7 @@ const nl: UiDictionary = {
   "webhooks.event.task.assigned": "Taak toegewezen",
   "webhooks.event.task.commented": "Reactie op taak",
   "webhooks.event.task.due": "Taak bijna verlopen",
+  "webhooks.event.comment.posted": "Comment posted",
   "tb.archive": "Archiveren",
   "tb.restore": "Herstellen",
   "tb.showArchived": "Gearchiveerde tonen",

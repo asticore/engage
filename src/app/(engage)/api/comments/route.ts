@@ -4,7 +4,7 @@ import { DEFAULT_FORM_SETTINGS, getFormSettings } from '@/features/forms/setting
 import { NextResponse } from 'next/server'
 
 import { AUTO_HOLD_REPORTS, buildTree, canEditOwn, decideStatus, hashAddress, hitsBlockedWord, isBanned, isClosed, isItemClosed, paginate, REF_TYPES, validateComment, MAX_CONTENT, type RefType } from '@/features/comments/core'
-import { notifyPublished } from '@/features/comments/notify'
+import { emitCommentPosted, notifyPublished } from '@/features/comments/notify'
 import * as store from '@/features/comments/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { authCaptchaRefusal } from '@/features/security/authCaptcha'
@@ -152,6 +152,7 @@ export async function POST(request: Request): Promise<Response> {
       await sendEmail({ to, subject: mail.subject, template: 'comments.moderation', text: mail.text })
     })().catch((): void => undefined)
   }
+  if (finalStatus === 'approved') void emitCommentPosted(d1, { id: newId, refType: type, refId: id, parentId, name, content })
   // Tell the person replied to and the post author when a comment goes up at once. Best effort.
   if (finalStatus === 'approved' && settings.notifyAuthors) {
     const origin = configuredSiteOrigin()

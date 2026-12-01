@@ -4505,6 +4505,7 @@ const ko: UiDictionary = {
   "webhooks.event.task.assigned": "작업 할당됨",
   "webhooks.event.task.commented": "작업에 댓글 달림",
   "webhooks.event.task.due": "작업 마감 임박",
+  "webhooks.event.comment.posted": "Comment posted",
   "tb.archive": "보관",
   "tb.restore": "복원",
   "tb.showArchived": "보관된 항목 표시",
