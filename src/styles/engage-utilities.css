@@ -234,6 +234,7 @@
   .pt-\[calc\(var\(--base\)\*0\.3\)\]{padding-top:calc(var(--base)*0.3)}
   .pt-\[calc\(var\(--base\)\*0\.4\)\]{padding-top:calc(var(--base)*0.4)}
   .pt-\[calc\(var\(--base\)\*0\.5\)\]{padding-top:calc(var(--base)*0.5)}
+  .pt-\[calc\(var\(--base\)\*0\.6\)\]{padding-top:calc(var(--base)*0.6)}
   .pt-\[calc\(var\(--base\)\*1\.5\)\]{padding-top:calc(var(--base)*1.5)}
   .px-\[0\.4rem\]{padding-left:0.4rem;padding-right:0.4rem}
   .px-\[0\.6rem\]{padding-left:0.6rem;padding-right:0.6rem}
