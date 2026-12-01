@@ -2060,6 +2060,14 @@ _Date: 29 Nov 2026 · Original group: Matt request after Task 41_
 
 
 
+#### MED-014 · Media leftovers closed: media tree, AI tagging, backup destinations (1 Dec 2026)
+
+_Date: 1 Dec 2026 · Original group: media cleanup (Matt: cut open tasks)_
+
+**Closed, not built, with reasons.** 14a leftovers (folder drag in the list view, touch drag, old folder dropdown beside the tree, 120 character folder path limit): minor polish, the tree works; the live check for 14a stays in Live checks. 14c WebDAV backup: skipped, S3-compatible endpoints (B2, Wasabi, R2) cover the need. 19c FTP and SFTP backups: a Worker cannot open raw TCP, the screen refuses them with a plain reason (decided 16 Nov 2026). 19d: no third-party image optimisers (Cloudflare Images already converts and compresses) and no KV cache (the Cache API is used); no code change. 14b: AI tagging stays pick-only, it never creates tags, so the tag tree stays yours. 14d follow-ups (tag on upload, more than 200 tags, review step on the bulk bar) are not built: tag on upload spends AI credit on every picture and the model sees only the first 200 tags today (`MAX_TAGS_IN_PROMPT` in `src/app/(engage)/api/admin-media-ai-tags/route.ts`). Raise it as a new task if wanted.
+
+**Where to find it:** `/admin/content/media`
+
 <a id="cat-i18n"></a>
 ### I18N: Languages and translations
 
@@ -4019,6 +4027,10 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 
 
 ## Part 2: Log by date
+
+### 1 Dec 2026
+
+- [MED-014](#med-014) Media leftovers closed: media tree, AI tagging, backup destinations
 
 ### 30 Nov 2026
 - Task 4 leftovers closed (1 Dec 2026): items 41a to 41c built earlier (see above); access helper wiring moved to Task 31 (needs org columns first); bid migration check moved to Task 47; WebDAV backups dropped (not requested); facts editor and permalinks note was stale (queued under the old number).
