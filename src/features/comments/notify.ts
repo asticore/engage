@@ -39,3 +39,16 @@ export async function notifyPublished(
     // A notice that cannot be sent must never undo a published comment.
   }
 }
+
+/** Raises `comment.posted` once a comment is live, so notification rules and webhooks both see it. Best effort. */
+export async function emitCommentPosted(
+  d1: store.D1,
+  c: { id: number; refType: string; refId: number; parentId: number | null; name: string; content: string },
+): Promise<void> {
+  try {
+    const [{ emitWebhookEvent }, info] = await Promise.all([import('@/features/webhooks/emit'), store.refInfo(d1, c.refType, c.refId)])
+    await emitWebhookEvent('comment.posted', { id: c.id, refType: c.refType, refId: c.refId, title: info.title, parentId: c.parentId, name: c.name, content: c.content.slice(0, 500), createdAt: new Date().toISOString() })
+  } catch {
+    // An event that cannot be raised must never undo a published comment.
+  }
+}

@@ -4505,6 +4505,7 @@ const ru: UiDictionary = {
   "webhooks.event.task.assigned": "Задача назначена",
   "webhooks.event.task.commented": "Комментарий к задаче",
   "webhooks.event.task.due": "Срок задачи скоро",
+  "webhooks.event.comment.posted": "Comment posted",
   "tb.archive": "В архив",
   "tb.restore": "Восстановить",
   "tb.showArchived": "Показать архив",

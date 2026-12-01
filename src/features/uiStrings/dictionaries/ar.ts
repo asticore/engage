@@ -4505,6 +4505,7 @@ const ar: UiDictionary = {
   "webhooks.event.task.assigned": "تم تعيين المهمة",
   "webhooks.event.task.commented": "تم التعليق على المهمة",
   "webhooks.event.task.due": "المهمة مستحقة قريبًا",
+  "webhooks.event.comment.posted": "Comment posted",
   "tb.archive": "أرشفة",
   "tb.restore": "استعادة",
   "tb.showArchived": "عرض المؤرشفة",

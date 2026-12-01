@@ -235,3 +235,17 @@ describe('activity log options (19i)', () => {
     expect(data.ip).toBe('1.2.3.4')
   })
 })
+
+describe('comment.posted event (task 24)', () => {
+  it('is a webhook event and a notification trigger with merge tags', async () => {
+    expect(WEBHOOK_EVENTS).toContain('comment.posted')
+    expect(EVENT_LABEL_KEYS['comment.posted']).toBe('webhooks.event.comment.posted')
+    const { notificationValues, MERGE_TAGS } = await import('@/features/notifications/triggers')
+    expect(MERGE_TAGS['comment.posted'].map((t) => t.tag)).toContain('comment_text')
+    const v = notificationValues('comment.posted', { id: 4, name: 'Sam', content: 'Hi', title: 'Post' }, 'Site')
+    expect(v).toMatchObject({ comment_name: 'Sam', comment_text: 'Hi', page_title: 'Post', comment_id: '4' })
+  })
+  it('sends only allowed fields', () => {
+    expect(pickEventFields('comment.posted', { id: 1, name: 'Sam', content: 'Hi', email: 'x@y.z' })).toEqual({ id: 1, name: 'Sam', content: 'Hi' })
+  })
+})

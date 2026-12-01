@@ -4505,6 +4505,7 @@ const hi: UiDictionary = {
   "webhooks.event.task.assigned": "कार्य सौंपा गया",
   "webhooks.event.task.commented": "कार्य पर टिप्पणी की गई",
   "webhooks.event.task.due": "कार्य की समय सीमा नज़दीक है",
+  "webhooks.event.comment.posted": "Comment posted",
   "tb.archive": "संग्रहित करें",
   "tb.restore": "पुनर्स्थापित करें",
   "tb.showArchived": "संग्रहित दिखाएँ",

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 
 import { getAdminContext } from '@/admin/auth'
 import { cleanSettings, COMMENT_STATUSES, MAX_CONTENT, REF_TYPES, setItemClosed, type CommentStatus, type RefType } from '@/features/comments/core'
-import { notifyPublished } from '@/features/comments/notify'
+import { emitCommentPosted, notifyPublished } from '@/features/comments/notify'
 import * as store from '@/features/comments/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { adminRequestRefusal } from '@/features/forms/origin'
@@ -65,6 +65,7 @@ export async function POST(request: Request): Promise<Response> {
     const before = body.status === 'approved' ? await store.getMany(d1, picked) : []
     await store.setStatus(d1, picked, body.status as CommentStatus, now)
     await logStep(g.context.user as { id?: number | string; email?: string }, `Comments set to ${String(body.status)}: ${picked.slice(0, 20).join(', ')}${picked.length > 20 ? ` and ${picked.length - 20} more` : ''}`)
+    for (const c of before.filter((r) => r.status !== 'approved').slice(0, 20)) await emitCommentPosted(d1, c)
     // Comments approved here, that were not up before, tell the person replied to and the post author.
     const origin = configuredSiteOrigin()
     if (origin && before.length > 0 && (await store.getSettings(d1)).notifyAuthors) {

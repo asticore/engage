@@ -4505,6 +4505,7 @@ const ja: UiDictionary = {
   "webhooks.event.task.assigned": "タスクを割り当て",
   "webhooks.event.task.commented": "タスクにコメント",
   "webhooks.event.task.due": "タスクの期限が近い",
+  "webhooks.event.comment.posted": "Comment posted",
   "tb.archive": "アーカイブ",
   "tb.restore": "復元",
   "tb.showArchived": "アーカイブを表示",

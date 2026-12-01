@@ -4612,6 +4612,7 @@ export const UI_STRING_SOURCE = {
   "webhooks.event.task.assigned": "Task assigned",
   "webhooks.event.task.commented": "Task commented on",
   "webhooks.event.task.due": "Task due soon",
+  "webhooks.event.comment.posted": "Comment posted",
   "tb.archive": "Archive",
   "tb.restore": "Restore",
   "tb.showArchived": "Show archived",
