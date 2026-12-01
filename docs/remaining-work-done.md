@@ -5495,3 +5495,4 @@ Risks: Google OAuth verification and re-consent for sensitive scopes (vendor pro
 - **Decision waiting on Matt:** Bookings (closed Task 6, the Bookings plan appendix below): pick the first phase (proposed Phase 1, appointments) and answer the 14 questions at the end of the plan; it then becomes a numbered task.
 
 - Access helper (moved from Task 4, parked 1 Dec 2026): use `src/features/organizations/access.ts` in the shop orders list, form submissions and approval requests once each has organisation and team columns.
+- Task 32 Memberships and shipping follow-ups (closed 1 Dec 2026): 13a dunning and 13b carrier tracking built earlier, live checks sit in Task 47. 13c (StarTrack, Couriers Please, Shippit rates and labels) parked in Future ideas: needs carrier test accounts from Matt.
