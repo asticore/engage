@@ -190,7 +190,7 @@ export function parseHoursText(textValue: string): { ok: true; rules: Rule[] } |
 /** Opening times back to editable text, one line per window. */
 export const hoursToText = (rules: Rule[]): string => rules.map((r) => `${DAY_NAMES[r.weekday]} ${r.start}-${r.end}`).join('\n')
 
-export function parseResourceInput(raw: unknown): { ok: true; value: { title: string; timeZone: string; active: boolean; staffEmail?: string } } | { ok: false; error: string } {
+export function parseResourceInput(raw: unknown): { ok: true; value: { title: string; timeZone: string; active: boolean; staffEmail?: string; isPublic?: boolean } } | { ok: false; error: string } {
   const r = (raw ?? {}) as Record<string, unknown>
   const title = text(r.title, 120)
   if (!title) return { ok: false, error: 'Give the person or place a name.' }
@@ -205,7 +205,7 @@ export function parseResourceInput(raw: unknown): { ok: true; value: { title: st
     staffEmail = r.staffEmail.trim().toLowerCase().slice(0, 200)
     if (staffEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(staffEmail)) return { ok: false, error: 'Enter a full email address for the staff login, or leave it blank.' }
   }
-  return { ok: true, value: { title, timeZone, active: r.active !== false, ...(staffEmail !== undefined ? { staffEmail } : {}) } }
+  return { ok: true, value: { title, timeZone, active: r.active !== false, ...(staffEmail !== undefined ? { staffEmail } : {}), ...(typeof r.isPublic === 'boolean' ? { isPublic: r.isPublic } : {}) } }
 }
 
 /** A paid booking is held for at least this long while the customer pays (each type can ask for longer, up to a day). Stripe's own minimum for a Checkout Session is 30 minutes. */

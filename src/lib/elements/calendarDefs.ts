@@ -3,8 +3,8 @@ import type { ElementDef } from './registry'
 const opt = (pairs: [string, string][]) => pairs.map(([value, label]) => ({ label, value }))
 
 /**
- * Calendar (34c): a public events calendar placeable on any page. Backed by the Events collection. Categories
- * come from keyword rules (no extra database field) and tags from #hashtags in the title or summary.
+ * Calendar (34c): a public events calendar placeable on any page. Backed by the Events collection. Category, tags and time zone come from the event's own
+ * fields; events with an empty Category or Tags use keyword rules and #hashtags in the title or summary.
  */
 export const CALENDAR_ELEMENTS: ElementDef[] = [
   {
@@ -26,8 +26,9 @@ export const CALENDAR_ELEMENTS: ElementDef[] = [
       { name: 'colorByCategory', label: 'Colour events by category', type: 'checkbox' },
       { name: 'showFilters', label: 'Show category and tag filters', type: 'checkbox' },
       { name: 'showSubscribe', label: 'Show the Subscribe link (ICS feed)', type: 'checkbox' },
+      { name: 'showBookings', label: 'Show bookings', type: 'checkbox', helpText: 'Adds booked times of the people or places marked "Show on the public calendar" in Bookings. Shows only the booking name, time and person or place, never customer details.' },
     ],
-    defaultProps: () => ({ views: 'month\nweek\nagenda\nlist', defaultView: 'month', firstDay: '1', hours: '12', density: 'comfortable', timeZone: '', categories: '', defaultCategory: 'Events', accent: '#2e3192', textColor: '', background: '', fontFamily: '', colorByCategory: true, showFilters: true, showSubscribe: true }),
+    defaultProps: () => ({ views: 'month\nweek\nagenda\nlist', defaultView: 'month', firstDay: '1', hours: '12', density: 'comfortable', timeZone: '', categories: '', defaultCategory: 'Events', accent: '#2e3192', textColor: '', background: '', fontFamily: '', colorByCategory: true, showFilters: true, showSubscribe: true, showBookings: false }),
   },
   {
     type: 'timeline-feed', label: 'Timeline from events or posts', icon: String.fromCodePoint(0x1f4c6), category: 'media',

@@ -5005,6 +5005,14 @@ const ru: UiDictionary = {
   'bulkCreate.batchLine': 'Черновиков: {count}',
   'bulkCreate.undone': 'Отменено',
   'bulkCreate.undo': 'Отменить',
+  "bookings.admin.publicOnCalendar": "Показывать в публичном календаре (только название брони, время и человек или место, данные клиентов не показываются)",
+  "calendar.embed.title": "Встроить на другой сайт",
+  "calendar.embed.snippet": "Вставьте это на другом сайте",
+  "calendar.embed.origins": "Сайты, которым разрешено показывать календарь (один адрес в строке)",
+  "calendar.embed.note": "Календарь во фрейме смогут показывать только сайты из этого списка. Оставьте поле пустым, чтобы не разрешать ни один.",
+  "calendar.embed.save": "Сохранить сайты",
+  "calendar.embed.saved": "Сайты сохранены.",
+  "calendar.embed.error": "Не удалось сохранить. Попробуйте снова.",
 }
 
 export default ru

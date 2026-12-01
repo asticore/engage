@@ -5004,6 +5004,14 @@ const zhHans: UiDictionary = {
   'bulkCreate.batchLine': '{count} 个草稿',
   'bulkCreate.undone': '已撤销',
   'bulkCreate.undo': '撤销',
+  "bookings.admin.publicOnCalendar": "在公开日历上显示（仅显示预订名称、时间以及人员或地点，绝不显示客户信息）",
+  "calendar.embed.title": "嵌入到其他网站",
+  "calendar.embed.snippet": "将此代码粘贴到其他网站上",
+  "calendar.embed.origins": "允许显示日历的网站（每行一个地址）",
+  "calendar.embed.note": "只有此处列出的网站可以在框架中显示日历。留空则不允许任何网站。",
+  "calendar.embed.save": "保存网站",
+  "calendar.embed.saved": "网站已保存。",
+  "calendar.embed.error": "无法保存，请重试。",
 }
 
 export default zhHans

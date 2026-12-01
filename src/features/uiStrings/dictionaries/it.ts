@@ -5005,6 +5005,14 @@ const it: UiDictionary = {
   'bulkCreate.batchLine': '{count} bozze',
   'bulkCreate.undone': 'Annullato',
   'bulkCreate.undo': 'Annulla',
+  "bookings.admin.publicOnCalendar": "Mostra nel calendario pubblico (solo nome della prenotazione, orario e persona o luogo, mai i dati del cliente)",
+  "calendar.embed.title": "Incorpora in un altro sito",
+  "calendar.embed.snippet": "Incolla questo nell'altro sito web",
+  "calendar.embed.origins": "Siti web autorizzati a mostrare il calendario (un indirizzo per riga)",
+  "calendar.embed.note": "Solo i siti web elencati qui possono mostrare il calendario in un frame. Lascia la casella vuota per non consentirne nessuno.",
+  "calendar.embed.save": "Salva siti web",
+  "calendar.embed.saved": "Siti web salvati.",
+  "calendar.embed.error": "Impossibile salvare. Riprova.",
 }
 
 export default it

@@ -5005,6 +5005,14 @@ const ko: UiDictionary = {
   'bulkCreate.batchLine': '초안 {count}개',
   'bulkCreate.undone': '실행 취소됨',
   'bulkCreate.undo': '실행 취소',
+  "bookings.admin.publicOnCalendar": "공개 캘린더에 표시 (예약 이름, 시간, 담당자 또는 장소만 표시되며 고객 정보는 절대 표시되지 않음)",
+  "calendar.embed.title": "다른 사이트에 삽입",
+  "calendar.embed.snippet": "다른 웹사이트에 이것을 붙여넣으세요",
+  "calendar.embed.origins": "캘린더 표시를 허용할 웹사이트 (줄마다 주소 하나)",
+  "calendar.embed.note": "여기에 나열된 웹사이트만 프레임에서 캘린더를 표시할 수 있습니다. 허용할 곳이 없으면 상자를 비워 두세요.",
+  "calendar.embed.save": "웹사이트 저장",
+  "calendar.embed.saved": "웹사이트가 저장되었습니다.",
+  "calendar.embed.error": "저장할 수 없습니다. 다시 시도하세요.",
 }
 
 export default ko

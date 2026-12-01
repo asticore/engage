@@ -5005,6 +5005,14 @@ const ja: UiDictionary = {
   'bulkCreate.batchLine': '{count} 件の下書き',
   'bulkCreate.undone': '元に戻しました',
   'bulkCreate.undo': '元に戻す',
+  "bookings.admin.publicOnCalendar": "公開カレンダーに表示する（予約名、時間、担当者または場所のみ表示され、顧客情報は表示されません）",
+  "calendar.embed.title": "別のサイトに埋め込む",
+  "calendar.embed.snippet": "これを別のウェブサイトに貼り付けてください",
+  "calendar.embed.origins": "カレンダーの表示を許可するウェブサイト（1行に1つのアドレス）",
+  "calendar.embed.note": "ここに記載されたウェブサイトのみがフレーム内でカレンダーを表示できます。空欄のままにすると、どのサイトも許可されません。",
+  "calendar.embed.save": "ウェブサイトを保存",
+  "calendar.embed.saved": "ウェブサイトを保存しました。",
+  "calendar.embed.error": "保存できませんでした。もう一度お試しください。",
 }
 
 export default ja

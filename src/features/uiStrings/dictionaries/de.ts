@@ -5006,6 +5006,14 @@ const de: UiDictionary = {
   'bulkCreate.batchLine': '{count} Entwürfe',
   'bulkCreate.undone': 'Rückgängig gemacht',
   'bulkCreate.undo': 'Rückgängig',
+  "bookings.admin.publicOnCalendar": "Im öffentlichen Kalender anzeigen (nur Buchungsname, Zeit und Person oder Ort, niemals Kundendaten)",
+  "calendar.embed.title": "Auf einer anderen Website einbetten",
+  "calendar.embed.snippet": "Dies auf der anderen Website einfügen",
+  "calendar.embed.origins": "Websites, die den Kalender anzeigen dürfen (eine Adresse pro Zeile)",
+  "calendar.embed.note": "Nur die hier aufgeführten Websites können den Kalender in einem Frame anzeigen. Lassen Sie das Feld leer, um keine zuzulassen.",
+  "calendar.embed.save": "Websites speichern",
+  "calendar.embed.saved": "Websites gespeichert.",
+  "calendar.embed.error": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
 }
 
 export default de

@@ -15,7 +15,14 @@ export type CalEvent = {
   category: string
   color: string
   tags: string[]
+  /** IANA zone the event is shown in. Empty uses the calendar's own zone. */
+  timeZone?: string
+  /** Where the event comes from. Empty or 'events' is a normal event; 'booking' is a booked slot (no event page). */
+  source?: string
 }
+
+/** Choices in the Events "Category" field. */
+export const EVENT_CATEGORIES: readonly string[] = ['Conference', 'Workshop', 'Webinar', 'Meetup', 'Class', 'Concert', 'Festival', 'Sale', 'Community', 'Other']
 
 export type CategoryRule = { keyword: string; category: string; color: string }
 
@@ -47,6 +54,25 @@ export function categorise(title: string, summary: string, rules: CategoryRule[]
   const hay = `${title} ${summary}`.toLowerCase()
   const hit = rules.find((r) => hay.includes(r.keyword))
   return hit ? { category: hit.category, color: hit.color || fallback.color } : fallback
+}
+
+/** The category set on an event wins. Its colour is the one a rule gives that category name, else the fallback. An empty field uses the keyword rules. */
+export function resolveCategory(field: unknown, title: string, summary: string, rules: CategoryRule[], fallback: { category: string; color: string }): { category: string; color: string } {
+  const set = typeof field === 'string' ? field.trim() : ''
+  if (!set) return categorise(title, summary, rules, fallback)
+  const rule = rules.find((r) => r.category.toLowerCase() === set.toLowerCase())
+  return { category: set, color: rule?.color || fallback.color }
+}
+
+/** Tags set on an event (array of `{ name }` rows or plain strings), lower case, de-duplicated. An empty list uses #hashtags in the title and summary. */
+export function resolveTags(field: unknown, text: string): string[] {
+  const set = new Set<string>()
+  for (const row of Array.isArray(field) ? field : []) {
+    const name = typeof row === 'string' ? row : row && typeof row === 'object' ? (row as { name?: unknown }).name : ''
+    const tag = typeof name === 'string' ? name.trim().replace(/^#/, '').toLowerCase() : ''
+    if (tag) set.add(tag)
+  }
+  return set.size ? [...set] : extractTags(text)
 }
 
 export function filterEvents(events: CalEvent[], f: { category?: string; tag?: string; q?: string }): CalEvent[] {
@@ -103,8 +129,9 @@ export function monthGrid(year: number, month: number, firstDay: number): string
 export function eventsOnDay(events: CalEvent[], day: string, timeZone?: string): CalEvent[] {
   return events
     .filter((e) => {
-      const s = dayKeyIn(e.start, timeZone)
-      const en = dayKeyIn(e.end, timeZone) || s
+      const zone = e.timeZone || timeZone
+      const s = dayKeyIn(e.start, zone)
+      const en = dayKeyIn(e.end, zone) || s
       return s <= day && day <= (en >= s ? en : s)
     })
     .sort((a, b) => a.start.localeCompare(b.start))
@@ -118,7 +145,7 @@ export function googleCalendarUrl(e: CalEvent, origin: string): string {
     action: 'TEMPLATE',
     text: e.title,
     dates: `${gcalStamp(new Date(e.start).toISOString())}/${gcalStamp(new Date(e.end || e.start).toISOString())}`,
-    details: `${e.summary}${e.summary ? '\n\n' : ''}${origin}/events/${e.slug}`.trim(),
+    details: e.source === 'booking' ? e.summary : `${e.summary}${e.summary ? '\n\n' : ''}${origin}/events/${e.slug}`.trim(),
   })
   if (e.venue) p.set('location', e.venue)
   return `https://calendar.google.com/calendar/render?${p.toString()}`

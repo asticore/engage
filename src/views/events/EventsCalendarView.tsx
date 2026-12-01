@@ -3,6 +3,8 @@ import { adminCollectionPath } from '@/admin/adminPaths'
 import Link from 'next/link'
 import type { Engine, EngineRequest } from '@/engine'
 
+import { CalendarEmbedPanel } from './CalendarEmbedPanel'
+
 interface EventsListData {
   docs: Array<Record<string, unknown>>
   page?: number
@@ -89,6 +91,9 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
   const { collectionConfig, data, hasCreatePermission, newDocumentURL, engine, searchParams, user, embedded } = props
   const adminRoute = await getAdminRoot()
   const slug = collectionConfig?.slug ?? 'events'
+
+  const siteSettings = (await engine?.findGlobal({ slug: 'site-settings', depth: 0 }).catch((): null => null)) as { calendar?: { embedOrigins?: string | null } } | null
+  const embedPanel = <CalendarEmbedPanel initialOrigins={siteSettings?.calendar?.embedOrigins ?? ''} />
 
   const sp = searchParams ?? {}
   const strParam = (key: string): string | undefined => {
@@ -203,6 +208,7 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
     return (
       <div className="flex flex-col gap-[calc(var(--base)*1.25)] px-[var(--gutter-h)] pt-[calc(var(--base)*1.5)] pb-[calc(var(--base)*3)]">
         {header(totalCount)}
+        {embedPanel}
         <div className="flex flex-wrap items-center justify-between gap-[var(--base)]">
           {modeTabs}
           <div className="flex items-center gap-[calc(var(--base)*0.5)]">
@@ -291,6 +297,7 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
   return (
     <div className="flex flex-col gap-[calc(var(--base)*1.25)] px-[var(--gutter-h)] pt-[calc(var(--base)*1.5)] pb-[calc(var(--base)*3)]">
       {header(totalDocs)}
+      {embedPanel}
 
       <div className="flex flex-wrap items-center justify-between gap-[var(--base)]">
         {modeTabs}

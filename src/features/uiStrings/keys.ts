@@ -5056,6 +5056,14 @@ export const UI_STRING_SOURCE = {
   "bulkCreate.batchLine": "{count} drafts",
   "bulkCreate.undone": "Undone",
   "bulkCreate.undo": "Undo",
+  "bookings.admin.publicOnCalendar": "Show on the public calendar (only the booking name, time and person or place appear, never customer details)",
+  "calendar.embed.title": "Embed on another site",
+  "calendar.embed.snippet": "Paste this on the other website",
+  "calendar.embed.origins": "Websites allowed to show the calendar (one address per line)",
+  "calendar.embed.note": "Only the websites listed here can show the calendar in a frame. Leave the box empty to allow none.",
+  "calendar.embed.save": "Save websites",
+  "calendar.embed.saved": "Websites saved.",
+  "calendar.embed.error": "Could not save. Try again.",
 } as const
 
 export type UiStringKey = keyof typeof UI_STRING_SOURCE

@@ -8,7 +8,7 @@ type Row = Record<string, unknown>
 const all = async (d1: D1, sql: string, ...args: unknown[]): Promise<Row[]> => (await d1.prepare(sql).bind(...args).all<Row>()).results
 const run = (d1: D1, sql: string, ...args: unknown[]) => d1.prepare(sql).bind(...args).run()
 
-export type Resource = { id: number; title: string; timeZone: string; active: boolean; staffEmail: string }
+export type Resource = { id: number; title: string; timeZone: string; active: boolean; staffEmail: string; isPublic: boolean }
 export type BookingType = TypeInput & { id: number }
 export type Booking = {
   id: number
@@ -38,7 +38,7 @@ export type Booking = {
   createdAtMs: number
 }
 
-const toResource = (r: Row): Resource => ({ id: Number(r.id), title: String(r.title ?? ''), timeZone: String(r.time_zone ?? 'Australia/Sydney'), active: Number(r.active) !== 0, staffEmail: String(r.staff_email ?? '') })
+const toResource = (r: Row): Resource => ({ id: Number(r.id), title: String(r.title ?? ''), timeZone: String(r.time_zone ?? 'Australia/Sydney'), active: Number(r.active) !== 0, staffEmail: String(r.staff_email ?? ''), isPublic: Number(r.is_public ?? 0) !== 0 })
 const toType = (r: Row): BookingType => ({
   id: Number(r.id),
   title: String(r.title ?? ''),
@@ -95,12 +95,14 @@ export async function getResource(d1: D1, id: number): Promise<Resource | null> 
   const rows = await all(d1, 'SELECT * FROM eg_booking_resources WHERE id = ?1', id)
   return rows[0] ? toResource(rows[0]) : null
 }
-export async function saveResource(d1: D1, id: number | null, input: { title: string; timeZone: string; active: boolean; staffEmail?: string }, nowIso: string): Promise<void> {
+export async function saveResource(d1: D1, id: number | null, input: { title: string; timeZone: string; active: boolean; staffEmail?: string; isPublic?: boolean }, nowIso: string): Promise<void> {
   // staffEmail undefined leaves the saved link alone (the on/off button does not send it).
   if (id) {
     await run(d1, 'UPDATE eg_booking_resources SET title=?1, time_zone=?2, active=?3, updated_at=?4 WHERE id=?5', input.title, input.timeZone, input.active ? 1 : 0, nowIso, id)
     if (input.staffEmail !== undefined) await run(d1, 'UPDATE eg_booking_resources SET staff_email=?1 WHERE id=?2', input.staffEmail, id)
-  } else await run(d1, 'INSERT INTO eg_booking_resources (title, time_zone, active, updated_at, created_at, staff_email) VALUES (?1,?2,?3,?4,?4,?5)', input.title, input.timeZone, input.active ? 1 : 0, nowIso, input.staffEmail ?? '')
+    // isPublic undefined leaves the saved choice alone, like staffEmail.
+    if (input.isPublic !== undefined) await run(d1, 'UPDATE eg_booking_resources SET is_public=?1 WHERE id=?2', input.isPublic ? 1 : 0, id)
+  } else await run(d1, 'INSERT INTO eg_booking_resources (title, time_zone, active, updated_at, created_at, staff_email, is_public) VALUES (?1,?2,?3,?4,?4,?5,?6)', input.title, input.timeZone, input.active ? 1 : 0, nowIso, input.staffEmail ?? '', input.isPublic ? 1 : 0)
 }
 export async function deleteResource(d1: D1, id: number): Promise<void> {
   await run(d1, 'DELETE FROM eg_booking_hours WHERE resource_id = ?1', id)

@@ -152,6 +152,7 @@ export default async function EventPage({
     ? []
     : tierViews.map((view) => ({ name: view.name, label: tierOptionLabel(view, { soldOut: tierText.soldOut, left: leftText }), soldOut: view.soldOut }))
 
+  const eventZone = (event as { timeZone?: string | null }).timeZone || ''
   const body = (
     <div className="page-shell">
       <PageJsonLd collection="events" doc={event} path={`/events/${slug}`} />
@@ -164,7 +165,7 @@ export default async function EventPage({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div>
           <span className="text-xs uppercase text-accent">
-            {formatDateTime(event.startDate, details)}
+            {formatDateTime(event.startDate, eventZone ? { ...details, timezone: eventZone } : details)}{eventZone ? ` (${eventZone.replace(/_/g, ' ')})` : ''}
           </span>
           <h1 className="text-4xl">{event.title}</h1>
           {event.location?.venueName && <p className="font-medium">{event.location.venueName}</p>}

@@ -5005,6 +5005,14 @@ const nl: UiDictionary = {
   'bulkCreate.batchLine': '{count} concepten',
   'bulkCreate.undone': 'Ongedaan gemaakt',
   'bulkCreate.undo': 'Ongedaan maken',
+  "bookings.admin.publicOnCalendar": "Tonen in de openbare agenda (alleen de naam van de boeking, het tijdstip en de persoon of plaats, nooit klantgegevens)",
+  "calendar.embed.title": "Insluiten op een andere site",
+  "calendar.embed.snippet": "Plak dit op de andere website",
+  "calendar.embed.origins": "Websites die de agenda mogen tonen (één adres per regel)",
+  "calendar.embed.note": "Alleen de hier vermelde websites kunnen de agenda in een frame tonen. Laat het vak leeg om geen enkele site toe te staan.",
+  "calendar.embed.save": "Websites opslaan",
+  "calendar.embed.saved": "Websites opgeslagen.",
+  "calendar.embed.error": "Opslaan mislukt. Probeer het opnieuw.",
 }
 
 export default nl
