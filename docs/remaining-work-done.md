@@ -2772,6 +2772,8 @@ _Date: 26 Nov 2026_
 
 **Task 15 34h6 (26 Nov 2026).** Releases: a named bundle of pages, posts, events, courses and products that go live together. On the Scheduled tasks screen, the Releases card creates a release (name, optional go-live time in UTC), adds documents by type and id, and has Publish now, Undo release and Delete. Publishing is all or nothing: if any item fails, the ones already published are put back and the release stays open with a note. Undo returns each item to how it was before (items already live stay live). A release with a time is published by the existing five-minute scheduled publishing job. Publishing goes through the engine, so the usual publish hooks and page snapshots run. Tables `eg_releases` and `eg_release_items` are created on first use. Code: `src/features/releases/{core,store,run}.ts`, `api/admin-releases/route.ts`, `ReleasesCard.tsx`, `ScheduledTasksView.tsx`, `cron/jobs.ts`; tests `tests/int/releases-34h6.int.spec.ts`. Not done: approval rules are not applied to release items yet.
 
+**Approval gate and sidebar line (1 Dec 2026).** A release item cannot publish while its document still needs approval: the release stays open with the approval message and nothing changes. Each page, post, event, course or product edit screen shows a read-only "In release: <name> (<status>)" box to admins (13 languages); undone releases are left out. Live check: Task 47 (34h6b).
+
 **Where to find it:** Admin > Scheduled tasks > Releases
 
 #### SEO-026 · Redirect popup when an address changes (built 23 Nov 2026)
@@ -3227,6 +3229,11 @@ _Date: 28 Nov 2026_
 
 **Where to find it:** Visual editor > selected block > Design > Effects (scrolling effects, entrance off), Background and Hover (gradient stops, image on hover), Dividers, Advanced (transform)
 
+<a id="bld-098"></a>
+#### BLD-098 · Task 15 34h3 Reusable section properties (1 Dec 2026)
+
+Built on the section inputs from BLD-054 (no second system, no new column): a **Section properties** item in the editor's More menu on a reusable section opens a dialog where you pick a value that is in the section now, give it a key, label and type (text, link, picture, colour, number, choice), and it becomes `{{param:key}}` plus a declaration in the section's `section-params` element. Remove puts the default back. Each use (Reusable section with inputs) shows its inputs with the source default, per-input reset and a new **Reset all properties** button; the master is never changed and styles stay shared. Pure helpers `addParamsToBlocks`, `removeParamFromBlocks`, `resolveReusable`, `listExposableValues` in `src/lib/sectionParams.ts`; `ReusablePropertiesDialog.tsx`; 18 `reusable.props.*` strings in all 13 languages. Test: `tests/int/reusable-props.int.spec.ts`. Live check added to Task 47.
+
 <a id="bld-092"></a>
 #### BLD-097 · Task 23 site planner review: questions, connections, overview, themes, wireframes (29 Nov 2026)
 Built: Site planner now asks five first questions (business, goals, audience, brand, pages) with or without an AI key; AI follow-up questions are added and repeats dropped. Connections step (AI key, Google Analytics, Search Console, email, payments, maps): each says what it unlocks, Connect opens the existing screen, connected or skipped is kept on the plan (the AI key shows from the live key check). Site overview with goal, audience, style direction (clean, bold, warm, elegant) and each page's purpose, editable in place. Apply colours to the site writes primary, background, text and muted to Theming after a confirm (other tokens untouched). Wireframe per page drawn from its sections in the plan's colours, with up, down, swap and add section. Plan JSON gained goal, audience, themeId and connections (no migration). Logic in `src/features/sitePlanner/overview.ts`, UI in `PlanOverview.tsx`, `apply-theme` action in `/api/admin-site-planner`, 41 strings in all 13 dictionaries, test `site-planner-overview.int.spec.ts`. Live check in Task 47.
@@ -3387,7 +3394,7 @@ _Date: 23 Nov 2026_
 
 **Where to find it:** Task list items 34h2 to 34h6 in `docs/remaining-work.md`
 
-#### BLD-062 · Task 15 34h4 Shared style classes (1 Dec 2026)
+#### BLD-100 · Task 15 34h4 Shared style classes (1 Dec 2026)
 
 Named style classes saved once in the theme (`classes` in the theme styles document, no migration), emitted as `:root{--eg-cls-<id>-<prop>}` and a doubled `.eg-cls-<id>` rule, so editing a class changes every block using it. Blocks store `styleClass` (class id, validated; unknown ids have no rule so are ignored); the wrapper gets `eg-cls-<id>`. Editor: Style class dropdown and "Create class from this block" (moves the copied settings into the class) in the block's Visibility group. Theme styles has a Style classes tab with usage counts and delete (removes the class from blocks first, via `/api/admin-theme-class-usage`; bounded scan of 200 docs per collection). Properties are limited to a safe list (`CLASS_PROPS`). 13-language strings `themeClass.*`. Code: `src/features/themeStyles/{classFromBlock,classUsage}.ts`, `css.ts`, `sanitize.ts`, `ClassControls.tsx`; tests `tests/int/theme-classes.int.spec.ts`. Live check added to Task 47.
 
@@ -4055,11 +4062,17 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 ---
 
 
+<a id="bld-099"></a>
+#### BLD-099 · Task 15 34h2 Interaction triggers with actions (1 Dec 2026)
+Built: every element has Design > Interactions. Rows pick a Trigger (click, hover, scrolls into view, page scrolled past N px), an Action (show, hide, toggle class, open popup, open tab, scroll to, play effect) and a Target chosen from the page's Anchor IDs (empty = this element). Rows are stored in the design JSON as `interactions` (group `meta`), cleaned by `sanitizeInteractions` in `src/lib/interactions.ts`, which also holds the pure `resolveInteraction`. `StyledBlock` writes `data-eg-ix` and loads `InteractionsRuntimeLazy` only for blocks that have rows, so other pages ship no script; the runtime is `src/components/site/interactions.client.ts`. Targets of Show rows start hidden (class `eg-ix-hidden`); effects are small keyframes in `visibility.css` (off under reduced motion). Popups use the existing popup checkbox, tabs and accordions the existing radios and details. 30 `interactions.*` strings in all 13 dictionaries. Tests: `tests/int/interactions-34h2.int.spec.ts` (sanitiser, resolver, markup, Chromium click hides A and shows B). Live check is in Task 47.
+
 ## Part 2: Log by date
 
 ### 1 Dec 2026
 
-- [BLD-062](#bld-062) Task 15 34h4 Shared style classes
+- [BLD-100](#bld-100) Task 15 34h4 Shared style classes
+- [BLD-098](#bld-098) Task 15 34h3 Reusable section properties
+- [BLD-099](#bld-099) Task 15 34h2 Interactions: trigger and action rows on every element
 - [SEC-056](#sec-056) Task 37 CSP script nonces and Reporting API; Task 37 closed
 - [MED-014](#med-014) Media leftovers closed: media tree, AI tagging, backup destinations
 
@@ -4151,7 +4164,7 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 - [BLD-068](#bld-068) Task 15 34h Oxygen and Storyblok parity check
 - [BLD-063](#bld-063) Task 15 34g Elfsight catalogue sweep
 - [BLD-062](#bld-062) Transform controls as popover groups
-- [BLD-062](#bld-062) Task 15 34h4 Shared style classes
+- [BLD-100](#bld-100) Task 15 34h4 Shared style classes
 - [BLD-061](#bld-061) Task 15 34e Archive filters
 - [BLD-060](#bld-060) Task 12 gradient kinds and second shadow layer (31e part)
 - [BLD-059](#bld-059) Task 12 heading tag choice and per-device text styling (31e part)
