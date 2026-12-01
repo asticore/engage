@@ -168,6 +168,7 @@ export const VisualEditorView: React.FC = () => {
   // Navigator is client-only; the default matches the server render.
   const modLabel = routeReady && /Mac|iPhone|iPad/i.test(navigator.platform || '') ? 'Cmd' : 'Ctrl'
   const [blocks, setBlocks] = useState<SectionNode[]>([])
+  const pageAnchors = useMemo(() => collectAnchors(blocks), [blocks])
   const [docTitle, setDocTitle] = useState('')
   // Opened from the site planner (Fill this page with AI): the planned page's brief, and the next planned page to fill.
   const [plannerFill, setPlannerFill] = useState<PlannerFill | null>(null)
@@ -1892,7 +1893,6 @@ export const VisualEditorView: React.FC = () => {
     )
   }
 
-  const pageAnchors = useMemo(() => collectAnchors(blocks), [blocks])
   const settingLockState = { locks: settingLocks, user: lockUser, templateId: surface?.slug === 'site-templates' && route?.id ? String(route.id) : undefined }
   return (
     <SettingLockCtx.Provider value={settingLockState}>
