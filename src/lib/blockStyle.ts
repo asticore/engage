@@ -9,6 +9,7 @@
  * actually meant to be set.
  */
 
+import { sanitizeInteractions, type Interaction } from './interactions'
 import { BUILT_IN_FONTS, fontStack, sanitizeFamily } from '@/features/fonts/installed'
 import { cleanCountries, cleanDays, cleanDevices, cleanLangs, cleanNameValue, cleanRoles, cleanTime, cleanUrlText, isIsoDate, rulesFromStyle } from '@/lib/visibilityRules'
 
@@ -609,6 +610,8 @@ export type BlockStyle = {
   customCss?: string
   /** Extra wrapper attributes, one `name|value` per line (max 10); validated by sanitizeCustomAttrs(). */
   customAttrs?: string
+  /** Trigger and action rows (click, hover, scroll) that act on other elements; validated by sanitizeInteractions(). */
+  interactions?: Interaction[]
 }
 
 export type BlockPosition = 'static' | 'relative' | 'absolute' | 'fixed' | 'sticky'
@@ -664,6 +667,15 @@ function withSafeAnchor(style: BlockStyle): BlockStyle {
   return rest
 }
 
+/** Interaction rows: only well-formed rows stay, and the key goes when none do. */
+function withSafeInteractions(style: BlockStyle): BlockStyle {
+  if (style.interactions === undefined) return style
+  const clean = sanitizeInteractions(style.interactions)
+  const { interactions: _drop, ...rest } = style
+  void _drop
+  return clean ? { ...rest, interactions: clean } : rest
+}
+
 /** Wrapper link and Read more keys: a safe URL, short plain labels, a clamped height. */
 function withSafeWrapCollapse(style: BlockStyle): BlockStyle {
   const raw = style as Record<string, unknown>
@@ -698,7 +710,7 @@ export function asBlockStyle(value: unknown): BlockStyle {
   // A v2 value with no groups (a stray typed value) reads as {} in readFlatDesign.
   const style = (isDesignV2Raw(value) ? readFlatDesign(value) : value) as BlockStyle
   if (Object.keys(style).length === 0) return EMPTY_STYLE
-  const fx = withSafeWrapCollapse(withSafeAnchor(withSafeUnits(sanitizeBorderShadow(sanitizeRadius(sanitizeTypography(sanitizeVisibility(sanitizeFx(sanitizeSlides(sanitizeBgVideo(style))))))))))
+  const fx = withSafeInteractions(withSafeWrapCollapse(withSafeAnchor(withSafeUnits(sanitizeBorderShadow(sanitizeRadius(sanitizeTypography(sanitizeVisibility(sanitizeFx(sanitizeSlides(sanitizeBgVideo(style)))))))))))
   if (style.tablet === undefined && style.mobile === undefined) return fx
   // Overrides come out of JSON: keep only whitelisted, well-typed keys.
   const { tablet: rawTablet, mobile: rawMobile, ...rest } = fx

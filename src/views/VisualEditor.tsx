@@ -134,6 +134,7 @@ import { canInsertInto, effectiveLock, lockedKeySet, lockKeyOf, lockMapForCanvas
 import { canConvertLegacy, convertLegacyBlock } from './visualEditor/convertLegacy'
 import type { LockUi } from './visualEditor/LockControls'
 import { SettingLockCtx } from './visualEditor/settingLockContext'
+import { PageAnchorsCtx, collectAnchors } from './visualEditor/interactionTargets'
 import { parseSettingLocks, type SettingLock } from '@/features/roles/settingLocks'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
 import { useHydrated } from '@/lib/clientStore'
@@ -1891,9 +1892,11 @@ export const VisualEditorView: React.FC = () => {
     )
   }
 
+  const pageAnchors = useMemo(() => collectAnchors(blocks), [blocks])
   const settingLockState = { locks: settingLocks, user: lockUser, templateId: surface?.slug === 'site-templates' && route?.id ? String(route.id) : undefined }
   return (
     <SettingLockCtx.Provider value={settingLockState}>
+    <PageAnchorsCtx.Provider value={pageAnchors}>
     <div className="ve-root">
       { }
       <style dangerouslySetInnerHTML={{ __html: VISUAL_EDITOR_CSS }} />
@@ -2313,6 +2316,7 @@ export const VisualEditorView: React.FC = () => {
         </div>
       )}
     </div>
+    </PageAnchorsCtx.Provider>
     </SettingLockCtx.Provider>
   )
 }
