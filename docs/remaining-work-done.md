@@ -3397,6 +3397,10 @@ _Date: 23 Nov 2026_
 
 **Where to find it:** Task list items 34h2 to 34h6 in `docs/remaining-work.md`
 
+#### BLD-100 · Task 15 34h4 Shared style classes (1 Dec 2026)
+
+Named style classes saved once in the theme (`classes` in the theme styles document, no migration), emitted as `:root{--eg-cls-<id>-<prop>}` and a doubled `.eg-cls-<id>` rule, so editing a class changes every block using it. Blocks store `styleClass` (class id, validated; unknown ids have no rule so are ignored); the wrapper gets `eg-cls-<id>`. Editor: Style class dropdown and "Create class from this block" (moves the copied settings into the class) in the block's Visibility group. Theme styles has a Style classes tab with usage counts and delete (removes the class from blocks first, via `/api/admin-theme-class-usage`; bounded scan of 200 docs per collection). Properties are limited to a safe list (`CLASS_PROPS`). 13-language strings `themeClass.*`. Code: `src/features/themeStyles/{classFromBlock,classUsage}.ts`, `css.ts`, `sanitize.ts`, `ClassControls.tsx`; tests `tests/int/theme-classes.int.spec.ts`. Live check added to Task 47.
+
 #### BLD-061 · Task 15 34e Archive filters (23 Nov 2026)
 
 _Date: 23 Nov 2026_
@@ -4069,6 +4073,7 @@ Built: every element has Design > Interactions. Rows pick a Trigger (click, hove
 
 ### 1 Dec 2026
 
+- [BLD-100](#bld-100) Task 15 34h4 Shared style classes
 - [BLD-098](#bld-098) Task 15 34h3 Reusable section properties
 - [BLD-099](#bld-099) Task 15 34h2 Interactions: trigger and action rows on every element
 - [SEC-056](#sec-056) Task 37 CSP script nonces and Reporting API; Task 37 closed
@@ -4163,6 +4168,7 @@ Built: every element has Design > Interactions. Rows pick a Trigger (click, hove
 - [BLD-068](#bld-068) Task 15 34h Oxygen and Storyblok parity check
 - [BLD-063](#bld-063) Task 15 34g Elfsight catalogue sweep
 - [BLD-062](#bld-062) Transform controls as popover groups
+- [BLD-100](#bld-100) Task 15 34h4 Shared style classes
 - [BLD-061](#bld-061) Task 15 34e Archive filters
 - [BLD-060](#bld-060) Task 12 gradient kinds and second shadow layer (31e part)
 - [BLD-059](#bld-059) Task 12 heading tag choice and per-device text styling (31e part)

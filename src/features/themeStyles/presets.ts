@@ -92,5 +92,6 @@ export function applyPreset(styles: ThemeStyles, presetData: ThemePresetData): T
     globals: d.globals,
     presets: styles.presets,
     typePresets: styles.typePresets,
+    classes: styles.classes,
   }
 }

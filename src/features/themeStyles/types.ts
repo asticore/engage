@@ -18,6 +18,8 @@ export const SYSTEM_BUTTON_IDS = ['primary', 'secondary'] as const
 export const LIMITS = {
   presets: 12,
   typePresets: 12,
+  classes: 40,
+  classDeclarations: 30,
   customCss: 20000,
   colours: 40,
   typography: 30,
@@ -244,6 +246,29 @@ export type ThemeGlobals = {
   customCss: string
 }
 
+/** CSS properties a style class may set (the safe visual ones). Anything else is dropped. */
+export const CLASS_PROPS = [
+  'color', 'background-color', 'border-color', 'border-width', 'border-style', 'border-radius', 'padding', 'margin',
+  'box-shadow', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'text-align',
+  'text-decoration', 'opacity', 'gap', 'min-height', 'max-width',
+] as const
+export type ClassProp = (typeof CLASS_PROPS)[number]
+
+/**
+ * Shared style class. A block picks one with BlockStyle.styleClass (the class id) and its wrapper gets `eg-cls-<id>`.
+ * Saved once in the theme, so editing a class updates every block that uses it. Declarations are plain
+ * property to value pairs (only CLASS_PROPS, values sanitised).
+ */
+export type ThemeClass = {
+  /** Slug, ^[a-z0-9-]{1,32}$. Never changes after creation: blocks reference it. */
+  id: string
+  name: string
+  /** Same as id. Kept so the CSS name reads `eg-cls-<slug>`. */
+  slug: string
+  kind: 'button' | 'card' | 'other'
+  declarations: Partial<Record<ClassProp, string>>
+}
+
 /** Everything a preset carries (a snapshot of the design, without the presets list itself). */
 export type ThemePresetData = {
   colours: ThemeColour[]
@@ -274,6 +299,8 @@ export type ThemeStyles = {
   presets: ThemePreset[]
   /** Global typography presets, max LIMITS.typePresets. Seeded with DEFAULT_TYPE_PRESETS when the key is absent. */
   typePresets: TypePreset[]
+  /** Shared style classes, max LIMITS.classes. */
+  classes: ThemeClass[]
 }
 
 const colour = (id: SystemColourId, name: string, value: string, darkValue = ''): ThemeColour => ({ id, name, value, darkValue, system: true })
@@ -449,4 +476,5 @@ export const DEFAULT_THEME_STYLES: ThemeStyles = {
   globals: DEFAULT_GLOBALS,
   presets: [],
   typePresets: DEFAULT_TYPE_PRESETS,
+  classes: [],
 }

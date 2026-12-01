@@ -7,7 +7,7 @@ import { fontStack } from '@/features/fonts/installed'
 import type { InstalledFont } from '@/features/fonts/types'
 
 import { sanitizeColourValue, sanitizeCustomCss, sanitizeThemeStyles } from './sanitize'
-import type { BreakpointGlobals, ButtonStyle, ShadowLevel, TableStyle, ThemeGlobals, TypePreset, TypeStyle } from './types'
+import type { BreakpointGlobals, ButtonStyle, ShadowLevel, TableStyle, ThemeClass, ThemeGlobals, TypePreset, TypeStyle } from './types'
 
 type FontMap = ReadonlyMap<string, string>
 
@@ -286,6 +286,27 @@ function buildGlobals(g: ThemeGlobals, saved: boolean): string {
   return out.join('\n')
 }
 
+/**
+ * Shared style classes: `:root{--eg-cls-<id>-<prop>:<value>}` and `.eg-cls-<id>{<prop>:var(--eg-cls-<id>-<prop>)}`.
+ * Editing a class changes the variable, so every block that carries the class follows. The class selector is
+ * doubled (`.eg-cls-a.eg-cls-a`) so it outranks single-class component rules such as `.btn`.
+ */
+export function buildClassesCss(classes: ThemeClass[]): string {
+  const vars: string[] = []
+  const rules: string[] = []
+  for (const c of classes) {
+    if (!/^[a-z0-9-]{1,32}$/.test(c.id)) continue
+    const decls: string[] = []
+    for (const [prop, value] of Object.entries(c.declarations)) {
+      if (!value) continue
+      vars.push(`--eg-cls-${c.id}-${prop}:${value};`)
+      decls.push(`${prop}:var(--eg-cls-${c.id}-${prop});`)
+    }
+    if (decls.length) rules.push(`.eg-cls-${c.id}.eg-cls-${c.id}{${decls.join('')}}`)
+  }
+  return vars.length ? [`:root{${vars.join('')}}`, ...rules].join('\n') : ''
+}
+
 const DEFAULT_TABLE_SELECTORS = ['table.eg-table', '.account-table', '.rich-text table', '.dv-table']
 
 export function buildThemeStylesCss(input: unknown, opts: ThemeStylesCssOptions, extra?: { fonts?: InstalledFont[] }): string {
@@ -332,6 +353,7 @@ export function buildThemeStylesCss(input: unknown, opts: ThemeStylesCssOptions,
   if (saved && def) parts.push(tableRules(def, DEFAULT_TABLE_SELECTORS, styles.globals.breakpoints.mobile))
   for (const t of styles.tables) parts.push(tableRules(t, [`table.eg-table--${t.id}`, `.eg-table--${t.id} > table`], styles.globals.breakpoints.mobile))
 
+  parts.push(buildClassesCss(styles.classes))
   parts.push(buildGlobals(styles.globals, saved))
   if (saved) parts.push(sanitizeCustomCss(styles.globals.customCss))
 
