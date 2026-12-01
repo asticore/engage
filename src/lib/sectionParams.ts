@@ -191,3 +191,73 @@ export function makeParametric<T>(blocks: T, rows: ParamRow[]): { blocks: T; dec
   }
   return { blocks: walk(blocks) as T, decls, replaced }
 }
+
+/**
+ * Reusable section properties (Task 15 / 34h3), in place. Turns values of an existing reusable section into
+ * properties without typing tokens: each row's `find` value becomes `{{param:key}}` wherever it occurs as a whole
+ * string, and the row is added to the section's `section-params` element (made at the top when there is none).
+ * Declarations already there are kept; a new row with a used key replaces the old one. Only a top-level
+ * `section-params` element is edited. Pure: the input is not changed.
+ */
+export function addParamsToBlocks<T extends Record<string, unknown>>(blocks: T[], rows: ParamRow[]): { blocks: T[]; decls: ParamDecl[]; replaced: Record<string, number> } {
+  const isParams = (node: unknown): boolean => isRec(node) && node.blockType === 'element' && node.elementType === PARAMS_ELEMENT
+  const at = blocks.findIndex(isParams)
+  const existing = at >= 0 && isRec(blocks[at].props) ? parseParamDecls((blocks[at].props as Record<string, unknown>).params) : []
+  const rest = blocks.filter((_, i) => i !== at)
+  const made = makeParametric(rest, rows)
+  const newKeys = new Set(made.decls.map((d) => d.key))
+  const decls = parseParamDecls([...existing.filter((d) => !newKeys.has(d.key)), ...made.decls])
+  const node = { ...(at >= 0 ? blocks[at] : { blockType: 'element', elementType: PARAMS_ELEMENT }), props: { ...(at >= 0 && isRec(blocks[at].props) ? (blocks[at].props as Record<string, unknown>) : {}), params: decls } } as unknown as T
+  const next = [...made.blocks]
+  next.splice(at >= 0 ? at : 0, 0, node)
+  return { blocks: next, decls, replaced: made.replaced }
+}
+
+/**
+ * Makes a property ordinary again: each `{{param:key}}` becomes the declared default, and the declaration is removed.
+ * Instances keep their stored value for the key but nothing reads it. Pure.
+ */
+export function removeParamFromBlocks<T extends Record<string, unknown>>(blocks: T[], key: string): T[] {
+  const decls = findParamDecls(blocks)
+  const decl = decls.find((d) => d.key === key)
+  if (!decl) return blocks
+  const filled = applyParams(blocks, { [key]: decl.default ?? '' })
+  return filled.map((node) => {
+    if (isRec(node) && node.blockType === 'element' && node.elementType === PARAMS_ELEMENT) {
+      const props = isRec(node.props) ? node.props : {}
+      return { ...node, props: { ...props, params: decls.filter((d) => d.key !== key) } } as T
+    }
+    return node
+  })
+}
+
+/**
+ * The tree one place that uses a reusable section shows: the master's blocks with each property set from the
+ * instance's `overrides`, else from the declared default. The master is never changed. Same rules as the live render.
+ */
+export function resolveReusable<T extends Record<string, unknown>>(master: T[], overrides: unknown): T[] {
+  const decls = findParamDecls(master)
+  return decls.length > 0 ? applyParams(master, resolveParamValues(decls, overrides)) : master
+}
+
+/** The plain values in a section that can become properties: element text and addresses, and design colours. Deduplicated, in order. */
+export function listExposableValues(blocks: unknown, limit = 60): string[] {
+  const out: string[] = []
+  const add = (v: unknown): void => {
+    if (typeof v !== 'string') return
+    const s = v.trim()
+    if (s !== '' && s.length <= 200 && !s.includes('{{') && !out.includes(s) && out.length < limit) out.push(s)
+  }
+  const visit = (list: unknown, depth: number): void => {
+    if (!Array.isArray(list) || depth > 8) return
+    for (const node of list) {
+      if (!isRec(node)) continue
+      if (node.blockType === 'element' && node.elementType === PARAMS_ELEMENT) continue
+      if (isRec(node.props)) for (const v of Object.values(node.props)) add(v)
+      if (isRec(node.design)) for (const v of Object.values(node.design)) if (typeof v === 'string' && COLOUR_RE.test(v.trim())) add(v)
+      if (Array.isArray(node.columns)) for (const column of node.columns) if (isRec(column)) visit(column.blocks, depth + 1)
+    }
+  }
+  visit(blocks, 0)
+  return out
+}
