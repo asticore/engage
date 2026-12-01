@@ -115,6 +115,7 @@ const zhHans: UiDictionary = {
   'edit.revisions': '修订',
   'edit.details': '详细信息',
   'edit.review': '审核',
+  'release.inRelease': '所在发布',
   'edit.author': '作者',
   'edit.pageType': '页面类型',
   'edit.lastModified': '最后修改',

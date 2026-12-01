@@ -116,6 +116,7 @@ const ko: UiDictionary = {
   'edit.revisions': '변경 기록',
   'edit.details': '세부 정보',
   'edit.review': '검토',
+  'release.inRelease': '릴리스에 포함됨',
   'edit.author': '작성자',
   'edit.pageType': '페이지 유형',
   'edit.lastModified': '마지막 수정',

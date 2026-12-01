@@ -116,6 +116,7 @@ const hi: UiDictionary = {
   'edit.revisions': 'संशोधन',
   'edit.details': 'विवरण',
   'edit.review': 'समीक्षा',
+  'release.inRelease': 'रिलीज़ में',
   'edit.author': 'लेखक',
   'edit.pageType': 'पृष्ठ प्रकार',
   'edit.lastModified': 'अंतिम संशोधन',

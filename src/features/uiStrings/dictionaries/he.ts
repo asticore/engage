@@ -1057,6 +1057,7 @@ const he: UiDictionary = {
   'edit.restoreAndPublish': 'שחזור ופרסום',
   'edit.restoreAsDraft': 'שחזור כטיוטה',
   'edit.review': 'סקירה',
+  'release.inRelease': 'בגרסה',
   'edit.revisions': 'גרסאות',
   'edit.sameAsCurrent': 'זהה לנוכחית',
   'edit.saveDraft': 'שמירת טיוטה',

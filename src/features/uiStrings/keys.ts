@@ -125,6 +125,7 @@ export const UI_STRING_SOURCE = {
   'edit.revisions': 'Revisions',
   'edit.details': 'Details',
   'edit.review': 'Review',
+  'release.inRelease': 'In release',
   'edit.author': 'Author',
   'edit.pageType': 'Page type',
   'edit.lastModified': 'Last modified',
