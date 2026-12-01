@@ -5151,6 +5151,15 @@ Order is by value over effort. None overlaps VE-01..VE-15. All follow the Catalo
 3. Scroll effects (item 4): is "no effect in Firefox until it ships timeline support" acceptable?
 
 
+<a id="elm-015"></a>
+#### ELM-015 · Task 15 closed: 34g2 decision, all elements stay in engage
+
+_Date: 1 Dec 2026 · Original group: Task 15 (was Task 34)_
+
+**Task 15 closed 1 Dec 2026.** Built parts (34c2, 34d2, 34h2, 34h3, 34h4, 34h6b) are in this file. 34g2 decided by Matt: engage-templates holds snippets and examples (several widgets combined so people can search and insert), not single widgets. So QR code, PDF viewer, floating action button, poll, timeline-feed, 3D model viewer and product configurator all stay in engage core. Nothing is removed from the registry. Sales and social proof popups, Trustpilot and Tripadvisor sources: not queued for engage-templates; build them in engage if wanted later.
+
+**Where to find it:** live checks in Task 47 (Task 15 lines)
+
 ## Appendix: Events and tickets audit (closed Task 1, moved from remaining-work.md 22 Nov 2026)
 ### Events and tickets audit (Task 5, 9 Nov 2026)
 
