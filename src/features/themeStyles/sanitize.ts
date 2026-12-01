@@ -11,11 +11,14 @@ import {
   DEFAULT_TABLES,
   DEFAULT_TYPE_PRESETS,
   DEFAULT_TYPOGRAPHY,
+  CLASS_PROPS,
   LIMITS,
   SYSTEM_BUTTON_IDS,
   SYSTEM_COLOUR_IDS,
   SYSTEM_TYPE_IDS,
   type ButtonStyle,
+  type ClassProp,
+  type ThemeClass,
   type ThemeGlobals,
   type ThemePreset,
   type ThemePresetData,
@@ -491,11 +494,52 @@ export function sanitizeTypePresets(input: unknown): TypePreset[] {
   return out
 }
 
+const CLASS_VALUE = /^[#a-zA-Z0-9 .,%()/_+-]{1,120}$/
+const CLASS_KINDS: readonly ThemeClass['kind'][] = ['button', 'card', 'other']
+
+/** One class declaration value: plain tokens only, no url(), no expression(), no quotes, braces or semicolons. */
+export function sanitizeClassValue(v: unknown): string {
+  if (typeof v === 'number' && Number.isFinite(v)) return String(v)
+  if (typeof v !== 'string') return ''
+  const s = v.trim()
+  if (!CLASS_VALUE.test(s) || /url\(|expression\(|javascript:|@import/i.test(s)) return ''
+  return s
+}
+
+/** Shared style classes. Absent or bad input gives []. Duplicate ids, bad ids and unknown properties are dropped. */
+export function sanitizeThemeClasses(input: unknown): ThemeClass[] {
+  if (!Array.isArray(input)) return []
+  const out: ThemeClass[] = []
+  const seen = new Set<string>()
+  for (const raw of input) {
+    if (out.length >= LIMITS.classes) break
+    const rec = asRecord(raw)
+    const id = typeof rec.id === 'string' && SLUG.test(rec.id) ? rec.id : ''
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    const decl = asRecord(rec.declarations)
+    const declarations: Partial<Record<ClassProp, string>> = {}
+    let count = 0
+    for (const prop of CLASS_PROPS) {
+      if (count >= LIMITS.classDeclarations) break
+      const value = sanitizeClassValue(decl[prop])
+      if (value) {
+        declarations[prop] = value
+        count += 1
+      }
+    }
+    const name = typeof rec.name === 'string' && rec.name.trim() ? rec.name.trim().slice(0, LIMITS.name) : id
+    const kind = CLASS_KINDS.includes(rec.kind as ThemeClass['kind']) ? (rec.kind as ThemeClass['kind']) : 'other'
+    out.push({ id, name, slug: id, kind, declarations })
+  }
+  return out
+}
+
 /** Rebuilds the whole document field by field. Never throws. */
 export function sanitizeThemeStyles(input: unknown): ThemeStyles {
   try {
     const root = asRecord(input)
-    return { version: 1, ...sanitizePresetData(root), presets: sanitizePresets(root.presets), typePresets: sanitizeTypePresets(root.typePresets) }
+    return { version: 1, ...sanitizePresetData(root), presets: sanitizePresets(root.presets), typePresets: sanitizeTypePresets(root.typePresets), classes: sanitizeThemeClasses(root.classes) }
   } catch {
     return structuredClone({
       version: 1,
@@ -507,6 +551,7 @@ export function sanitizeThemeStyles(input: unknown): ThemeStyles {
       globals: DEFAULT_GLOBALS,
       presets: [],
       typePresets: DEFAULT_TYPE_PRESETS,
+      classes: [],
     }) as ThemeStyles
   }
 }

@@ -67,7 +67,7 @@ export const GROUP_KEYS: Record<string, readonly string[]> = {
     'filterGrayscale', 'filterHue', 'maskShape', 'maskImageUrl', 'maskImageSize', 'maskImagePosition', 'maskImageRepeat', 'blobMorphSpeed', 'cssClasses', 'customCss', 'customAttrs',
   ],
   conditions: ['showFrom', 'showUntil', 'showAuth', 'showRoles', 'showUrl', 'showDays', 'showFromTime', 'showUntilTime', 'showLang', 'showDevices', 'showParam', 'showCookie', 'showCountry', 'showCart', 'showOrdered'],
-  visibility: ['hide', 'hideOnMobile', 'hideOnDesktop', 'anchorId', 'customClass', 'wrapLink', 'wrapLinkNewTab', 'wrapLinkNoFollow', 'wrapLinkSponsored', 'wrapLinkUgc', 'wrapLinkLabel', 'collapseHeight', 'collapseMore', 'collapseLess'],
+  visibility: ['hide', 'hideOnMobile', 'hideOnDesktop', 'anchorId', 'customClass', 'styleClass', 'wrapLink', 'wrapLinkNewTab', 'wrapLinkNoFollow', 'wrapLinkSponsored', 'wrapLinkUgc', 'wrapLinkLabel', 'collapseHeight', 'collapseMore', 'collapseLess'],
   interactions: ['interactions'],
 }
 

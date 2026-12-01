@@ -9,6 +9,7 @@ import type { ThemeStyles } from '@/features/themeStyles/types'
 import './google-connection.css'
 import './themeStyles/themeStyles.css'
 import { ButtonControls } from './themeStyles/ButtonControls'
+import { ClassControls } from './themeStyles/ClassControls'
 import { ColourControls } from './themeStyles/ColourControls'
 import { LayoutControls } from './themeStyles/LayoutControls'
 import { PresetControls } from './themeStyles/PresetControls'
@@ -30,6 +31,7 @@ const TABS: ReadonlyArray<{ key: TabKey; label: string }> = [
   { key: 'buttons', label: 'Buttons' },
   { key: 'tables', label: 'Tables' },
   { key: 'layout', label: 'Layout and forms' },
+  { key: 'classes', label: 'Style classes' },
   { key: 'presets', label: 'Presets' },
   { key: 'domains', label: 'Domains' },
   { key: 'clone', label: 'Clone a site' },
@@ -118,7 +120,7 @@ export function ThemeStylesClient({ initialStyles, saved, fonts }: Props) {
       <div className="ts-toolbar">
         <ThemeTour saved={saved} />
         <button type="button" className="ts-btn ts-btn--primary" disabled={busy || !dirty} onClick={save}>{busy ? 'Saving...' : 'Save changes'}</button>
-        {tab !== 'presets' && tab !== 'domains' && tab !== 'clone' && <button type="button" className="ts-btn" disabled={busy} onClick={reset}>Reset this tab to defaults</button>}
+        {tab !== 'classes' && tab !== 'presets' && tab !== 'domains' && tab !== 'clone' && <button type="button" className="ts-btn" disabled={busy} onClick={reset}>Reset this tab to defaults</button>}
         <span className="ts-toolbar__spacer" />
         <button type="button" className="ts-btn" onClick={exportJson}>Export</button>
         <button type="button" className="ts-btn" onClick={() => fileRef.current?.click()}>Import</button>
@@ -146,6 +148,7 @@ export function ThemeStylesClient({ initialStyles, saved, fonts }: Props) {
               {tab === 'buttons' && <ButtonControls buttons={styles.buttons} colours={styles.colours} onChange={(buttons) => setStyles({ ...styles, buttons })} />}
               {tab === 'tables' && <TableControls styles={styles} colours={styles.colours} onChange={setStyles} />}
               {tab === 'layout' && <LayoutControls styles={styles} onChange={setStyles} />}
+              {tab === 'classes' && <ClassControls classes={styles.classes} onChange={(classes) => setStyles({ ...styles, classes })} />}
               {tab === 'domains' && <DomainThemeControls styles={styles} />}
               {tab === 'clone' && <CloneThemeControls styles={styles} onChange={setStyles} onNotice={(text) => setNotice({ tone: 'warn', text })} />}
               {tab === 'presets' && <PresetControls styles={styles} onChange={setStyles} onNotice={(text) => setNotice({ tone: 'warn', text })} />}

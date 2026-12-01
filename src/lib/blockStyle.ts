@@ -480,6 +480,8 @@ export type BlockStyle = {
 
   // Advanced
   customClass?: string
+  /** Shared style class id (theme styles, ^[a-z0-9-]{1,32}$). The wrapper gets class eg-cls-<id>. An unknown id is ignored. */
+  styleClass?: string
   /** Global typography preset id (theme styles, ^[a-z0-9-]{1,32}$). The wrapper gets class tp-<id>. */
   typePreset?: string
   anchorId?: string
@@ -971,9 +973,10 @@ function sanitizeBorderShadow(style: BlockStyle): BlockStyle {
 }
 
 const TYPE_PRESET_ID = /^[a-z0-9-]{1,32}$/
+export const STYLE_CLASS_ID = /^[a-z0-9-]{1,32}$/
 
 const TYPO_KEYS = [
-  'typePreset', 'fontSize', 'fontSizeUnit', 'fontWeight', 'lineHeight', 'letterSpacing', 'letterSpacingUnit',
+  'typePreset', 'styleClass', 'fontSize', 'fontSizeUnit', 'fontWeight', 'lineHeight', 'letterSpacing', 'letterSpacingUnit',
   'textTransform', 'fontStyle', 'textDecoration', 'wordSpacing', 'textShadow',
   'textStrokeWidth', 'textStrokeColor', 'textShadowX', 'textShadowY', 'textShadowBlur', 'textShadowColor',
   'hoverTextShadowX', 'hoverTextShadowY', 'hoverTextShadowBlur', 'hoverTextShadowColor',
@@ -1026,6 +1029,7 @@ function sanitizeTypography(style: BlockStyle): BlockStyle {
   num('tfFlipY', 0, 1, Math.round)
   for (const k of ['textStrokeColor', 'textShadowColor', 'hoverTextShadowColor']) if (raw[k] !== undefined && sanitizeColor(raw[k]) === undefined) delete out[k]
   if (raw.typePreset !== undefined && !(typeof raw.typePreset === 'string' && TYPE_PRESET_ID.test(raw.typePreset))) delete out.typePreset
+  if (raw.styleClass !== undefined && !(typeof raw.styleClass === 'string' && STYLE_CLASS_ID.test(raw.styleClass))) delete out.styleClass
   return out as BlockStyle
 }
 
@@ -2056,6 +2060,7 @@ export function blockStyleClasses(style: BlockStyle): string {
     style.bgType === 'image' ? 'be-block--has-bg-image' : null,
     isNum(style.minHeight) || isNum(style.tablet?.minHeight) || isNum(style.mobile?.minHeight) ? 'be-block--minh' : null,
     style.typePreset && TYPE_PRESET_ID.test(style.typePreset) ? `tp-${style.typePreset}` : null,
+    style.styleClass && STYLE_CLASS_ID.test(style.styleClass) ? `eg-cls-${style.styleClass}` : null,
     style.customClass || null,
   ]
     .filter(Boolean)

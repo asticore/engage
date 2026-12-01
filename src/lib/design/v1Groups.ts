@@ -261,6 +261,7 @@ export const V1_GROUP_OF = {
   hideOnMobile: 'visibility',
   hideOnDesktop: 'visibility',
   customClass: 'meta',
+  styleClass: 'meta',
   anchorId: 'meta',
   wrapLink: 'meta',
   wrapLinkNewTab: 'meta',
