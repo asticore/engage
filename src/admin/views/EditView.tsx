@@ -17,6 +17,8 @@ import { EditTabs } from './EditTabs'
 import { isDefaultAdminEmail } from '@/features/security/defaultAdmin'
 import { passwordChangeIsDue } from '@/features/security/passwordCheck'
 import { AccountCredentials } from '@/admin/ui/AccountCredentials'
+import { cleanCollection } from '@/features/releases/core'
+import { relDb, releasesForDoc } from '@/features/releases/store'
 import { getAdminUi } from '@/admin/i18n/serverUi'
 import { bulkPermissions, isBulkCollection } from '@/features/editScreens/authors'
 import { actionRefusal } from '@/features/editScreens/bulk'
@@ -137,7 +139,14 @@ export async function EditView({ collectionSlug, id }: { collectionSlug: string;
 
   const trackAuthorship = collection.fields.some((f) => 'name' in f && f.name === 'createdBy')
 
+  // Releases that hold this document (admins only, read-only line in the sidebar). A failure just hides the line.
+  const inReleases =
+    id !== undefined && context.isAdmin && cleanCollection(collectionSlug)
+      ? await relDb().then((db) => releasesForDoc(db, collectionSlug, Number(id))).catch((): Array<{ name: string; status: string }> => [])
+      : []
+
   const panel: DocumentPanelInfo = {
+    inReleases,
     canCreate: Boolean(canCreate),
     canDelete: Boolean(canDelete),
     canPreview: id !== undefined && (collectionSlug === 'pages' || collectionSlug === 'posts'),

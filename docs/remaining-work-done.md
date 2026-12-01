@@ -2772,6 +2772,8 @@ _Date: 26 Nov 2026_
 
 **Task 15 34h6 (26 Nov 2026).** Releases: a named bundle of pages, posts, events, courses and products that go live together. On the Scheduled tasks screen, the Releases card creates a release (name, optional go-live time in UTC), adds documents by type and id, and has Publish now, Undo release and Delete. Publishing is all or nothing: if any item fails, the ones already published are put back and the release stays open with a note. Undo returns each item to how it was before (items already live stay live). A release with a time is published by the existing five-minute scheduled publishing job. Publishing goes through the engine, so the usual publish hooks and page snapshots run. Tables `eg_releases` and `eg_release_items` are created on first use. Code: `src/features/releases/{core,store,run}.ts`, `api/admin-releases/route.ts`, `ReleasesCard.tsx`, `ScheduledTasksView.tsx`, `cron/jobs.ts`; tests `tests/int/releases-34h6.int.spec.ts`. Not done: approval rules are not applied to release items yet.
 
+**Approval gate and sidebar line (1 Dec 2026).** A release item cannot publish while its document still needs approval: the release stays open with the approval message and nothing changes. Each page, post, event, course or product edit screen shows a read-only "In release: <name> (<status>)" box to admins (13 languages); undone releases are left out. Live check: Task 47 (34h6b).
+
 **Where to find it:** Admin > Scheduled tasks > Releases
 
 #### SEO-026 · Redirect popup when an address changes (built 23 Nov 2026)
@@ -4059,11 +4061,16 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 ---
 
 
+<a id="bld-099"></a>
+#### BLD-099 · Task 15 34h2 Interaction triggers with actions (1 Dec 2026)
+Built: every element has Design > Interactions. Rows pick a Trigger (click, hover, scrolls into view, page scrolled past N px), an Action (show, hide, toggle class, open popup, open tab, scroll to, play effect) and a Target chosen from the page's Anchor IDs (empty = this element). Rows are stored in the design JSON as `interactions` (group `meta`), cleaned by `sanitizeInteractions` in `src/lib/interactions.ts`, which also holds the pure `resolveInteraction`. `StyledBlock` writes `data-eg-ix` and loads `InteractionsRuntimeLazy` only for blocks that have rows, so other pages ship no script; the runtime is `src/components/site/interactions.client.ts`. Targets of Show rows start hidden (class `eg-ix-hidden`); effects are small keyframes in `visibility.css` (off under reduced motion). Popups use the existing popup checkbox, tabs and accordions the existing radios and details. 30 `interactions.*` strings in all 13 dictionaries. Tests: `tests/int/interactions-34h2.int.spec.ts` (sanitiser, resolver, markup, Chromium click hides A and shows B). Live check is in Task 47.
+
 ## Part 2: Log by date
 
 ### 1 Dec 2026
 
 - [BLD-098](#bld-098) Task 15 34h3 Reusable section properties
+- [BLD-099](#bld-099) Task 15 34h2 Interactions: trigger and action rows on every element
 - [SEC-056](#sec-056) Task 37 CSP script nonces and Reporting API; Task 37 closed
 - [MED-014](#med-014) Media leftovers closed: media tree, AI tagging, backup destinations
 

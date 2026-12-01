@@ -14,6 +14,7 @@ export async function relDb(): Promise<RelD1> {
     ensured = (async () => {
       await d1.prepare("CREATE TABLE IF NOT EXISTS eg_releases (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, publish_at TEXT, status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL, done_at TEXT, note TEXT)").bind().run()
       await d1.prepare('CREATE TABLE IF NOT EXISTS eg_release_items (release_id INTEGER NOT NULL, collection TEXT NOT NULL, doc_id INTEGER NOT NULL, before TEXT, PRIMARY KEY (release_id, collection, doc_id))').bind().run()
+      await d1.prepare('CREATE INDEX IF NOT EXISTS eg_release_items_doc ON eg_release_items (collection, doc_id)').bind().run()
     })().catch((error: unknown): never => {
       ensured = null
       throw error
@@ -57,4 +58,10 @@ export async function removeItem(db: RelD1, id: number, collection: string, docI
 }
 export async function recordBefore(db: RelD1, id: number, collection: string, docId: number, before: 'draft' | 'published'): Promise<void> {
   await db.prepare('UPDATE eg_release_items SET before = ?4 WHERE release_id = ?1 AND collection = ?2 AND doc_id = ?3').bind(id, collection, docId, before).run()
+}
+
+/** Releases that hold this document (undone ones excluded), for the document sidebar. */
+export async function releasesForDoc(db: RelD1, collection: string, docId: number): Promise<Array<{ name: string; status: ReleaseStatus }>> {
+  const rows = (await db.prepare("SELECT r.name AS name, r.status AS status FROM eg_release_items i JOIN eg_releases r ON r.id = i.release_id WHERE i.collection = ?1 AND i.doc_id = ?2 AND r.status != 'undone' ORDER BY r.id DESC").bind(collection, docId).all<{ name: string; status: ReleaseStatus }>()).results ?? []
+  return rows
 }

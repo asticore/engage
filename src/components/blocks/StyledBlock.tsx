@@ -30,6 +30,7 @@ import { BgVideo } from './BgVideo'
 import ParticlesBackground from './ParticlesLazy'
 import PointerFxLazy from './PointerFxLazy'
 import VisibilityGateLazy from './VisibilityGateLazy'
+import InteractionsRuntimeLazy from '@/components/site/InteractionsRuntimeLazy'
 import { needsClientGate, rulesFromStyle } from '@/lib/visibilityRules'
 
 /**
@@ -75,8 +76,10 @@ export const StyledBlock: React.FC<{
       style={{ ...blockStyleToCss(parsed), ...blockFxVars(parsed) }}
       data-eg-cond={rules ? JSON.stringify(rules) : undefined}
       data-eg-hold={rules && needsClientGate(rules) ? '' : undefined}
+      data-eg-ix={parsed.interactions ? JSON.stringify(parsed.interactions) : undefined}
     >
       {rules && <VisibilityGateLazy />}
+      {parsed.interactions && <InteractionsRuntimeLazy />}
       {mediaCss && <style dangerouslySetInnerHTML={{ __html: mediaCss }} />}
       {parsed.parallax === 'background' && parsed.bgType === 'image' && parsed.bgImageUrl && (
         <div className="be-fx be-fx--parbg" aria-hidden="true" style={{ backgroundImage: `url(${parsed.bgImageUrl})` }} />
