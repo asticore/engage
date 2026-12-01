@@ -74,6 +74,7 @@ import { translatableSource } from '@/features/multilingual/translatableFields'
 import { localeLabel } from '@/features/multilingual/locales'
 import { pageAvailability, pageSettingsPatch, readPageSettings, validatePageSettings, type PageSettings } from './visualEditor/pageSettings'
 import { SaveAsTemplateDialog } from './visualEditor/SaveAsTemplate'
+import { ReusablePropertiesDialog } from './visualEditor/ReusablePropertiesDialog'
 import { VISUAL_EDITOR_CSS } from './visualEditor/visualEditor.styles'
 import { NAVIGATOR_CSS } from './visualEditor/navigator.styles'
 import { HISTORY_PANEL_CSS } from './visualEditor/historyPanel.styles'
@@ -257,6 +258,7 @@ export const VisualEditorView: React.FC = () => {
   const [roleChoices, setRoleChoices] = useState<string[]>(['editor', 'viewer'])
   const [lockNotice, setLockNotice] = useState<string | null>(null)
   const [saveTemplateOpen, setSaveTemplateOpen] = useState(false)
+  const [reusablePropsOpen, setReusablePropsOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
   const [finderOpen, setFinderOpen] = useState(false)
   const [templateToast, setTemplateToast] = useState<string | null>(null)
@@ -2011,6 +2013,7 @@ export const VisualEditorView: React.FC = () => {
               { key: 'clearCache', label: t('ve.top.clearCache'), onSelect: () => void clearSiteCache() },
               { key: 'shortcuts', label: t('ve.shortcuts.title'), onSelect: () => setHelpOpen(true) },
               { key: 'import', label: t('ve.top.importExport'), onSelect: () => setImportOpen(true) },
+              ...(surface?.slug === 'reusable-sections' ? [{ key: 'reusableProps', label: t('ve.top.reusableProps'), onSelect: () => setReusablePropsOpen(true) }] : []),
               ...(formMode ? [] : [{ key: 'template', label: t('ve.top.saveAsTemplate'), onSelect: () => setSaveTemplateOpen(true), disabled: blocks.length === 0 }]),
             ]}
           />
@@ -2278,6 +2281,7 @@ export const VisualEditorView: React.FC = () => {
       {structureTarget && (
         <StructurePicker inner={structureTarget.containerPath.length > 0} onPick={insertStructure} onCancel={() => setStructureTarget(null)} />
       )}
+      {reusablePropsOpen && <ReusablePropertiesDialog blocks={blocks} onApply={(change) => void applyBlocks(change, 'reusable-props', 'Section properties')} onClose={() => setReusablePropsOpen(false)} />}
       {saveTemplateOpen && (
         <SaveAsTemplateDialog
           pageBlocks={blocks}

@@ -3227,6 +3227,11 @@ _Date: 28 Nov 2026_
 
 **Where to find it:** Visual editor > selected block > Design > Effects (scrolling effects, entrance off), Background and Hover (gradient stops, image on hover), Dividers, Advanced (transform)
 
+<a id="bld-098"></a>
+#### BLD-098 · Task 15 34h3 Reusable section properties (1 Dec 2026)
+
+Built on the section inputs from BLD-054 (no second system, no new column): a **Section properties** item in the editor's More menu on a reusable section opens a dialog where you pick a value that is in the section now, give it a key, label and type (text, link, picture, colour, number, choice), and it becomes `{{param:key}}` plus a declaration in the section's `section-params` element. Remove puts the default back. Each use (Reusable section with inputs) shows its inputs with the source default, per-input reset and a new **Reset all properties** button; the master is never changed and styles stay shared. Pure helpers `addParamsToBlocks`, `removeParamFromBlocks`, `resolveReusable`, `listExposableValues` in `src/lib/sectionParams.ts`; `ReusablePropertiesDialog.tsx`; 18 `reusable.props.*` strings in all 13 languages. Test: `tests/int/reusable-props.int.spec.ts`. Live check added to Task 47.
+
 <a id="bld-092"></a>
 #### BLD-097 · Task 23 site planner review: questions, connections, overview, themes, wireframes (29 Nov 2026)
 Built: Site planner now asks five first questions (business, goals, audience, brand, pages) with or without an AI key; AI follow-up questions are added and repeats dropped. Connections step (AI key, Google Analytics, Search Console, email, payments, maps): each says what it unlocks, Connect opens the existing screen, connected or skipped is kept on the plan (the AI key shows from the live key check). Site overview with goal, audience, style direction (clean, bold, warm, elegant) and each page's purpose, editable in place. Apply colours to the site writes primary, background, text and muted to Theming after a confirm (other tokens untouched). Wireframe per page drawn from its sections in the plan's colours, with up, down, swap and add section. Plan JSON gained goal, audience, themeId and connections (no migration). Logic in `src/features/sitePlanner/overview.ts`, UI in `PlanOverview.tsx`, `apply-theme` action in `/api/admin-site-planner`, 41 strings in all 13 dictionaries, test `site-planner-overview.int.spec.ts`. Live check in Task 47.
@@ -4055,6 +4060,7 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 
 ### 1 Dec 2026
 
+- [BLD-098](#bld-098) Task 15 34h3 Reusable section properties
 - [SEC-056](#sec-056) Task 37 CSP script nonces and Reporting API; Task 37 closed
 - [MED-014](#med-014) Media leftovers closed: media tree, AI tagging, backup destinations
 
