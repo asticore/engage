@@ -4021,6 +4021,7 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 ## Part 2: Log by date
 
 ### 30 Nov 2026
+- Task 4 leftovers closed (1 Dec 2026): items 41a to 41c built earlier (see above); access helper wiring moved to Task 31 (needs org columns first); bid migration check moved to Task 47; WebDAV backups dropped (not requested); facts editor and permalinks note was stale (queued under the old number).
 
 - [STY-020](#sty-020) Task 25 style picks and site defaults for charts, maps and effects
 - [COM-061](#com-061) Task 30 donation extras: monthly toggle, campaign total, tax receipt
