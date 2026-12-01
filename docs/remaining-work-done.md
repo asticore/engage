@@ -11,18 +11,18 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | Code | Category | Entries |
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 18 |
-| [STY](#cat-sty) | Spark, Shine and fonts | 20 |
-| [SEC](#cat-sec) | Security, sign-in and privacy | 54 |
+| [STY](#cat-sty) | Spark, Shine and fonts | 21 |
+| [SEC](#cat-sec) | Security, sign-in and privacy | 56 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
 | [COM](#cat-com) | Commerce and shop | 55 |
 | [FRM](#cat-frm) | Forms, comments and spam | 11 |
 | [MEM](#cat-mem) | Members, companies and portal | 11 |
-| [MED](#cat-med) | Media and files | 12 |
+| [MED](#cat-med) | Media and files | 13 |
 | [I18N](#cat-i18n) | Languages and translations | 17 |
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
-| [BLD](#cat-bld) | Visual builder, templates and elements | 84 |
+| [BLD](#cat-bld) | Visual builder, templates and elements | 85 |
 | [ADM](#cat-adm) | Admin and settings | 40 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
@@ -384,6 +384,15 @@ _Date: 30 Nov 2026 · Original group: Task 25 (was Task 6)_
 **6c Charts, maps and effects (PRs 734, 752, 754, 756 and the translations PR).** Theming > Layout > "Charts and effects" holds site defaults stored in `globals.charts`, `globals.maps` and `globals.effects` (`src/features/themeStyles/types.ts`, sanitised in `sanitize.ts`, emitted in `css.ts`). Charts: six series colours, grid colour, tooltip background and text, corner radius, emitted as `--eg-chart-1..6`, `--eg-chart-grid`, `--eg-chart-tip-bg`, `--eg-chart-tip-text`, `--eg-chart-radius` and used by data view charts with the old colours as fallback. Colours can be theme tokens so they follow light and dark. Contrast warnings (3:1 for series, 4.5:1 for tooltip text, light and dark) show under the fields. Maps: marker colour, size and picture, style, popup background and text, "Maps follow the site dark mode" and a pasted Google style JSON. Order of precedence: the element's own value, then the theme default, then Maps and weather settings. Dark follow swaps the tiles for MapTiler and Mapbox and the filter for OpenStreetMap when `html[data-theme="dark"]`. Google style JSON styles the keyed Google static map only (the plain embed cannot be styled). Effects: speed (percent) and a reduced-motion switch (`--eg-effect-speed`, and an always-reduce rule). Nothing set means the old look. All labels are in the 13 dictionaries (`ly.ce.*`). Tests: `tests/int/theme-styles.int.spec.ts` (defaults, sanitising, CSS output, contrast, map defaults).
 
 **Where to find it:** /admin/theme-styles > Layout > Charts and effects; style picks in Presets > Styles you like; live check in Task 47 (Task 25 line)
+
+<a id="sty-021"></a>
+#### STY-021 · Task 34 accessibility contrast and size: closed leftovers
+
+_Date: 1 Dec 2026 · Original group: Task 34 (was Task 15)_
+
+**Task 34 closed 1 Dec 2026.** The built part is STY-007 and Task 15a above (state contrast tests for admin and Shine). Leftovers closed as not needed now: real picture sampling, one-click apply of the suggested colour, disabled styles in the design panel, dark values of site-specific tokens, and inherited block backgrounds (small gain, large work; reopen as a new task if a real site fails). The full-page contrast crawl moved to Task 47 as a live check.
+
+**Where to find it:** tests/int/state-contrast.int.spec.ts; live check in Task 47 (Task 34 line)
 
 <a id="cat-sec"></a>
 ### SEC: Security, sign-in and privacy
@@ -877,6 +886,22 @@ _Date: 21 Nov 2026_
 **Step-up confirmation for adding administrators (21 Nov 2026).** Giving an account the admin role (create or update) now needs a password or authenticator code entered again in the last ten minutes: the screen `/admin/security/confirm` (Security > Confirm it is you) sets a signed httpOnly cookie (`src/features/security/stepUp.ts`, `confirmIdentityAction`), and the Users `beforeChange` hook `requireStepUpForAdminGrant` refuses with 403 and the screen's address otherwise. Not asked: the first admin, internal calls with no signed-in user. Changing your own password (current password) and turning two-step off or regenerating backup codes (password or code) already re-checked. The old 720 minute session setting moves to 30 days in the earlier migration; other values are kept. Tests: `step-up`.
 
 **Where to find it:** /admin/security/confirm (Confirm it is you), shown when adding an admin role on the Users screen at /admin/other/users
+
+<a id="sec-055"></a>
+#### SEC-055 · Task 38 enterprise sign-in and AI agent access, closed (1 Dec 2026)
+
+_Date: 1 Dec 2026 · Original group: Task 38 (was Task 20)_
+
+**Closed 1 Dec 2026.** SAML, SCIM, OAuth, device authorisation and the MCP endpoint are built (see SEC-008 and the 20a to 20d lines above). The remaining leftovers were extras with no pending need, so they moved to Future ideas in `docs/remaining-work.md` instead of staying open: group role mapping, single sign-on enforcement for every sign-in method, provider sign-out, SAML signing and IdP-initiated sign-in, SCIM bulk and site-wide, a provisioning log, the preview OAuth proxy, token exchange, agent money caps and rates, MCP resources and prompts. No live check needed.
+
+<a id="sec-056"></a>
+#### SEC-056 · CSP script nonces and Reporting API (built 1 Dec 2026)
+
+_Date: 1 Dec 2026_
+
+**CSP script nonces and Reporting API (1 Dec 2026).** The CSP builder has a nonce box: each response gets a fresh nonce used in `script-src` in place of `'unsafe-inline'`, forwarded as the `x-nonce` request header and read by `SpeedHead` and `ABTracker` (`src/features/security/nonce.ts`). Reports also go through the Reporting API (`report-to` and a `Reporting-Endpoints` header) next to `report-uri`. Code: `cspBuilder.ts` (`makeNonce`, `applyNonce`, `builderHeaders`), `headers.ts`, `requestGuard.ts`, tests in `tests/int/csp-builder.int.spec.ts`. No migration. Live check is in Live checks. Task 37 closed: its other leftovers are parked in Future ideas.
+
+**Where to find it:** /admin/settings/security, Content Security Policy builder (nonce box)
 
 <a id="cat-int"></a>
 ### INT: Integrations, API and webhooks
@@ -2060,7 +2085,15 @@ _Date: 29 Nov 2026 · Original group: Matt request after Task 41_
 
 
 
-#### MED-012 · Task 7 company-protected downloads closed (1 Dec 2026)
+#### MED-014 · Media leftovers closed: media tree, AI tagging, backup destinations (1 Dec 2026)
+
+_Date: 1 Dec 2026 · Original group: media cleanup (Matt: cut open tasks)_
+
+**Closed, not built, with reasons.** 14a leftovers (folder drag in the list view, touch drag, old folder dropdown beside the tree, 120 character folder path limit): minor polish, the tree works; the live check for 14a stays in Live checks. 14c WebDAV backup: skipped, S3-compatible endpoints (B2, Wasabi, R2) cover the need. 19c FTP and SFTP backups: a Worker cannot open raw TCP, the screen refuses them with a plain reason (decided 16 Nov 2026). 19d: no third-party image optimisers (Cloudflare Images already converts and compresses) and no KV cache (the Cache API is used); no code change. 14b: AI tagging stays pick-only, it never creates tags, so the tag tree stays yours. 14d follow-ups (tag on upload, more than 200 tags, review step on the bulk bar) are not built: tag on upload spends AI credit on every picture and the model sees only the first 200 tags today (`MAX_TAGS_IN_PROMPT` in `src/app/(engage)/api/admin-media-ai-tags/route.ts`). Raise it as a new task if wanted.
+
+**Where to find it:** `/admin/content/media`
+
+#### MED-015 · Task 7 company-protected downloads closed (1 Dec 2026)
 
 _Date: 1 Dec 2026 · Original group: Task 26 (was Task 7)_
 
@@ -2747,6 +2780,8 @@ _Date: 26 Nov 2026_
 
 **Task 15 34h6 (26 Nov 2026).** Releases: a named bundle of pages, posts, events, courses and products that go live together. On the Scheduled tasks screen, the Releases card creates a release (name, optional go-live time in UTC), adds documents by type and id, and has Publish now, Undo release and Delete. Publishing is all or nothing: if any item fails, the ones already published are put back and the release stays open with a note. Undo returns each item to how it was before (items already live stay live). A release with a time is published by the existing five-minute scheduled publishing job. Publishing goes through the engine, so the usual publish hooks and page snapshots run. Tables `eg_releases` and `eg_release_items` are created on first use. Code: `src/features/releases/{core,store,run}.ts`, `api/admin-releases/route.ts`, `ReleasesCard.tsx`, `ScheduledTasksView.tsx`, `cron/jobs.ts`; tests `tests/int/releases-34h6.int.spec.ts`. Not done: approval rules are not applied to release items yet.
 
+**Approval gate and sidebar line (1 Dec 2026).** A release item cannot publish while its document still needs approval: the release stays open with the approval message and nothing changes. Each page, post, event, course or product edit screen shows a read-only "In release: <name> (<status>)" box to admins (13 languages); undone releases are left out. Live check: Task 47 (34h6b).
+
 **Where to find it:** Admin > Scheduled tasks > Releases
 
 #### SEO-026 · Redirect popup when an address changes (built 23 Nov 2026)
@@ -3202,9 +3237,17 @@ _Date: 28 Nov 2026_
 
 **Where to find it:** Visual editor > selected block > Design > Effects (scrolling effects, entrance off), Background and Hover (gradient stops, image on hover), Dividers, Advanced (transform)
 
+<a id="bld-098"></a>
+#### BLD-098 · Task 15 34h3 Reusable section properties (1 Dec 2026)
+
+Built on the section inputs from BLD-054 (no second system, no new column): a **Section properties** item in the editor's More menu on a reusable section opens a dialog where you pick a value that is in the section now, give it a key, label and type (text, link, picture, colour, number, choice), and it becomes `{{param:key}}` plus a declaration in the section's `section-params` element. Remove puts the default back. Each use (Reusable section with inputs) shows its inputs with the source default, per-input reset and a new **Reset all properties** button; the master is never changed and styles stay shared. Pure helpers `addParamsToBlocks`, `removeParamFromBlocks`, `resolveReusable`, `listExposableValues` in `src/lib/sectionParams.ts`; `ReusablePropertiesDialog.tsx`; 18 `reusable.props.*` strings in all 13 languages. Test: `tests/int/reusable-props.int.spec.ts`. Live check added to Task 47.
+
 <a id="bld-092"></a>
 #### BLD-097 · Task 23 site planner review: questions, connections, overview, themes, wireframes (29 Nov 2026)
 Built: Site planner now asks five first questions (business, goals, audience, brand, pages) with or without an AI key; AI follow-up questions are added and repeats dropped. Connections step (AI key, Google Analytics, Search Console, email, payments, maps): each says what it unlocks, Connect opens the existing screen, connected or skipped is kept on the plan (the AI key shows from the live key check). Site overview with goal, audience, style direction (clean, bold, warm, elegant) and each page's purpose, editable in place. Apply colours to the site writes primary, background, text and muted to Theming after a confirm (other tokens untouched). Wireframe per page drawn from its sections in the plan's colours, with up, down, swap and add section. Plan JSON gained goal, audience, themeId and connections (no migration). Logic in `src/features/sitePlanner/overview.ts`, UI in `PlanOverview.tsx`, `apply-theme` action in `/api/admin-site-planner`, 41 strings in all 13 dictionaries, test `site-planner-overview.int.spec.ts`. Live check in Task 47.
+
+#### BLD-098 · Task 15 34c2 Calendar leftovers: category, tags, time zone, embed, bookings source (1 Dec 2026)
+Built: events have Category (select), Tags (array) and Time zone (select) fields (`Events.ts`); the calendar uses them first and keeps keyword rules and #hashtags only for empty fields (`resolveCategory`, `resolveTags` in `model.ts`); times show in the event's zone on the calendar and event page. `/embed/calendar` page with `frame-ancestors` only for websites listed in Site Settings > Calendar (`embedOrigins`, `decideCalendarEmbedFrame`), plus an Embed on another site panel on the Events screen (`CalendarEmbedPanel.tsx`). Bookings source: Show on the public calendar on a person or place (`is_public`) and Show bookings on the Calendar element; `bookingsToCalEvents` returns only booking name, time and person or place. Migration `20270405_100000_events_category_tags_zone`; 13 language strings. Not built: bookings in the timeline-feed element, Google Calendar as a source (waits on the 34j permission). Code: `src/features/calendar/{model,feed,embedProps}.ts`, `forms/embedFrame.ts`, `embedD1.ts`, `requestGuard.ts`; tests `tests/int/calendar-34c2.int.spec.ts`. Live check: Task 47.
 
 #### BLD-093 · Task 12 field kit patterns: units, Normal | Hover tabs, breakpoints (31h) (28 Nov 2026)
 
@@ -3361,6 +3404,10 @@ _Date: 23 Nov 2026_
 **Task 15 34h (23 Nov 2026).** Checked each line against the code. **Oxygen.** Query loops with conditions: built (loop elements, Archive filter). Design sets and templates: built (Task 14). Code blocks for CSS and JS: built (`embed-code`, `html`, per block custom CSS). Dynamic data: built (dynamic link and image sources, loop context). Spark based effects and reveal: built; click, scroll and hover triggers that run chosen actions: partial, tasked as 34h2. Reusable components: built as reusable sections (`ReusableSections`), without per-instance properties, tasked as 34h3. Shared class and selector styles with CSS variables edited once: partial (theme colours and fonts become variables; no named shared style classes), tasked as 34h4. **Storyblok.** Nestable components with schema: built (sections and elements). Content types and fields: built (`customFields`). Workflow stages: built (`approval`). Version history with compare: built (`VersionsList`, `versionDiff`). Field level translation: built (`multilingual`). Roles, webhooks and REST API: built (`roles`, `webhooks`, `apiBuilder`). Preview links, tags and click-to-edit visual preview: built. Asset manager: built (Task 24). Scheduled publishing: built (`schedule`). **Gaps tasked:** datasources (shared option lists used by select fields) as 34h5, and releases (publish a bundle of changes together) as 34h6.
 
 **Where to find it:** Task list items 34h2 to 34h6 in `docs/remaining-work.md`
+
+#### BLD-100 · Task 15 34h4 Shared style classes (1 Dec 2026)
+
+Named style classes saved once in the theme (`classes` in the theme styles document, no migration), emitted as `:root{--eg-cls-<id>-<prop>}` and a doubled `.eg-cls-<id>` rule, so editing a class changes every block using it. Blocks store `styleClass` (class id, validated; unknown ids have no rule so are ignored); the wrapper gets `eg-cls-<id>`. Editor: Style class dropdown and "Create class from this block" (moves the copied settings into the class) in the block's Visibility group. Theme styles has a Style classes tab with usage counts and delete (removes the class from blocks first, via `/api/admin-theme-class-usage`; bounded scan of 200 docs per collection). Properties are limited to a safe list (`CLASS_PROPS`). 13-language strings `themeClass.*`. Code: `src/features/themeStyles/{classFromBlock,classUsage}.ts`, `css.ts`, `sanitize.ts`, `ClassControls.tsx`; tests `tests/int/theme-classes.int.spec.ts`. Live check added to Task 47.
 
 #### BLD-061 · Task 15 34e Archive filters (23 Nov 2026)
 
@@ -3646,6 +3693,16 @@ Google maps use the keyless embed unless Settings > Maps and weather says the Go
 **Where to find it:** Visual editor > Map element > Settings; visual editor top bar > gear icon
 
 <a id="bld-095"></a>
+#### BLD-098 · Task 15 34d2 Custom elements, product templates, configurator cart hand-off (1 Dec 2026)
+
+_Date: 1 Dec 2026_
+
+Built: (1) **Custom elements.** Settings > Custom elements (administrators only; the engine has no separate owner role) saves Name, HTML, CSS, JavaScript, Props (`key | label | type | default`) and Icon, with a risk notice that must be ticked before JavaScript is saved, JSON Export and Import. The page element `custom-element` (`customElementDefs.ts`, in the library, inert until one is saved) picks one, takes `name = value` lines, and runs in the same sandbox as Embed code (`allow-scripts`, no `allow-same-origin`): the page carries only a hash, and `/embed-frame/<hash>` re-reads the published page and composes the saved code, so a draft or unpublished page never serves the custom JavaScript. Consent is selectable (None for your own code, or marketing, analytics, preferences). (2) **Embed anything** was already in place: `embed-code` accepts a script src, inline script or form snippet with a consent category, and Settings > Front-end files and the consent settings (`headScriptCategory`, `bodyScriptCategory`, `GatedScript`) cover head and footer scripts with a category; no new code was needed. (3) **Product templates.** Settings > Product templates: a name, a condition (one product by id or slug, a category or a tag), a page that holds the layout, CSS (scoped by `scopeCustomCss`) and a sort order; the first enabled match replaces the product page's own blocks (published pages only). A template's scripts come from the Embed code and Custom element elements on its page, not a separate list. The list is a table, `eg_product_templates`, and costs one extra D1 read on the product page (the speed spec cap is now 11). (4) **Configurator cart hand-off.** Product configurator has Add the configured product to the cart and a Product. The button adds the product with each chosen option as a product add-on answer named by its group (`label:Case`), so the server prices it from the product's own drop-down add-on choices (new syntax `Armour = 15` in an add-on's Choices) and stores the accepted answers as the line's notes; the browser never sets the price. The option picture (a `/media` path or https address) is kept on the stored answer as `image`. (5) **3D try-on slot.** A custom element with Receive the product configurator choice reads `window.egSlot.selection` and `egSlot.onChange(fn)`; the configurator fires `eg-configurator-selection` and the frame forwards it by postMessage.
+
+**Code:** `src/lib/customElement.ts`, `src/features/customElements/` (`store.ts`, `compose.ts`, `components/CustomElementsPanel.tsx`), `src/components/blocks/elements/CustomElementServer.tsx`, `EmbedCodeFrame.tsx` (category `necessary`, slot), `src/lib/embedCode.ts` (`findEmbedSnippet` resolver), `src/app/(embed)/embed-frame/[hash]/route.ts`, `src/app/(engage)/api/admin-custom-elements/route.ts`, `admin-product-templates/route.ts`, `src/features/productTemplates/` (`conditions.ts`, `resolve.ts`, `store.ts`, `load.ts`), `src/features/ecommerce/lib/addOns.ts` and `configuratorHandoff.ts`, `ThreeDClient.tsx`, `threeDDefs.ts`, migration `20270406_100000_custom_elements_product_templates`, 20 `customElement.*` and `productTemplate.*` UI string keys in all 13 dictionaries. Tests `tests/int/custom-elements-34d2.int.spec.ts`, `tests/int/configurator-cart-handoff.int.spec.ts`.
+
+**Where to find it:** Admin > Settings > Custom elements; Admin > Settings > Product templates; visual editor > Elements > Custom element and Product configurator. Live check is in Task 47.
+
 #### BLD-095 · Task 19 Scroll-linked motion and page loading screen (29 Nov 2026)
 
 _Date: 29 Nov 2026_
@@ -4026,13 +4083,24 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 ---
 
 
+<a id="bld-099"></a>
+#### BLD-099 · Task 15 34h2 Interaction triggers with actions (1 Dec 2026)
+Built: every element has Design > Interactions. Rows pick a Trigger (click, hover, scrolls into view, page scrolled past N px), an Action (show, hide, toggle class, open popup, open tab, scroll to, play effect) and a Target chosen from the page's Anchor IDs (empty = this element). Rows are stored in the design JSON as `interactions` (group `meta`), cleaned by `sanitizeInteractions` in `src/lib/interactions.ts`, which also holds the pure `resolveInteraction`. `StyledBlock` writes `data-eg-ix` and loads `InteractionsRuntimeLazy` only for blocks that have rows, so other pages ship no script; the runtime is `src/components/site/interactions.client.ts`. Targets of Show rows start hidden (class `eg-ix-hidden`); effects are small keyframes in `visibility.css` (off under reduced motion). Popups use the existing popup checkbox, tabs and accordions the existing radios and details. 30 `interactions.*` strings in all 13 dictionaries. Tests: `tests/int/interactions-34h2.int.spec.ts` (sanitiser, resolver, markup, Chromium click hides A and shows B). Live check is in Task 47.
+
 ## Part 2: Log by date
 
 ### 1 Dec 2026
 
-- [MED-012](#med-012) Task 7 company-protected downloads closed
+- [BLD-100](#bld-100) Task 15 34h4 Shared style classes
+- [BLD-098](#bld-098) Task 15 34h3 Reusable section properties
+- [BLD-099](#bld-099) Task 15 34h2 Interactions: trigger and action rows on every element
+- [BLD-098](#bld-098) Task 15 34d2 custom elements, product templates, configurator cart hand-off
+- [SEC-056](#sec-056) Task 37 CSP script nonces and Reporting API; Task 37 closed
+- [MED-014](#med-014) Media leftovers closed: media tree, AI tagging, backup destinations
+- [MED-015](#med-015) Task 7 company-protected downloads closed
 
 ### 30 Nov 2026
+- Task 4 leftovers closed (1 Dec 2026): items 41a to 41c built earlier (see above); access helper wiring moved to Task 31 (needs org columns first); bid migration check moved to Task 47; WebDAV backups dropped (not requested); facts editor and permalinks note was stale (queued under the old number).
 
 - [STY-020](#sty-020) Task 25 style picks and site defaults for charts, maps and effects
 - [COM-061](#com-061) Task 30 donation extras: monthly toggle, campaign total, tax receipt
@@ -4049,6 +4117,7 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 
 ### 29 Nov 2026
 
+- [BLD-098](#bld-098) Task 15 34c2 Calendar leftovers: category, tags, time zone, embed, bookings source
 - [BLD-097](#bld-097) Task 23 site planner review: questions, connections, overview, themes, wireframes
 - [ADM-040](#adm-040) Task 22 home page AI assistant
 - [MED-013](#med-013) Advanced search without the Asset manager, AI tag suggestions to accept
@@ -4119,6 +4188,7 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 - [BLD-068](#bld-068) Task 15 34h Oxygen and Storyblok parity check
 - [BLD-063](#bld-063) Task 15 34g Elfsight catalogue sweep
 - [BLD-062](#bld-062) Transform controls as popover groups
+- [BLD-100](#bld-100) Task 15 34h4 Shared style classes
 - [BLD-061](#bld-061) Task 15 34e Archive filters
 - [BLD-060](#bld-060) Task 12 gradient kinds and second shadow layer (31e part)
 - [BLD-059](#bld-059) Task 12 heading tag choice and per-device text styling (31e part)
@@ -5139,3 +5209,289 @@ Staff quote emails (new request, counter-offer, accepted, declined) are translat
 **Staff access to their own bookings (12b phase 1 leftovers, built 30 Nov 2026).** A new permission key `bookings` (Bookings (own), read and update; in `RESOURCES` and the System group of `PERMISSION_CATEGORIES`) lets a role see and act on bookings. A booking person or place has a Staff login email (`staff_email`, migration `20270402_100000_booking_staff_email`, baseline JSON edited by hand; `resourceIdsForStaff` matches it case-insensitively). `/api/admin-bookings` treats a non-admin with the permission as staff: GET returns only the resources linked to their email, the types on them and their bookings (`staffMode`, no feed key), and POST allows only `setStatus` and `refund` on bookings of those resources; every other action and any other booking returns 403. `BookingsView` lets staff in and the panel shows only the Bookings table with a note. Saving the on/off button no longer touches the staff link. Also fixed the People and places heading that the translation change had dropped. Four admin strings in all twelve languages. Live check: Task 47.
 - 12b booking is an order (30 Nov 2026): a paid booking creates an order (`src/features/bookings/orderLink.ts`) with status Processing, no product, and one line holding the booking's title, number, time and resource in `lineItems[0].booking`. The booking keeps `order_id` (migration 20270403_100000_booking_order_link) so a replayed webhook never makes a second order. A deposit shows as the order amount until the balance is paid, then the full price. Refunds from staff or a customer cancel update the order's refunded total, and a full refund moves it to Refunded. Order failures never fail the booking. Tests in `tests/int/booking-orders.int.spec.ts`.
 - 12b booking is an order, part 2 (30 Nov 2026): the order edit page shows a Service booking note with the booking number, time and a link to Bookings (`BookingOrderPanel`, English like the pre-order panel). The reminders cron job also makes orders for paid bookings that have none (`backfillBookingOrders`, 20 per run, oldest first, skips cancelled and fully refunded), so older paid bookings appear in Orders on their own. Event tickets needed no change: a paid event ticket is already a shop order that creates the `event-rsvps` rows (`orderRsvps.ts`), so tickets and bookings both live in Orders.
+- Task 35 closed (1 Dec 2026, was Task 17, accounts, agencies and integrations): built parts are above (17b under 20a, 17d, 17f, 22i, 17i webhook transfer); live checks 17d, 17f and 17i are in Live checks. Leftovers closed as not needed or waiting on Matt: 17d franchise price override, franchise orders roll-up, franchise-owned products, per-franchise header and footer, template-removal rollout and franchise owner dashboard (each needs a decision and no one asked); 17e own database (stay on D1, Hyperdrive adds a second database for read-only views only); 17f agency role across separate installs and PDF attachment in the report email (links to the PDF today); 17i Zapier app (needs Matt's Zapier developer account), industry XML feeds and FMCG connectors (no demand). Reopen as a new task if wanted.
+- Task 42 Chatbot closed 1 Dec 2026: chatbot (25a) and live chat (25b) first versions were built earlier; the remaining leftovers were not needed now and are parked under Future ideas in `docs/remaining-work.md`; their live checks stay in Task 47.
+
+
+
+## Appendix: Task 31 selling modes (closed 1 Dec 2026, moved from remaining-work.md)
+Closed by Matt's request: 12a, 12b phases 2 to 4 and 12g are parked in Future ideas of `docs/remaining-work.md`; the built work is checked in Task 47 (Live checks). Original text follows.
+
+- [ ] 12a leftovers: booking or quote based selling (waits on 17b and 17c), a service badge on orders, deposits for service products (bookings have deposits; orders have no partial payments).
+- [ ] 12b phase 1: all items built. Phases 2 to 4 of the plan are untouched. The 14 decisions in the plan were taken as proposed (one site time zone per resource, guest bookings with a private link, email only) and are still Matt's to confirm.
+- [ ] **12g Ticket seat and location maps (new, Matt 30 Nov 2026, to be finished by Matt).** Sellers of tickets (events, flights, stadiums, theatres) can upload a map that buyers click to pick their spot. This is different from rentals (cars, hotels) where the seller uploads images per type; here the map is the product picker. Scope:
+  - Map upload: seller uploads one map image (stadium plan, plane cabin, hall, seating chart) per event or venue, or draws on a blank grid. Stored in media, shown in the booking and event widgets.
+  - Spots: seller places selectable spots on the map by clicking (seat, section, table, zone, cabin class). Each spot has a label, price (or price tier), capacity (1 for a seat, many for standing zones), status (open, held, sold, blocked) and optional group (section, row, class).
+  - Location images and tooltips: each spot or zone can have its own photo (view from the seat, room photo) and a tooltip with title, short text, price and what is included. Tooltip opens on hover (desktop) and tap (mobile).
+  - Buyer flow: buyer sees the map, zooms and pans, picks one or more spots, spots are held for the hold minutes while paying, then marked sold. Sold and held spots show greyed. Accessible fallback list of spots for keyboard and screen readers.
+  - Examples to support: stadium (sections and seats, tiered prices), plane (rows and seat letters, exit rows, class tiers), hall (tables of N seats), standing zone (capacity count).
+  - Orders: each picked spot is an order line (see 12b decision: a booking or ticket is an order); the ticket shows the spot label. Refund frees the spot.
+  - Data: tables for maps (image, size, event or type link), map spots (shape, x, y, size, label, price, capacity, image, tooltip), and spot claims (spot, booking or order, status, hold expiry) with a unique claim so two buyers cannot get one seat. Hold and sold use the same insert-then-verify pattern as `moveBooking`.
+  - Admin: map editor in the bookings and events admin (upload, click to add spots, drag, multi-select, bulk label like rows A to F by seats 1 to 20, import from CSV), per-spot image upload, preview as buyer. UI strings in all 13 dictionaries via `useAdminT`, store strings via `useStoreText`.
+  - Element: visual editor element for the map picker, and a webhook event when a spot is sold.
+  - Tests: claim race, hold expiry, refund frees spot, price tiers, bulk generate.
+  - Open questions for Matt: SVG or image click points (suggest image plus percent coordinates); per-spot images on the map or a gallery; whether seat maps also apply to hotel rooms by floor plan.
+
+#### Reference: Bookings plan (phases 2 to 4 open; phase 1 shipped)
+###### Bookings and scheduling: gap list and phased plan (Task 6)
+
+Written 8 Nov 2026. Research only: no code was changed. Every "exists" claim cites a path under `/home/user/engage`. Paths below are relative to the repo root.
+
+###### Summary
+
+- Today the CMS has event RSVPs (a head count on a dated event) and a form field type "appointment" (fixed start times, weekdays, capacity per start time). Neither is a booking system.
+- There is no resource (staff, room, vehicle), no recurring availability store, no buffer, notice or cancellation rule, no reschedule, no calendar sync and no booking-specific reminder.
+- Payments exist for the shop (orders, transactions, refunds). Forms can price a submission but the last hop to checkout is explicitly not built (`src/features/forms/pricing.ts`, comment near line 120).
+- Recommendation: a new lazy "Bookings" feature with its own tables, built on a pure slot engine, reusing shop orders for money, the email and cron systems for notices, and the existing ICS builder.
+- Matt picks the first phase (see "Decisions for Matt"). Phase 1 is an MVP for one provider; Phases 2 to 4 widen it to staff, rentals and hotels, and calendar sync.
+
+###### What exists today
+
+| Capability | Where | Reusable for bookings? |
+|---|---|---|
+| Events (dated, capacity, online flag, venue, ticket product, recurrence, tiers) | `src/collections/Events.ts` (fields `startDate`, `endDate`, `location.isOnline`, `capacity`, `ticketProduct`, `rsvps`); recurrence in `src/features/editScreens/recurrence.ts`, `recurrenceGenerate.ts` (max 52 occurrences) | Partly. Good for group sessions and classes. An event is one fixed date, not a pool of open time the customer picks from. |
+| Event RSVPs (name, email, guest count, notes, reminder stamp) | `src/collections/EventRSVPs.ts`; capacity check `src/hooks/checkEventCapacity.ts` (counts guests, count-then-insert, no lock) | Partly. Pattern for capacity and owner-only read rule is reusable. Not a booking record: no status lifecycle, no resource, no price. |
+| Form field "appointment" (slot start times, weekdays, days ahead, max days ahead, capacity) | `src/features/forms/types.ts` (line 111 `appointment?`), `src/features/forms/slots.ts` (keys `YYYY-MM-DD HH:MM`, capacity 1..50), `slotStore.ts` (reads D1 via `json_extract` on `eg_form_submissions`, scan limit 2000), `slotGuard.ts` (check, insert, re-check; both racers can lose), `slotsEndpoint.ts` and `src/app/(engage)/api/form-slots/route.ts` (public, rate limited 60 per minute) | Partly. The pure helpers and the check-insert-recheck idea carry over. Storage in a JSON column of form entries cannot hold resources, durations, buffers or ranges, and no time zone is stored (times are plain text). |
+| Form entries and pricing | `src/features/forms/pricing.ts`, `submit.ts` (`paymentStatus: 'unpaid' \| 'none'`, `buildCheckoutHandoff`), `src/engage-types.ts` (~line 1420 `payment.product`: "Required by the cart handoff once it is built") | Partly. Prices a submission but does not take payment. Do not build bookings on top of form entries. |
+| Account portal "My bookings" | `src/app/(frontend)/account/bookings/page.tsx`, `src/features/accounts/bookings.ts` (reads `event-rsvps` by verified email), `src/features/accounts/access.ts` (`canSeeBookingsByEmail`), strings `portal.bookings.*` and `portal.search.bookingsHeading` in `src/features/uiStrings/dictionaries/*.ts`, search `src/features/accounts/accountSearch.ts` | Partly. The screen and email-verification rule are reusable; the data source is RSVPs only and the copy says "event bookings". Needs a second source and cancel or reschedule actions. |
+| Webhook event `booking.made` | `src/features/webhooks/events.ts` (line 16), emitted for RSVPs in `src/features/webhooks/hooks.ts` (line 92); Live checks in `docs/remaining-work.md` also expects a source `appointment` | Yes. Add cancelled, rescheduled, reminder-sent events beside it. |
+| Shop checkout, orders, payments | `src/features/ecommerce/collections/Orders.ts` (status transitions), `Transactions.ts`, `OrderRefunds.ts`, `src/features/ecommerce/server/orders.ts`, `refunds.ts`, `payments/stripeAdapter.ts`, `paypalCheckout.ts`, `offlineCheckout.ts`; payment tables are never offered for deletion (`src/features/featureTables.ts`, `PAYMENT_RECORD_BASES`) | Partly. Orders reference products by relationship, so a booking needs either a service product per booking type or an order line with no product. Decision needed (see Payments). |
+| Subscriptions and gift cards, store credit | `src/features/ecommerce/subscriptions/*`, `server/storedValue.ts` | Partly. Store credit is a possible refund target; subscriptions are not needed. |
+| Email sending, templates, log, suppression | `src/features/email/index.ts` (`sendEmail`), `renderTemplate.ts`, `emailLog.ts`, `suppression.ts`, `recipientLocale.ts`, providers in `src/features/email/providers/` (Resend, Postmark, SendGrid, Mailgun, SES, Brevo, Cloudflare and others) | Yes. Add booking templates. Email designer lists "Event booking confirmation" (`src/admin/views/email-designer/designerModel.ts` line 208). |
+| Reminder emails | `src/features/email/eventReminders.ts` (stamp `reminderSentAt` before sending, so one reminder per RSVP), `scheduledEmails.ts` (runs each tick, quiet hours), `schedule.ts` (`eventReminder.hoursBefore`, `isInQuietHours`, time zone from site `timezone`) | Partly. Same stamp-then-send pattern; needs its own sweep for bookings (several reminders, per type offsets). |
+| Cron | `wrangler.jsonc` (`triggers.crons: ["*/5 * * * *"]`), `cloudflare-worker.ts` (`scheduled` calls `/api/cron/publish-scheduled` with an HMAC key), job list `src/features/cron/registry.ts` (name, label, schedule, feature gate), run log `src/features/cron/history.ts` | Yes. Add jobs "booking-holds" (expire holds) and "booking-reminders" with `feature: 'bookings'`. Five-minute resolution is enough. |
+| ICS file | `src/features/editScreens/ics.ts` (`buildEventIcs`, `icsEscape`, `foldLine`), route `src/app/(engage)/api/events/[slug]/ics/route.ts` | Yes. Reuse for a booking attachment and per-resource feeds. No `METHOD:CANCEL` or sequence number yet. |
+| Time zones | `src/features/editScreens/timeZone.ts` (`wallTimeIn`, `zonedToUtc`, default `Australia/Sydney`, DST safe day maths), site setting `timezone` in `src/features/site/detailsModel.ts` | Yes. This is the DST-safe core the slot engine needs. Only one zone per site today. |
+| Roles and users | `src/collections/Users.ts` (roles admin, editor, viewer, customer), `src/features/roles/permissions.ts` (`can()`), custom roles | Partly. Staff could link to a user, but a hairdresser or a car has no login. Resources should be their own rows with an optional user link. |
+| Domains and regions | `src/features/domains/*` (`model.ts`, `scope.ts`, `host.ts`) | Partly. A resource or booking type should be scopable to a domain the way other content is. Not researched in depth; confirm in Phase 1 design. |
+| Feature switch and lazy tables | `src/features/registry.ts` (`FEATURES`, `FeatureDef.tables`), `src/features/featureTables.ts`, `src/features/provisionOnEnable.ts`, `src/migrations/provisioning.ts`, `src/features/starters.ts` | Yes. A `bookings` entry creates tables on first switch-on. |
+| Google connection | `src/features/google/constants.ts` (`GOOGLE_SCOPES`: openid, email, analytics.readonly, webmasters, tagmanager.readonly, adsense.readonly), `auth.ts`, `state.ts` | Partly. OAuth plumbing exists. No calendar scope, and the current scopes are read-only (Search Console is the exception). Adding a calendar scope forces every connected site to re-consent. |
+| Visual editor elements and form blocks | `src/components/blocks/elements/*`, `src/blocks/EventGrid.ts`, `src/features/forms/block.ts` | Yes. A "Booking widget" element follows the same registration as existing elements. |
+| Rate limiting, privacy erase | `src/features/accounts/rateLimit.ts`, `src/features/privacy/*`; rule that erasing an account keeps entries (`docs/remaining-work.md`, Live checks privacy item #164) | Yes. Bookings are a record of money and time; follow the same keep-or-anonymise rule. |
+
+Not found anywhere in `src`: availability rules, resource or staff scheduling, buffers, notice windows, cancellation rules, reschedule, no-show, a video-link field on a booking, calendar write access, SMS reminders (Twilio exists for shipping text only: `src/features/sms/shippedText.ts`).
+
+###### Requirements matrix
+
+| Scope item | Status | Notes |
+|---|---|---|
+| Bookings in addition to events | Partial | RSVPs and portal screen exist for events. Bookings need their own tables; events stay for dated group occasions. A booking type may optionally link to an event series later. |
+| One-off availability (specific dates) | Missing | Form field offers weekdays only. Need date overrides (extra open day, closed day). |
+| Recurring availability (weekly) | Partial | Form field: slot list plus weekdays (`forms/types.ts`). Event recurrence exists for events only. Need weekly rules with start and end windows per resource, with time zone. |
+| Capacity (single or multiple per slot) | Partial | Form slots capacity 1..50 (`forms/slots.ts`); event capacity in guests (`checkEventCapacity.ts`). Need capacity per type and per resource, and party size per booking. |
+| Digital (video link) | Missing | Events have `isOnline` only. Need a per-type link template or a manual link per booking. Auto-created Meet links belong to Phase 4. |
+| In person (location) | Partial | Event venue and address fields exist. Need locations per type or resource (and pickup and return for rentals). |
+| Free or paid | Partial | Shop orders and payments exist; form pricing stops before checkout. Need booking to order link (see Payments). |
+| Several booking types (own length, price, rules) | Missing | Need `booking_types`. |
+| Assignment: pick the person | Missing | Need resources plus a chooser on the widget. |
+| Assignment: pick the type | Missing | Widget step 1. |
+| Assignment: "anyone available" and round robin | Missing | Need strategies in the slot engine (see rules). |
+| Buffers (before, after) | Missing | |
+| Minimum notice, maximum advance | Partial | Form field has `daysAhead` and `maxDaysAhead` only. Need hours of notice and per-type values. |
+| Cancellation rules (cutoff, refund) | Missing | Orders have refunds (`server/refunds.ts`); no policy linkage. |
+| Reschedule | Missing | |
+| Calendar sync (Google) | Missing | Google OAuth exists, read-only scopes (`google/constants.ts`). Listed under Later integrations in `docs/remaining-work.md`. |
+| ICS file or feed | Partial | Per-event ICS exists (`editScreens/ics.ts`). Need per-booking attachment and per-resource feed. |
+| Email reminders | Partial | Event reminder sweep exists (`email/eventReminders.ts`). Need booking sweep, several offsets, cancellation and reschedule mail. |
+| Double-booking protection | Partial | Check, insert, re-check (`forms/slotGuard.ts`). Reusable idea; need holds with expiry so a customer in checkout keeps the slot. |
+| Questionnaire answer and business type | Missing | Task 5 has no bookings question yet apart from the mention in `docs/remaining-work.md` Task 5. |
+
+###### Industry fit
+
+The generic model has three unit modes (time slot, day range, night range), resources, and per-type rules. Each industry below is a setting of that model, not custom code.
+
+###### Car rental
+- Must support: multi-day ranges (day range mode); resources are vehicles, grouped into categories (the booked item is a category, the vehicle is assigned at pickup or automatically); pickup and return location and time; price per day with optional weekend or season rates; deposit (a part payment now, a hold or balance later); driver details as custom questions; availability blocked by service days.
+- Out of scope: damage inspection, insurance products, fuel and mileage, telematics, one-way fees between locations, driver licence checks.
+
+###### Hotels and B&Bs
+- Must support: night range mode; resources are room types with a count (inventory per night), or single rooms; check-in and check-out times; rate per night with season and weekday rules; minimum stay; guest count per room; deposit or full prepayment; arrivals list in the admin.
+- Out of scope: channel managers and OTA sync (Booking.com, Airbnb), housekeeping, room-level upgrades, tax by city, group blocks, restaurant and spa add-ons. ICS import and export (Phase 4) is the only external link.
+
+###### Hairdressers and salons
+- Must support: time slot mode; staff as resources, each with own weekly hours and days off; services as booking types with duration and price (a type can list which staff offer it); "anyone available" with round robin; buffers (clean-up time); add-ons that extend duration and price (colour toner); deposits to cut no-shows; cancellation cutoff (for example 24 hours).
+- Out of scope: product sales at the till, commission reports, loyalty points (store credit exists but is not tied in), waitlists (a later item), multi-service combos in one visit (Phase 2 may allow a simple chain; full combos later).
+
+###### General practitioners and clinics
+- Must support: time slot mode; practitioners as resources with their own calendars; appointment types (standard, long, telehealth) with length; a new-patient flag as a question; usually free or billed outside the site (paid is optional); strict privacy: emails and logs contain date, time and clinic only, never the reason for visit or any health detail; cancel and reschedule by a private link; no-show marking by staff; in-person or video (link per booking).
+- Out of scope: clinical records, medical history, Medicare or insurance claims, prescriptions, referrals, health-data compliance certification (HIPAA, GDPR special-category handling beyond what the privacy settings already offer). Matt should treat any health use as a legal check before launch.
+
+###### Proposed data model
+
+All tables are created by idempotent migrations appended to `src/migrations/index.ts`, owned by one new feature key `bookings` in `src/features/registry.ts` and `src/features/featureTables.ts`, so a fresh install creates nothing until the feature is switched on (the lazy path in `src/features/provisionOnEnable.ts`). New collections and globals also go into `src/cms/db/schema`. Table names use the `eg_` prefix. Money tables are not added: payment stays in the shop's orders and transactions (kept for accounting per `PAYMENT_RECORD_BASES`). Booking rows themselves should be added to the keep-for-accounting list when they link to an order.
+
+Unit modes, set per booking type: `slot` (minutes), `day_range` (whole days, end date exclusive of return day or inclusive, to be fixed in design), `night_range` (check-in date to check-out date).
+
+| Table | Key columns | Purpose |
+|---|---|---|
+| `eg_booking_types` | id, title, slug, unit_mode, duration_minutes, min_units, max_units, price, currency, deposit_type (none, fixed, percent), deposit_value, capacity_per_slot, party_size_max, buffer_before, buffer_after, min_notice_minutes, max_advance_days, slot_step_minutes, approval (auto, manual), mode (in_person, video, phone), location_text, video_link_template, cancel_cutoff_hours, refund_policy (full, partial_percent, none), assignment (pick, round_robin_rotation, round_robin_least_booked, any), product_id (shop product, nullable), questions (JSON), active | One row per service, appointment kind, vehicle category or room type |
+| `eg_booking_resources` | id, title, kind (staff, room, vehicle, other), user_id (nullable), quantity (units of this resource, for room types), time_zone, location_text, color, active, ics_token | Who or what is booked |
+| `eg_booking_type_resources` | type_id, resource_id, price_override, duration_override, sort | Which resources offer which type |
+| `eg_availability_rules` | id, resource_id (or global), weekday (0..6), start_time, end_time, valid_from, valid_to | Weekly recurring hours, in the resource time zone |
+| `eg_availability_overrides` | id, resource_id, date, kind (open, closed), start_time, end_time, note | One-off open or closed days (holiday, extra Saturday) |
+| `eg_rate_rules` (Phase 3) | id, type_id, resource_id nullable, date_from, date_to, weekdays, price_per_unit, min_stay | Seasonal or weekday pricing, night or day rates |
+| `eg_bookings` | id, number, type_id, resource_id, status, start_at (UTC), end_at (UTC), local_date, time_zone, units, party_size, customer_name, customer_email, customer_phone, user_id (nullable), answers (JSON), price_total, currency, deposit_paid, order_id (nullable), video_link, location_text, manage_token_hash, source, notes, cancelled_at, cancel_reason, created_at | The booking record. Date columns are UTC instants plus the zone used. |
+| `eg_booking_holds` | id, type_id, resource_id, start_at, end_at, units, session_key, expires_at | Short reservation while a customer pays; swept by cron |
+| `eg_booking_reminders` | id, booking_id, kind (confirm, reminder, cancel, reschedule), due_at, sent_at, status | Idempotent reminder queue; one row per message |
+| `eg_booking_settings` (global) | enabled defaults: hold minutes (default 15), reminder offsets, sender text, privacy mode (hide detail in email), default time zone | Site-wide switches |
+
+Status lifecycle: `pending` (awaiting payment or approval) to `confirmed` to `completed`; side exits `cancelled` (by customer or staff), `no_show`, `expired` (hold lapsed), `rescheduled` (old row kept, linked to the new one). Indexes: `(resource_id, start_at, end_at)`, `(status, start_at)`, `(customer_email)`, unique `number`.
+
+Do not store bookings as form entries or RSVPs. The portal screen reads both sources and merges them.
+
+###### Slot engine rules
+
+The engine is a pure module (like `src/features/forms/slots.ts`): inputs in, slots out, no I/O, so the browser widget, the API and the submit path give one answer. Tests belong beside it, with a matrix of DST dates.
+
+1. Start from the resource's weekly rules, apply overrides for that date (closed removes, open adds), all in the resource time zone, then convert each window to UTC with `zonedToUtc` (`src/features/editScreens/timeZone.ts`).
+2. Cut the window into starts every `slot_step_minutes`; a start is valid only if `start + duration` fits in the window.
+3. Remove starts that clash with existing `confirmed` and `pending` bookings and live holds, extended by `buffer_before` and `buffer_after` on both sides.
+4. Remove starts earlier than now + `min_notice_minutes` and later than now + `max_advance_days`.
+5. Capacity: a start stays offered while booked units (party size or units) are below `capacity_per_slot` (slots) or `quantity` (rooms and vehicle categories, counted per night or per day).
+6. Day and night ranges: a range is valid only if every unit in it has availability and any minimum or maximum length and minimum stay is met; check-out day is not counted as a night.
+7. Assignment when the customer does not pick: `rotation` (the resource with the oldest last booking), `least_booked` (fewest bookings in the next 30 days, ties by rotation), `any` (first free by sort order), `pick` (customer chooses; widget lists only free resources for that time). "Anyone available" shows the union of free starts; the resource is chosen at confirm time, after the hold.
+8. Concurrency: D1 has no row locks across statements (same limit noted in `src/features/forms/slotGuard.ts`). Use an insert-then-verify scheme: insert a hold (or pending booking) first, then recount overlapping rows in the same request and keep it only if this row is within capacity by id order; otherwise delete it and tell the customer the time was just taken. Use a D1 `batch` for the insert and the final confirm so they apply together. Holds expire (default 15 minutes) and the cron job removes them. Two racers can both lose; that is the safe side.
+9. Time zones and DST: store UTC instants and the zone name; the widget shows times in the visitor's zone with the resource zone named; a window that crosses a DST change keeps its wall-clock hours (an hour is skipped or repeated, handled by `zonedToUtc`). Reminders are computed on UTC instants, quiet hours stay in the site zone.
+10. Per-request cost: slots are computed for one resource and one date range on demand, capped (about 60 days), rate limited like `form-slots` (`src/features/accounts/rateLimit.ts` pattern). The five-minute cron is the only background work.
+
+###### Payments
+
+- Free: a booking is `confirmed` at once (or `pending` if the type needs manual approval).
+- Paid: reuse the shop. Create an order for the booking so payment, tax, receipts, refunds and accounting records stay in one place (`src/features/ecommerce/collections/Orders.ts`, `Transactions.ts`, `server/orders.ts`, adapters in `payments/`). The booking is `pending` with a hold until the order is paid, then `confirmed` by the order hook (`server/orderHooks.ts`). If the hold expires first, the booking becomes `expired`.
+- Open point: orders reference products (`Orders.ts` line items; form pricing notes the same problem at `forms/pricing.ts` ~line 120). Two options: (a) each booking type owns a hidden service product and the order carries booking details in line meta; (b) allow an order line with no product. (a) is smaller and keeps stock and reports working, so it is the proposed default (`booking_types.product_id`). Needs a check that stock is not decremented for service products.
+- Deposit: charge `deposit_value` now, record the balance as due on arrival or by a second order (Phase 3). Full: charge the total.
+- Cancellation refunds follow the type's policy: before the cutoff, full refund (or store credit), after the cutoff, per the type (none, a percentage, or keep the deposit). Refund through `server/refunds.ts` so `order_refunds` and the payment provider stay in step. Staff can override.
+- Taxes, currencies and coupons come from the shop settings; multi-currency is Task 9 and quantity and wholesale pricing is Task 10, so booking prices must not hard-code AUD.
+
+###### Notifications
+
+- Confirmation (customer and, optionally, staff): sent through `sendEmail` with a new template "Booking confirmation", an ICS attachment from `src/features/editScreens/ics.ts`, and a private manage link (token, stored hashed) to cancel or reschedule without signing in.
+- Reminders: rows in `eg_booking_reminders` created at confirm time from the type's offsets (for example 24 hours and 2 hours). The cron sweep follows the pattern in `src/features/email/eventReminders.ts` (stamp then send, so a provider failure is not retried in a loop) and the quiet hours in `scheduledEmails.ts`.
+- Cancellation and reschedule mail, with an updated ICS (`METHOD:CANCEL`, `SEQUENCE`); the ICS builder needs those two fields added.
+- Staff notice on new booking: ties into Task 18 (notifications on actions); do not build a second mechanism.
+- GP privacy mode (site setting, default on for clinic business type): subject and body show clinic name, date, time and a link only; no appointment type name, no answers, no reason. Email log rows store the same reduced text. Webhook payloads omit answers unless the admin opts in.
+- SMS reminders: out of scope for now; Twilio exists (`src/features/sms/twilio.ts`) and is a possible later channel.
+- Unsubscribe rules: booking mail is transactional and always sent (consistent with `src/app/(engage)/api/email-unsubscribe/route.ts` text "Emails about orders, bookings and sign-in still arrive"); reminders may be opt-out for marketing but not for the booking itself.
+
+###### Calendar sync
+
+- Phase 4a, no OAuth: a read-only ICS feed per resource at an unguessable token URL (`ics_token`), plus the per-booking ICS attachment. Customers and staff subscribe in Google, Apple or Outlook. Delay of a few hours is normal for subscribed feeds. Privacy: feeds show "Booked" for GP resources unless the admin opts in.
+- Phase 4b, busy-time read: the Google connection (`src/features/google/*`) would add a calendar read scope so staff Google events block slots. Needs re-consent and a Google OAuth app verification step, which is a vendor process Matt has to run.
+- Phase 4c, two-way: write bookings to the staff calendar (`calendar.events` scope), update on reschedule and cancel, optional Meet link. Needs a per-resource token store, refresh handling, and a retry queue on the five-minute cron.
+- Out of scope: Outlook and Apple two-way sync, CalDAV.
+
+###### Admin UI and public UI
+
+Admin (a new "Bookings" group, shown only when the feature is on):
+- Booking types: editor for the fields in the table above, with a plain "preview next 14 days of slots" panel.
+- Resources: list, hours editor (weekly grid plus date overrides, holidays), which types each offers, ICS link.
+- Calendar view: day, week and month per resource (the Events calendar at `src/views/events/EventsCalendarView.tsx` is a starting point), click a gap to add a booking by hand, drag to reschedule (drag could be Phase 2).
+- Bookings list: filters by status, date, resource, type, with CSV export, mark completed or no-show, cancel with or without refund, resend email. Reuse the ListView patterns in `src/admin/views/ListView.tsx` and the results tabs in `src/admin/views/results/`.
+- Check-in style "today" list (the events check-in at `src/admin/views/results/EventCheckIn.tsx` is the model).
+- Settings page: hold minutes, reminder offsets, privacy mode, default time zone.
+- Roles: new permission keys in `src/features/roles/permissions.ts` (manage types, manage all bookings, manage own bookings for a staff user linked to a resource).
+
+Public:
+- Booking widget as a visual-editor element (registered like the elements in `src/components/blocks/elements/`): steps type, resource or "anyone", date and time (or range), details, pay, confirm. Also an embeddable page `/book/[slug]`, in the same spirit as the form embeds (`src/features/forms/embedScript.ts`).
+- Manage page by private link: view, cancel, reschedule within rules.
+- Account portal "My bookings": `src/features/accounts/bookings.ts` gains the new source; copy changes from "event bookings" to "bookings" in all dictionaries (en and the translated files under `src/features/uiStrings/dictionaries/`).
+- Translations: all new strings go through `uiStrings`; mobile at 375 px is a gate (as with the portal).
+
+###### Questionnaire hook (Task 5)
+
+Add two questions to the fresh-install questionnaire (`docs/remaining-work.md` Task 5), and show the suggestions before applying:
+
+1. "Do you take bookings?" with answers: No; Appointments (by the hour); Rentals by the day; Nightly stays.
+2. "What kind of business?" with answers: Hairdresser or salon; Clinic or GP; Car rental; Hotel or B&B; Other.
+
+| Answer | Pre-ticks and presets |
+|---|---|
+| No bookings | Bookings off. Events stay governed by the events question. |
+| Appointments | Bookings on, Email on, Accounts on; Shop on only if the owner chose paid services; unit mode `slot`. |
+| Rentals by the day | Bookings on, Shop on, Accounts on; unit mode `day_range`; asks for pickup and return locations. |
+| Nightly stays | Bookings on, Shop on, Accounts on; unit mode `night_range`; check-in and check-out times. |
+| Hairdresser or salon | Staff as resources, round robin "any", buffer 10 minutes, deposit suggested, cancel cutoff 24 hours. |
+| Clinic or GP | Practitioners as resources, privacy mode on, free by default, video or in person, cancel cutoff 24 hours, no-show tracking. |
+| Car rental | Vehicle categories as resources with quantity, deposit suggested, pickup and return locations. |
+| Hotel or B&B | Room types with quantity, minimum stay field, deposit suggested. |
+| Other | Only the bookings answer applies; nothing else preset. |
+
+Skipping keeps today's defaults (bookings off). The answers only tick boxes in Settings > General > Features and set starter values; the starter booking type and resource are created by the same starter step that runs when a feature is switched on (`src/features/starters.ts`). Everything stays editable later.
+
+###### Phased plan
+
+Each phase ships behind the `bookings` feature switch, with migrations first, the two fresh-install specs extended (`tests/int/internal-migrate-fresh-install.int.spec.ts` and `tests/int/fresh-install-schema-coverage.int.spec.ts`, each run twice), `tsc`, the build, an independent review, and a live check entry in Live checks, per the process in `docs/remaining-work.md`.
+
+###### Phase 1: appointment MVP (effort L)
+Deliverables:
+- Feature `bookings`; tables `booking_types`, `booking_resources`, `availability_rules`, `availability_overrides`, `bookings`, `booking_holds`, `booking_reminders`, `booking_settings`; lazy provisioning.
+- One or a few resources, no assignment logic beyond "pick" and "only one"; weekly hours and date overrides; time slot mode; duration, price, notice, max advance, capacity 1.
+- Free and paid through a shop order (hidden service product), hold with expiry, confirm on payment.
+- Confirmation email with ICS and manage link; one reminder email; cancel by link (refund by policy: full or none).
+- Public widget element and `/book/[slug]`; admin booking types, resource hours, bookings list; portal "My bookings" shows bookings and RSVPs.
+- Cron jobs `booking-holds` and `booking-reminders` in `src/features/cron/registry.ts`; webhook events for made, cancelled.
+- Questionnaire answers wired (if Task 5 is built by then; otherwise the hook is documented only).
+
+Acceptance checks:
+- Fresh DB: no booking tables until the feature is switched on; after switch-on, a second migrate run changes nothing.
+- Two simultaneous requests for the last slot: exactly one wins, the other sees "just taken" (test with the insert-then-verify scheme).
+- A slot across a DST change in `Australia/Sydney` and one in `Europe/London` shows correct local times and the correct UTC instants.
+- Paid booking: order paid gives `confirmed`; unpaid for the hold period gives `expired` and the slot reopens.
+- Reminder sent once, even if the cron runs twice; held during quiet hours.
+- 375 px width, 16 px gutter, no sideways scroll on the widget and manage page.
+
+Risks: orders without a natural product (decision needed); D1 concurrency (mitigated, not eliminated); migration offsets in specs move with each new migration; engine file size limits noted in the Lessons (`src/engage-types.ts` not to be edited; cast locally).
+
+###### Phase 2: staff, rules, capacity and reschedule (effort L)
+Deliverables:
+- Multiple resources per type; round robin (rotation, least booked), "anyone available", "pick the person".
+- Buffers before and after, per-type notice and cancellation rules with refund percentages, capacity above 1 and party size, reschedule (customer by link, staff by drag), no-show status.
+- Cancellation and reschedule emails with updated ICS (`METHOD:CANCEL`, `SEQUENCE`); several reminder offsets.
+- Admin calendar view per resource and combined; staff user linked to a resource sees own bookings only.
+- Add-ons that extend duration and price (hairdresser).
+
+Acceptance checks: round robin spreads 20 bookings across three staff within one booking of even; buffers block adjacent starts; capacity 4 accepts four single guests or one party of four; refund amounts match policy at the cutoff minute (before and after); reschedule keeps the order and does not double charge.
+
+Risks: engine complexity grows (property-style tests recommended); staff permission keys touch `src/features/roles/permissions.ts`; reschedule of a paid booking with a price change (decision needed).
+
+###### Phase 3: day and night ranges, rates, deposits (effort L)
+Deliverables:
+- `day_range` and `night_range` modes; inventory per night or day (`quantity`); minimum and maximum length, minimum stay, check-in and check-out times.
+- `rate_rules` (seasons, weekdays, weekend); deposit or balance due later (second order or pay on arrival marked by staff).
+- Pickup and return locations (rentals); arrivals and departures list; availability calendar grid for rooms and vehicles.
+- Block-out dates (maintenance) as overrides.
+
+Acceptance checks: a 3-night stay over a rate boundary prices each night correctly; check-out day is free for the next guest; a minimum stay of 2 refuses a 1-night gap; quantity 3 accepts a fourth overlapping request only after one cancels; deposit plus balance sum to the quote.
+
+Risks: pricing edge cases (tax, currency rounding, Task 9 and Task 10 interplay); hotels expect channel managers (out of scope, set expectations); vehicle category versus specific vehicle assignment.
+
+###### Phase 4: calendar sync and feeds (effort M for 4a, L for 4b and 4c)
+Deliverables:
+- 4a: per-resource ICS feed with token, regenerate token action, privacy option; per-booking "Add to calendar" links.
+- 4b: Google Calendar busy-time read (blocks slots), with the new scope on the Google connection.
+- 4c: Google Calendar write (create, update, delete events), optional Meet link, retry queue.
+
+Acceptance checks: a feed subscribed in Google shows a new booking within the provider's refresh time and hides it after cancel; a staff event in Google blocks the slot within one cron tick; a reschedule updates the Google event, not a duplicate.
+
+Risks: Google OAuth verification and re-consent for sensitive scopes (vendor process, Matt's own console, can take weeks); refresh token expiry for apps in testing mode; tokens need encrypted storage (`ENGAGE_SECRET`); the new scope forces existing connected sites to reconnect.
+
+###### Decisions for Matt
+
+1. Which phase first? Proposed: Phase 1, then Phase 2 before Phase 3 unless a rental or hotel client is waiting.
+2. Staff and resources: separate resource rows with an optional link to a user (proposed), or staff must be users?
+3. Orders for bookings: hidden service product per booking type (proposed), or allow order lines without a product?
+4. Default refund policy: full refund before a 24-hour cutoff and none after (proposed), or partial? Refund to the card or to store credit by default?
+5. Time zone: one zone per site (as today, `Australia/Sydney` default), or per resource (proposed, needed for multi-region and franchise sites)?
+6. Manual approval: should any type need staff approval before it is confirmed (proposed: optional per type, default auto)?
+7. Hold length while paying: 15 minutes (proposed)?
+8. Customers without an account: allow guest bookings with a private manage link (proposed), or require sign-in?
+9. GP use: do you want to target clinics at all? If yes, privacy mode defaults on, and a legal and privacy review is needed before launch.
+10. Reminder channels: email only for now (proposed), or add SMS through Twilio in Phase 2?
+11. Rentals and hotels: accept the stated out-of-scope list (no channel manager, no damage or insurance handling)?
+12. Google Calendar: ICS feeds only first (proposed), and if two-way is wanted, are you willing to run the Google OAuth verification?
+13. Events: keep Events and RSVPs as they are and add Bookings beside them (proposed), or later fold RSVPs into bookings? Task 11 (selling events) overlaps and should be decided at the same time.
+14. Task 18 (notifications on actions) and Task 17 (cron screen): build the booking notices on those if they land first, or ship Phase 1 with its own simple templates?
+- **Decision waiting on Matt:** Quote emails baseline (12c, PR #460): the `eg_email_templates` columns in `public/baseline/fresh-baseline.json` were hand-edited because the fresh-baseline-parity spec cannot run in Claude's container. Run it once with `REGENERATE_BASELINE=1` on a machine where it works and commit any diff (or tell Claude to). Until then a fresh install may miss the 24 quote email columns, so check a new-account deploy: `SELECT quote_sent_subject FROM eg_email_templates` must work.
+- **Decision waiting on Matt:** Bookings (closed Task 6, the Bookings plan appendix below): pick the first phase (proposed Phase 1, appointments) and answer the 14 questions at the end of the plan; it then becomes a numbered task.
+
+- Access helper (moved from Task 4, parked 1 Dec 2026): use `src/features/organizations/access.ts` in the shop orders list, form submissions and approval requests once each has organisation and team columns.

@@ -214,6 +214,20 @@ export const SiteSettings: GlobalConfig = {
     },
     {
       type: 'group',
+      name: 'calendar',
+      label: 'Calendar',
+      admin: { description: 'The public events calendar. Allowed sites are managed from Events, Embed on another site.' },
+      fields: [
+        {
+          name: 'embedOrigins',
+          type: 'textarea',
+          label: 'Websites allowed to show the calendar in a frame',
+          admin: { description: 'One website address per line, for example https://example.com. Only these sites can frame /embed/calendar. Empty allows none.' },
+        },
+      ],
+    },
+    {
+      type: 'group',
       name: 'pageEffects',
       label: 'Effects',
       admin: {

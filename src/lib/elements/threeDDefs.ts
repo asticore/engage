@@ -30,9 +30,11 @@ export const THREE_D_ELEMENTS: ElementDef[] = [
       { name: 'hotspots', label: 'Hotspots', type: 'textarea', helpText: 'One per line: across % | down % | label. Shown on the exploded view.' },
       { name: 'exploded', label: 'Show the Exploded view button', type: 'checkbox' },
       { name: 'height', label: 'Picture height (px)', type: 'range', width: 'half', min: 200, max: 900, step: 20 },
+      { name: 'cartHandoff', label: 'Add the configured product to the cart', type: 'checkbox', helpText: 'Shows an Add to cart button. The choices are saved as notes on the cart line. Price changes come from the product, not from this page: on the product, add a drop-down add-on named like each group with choices like "Armour = 15".' },
+      { name: 'product', label: 'Product to add', type: 'relationship', relationTo: 'products', helpText: 'Used when the cart switch above is on.' },
     ],
     defaultProps: () => ({
-      title: 'Build yours', basePrice: 0, currency: '$', exploded: true, height: 420,
+      title: 'Build yours', basePrice: 0, currency: '$', exploded: true, height: 420, cartHandoff: false, product: undefined,
       layers: 'Body | Black | | 0\nBody | White | | 0\nCase | None | | 0\nCase | Armour | | 15',
       hotspots: '',
     }),

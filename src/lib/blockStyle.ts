@@ -9,6 +9,7 @@
  * actually meant to be set.
  */
 
+import { sanitizeInteractions, type Interaction } from './interactions'
 import { BUILT_IN_FONTS, fontStack, sanitizeFamily } from '@/features/fonts/installed'
 import { cleanCountries, cleanDays, cleanDevices, cleanLangs, cleanNameValue, cleanRoles, cleanTime, cleanUrlText, isIsoDate, rulesFromStyle } from '@/lib/visibilityRules'
 
@@ -479,6 +480,8 @@ export type BlockStyle = {
 
   // Advanced
   customClass?: string
+  /** Shared style class id (theme styles, ^[a-z0-9-]{1,32}$). The wrapper gets class eg-cls-<id>. An unknown id is ignored. */
+  styleClass?: string
   /** Global typography preset id (theme styles, ^[a-z0-9-]{1,32}$). The wrapper gets class tp-<id>. */
   typePreset?: string
   anchorId?: string
@@ -609,6 +612,8 @@ export type BlockStyle = {
   customCss?: string
   /** Extra wrapper attributes, one `name|value` per line (max 10); validated by sanitizeCustomAttrs(). */
   customAttrs?: string
+  /** Trigger and action rows (click, hover, scroll) that act on other elements; validated by sanitizeInteractions(). */
+  interactions?: Interaction[]
 }
 
 export type BlockPosition = 'static' | 'relative' | 'absolute' | 'fixed' | 'sticky'
@@ -664,6 +669,15 @@ function withSafeAnchor(style: BlockStyle): BlockStyle {
   return rest
 }
 
+/** Interaction rows: only well-formed rows stay, and the key goes when none do. */
+function withSafeInteractions(style: BlockStyle): BlockStyle {
+  if (style.interactions === undefined) return style
+  const clean = sanitizeInteractions(style.interactions)
+  const { interactions: _drop, ...rest } = style
+  void _drop
+  return clean ? { ...rest, interactions: clean } : rest
+}
+
 /** Wrapper link and Read more keys: a safe URL, short plain labels, a clamped height. */
 function withSafeWrapCollapse(style: BlockStyle): BlockStyle {
   const raw = style as Record<string, unknown>
@@ -698,7 +712,7 @@ export function asBlockStyle(value: unknown): BlockStyle {
   // A v2 value with no groups (a stray typed value) reads as {} in readFlatDesign.
   const style = (isDesignV2Raw(value) ? readFlatDesign(value) : value) as BlockStyle
   if (Object.keys(style).length === 0) return EMPTY_STYLE
-  const fx = withSafeWrapCollapse(withSafeAnchor(withSafeUnits(sanitizeBorderShadow(sanitizeRadius(sanitizeTypography(sanitizeVisibility(sanitizeFx(sanitizeSlides(sanitizeBgVideo(style))))))))))
+  const fx = withSafeInteractions(withSafeWrapCollapse(withSafeAnchor(withSafeUnits(sanitizeBorderShadow(sanitizeRadius(sanitizeTypography(sanitizeVisibility(sanitizeFx(sanitizeSlides(sanitizeBgVideo(style)))))))))))
   if (style.tablet === undefined && style.mobile === undefined) return fx
   // Overrides come out of JSON: keep only whitelisted, well-typed keys.
   const { tablet: rawTablet, mobile: rawMobile, ...rest } = fx
@@ -959,9 +973,10 @@ function sanitizeBorderShadow(style: BlockStyle): BlockStyle {
 }
 
 const TYPE_PRESET_ID = /^[a-z0-9-]{1,32}$/
+export const STYLE_CLASS_ID = /^[a-z0-9-]{1,32}$/
 
 const TYPO_KEYS = [
-  'typePreset', 'fontSize', 'fontSizeUnit', 'fontWeight', 'lineHeight', 'letterSpacing', 'letterSpacingUnit',
+  'typePreset', 'styleClass', 'fontSize', 'fontSizeUnit', 'fontWeight', 'lineHeight', 'letterSpacing', 'letterSpacingUnit',
   'textTransform', 'fontStyle', 'textDecoration', 'wordSpacing', 'textShadow',
   'textStrokeWidth', 'textStrokeColor', 'textShadowX', 'textShadowY', 'textShadowBlur', 'textShadowColor',
   'hoverTextShadowX', 'hoverTextShadowY', 'hoverTextShadowBlur', 'hoverTextShadowColor',
@@ -1014,6 +1029,7 @@ function sanitizeTypography(style: BlockStyle): BlockStyle {
   num('tfFlipY', 0, 1, Math.round)
   for (const k of ['textStrokeColor', 'textShadowColor', 'hoverTextShadowColor']) if (raw[k] !== undefined && sanitizeColor(raw[k]) === undefined) delete out[k]
   if (raw.typePreset !== undefined && !(typeof raw.typePreset === 'string' && TYPE_PRESET_ID.test(raw.typePreset))) delete out.typePreset
+  if (raw.styleClass !== undefined && !(typeof raw.styleClass === 'string' && STYLE_CLASS_ID.test(raw.styleClass))) delete out.styleClass
   return out as BlockStyle
 }
 
@@ -2044,6 +2060,7 @@ export function blockStyleClasses(style: BlockStyle): string {
     style.bgType === 'image' ? 'be-block--has-bg-image' : null,
     isNum(style.minHeight) || isNum(style.tablet?.minHeight) || isNum(style.mobile?.minHeight) ? 'be-block--minh' : null,
     style.typePreset && TYPE_PRESET_ID.test(style.typePreset) ? `tp-${style.typePreset}` : null,
+    style.styleClass && STYLE_CLASS_ID.test(style.styleClass) ? `eg-cls-${style.styleClass}` : null,
     style.customClass || null,
   ]
     .filter(Boolean)

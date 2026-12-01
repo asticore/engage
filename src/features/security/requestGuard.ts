@@ -9,6 +9,7 @@ import { BYPASS_COOKIE, verifyBypass } from './ipBypass'
 import { readIpRulesCached } from './ipRulesStore'
 import { matchRateRule } from './routeRules'
 import { readRateRulesCached } from './routeRulesStore'
+import { makeNonce } from './cspBuilder'
 import { currentCspBuilder, refreshCspBuilder } from './cspBuilderStore'
 import { isDirectoryListingRequest, isProbePath } from './probePaths'
 import { classifyRoute, clientKey, hit, hitShared, limitFor } from './rateLimit'
@@ -20,8 +21,8 @@ import { isBlockedPath } from '@/features/seo/siteFiles'
 import { readAdsCspAdditions } from '@/features/ads/d1'
 import { assetCspAdditions, extendPolicy } from '@/features/frontendAssets/config'
 import { readFrontendAssets } from '@/features/frontendAssets/store'
-import { readEmbedFrameDecision } from '@/features/forms/embedD1'
-import { applyEmbedFrame, embedPathKey } from '@/features/forms/embedFrame'
+import { readCalendarFrameDecision, readEmbedFrameDecision } from '@/features/forms/embedD1'
+import { applyEmbedFrame, embedPathKey, isCalendarEmbedPath } from '@/features/forms/embedFrame'
 import { extendCsp, type CspAdditions } from '@/features/ads/builders'
 
 /**
@@ -141,8 +142,9 @@ export function applySecurityHeaders(
   response: NextResponse,
   settings: SecuritySettings,
   pathname: string,
+  nonce = '',
 ): NextResponse {
-  for (const [name, value] of Object.entries(securityHeaders(settings, pathname, currentCspBuilder()))) {
+  for (const [name, value] of Object.entries(securityHeaders(settings, pathname, currentCspBuilder(), nonce))) {
     response.headers.set(name, value)
   }
 
@@ -219,9 +221,23 @@ export async function securityMiddleware(request: NextRequest): Promise<NextResp
   // Preserved from the original middleware: the frontend layout reads this to
   // know which page it is rendering.
   const passThrough = (): NextResponse => {
-    const response = NextResponse.next()
+    // Script nonces (CSP builder): one random value per response. It reaches the page as the x-nonce request header and
+    // in the policy header, which Next.js reads from the request to put the nonce on its own scripts.
+    const builder = currentCspBuilder()
+    const nonce = builder.scriptNonce && builder.mode !== 'off' && !isAppPath(pathname) ? makeNonce() : ''
+    let response: NextResponse
+    if (nonce) {
+      const forwarded = new Headers(request.headers)
+      forwarded.set('x-nonce', nonce)
+      const preview = securityHeaders(settings, pathname, builder, nonce)
+      const policyHeader = preview['Content-Security-Policy-Report-Only'] ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy'
+      if (preview[policyHeader]) forwarded.set(policyHeader, preview[policyHeader])
+      response = NextResponse.next({ request: { headers: forwarded } })
+    } else {
+      response = NextResponse.next()
+    }
     response.headers.append('x-pathname', pathname)
-    applySecurityHeaders(response, settings, pathname)
+    applySecurityHeaders(response, settings, pathname, nonce)
     if (adsCsp) applyAdsCsp(response, adsCsp)
     if (assetsCsp) {
       const current = response.headers.get('Content-Security-Policy')
@@ -348,6 +364,13 @@ export async function securityMiddleware(request: NextRequest): Promise<NextResp
   if (embedKey) {
     try {
       applyEmbedFrame(response.headers, await readEmbedFrameDecision(embedKey))
+    } catch {
+      // Fails closed: the site-wide frame header stays.
+    }
+  } else if (isCalendarEmbedPath(pathname)) {
+    // The events calendar page: framed only by the websites listed on Site Settings, none when the list is empty.
+    try {
+      applyEmbedFrame(response.headers, await readCalendarFrameDecision())
     } catch {
       // Fails closed: the site-wide frame header stays.
     }

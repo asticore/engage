@@ -67,7 +67,8 @@ export const GROUP_KEYS: Record<string, readonly string[]> = {
     'filterGrayscale', 'filterHue', 'maskShape', 'maskImageUrl', 'maskImageSize', 'maskImagePosition', 'maskImageRepeat', 'blobMorphSpeed', 'cssClasses', 'customCss', 'customAttrs',
   ],
   conditions: ['showFrom', 'showUntil', 'showAuth', 'showRoles', 'showUrl', 'showDays', 'showFromTime', 'showUntilTime', 'showLang', 'showDevices', 'showParam', 'showCookie', 'showCountry', 'showCart', 'showOrdered'],
-  visibility: ['hide', 'hideOnMobile', 'hideOnDesktop', 'anchorId', 'customClass', 'wrapLink', 'wrapLinkNewTab', 'wrapLinkNoFollow', 'wrapLinkSponsored', 'wrapLinkUgc', 'wrapLinkLabel', 'collapseHeight', 'collapseMore', 'collapseLess'],
+  visibility: ['hide', 'hideOnMobile', 'hideOnDesktop', 'anchorId', 'customClass', 'styleClass', 'wrapLink', 'wrapLinkNewTab', 'wrapLinkNoFollow', 'wrapLinkSponsored', 'wrapLinkUgc', 'wrapLinkLabel', 'collapseHeight', 'collapseMore', 'collapseLess'],
+  interactions: ['interactions'],
 }
 
 /** Words searched for each group (its title plus the control labels inside it). */
@@ -84,6 +85,7 @@ export const GROUP_SEARCH: Record<string, string> = {
   advanced: 'advanced transform rotate scale move skew filter blur brightness contrast saturate opacity blend z-index position mask custom css class',
   conditions: 'visibility rules display conditions show only when date schedule from until logged in logged out member role url query path',
   visibility: 'visibility advanced hide anchor id extra css class',
+  interactions: 'interactions trigger action click hover scroll show hide popup tab effect class target',
 }
 
 const isSet = (v: unknown): boolean => v !== undefined && v !== null && v !== '' && v !== false

@@ -41,6 +41,7 @@ import { cleanDays, cleanTime, isIsoDate } from '@/lib/visibilityRules'
 import { BUILT_IN_FONTS } from '@/features/fonts/installed'
 import { useSiteFonts } from './useSiteFonts'
 import { useTypePresets } from './useTypePresets'
+import { createClassFromBlock, useThemeClasses } from './useThemeClasses'
 
 import { MediaPicker } from './MediaPicker'
 import { DESIGN_STATES, HOVER_TRANSFORM_OPTIONS, STATE_KEYS, stateModified, type DesignState } from './designStates'
@@ -64,6 +65,8 @@ import { StylePresets } from './StylePresets'
 import { LengthField, UnitSelect, PopoverGroup, BgImagePlacement, MaskImageRows, BorderSidesPopover, BoxShadowPopover, FlipRows, SizeLimitRows, HoverTextShadowRows, ScrollEffectsRows, DeviceOffRow, DividerShapeGrid, DividerDeviceRows, NormalHoverTabs, TypographyEffectsPopover } from './fieldKit'
 import { useSettingLocks } from './settingLockContext'
 import { blockedKeys, groupFullyBlocked, guardChange, lockedSettings, resetToTheme } from '@/features/roles/settingLocks'
+import { usePageAnchors } from './interactionTargets'
+import type { Interaction } from '@/lib/interactions'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
 
 /**
@@ -556,6 +559,10 @@ export const DesignPanel: React.FC<{
         <ConditionControls value={value} onChange={onChange} />
       </Acc>
 
+      <Acc g="interactions" title={t('interactions.title')}>
+        <InteractionControls value={value} onChange={onChange} />
+      </Acc>
+
       <Acc g="visibility" title={t('dp.section.visibility')}>
         <CheckRow
           label={`Hide on ${device}`}
@@ -575,6 +582,7 @@ export const DesignPanel: React.FC<{
           value={value.customClass}
           onChange={(v) => set('customClass', v)}
         />
+        <StyleClassControls value={value} onChange={onChange} />
         <TextRow
           label="Make the whole block a link"
           value={value.wrapLink}
@@ -769,6 +777,73 @@ export const Row: React.FC<{ label: string; help?: string; resp?: RowResp; appli
 }
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+const TRIGGER_KEYS = { click: 'interactions.trigger.click', hover: 'interactions.trigger.hover', 'scroll-into-view': 'interactions.trigger.scrollIntoView', 'scroll-position': 'interactions.trigger.scrollPosition' } as const
+const ACTION_KEYS = { show: 'interactions.action.show', hide: 'interactions.action.hide', 'toggle-class': 'interactions.action.toggleClass', 'open-popup': 'interactions.action.openPopup', 'open-tab': 'interactions.action.openTab', 'scroll-to-anchor': 'interactions.action.scrollToAnchor', 'play-effect': 'interactions.action.playEffect' } as const
+const EFFECT_KEYS = { pulse: 'interactions.effect.pulse', shake: 'interactions.effect.shake', bounce: 'interactions.effect.bounce', flash: 'interactions.effect.flash', zoom: 'interactions.effect.zoom', 'fade-in': 'interactions.effect.fadeIn' } as const
+
+/** Interactions: rows of trigger, action and target picked from lists. Rows are saved as typed; the sanitiser drops half-filled ones. */
+const InteractionControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => void }> = ({ value, onChange }) => {
+  const t = useAdminT()
+  const anchors = usePageAnchors()
+  const rows: Interaction[] = value.interactions ?? []
+  const save = (next: Interaction[]) => {
+    const updated = { ...value }
+    if (next.length) updated.interactions = next
+    else delete updated.interactions
+    onChange(updated)
+  }
+  const patch = (i: number, p: Partial<Interaction>) => save(rows.map((r, k) => (k === i ? { ...r, ...p } : r)))
+  const add = () => save([...rows, { id: `ix${Date.now().toString(36)}`, trigger: 'click', action: 'hide', target: '' }])
+  const targetOptions = [{ label: t('interactions.targetSelf'), value: '' }, ...anchors.map((a) => ({ label: `#${a}`, value: a }))]
+  return (
+    <>
+      <p className="ve-row__help">{t('interactions.help')}</p>
+      {rows.map((r, i) => (
+        <div key={r.id} className="ve-d51-ixrow">
+          <SelectRow
+            label={t('interactions.trigger')}
+            value={r.trigger}
+            options={(Object.keys(TRIGGER_KEYS) as (keyof typeof TRIGGER_KEYS)[]).map((k) => ({ label: t(TRIGGER_KEYS[k]), value: k }))}
+            onChange={(v) => patch(i, { trigger: v as Interaction['trigger'] })}
+          />
+          {r.trigger === 'scroll-position' && (
+            <NumberRow label={t('interactions.scrollAt')} value={r.triggerAt} min={0} max={100000} onChange={(v) => patch(i, { triggerAt: v })} />
+          )}
+          <SelectRow
+            label={t('interactions.action')}
+            value={r.action}
+            options={(Object.keys(ACTION_KEYS) as (keyof typeof ACTION_KEYS)[]).map((k) => ({ label: t(ACTION_KEYS[k]), value: k }))}
+            onChange={(v) => patch(i, { action: v as Interaction['action'], ...(v === 'toggle-class' && !r.className ? { className: 'is-active' } : {}), ...(v === 'play-effect' && !r.effect ? { effect: 'pulse' as const } : {}) })}
+          />
+          <SelectRow
+            label={t('interactions.target')}
+            value={anchors.includes(r.target) || r.target === '' ? r.target : '__custom'}
+            options={r.target && !anchors.includes(r.target) ? [...targetOptions, { label: `#${r.target}`, value: '__custom' }] : targetOptions}
+            help={anchors.length ? undefined : t('interactions.noAnchors')}
+            onChange={(v) => v !== '__custom' && patch(i, { target: v })}
+          />
+          {r.action === 'toggle-class' && <TextRow label={t('interactions.className')} value={r.className} onChange={(v) => patch(i, { className: v })} />}
+          {r.action === 'play-effect' && (
+            <SelectRow
+              label={t('interactions.effect')}
+              value={r.effect || ''}
+              options={[{ label: '', value: '' }, ...(Object.keys(EFFECT_KEYS) as (keyof typeof EFFECT_KEYS)[]).map((k) => ({ label: t(EFFECT_KEYS[k]), value: k }))]}
+              onChange={(v) => patch(i, { effect: (v || undefined) as Interaction['effect'] })}
+            />
+          )}
+          {r.action === 'open-tab' && <NumberRow label={t('interactions.tab')} value={r.tab} min={1} max={50} onChange={(v) => patch(i, { tab: v })} />}
+          <button type="button" className="ve-d51-reset" onClick={() => save(rows.filter((_, k) => k !== i))}>
+            {t('interactions.remove')}
+          </button>
+        </div>
+      ))}
+      <button type="button" className="ve-d51-reset" onClick={add}>
+        {t('interactions.addRow')}
+      </button>
+    </>
+  )
+}
 
 const ConditionControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => void }> = ({ value, onChange }) => {
   const t = useAdminT()
@@ -1562,6 +1637,55 @@ const WEIGHT_OPTIONS = [100, 200, 300, 400, 500, 600, 700, 800, 900].map((w) => 
   value: String(w),
   label: `${w}${w === 400 ? ' (Normal)' : w === 700 ? ' (Bold)' : ''}`,
 }))
+
+/** Shared style class picker and "Create class from this block". Classes live in the theme and are edited there. */
+const StyleClassControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => void }> = ({ value, onChange }) => {
+  const t = useAdminT()
+  const [classes, refresh] = useThemeClasses()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  // A saved id that no longer exists in the theme stays selectable so it is not silently dropped.
+  const options = [
+    { label: t('themeClass.none'), value: '' },
+    ...classes.map((c) => ({ label: c.name, value: c.id })),
+    ...(value.styleClass && !classes.some((c) => c.id === value.styleClass) ? [{ label: value.styleClass, value: value.styleClass }] : []),
+  ]
+  const create = async () => {
+    const name = window.prompt(t('themeClass.namePrompt'))?.trim()
+    if (!name) return
+    setBusy(true)
+    setFailed(false)
+    const next = await createClassFromBlock(name, 'other', value)
+    setBusy(false)
+    if (next) {
+      onChange(next)
+      refresh()
+    } else setFailed(true)
+  }
+  return (
+    <>
+      <SelectRow
+        label={t('themeClass.pick')}
+        value={value.styleClass || ''}
+        options={options}
+        help={t('themeClass.help')}
+        applied={value.styleClass !== undefined}
+        onReset={() => onChange(omitKey(value, 'styleClass'))}
+        onChange={(v) => onChange(v ? { ...value, styleClass: v } : omitKey(value, 'styleClass'))}
+      />
+      <button type="button" className="ve-d51-reset" disabled={busy} onClick={() => void create()}>
+        {t('themeClass.createFromBlock')}
+      </button>
+      {failed && <p role="alert" className="ve-row__help">{t('themeClass.createFailed')}</p>}
+    </>
+  )
+}
+
+const omitKey = (style: BlockStyle, key: keyof BlockStyle): BlockStyle => {
+  const next = { ...style }
+  delete next[key]
+  return next
+}
 
 const TypographyControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => void; ctl: ResponsiveCtl }> = ({
   value,

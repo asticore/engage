@@ -197,6 +197,8 @@ export const SETTINGS_PAGES: SettingsPage[] = [
     sections: [
       { kind: 'global', slug: 'speed-settings' },
       { kind: 'link', label: 'Cache tools', href: '/cache-tools', description: 'Clear saved page copies now, and switch Cloudflare development mode on or off.', type: 'view' },
+      { kind: 'link', label: 'Custom elements', href: '/custom-elements', description: 'Build your own elements from HTML, CSS and JavaScript. They run in an isolated frame, on published pages only. Admin only.', type: 'view' },
+      { kind: 'link', label: 'Product templates', href: '/product-templates', description: 'Give one product, category or tag its own page layout and CSS. The first matching template wins. Admin only.', type: 'view' },
       { kind: 'link', label: 'Front-end files', href: '/frontend-files', description: 'Add Bootstrap, Tailwind, Font Awesome or any other stylesheet or script by its web address, for the public site and customer portal. Shine and Spark load from their releases. Admin only.', type: 'view' },
     ],
   },

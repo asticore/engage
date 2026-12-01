@@ -75,6 +75,8 @@ const RateRulesView = lazyView(() => import('@/admin/views/RateRulesView').then(
 const IpRulesView = lazyView(() => import('@/admin/views/IpRulesView').then((mod) => mod.IpRulesView))
 const MapsWeatherView = lazyView(() => import('@/admin/views/MapsWeatherView').then((mod) => mod.MapsWeatherView))
 const FrontendAssetsView = lazyView(() => import('@/admin/views/FrontendAssetsView').then((mod) => mod.FrontendAssetsView))
+const CustomElementsView = lazyView(() => import('@/admin/views/CustomElementsView').then((mod) => mod.CustomElementsView))
+const ProductTemplatesView = lazyView(() => import('@/admin/views/ProductTemplatesView').then((mod) => mod.ProductTemplatesView))
 const CspBuilderView = lazyView(() => import('@/admin/views/CspBuilderView').then((mod) => mod.CspBuilderView))
 const UserBansView = lazyView(() => import('@/admin/views/UserBansView').then((mod) => mod.UserBansView))
 const WholesaleView = lazyView(() => import('@/admin/views/WholesaleView').then((mod) => mod.WholesaleView))
@@ -284,6 +286,8 @@ export const CUSTOM_ADMIN_VIEWS = [
   { key: 'authentication', Component: AuthenticationView, path: '/authentication', meta: { title: 'Authentication', description: 'Every sign-in method with its status and a link to change it.' } },
   { key: 'rate-rules', Component: RateRulesView, path: '/security/rate-rules', meta: { title: 'Rate limit rules', description: 'Limit requests per address to a path.' } },
   { key: 'ip-rules', Component: IpRulesView, path: '/security/ip-lists', meta: { title: 'IP lists', description: 'Block or allow addresses and ranges.' } },
+  { key: 'custom-elements', Component: CustomElementsView, path: '/custom-elements', meta: { title: 'Custom elements', description: 'Build elements from HTML, CSS and JavaScript that run in an isolated frame on published pages. Administrators only.' } },
+  { key: 'product-templates', Component: ProductTemplatesView, path: '/product-templates', meta: { title: 'Product templates', description: 'Give one product, category or tag its own page layout and CSS.' } },
   { key: 'frontend-files', Component: FrontendAssetsView, path: '/frontend-files', meta: { title: 'Front-end files', description: 'Add Bootstrap, Tailwind, Font Awesome or other CSS and JavaScript files to the public site and portal.' } },
   { key: 'maps-weather', Component: MapsWeatherView, path: '/maps-weather', meta: { title: 'Maps and weather', description: 'Pick the map and weather providers, add keys and test them.' } },
   { key: 'csp-builder', Component: CspBuilderView, path: '/security/csp', meta: { title: 'Content-Security-Policy builder', description: 'Pick allowed sources per directive, test in report-only mode, and allow reported hosts.' } },

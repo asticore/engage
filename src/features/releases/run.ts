@@ -1,11 +1,13 @@
 import type { Engine } from '@/engine'
 
+import { DISABLED_APPROVAL_SETTINGS, loadApprovalSettings, publishBlockMessage } from '@/features/approval/settings'
+
 import { dueReleases, undoTarget, type ReleaseItem } from './core'
 import { listReleases, recordBefore, setStatus, type RelD1, type Release } from './store'
 
 /** Publishes and undoes releases. Drafts are published through the engine, so the usual publish hooks run. */
 
-type Eng = Pick<Engine, 'findByID' | 'update'>
+type Eng = Pick<Engine, 'findByID' | 'update'> & Partial<Pick<Engine, 'findGlobal' | 'find'>>
 export type RunResult = { ok: boolean; published: number; failed: string[] }
 
 async function setDocStatus(engine: Eng, item: Pick<ReleaseItem, 'collection' | 'docId'>, status: 'draft' | 'published'): Promise<void> {
@@ -16,10 +18,16 @@ async function setDocStatus(engine: Eng, item: Pick<ReleaseItem, 'collection' | 
 export async function publishRelease(engine: Eng, db: RelD1, release: Release, nowIso: string): Promise<RunResult> {
   const done: ReleaseItem[] = []
   const failed: string[] = []
+  const approval = typeof engine.findGlobal === 'function' ? await loadApprovalSettings(engine as never) : DISABLED_APPROVAL_SETTINGS
   for (const item of release.items) {
     try {
-      const doc = (await engine.findByID({ collection: item.collection, id: item.docId, overrideAccess: true } as never)) as { _status?: string } | null
+      const doc = (await engine.findByID({ collection: item.collection, id: item.docId, overrideAccess: true } as never)) as { _status?: string; reviewStatus?: unknown } | null
       if (!doc) throw new Error('not found')
+      // Approval: an item that still needs review blocks the whole release. Items already live are not checked.
+      if (doc._status !== 'published') {
+        const reason = publishBlockMessage({ settings: approval, collection: item.collection, reviewStatus: doc.reviewStatus, isAdmin: false })
+        if (reason) throw new Error(reason)
+      }
       const before = doc._status === 'published' ? 'published' : 'draft'
       await recordBefore(db, release.id, item.collection, item.docId, before)
       if (before === 'draft') await setDocStatus(engine, item, 'published')

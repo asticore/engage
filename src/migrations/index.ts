@@ -280,6 +280,8 @@ import * as migration_20270401_100000_booking_questions from './20270401_100000_
 import * as migration_20270402_100000_booking_staff_email from './20270402_100000_booking_staff_email';
 import * as migration_20270403_100000_booking_order_link from './20270403_100000_booking_order_link';
 import * as migration_20270404_100000_design_taste from './20270404_100000_design_taste';
+import * as migration_20270405_100000_events_category_tags_zone from './20270405_100000_events_category_tags_zone';
+import * as migration_20270406_100000_custom_elements_product_templates from './20270406_100000_custom_elements_product_templates';
 
 export const migrations = [
   {
@@ -1686,5 +1688,15 @@ export const migrations = [
     up: migration_20270404_100000_design_taste.up,
     down: migration_20270404_100000_design_taste.down,
     name: '20270404_100000_design_taste',
+  },
+  {
+    up: migration_20270405_100000_events_category_tags_zone.up,
+    down: migration_20270405_100000_events_category_tags_zone.down,
+    name: '20270405_100000_events_category_tags_zone',
+  },
+  {
+    up: migration_20270406_100000_custom_elements_product_templates.up,
+    down: migration_20270406_100000_custom_elements_product_templates.down,
+    name: '20270406_100000_custom_elements_product_templates',
   },
 ];

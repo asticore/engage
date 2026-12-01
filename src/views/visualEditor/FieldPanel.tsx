@@ -1253,6 +1253,7 @@ const RepeaterCards: React.FC<{ field: EditorField; value: unknown; onChange: (v
  * you leave alone, or reset, follows the default in the source section. The declaration list comes from the section.
  */
 const SectionParamForm: React.FC<{ section: unknown; values: unknown; onChange: (values: Record<string, unknown>) => void }> = ({ section, values, onChange }) => {
+  const t = useAdminT()
   const id = typeof section === 'string' || typeof section === 'number' ? String(section) : ''
   const [decls, setDecls] = useState<ParamDecl[]>([])
   useEffect(() => {
@@ -1285,6 +1286,9 @@ const SectionParamForm: React.FC<{ section: unknown; values: unknown; onChange: 
   return (
     <div className="ve-section-fields">
       <p className="ve-panel__hint">Inputs of this section. Leave one empty to follow the default set in the source.</p>
+      {Object.keys(current).length > 0 && (
+        <button type="button" className="ve-btn ve-btn--ghost" onClick={() => onChange({})}>{t('reusable.props.resetAll')}</button>
+      )}
       {decls.map((decl) => {
         const own = Object.prototype.hasOwnProperty.call(current, decl.key)
         const field: EditorField =

@@ -44,7 +44,7 @@ const COLOUR_ID = /^[a-z0-9-]{1,32}$/
 const EMBED_KEY = /^[A-Za-z0-9_-]{1,60}$/
 
 /** Keys that the site uses for its own pages under /embed, so an embed can never take them. */
-export const RESERVED_EMBED_KEYS = new Set(['data', 'forms'])
+export const RESERVED_EMBED_KEYS = new Set(['data', 'forms', 'calendar'])
 
 const record = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {}

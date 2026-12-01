@@ -116,6 +116,12 @@ export function sampleHomepage(styles: ThemeStyles): string {
 <footer style="border-top:1px solid var(--eg-c-border);padding:14px 0 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.9em"><span>© Your site</span><span class="row" style="gap:12px"><a href="#">Privacy</a><a href="#">Terms</a></span></footer>`
 }
 
+/** One sample per style class, so an edit shows at once. */
+function classSamples(styles: ThemeStyles): string {
+  const esc = (v: string) => v.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+  return `<div class="group">${styles.classes.map((c) => `<p><span class="eg-cls-${c.id}" style="display:inline-block;padding:8px 14px">${esc(c.name)}</span></p>`).join('')}</div>`
+}
+
 export function buildPreviewDoc(styles: ThemeStyles, tab: TabKey, fonts: InstalledFontOption[] = [], tr: PreviewT = englishPreviewT, sample = false): string {
   let css = ''
   try {
@@ -125,7 +131,7 @@ export function buildPreviewDoc(styles: ThemeStyles, tab: TabKey, fonts: Install
   } catch {
     css = ''
   }
-  const body = sample ? sampleHomepage(styles) : tab === 'colours' ? swatches(styles, tr) : tab === 'typography' ? typography(styles) : tab === 'buttons' ? buttons(styles, tr) : tab === 'tables' ? tables(styles, tr) : tab === 'layout' ? layout(tr) : swatches(styles, tr) + layout(tr)
+  const body = sample ? sampleHomepage(styles) : tab === 'colours' ? swatches(styles, tr) : tab === 'typography' ? typography(styles) : tab === 'buttons' ? buttons(styles, tr) : tab === 'tables' ? tables(styles, tr) : tab === 'layout' ? layout(tr) : tab === 'classes' ? classSamples(styles) : swatches(styles, tr) + layout(tr)
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${BASE_CSS}${css.replace(/<\/style/gi, '')}</style></head><body>${body}</body></html>`
 }
 

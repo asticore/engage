@@ -44,7 +44,7 @@ export const addOnFields: Field[] = [
             type: 'text',
             admin: {
               condition: (data) => data?.inputType === 'select',
-              description: 'The choices for the drop-down, separated by "|", e.g. Small | Medium | Large.',
+              description: 'The choices for the drop-down, separated by "|", e.g. Small | Medium | Large. Add "= 15" after a choice to charge extra for it, e.g. Case | Armour = 15.',
             },
           },
           { name: 'required', type: 'checkbox', defaultValue: false, admin: { description: 'The buyer must answer this before the product can be added to the cart.' } },
