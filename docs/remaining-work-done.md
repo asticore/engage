@@ -11,7 +11,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | Code | Category | Entries |
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 18 |
-| [STY](#cat-sty) | Spark, Shine and fonts | 20 |
+| [STY](#cat-sty) | Spark, Shine and fonts | 21 |
 | [SEC](#cat-sec) | Security, sign-in and privacy | 55 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
@@ -384,6 +384,15 @@ _Date: 30 Nov 2026 · Original group: Task 25 (was Task 6)_
 **6c Charts, maps and effects (PRs 734, 752, 754, 756 and the translations PR).** Theming > Layout > "Charts and effects" holds site defaults stored in `globals.charts`, `globals.maps` and `globals.effects` (`src/features/themeStyles/types.ts`, sanitised in `sanitize.ts`, emitted in `css.ts`). Charts: six series colours, grid colour, tooltip background and text, corner radius, emitted as `--eg-chart-1..6`, `--eg-chart-grid`, `--eg-chart-tip-bg`, `--eg-chart-tip-text`, `--eg-chart-radius` and used by data view charts with the old colours as fallback. Colours can be theme tokens so they follow light and dark. Contrast warnings (3:1 for series, 4.5:1 for tooltip text, light and dark) show under the fields. Maps: marker colour, size and picture, style, popup background and text, "Maps follow the site dark mode" and a pasted Google style JSON. Order of precedence: the element's own value, then the theme default, then Maps and weather settings. Dark follow swaps the tiles for MapTiler and Mapbox and the filter for OpenStreetMap when `html[data-theme="dark"]`. Google style JSON styles the keyed Google static map only (the plain embed cannot be styled). Effects: speed (percent) and a reduced-motion switch (`--eg-effect-speed`, and an always-reduce rule). Nothing set means the old look. All labels are in the 13 dictionaries (`ly.ce.*`). Tests: `tests/int/theme-styles.int.spec.ts` (defaults, sanitising, CSS output, contrast, map defaults).
 
 **Where to find it:** /admin/theme-styles > Layout > Charts and effects; style picks in Presets > Styles you like; live check in Task 47 (Task 25 line)
+
+<a id="sty-021"></a>
+#### STY-021 · Task 34 accessibility contrast and size: closed leftovers
+
+_Date: 1 Dec 2026 · Original group: Task 34 (was Task 15)_
+
+**Task 34 closed 1 Dec 2026.** The built part is STY-007 and Task 15a above (state contrast tests for admin and Shine). Leftovers closed as not needed now: real picture sampling, one-click apply of the suggested colour, disabled styles in the design panel, dark values of site-specific tokens, and inherited block backgrounds (small gain, large work; reopen as a new task if a real site fails). The full-page contrast crawl moved to Task 47 as a live check.
+
+**Where to find it:** tests/int/state-contrast.int.spec.ts; live check in Task 47 (Task 34 line)
 
 <a id="cat-sec"></a>
 ### SEC: Security, sign-in and privacy
