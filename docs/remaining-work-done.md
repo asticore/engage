@@ -12,7 +12,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 18 |
 | [STY](#cat-sty) | Spark, Shine and fonts | 20 |
-| [SEC](#cat-sec) | Security, sign-in and privacy | 54 |
+| [SEC](#cat-sec) | Security, sign-in and privacy | 55 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
 | [COM](#cat-com) | Commerce and shop | 55 |
@@ -877,6 +877,13 @@ _Date: 21 Nov 2026_
 **Step-up confirmation for adding administrators (21 Nov 2026).** Giving an account the admin role (create or update) now needs a password or authenticator code entered again in the last ten minutes: the screen `/admin/security/confirm` (Security > Confirm it is you) sets a signed httpOnly cookie (`src/features/security/stepUp.ts`, `confirmIdentityAction`), and the Users `beforeChange` hook `requireStepUpForAdminGrant` refuses with 403 and the screen's address otherwise. Not asked: the first admin, internal calls with no signed-in user. Changing your own password (current password) and turning two-step off or regenerating backup codes (password or code) already re-checked. The old 720 minute session setting moves to 30 days in the earlier migration; other values are kept. Tests: `step-up`.
 
 **Where to find it:** /admin/security/confirm (Confirm it is you), shown when adding an admin role on the Users screen at /admin/other/users
+
+<a id="sec-055"></a>
+#### SEC-055 · Task 38 enterprise sign-in and AI agent access, closed (1 Dec 2026)
+
+_Date: 1 Dec 2026 · Original group: Task 38 (was Task 20)_
+
+**Closed 1 Dec 2026.** SAML, SCIM, OAuth, device authorisation and the MCP endpoint are built (see SEC-008 and the 20a to 20d lines above). The remaining leftovers were extras with no pending need, so they moved to Future ideas in `docs/remaining-work.md` instead of staying open: group role mapping, single sign-on enforcement for every sign-in method, provider sign-out, SAML signing and IdP-initiated sign-in, SCIM bulk and site-wide, a provisioning log, the preview OAuth proxy, token exchange, agent money caps and rates, MCP resources and prompts. No live check needed.
 
 <a id="cat-int"></a>
 ### INT: Integrations, API and webhooks
