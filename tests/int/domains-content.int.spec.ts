@@ -40,3 +40,15 @@ describe('availableDomains field hook', () => {
     expect(() => hook({ value: 'example.com, *.bad' })).toThrow(/Available on domains/)
   })
 })
+
+describe('availableDomains on events, FAQs, reusable sections and forms', () => {
+  it('the same shared field is on each collection', async () => {
+    const { Events } = await import('@/collections/Events')
+    const { Faqs } = await import('@/collections/Faqs')
+    const { ReusableSections } = await import('@/collections/ReusableSections')
+    const { Forms } = await import('@/features/forms/collections/Forms')
+    for (const collection of [Events, Faqs, ReusableSections, Forms]) {
+      expect((collection.fields as { name?: string }[]).some((f) => f.name === 'availableDomains')).toBe(true)
+    }
+  })
+})

@@ -1,3 +1,4 @@
+import { availableDomainsField } from '@/features/domains/field'
 import type { CollectionConfig } from '@/engine'
 
 import { roleAccess } from '../access/ecommerceAccess'
@@ -25,6 +26,7 @@ export const Faqs: CollectionConfig = {
     update: roleAccess('faqs', 'update'),
   },
   fields: [
+    availableDomainsField,
     { name: 'question', type: 'text', required: true },
     { name: 'answer', type: 'richText', required: true },
     {

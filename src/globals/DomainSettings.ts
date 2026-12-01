@@ -168,6 +168,13 @@ export const DomainSettings: GlobalConfig = {
         },
         {
           type: 'row',
+          fields: [
+            { name: 'senderEmail', type: 'text', label: 'Email sender', admin: { width: '50%', description: 'Optional. Mail sent while serving this domain comes from this address. It must be allowed by your email provider. Blank uses the site sender under Settings > Email.' } },
+            { name: 'replyToEmail', type: 'text', label: 'Email reply-to', admin: { width: '50%', description: 'Optional. Replies to that mail go here. Blank uses the site reply-to.' } },
+          ],
+        },
+        {
+          type: 'row',
           fields: [{ name: 'xUrl', type: 'text', label: 'X URL', admin: { width: '50%', description: 'Optional social link for this domain (https).' } }],
         },
       ],

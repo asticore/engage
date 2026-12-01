@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 85 |
-| [ADM](#cat-adm) | Admin and settings | 44 |
+| [ADM](#cat-adm) | Admin and settings | 45 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4080,6 +4080,21 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 
 **Where to find it:** account home page (/account), Assistant panel; guide editor under Site guide (administrators)
 
+<a id="adm-045"></a>
+#### ADM-045 · Task 17 multi domain gaps: domain scope, sender and status check (1 Dec 2026)
+
+_Date: 1 Dec 2026 · Original group: Task 17 (was Task 36)_
+
+**36a Available on domains on more content.** Events, FAQs, reusable sections and forms now have the same Available on domains picker as pages (empty = every domain, one host = specific, several = shared). Public reads answer for the request's domain: event page (not found elsewhere), events list, event grid block, calendar feed, FAQ page, FAQ category page, FAQ block, reusable section block and form block. An unregistered host (workers.dev, preview) is never narrowed. No slug check was added: these collections have no per-domain slugs (events keep one unique slug). Media is not scoped (files are addressed by URL). Code: `src/features/domains/field.ts`, `request.ts` (`filterAvailableHere`), the four collections, migration `20270407_100000_domains_more_content`. The event grid filters after its limit, so a grid may show fewer cards than its count on a domain that hides some events.
+
+**36b Per-domain email sender and reply-to.** Each domain row has Email sender and Email reply-to (validated as addresses, blank = site value). Mail sent while serving a registered domain uses them (`withDomainSender` in `src/features/domains/sender.ts`, applied in `src/features/email/index.ts`); jobs and webhooks with no request keep the site sender. The address must be allowed by the email provider. Same migration (two columns on `eg_domain_settings_domains`).
+
+**36f Domain status check.** Settings > Domains > checklist has a Check status button per domain: DNS through Cloudflare's DNS-over-HTTPS (A, AAAA), then an HTTPS request; the answer is a plain next step (ready, add DNS, certificate still being issued, check the Worker attachment). Code: `src/features/domains/status.ts`, `/api/admin-domain-status`, `DnsChecklist.tsx`, strings `domainStatus.*` in all 13 dictionaries (English text). Needs the Domain access permission, read only.
+
+**Parked (not built):** 36c per-domain menus, 36d shared sign-in across subdomains, 36e per-domain tracking IDs, consent text and cache purge. Reasons in Future ideas in `remaining-work.md`.
+
+**Where to find it:** Settings > Domains (picker in each content sidebar, Email sender fields, Check status button)
+
 ---
 
 
@@ -4140,6 +4155,7 @@ Research only, no code. `docs/emdash-gap-list.md` compares EmDash (`emdash-cms/e
 - [SEC-056](#sec-056) Task 37 CSP script nonces and Reporting API; Task 37 closed
 - [MED-014](#med-014) Media leftovers closed: media tree, AI tagging, backup destinations
 - [MED-015](#med-015) Task 7 company-protected downloads closed
+- [ADM-045](#adm-045) Task 17 multi domain gaps: 36a, 36b, 36f built; 36c to 36e parked
 
 ### 30 Nov 2026
 - Task 4 leftovers closed (1 Dec 2026): items 41a to 41c built earlier (see above); access helper wiring moved to Task 31 (needs org columns first); bid migration check moved to Task 47; WebDAV backups dropped (not requested); facts editor and permalinks note was stale (queued under the old number).

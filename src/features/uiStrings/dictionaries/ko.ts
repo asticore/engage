@@ -5083,6 +5083,14 @@ const ko: UiDictionary = {
   'productTemplate.page': '템플릿이 들어 있는 페이지',
   'productTemplate.empty': '아직 상품 템플릿이 없습니다.',
   'productTemplate.enabled': '템플릿 사용',
+  'domainStatus.check': 'Check status',
+  'domainStatus.checking': 'Checking...',
+  'domainStatus.ready': 'Ready: DNS answers and HTTPS works.',
+  'domainStatus.addDns': 'DNS is not answering yet. Add the DNS record in Cloudflare (or press Connect domain), then check again in a few minutes.',
+  'domainStatus.waitCertificate': 'DNS answers but the secure connection is not ready. The certificate is usually still being issued: wait a few minutes and check again.',
+  'domainStatus.checkWorker': 'DNS answers but the site did not respond correctly. Check that the domain is attached to this Worker in Cloudflare.',
+  'domainStatus.unknown': 'Could not read DNS just now. Try again in a moment.',
+  'domainStatus.failed': 'The check did not run: {message}',
 }
 
 export default ko

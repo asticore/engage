@@ -1,3 +1,4 @@
+import { availableDomainsField } from '@/features/domains/field'
 import type { FieldHook } from '@/engine'
 import { convertDesignsInTree, type ConvertCount } from '@/lib/design/storedGrouped'
 import type { CollectionConfig, Field, FieldAccess } from '@/engine'
@@ -168,6 +169,7 @@ export const Forms: CollectionConfig = {
   hooks: { beforeChange: [formsBeforeChange] },
   endpoints: [submitEndpoint],
   fields: [
+    availableDomainsField,
     {
       name: 'title',
       type: 'text',

@@ -26,6 +26,8 @@ export const domainSettingsBeforeChange = ({ data }: { data?: { domains?: unknow
     logoUrl: domain.overrides.logoUrl,
     contactEmail: domain.overrides.contactEmail,
     contactPhone: domain.overrides.contactPhone,
+    senderEmail: domain.overrides.senderEmail,
+    replyToEmail: domain.overrides.replyToEmail,
     instagramUrl: domain.overrides.socials.instagram,
     facebookUrl: domain.overrides.socials.facebook,
     linkedinUrl: domain.overrides.socials.linkedin,

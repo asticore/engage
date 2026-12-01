@@ -26,6 +26,10 @@ export type DomainOverrides = {
   logoUrl: string | null
   contactEmail: string | null
   contactPhone: string | null
+  /** Email sender address for mail sent while serving this domain. Null uses the site sender (Settings > Email). */
+  senderEmail: string | null
+  /** Reply-to address for the same mail. Null uses the site reply-to. */
+  replyToEmail: string | null
   socials: { instagram: string | null; facebook: string | null; linkedin: string | null; x: string | null }
 }
 
@@ -35,6 +39,8 @@ export const NO_OVERRIDES: DomainOverrides = {
   logoUrl: null,
   contactEmail: null,
   contactPhone: null,
+  senderEmail: null,
+  replyToEmail: null,
   socials: { instagram: null, facebook: null, linkedin: null, x: null },
 }
 
@@ -56,7 +62,7 @@ export type SiteDomain = {
 /** The stored row shape (the global's array items), before normalisation. Values are untrusted. */
 export type DomainRow = Partial<Record<keyof Omit<SiteDomain, 'status' | 'overrides'> | 'status' | OverrideKey, unknown>>
 
-type OverrideKey = 'siteName' | 'tagline' | 'logoUrl' | 'contactEmail' | 'contactPhone' | 'instagramUrl' | 'facebookUrl' | 'linkedinUrl' | 'xUrl'
+type OverrideKey = 'siteName' | 'tagline' | 'logoUrl' | 'contactEmail' | 'contactPhone' | 'senderEmail' | 'replyToEmail' | 'instagramUrl' | 'facebookUrl' | 'linkedinUrl' | 'xUrl'
 
 export type NormalisedDomains = { domains: SiteDomain[]; errors: string[] }
 
@@ -137,12 +143,18 @@ export function normaliseDomains(rows: unknown, activeLocales?: readonly string[
     }
     const email = take(override(raw.contactEmail, 200))
     if (email && !EMAIL.test(email)) errorsHere.push(`${parsed.host}: the contact email is not a valid address.`)
+    const sender = take(override(raw.senderEmail, 200))
+    if (sender && !EMAIL.test(sender)) errorsHere.push(`${parsed.host}: the sender email is not a valid address.`)
+    const replyTo = take(override(raw.replyToEmail, 200))
+    if (replyTo && !EMAIL.test(replyTo)) errorsHere.push(`${parsed.host}: the reply-to email is not a valid address.`)
     const overrides: DomainOverrides = {
       siteName: take(override(raw.siteName, 120)),
       tagline: take(override(raw.tagline, 200)),
       logoUrl: take(secureUrl(raw.logoUrl, 'The logo URL', true)),
       contactEmail: email,
       contactPhone: take(override(raw.contactPhone, 40)),
+      senderEmail: sender,
+      replyToEmail: replyTo,
       socials: {
         instagram: take(secureUrl(raw.instagramUrl, 'The Instagram URL', false)),
         facebook: take(secureUrl(raw.facebookUrl, 'The Facebook URL', false)),

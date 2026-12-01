@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { filterAvailableHere } from '@/features/domains/request'
 import { cookies } from 'next/headers'
 import Image from 'next/image'
 import React from 'react'
@@ -41,7 +42,8 @@ async function getEvent(slug: string) {
     depth: 2,
     limit: 1,
   })) as unknown as { docs: Event[] }
-  return docs[0] || null
+  const [first] = await filterAvailableHere(docs)
+  return first || null
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

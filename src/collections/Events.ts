@@ -1,3 +1,4 @@
+import { availableDomainsField } from '@/features/domains/field'
 import type { CollectionConfig } from '@/engine'
 import { webhookContentAfterChange } from '@/features/webhooks/hooks'
 import { machineAutoDraftAfterChange } from '@/features/multilingual/machine/autoDraft'
@@ -53,6 +54,7 @@ export const Events: CollectionConfig = {
     drafts: true,
   },
   fields: [
+    availableDomainsField,
     {
       name: 'title',
       type: 'text',

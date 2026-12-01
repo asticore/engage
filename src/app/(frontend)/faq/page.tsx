@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { filterAvailableHere } from '@/features/domains/request'
 import React from 'react'
 import type { Metadata } from 'next'
 
@@ -32,7 +33,8 @@ export default async function FaqPage({ searchParams }: { searchParams: Promise<
     engine.findGlobal({ slug: 'faq-settings' }).catch((): null => null),
     engine.find({ collection: 'faqs', sort: 'order', limit: 200 }),
   ])) as unknown as [FaqSetting | null, { docs: Faq[] }]
-  const faqs = keepTypeKeys(rawFaqs, await applyTranslationsToDocs(rawFaqs, 'faqs', await currentRequestLocale()))
+  const visibleFaqs = await filterAvailableHere(rawFaqs)
+  const faqs = keepTypeKeys(visibleFaqs, await applyTranslationsToDocs(visibleFaqs, 'faqs', await currentRequestLocale()))
 
   // FAQPage structured data for every question on this page (same answers as the list below).
   const seoContext = await getSeoContext()

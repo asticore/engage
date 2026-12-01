@@ -60,6 +60,30 @@ export function DnsChecklist() {
     }
   }
 
+  // Status check: DNS and certificate, with a plain next step.
+  const check = async (host: string) => {
+    setBusy(`check:${host}`)
+    try {
+      const response = await fetch('/api/admin-domain-status', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ host }),
+      })
+      const json = (await response.json().catch((): null => null)) as { advice?: string; error?: string } | null
+      const advice = json?.advice
+      const message =
+        advice === 'ready' || advice === 'addDns' || advice === 'waitCertificate' || advice === 'checkWorker' || advice === 'unknown'
+          ? t(`domainStatus.${advice}` as const)
+          : t('domainStatus.failed', { message: json?.error ?? `HTTP ${response.status}` })
+      setMessages((current) => ({ ...current, [host]: message }))
+    } catch {
+      setMessages((current) => ({ ...current, [host]: t('domainStatus.failed', { message: 'network' }) }))
+    } finally {
+      setBusy(null)
+    }
+  }
+
   return (
     <div style={{ display: 'grid', gap: 10 }}>
       {list.map((domain) => (
@@ -75,6 +99,9 @@ export function DnsChecklist() {
               ) : (
                 <span style={{ opacity: 0.8 }}>{t('dns.connectManual')}</span>
               )}
+              <button type="button" disabled={busy === `check:${domain.host}`} onClick={() => check(domain.host)}>
+                {busy === `check:${domain.host}` ? t('domainStatus.checking') : t('domainStatus.check')}
+              </button>
             </div>
           )}
           {messages[domain.host] ? <span role="status">{messages[domain.host]}</span> : null}

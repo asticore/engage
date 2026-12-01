@@ -60,6 +60,8 @@ export async function FormBlockRenderer({
       })()
     : loaded
   if (!doc?.id) return null
+  const { contentAvailableHere } = await import('@/features/domains/request')
+  if (!(await contentAvailableHere((doc as { availableDomains?: unknown }).availableDomains))) return null
   // A draft is never shown to visitors; a form made before the builder has no status and counts as live.
   if (!isPublished(doc)) return null
 

@@ -291,6 +291,7 @@ export interface Media {
  * via the `definition` "events".
  */
 export interface Event {
+  availableDomains?: string | null;
   id: number;
   title: string;
   /**
@@ -857,6 +858,7 @@ export interface Product {
  * via the `definition` "faqs".
  */
 export interface Faq {
+  availableDomains?: string | null;
   id: number;
   question: string;
   answer: {
@@ -1251,6 +1253,7 @@ export interface PageTemplate {
  * via the `definition` "forms".
  */
 export interface Form {
+  availableDomains?: string | null;
   id: number;
   /**
    * Shown above the form, and used to identify it in the Form block.

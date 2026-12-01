@@ -1,3 +1,4 @@
+import { availableDomainsField } from '@/features/domains/field'
 import type { CollectionConfig } from '@/engine'
 
 import { roleAccess } from '../access/ecommerceAccess'
@@ -35,6 +36,7 @@ export const ReusableSections: CollectionConfig = {
     update: roleAccess('reusable-sections', 'update'),
   },
   fields: [
+    availableDomainsField,
     { name: 'name', type: 'text', required: true },
     { name: 'description', type: 'text', admin: { description: 'Shown to help you find the right section.' } },
     {
