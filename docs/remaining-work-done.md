@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 85 |
-| [ADM](#cat-adm) | Admin and settings | 43 |
+| [ADM](#cat-adm) | Admin and settings | 44 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4118,10 +4118,18 @@ _Date: 1 Dec 2026 · Original group: Task 29 (was Task 10)_
 
 **Where to find it:** /admin/taskboard (switch on Taskboard in Site Settings, Features). Live checks stay in Live checks (Task 10 taskboard, activity log, 18j company scope).
 
+<a id="adm-044"></a>
+#### ADM-044 · Task 49 EmDash gap list (1 Dec 2026)
+
+_Date: 1 Dec 2026 · Original group: Task 49_
+
+Research only, no code. `docs/emdash-gap-list.md` compares EmDash (`emdash-cms/emdash`) with Engage row by row (Have, Partly, Missing, size, Engage place to build on). Read from source; the live demo could not be opened from the cloud (proxy), so the demo walk-through is a live check in Task 47. Real gaps: third-party sandboxed plugins with a registry, real-time co-editing, per-entry editorial threads with mentions, a command line tool, an admin-wide command palette, WordPress REST and WordPress.com import. Matt picks which become tasks.
+
 ## Part 2: Log by date
 
 ### 1 Dec 2026
 
+- [ADM-044](#adm-044) Task 49 EmDash gap list (decision pending: which gaps to build)
 - [ADM-041](#adm-041) Task 27 admin settings clean tables closed (live checks in Task 47)
 - [ADM-042](#adm-042) Task 48 Claude footer stripped from merged PR bodies
 - [ADM-043](#adm-043) Task 29 Taskboard (Kanban) closed
