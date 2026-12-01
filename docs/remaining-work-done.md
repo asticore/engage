@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 85 |
-| [ADM](#cat-adm) | Admin and settings | 40 |
+| [ADM](#cat-adm) | Admin and settings | 41 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4083,6 +4083,18 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 ---
 
 
+<a id="adm-041"></a>
+#### ADM-041 · Admin settings clean tables and lazy install (1 Dec 2026)
+
+_Date: 1 Dec 2026 · Original group: Task 27 (was Task 8), built 16 Nov 2026_
+
+Built: each section card on Database (`/database`) has "Download a copy of the data" and "Empty the data (keep the tables)". Emptying works for sections that are on or off, deletes rows only (children first), needs the phrase `empty <section>`, is audited (`database.section-emptied`), and never touches payment records, shared content, engine bookkeeping or a table another section that is on also uses (`src/features/cleanup/emptyData.ts`). Dropping tables of an off section and the per table Unused tables screen already existed. Lazy install tests now check that every table on a fresh install is core or belongs to a section on by default, and that each section gets exactly its declared tables when provisioned and nothing changes on a second switch on.
+
+**Where to find it:** /database (Download a copy of the data, Empty the data); Settings > Data and System > Unused tables. Live checks are in Task 47 (Task 8 lines).
+
+---
+
+
 <a id="bld-099"></a>
 #### BLD-099 · Task 15 34h2 Interaction triggers with actions (1 Dec 2026)
 Built: every element has Design > Interactions. Rows pick a Trigger (click, hover, scrolls into view, page scrolled past N px), an Action (show, hide, toggle class, open popup, open tab, scroll to, play effect) and a Target chosen from the page's Anchor IDs (empty = this element). Rows are stored in the design JSON as `interactions` (group `meta`), cleaned by `sanitizeInteractions` in `src/lib/interactions.ts`, which also holds the pure `resolveInteraction`. `StyledBlock` writes `data-eg-ix` and loads `InteractionsRuntimeLazy` only for blocks that have rows, so other pages ship no script; the runtime is `src/components/site/interactions.client.ts`. Targets of Show rows start hidden (class `eg-ix-hidden`); effects are small keyframes in `visibility.css` (off under reduced motion). Popups use the existing popup checkbox, tabs and accordions the existing radios and details. 30 `interactions.*` strings in all 13 dictionaries. Tests: `tests/int/interactions-34h2.int.spec.ts` (sanitiser, resolver, markup, Chromium click hides A and shows B). Live check is in Task 47.
@@ -4091,6 +4103,7 @@ Built: every element has Design > Interactions. Rows pick a Trigger (click, hove
 
 ### 1 Dec 2026
 
+- [ADM-041](#adm-041) Task 27 admin settings clean tables closed (live checks in Task 47)
 - [BLD-100](#bld-100) Task 15 34h4 Shared style classes
 - [BLD-098](#bld-098) Task 15 34h3 Reusable section properties
 - [BLD-099](#bld-099) Task 15 34h2 Interactions: trigger and action rows on every element
