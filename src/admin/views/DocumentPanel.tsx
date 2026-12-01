@@ -48,6 +48,8 @@ export type DocumentPanelInfo = {
   trackAuthorship?: boolean
   /** Visual editor entry for this document, when the collection has one. */
   visualEditorHref?: string
+  /** Releases that hold this document (name and status), shown read-only. */
+  inReleases?: Array<{ name: string; status: string }>
   /** Public URL of the document, when it has one. */
   liveHref?: string
   canDelete: boolean
@@ -397,6 +399,16 @@ export const DocumentPanel: React.FC<{
               )}
             </div>
           )}
+        </Box>
+      )}
+
+      {!isNew && info.inReleases && info.inReleases.length > 0 && (
+        <Box id="releases" title={t('release.inRelease')}>
+          <ul className="doc-releases">
+            {info.inReleases.map((r) => (
+              <li key={`${r.name}-${r.status}`}>{r.name} ({r.status})</li>
+            ))}
+          </ul>
         </Box>
       )}
 

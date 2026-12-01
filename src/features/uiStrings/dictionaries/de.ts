@@ -117,6 +117,7 @@ const de: UiDictionary = {
   'edit.revisions': 'Überarbeitungen',
   'edit.details': 'Details',
   'edit.review': 'Prüfung',
+  'release.inRelease': 'In Veröffentlichung',
   'edit.author': 'Autor',
   'edit.pageType': 'Seitentyp',
   'edit.lastModified': 'Zuletzt geändert',

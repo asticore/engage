@@ -116,6 +116,7 @@ const ar: UiDictionary = {
   'edit.revisions': 'المراجعات',
   'edit.details': 'التفاصيل',
   'edit.review': 'المراجعة',
+  'release.inRelease': 'في الإصدار',
   'edit.author': 'المؤلف',
   'edit.pageType': 'نوع الصفحة',
   'edit.lastModified': 'آخر تعديل',

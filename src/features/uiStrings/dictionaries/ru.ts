@@ -116,6 +116,7 @@ const ru: UiDictionary = {
   'edit.revisions': 'Редакции',
   'edit.details': 'Сведения',
   'edit.review': 'Проверка',
+  'release.inRelease': 'В релизе',
   'edit.author': 'Автор',
   'edit.pageType': 'Тип страницы',
   'edit.lastModified': 'Изменено',

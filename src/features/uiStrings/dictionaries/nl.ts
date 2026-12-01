@@ -116,6 +116,7 @@ const nl: UiDictionary = {
   'edit.revisions': 'Revisies',
   'edit.details': 'Details',
   'edit.review': 'Beoordeling',
+  'release.inRelease': 'In release',
   'edit.author': 'Auteur',
   'edit.pageType': 'Paginatype',
   'edit.lastModified': 'Laatst gewijzigd',

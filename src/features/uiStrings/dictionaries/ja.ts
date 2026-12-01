@@ -116,6 +116,7 @@ const ja: UiDictionary = {
   'edit.revisions': '改訂履歴',
   'edit.details': '詳細',
   'edit.review': 'レビュー',
+  'release.inRelease': 'リリースに含まれる',
   'edit.author': '作成者',
   'edit.pageType': 'ページの種類',
   'edit.lastModified': '最終更新',
