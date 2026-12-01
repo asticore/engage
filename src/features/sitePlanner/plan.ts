@@ -24,10 +24,27 @@ export type PlanPage = {
 export const MAX_BRAND_VOICE = 500
 
 /** `brandVoice` overrides the Build with AI brand voice for this plan; `templateId` is the page template every created draft page starts from. */
-export type Plan = { pages: PlanPage[]; brandVoice?: string; templateId?: number | null }
+export type Plan = {
+  pages: PlanPage[]
+  brandVoice?: string
+  templateId?: number | null
+  /** Site goal and audience, shown on the overview and editable there. */
+  goal?: string
+  audience?: string
+  /** One of THEME_IDS (overview.ts): the style direction for wireframes and created pages. */
+  themeId?: string
+  /** Connections the person has made or skipped in the first check (ids from CONNECTION_IDS in overview.ts). */
+  connections?: Record<string, 'connected' | 'skipped'>
+}
+
+export const MAX_GOAL = 300
+export const THEME_IDS = ['clean', 'bold', 'warm', 'elegant'] as const
+export const CONNECTION_IDS = ['ai', 'analytics', 'searchConsole', 'email', 'payments', 'maps'] as const
+
+type Settings = Pick<Plan, 'brandVoice' | 'templateId' | 'goal' | 'audience' | 'themeId' | 'connections'>
 
 /** The plan-level settings of a plan, to carry over when its pages change. */
-const settingsOf = (plan: Plan): Pick<Plan, 'brandVoice' | 'templateId'> => ({ brandVoice: plan.brandVoice, templateId: plan.templateId })
+const settingsOf = (plan: Plan): Settings => ({ brandVoice: plan.brandVoice, templateId: plan.templateId, goal: plan.goal, audience: plan.audience, themeId: plan.themeId, connections: plan.connections })
 
 const clean = (v: unknown, max: number): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '')
 
@@ -79,7 +96,21 @@ export function normalisePlan(raw: unknown): Plan {
   const root = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const brandVoice = clean(root.brandVoice, MAX_BRAND_VOICE)
   const templateId = typeof root.templateId === 'number' && Number.isInteger(root.templateId) && root.templateId > 0 ? root.templateId : null
-  return { pages: fixed, ...(brandVoice ? { brandVoice } : {}), ...(templateId ? { templateId } : {}) }
+  const goal = clean(root.goal, MAX_GOAL)
+  const audience = clean(root.audience, MAX_GOAL)
+  const themeId = (THEME_IDS as readonly string[]).includes(root.themeId as string) ? (root.themeId as string) : ''
+  const rawConn = (root.connections && typeof root.connections === 'object' ? root.connections : {}) as Record<string, unknown>
+  const connections: Record<string, 'connected' | 'skipped'> = {}
+  for (const id of CONNECTION_IDS) if (rawConn[id] === 'connected' || rawConn[id] === 'skipped') connections[id] = rawConn[id] as 'connected' | 'skipped'
+  return {
+    pages: fixed,
+    ...(brandVoice ? { brandVoice } : {}),
+    ...(templateId ? { templateId } : {}),
+    ...(goal ? { goal } : {}),
+    ...(audience ? { audience } : {}),
+    ...(themeId ? { themeId } : {}),
+    ...(Object.keys(connections).length ? { connections } : {}),
+  }
 }
 
 /** Reads the AI's page tree reply: JSON with `pages: [{title, parent (a title or empty), brief, sections}]`. */
@@ -185,7 +216,7 @@ export function progress(plan: Plan): Record<PageStatus, number> & { total: numb
 }
 
 /** Sets the plan-level brand voice and page template. A blank voice or a null template clears it. */
-export function updateSettings(plan: Plan, patch: { brandVoice?: string; templateId?: number | null }): Plan {
+export function updateSettings(plan: Plan, patch: Partial<Settings>): Plan {
   return normalisePlan({ ...plan, ...patch })
 }
 

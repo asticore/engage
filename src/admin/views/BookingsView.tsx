@@ -3,6 +3,7 @@ import { getAdminRoot } from '@/features/security/settings'
 import { redirect } from 'next/navigation'
 
 import { getAdminContext } from '@/admin/auth'
+import { resolveAccess } from '@/features/roles/permissions'
 import { BookingsAdminPanel } from '@/features/bookings/BookingsAdminPanel.nossr'
 import { getFeatureFlags } from '@/utilities/features'
 
@@ -10,7 +11,7 @@ import { getFeatureFlags } from '@/utilities/features'
 export async function BookingsView() {
   const context = await getAdminContext()
   if (!context.user) redirect(adminHref('/login', await getAdminRoot()))
-  if (!context.isAdmin) return <p>Only an admin can manage bookings.</p>
+  if (!context.isAdmin && resolveAccess(context.user as never, 'bookings', 'read') !== 'all') return <p>Only an admin can manage bookings.</p>
   if (!(await getFeatureFlags()).bookings) return <p>Switch Bookings on in Site Settings, under Features, to use this page.</p>
   return (
     <div className="settings-page">

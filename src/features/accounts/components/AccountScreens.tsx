@@ -18,6 +18,7 @@ import { MyAppointments } from '@/features/bookings/MyAppointments'
 import { MyQuotes } from '@/features/quotes/MyQuotes'
 import { getFeatureFlags } from '@/utilities/features'
 import { AccountShell } from './AccountShell'
+import { AssistantPanel } from '@/features/assistant/AssistantPanel'
 import { TwoFactorPanel } from '@/features/security/components/TwoFactorPanel'
 import { PasskeysPanel } from '@/features/passkeys/components/PasskeysPanel'
 import { listPasskeys } from '@/features/passkeys'
@@ -84,6 +85,7 @@ export const AccountHomeScreen: React.FC = async () => {
   return (
     <AccountShell title={tx('account.hello', { name: displayName(preferences.name, email) })} current="/account">
       {graceNotice && <p className="account-note"><a href={graceNotice.href}>{graceNotice.text}</a></p>}
+      <AssistantPanel />
       <section className="account-section">
         <h2>{tx('account.recentOrders')}</h2>
         {orders.length === 0 ? (

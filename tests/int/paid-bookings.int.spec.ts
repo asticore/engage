@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { bookingEventData } from '@/features/bookings/webhook'
 import { pickEventFields } from '@/features/webhooks/events'
 import { rescheduleError, resourceCalendar } from '@/features/bookings/service'
+import { parseResourceInput as parseResourceInputForTest, resourceIdsForStaff } from '@/features/bookings/logic'
+import { resolveAccess } from '@/features/roles/permissions'
 import { answersToNotes, cleanQuestions, parseQuestions, shownTitle } from '@/features/bookings/logic'
 import { HOLD_MINUTES, feedKeyFor, feedKeyOk, balanceCentsOf, depositCentsFor, holdActive, paidCentsOf, parseTypeInput, refundCentsFor, staffRefundCents } from '@/features/bookings/logic'
 import { bookingPricing, onBookingPaid, refundAcross, releaseExpiredHolds, taxInside } from '@/features/bookings/payment'
@@ -250,5 +252,30 @@ describe('booking questions and privacy', () => {
     expect(parsed.ok && parsed.value.privateDetails).toBe(true)
     const plain = parseTypeInput({ title: 'X' })
     expect(plain.ok && plain.value.privateDetails).toBe(false)
+  })
+})
+
+describe('staff linked to bookings people or places', () => {
+  const resources = [{ id: 1, staffEmail: 'Alex@Shop.Example' }, { id: 2, staffEmail: '' }, { id: 3, staffEmail: 'alex@shop.example' }, { id: 4, staffEmail: 'sam@shop.example' }]
+  it('finds the resources linked to a login email, ignoring case', () => {
+    expect(resourceIdsForStaff(resources, ' ALEX@shop.example ')).toEqual([1, 3])
+    expect(resourceIdsForStaff(resources, 'nobody@shop.example')).toEqual([])
+    expect(resourceIdsForStaff(resources, '')).toEqual([])
+    expect(resourceIdsForStaff(resources, undefined)).toEqual([])
+  })
+  it('keeps the saved link when the email is not sent and checks it when sent', () => {
+    const none = parseTypeInput({ title: 'X' })
+    expect(none.ok).toBe(true)
+    const keep = (parseResourceInputForTest({ title: 'A' }) as { ok: true; value: { staffEmail?: string } })
+    expect(keep.value.staffEmail).toBeUndefined()
+    const set = parseResourceInputForTest({ title: 'A', staffEmail: ' Alex@Shop.Example ' }) as { ok: true; value: { staffEmail?: string } }
+    expect(set.value.staffEmail).toBe('alex@shop.example')
+    expect(parseResourceInputForTest({ title: 'A', staffEmail: '' })).toMatchObject({ ok: true, value: { staffEmail: '' } })
+    expect(parseResourceInputForTest({ title: 'A', staffEmail: 'not an email' })).toMatchObject({ ok: false })
+  })
+  it('gives the bookings permission to admins and to nobody by default', () => {
+    expect(resolveAccess({ roles: ['admin'] } as never, 'bookings', 'read')).toBe('all')
+    expect(resolveAccess({ roles: ['editor'] } as never, 'bookings', 'read')).toBe(false)
+    expect(resolveAccess({ roles: ['viewer'] } as never, 'bookings', 'update')).toBe(false)
   })
 })

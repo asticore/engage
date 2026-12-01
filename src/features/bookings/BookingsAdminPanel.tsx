@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAdminT, useAdminUi } from '@/admin/i18n/AdminUiProvider'
 
 type Override = { id: number; date: string; kind: 'open' | 'closed'; start: string | null; end: string | null; note: string }
-type Resource = { id: number; feedKey?: string; title: string; timeZone: string; active: boolean; hours: string; overrides: Override[] }
+type Resource = { id: number; feedKey?: string; staffEmail?: string; title: string; timeZone: string; active: boolean; hours: string; overrides: Override[] }
 type BType = { id: number; title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; durationMinutes: number; stepMinutes: number; bufferBeforeMinutes: number; bufferAfterMinutes: number; minNoticeMinutes: number; maxAdvanceDays: number; capacity: number; priceCents: number; refundHours: number; depositPercent: number; holdMinutes: number; questions: string; privateDetails: boolean }
 type Booking = { id: number; number: string; typeId: number; status: string; startAt: string; timeZone: string; customerName: string; customerEmail: string; customerPhone: string; notes: string; amountCents: number; paymentIntentId: string | null; refundedCents: number; paidCents: number }
 
@@ -15,7 +15,7 @@ const blankType = { id: 0, title: '', slug: '', description: '', resourceId: nul
 export function BookingsAdminPanel() {
   const t = useAdminT()
   const { locale } = useAdminUi()
-  const [data, setData] = useState<{ resources: Resource[]; types: BType[]; bookings: Booking[] } | null>(null)
+  const [data, setData] = useState<{ resources: Resource[]; types: BType[]; bookings: Booking[]; staffMode?: boolean } | null>(null)
   const [message, setMessage] = useState('')
   const [type, setType] = useState(blankType)
   const [resourceName, setResourceName] = useState('')
@@ -23,16 +23,18 @@ export function BookingsAdminPanel() {
   const [hours, setHours] = useState<Record<number, string>>({})
   const [override, setOverride] = useState({ resourceId: 0, date: '', kind: 'closed', start: '', end: '', note: '' })
   const [filter, setFilter] = useState('')
+  const [staffEmails, setStaffEmails] = useState<Record<number, string>>({})
   const [refundAmount, setRefundAmount] = useState<Record<number, string>>({})
 
   const load = useCallback(async (): Promise<void> => {
     const res = await fetch(`/api/admin-bookings${filter ? `?status=${filter}` : ''}`)
-    const body = (await res.json().catch(() => ({}))) as { resources?: Resource[]; types?: BType[]; bookings?: Booking[]; error?: string }
+    const body = (await res.json().catch(() => ({}))) as { resources?: Resource[]; types?: BType[]; bookings?: Booking[]; staffMode?: boolean; error?: string }
     if (!res.ok) {
       setMessage(body.error ?? t('bookings.admin.loadFailed'))
       return
     }
-    setData({ resources: body.resources ?? [], types: body.types ?? [], bookings: body.bookings ?? [] })
+    setData({ resources: body.resources ?? [], types: body.types ?? [], bookings: body.bookings ?? [], staffMode: body.staffMode })
+    setStaffEmails(Object.fromEntries((body.resources ?? []).map((r) => [r.id, r.staffEmail ?? ''])))
     setHours(Object.fromEntries((body.resources ?? []).map((r) => [r.id, r.hours])))
   }, [filter])
   useEffect(() => {
@@ -62,7 +64,9 @@ export function BookingsAdminPanel() {
     <div className="stack">
       {message ? <p role="alert" className="badge">{message}</p> : null}
 
-      {t('bookings.admin.peopleTitle')}
+      {data.staffMode ? <p className="text-muted">{t('bookings.admin.staffNote')}</p> : (
+        <>
+      <h2>{t('bookings.admin.peopleTitle')}</h2>
       <p className="text-muted">{t('bookings.admin.peopleHelp')}</p>
       {data.resources.map((r) => (
         <div key={r.id} className="card">
@@ -76,7 +80,11 @@ export function BookingsAdminPanel() {
                 <input className="input" readOnly value={`${typeof window === 'undefined' ? '' : window.location.origin}/api/booking-feed?resource=${r.id}&key=${r.feedKey}`} onFocus={(e) => e.currentTarget.select()} />
               </label>
             ) : null}
+            <label className="field">{t('bookings.admin.staffEmail')}
+              <input className="input" type="email" value={staffEmails[r.id] ?? ''} onChange={(e) => setStaffEmails({ ...staffEmails, [r.id]: e.target.value })} />
+            </label>
             <div className="cluster">
+              <button type="button" className="btn" onClick={() => void post({ action: 'saveResource', id: r.id, title: r.title, timeZone: r.timeZone, active: r.active, staffEmail: staffEmails[r.id] ?? '' }, t('bookings.admin.staffSaved'))}>{t('bookings.admin.saveStaff')}</button>
               <button type="button" className="btn" onClick={() => void post({ action: 'setHours', id: r.id, hours: hours[r.id] ?? '' }, t('bookings.admin.hoursSaved'))}>{t('bookings.admin.saveHours')}</button>
               <button type="button" className="btn" onClick={() => void post({ action: 'saveResource', id: r.id, title: r.title, timeZone: r.timeZone, active: !r.active })}>{r.active ? t('bookings.admin.turnOff') : t('bookings.admin.turnOn')}</button>
               <button type="button" className="btn" onClick={() => void post({ action: 'deleteResource', id: r.id })}>{t('bookings.admin.delete')}</button>
@@ -165,6 +173,8 @@ export function BookingsAdminPanel() {
         </div>
       </div>
 
+        </>
+      )}
       <h2>{t('bookings.admin.bookingsTitle')}</h2>
       <label className="field">{t('bookings.admin.show')}
         <select className="input" value={filter} onChange={(e) => setFilter(e.target.value)}>

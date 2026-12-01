@@ -106,6 +106,7 @@ export const RESOURCES = [
   'api',
   'webhooks',
   'privacy',
+  'bookings',
 ] as const
 
 export type Resource = (typeof RESOURCES)[number]
@@ -699,6 +700,7 @@ export const PERMISSION_CATEGORIES: Array<{
       { resource: 'preferences', label: 'Preferences', actions: ['read', 'update'] },
       { resource: 'api', label: 'API builder', description: 'Build custom API endpoints, their keys and the developer guide.', actions: ['read', 'create', 'update', 'delete'] },
       { resource: 'webhooks', label: 'Webhooks', description: 'Build signed webhooks for site events, test them, and replay deliveries.', actions: ['read', 'create', 'update', 'delete'] },
+      { resource: 'bookings', label: 'Bookings (own)', description: 'See the bookings of the people or places linked to your login email in Settings > Bookings, mark them completed, no show or cancelled, and refund them. Setup (types, hours, people) stays with admins.', actions: ['read', 'update'] },
       { resource: 'privacy', label: 'Privacy requests', description: 'See customer deletion requests and their 30-day deadlines, approve or reject them, and carry out the erasure.', actions: ['read', 'update'] },
     ],
   },

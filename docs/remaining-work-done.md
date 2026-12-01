@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 84 |
-| [ADM](#cat-adm) | Admin and settings | 39 |
+| [ADM](#cat-adm) | Admin and settings | 40 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -1709,6 +1709,13 @@ Every bulk create batch is now stored (last 30, in `eg_kv` key `bulk-create-hist
 
 **Where to find it:** Settings, Bulk create, Recent batches. Code: `src/features/bulkCreate/history.ts`, `run.ts`, `/api/admin-bulk-create`.
 
+#### COM-063 · Bulk create screen in all languages, template choice settled (11g)
+
+_Date: 30 Nov 2026 · Original group: Task 30 (11g leftovers)_
+
+The Bulk create screen (Settings, Bulk create) text comes from the admin strings in all 13 languages. Template choice stays pages only: posts have no template, and a product's layout is its own block builder, so there is nothing to pick at creation. Nothing left open for 11g except the AI first draft (a live check, needs AI keys).
+
+
 <a id="cat-frm"></a>
 ### FRM: Forms, comments and spam
 
@@ -3188,6 +3195,9 @@ _Date: 28 Nov 2026_
 **Where to find it:** Visual editor > selected block > Design > Effects (scrolling effects, entrance off), Background and Hover (gradient stops, image on hover), Dividers, Advanced (transform)
 
 <a id="bld-092"></a>
+#### BLD-097 · Task 23 site planner review: questions, connections, overview, themes, wireframes (29 Nov 2026)
+Built: Site planner now asks five first questions (business, goals, audience, brand, pages) with or without an AI key; AI follow-up questions are added and repeats dropped. Connections step (AI key, Google Analytics, Search Console, email, payments, maps): each says what it unlocks, Connect opens the existing screen, connected or skipped is kept on the plan (the AI key shows from the live key check). Site overview with goal, audience, style direction (clean, bold, warm, elegant) and each page's purpose, editable in place. Apply colours to the site writes primary, background, text and muted to Theming after a confirm (other tokens untouched). Wireframe per page drawn from its sections in the plan's colours, with up, down, swap and add section. Plan JSON gained goal, audience, themeId and connections (no migration). Logic in `src/features/sitePlanner/overview.ts`, UI in `PlanOverview.tsx`, `apply-theme` action in `/api/admin-site-planner`, 41 strings in all 13 dictionaries, test `site-planner-overview.int.spec.ts`. Live check in Task 47.
+
 #### BLD-093 · Task 12 field kit patterns: units, Normal | Hover tabs, breakpoints (31h) (28 Nov 2026)
 
 _Date: 28 Nov 2026_
@@ -3248,7 +3258,7 @@ _Date: 23 Nov 2026_
 
 - 30 Nov 2026: engage-templates repo applied schema version 2 (templates repo PR 2): kinds `site-template`, `loop`, `popup`, `siteKind`, `$loop`, theme pairs, `colourSet`, `parameters`, bundled pictures, five examples. Engage reads `meta.parameters` and shows them as a small form before insert (`src/features/templateRepos/parameters.ts`, `/api/template-libraries/use` `values`, `TemplateBrowser.tsx`). **Where to find it:** visual editor Templates tab, a library item with inputs.
 
-- 30 Nov 2026: Find a design (Templates hub > Suggested missing). Pick what to build (header, footer, shop or blog archive, single product, post or event, 404, search, loop, popup), say what you like and optionally give a site address; the assistant ranks up to three matching examples from your template libraries (it never writes markup; picks become switched-off drafts in the visual builder on your theme). Likes, notes and sites are remembered in `eg_design_taste` (migration `20270402_100000_design_taste`) and can be cleared. Code in `src/features/designAssist/`, route `/api/admin-design-assist`, UI `FindDesign.tsx`. Task 14 closed. **Where to find it:** Templates > Find a design.
+- 30 Nov 2026: Find a design (Templates hub > Suggested missing). Pick what to build (header, footer, shop or blog archive, single product, post or event, 404, search, loop, popup), say what you like and optionally give a site address; the assistant ranks up to three matching examples from your template libraries (it never writes markup; picks become switched-off drafts in the visual builder on your theme). Likes, notes and sites are remembered in `eg_design_taste` (migration `20270404_100000_design_taste`) and can be cleared. Code in `src/features/designAssist/`, route `/api/admin-design-assist`, UI `FindDesign.tsx`. Task 14 closed. **Where to find it:** Templates > Find a design.
 
 #### BLD-052 · Task 13 container layout: gaps, unit widths, overflow, tag, block order (23 Nov 2026)
 
@@ -3996,6 +4006,18 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 
 ---
 
+<a id="adm-040"></a>
+#### ADM-040 · Home page AI assistant
+
+_Date: 29 Nov 2026 · Original group: Task 22_
+
+Signed-in people who may create or edit pages or posts get an Assistant panel on the account home page (`AssistantPanel`, shown only when an AI provider key is set). Start suggestions (Create a page, Write a post, Review a page or post, Check my SEO, How do I) fill the chat. The assistant reads a site guide (`buildSiteGuide`: pages, posts, products, forms, features on, how-tos), generated from the site and editable by administrators in the panel (saved in `eg_kv`, key `assistant-guide`; clearing restores the generated one). Permissions reuse the roles `can` check with the user's custom role matrix (`authorizeAction`), and the engine runs as the user so collection access applies too; a refusal shows the reason. Only four draft actions exist (create or edit page or post); every write passes `draft: true`, nothing publishes, deletes or changes settings. Each action writes an activity log entry naming the user and "through the assistant". Reuses the AI provider keys, model, monthly cap and usage log (mode `assistant`). Code: `src/features/assistant/`, `/api/assistant`, test `tests/int/assistant.int.spec.ts` (refusal without page rights, no publish path, drafts only).
+
+**Where to find it:** account home page (/account), Assistant panel; guide editor under Site guide (administrators)
+
+---
+
+
 ## Part 2: Log by date
 
 ### 30 Nov 2026
@@ -4003,6 +4025,7 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 - [STY-020](#sty-020) Task 25 style picks and site defaults for charts, maps and effects
 - [COM-061](#com-061) Task 30 donation extras: monthly toggle, campaign total, tax receipt
 - [COM-062](#com-062) Task 30 bulk create batch history and 30 day undo
+- [COM-063](#com-063) Task 30 bulk create screen translated, template choice settled
 
 - [COM-060](#com-060) Task 30 product editor tabs and first-product checklist
 
@@ -4014,6 +4037,8 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 
 ### 29 Nov 2026
 
+- [BLD-097](#bld-097) Task 23 site planner review: questions, connections, overview, themes, wireframes
+- [ADM-040](#adm-040) Task 22 home page AI assistant
 - [MED-013](#med-013) Advanced search without the Asset manager, AI tag suggestions to accept
 - [STY-019](#sty-019) Task 21 Shine and Spark review, widgets add-on, Skeleton picker
 - [MED-012](#med-012) Task 41 closed: Media stays a CMS asset library, full DAM dropped
@@ -5098,3 +5123,7 @@ Staff quote emails (new request, counter-offer, accepted, declined) are translat
 **Booking page text in the other languages (12a and 12b phase 1 leftover, built 30 Nov 2026).** The booking widget (`BookingWidget.tsx`) now reads every label from the store strings (nine new `store.booking.*` keys in all twelve languages, plus the existing quote name, email and phone labels and the manage-page keys) and writes day names in the visitor's language. With the earlier manage-page, appointments and email strings, all customer-facing booking text is translated. Not done: messages the booking API itself returns (for example That time was just taken, Please answer: ...) stay in English; the staff Bookings admin screen is still English only (tracked in Task 31). Live check: Task 47.
 
 **Bookings admin screen in the other languages (12a leftover, built 30 Nov 2026).** `BookingsAdminPanel.tsx` now reads all 74 labels, buttons, statuses and table headings from `bookings.admin.*` admin strings (`useAdminT`, `useAdminUi` for the date format) in all twelve languages; the status text and the Paid X of Y line are built from keys. Messages returned by the admin bookings API stay English. With this, Task 31's text-in-other-languages items are all done. No migration. Live check: Task 47.
+
+**Staff access to their own bookings (12b phase 1 leftovers, built 30 Nov 2026).** A new permission key `bookings` (Bookings (own), read and update; in `RESOURCES` and the System group of `PERMISSION_CATEGORIES`) lets a role see and act on bookings. A booking person or place has a Staff login email (`staff_email`, migration `20270402_100000_booking_staff_email`, baseline JSON edited by hand; `resourceIdsForStaff` matches it case-insensitively). `/api/admin-bookings` treats a non-admin with the permission as staff: GET returns only the resources linked to their email, the types on them and their bookings (`staffMode`, no feed key), and POST allows only `setStatus` and `refund` on bookings of those resources; every other action and any other booking returns 403. `BookingsView` lets staff in and the panel shows only the Bookings table with a note. Saving the on/off button no longer touches the staff link. Also fixed the People and places heading that the translation change had dropped. Four admin strings in all twelve languages. Live check: Task 47.
+- 12b booking is an order (30 Nov 2026): a paid booking creates an order (`src/features/bookings/orderLink.ts`) with status Processing, no product, and one line holding the booking's title, number, time and resource in `lineItems[0].booking`. The booking keeps `order_id` (migration 20270403_100000_booking_order_link) so a replayed webhook never makes a second order. A deposit shows as the order amount until the balance is paid, then the full price. Refunds from staff or a customer cancel update the order's refunded total, and a full refund moves it to Refunded. Order failures never fail the booking. Tests in `tests/int/booking-orders.int.spec.ts`.
+- 12b booking is an order, part 2 (30 Nov 2026): the order edit page shows a Service booking note with the booking number, time and a link to Bookings (`BookingOrderPanel`, English like the pre-order panel). The reminders cron job also makes orders for paid bookings that have none (`backfillBookingOrders`, 20 per run, oldest first, skips cancelled and fully refunded), so older paid bookings appear in Orders on their own. Event tickets needed no change: a paid event ticket is already a shop order that creates the `event-rsvps` rows (`orderRsvps.ts`), so tickets and bookings both live in Orders.
