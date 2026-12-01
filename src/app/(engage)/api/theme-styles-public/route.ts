@@ -14,6 +14,7 @@ export async function GET(): Promise<Response> {
       colours: styles.colours.map((c) => ({ id: c.id, name: c.name, value: c.value })),
       typography: styles.typography.map((t) => ({ id: t.id, name: t.name })),
       typePresets: styles.typePresets.map((p) => ({ id: p.id, name: p.name })),
+      classes: styles.classes.map((c) => ({ id: c.id, name: c.name, kind: c.kind })),
     },
     { headers: { 'Cache-Control': 'public, max-age=60' } },
   )

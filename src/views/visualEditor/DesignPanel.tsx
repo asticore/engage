@@ -41,6 +41,7 @@ import { cleanDays, cleanTime, isIsoDate } from '@/lib/visibilityRules'
 import { BUILT_IN_FONTS } from '@/features/fonts/installed'
 import { useSiteFonts } from './useSiteFonts'
 import { useTypePresets } from './useTypePresets'
+import { createClassFromBlock, useThemeClasses } from './useThemeClasses'
 
 import { MediaPicker } from './MediaPicker'
 import { DESIGN_STATES, HOVER_TRANSFORM_OPTIONS, STATE_KEYS, stateModified, type DesignState } from './designStates'
@@ -581,6 +582,7 @@ export const DesignPanel: React.FC<{
           value={value.customClass}
           onChange={(v) => set('customClass', v)}
         />
+        <StyleClassControls value={value} onChange={onChange} />
         <TextRow
           label="Make the whole block a link"
           value={value.wrapLink}
@@ -1635,6 +1637,55 @@ const WEIGHT_OPTIONS = [100, 200, 300, 400, 500, 600, 700, 800, 900].map((w) => 
   value: String(w),
   label: `${w}${w === 400 ? ' (Normal)' : w === 700 ? ' (Bold)' : ''}`,
 }))
+
+/** Shared style class picker and "Create class from this block". Classes live in the theme and are edited there. */
+const StyleClassControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => void }> = ({ value, onChange }) => {
+  const t = useAdminT()
+  const [classes, refresh] = useThemeClasses()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  // A saved id that no longer exists in the theme stays selectable so it is not silently dropped.
+  const options = [
+    { label: t('themeClass.none'), value: '' },
+    ...classes.map((c) => ({ label: c.name, value: c.id })),
+    ...(value.styleClass && !classes.some((c) => c.id === value.styleClass) ? [{ label: value.styleClass, value: value.styleClass }] : []),
+  ]
+  const create = async () => {
+    const name = window.prompt(t('themeClass.namePrompt'))?.trim()
+    if (!name) return
+    setBusy(true)
+    setFailed(false)
+    const next = await createClassFromBlock(name, 'other', value)
+    setBusy(false)
+    if (next) {
+      onChange(next)
+      refresh()
+    } else setFailed(true)
+  }
+  return (
+    <>
+      <SelectRow
+        label={t('themeClass.pick')}
+        value={value.styleClass || ''}
+        options={options}
+        help={t('themeClass.help')}
+        applied={value.styleClass !== undefined}
+        onReset={() => onChange(omitKey(value, 'styleClass'))}
+        onChange={(v) => onChange(v ? { ...value, styleClass: v } : omitKey(value, 'styleClass'))}
+      />
+      <button type="button" className="ve-d51-reset" disabled={busy} onClick={() => void create()}>
+        {t('themeClass.createFromBlock')}
+      </button>
+      {failed && <p role="alert" className="ve-row__help">{t('themeClass.createFailed')}</p>}
+    </>
+  )
+}
+
+const omitKey = (style: BlockStyle, key: keyof BlockStyle): BlockStyle => {
+  const next = { ...style }
+  delete next[key]
+  return next
+}
 
 const TypographyControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => void; ctl: ResponsiveCtl }> = ({
   value,
