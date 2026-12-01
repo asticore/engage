@@ -501,6 +501,12 @@ describe('Fresh install schema coverage - all drizzle tables created and columns
     expect(cols).toEqual(expect.arrayContaining(['id', 'data', 'updated_at']))
   })
 
+  it('creates the design assistant taste table (raw SQL, not in the drizzle schema)', async () => {
+    expect(createdTables.has('eg_design_taste')).toBe(true)
+    const cols = ((await proxy.env.D1.prepare('PRAGMA table_info(`eg_design_taste`)').all()).results as { name: string }[]).map((r) => r.name)
+    expect(cols).toEqual(expect.arrayContaining(['id', 'data', 'updated_at']))
+  })
+
   it('creates the template repositories columns and repository list table', async () => {
     const cols = async (t: string) =>
       ((await proxy.env.D1.prepare(`PRAGMA table_info(\`${t}\`)`).all()).results as { name: string }[]).map((r) => r.name)

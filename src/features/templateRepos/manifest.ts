@@ -1,3 +1,4 @@
+import { cleanParameters } from './parameters'
 import { LIMITS } from './types'
 import type {
   IndexedRepo,
@@ -340,6 +341,7 @@ export function validateTemplate(data: unknown): Result<TemplateFile> {
     requires = data.requires
   }
 
+  const parameters = isPlainObject(data.meta) ? cleanParameters(data.meta.parameters) : []
   return ok({
     format: 'engage-template',
     schemaVersion: 1,
@@ -347,6 +349,7 @@ export function validateTemplate(data: unknown): Result<TemplateFile> {
     tree: data.tree as TemplateNode[],
     assets,
     requires,
+    ...(parameters.length ? { parameters } : {}),
   })
 }
 

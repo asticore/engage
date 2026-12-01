@@ -279,6 +279,7 @@ import * as migration_20270331_100000_booking_hold_minutes from './20270331_1000
 import * as migration_20270401_100000_booking_questions from './20270401_100000_booking_questions';
 import * as migration_20270402_100000_booking_staff_email from './20270402_100000_booking_staff_email';
 import * as migration_20270403_100000_booking_order_link from './20270403_100000_booking_order_link';
+import * as migration_20270404_100000_design_taste from './20270404_100000_design_taste';
 
 export const migrations = [
   {
@@ -1680,5 +1681,10 @@ export const migrations = [
     up: migration_20270403_100000_booking_order_link.up,
     down: migration_20270403_100000_booking_order_link.down,
     name: '20270403_100000_booking_order_link',
+  },
+  {
+    up: migration_20270404_100000_design_taste.up,
+    down: migration_20270404_100000_design_taste.down,
+    name: '20270404_100000_design_taste',
   },
 ];

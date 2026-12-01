@@ -1912,6 +1912,36 @@ html[data-theme='dark'] .ve-root {
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
 }
 
+.ve-tpl__params {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 1100;
+  width: min(360px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--ve-border);
+  border-radius: 8px;
+  background: var(--ve-panel-bg, #fff);
+  color: var(--ve-text, inherit);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+}
+
+.ve-tpl__param {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.ve-tpl__param-actions {
+  display: flex;
+  gap: 6px;
+}
+
 .ve-tpl__toast--error {
   background: var(--ve-danger);
   color: #fff;
