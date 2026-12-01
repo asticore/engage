@@ -37,13 +37,15 @@ export type AddOnView = {
   priceCents: number
   priceMode: AddOnPriceMode
   maxLength: number
+  /** Drop-down only: extra cents for a choice typed as "Armour = 15" (whole dollars, 0 or more). */
+  choicePriceCents: Record<string, number>
 }
 
 /** One answer the buyer gave, as the browser sends it. A tick box sends a boolean, everything else text. */
-export type AddOnInput = { id: string; value: string | boolean }
+export type AddOnInput = { id: string; value: string | boolean; image?: string }
 
 /** An answer that was accepted and priced. `value` is what the buyer sees: the text, or "Yes" for a tick box. */
-export type AddOnChoice = { id: string; label: string; value: string; cents: number }
+export type AddOnChoice = { id: string; label: string; value: string; cents: number; image?: string }
 
 export const MAX_ADD_ONS = 20
 export const MAX_ADD_ON_VALUE = 1000
@@ -79,21 +81,54 @@ export function normaliseAddOnDefs(raw: unknown): AddOnView[] {
       priceCents: toCents(priceDollars),
       priceMode: def.priceMode === 'perCharacter' ? 'perCharacter' : 'fixed',
       maxLength,
+      choicePriceCents: inputType === 'select' ? choicePrices(def.choices) : {},
     })
   }
   return out
 }
 
-/** Drop-down choices typed as "Small | Medium | Large". Blank entries and repeats are dropped. */
+/** One drop-down entry: "Armour" or "Armour = 15" (a price in whole dollars; a missing or bad one is 0). */
+function parseChoice(part: string): { name: string; cents: number } {
+  const match = /^(.*?)\s*=\s*(\d+(?:\.\d{1,2})?)\s*$/.exec(part)
+  if (!match) return { name: part.trim().slice(0, 80), cents: 0 }
+  return { name: match[1].trim().slice(0, 80), cents: toCents(Number(match[2])) }
+}
+
+/** Drop-down choices typed as "Small | Medium | Large = 5". Blank entries and repeats are dropped; prices are stripped. */
 export function splitChoices(raw: unknown): string[] {
   if (typeof raw !== 'string') return []
   const seen = new Set<string>()
   for (const part of raw.split('|')) {
-    const choice = part.trim().slice(0, 80)
+    const choice = parseChoice(part).name
     if (choice) seen.add(choice)
     if (seen.size >= CHOICE_LIMIT) break
   }
   return [...seen]
+}
+
+/** The extra price of each priced drop-down choice, in cents. Choices without a price are left out. */
+export function choicePrices(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {}
+  if (typeof raw !== 'string') return out
+  for (const part of raw.split('|')) {
+    const { name, cents } = parseChoice(part)
+    if (name && cents > 0 && !(name in out)) out[name] = cents
+  }
+  return out
+}
+
+/** A picture address a buyer may send with an option: a /media path or a plain https address. Anything else is dropped. */
+export function cleanOptionImage(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const text = value.trim()
+  if (text.length === 0 || text.length > 500 || /[\s<>"'\\]/.test(text)) return undefined
+  if (/^\/media\/[^/]/.test(text) && !text.includes('..')) return text
+  try {
+    const url = new URL(text)
+    return url.protocol === 'https:' && !url.username && !url.password ? url.toString() : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /** Reads what the browser sent: an array, or the JSON text it was stored as. Bad entries are dropped. */
@@ -114,10 +149,28 @@ export function parseAddOnInputs(raw: unknown): AddOnInput[] {
     const value = (entry as { value?: unknown }).value
     if (typeof id !== 'string' || !id || id.length > 64) continue
     if (typeof value === 'boolean') out.push({ id, value })
-    else if (typeof value === 'string') out.push({ id, value: value.slice(0, MAX_ADD_ON_VALUE) })
+    else if (typeof value === 'string') {
+      const image = cleanOptionImage((entry as { image?: unknown }).image)
+      out.push({ id, value: value.slice(0, MAX_ADD_ON_VALUE), ...(image ? { image } : {}) })
+    }
     if (out.length > MAX_ADD_ONS) break
   }
   return out
+}
+
+export const LABEL_ID_PREFIX = 'label:'
+
+/**
+ * Lets a caller that cannot know add-on ids (the product configurator) name an add-on by its label as
+ * "label:Case". The id is swapped for the real one; a label that matches nothing is kept so it is refused.
+ */
+export function resolveLabelInputs(defs: AddOnView[], inputs: AddOnInput[]): AddOnInput[] {
+  return inputs.map((input) => {
+    if (!input.id.startsWith(LABEL_ID_PREFIX)) return input
+    const wanted = input.id.slice(LABEL_ID_PREFIX.length).trim().toLowerCase()
+    const def = defs.find((d) => d.label.toLowerCase() === wanted)
+    return def ? { ...input, id: def.id } : input
+  })
 }
 
 /** `error` is set (and `ok` false) when an answer is refused; otherwise `cents` and `choices` are the priced answers. */
@@ -128,13 +181,15 @@ export type AddOnPricing = { ok: boolean; error: string | null; cents: number; c
  * be answered, a drop-down answer must be one of its choices, text must fit its length, and an answer
  * for an add-on the product does not have is refused. An unanswered optional add-on costs nothing.
  */
-export function priceAddOns(defs: AddOnView[], inputs: AddOnInput[]): AddOnPricing {
+export function priceAddOns(defs: AddOnView[], rawInputs: AddOnInput[]): AddOnPricing {
+  const inputs = resolveLabelInputs(defs, rawInputs)
   const fail = (error: string): AddOnPricing => ({ ok: false, error, cents: 0, choices: [] })
   const byId = new Map(defs.map((def) => [def.id, def]))
   for (const input of inputs) {
     if (!byId.has(input.id)) return fail('One of the options you chose is not available for this product.')
   }
   const answers = new Map(inputs.map((input) => [input.id, input.value]))
+  const images = new Map(inputs.map((input) => [input.id, input.image]))
   let cents = 0
   const choices: AddOnChoice[] = []
   for (const def of defs) {
@@ -153,9 +208,11 @@ export function priceAddOns(defs: AddOnView[], inputs: AddOnInput[]): AddOnPrici
     if (def.required && !text) return fail(`Please fill in "${def.label}" to continue.`)
     if (!text) continue
     if (def.inputType === 'select' && !def.choices.includes(text)) return fail(`Choose one of the options for "${def.label}".`)
-    const charged = def.priceCents > 0 ? (def.priceMode === 'perCharacter' ? def.priceCents * Array.from(text).length : def.priceCents) : 0
+    const base = def.priceCents > 0 ? (def.priceMode === 'perCharacter' ? def.priceCents * Array.from(text).length : def.priceCents) : 0
+    const charged = base + (def.inputType === 'select' ? (def.choicePriceCents[text] ?? 0) : 0)
     cents += charged
-    choices.push({ id: def.id, label: def.label, value: text, cents: charged })
+    const image = def.inputType === 'select' ? cleanOptionImage(images.get(def.id)) : undefined
+    choices.push({ id: def.id, label: def.label, value: text, cents: charged, ...(image ? { image } : {}) })
   }
   return { ok: true, error: null, cents, choices }
 }
@@ -178,7 +235,10 @@ export function readAddOnChoices(raw: unknown): AddOnChoice[] {
   if (!Array.isArray(list)) return []
   return list
     .filter((c): c is AddOnChoice => Boolean(c) && typeof c === 'object' && typeof (c as AddOnChoice).label === 'string' && typeof (c as AddOnChoice).value === 'string')
-    .map((c) => ({ id: String(c.id ?? ''), label: c.label.slice(0, 80), value: c.value.slice(0, MAX_ADD_ON_VALUE), cents: Number.isFinite(c.cents) ? c.cents : 0 }))
+    .map((c) => {
+      const image = cleanOptionImage((c as { image?: unknown }).image)
+      return { id: String(c.id ?? ''), label: c.label.slice(0, 80), value: c.value.slice(0, MAX_ADD_ON_VALUE), cents: Number.isFinite(c.cents) ? c.cents : 0, ...(image ? { image } : {}) }
+    })
 }
 
 /** Plain text for names, invoices and emails: "Engraving: Hi there; Gift wrap: Yes". Empty when there are none. */

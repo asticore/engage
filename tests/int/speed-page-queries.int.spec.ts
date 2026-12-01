@@ -172,7 +172,7 @@ describe('database reads per public page', () => {
 })
 
 // Upper bounds: the measured counts after Task 12 (the layout's 7 reads, then the page's own).
-// Home and product pages gained one read each (the shop-extra-settings global that holds the promo badges, Task 6).
+// Home and product pages gained one read each (the shop-extra-settings global that holds the promo badges, Task 6). The product page gained a second (the eg_product_templates list, 34d2).
 const MAX_HOME_READS = 12
 const MAX_POST_READS = 9
-const MAX_PRODUCT_READS = 10
+const MAX_PRODUCT_READS = 11

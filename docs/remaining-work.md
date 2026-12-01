@@ -194,34 +194,6 @@ Skipped by default: PayPal/Stripe buttons, WebGL.
 
 ### Task 15. Timelines, feeds, calendar, custom elements, Elfsight, Oxygen and Storyblok parity, AI on a selected element (new, 15 Nov 2026) (was Task 34)
 Audit 15 Nov: `timeline` (`wave36Defs.ts:57`) is defined but `hidden: true`; `social-feed` has six providers (Instagram, Facebook, Pinterest, TikTok, YouTube, RSS) in `src/features/socialFeeds`; the public events calendar is a month view (`src/views/events/EventsCalendarView.tsx`); `embed-code` (sandboxed frame after consent) and `html` exist; `archive-filter` exists; `slides`, `carousel` and `image-carousel` exist; the AI builder panel can edit only the selected top-level section (`AiBuilderPanel.tsx`, `aiBuilderState.ts`). Built-vs-missing on the Elfsight, Oxygen and Storyblok lists below comes from the code and Matt's list; anything uncertain is checked against the live product in the 36f matrix. Section-by-section rules from earlier tasks apply: feature sections off by default, lazy tables, idempotent migrations.
-- [ ] **34d2 Custom elements, embeds, per-product templates and configurator cart hand-off (from 34d, built in BLD-069).**
-  - Goal: owners build custom elements; any embed code can be added with a consent category; one product or page can use its own template; a configured product goes to the cart with its choices.
-  - Files: `src/lib/elements/embedCodeDefs.ts` (`embed-code`), `src/lib/elements/threeDDefs.ts` and `src/components/blocks/elements/ThreeDElements.tsx` / `ThreeDClient.tsx` (configurator and 3D), `src/features/consent/config.ts`, `gate.ts`, `GatedScript.tsx` (consent categories), `src/features/ecommerce/` (cart lines, `lib/giftWrap.ts` and `lib/preorder.ts` show how line notes are read, `pricing.ts` for prices), `src/features/forms/htmlSanitize.ts`, `src/features/forms/customCss.ts` (pattern for per-page CSS), the element registry where `src/lib/elements/wave36Defs.ts` is registered (`grep -rn wave36Defs src`), `src/migrations/index.ts`.
-  - Steps:
-    1. Custom element builder (owners only):
-       a. New def `src/lib/elements/customElementDefs.ts` (type `custom-element`, off by default), registered beside `wave36Defs.ts`.
-       b. Table `eg_custom_elements` (id, name, html, css, js, props_json, icon, created_by, updated_at): migration plus schema in `src/cms/db/schema`.
-       c. Admin form: Name, HTML, CSS, JS, Props (repeatable: key, label, type, default), Icon, Export (JSON download) and Import. Show a risk notice before JS can be saved. Only the owner role sees and saves it (check the role with the roles permission code in `src/features/roles/`).
-       d. Render in `src/components/blocks/elements/CustomElement.tsx` inside an iframe with `sandbox="allow-scripts"` and no `allow-same-origin`, the same approach as `embedFrame.ts`.
-       e. Publish rule: the custom element's code loads only on published pages; check the page's published state, not its draft.
-    2. Embed anything:
-       a. `embed-code` accepts a script src, an inline script, or a form snippet. The `html` element keeps `htmlSanitize.ts` for everything else.
-       b. Head and footer script list in site settings (first run `grep -rn "headScripts\|footerScripts" src` to see if it exists; if not, add it to the site settings global). Each row picks a consent category from `consent/config.ts`.
-       c. `GatedScript.tsx` holds each script until its category is accepted; the necessary category runs at once.
-    3. Per-product and per-page template:
-       a. New folder `src/features/productTemplates/` with `conditions.ts` (match by product, category or tag) and `resolve.ts` (first matching template wins).
-       b. Collection `product_templates` (name, condition, page reference, css, scripts): migration plus schema.
-       c. The product view (find it with `grep -rln "product" src/views`) renders the matched template's visual builder page, with its own CSS and scripts.
-    4. Configurator cart hand-off:
-       a. A `cartHandoff` switch per configurator in the `threeDDefs.ts` props, default off.
-       b. When on, the add-to-cart button writes the chosen options as the line `note` (same shape as `preorder.note` in `lib/preorder.ts`) and adds the option price change through `pricing.ts`.
-       c. Option pictures from the media library are stored as the line's image URL.
-    5. 3D try-on slot: a custom element with a `slot` prop that receives the configurator's selection. Depends on step 1.
-  - Data: `eg_custom_elements` and `product_templates` (migrations plus schema). A cart line note column only if `grep -rn "note" src/cms/db/schema` shows none.
-  - UI strings: keys such as `customElement.builder.title`, `customElement.riskNotice`, `embed.headScripts`, `embed.consentCategory`, `productTemplate.title`, `configurator.cartHandoff`, `configurator.priceChange`. Same process as 34c2 (13 dictionaries, then gen-ui-strings and its --check).
-  - Tests: a non-owner gets a refusal from the builder API (copy an existing role test); the custom element iframe has the sandbox attribute without `allow-same-origin`; an unpublished page renders no custom JS; a marketing script with consent off is not added; the template condition test; a cart test that a configured product adds a line with the note and price.
-  - Done when: a product with a chosen colour and case is added to the cart with the notes and price; a custom element runs only sandboxed; a template applies to one product only.
-
 - [ ] **34g2 Move to engage-templates (decision, Matt, 23 Nov 2026).**
   - Goal: record which parts stay in engage core and which move to engage-templates.
   - Steps:
@@ -358,6 +330,7 @@ Matt (22 Nov 2026): live checks are a task of their own, last in the order. Tick
 
 Every built item that still needs a live check is listed here, in groups. Tick an item when checked on the live site; delete it once it passes.
 
+- [ ] Task 15 34d2 live checks (1 Dec 2026, BLD-098): (a) Settings > Custom elements (admin): New, give a name, HTML `<p id=o></p>`, JavaScript `o.textContent = egProps.msg`, Props `msg | Message | text | hi`: saving JavaScript needs the risk box ticked; Export downloads a JSON file and Import creates a copy. (b) On a page add Custom element, pick it, Values `msg = hello`: on the PUBLISHED page it shows hello inside an iframe whose sandbox has no allow-same-origin; with the page still a draft (preview or a never-published page) nothing runs. A signed-in editor who is not an administrator sees the element in the picker but cannot open Custom elements. Consent set to Marketing shows the accept notice first. (c) Settings > Product templates: make a page with a Heading, add a template for a product slug with CSS `h1{color:red}`: only that product shows the page layout and red heading; another product is unchanged; a draft template page is ignored. (d) On a product add a drop-down add-on named Case with Choices `None | Armour = 15`; on a page set Product configurator groups `Case | None | | 0` and `Case | Armour | <picture> | 15`, tick Add the configured product to the cart and pick the product: choosing Armour and pressing Add to cart puts one line in the cart with the note Case: Armour and 15 added to the price; checkout and the order email show the note. (e) Custom element with Receive the product configurator choice and JavaScript `egSlot.onChange(s => o.textContent = JSON.stringify(s))` on the same page: it updates when the configurator choice changes. (f) The option picture is stored on the cart line (`image`) but the cart does not show it yet.
 - [ ] Task 37 live check 1 (1 Dec 2026): CSP nonces. In Security > Content Security Policy tick the nonce box, set Report only, save, then load a public page and read the response headers: `Content-Security-Policy-Report-Only` has a `script-src` with `'nonce-...'` that changes per load and no `'unsafe-inline'`, `Reporting-Endpoints` is present, and the page and visual editor still work. Then decide with Matt: after a clean week of Report only, turn Enforce on for public pages (needs every pasted tag snippet and custom code block to keep working). Styles keep `'unsafe-inline'` (earlier proposal, unchanged).
 - [ ] Task 37 live check 2 (1 Dec 2026, two accounts): signed in as user A, call `/api/preferences` and try to read or change a row that belongs to user B (the collection declares no access rules). Pass = refused or empty; if it returns B's data, open a fix task.
 

@@ -82,8 +82,11 @@ export const embedHeight = (value: unknown): number | null => {
   return Math.min(EMBED_CODE_MAX_HEIGHT, Math.max(EMBED_CODE_MIN_HEIGHT, Math.round(n)))
 }
 
-/** Finds the props of the embed-code element whose snippet hashes to `hash` anywhere in a document tree. */
-export async function findEmbedSnippet(doc: unknown, hash: string): Promise<{ snippet: string; title: string } | null> {
+/** Looks up the composed document of a `custom-element` block (its saved code is not in the page). */
+export type CustomElementResolver = (props: Record<string, unknown>) => Promise<{ snippet: string; title: string } | null>
+
+/** Finds the props of the embed-code (or custom-element) block whose snippet hashes to `hash` anywhere in a document tree. */
+export async function findEmbedSnippet(doc: unknown, hash: string, resolveCustom?: CustomElementResolver): Promise<{ snippet: string; title: string } | null> {
   const stack: { node: unknown; depth: number }[] = [{ node: doc, depth: 0 }]
   while (stack.length) {
     const { node, depth } = stack.pop()!
@@ -98,6 +101,10 @@ export async function findEmbedSnippet(doc: unknown, hash: string): Promise<{ sn
       if (snippet && (await snippetHash(snippet)) === hash) {
         return { snippet, title: typeof node.props.title === 'string' ? node.props.title.slice(0, 200) : '' }
       }
+    }
+    if (node.elementType === 'custom-element' && isRecord(node.props) && resolveCustom) {
+      const found = await resolveCustom(node.props)
+      if (found && (await snippetHash(found.snippet)) === hash) return found
     }
     for (const value of Object.values(node)) if (value && typeof value === 'object') stack.push({ node: value, depth: depth + 1 })
   }

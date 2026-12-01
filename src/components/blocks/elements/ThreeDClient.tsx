@@ -2,6 +2,11 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
+import { useCart } from '@/engine/commerce/react'
+import { announceCartAdded } from '@/features/ecommerce/lib/miniCart'
+import { CONFIGURATOR_EVENT, configuratorAddOns, selectionOf } from '@/features/ecommerce/lib/configuratorHandoff'
+import { useStoreText } from '@/features/uiStrings/StoreTextsContext'
+
 const VIEWER_SRC = 'https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js'
 let loading: Promise<unknown> | null = null
 const loadViewer = (): Promise<unknown> => {
@@ -44,10 +49,27 @@ export type ConfigGroup = { name: string; options: ConfigOption[] }
 export type Hotspot = { x: number; y: number; label: string }
 
 /** Layered picture configurator: each group picks one option, its picture is a layer, price adds up. */
-export const ConfiguratorClient: React.FC<{ title: string; groups: ConfigGroup[]; basePrice: number; currency: string; exploded: boolean; hotspots: Hotspot[]; height: number }> = ({ title, groups, basePrice, currency, exploded, hotspots, height }) => {
+export const ConfiguratorClient: React.FC<{ title: string; groups: ConfigGroup[]; basePrice: number; currency: string; exploded: boolean; hotspots: Hotspot[]; height: number; handoffProductId?: number | null }> = ({ title, groups, basePrice, currency, exploded, hotspots, height, handoffProductId = null }) => {
   const [picked, setPicked] = useState<number[]>(() => groups.map(() => 0))
+  const t = useStoreText()
+  const { addItem, isLoading } = useCart()
+  const [message, setMessage] = useState('')
+  const [added, setAdded] = useState(false)
   const [spread, setSpread] = useState(false)
   const total = useMemo(() => groups.reduce((sum, g, i) => sum + (g.options[picked[i] ?? 0]?.price ?? 0), basePrice), [groups, picked, basePrice])
+  useEffect(() => {
+    // The 3D try-on slot (a custom element) listens for this to show the current choice.
+    window.dispatchEvent(new CustomEvent(CONFIGURATOR_EVENT, { detail: { title, selection: selectionOf(groups, picked), total } }))
+  }, [groups, picked, title, total])
+  const handoff = async () => {
+    setMessage('')
+    const failure = await addItem({ product: handoffProductId as number, addOns: configuratorAddOns(groups, picked) }, 1)
+    if (failure) setMessage(failure)
+    else {
+      setAdded(true)
+      announceCartAdded()
+    }
+  }
   const summary = groups.map((g, i) => `${g.name}: ${g.options[picked[i] ?? 0]?.name ?? ''}`).join(', ')
   return (
     <div className="be-el-cfg">
@@ -88,6 +110,13 @@ export const ConfiguratorClient: React.FC<{ title: string; groups: ConfigGroup[]
       ))}
       {basePrice > 0 || groups.some((g) => g.options.some((o) => o.price)) ? <p className="be-el-cfg__total">{`Total: ${currency}${total.toFixed(2)}`}</p> : null}
       <p className="be-el-cfg__summary">{summary}</p>
+      {handoffProductId ? (
+        <div className="be-el-cfg__cart">
+          <button type="button" className="be-el-cfg__btn" onClick={handoff} disabled={isLoading}>{isLoading ? t('store.adding') : t('store.addToCart')}</button>
+          {added ? <p role="status">{t('store.addedToCart')}</p> : null}
+          {message ? <p role="alert">{message}</p> : null}
+        </div>
+      ) : null}
     </div>
   )
 }
