@@ -271,6 +271,7 @@ export const V1_GROUP_OF = {
   collapseHeight: 'meta',
   collapseMore: 'meta',
   collapseLess: 'meta',
+  interactions: 'meta',
   tfRotate: 'transform',
   tfFlipX: 'transform',
   tfFlipY: 'transform',
