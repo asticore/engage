@@ -4,8 +4,9 @@
  * Unit: the sanitiser and `resolveInteraction`. Browser: a button hides box A and shows box B (real runtime in
  * headless Chromium; skips when none can be launched). A page without interactions carries no runtime.
  */
-import { buildSync } from 'esbuild'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import ts from 'typescript'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { chromium, type Browser } from '@playwright/test'
@@ -100,20 +101,24 @@ describe('browser: a button hides box A and shows box B', () => {
   })
   it('click hides A and reveals B', async (ctx) => {
     if (!browser) return ctx.skip()
-    const bundle = buildSync({
-      entryPoints: [join(process.cwd(), 'src/components/site/interactions.client.ts')],
-      bundle: true,
-      write: false,
-      format: 'iife',
-      globalName: 'ix',
-      alias: { '@': join(process.cwd(), 'src') },
-    }).outputFiles[0].text
+    const js = (file: string) =>
+      ts.transpileModule(readFileSync(join(process.cwd(), file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText
+    const files: Record<string, string> = {
+      '/lib.js': js('src/lib/interactions.ts'),
+      '/client.js': js('src/components/site/interactions.client.ts').replace("'@/lib/interactions'", "'/lib.js'"),
+    }
     const button = [row({ id: 'r1', action: 'hide', target: 'boxA' }), row({ id: 'r2', action: 'show', target: 'boxB' })]
     const page = await browser.newPage()
+    await page.route('http://t.test/**', (route) => {
+      const path = new URL(route.request().url()).pathname
+      if (files[path]) return route.fulfill({ contentType: 'text/javascript', body: files[path] })
+      return route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body></body></html>' })
+    })
+    await page.goto('http://t.test/')
     await page.setContent(`<style>.eg-ix-hidden{display:none!important}</style>
       <button id="btn" data-eg-ix='${JSON.stringify(button)}'>go</button><div id="boxA">A</div><div id="boxB">B</div>`)
-    await page.addScriptTag({ content: bundle })
-    await page.evaluate(() => (window as unknown as { ix: { startInteractions: () => void } }).ix.startInteractions())
+    await page.addScriptTag({ type: 'module', content: "import { startInteractions } from '/client.js'; startInteractions(); window.__ixReady = true" })
+    await page.waitForFunction('window.__ixReady === true')
     expect(await page.isVisible('#boxA')).toBe(true)
     expect(await page.isVisible('#boxB')).toBe(false)
     await page.click('#btn')
