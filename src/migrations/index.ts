@@ -1693,6 +1693,8 @@ export const migrations = [
     up: migration_20270405_100000_events_category_tags_zone.up,
     down: migration_20270405_100000_events_category_tags_zone.down,
     name: '20270405_100000_events_category_tags_zone',
+  },
+  {
     up: migration_20270406_100000_custom_elements_product_templates.up,
     down: migration_20270406_100000_custom_elements_product_templates.down,
     name: '20270406_100000_custom_elements_product_templates',
