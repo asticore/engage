@@ -12,7 +12,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 18 |
 | [STY](#cat-sty) | Spark, Shine and fonts | 21 |
-| [SEC](#cat-sec) | Security, sign-in and privacy | 55 |
+| [SEC](#cat-sec) | Security, sign-in and privacy | 56 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
 | [COM](#cat-com) | Commerce and shop | 55 |
@@ -893,6 +893,15 @@ _Date: 21 Nov 2026_
 _Date: 1 Dec 2026 · Original group: Task 38 (was Task 20)_
 
 **Closed 1 Dec 2026.** SAML, SCIM, OAuth, device authorisation and the MCP endpoint are built (see SEC-008 and the 20a to 20d lines above). The remaining leftovers were extras with no pending need, so they moved to Future ideas in `docs/remaining-work.md` instead of staying open: group role mapping, single sign-on enforcement for every sign-in method, provider sign-out, SAML signing and IdP-initiated sign-in, SCIM bulk and site-wide, a provisioning log, the preview OAuth proxy, token exchange, agent money caps and rates, MCP resources and prompts. No live check needed.
+
+<a id="sec-056"></a>
+#### SEC-056 · CSP script nonces and Reporting API (built 1 Dec 2026)
+
+_Date: 1 Dec 2026_
+
+**CSP script nonces and Reporting API (1 Dec 2026).** The CSP builder has a nonce box: each response gets a fresh nonce used in `script-src` in place of `'unsafe-inline'`, forwarded as the `x-nonce` request header and read by `SpeedHead` and `ABTracker` (`src/features/security/nonce.ts`). Reports also go through the Reporting API (`report-to` and a `Reporting-Endpoints` header) next to `report-uri`. Code: `cspBuilder.ts` (`makeNonce`, `applyNonce`, `builderHeaders`), `headers.ts`, `requestGuard.ts`, tests in `tests/int/csp-builder.int.spec.ts`. No migration. Live check is in Live checks. Task 37 closed: its other leftovers are parked in Future ideas.
+
+**Where to find it:** /admin/settings/security, Content Security Policy builder (nonce box)
 
 <a id="cat-int"></a>
 ### INT: Integrations, API and webhooks
@@ -4046,6 +4055,7 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 
 ### 1 Dec 2026
 
+- [SEC-056](#sec-056) Task 37 CSP script nonces and Reporting API; Task 37 closed
 - [MED-014](#med-014) Media leftovers closed: media tree, AI tagging, backup destinations
 
 ### 30 Nov 2026
