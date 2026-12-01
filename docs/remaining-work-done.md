@@ -3238,6 +3238,9 @@ Built on the section inputs from BLD-054 (no second system, no new column): a **
 #### BLD-097 · Task 23 site planner review: questions, connections, overview, themes, wireframes (29 Nov 2026)
 Built: Site planner now asks five first questions (business, goals, audience, brand, pages) with or without an AI key; AI follow-up questions are added and repeats dropped. Connections step (AI key, Google Analytics, Search Console, email, payments, maps): each says what it unlocks, Connect opens the existing screen, connected or skipped is kept on the plan (the AI key shows from the live key check). Site overview with goal, audience, style direction (clean, bold, warm, elegant) and each page's purpose, editable in place. Apply colours to the site writes primary, background, text and muted to Theming after a confirm (other tokens untouched). Wireframe per page drawn from its sections in the plan's colours, with up, down, swap and add section. Plan JSON gained goal, audience, themeId and connections (no migration). Logic in `src/features/sitePlanner/overview.ts`, UI in `PlanOverview.tsx`, `apply-theme` action in `/api/admin-site-planner`, 41 strings in all 13 dictionaries, test `site-planner-overview.int.spec.ts`. Live check in Task 47.
 
+#### BLD-098 · Task 15 34c2 Calendar leftovers: category, tags, time zone, embed, bookings source (1 Dec 2026)
+Built: events have Category (select), Tags (array) and Time zone (select) fields (`Events.ts`); the calendar uses them first and keeps keyword rules and #hashtags only for empty fields (`resolveCategory`, `resolveTags` in `model.ts`); times show in the event's zone on the calendar and event page. `/embed/calendar` page with `frame-ancestors` only for websites listed in Site Settings > Calendar (`embedOrigins`, `decideCalendarEmbedFrame`), plus an Embed on another site panel on the Events screen (`CalendarEmbedPanel.tsx`). Bookings source: Show on the public calendar on a person or place (`is_public`) and Show bookings on the Calendar element; `bookingsToCalEvents` returns only booking name, time and person or place. Migration `20270405_100000_events_category_tags_zone`; 13 language strings. Not built: bookings in the timeline-feed element, Google Calendar as a source (waits on the 34j permission). Code: `src/features/calendar/{model,feed,embedProps}.ts`, `forms/embedFrame.ts`, `embedD1.ts`, `requestGuard.ts`; tests `tests/int/calendar-34c2.int.spec.ts`. Live check: Task 47.
+
 #### BLD-093 · Task 12 field kit patterns: units, Normal | Hover tabs, breakpoints (31h) (28 Nov 2026)
 
 _Date: 28 Nov 2026_
@@ -4094,6 +4097,7 @@ Built: every element has Design > Interactions. Rows pick a Trigger (click, hove
 
 ### 29 Nov 2026
 
+- [BLD-098](#bld-098) Task 15 34c2 Calendar leftovers: category, tags, time zone, embed, bookings source
 - [BLD-097](#bld-097) Task 23 site planner review: questions, connections, overview, themes, wireframes
 - [ADM-040](#adm-040) Task 22 home page AI assistant
 - [MED-013](#med-013) Advanced search without the Asset manager, AI tag suggestions to accept

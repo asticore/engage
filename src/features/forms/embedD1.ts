@@ -1,6 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare'
 
-import { decideEmbedFrame, type EmbedFrameDecision } from './embedFrame'
+import { decideCalendarEmbedFrame, decideEmbedFrame, type EmbedFrameDecision } from './embedFrame'
 
 /**
  * One small read for the middleware, which has no engine: the embed's switch and websites, and its form's
@@ -45,4 +45,24 @@ function parseOrigins(text: string | null): unknown {
   } catch {
     return []
   }
+}
+
+/** The calendar page's frame decision, from the allowed websites on Site Settings. Fails closed, cached a minute like the form embeds. */
+let calendarCache: { at: number; value: EmbedFrameDecision } | null = null
+
+export async function readCalendarFrameDecision(): Promise<EmbedFrameDecision> {
+  const now = Date.now()
+  if (calendarCache && now - calendarCache.at < TTL_MS) return calendarCache.value
+  let value: EmbedFrameDecision = { frameable: false }
+  try {
+    const { env } = await getCloudflareContext({ async: true })
+    const d1 = (env as { D1?: D1Database }).D1
+    if (!d1) throw new Error('no D1 binding')
+    const row = await d1.prepare('SELECT calendar_embed_origins AS origins FROM `eg_site_settings` LIMIT 1').first<{ origins: string | null }>()
+    value = decideCalendarEmbedFrame(row?.origins ?? '')
+  } catch {
+    value = { frameable: false }
+  }
+  calendarCache = { at: now, value }
+  return value
 }

@@ -171,6 +171,11 @@ describe('runInternalMigrate - fresh install on an empty D1', () => {
     if (tables.includes('_eg_events_v')) {
       await checkColumns('_eg_events_v', eventSeoExtraVersionCols)
     }
+
+    // 34c2: event category, tags and time zone
+    if (tables.includes('eg_events')) await checkColumns('eg_events', ['time_zone', 'category'])
+    if (tables.includes('_eg_events_v')) await checkColumns('_eg_events_v', ['version_time_zone', 'version_category'])
+    if (tables.includes('eg_events_tags')) await checkColumns('eg_events_tags', ['name'])
   })
 
   it('adds authorship columns to users', async () => {

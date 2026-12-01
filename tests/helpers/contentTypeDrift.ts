@@ -60,6 +60,7 @@ export const CONTENT_TYPES: MappedType[] = [
  */
 export const STORED_ELSEWHERE: Record<string, Record<string, string>> = {
   Post: { categories: 'postsCategories', tags: 'postsRels', layout: 'postsBlocks' },
+  Event: { tags: 'events' },
   Page: { blocks: 'pagesBlocks' },
   Product: { images: 'productsRels', faqs: 'productsRels', layout: 'productsBlocks' },
   User: { roles: 'usersRoles', sessions: 'usersSessions' },

@@ -49,7 +49,8 @@ export function CalendarClient(p: CalendarClientProps): React.ReactElement {
   const events = useMemo(() => filterEvents(p.events, { category, tag }), [p.events, category, tag])
   const tz = p.timeZone || undefined
   const dayLabel = (key: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(undefined, { ...o, timeZone: 'UTC' }).format(dateOf(key))
-  const time = (iso: string) => formatTime(iso, { hour12: p.hour12, timeZone: tz })
+  const time = (iso: string, zone?: string) => formatTime(iso, { hour12: p.hour12, timeZone: zone || tz })
+  const zoneNote = (zone?: string) => (zone && zone !== p.timeZone ? ` (${zone.replace(/_/g, ' ')})` : '')
 
   const step = (dir: number) => {
     const d = dateOf(cursor)
@@ -61,7 +62,7 @@ export function CalendarClient(p: CalendarClientProps): React.ReactElement {
 
   const chip = (e: CalEvent) => (
     <button key={e.id + e.start} type="button" className="be-cal__chip" style={p.colorByCategory && e.color ? ({ '--cal-ev': e.color } as React.CSSProperties) : undefined} onClick={() => setOpen(e)}>
-      <span className="be-cal__chip-time">{time(e.start)}</span> {e.title}
+      <span className="be-cal__chip-time">{time(e.start, e.timeZone)}</span> {e.title}
     </button>
   )
 
@@ -113,7 +114,7 @@ export function CalendarClient(p: CalendarClientProps): React.ReactElement {
           {upcoming.map((e) => (
             <li key={e.id + e.start}>
               <button type="button" className="be-cal__row" style={p.colorByCategory && e.color ? ({ '--cal-ev': e.color } as React.CSSProperties) : undefined} onClick={() => setOpen(e)}>
-                <time dateTime={e.start}>{dayLabel(dayKeyIn(e.start, tz), { month: 'short', day: 'numeric' })} {time(e.start)}</time>
+                <time dateTime={e.start}>{dayLabel(dayKeyIn(e.start, e.timeZone || tz), { month: 'short', day: 'numeric' })} {time(e.start, e.timeZone)}{zoneNote(e.timeZone)}</time>
                 <span>{e.title}</span>
               </button>
             </li>
@@ -167,13 +168,13 @@ export function CalendarClient(p: CalendarClientProps): React.ReactElement {
             <button type="button" className="be-cal__close" aria-label="Close" onClick={() => setOpen(null)}>&times;</button>
             {open.image ? <img src={open.image} alt="" loading="lazy" className="be-cal__img" /> : null}
             <h3>{open.title}</h3>
-            <p><time dateTime={open.start}>{dayLabel(dayKeyIn(open.start, tz), { weekday: 'long', month: 'long', day: 'numeric' })}, {time(open.start)}</time>{open.end !== open.start ? ` - ${time(open.end)}` : ''}</p>
+            <p><time dateTime={open.start}>{dayLabel(dayKeyIn(open.start, open.timeZone || tz), { weekday: 'long', month: 'long', day: 'numeric' })}, {time(open.start, open.timeZone)}</time>{open.end !== open.start ? ` - ${time(open.end, open.timeZone)}` : ''}{zoneNote(open.timeZone)}</p>
             {open.venue || open.online ? <p>{open.online ? 'Online' : open.venue}{open.online && open.venue ? `, ${open.venue}` : ''}{open.venue ? <> (<a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(open.venue)}`} target="_blank" rel="noopener noreferrer">map</a>)</> : null}</p> : null}
             {open.summary ? <p>{open.summary}</p> : null}
             <p className="be-cal__actions">
-              <a href={`/events/${open.slug}`}>Details{open.paid ? ' and tickets' : ' and RSVP'}</a>
+              {open.source === 'booking' ? null : <a href={`/events/${open.slug}`}>Details{open.paid ? ' and tickets' : ' and RSVP'}</a>}
               <a href={googleCalendarUrl(open, origin)} target="_blank" rel="noopener noreferrer">Add to Google</a>
-              <a href={`/api/events/${open.slug}/ics`}>Add to calendar (ICS)</a>
+              {open.source === 'booking' ? null : <a href={`/api/events/${open.slug}/ics`}>Add to calendar (ICS)</a>}
             </p>
           </div>
         </div>

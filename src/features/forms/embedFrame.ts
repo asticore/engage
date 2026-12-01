@@ -53,3 +53,18 @@ export function applyEmbedFrame(headers: Headers, decision: EmbedFrameDecision):
     .filter((part) => part && !/^frame-ancestors\b/i.test(part))
   headers.set('Content-Security-Policy', [...without, directive].join('; '))
 }
+
+/** The hosted events calendar page (/embed/calendar). A trailing slash is allowed, nothing else is. */
+export const isCalendarEmbedPath = (pathname: string): boolean => /^\/embed\/calendar\/?$/.test(pathname)
+
+/** The websites allowed to frame the calendar, from the setting's text (one address per line, commas also split). */
+export function calendarEmbedOrigins(text: unknown): string[] {
+  const entries = typeof text === 'string' ? text.split(/[\s,]+/).filter(Boolean) : []
+  return cleanEmbedOrigins(entries.map((entry) => (/^https?:\/\//i.test(entry) ? entry : `https://${entry}`)))
+}
+
+/** The calendar page can be framed only by the sites listed in its setting; an empty list frames nowhere. Pure. */
+export function decideCalendarEmbedFrame(originsText: unknown): EmbedFrameDecision {
+  const allowedOrigins = calendarEmbedOrigins(originsText)
+  return decideEmbedFrame({ enabled: allowedOrigins.length > 0, allowedOrigins })
+}

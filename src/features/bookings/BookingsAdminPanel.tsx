@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAdminT, useAdminUi } from '@/admin/i18n/AdminUiProvider'
 
 type Override = { id: number; date: string; kind: 'open' | 'closed'; start: string | null; end: string | null; note: string }
-type Resource = { id: number; feedKey?: string; staffEmail?: string; title: string; timeZone: string; active: boolean; hours: string; overrides: Override[] }
+type Resource = { id: number; feedKey?: string; staffEmail?: string; isPublic?: boolean; title: string; timeZone: string; active: boolean; hours: string; overrides: Override[] }
 type BType = { id: number; title: string; slug: string; description: string; resourceId: number | null; locationText: string; active: boolean; durationMinutes: number; stepMinutes: number; bufferBeforeMinutes: number; bufferAfterMinutes: number; minNoticeMinutes: number; maxAdvanceDays: number; capacity: number; priceCents: number; refundHours: number; depositPercent: number; holdMinutes: number; questions: string; privateDetails: boolean }
 type Booking = { id: number; number: string; typeId: number; status: string; startAt: string; timeZone: string; customerName: string; customerEmail: string; customerPhone: string; notes: string; amountCents: number; paymentIntentId: string | null; refundedCents: number; paidCents: number }
 
@@ -24,6 +24,7 @@ export function BookingsAdminPanel() {
   const [override, setOverride] = useState({ resourceId: 0, date: '', kind: 'closed', start: '', end: '', note: '' })
   const [filter, setFilter] = useState('')
   const [staffEmails, setStaffEmails] = useState<Record<number, string>>({})
+  const [publics, setPublics] = useState<Record<number, boolean>>({})
   const [refundAmount, setRefundAmount] = useState<Record<number, string>>({})
 
   const load = useCallback(async (): Promise<void> => {
@@ -35,6 +36,7 @@ export function BookingsAdminPanel() {
     }
     setData({ resources: body.resources ?? [], types: body.types ?? [], bookings: body.bookings ?? [], staffMode: body.staffMode })
     setStaffEmails(Object.fromEntries((body.resources ?? []).map((r) => [r.id, r.staffEmail ?? ''])))
+    setPublics(Object.fromEntries((body.resources ?? []).map((r) => [r.id, r.isPublic === true])))
     setHours(Object.fromEntries((body.resources ?? []).map((r) => [r.id, r.hours])))
   }, [filter])
   useEffect(() => {
@@ -83,8 +85,9 @@ export function BookingsAdminPanel() {
             <label className="field">{t('bookings.admin.staffEmail')}
               <input className="input" type="email" value={staffEmails[r.id] ?? ''} onChange={(e) => setStaffEmails({ ...staffEmails, [r.id]: e.target.value })} />
             </label>
+            <label className="field"><span><input type="checkbox" checked={publics[r.id] ?? false} onChange={(e) => setPublics({ ...publics, [r.id]: e.target.checked })} /> {t('bookings.admin.publicOnCalendar')}</span></label>
             <div className="cluster">
-              <button type="button" className="btn" onClick={() => void post({ action: 'saveResource', id: r.id, title: r.title, timeZone: r.timeZone, active: r.active, staffEmail: staffEmails[r.id] ?? '' }, t('bookings.admin.staffSaved'))}>{t('bookings.admin.saveStaff')}</button>
+              <button type="button" className="btn" onClick={() => void post({ action: 'saveResource', id: r.id, title: r.title, timeZone: r.timeZone, active: r.active, staffEmail: staffEmails[r.id] ?? '', isPublic: publics[r.id] ?? false }, t('bookings.admin.staffSaved'))}>{t('bookings.admin.saveStaff')}</button>
               <button type="button" className="btn" onClick={() => void post({ action: 'setHours', id: r.id, hours: hours[r.id] ?? '' }, t('bookings.admin.hoursSaved'))}>{t('bookings.admin.saveHours')}</button>
               <button type="button" className="btn" onClick={() => void post({ action: 'saveResource', id: r.id, title: r.title, timeZone: r.timeZone, active: !r.active })}>{r.active ? t('bookings.admin.turnOff') : t('bookings.admin.turnOn')}</button>
               <button type="button" className="btn" onClick={() => void post({ action: 'deleteResource', id: r.id })}>{t('bookings.admin.delete')}</button>

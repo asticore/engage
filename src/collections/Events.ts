@@ -22,6 +22,8 @@ import { publishAfterChange } from '@/features/approval/publishAfterChange'
 import { reviewFields } from '@/features/approval/fields'
 import { generateOccurrencesField, recurrenceField, seriesOfField, ticketTiersField, trashedAtField } from '@/features/editScreens/fields'
 import { seoEditGuard, trashGuard } from '@/features/editScreens/guards'
+import { EVENT_TIME_ZONE_LIST } from '@/features/editScreens/timeZone'
+import { EVENT_CATEGORIES } from '@/features/calendar/model'
 
 export const Events: CollectionConfig = {
   slug: 'events',
@@ -133,6 +135,36 @@ export const Events: CollectionConfig = {
           label: 'This is an online/virtual event',
         },
       ],
+    },
+    {
+      name: 'timeZone',
+      type: 'select',
+      label: 'Time zone',
+      options: EVENT_TIME_ZONE_LIST.map((zone) => ({ label: zone.replace(/_/g, ' '), value: zone })),
+      admin: {
+        position: 'sidebar',
+        description: 'The zone the start and end times are shown in on the calendar and the event page. Empty uses the site time zone.',
+      },
+    },
+    {
+      name: 'category',
+      type: 'select',
+      options: EVENT_CATEGORIES.map((category) => ({ label: category, value: category })),
+      admin: {
+        position: 'sidebar',
+        description: 'Groups the event on the calendar and its category filter. Empty uses the calendar keyword rules.',
+      },
+    },
+    {
+      name: 'tags',
+      type: 'array',
+      labels: { singular: 'Tag', plural: 'Tags' },
+      fields: [{ name: 'name', type: 'text' }],
+      admin: {
+        position: 'sidebar',
+        initCollapsed: true,
+        description: 'Tags for the calendar tag filter. Empty uses #hashtags in the title or summary.',
+      },
     },
     recurrenceField,
     generateOccurrencesField,

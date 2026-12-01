@@ -383,6 +383,14 @@ export interface Event {
   reviewApprovals?: unknown;
   reviewStep?: number | null;
   schemaType?: string | null;
+  timeZone?: string | null;
+  category?: string | null;
+  tags?:
+    | {
+        name?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   pagespeedScore?: number | null;
   pagespeedAt?: string | null;
   trashedAt?: string | null;
@@ -3486,6 +3494,14 @@ export interface EventsSelect<T extends boolean = true> {
         venueName?: T;
         address?: T;
         isOnline?: T;
+      };
+  timeZone?: T;
+  category?: T;
+  tags?:
+    | T
+    | {
+        name?: T;
+        id?: T;
       };
   eventType?: T;
   ticketProduct?: T;

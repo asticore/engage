@@ -21,8 +21,8 @@ import { isBlockedPath } from '@/features/seo/siteFiles'
 import { readAdsCspAdditions } from '@/features/ads/d1'
 import { assetCspAdditions, extendPolicy } from '@/features/frontendAssets/config'
 import { readFrontendAssets } from '@/features/frontendAssets/store'
-import { readEmbedFrameDecision } from '@/features/forms/embedD1'
-import { applyEmbedFrame, embedPathKey } from '@/features/forms/embedFrame'
+import { readCalendarFrameDecision, readEmbedFrameDecision } from '@/features/forms/embedD1'
+import { applyEmbedFrame, embedPathKey, isCalendarEmbedPath } from '@/features/forms/embedFrame'
 import { extendCsp, type CspAdditions } from '@/features/ads/builders'
 
 /**
@@ -364,6 +364,13 @@ export async function securityMiddleware(request: NextRequest): Promise<NextResp
   if (embedKey) {
     try {
       applyEmbedFrame(response.headers, await readEmbedFrameDecision(embedKey))
+    } catch {
+      // Fails closed: the site-wide frame header stays.
+    }
+  } else if (isCalendarEmbedPath(pathname)) {
+    // The events calendar page: framed only by the websites listed on Site Settings, none when the list is empty.
+    try {
+      applyEmbedFrame(response.headers, await readCalendarFrameDecision())
     } catch {
       // Fails closed: the site-wide frame header stays.
     }
