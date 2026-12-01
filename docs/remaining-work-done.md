@@ -22,7 +22,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [I18N](#cat-i18n) | Languages and translations | 17 |
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
-| [BLD](#cat-bld) | Visual builder, templates and elements | 84 |
+| [BLD](#cat-bld) | Visual builder, templates and elements | 85 |
 | [ADM](#cat-adm) | Admin and settings | 40 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
@@ -3685,6 +3685,16 @@ Google maps use the keyless embed unless Settings > Maps and weather says the Go
 **Where to find it:** Visual editor > Map element > Settings; visual editor top bar > gear icon
 
 <a id="bld-095"></a>
+#### BLD-098 · Task 15 34d2 Custom elements, product templates, configurator cart hand-off (1 Dec 2026)
+
+_Date: 1 Dec 2026_
+
+Built: (1) **Custom elements.** Settings > Custom elements (administrators only; the engine has no separate owner role) saves Name, HTML, CSS, JavaScript, Props (`key | label | type | default`) and Icon, with a risk notice that must be ticked before JavaScript is saved, JSON Export and Import. The page element `custom-element` (`customElementDefs.ts`, in the library, inert until one is saved) picks one, takes `name = value` lines, and runs in the same sandbox as Embed code (`allow-scripts`, no `allow-same-origin`): the page carries only a hash, and `/embed-frame/<hash>` re-reads the published page and composes the saved code, so a draft or unpublished page never serves the custom JavaScript. Consent is selectable (None for your own code, or marketing, analytics, preferences). (2) **Embed anything** was already in place: `embed-code` accepts a script src, inline script or form snippet with a consent category, and Settings > Front-end files and the consent settings (`headScriptCategory`, `bodyScriptCategory`, `GatedScript`) cover head and footer scripts with a category; no new code was needed. (3) **Product templates.** Settings > Product templates: a name, a condition (one product by id or slug, a category or a tag), a page that holds the layout, CSS (scoped by `scopeCustomCss`) and a sort order; the first enabled match replaces the product page's own blocks (published pages only). A template's scripts come from the Embed code and Custom element elements on its page, not a separate list. The list is a table, `eg_product_templates`, and costs one extra D1 read on the product page (the speed spec cap is now 11). (4) **Configurator cart hand-off.** Product configurator has Add the configured product to the cart and a Product. The button adds the product with each chosen option as a product add-on answer named by its group (`label:Case`), so the server prices it from the product's own drop-down add-on choices (new syntax `Armour = 15` in an add-on's Choices) and stores the accepted answers as the line's notes; the browser never sets the price. The option picture (a `/media` path or https address) is kept on the stored answer as `image`. (5) **3D try-on slot.** A custom element with Receive the product configurator choice reads `window.egSlot.selection` and `egSlot.onChange(fn)`; the configurator fires `eg-configurator-selection` and the frame forwards it by postMessage.
+
+**Code:** `src/lib/customElement.ts`, `src/features/customElements/` (`store.ts`, `compose.ts`, `components/CustomElementsPanel.tsx`), `src/components/blocks/elements/CustomElementServer.tsx`, `EmbedCodeFrame.tsx` (category `necessary`, slot), `src/lib/embedCode.ts` (`findEmbedSnippet` resolver), `src/app/(embed)/embed-frame/[hash]/route.ts`, `src/app/(engage)/api/admin-custom-elements/route.ts`, `admin-product-templates/route.ts`, `src/features/productTemplates/` (`conditions.ts`, `resolve.ts`, `store.ts`, `load.ts`), `src/features/ecommerce/lib/addOns.ts` and `configuratorHandoff.ts`, `ThreeDClient.tsx`, `threeDDefs.ts`, migration `20270406_100000_custom_elements_product_templates`, 20 `customElement.*` and `productTemplate.*` UI string keys in all 13 dictionaries. Tests `tests/int/custom-elements-34d2.int.spec.ts`, `tests/int/configurator-cart-handoff.int.spec.ts`.
+
+**Where to find it:** Admin > Settings > Custom elements; Admin > Settings > Product templates; visual editor > Elements > Custom element and Product configurator. Live check is in Task 47.
+
 #### BLD-095 · Task 19 Scroll-linked motion and page loading screen (29 Nov 2026)
 
 _Date: 29 Nov 2026_
@@ -4076,6 +4086,7 @@ Built: every element has Design > Interactions. Rows pick a Trigger (click, hove
 - [BLD-100](#bld-100) Task 15 34h4 Shared style classes
 - [BLD-098](#bld-098) Task 15 34h3 Reusable section properties
 - [BLD-099](#bld-099) Task 15 34h2 Interactions: trigger and action rows on every element
+- [BLD-098](#bld-098) Task 15 34d2 custom elements, product templates, configurator cart hand-off
 - [SEC-056](#sec-056) Task 37 CSP script nonces and Reporting API; Task 37 closed
 - [MED-014](#med-014) Media leftovers closed: media tree, AI tagging, backup destinations
 

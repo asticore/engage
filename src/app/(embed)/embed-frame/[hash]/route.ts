@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers'
 
+import { composeFromProps } from '@/features/customElements/compose'
 import { buildFrameDocument, embedFrameHeaders, findEmbedSnippet, safePagePath } from '@/lib/embedCode'
 import { getEngine } from '@/lib/engine'
 import { getPasswordGateState } from '@/features/visibility/gate'
@@ -52,7 +53,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ hash: strin
     if (!located) return notFound()
     const gate = await getPasswordGateState({ collection: located.collection, id: located.doc.id, cookies: await cookies() })
     if (gate === 'locked') return notFound()
-    const snippet = await findEmbedSnippet(located.doc, hash)
+    const snippet = await findEmbedSnippet(located.doc, hash, composeFromProps)
     if (!snippet) return notFound()
     return new Response(buildFrameDocument(snippet.snippet, hash, snippet.title), { status: 200, headers: embedFrameHeaders() })
   } catch {

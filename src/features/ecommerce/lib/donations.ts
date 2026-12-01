@@ -57,7 +57,7 @@ export function donationView(product: DonationFields): DonationView | null {
 }
 
 /** The tick box that is added to a donation's own add-ons when it offers anonymous giving. */
-export const ANONYMOUS_ADD_ON: AddOnView = { id: ANONYMOUS_ADD_ON_ID, label: 'Give anonymously', description: null, inputType: 'checkbox', choices: [], required: false, priceCents: 0, priceMode: 'fixed', maxLength: 0 }
+export const ANONYMOUS_ADD_ON: AddOnView = { id: ANONYMOUS_ADD_ON_ID, label: 'Give anonymously', description: null, inputType: 'checkbox', choices: [], required: false, priceCents: 0, priceMode: 'fixed', maxLength: 0, choicePriceCents: {} }
 
 /** The product's add-on questions, plus the anonymous tick box for a donation that offers it. Used by the page and the server alike. */
 export function withDonationAddOns(product: DonationFields, defs: AddOnView[]): AddOnView[] {

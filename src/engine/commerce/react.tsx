@@ -72,7 +72,7 @@ export type AddItemInput = {
   giftMessage?: string
   giftSendAt?: string
   /** Product add-on answers, one per question the product asks. The server checks them against the product. */
-  addOns?: Array<{ id: string; value: string | boolean }>
+  addOns?: Array<{ id: string; value: string | boolean; image?: string }>
   /** Composite (kit) picks: the step name and the chosen product for each pick. The server checks them against the product. */
   composite?: Array<{ component: string; productId: number }>
 }

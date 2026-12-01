@@ -24,6 +24,7 @@ import { ProductCard } from '@/components/ProductCard'
 import { WishlistHeart } from '@/components/WishlistHeart'
 import { ProductGallery } from '@/components/ProductGallery'
 import { ProductTaxonomy } from '@/components/ProductTaxonomy'
+import { tagNames } from '@/features/ecommerce/lib/productTaxonomy'
 import { storeTexts } from '@/features/uiStrings/storeTextsServer'
 import { translateWith } from '@/features/uiStrings/t'
 import { BundleContentsList } from '@/components/BundleContentsList'
@@ -50,6 +51,7 @@ import { variationLabel } from '@/features/ecommerce/catalogue'
 import { loadTierContext } from '@/features/ecommerce/server/pricing'
 import { normaliseWholesaleConfig, pricesHiddenFor, productAllowedFor, wholesaleMoq } from '@/features/ecommerce/lib/wholesale'
 import { currentBuyer } from '@/features/ecommerce/server/wholesale'
+import { loadProductTemplate } from '@/features/productTemplates/load'
 import { PasswordGate } from '@/components/PasswordGate'
 import { getPasswordGateState } from '@/features/visibility/gate'
 import { excludeProtected } from '@/features/visibility/excludeProtected'
@@ -241,6 +243,9 @@ export default async function ProductPage({
     ...(aggregateRatingJsonLd(ratings) ? { aggregateRating: aggregateRatingJsonLd(ratings) } : {}),
   }
 
+  // A template whose condition names this product, its category or a tag swaps in its own page layout and CSS.
+  const productTemplate = await loadProductTemplate({ id: product.id, slug: (product as { slug?: string }).slug ?? slug, categories: typeof product.category === 'string' && product.category ? [product.category] : [], tags: tagNames(taxonomy.tags) })
+
   setBlockContext(productBlockContext(priceHidden ? ({ ...product, priceInAUD: undefined } as unknown as Record<string, unknown>) : (product as unknown as Record<string, unknown>), productPath))
   const body = (
     <div className="page-shell grid grid-cols-[1.1fr_0.9fr] gap-14 max-[900px]:grid-cols-1">
@@ -290,9 +295,18 @@ export default async function ProductPage({
         )}
       </div>
 
-      {(product.layout || []).map((block, index) => (
-        <BlockRenderer key={block.id || index} block={block} index={index} />
-      ))}
+      {productTemplate ? (
+        <div className={productTemplate.scope}>
+          {productTemplate.css ? <style>{productTemplate.css}</style> : null}
+          {(productTemplate.blocks as typeof product.layout || []).map((block, index) => (
+            <BlockRenderer key={block.id || index} block={block} index={index} />
+          ))}
+        </div>
+      ) : (
+        (product.layout || []).map((block, index) => (
+          <BlockRenderer key={block.id || index} block={block} index={index} />
+        ))
+      )}
 
       {faqs.length > 0 && (
         <div className="page-shell col-span-full mt-16">

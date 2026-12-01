@@ -36,6 +36,13 @@ export function parseHotspots(v: unknown): Hotspot[] {
   }).slice(0, 20)
 }
 
+/** A relationship value is a number, a numeric string or a populated object. Anything else is no product. */
+export function productIdOf(value: unknown): number | null {
+  const raw = value && typeof value === 'object' ? (value as { id?: unknown }).id : value
+  const id = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : raw
+  return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : null
+}
+
 export const ProductConfiguratorElement: React.FC<P> = (p) => {
   const groups = parseConfigurator(p.layers)
   if (groups.length === 0) return <p className="be-el-cfg__note">Add options, one per line: Group | Option | picture | price change.</p>
@@ -48,6 +55,7 @@ export const ProductConfiguratorElement: React.FC<P> = (p) => {
       exploded={p.exploded !== false}
       hotspots={parseHotspots(p.hotspots)}
       height={Math.round(num(p.height, 420, 200, 900))}
+      handoffProductId={p.cartHandoff === true ? productIdOf(p.product) : null}
     />
   )
 }
