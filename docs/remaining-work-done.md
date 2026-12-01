@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 85 |
-| [ADM](#cat-adm) | Admin and settings | 41 |
+| [ADM](#cat-adm) | Admin and settings | 42 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4084,7 +4084,19 @@ Signed-in people who may create or edit pages or posts get an Assistant panel on
 
 
 <a id="adm-041"></a>
-#### ADM-041 · Task 48 Claude footer stripped from merged PR bodies
+#### ADM-041 · Admin settings clean tables and lazy install (1 Dec 2026)
+
+_Date: 1 Dec 2026 · Original group: Task 27 (was Task 8), built 16 Nov 2026_
+
+Built: each section card on Database (`/database`) has "Download a copy of the data" and "Empty the data (keep the tables)". Emptying works for sections that are on or off, deletes rows only (children first), needs the phrase `empty <section>`, is audited (`database.section-emptied`), and never touches payment records, shared content, engine bookkeeping or a table another section that is on also uses (`src/features/cleanup/emptyData.ts`). Dropping tables of an off section and the per table Unused tables screen already existed. Lazy install tests now check that every table on a fresh install is core or belongs to a section on by default, and that each section gets exactly its declared tables when provisioned and nothing changes on a second switch on.
+
+**Where to find it:** /database (Download a copy of the data, Empty the data); Settings > Data and System > Unused tables. Live checks are in Task 47 (Task 8 lines).
+
+---
+
+
+<a id="adm-042"></a>
+#### ADM-042 · Task 48 Claude footer stripped from merged PR bodies
 
 _Date: 1 Dec 2026 · Original group: Task 48_
 
@@ -4102,7 +4114,8 @@ Built: every element has Design > Interactions. Rows pick a Trigger (click, hove
 
 ### 1 Dec 2026
 
-- [ADM-041](#adm-041) Task 48 Claude footer stripped from merged PR bodies
+- [ADM-041](#adm-041) Task 27 admin settings clean tables closed (live checks in Task 47)
+- [ADM-042](#adm-042) Task 48 Claude footer stripped from merged PR bodies
 - [BLD-100](#bld-100) Task 15 34h4 Shared style classes
 - [BLD-098](#bld-098) Task 15 34h3 Reusable section properties
 - [BLD-099](#bld-099) Task 15 34h2 Interactions: trigger and action rows on every element
