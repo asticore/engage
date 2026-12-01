@@ -66,4 +66,17 @@ describe('34h6 releases', () => {
     await undoRelease(engine as never, db as never, rel([{ collection: 'pages', docId: 30, before: 'published' }]), 'now')
     expect(status.pages30).toBe('published')
   })
+  it('an unapproved page blocks the release and an approved one publishes', async () => {
+    const docs: Record<number, { _status: string; reviewStatus: string }> = { 31: { _status: 'draft', reviewStatus: 'in_review' }, 32: { _status: 'draft', reviewStatus: 'approved' } }
+    const eng = {
+      findGlobal: async () => ({ approval: { enabled: true, pagesApprovals: 1 } }),
+      findByID: async (a: { id: number }) => docs[a.id],
+      update: async (a: { id: number; data: { _status: string } }) => {
+        docs[a.id]._status = a.data._status
+      },
+    }
+    const blocked = await publishRelease(eng as never, db as never, rel([{ collection: 'pages', docId: 32, before: null }, { collection: 'pages', docId: 31, before: null }]), 'now')
+    expect(docs[32]._status).toBe('draft')
+    expect(blocked.failed[0]).toContain('needs approval')
+  })
 })
