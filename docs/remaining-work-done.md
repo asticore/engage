@@ -18,7 +18,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [COM](#cat-com) | Commerce and shop | 55 |
 | [FRM](#cat-frm) | Forms, comments and spam | 11 |
 | [MEM](#cat-mem) | Members, companies and portal | 11 |
-| [MED](#cat-med) | Media and files | 10 |
+| [MED](#cat-med) | Media and files | 13 |
 | [I18N](#cat-i18n) | Languages and translations | 17 |
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
@@ -2093,6 +2093,14 @@ _Date: 1 Dec 2026 · Original group: media cleanup (Matt: cut open tasks)_
 
 **Where to find it:** `/admin/content/media`
 
+#### MED-015 · Task 7 company-protected downloads closed (1 Dec 2026)
+
+_Date: 1 Dec 2026 · Original group: Task 26 (was Task 7)_
+
+**Company-limited media files.** A media file can be limited to one company and narrowed to members or teams with the same grants as pages (collection `media`). `GET /api/media/file/:filename` checks the session (`src/features/organizations/mediaGate.ts`): signed out gets 401 (a browser is redirected to sign-in), a non member 403, a member or admin gets the file with `Cache-Control: private, no-store`. Links never change, so any existing file can be limited without breaking links for people allowed to see it. Unrestricted files cost one extra lookup. Nothing open; closed by Matt's call (1 Dec 2026).
+
+**Where to find it:** /admin/content/media > edit a file > Visible to members of organisation
+
 <a id="cat-i18n"></a>
 ### I18N: Languages and translations
 
@@ -4089,6 +4097,7 @@ Built: every element has Design > Interactions. Rows pick a Trigger (click, hove
 - [BLD-098](#bld-098) Task 15 34d2 custom elements, product templates, configurator cart hand-off
 - [SEC-056](#sec-056) Task 37 CSP script nonces and Reporting API; Task 37 closed
 - [MED-014](#med-014) Media leftovers closed: media tree, AI tagging, backup destinations
+- [MED-015](#med-015) Task 7 company-protected downloads closed
 
 ### 30 Nov 2026
 - Task 4 leftovers closed (1 Dec 2026): items 41a to 41c built earlier (see above); access helper wiring moved to Task 31 (needs org columns first); bid migration check moved to Task 47; WebDAV backups dropped (not requested); facts editor and permalinks note was stale (queued under the old number).
