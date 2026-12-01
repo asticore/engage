@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { filterAvailableHere } from '@/features/domains/request'
 import React from 'react'
 import type { Metadata } from 'next'
 
@@ -22,7 +23,8 @@ async function load() {
     engine.findGlobal({ slug: 'faq-settings' }).catch((): null => null),
     engine.find({ collection: 'faqs', sort: 'order', limit: 200 }),
   ])) as unknown as [FaqSetting | null, { docs: Faq[] }]
-  return { settings, faqs: keepTypeKeys(docs, await applyTranslationsToDocs(docs, 'faqs', await currentRequestLocale())) }
+  const visible = await filterAvailableHere(docs)
+  return { settings, faqs: keepTypeKeys(visible, await applyTranslationsToDocs(visible, 'faqs', await currentRequestLocale())) }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

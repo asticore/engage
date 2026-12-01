@@ -1,4 +1,5 @@
 import { getEngine } from '@/lib/engine'
+import { withDomainSender } from '@/features/domains/sender'
 import { isStaging } from '@/features/site/staging'
 import { getFeatureFlags } from '@/utilities/features'
 import { configuredSiteOrigin } from '@/utilities/siteOrigin'
@@ -108,7 +109,11 @@ const deliverEmail = async (args: SendEmailArgs): Promise<SendEmailResult> => {
 
     // Keys come from the Integrations page (communications group), with the old
     // Email settings fields behind them for sites that have not re-saved yet.
-    const settings: EmailSettingsDoc = await loadEmailSettings(engine as unknown as Parameters<typeof loadEmailSettings>[0])
+    const siteSettings: EmailSettingsDoc = await loadEmailSettings(engine as unknown as Parameters<typeof loadEmailSettings>[0])
+    // Mail sent while serving a registered domain can use that domain's sender and reply-to (Settings > Domains).
+    // Outside a request (a job, a webhook) there is no domain and the site sender is used.
+    const { requestDomain } = await import('@/features/domains/request')
+    const settings = withDomainSender(siteSettings, await requestDomain().catch((): null => null))
 
     const provider = text(settings.provider)
     if (!isSupportedProvider(provider)) {

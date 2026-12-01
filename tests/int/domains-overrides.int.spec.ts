@@ -69,3 +69,20 @@ describe('domainTagline', () => {
     expect(domainTagline('Site tagline', base())).toBe('Site tagline')
   })
 })
+
+describe('per-domain email sender', () => {
+  it('lays the domain sender and reply-to over the site settings', async () => {
+    const { withDomainSender } = await import('@/features/domains/sender')
+    const site = { fromEmail: 'site@example.com', replyToEmail: 'help@example.com', provider: 'resend' }
+    const au = base({ senderEmail: 'hi@example.com.au', replyToEmail: 'support@example.com.au' })
+    expect(withDomainSender(site, au)).toMatchObject({ fromEmail: 'hi@example.com.au', replyToEmail: 'support@example.com.au', provider: 'resend' })
+    expect(withDomainSender(site, base({ senderEmail: 'hi@example.com.au' }))).toMatchObject({ fromEmail: 'hi@example.com.au', replyToEmail: 'help@example.com' })
+    expect(withDomainSender(site, base())).toBe(site)
+    expect(withDomainSender(site, null)).toBe(site)
+  })
+
+  it('refuses a sender that is not an email address', () => {
+    const { errors } = normaliseDomains([{ host: 'example.com', isPrimary: true, senderEmail: 'nope' }])
+    expect(errors.join(' ')).toMatch(/sender email/)
+  })
+})

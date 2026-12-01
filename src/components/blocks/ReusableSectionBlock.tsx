@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { contentAvailableHere } from '@/features/domains/request'
 import { getEngine } from '@/lib/engine'
 import { applyTranslations, currentRequestLocale } from '@/features/multilingual/applyTranslations'
 import { canExpandReusableSection, reusableSectionIdOf, tagReusableSections } from '@/lib/reusableSection'
@@ -37,6 +38,7 @@ export async function ReusableSectionBlock({
     const found = await engine.findByID({ collection: 'reusable-sections' as never, id: sectionId, depth: 1, overrideAccess: true })
     // Translated text of this section, in the page's language. Unchanged when there is none.
     const doc = found ? await applyTranslations(found, 'reusable-sections', await currentRequestLocale()) : found
+    if (doc && !(await contentAvailableHere((doc as { availableDomains?: unknown }).availableDomains))) return null
     blocks = (doc?.blocks as SectionNode[] | undefined) || []
   } catch {
     // A deleted section should leave a gap, not break the whole page.

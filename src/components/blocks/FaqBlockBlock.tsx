@@ -1,4 +1,5 @@
 import { FaqList } from '@/components/FaqList'
+import { filterAvailableHere } from '@/features/domains/request'
 import { getEngine } from '@/lib/engine'
 import type { Faq } from '@/engage-types'
 
@@ -29,6 +30,8 @@ export async function FaqBlockBlock({
     })
     items = docs as unknown as Faq[]
   }
+
+  items = await filterAvailableHere(items)
 
   if (!items.length) return null
 

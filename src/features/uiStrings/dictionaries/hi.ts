@@ -5083,6 +5083,14 @@ const hi: UiDictionary = {
   'productTemplate.page': 'वह पेज जिसमें टेम्पलेट है',
   'productTemplate.empty': 'अभी कोई प्रोडक्ट टेम्पलेट नहीं है।',
   'productTemplate.enabled': 'टेम्पलेट चालू है',
+  'domainStatus.check': 'Check status',
+  'domainStatus.checking': 'Checking...',
+  'domainStatus.ready': 'Ready: DNS answers and HTTPS works.',
+  'domainStatus.addDns': 'DNS is not answering yet. Add the DNS record in Cloudflare (or press Connect domain), then check again in a few minutes.',
+  'domainStatus.waitCertificate': 'DNS answers but the secure connection is not ready. The certificate is usually still being issued: wait a few minutes and check again.',
+  'domainStatus.checkWorker': 'DNS answers but the site did not respond correctly. Check that the domain is attached to this Worker in Cloudflare.',
+  'domainStatus.unknown': 'Could not read DNS just now. Try again in a moment.',
+  'domainStatus.failed': 'The check did not run: {message}',
 }
 
 export default hi

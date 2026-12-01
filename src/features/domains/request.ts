@@ -59,3 +59,10 @@ export async function contentAvailableHere(availableDomains: unknown): Promise<b
   const domain = await requestDomain()
   return availableOnHost(availableDomains, domain?.host ?? null)
 }
+
+/** Keeps the documents shown on this request's domain. Unscoped ones show everywhere; an unregistered host is never narrowed. */
+export async function filterAvailableHere<T>(docs: readonly T[]): Promise<T[]> {
+  const domain = await requestDomain()
+  const host = domain?.host ?? null
+  return docs.filter((doc) => availableOnHost((doc as { availableDomains?: unknown } | null)?.availableDomains, host))
+}

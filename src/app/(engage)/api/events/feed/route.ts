@@ -1,4 +1,5 @@
 import { getEngine } from '@/engine'
+import { filterAvailableHere } from '@/features/domains/request'
 import { excludeProtected } from '@/features/visibility/excludeProtected'
 import { buildEventsCalendar, type IcsEventSource } from '@/features/editScreens/ics'
 import { getFeatureFlags } from '@/utilities/features'
@@ -18,7 +19,7 @@ export async function GET(request: Request): Promise<Response> {
     limit: 500,
     depth: 0,
   })) as unknown as { docs: (IcsEventSource & { trashedAt?: string | null })[] }
-  const visible = (await excludeProtected('events', docs.filter((d) => !d.trashedAt) as never)) as unknown as IcsEventSource[]
+  const visible = (await excludeProtected('events', (await filterAvailableHere(docs.filter((d) => !d.trashedAt))) as never)) as unknown as IcsEventSource[]
   const ics = buildEventsCalendar(visible, new URL(request.url).origin)
   return new Response(ics, { headers: { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=900' } })
 }

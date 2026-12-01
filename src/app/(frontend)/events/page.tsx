@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { filterAvailableHere } from '@/features/domains/request'
 import React from 'react'
 
 import { EventCard } from '@/components/EventCard'
@@ -46,6 +47,8 @@ export default async function EventsPage() {
       limit: 12,
     }),
   ])) as unknown as [{ docs: Event[] }, { docs: Event[] }]
+  upcomingAll.splice(0, upcomingAll.length, ...(await filterAvailableHere(upcomingAll)))
+  pastAll.splice(0, pastAll.length, ...(await filterAvailableHere(pastAll)))
   const locale = await currentRequestLocale()
   const upcoming = await applyTranslationsToDocs(await excludeProtected('events', upcomingAll), 'events', locale)
   const past = await applyTranslationsToDocs(await excludeProtected('events', pastAll), 'events', locale)
