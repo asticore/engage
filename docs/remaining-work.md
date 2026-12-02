@@ -301,7 +301,7 @@ Done when: Posts has a Calendar tab showing every scheduled and published post b
 
 ### Task 53. More admin languages (new, 2 Dec 2026, from the EmDash gap list)
 Matt (2 Dec): EmDash has about 40 admin languages; Engage has 14 (en es fr de pt it nl ja zh-Hans ko ar hi ru he; right to left for ar and he), listed in `src/features/uiStrings/locales.ts`. Each language is a dictionary in `src/features/uiStrings/dictionaries/` plus a static `public/ui-strings/<code>.json`, same as Hebrew (UI-strings pattern in `docs/remaining-work-done.md`, I18N).
-- [ ] 53a Matt picks the languages (2 Dec: asked for the list, below; suggested next: id Indonesian, tr Turkish, pl Polish, vi Vietnamese, th Thai, sv Swedish, uk Ukrainian, cs Czech, el Greek, da Danish, fi Finnish, no Norwegian, ro Romanian, hu Hungarian, fa Persian (right to left), ur Urdu (right to left), bn Bengali, ms Malay, zh-Hant Traditional Chinese, ca Catalan).
+- [x] 53a Languages picked by Matt (2 Dec 2026): all twenty: id Indonesian, tr Turkish, pl Polish, vi Vietnamese, th Thai, sv Swedish, uk Ukrainian, cs Czech, el Greek, da Danish, fi Finnish, no Norwegian, ro Romanian, hu Hungarian, fa Persian (right to left), ur Urdu (right to left), bn Bengali, ms Malay, zh-Hant Traditional Chinese, ca Catalan.
 - [ ] 53b Add each chosen language as a machine written dictionary and static file, join `ADMIN_UI_LOCALES` (and `RTL_ADMIN_UI_LOCALES` where needed), language picker lists them; date and number formats follow the language.
 - [ ] 53c Tests (every dictionary has every key, picker, right to left direction) and a live check in Task 47 (machine translations, native review by Matt).
 Done when: the picked languages appear in the admin language picker and the admin and portal render in them.
@@ -347,6 +347,14 @@ Matt (2 Dec): wants it. EmDash has `AdminCommandPalette.tsx`. Engage has no admi
 - [ ] 58c Actions: New page, New post, New product, Switch site, Toggle theme, Log out, Open preferences; results grouped with keyboard up, down, Enter, and a hint row.
 - [ ] 58d Tests (ranking, permission filter, keyboard) and a live check in Task 47.
 Done when: Cmd+K opens a palette that jumps to any screen or document the person may open.
+
+### Task 59. Per-person admin sidebar: choose what shows and in what order (new, 2 Dec 2026, from the EmDash gap list)
+Matt (2 Dec): wants it. EmDash has Settings > Personal > Sidebars: each person chooses what the navigation and the editor sidebars show and in which order. Engage has per-person preferences (`src/admin/ui/MyPreferencesLink.tsx`, My preferences) and a fixed nav built from the registry (`src/admin/ui/NavGroup.tsx`, `src/admin/context/NavContext.tsx`); no nav order or hiding. Not stored on the site, only per person, so one admin's layout never changes another's. Matt: Cloudflare D1 Time Travel note is not needed (restore stays an approval flow someone can build).
+- [ ] 59a My preferences > Sidebar: list of nav groups and items with a switch to hide and drag (and up/down buttons for touch and keyboard) to reorder; Reset to default. Items a person has no permission for never appear.
+- [ ] 59b Store per person (user preferences, like the site switcher choice), applied on the server so there is no flash; new screens added later show at the end of their group until the person moves them; hidden items stay reachable by Cmd+K (Task 58) and direct link.
+- [ ] 59c Editor sidebars: same for the visual editor dock tabs (order and hide) if the dock allows it; otherwise note it as a leftover.
+- [ ] 59d Tests (order, hide, permission filter, new item appears, reset) and a live check in Task 47.
+Done when: an admin can hide and reorder their own left menu and it persists across sessions without affecting anyone else.
 
 ### Task 47. Live checks (Matt, with his own accounts)
 - [ ] Live check bid terms migration (Task 4, 17 Nov 2026): after deploy on an install whose `_eg_products_v` is near 100 columns, open a product's version history and confirm old bid values still show (migration `20270318_200000_bid_json_column`).
