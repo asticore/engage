@@ -56,6 +56,7 @@ export type FeatureKey =
   | 'franchising'
   | 'sso'
   | 'livechat'
+  | 'coedit'
 
 export type FeatureDef = {
   key: FeatureKey
@@ -388,6 +389,16 @@ export const FEATURES: FeatureDef[] = [
     collections: [],
     globals: [],
     tables: ['livechat_settings', 'livechat_chats', 'livechat_messages', 'livechat_canned', 'livechat_staff'],
+    implemented: true,
+  },
+  {
+    key: 'coedit',
+    label: 'Real-time co-editing',
+    description: 'Two or more admins edit the same page at once. They see who else is in the document and which block each person has selected, and edits to different blocks merge as they happen. Saving stays one person at a time. Off: the edit lock works as before (the second person gets a warning and can take over).',
+    defaultEnabled: false,
+    collections: [],
+    globals: [],
+    tables: [],
     implemented: true,
   },
   {

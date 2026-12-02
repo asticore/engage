@@ -39,12 +39,15 @@ interface NavigatorPanelProps {
   onDesignChange?: (path: NodePath, design: Record<string, unknown>) => void
   /** True when the node at this path is locked for the current person (no drag, no hide). */
   isLocked?: (path: NodePath) => boolean
+  /** Co-editing: other editors by the path key of the block they have selected (a coloured dot and name). */
+  presence?: Record<string, { color: string; label: string }>
 }
 
 type Dnd = {
   onMove?: NavigatorPanelProps['onMove']
   onDesignChange?: NavigatorPanelProps['onDesignChange']
   isLocked?: NavigatorPanelProps['isLocked']
+  presence?: NavigatorPanelProps['presence']
   multiKeys?: ReadonlySet<string>
   dragFrom: NodePath | null
   setDragFrom: (p: NodePath | null) => void
@@ -411,6 +414,11 @@ const NavRow: React.FC<{
         ) : (
           <>
             <Tooltip text={row.name}><span className="ve-nav__label">{row.name}</span></Tooltip>
+            {dnd.presence?.[row.key] && (
+              <span className="ve-nav__peer" data-testid="ve-nav-peer" title={dnd.presence[row.key].label} style={{ background: dnd.presence[row.key].color }}>
+                {dnd.presence[row.key].label}
+              </span>
+            )}
             {row.custom && row.kind !== 'column' && <span className="ve-nav__type">{row.typeLabel}</span>}
           </>
         )}
@@ -497,6 +505,7 @@ export const NavigatorPanel: React.FC<NavigatorPanelProps> = ({
   onMove,
   onDesignChange,
   isLocked,
+  presence,
 }) => {
   const [dragFrom, setDragFrom] = useState<NodePath | null>(null)
   const [query, setQuery] = useState('')
@@ -529,6 +538,7 @@ export const NavigatorPanel: React.FC<NavigatorPanelProps> = ({
       onMove,
       onDesignChange,
       isLocked,
+      presence,
       multiKeys: multiKeys.size > 0 ? multiKeys : undefined,
       dragFrom,
       setDragFrom,
@@ -538,7 +548,7 @@ export const NavigatorPanel: React.FC<NavigatorPanelProps> = ({
         return list.length
       },
     }),
-    [onMove, onDesignChange, isLocked, multiKeys, dragFrom, nodes],
+    [onMove, onDesignChange, isLocked, presence, multiKeys, dragFrom, nodes],
   )
   const expandAll = () => onExpandedStateChange?.({})
   const collapseAll = () =>

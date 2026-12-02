@@ -3,6 +3,9 @@ import { cleanup, render } from '@testing-library/react'
 import { createElement as h } from 'react'
 import { EditLockBanner } from '@/admin/views/EditLockBanner'
 
+// Co-editing off: the banner uses the plain edit lock without asking the room first.
+const OFF = { available: false as const, others: [], clientId: 'test', pushOps: () => {}, pushSaved: () => {} }
+
 describe('EditLockBanner component', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -28,6 +31,7 @@ describe('EditLockBanner component', () => {
     const { container } = render(
       h(EditLockBanner, {
         collectionSlug: 'pages',
+        coEdit: OFF,
         id: undefined,
         onLockedByOther,
       })
@@ -46,6 +50,7 @@ describe('EditLockBanner component', () => {
     render(
       h(EditLockBanner, {
         collectionSlug: 'pages',
+        coEdit: OFF,
         id: 42,
         onLockedByOther,
       })
@@ -75,6 +80,7 @@ describe('EditLockBanner component', () => {
     render(
       h(EditLockBanner, {
         collectionSlug: 'pages',
+        coEdit: OFF,
         id: 42,
         onLockedByOther,
       })
@@ -95,6 +101,7 @@ describe('EditLockBanner component', () => {
     const { unmount } = render(
       h(EditLockBanner, {
         collectionSlug: 'pages',
+        coEdit: OFF,
         id: 42,
       })
     )
@@ -150,6 +157,7 @@ describe('EditLockBanner component', () => {
     const { container, unmount } = render(
       h(EditLockBanner, {
         collectionSlug: 'pages',
+        coEdit: OFF,
         id: 42,
         onLockedByOther,
       })
@@ -199,6 +207,7 @@ describe('EditLockBanner component', () => {
     const { container, queryByRole, unmount } = render(
       h(EditLockBanner, {
         collectionSlug: 'pages',
+        coEdit: OFF,
         id: 42,
         onLockedByOther,
       })
@@ -238,6 +247,7 @@ describe('EditLockBanner component', () => {
     const { container, queryByRole, unmount } = render(
       h(EditLockBanner, {
         collectionSlug: 'pages',
+        coEdit: OFF,
         id: 42,
       })
     )
@@ -277,6 +287,7 @@ describe('EditLockBanner component', () => {
     const { unmount } = render(
       h(EditLockBanner, {
         collectionSlug: 'pages',
+        coEdit: OFF,
         id: 42,
       })
     )
@@ -304,6 +315,7 @@ describe('EditLockBanner component', () => {
     const { unmount } = render(
       h(EditLockBanner, {
         collectionSlug: 'pages',
+        coEdit: OFF,
         id: 42,
       })
     )
@@ -330,6 +342,7 @@ describe('EditLockBanner component', () => {
     const { container, unmount } = render(
       h(EditLockBanner, {
         collectionSlug: 'pages',
+        coEdit: OFF,
         id: 42,
       })
     )
