@@ -2297,7 +2297,7 @@ const ro: UiDictionary = {
   'portal.msg.passwordNotSaved': 'Parola nu a putut fi salvată.',
   'portal.msg.passwordlessOff': 'Acest mod de conectare nu este activat pe acest site.',
   'portal.msg.passwordsDiffer': 'Cele două parole nu se potrivesc.',
-  'portal.msg.registered': 'Mulțumim. Dacă adresa putea fi folosită, contul tău este gata — verifică-ți căsuța de intrare, apoi conectează-te.',
+  'portal.msg.registered': 'Mulțumim. Dacă adresa putea fi folosită, contul tău este gata, verifică-ți căsuța de intrare, apoi conectează-te.',
   'portal.msg.resetExpired': 'Linkul de resetare a expirat sau a fost deja folosit.',
   'portal.msg.resetInvalid': 'Linkul de resetare nu este valid. Cere unul nou.',
   'portal.msg.sameEmail': 'Aceasta este deja adresa ta de e-mail.',

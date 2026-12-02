@@ -1979,7 +1979,7 @@ const pl: UiDictionary = {
   'md.lit.replacing': 'Zastępowanie...',
   'md.lit.save_to_see_preview': 'Zapisz obraz, aby zobaczyć tutaj jego podgląd.',
   'md.lit.tools_aria': 'Narzędzia mediów',
-  'md.lit.tools_hint': 'Te narzędzia zapisują się od razu w obrazie. Najpierw zapisz zmiany w polach poniżej — strona przeładowuje się po każdej zmianie.',
+  'md.lit.tools_hint': 'Te narzędzia zapisują się od razu w obrazie. Najpierw zapisz zmiany w polach poniżej, strona przeładowuje się po każdej zmianie.',
   'md.lit.upload_files_aria': 'Prześlij pliki',
   'md.lit.used_in_one': 'Używane w {count} miejscu:',
   'md.lit.used_in_other': 'Używane w {count} miejscach:',
