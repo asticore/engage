@@ -301,7 +301,7 @@ Done when: Posts has a Calendar tab showing every scheduled and published post b
 
 ### Task 53. More admin languages (new, 2 Dec 2026, from the EmDash gap list)
 Matt (2 Dec): EmDash has about 40 admin languages; Engage has 14 (en es fr de pt it nl ja zh-Hans ko ar hi ru he; right to left for ar and he), listed in `src/features/uiStrings/locales.ts`. Each language is a dictionary in `src/features/uiStrings/dictionaries/` plus a static `public/ui-strings/<code>.json`, same as Hebrew (UI-strings pattern in `docs/remaining-work-done.md`, I18N).
-- [ ] 53a Matt picks the languages (suggested next: id Indonesian, tr Turkish, pl Polish, vi Vietnamese, th Thai, sv Swedish, uk Ukrainian, cs Czech, el Greek, da Danish, fi Finnish, no Norwegian, ro Romanian, hu Hungarian, fa Persian (right to left), ur Urdu (right to left), bn Bengali, ms Malay, zh-Hant Traditional Chinese, ca Catalan).
+- [ ] 53a Matt picks the languages (2 Dec: asked for the list, below; suggested next: id Indonesian, tr Turkish, pl Polish, vi Vietnamese, th Thai, sv Swedish, uk Ukrainian, cs Czech, el Greek, da Danish, fi Finnish, no Norwegian, ro Romanian, hu Hungarian, fa Persian (right to left), ur Urdu (right to left), bn Bengali, ms Malay, zh-Hant Traditional Chinese, ca Catalan).
 - [ ] 53b Add each chosen language as a machine written dictionary and static file, join `ADMIN_UI_LOCALES` (and `RTL_ADMIN_UI_LOCALES` where needed), language picker lists them; date and number formats follow the language.
 - [ ] 53c Tests (every dictionary has every key, picker, right to left direction) and a live check in Task 47 (machine translations, native review by Matt).
 Done when: the picked languages appear in the admin language picker and the admin and portal render in them.
@@ -315,6 +315,38 @@ Matt (2 Dec): include plugins. EmDash plugins use `definePlugin()` with a capabi
 - [ ] 54e Plugin starter and CLI (init, build, dev, publish) and docs; registry (browse, verify, update) only after 54a to 54d are proven.
 - [ ] 54f Security review with Claude Red and Cloudflare Security (Task 45) before any third-party plugin can be installed on a live site.
 Done when: 54a is approved by Matt; later items follow his chosen option. Needs Matt's decision on 54a.
+
+### Task 55. Live or Staging site status with a "hide from search engines" switch (new, 2 Dec 2026, from the EmDash gap list)
+Matt (2 Dec): likes EmDash's Live/Staging card on General settings ("Visible to search engines", "Switch back to staging" to hide the site during a relaunch). Engage already has staging, but only from the host environment (`SITE_ENV=staging`, built 16 Nov, SEO-007): noindex header and meta, robots.txt disallow all, orange Staging bar in admin. It is deliberately not in the database so copying the live database cannot flip it. Keep that rule.
+- [ ] 55a Site status card on Site Settings, General: shows Live or Staging (read from the environment, read-only for Staging) with a plain sentence of what search engines see.
+- [ ] 55b "Hide from search engines" switch for a live site, stored in the database and separate from Staging: adds the same noindex header, meta and robots.txt disallow all, an orange banner in admin, and turns off sitemap pings. Off by default; Matt confirms the copy-live-database risk is acceptable (a copied database would carry the switch over, which fails safe: hidden, not exposed).
+- [ ] 55c Launch checklist line: when the switch is on, the SEO audit and Lighthouse screens warn "site is hidden from search engines".
+- [ ] 55d Tests (robots.txt, header, meta, sitemap with the switch on and off) and a live check in Task 47.
+Done when: an admin can hide and show a live site to search engines in one click and the admin shows the state.
+
+### Task 56. "Disallow AI training" switch in robots.txt (new, 2 Dec 2026, from the EmDash gap list)
+Matt (2 Dec): likes it. EmDash adds rules to robots.txt that ask AI crawlers not to use the site for training while search engines can still index it. Engage builds robots.txt in `src/features/seo/robots.ts` (route `src/app/robots.txt/route.ts`), with a settings page in SEO and an optional hand-written file.
+- [ ] 56a Switch in SEO settings, off by default: "Ask AI companies not to train on this site". Adds `User-agent` blocks with `Disallow: /` for training crawlers (GPTBot, ClaudeBot, anthropic-ai, Google-Extended, CCBot, PerplexityBot, Bytespider, Applebot-Extended, Meta-ExternalAgent, cohere-ai, Amazonbot, Diffbot). Keep the list in one file so it is easy to update.
+- [ ] 56b Works with a custom robots file (appended, like the required admin and api lines) and with Staging (disallow all already covers it).
+- [ ] 56c Say plainly in the setting that robots.txt is a request, not a block; optional second line: add a `noai, noimageai` robots meta tag option. Do not block search crawlers.
+- [ ] 56d Tests (output with and without switch, custom file) and strings in all dictionaries.
+Done when: switching it on adds the AI crawler rules to /robots.txt and nothing for Googlebot or Bingbot changes.
+
+### Task 57. Self-signup by email domain with an assigned role (new, 2 Dec 2026, from the EmDash gap list)
+Matt (2 Dec): likes it. EmDash lets people whose email is on a listed domain sign up without an invite and get a set role automatically. Engage has member registration (`registration.allowSignup`, `requireEmailVerification`), staff are invited, and organisation SSO exists (`src/features/orgSso`, `scim`). No domain allowlist for staff or for member groups.
+- [ ] 57a Decide scope (write it here): (1) staff roles only (admin screen users); (2) member and company portal only (join a company or group by email domain); (3) both. Recommend 3, with staff roles limited to non-admin roles and always needing email verification.
+- [ ] 57b Settings: list of allowed domains (for example `company.com`), each with a role (or member group or company), verification required, optional approval by an admin. Never allow the admin role by domain.
+- [ ] 57c Sign-up and login flow: matching domain gets the role after the email is verified; non-matching stays as today. Block free-mail domains unless the owner lists them on purpose; warn on `gmail.com` and the like.
+- [ ] 57d Audit log entry for each automatic grant; tests (verified and unverified, admin role refused, subdomain rules) and a live check in Task 47.
+Done when: a person with an address on a listed domain signs up, verifies, and lands with the set role, and nobody can become admin this way.
+
+### Task 58. Cmd+K / Ctrl+K command palette in the admin (new, 2 Dec 2026, from the EmDash gap list)
+Matt (2 Dec): wants it. EmDash has `AdminCommandPalette.tsx`. Engage has no admin-wide palette: only Ctrl+B (sidebar) in `src/admin/context/NavContext.tsx`, and in the visual editor "/" quick insert (`QuickInsertPalette.tsx`) and Ctrl+E Finder (`FinderPalette`). Reuse the visual editor palette's ranking and styling.
+- [ ] 58a Palette opens on Cmd+K or Ctrl+K anywhere in the admin (not inside the visual editor where Ctrl+K is the link button; there Ctrl+E stays) and from a Search button in the sidebar header. Focus trap, Escape closes, works on touch via the button.
+- [ ] 58b Sources: every admin screen and setting from the nav registry (names and descriptions, in the admin language), recent screens, and documents by title (pages, posts, products, events, courses, members, orders) from a fast search endpoint with the caller's permissions only.
+- [ ] 58c Actions: New page, New post, New product, Switch site, Toggle theme, Log out, Open preferences; results grouped with keyboard up, down, Enter, and a hint row.
+- [ ] 58d Tests (ranking, permission filter, keyboard) and a live check in Task 47.
+Done when: Cmd+K opens a palette that jumps to any screen or document the person may open.
 
 ### Task 47. Live checks (Matt, with his own accounts)
 - [ ] Live check bid terms migration (Task 4, 17 Nov 2026): after deploy on an install whose `_eg_products_v` is near 100 columns, open a product's version history and confirm old bid values still show (migration `20270318_200000_bid_json_column`).
