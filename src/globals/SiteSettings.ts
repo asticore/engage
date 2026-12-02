@@ -213,7 +213,7 @@ export const SiteSettings: GlobalConfig = {
         { name: 'defaultDescription', type: 'textarea' },
         { name: 'defaultOgImage', type: 'upload', relationTo: 'media' },
         { name: 'twitterHandle', type: 'text' },
-        { name: 'siteIndexable', type: 'checkbox', defaultValue: true, label: 'Site status', admin: { components: { Field: '@/admin/components/SiteStatusField#SiteStatusField' } } },
+        { name: 'siteIndexable', type: 'checkbox', defaultValue: true, label: 'Site status', admin: { description: 'Shows Live or Staging. Turn on Hide from search engines to ask search engines not to index the whole site (useful during a relaunch).', components: { Field: '@/admin/components/SiteStatusField#SiteStatusField' } } },
       ],
     },
     {
