@@ -4,6 +4,9 @@ import { redirect } from 'next/navigation'
 
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { getAdminUi } from '@/admin/i18n/serverUi'
+import { resolvePermittedNavGroups } from '@/components/admin/nav/resolveNavGroups'
+import { applyNavLayout } from '@/features/adminNav/navLayout'
+import { readNavLayout } from '@/features/adminNav/store'
 import { MyPreferencesClient } from '@/admin/ui/MyPreferencesClient'
 
 /**
@@ -25,13 +28,26 @@ export async function MyPreferencesView() {
     photoUrl = (media as { url?: string | null } | null)?.url ?? null
   }
 
+  const permitted = await resolvePermittedNavGroups({
+    engine: context.engine,
+    i18n: context.i18n,
+    permissions: context.permissions,
+    visibleEntities: context.visibleEntities,
+    user: context.user,
+  })
+  const layout = await readNavLayout(context.engine, context.user)
+  const sidebar = applyNavLayout(permitted, layout, true).map((group) => ({
+    label: group.label,
+    entities: group.entities.map((entity) => ({ slug: entity.slug, label: entity.label, hidden: entity.hidden })),
+  }))
+
   return (
     <div className="list-view">
       <div className="list-header">
         <h1>{ui.t('profile.title')}</h1>
       </div>
       <p>{ui.t('profile.description')}</p>
-      <MyPreferencesClient adminLanguage={user?.adminLanguage} displayName={user?.displayName} photoUrl={photoUrl} userId={user?.id} />
+      <MyPreferencesClient adminLanguage={user?.adminLanguage} displayName={user?.displayName} photoUrl={photoUrl} sidebar={sidebar} userId={user?.id} />
     </div>
   )
 }

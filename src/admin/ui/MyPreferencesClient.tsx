@@ -11,6 +11,8 @@ import React from 'react'
 import { type ThemePref, useTheme } from '@/admin/context/ThemeContext'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { AdminLanguagePicker } from '@/admin/ui/AdminLanguagePicker'
+import { SidebarLayoutEditor } from '@/admin/ui/SidebarLayoutEditor'
+import type { LayoutGroupView } from '@/features/adminNav/navLayout'
 import { ProfileNamePhoto } from '@/admin/ui/ProfileNamePhoto'
 import { ADMIN_TOUR_START_EVENT } from '@/features/adminTour/steps'
 
@@ -25,11 +27,13 @@ export function MyPreferencesClient({
   adminLanguage,
   displayName,
   photoUrl,
+  sidebar,
 }: {
   userId: number | string | null | undefined
   adminLanguage: string | null | undefined
   displayName?: string | null
   photoUrl?: string | null
+  sidebar?: LayoutGroupView<{ slug: string; label: string }>[]
 }) {
   const t = useAdminT()
   const { setTheme, theme } = useTheme()
@@ -66,6 +70,14 @@ export function MyPreferencesClient({
           ))}
         </div>
       </section>
+
+      {sidebar && sidebar.length > 0 ? (
+        <section className="my-prefs__card">
+          <h2>{t('profile.sidebarTitle')}</h2>
+          <p>{t('profile.sidebarHelp')}</p>
+          <SidebarLayoutEditor initial={sidebar} />
+        </section>
+      ) : null}
 
       <section className="my-prefs__card">
         <h2>{t('profile.tourTitle')}</h2>

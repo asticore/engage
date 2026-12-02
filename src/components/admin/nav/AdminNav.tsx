@@ -1,5 +1,4 @@
 import { getAdminRoot } from '@/features/security/settings'
-import { adminLabel } from '@/features/uiStrings'
 import React from 'react'
 import { Logout } from '@/engine/ui'
 import { NavToggler } from '@/admin/ui/NavToggler'
@@ -22,8 +21,9 @@ import {
   AdminNavShell,
   type ResolvedNavGroup,
 } from './AdminNavClient'
-import { readFeatureFlags, resolveEntityGroups } from '@/components/admin/shared/resolveEntities'
-import { getAdminUi } from '@/admin/i18n/serverUi'
+import { resolvePermittedNavGroups } from './resolveNavGroups'
+import { applyNavLayout } from '@/features/adminNav/navLayout'
+import { readNavLayout } from '@/features/adminNav/store'
 import type { LocalReq } from '@/localapi/access'
 import { SettingsRefresh } from '@/components/admin/shared/SettingsRefresh'
 import { getMultilingualSettings } from '@/features/multilingual/settings'
@@ -110,34 +110,19 @@ export const AdminNav: React.FC<AdminNavProps> = async (props) => {
   if (!engine?.config) return null
 
   const adminRoute = await getAdminRoot()
-
-  // Which entities exist, are permitted and are switched on is decided in one
-  // place, shared with the dashboard - see components/admin/shared.
-  const flags = await readFeatureFlags(engine)
-
   const isAdmin = Boolean((user as { roles?: string[] } | null)?.roles?.includes('admin'))
   const canFn = (resource: string, action: 'read' | 'create' | 'update' | 'delete'): boolean => {
     return can(user as unknown as { roles?: string[] }, resource as Resource, action)
   }
 
-  const resolvedGroups = resolveEntityGroups({
-    adminRoute,
-    engine,
-    flags,
-    i18n,
-    permissions,
-    visibleEntities,
-    isAdmin,
-    can: canFn,
-  })
-  // Collection and global names follow the admin language. Views keep their own label.
-  const ui = await getAdminUi()
-  const groups: ResolvedNavGroup[] = resolvedGroups.map((group) => ({
-    ...group,
-    entities: group.entities.map((entity) => ({
-      ...entity,
-      label: entity.type === 'globals' ? adminLabel('global', entity.slug, entity.label, ui) : adminLabel('collection', entity.slug, entity.label, ui),
-    })),
+  // Which entities exist, are permitted and are switched on is decided in one place, shared with the dashboard
+  // and the My preferences sidebar editor. The person's own order and hidden items are applied on top, here on
+  // the server, so there is no flash.
+  const permittedGroups = await resolvePermittedNavGroups({ engine, i18n, permissions, visibleEntities, user })
+  const navLayout = await readNavLayout(engine, user ?? null)
+  const groups: ResolvedNavGroup[] = applyNavLayout(permittedGroups, navLayout, false).map((group) => ({
+    label: group.label,
+    entities: group.entities.map(({ hidden: _hidden, ...entity }) => entity),
   }))
 
   // The Translations badge: how many items still have a language to finish. Only for people who can open the screen.

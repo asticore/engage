@@ -4214,6 +4214,13 @@ export const UI_STRING_SOURCE = {
   'profile.tourTitle': 'Admin tour',
   'profile.tourHelp': 'Take the short walkthrough of the admin again.',
   'profile.tourReplay': 'Replay the admin tour',
+  'profile.sidebarTitle': 'Sidebar',
+  'profile.sidebarHelp': 'Choose which menu items show in your left menu and in what order. This is only for you. Hidden items can still be opened by their link.',
+  'profile.sidebarMoveUp': 'Move up',
+  'profile.sidebarMoveDown': 'Move down',
+  'profile.sidebarReset': 'Reset to default',
+  'profile.sidebarSaved': 'Saved',
+  'profile.sidebarError': 'Could not save. Try again.',
 
   // Fresh-install questionnaire (setup.q.*). Held in English in every dictionary until translated.
   'setup.q.title': 'Set up your site',
