@@ -1,6 +1,6 @@
 {
-  "any": 9,
-  "eslintDisable": 17,
+  "any": 10,
+  "eslintDisable": 18,
   "justified": {
     "src/engage-types.ts": "Hand-kept content types in generated-file style; the file-level eslint-disable is its header.",
     "src/engine/types.ts": "Loose: the one named default for collection documents whose shape is only known per collection (give a collection a real shape with Access<Page> etc.).",
@@ -16,6 +16,7 @@
     "src/features/backups/workerEntry.ts": "Imports the built OpenNext output, which does not exist until the build has run (ts-ignore, not ts-expect-error).",
     "src/features/members/billing.ts": "Stripe's apiVersion type is a single literal; the pinned older version needs a ts-ignore.",
     "src/components/CartEstimate.tsx": "The estimate re-prices only when the cart lines change; the address and coupon fields are applied by the button, so they must stay out of the effect's dependencies.",
-    "src/features/bookings/BookingWidget.tsx": "The times load again only when the booking page slug changes; load() is re-created each render and must not retrigger the effect."
+    "src/features/bookings/BookingWidget.tsx": "The times load again only when the booking page slug changes; load() is re-created each render and must not retrigger the effect.",
+    "src/features/importContent/wordpressRest.ts": "WordPress REST payloads are untyped JSON from a remote site; each field is read defensively."
   }
 }
