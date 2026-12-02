@@ -16,6 +16,7 @@ export const NAVIGATOR_CSS = `
 .ve-nav__caret--empty{visibility:hidden}
 .ve-nav__icon{flex:none;width:18px;text-align:center}
 .ve-nav__label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ve-nav__peer{flex:none;max-width:7rem;margin-left:4px;padding:0 6px;border-radius:999px;color:#fff;font-size:10px;line-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ve-nav__type{opacity:.55;font-size:11px;flex:none}
 .ve-nav__anchor{flex:none;font-size:11px;padding:0 6px;border-radius:9px;background:rgba(16,185,129,.2);color:inherit;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ve-nav__actions{display:none;gap:2px;flex:none}

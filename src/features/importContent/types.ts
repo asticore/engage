@@ -30,7 +30,23 @@ export type ImportItem = {
   sourceId?: string
   /** WXR only: WordPress parent id as written in the file. */
   parentRef?: string
+  /** Posts only: tag names. */
+  tags?: string[]
+  /** Old public address on the WordPress site (path only), used for redirects. */
+  oldPath?: string
+  /** Author display name and email as written in the source. */
+  authorName?: string
+  authorEmail?: string
+  /** Address of the featured image, copied into the media library when media copying is on. */
+  featuredImage?: string
+  comments?: ImportComment[]
 }
+
+/** One WordPress comment, kept for moderation (never published automatically). */
+export type ImportComment = { id: string; parentId: string; author: string; email: string; date: string | null; content: string }
+
+/** One menu entry; `url` is already a site path or full address, children make a dropdown. */
+export type MenuEntry = { label: string; url: string; newTab: boolean; children: MenuEntry[] }
 
 export type ParseResult = {
   format: ImportFormat
@@ -41,6 +57,8 @@ export type ParseResult = {
   warnings: string[]
   /** Entries left out on purpose (attachments, menus, trash, revisions). */
   skipped: number
+  /** Navigation menu from the source (first menu only). */
+  menu?: MenuEntry[]
 }
 
 export const IMPORT_MAX_ITEMS = 500

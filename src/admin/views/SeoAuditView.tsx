@@ -3,6 +3,7 @@ import { getAdminRoot } from '@/features/security/settings'
 import { redirect } from 'next/navigation'
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { AUDIT_COLLECTIONS, type AuditCollection } from '@/features/seo/audit'
+import { currentSiteStatus } from '@/features/site/visibility'
 import { SeoAuditClient } from './SeoAuditClient.nossr'
 
 /**
@@ -18,5 +19,15 @@ export async function SeoAuditView() {
   const allowed: AuditCollection[] = AUDIT_COLLECTIONS.filter((collection) => context.isAdmin || can(collection, 'read'))
   if (allowed.length === 0) redirect(adminHref('', await getAdminRoot()))
 
-  return <SeoAuditClient collections={allowed} />
+  const status = await currentSiteStatus()
+  return (
+    <>
+      {status.hidden && (
+        <p role="status" style={{ padding: '0.5rem 16px', background: '#ffe8cc', color: '#5a2d00', border: '1px solid #e08a00', borderRadius: 6 }}>
+          <strong>Site is hidden from search engines.</strong> {status.summary} These results do not reflect what search engines will see after launch.
+        </p>
+      )}
+      <SeoAuditClient collections={allowed} />
+    </>
+  )
 }

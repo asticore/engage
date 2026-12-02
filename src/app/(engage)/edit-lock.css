@@ -69,3 +69,25 @@
   background-color: rgb(185, 28, 28);
   color: white;
 }
+
+/* Co-editing presence bar (Task 50). */
+.edit-lock-banner--presence {
+  background: var(--theme-elevation-50, #f4f7ff);
+  border-color: var(--theme-elevation-150, #c7d2fe);
+}
+.co-edit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0.25rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.85em;
+}
+.co-edit-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  display: inline-block;
+}

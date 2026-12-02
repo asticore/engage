@@ -6,6 +6,7 @@ declare namespace Cloudflare {
     R2: R2Bucket
     D1: D1Database
     ASSETS: Fetcher
+    CO_EDIT_ROOMS?: DurableObjectNamespace
   }
 }
 interface CloudflareEnv extends Cloudflare.Env {}

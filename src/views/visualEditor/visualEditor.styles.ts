@@ -919,6 +919,8 @@ html[data-theme='dark'] .ve-root {
   outline-offset: -2px;
 }
 .ve-node--locked { box-shadow: inset 0 0 0 1px rgba(180, 120, 0, 0.55); }
+/* Co-editing: another editor has this block selected (outline set inline, name tag here). */
+.ve-node[data-ve-peer]::after { content: attr(data-ve-peer); position: absolute; top: 0; right: 0; z-index: 6; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 6px; font-size: 11px; line-height: 1.4; color: #fff; background: var(--ve-peer-color, #2563eb); pointer-events: none; }
 .ve-node__lock { margin-right: 2px; }
 /* display:contents drops the fieldset's own box (it was a shrink-to-fit flex item inside
    .ve-panel__body, which made accordions as narrow as their content) while a disabled

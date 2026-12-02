@@ -1,5 +1,5 @@
 import { buildRobotsTxt } from '@/features/seo'
-import { isStaging } from '@/features/site/staging'
+import { HIDDEN_ROBOTS_TXT, isSiteHidden } from '@/features/site/visibility'
 import { getAdminRoot } from '@/features/security/settings'
 
 // Settings are read from the database on every request, so this can never be
@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic'
  * convention returns cannot represent arbitrary directives.
  */
 export async function GET(): Promise<Response> {
-  if (isStaging()) return new Response('User-agent: *\nDisallow: /\n', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } })
+  if (await isSiteHidden()) return new Response(HIDDEN_ROBOTS_TXT, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } })
   const body = await buildRobotsTxt(await getAdminRoot())
 
   if (body === null) {

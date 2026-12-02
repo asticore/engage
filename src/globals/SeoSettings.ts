@@ -210,6 +210,16 @@ export const SeoSettings: GlobalConfig = {
               'Leave blank and a sensible robots.txt is generated for you. Anything typed here replaces it completely.',
           },
         },
+        {
+          name: 'disallowAiTraining',
+          type: 'checkbox',
+          defaultValue: false,
+          label: 'Ask AI companies not to train on this site',
+          admin: {
+            description:
+              'Adds rules to robots.txt asking AI training crawlers (GPTBot, ClaudeBot, Google-Extended, CCBot and others) to stay away. Search engines such as Google and Bing are not affected. This is a request, not a block: well-behaved crawlers follow it, others may not. Also added to a custom robots.txt.',
+          },
+        },
       ],
     },
     {

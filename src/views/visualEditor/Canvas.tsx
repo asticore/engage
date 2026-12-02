@@ -37,6 +37,8 @@ export type CanvasHandlers = {
   multiKeys?: readonly string[]
   /** Lock state by node path key (see lockState.ts). A blocked node has its move/duplicate/delete disabled. */
   locks?: Record<string, { mode: 'structure' | 'full'; blocked: boolean }>
+  /** Co-editing: blocks other editors have selected, by path key (outline plus a name tag). */
+  presence?: Record<string, { color: string; label: string }>
   onSelect: (path: NodePath, additive?: boolean) => void
   onAdd: (containerPath: NodePath, at: number) => void
   onDelete: (path: NodePath) => void
@@ -137,6 +139,7 @@ const CanvasNode: React.FC<{
   const blocked = Boolean(lock?.blocked)
   // In translate mode the structure is locked, so nothing can be dragged.
   const translateMark = handlers.translate?.marks[key]
+  const peer = handlers.presence?.[key]
 
   // The block itself is not moved while dragging (a DragOverlay ghost follows the pointer, see
   // CanvasFrame.tsx), so cross-container moves never fight a sortable list's transforms.
@@ -151,6 +154,7 @@ const CanvasNode: React.FC<{
     ...blockFxVars(design),
     // Only override opacity while dragging; an unconditional `opacity: undefined` would drop the design's opacity.
     ...(isDragging ? { opacity: 0.4 } : {}),
+    ...(peer ? ({ outline: `2px solid ${peer.color}`, outlineOffset: '-2px', '--ve-peer-color': peer.color } as React.CSSProperties) : {}),
   }
   // Tablet / mobile overrides: the canvas iframe is as wide as the previewed device, so the same
   // media rules the live page uses apply here (hidden-on-this-device blocks are faded, not removed).
@@ -167,6 +171,7 @@ const CanvasNode: React.FC<{
       ref={setNodeRef}
       id={scopeId}
       data-ve-node={JSON.stringify(path)}
+      data-ve-peer={peer?.label}
       {...(handlers.translate
         ? {
             'data-ve-tr': translateMark?.status ?? 'none',

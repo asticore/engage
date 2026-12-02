@@ -1,9 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react'
 
+import { useCoEditing, type CoEditHandle } from '@/features/coEditing/useCoEditing'
+
 export interface EditLockBannerProps {
   collectionSlug: string
   id?: number
   onLockedByOther?: (locked: boolean) => void
+  /**
+   * The co-editing room, when the caller (the visual editor) already joined it. Left out, the banner joins
+   * the room itself so the plain form editor shows who else is in the document.
+   */
+  coEdit?: CoEditHandle
 }
 
 interface LockStatus {
@@ -24,11 +31,23 @@ interface LockStatus {
  * - When another user holds: show warning bar with "Take over" button
  * - Network errors: swallowed, retry on next tick
  */
-export const EditLockBanner: React.FC<EditLockBannerProps> = ({
+export const EditLockBanner: React.FC<EditLockBannerProps> = (props) => {
+  const own = useCoEditing({ collection: props.collectionSlug, id: props.id, enabled: !props.coEdit })
+  return <EditLockBannerInner {...props} coEdit={props.coEdit ?? own} />
+}
+
+/**
+ * With co-editing on (Site Settings, Features) the lock is not used: the bar reads "Also editing: X" and
+ * nobody is blocked. With it off, or while that is still being checked, the lock works as described above.
+ */
+const EditLockBannerInner: React.FC<EditLockBannerProps & { coEdit: CoEditHandle }> = ({
   collectionSlug,
   id,
   onLockedByOther,
+  coEdit,
 }) => {
+  const lockMode = coEdit.available === false
+  const acquiredRef = useRef(false)
   const [lockedByOther, setLockedByOther] = useState(false)
   const [otherUserLabel, setOtherUserLabel] = useState<string | null>(null)
   const [takenOverByOther, setTakenOverByOther] = useState(false)
@@ -71,10 +90,11 @@ export const EditLockBanner: React.FC<EditLockBannerProps> = ({
 
   // Acquire lock on mount
   useEffect(() => {
-    if (!id) return
+    if (!id || !lockMode) return
 
     const acquire = async () => {
       const status = await callApi('POST', 'acquire')
+      if (status) acquiredRef.current = true
       if (isMountedRef.current && status) {
         if (status.held) {
           setLockedByOther(false)
@@ -89,11 +109,11 @@ export const EditLockBanner: React.FC<EditLockBannerProps> = ({
     }
 
     acquire()
-  }, [id, collectionSlug, onLockedByOther])
+  }, [id, collectionSlug, onLockedByOther, lockMode])
 
   // Heartbeat every 20s
   useEffect(() => {
-    if (!id) return
+    if (!id || !lockMode) return
 
     if (heartbeatIntervalRef.current) {
       clearInterval(heartbeatIntervalRef.current)
@@ -126,13 +146,14 @@ export const EditLockBanner: React.FC<EditLockBannerProps> = ({
         clearInterval(heartbeatIntervalRef.current)
       }
     }
-  }, [id, collectionSlug, takenOverByOther, onLockedByOther])
+  }, [id, collectionSlug, takenOverByOther, onLockedByOther, lockMode])
 
   // Release on unmount and pagehide
   useEffect(() => {
     if (!id) return
 
     const release = async () => {
+      if (!acquiredRef.current) return
       // Try sendBeacon first (doesn't require await)
       const blob = new Blob(
         [JSON.stringify({ collection: collectionSlug, id, action: 'release' })],
@@ -177,6 +198,27 @@ export const EditLockBanner: React.FC<EditLockBannerProps> = ({
   }, [id, collectionSlug])
 
   if (!id) return null
+
+  // Co-editing on: show who else is in the document instead of a lock warning.
+  if (coEdit.available === true) {
+    if (coEdit.others.length === 0) return null
+    return (
+      <div className="edit-lock-banner edit-lock-banner--presence" data-testid="co-edit-bar">
+        <div className="edit-lock-banner__content">
+          <span className="edit-lock-banner__text">
+            Also editing:{' '}
+            {coEdit.others.map((m, i) => (
+              <span key={m.clientId} className="co-edit-chip" style={{ borderColor: m.color }} title={m.label}>
+                <span className="co-edit-dot" style={{ background: m.color }} aria-hidden="true" />
+                {m.label}
+                {i < coEdit.others.length - 1 ? ' ' : ''}
+              </span>
+            ))}
+          </span>
+        </div>
+      </div>
+    )
+  }
 
   // Show warning when another user holds the lock
   if (lockedByOther && !takenOverByOther) {
