@@ -19,6 +19,24 @@ function uniqueCategories(item: MarkupNode): string[] {
   return [...new Set(names)]
 }
 
+function uniqueByDomain(item: MarkupNode, domain: string): string[] {
+  const names = childrenNamed(item, 'category')
+    .filter((node) => (node.attrs.domain ?? '') === domain)
+    .map((node) => textOf(node).trim())
+    .filter((name) => name.length > 0)
+  return [...new Set(names)]
+}
+
+/** Path part of an old WordPress address, or undefined when it is the home page or not usable. */
+export function oldPathOf(link: string): string | undefined {
+  try {
+    const path = new URL(link.trim()).pathname.replace(/\/+$/, '')
+    return path && path !== '/' ? path : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** One WXR item as an import item, or null for types and statuses this import leaves out. */
 function readItem(entry: MarkupNode, ordinal: number): ImportItem | null {
   const type = textOf(childNamed(entry, 'wp:post_type')).toLowerCase()
@@ -39,6 +57,9 @@ function readItem(entry: MarkupNode, ordinal: number): ImportItem | null {
     categories: type === 'page' ? [] : uniqueCategories(entry),
     sourceId: postId || undefined,
     parentRef: parentId && parentId !== '0' ? parentId : undefined,
+    tags: type === 'page' ? [] : uniqueByDomain(entry, 'post_tag'),
+    oldPath: oldPathOf(textOf(childNamed(entry, 'link'))),
+    authorName: textOf(childNamed(entry, 'dc:creator')) || undefined,
   }
 }
 

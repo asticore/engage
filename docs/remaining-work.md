@@ -282,12 +282,13 @@ Done when: two admins edit the same page, see each other's presence, and edits t
 
 ### Task 51. WordPress import from a live site, media and more (new, 2 Dec 2026, from the EmDash gap list)
 Matt (2 Dec): wants WordPress import. Engage today reads a WXR file only (`src/features/importContent/wxr.ts`): title, slug, HTML to blocks, excerpt, status, date, parent page, categories. It skips attachments (images), menus, revisions, tags, authors and comments. EmDash's Import screen offers three ways: paste a migration key from its WordPress exporter plugin, enter a site URL (it checks what is available), or upload a file; then Connect, Review, Import.
-- [ ] 51a Media: download images and files named in the content (and featured images) into the media library and rewrite the URLs in the imported blocks (biggest win, do first).
-- [ ] 51b Tags, authors (match by email or create a display name), menus into the Engage menus, and comments (held for moderation).
-- [ ] 51c Connect by URL: read the site's public WordPress REST API (posts, pages, media, categories, tags, users) with no file; WordPress.com sites too. Review step shows counts and skipped items before importing.
+- [x] 51a Media (engine + route, `mediaRewrite.ts`; admin screen checkbox still open under 51g): download images and files named in the content (and featured images) into the media library and rewrite the URLs in the imported blocks (biggest win, do first).
+- [ ] 51b (tags read and saved, author name read; still open: author matching, menus, comments) Tags, authors (match by email or create a display name), menus into the Engage menus, and comments (held for moderation).
+- [x] 51c Connect by URL (`wordpressRest.ts`, route field `siteUrl`; admin screen field still open under 51g): read the site's public WordPress REST API (posts, pages, media, categories, tags, users) with no file; WordPress.com sites too. Review step shows counts and skipped items before importing.
 - [ ] 51d Optional exporter plugin or application password for private content and menus (decide after 51c).
-- [ ] 51e Redirects: create a 301 from each old WordPress address to the new one (uses the existing redirects feature), with a preview list.
-- [ ] 51f Tests (fixture WXR and REST payloads) and a live check in Task 47 with a real WordPress site.
+- [x] 51e Redirects (`redirects.ts`, route field `redirects`; preview list still open under 51g): create a 301 from each old WordPress address to the new one (uses the existing redirects feature), with a preview list.
+- [ ] 51g Admin Import screen: site address field, Copy images and Create redirects checkboxes, counts and skipped items on the review step, redirect preview list, uiStrings.
+- [ ] 51f Tests (done: `tests/int/import-content-wordpress-more.int.spec.ts`; still open: live check in Task 47 with a real WordPress site, covering media copy, site address connect and redirects).
 Done when: a WordPress site imports with posts, pages, images, categories, tags, authors and redirects, and the report says what was skipped.
 
 ### Task 52. Calendar view on Posts and other scheduled content (new, 2 Dec 2026, from the EmDash gap list)

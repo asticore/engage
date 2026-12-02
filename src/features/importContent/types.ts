@@ -30,6 +30,15 @@ export type ImportItem = {
   sourceId?: string
   /** WXR only: WordPress parent id as written in the file. */
   parentRef?: string
+  /** Posts only: tag names. */
+  tags?: string[]
+  /** Old public address on the WordPress site (path only), used for redirects. */
+  oldPath?: string
+  /** Author display name and email as written in the source. */
+  authorName?: string
+  authorEmail?: string
+  /** Address of the featured image, copied into the media library when media copying is on. */
+  featuredImage?: string
 }
 
 export type ParseResult = {
