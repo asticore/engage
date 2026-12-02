@@ -459,45 +459,6 @@ export const VisualEditorView: React.FC = () => {
   }, [dirty])
 
   const selectedNode = selectedPath ? getNode(blocks, selectedPath) : undefined
-
-  // Real-time co-editing (Site Settings, Features). Off: this does nothing and the edit lock applies.
-  const coEditId = surface?.kind === 'collection' && route?.id && Number.isFinite(Number(route.id)) ? Number(route.id) : undefined
-  const onRemoteOps = useCallback((ops: BlockOp[]) => {
-    const merged = applyBlockOps(blocksRef.current, ops)
-    if (lastSyncedRef.current) lastSyncedRef.current = applyBlockOps(lastSyncedRef.current, ops)
-    historyRef.current = applyOpsToHistory(historyRef.current, ops)
-    if (merged === blocksRef.current) return
-    blocksRef.current = merged
-    setBlocks(merged)
-    setDirty(true)
-  }, [])
-  const [coEditReload, setCoEditReload] = useState(false)
-  const coEdit = useCoEditing({
-    collection: surface?.slug ?? '',
-    id: coEditId,
-    enabled: coEditId !== undefined,
-    selectedKey: selectedNode ? nodeKey(selectedNode) ?? null : null,
-    onRemoteOps,
-    onRemoteSaved: (updatedAt) => {
-      loadedUpdatedAtRef.current = updatedAt
-    },
-    onResync: () => setCoEditReload(true),
-  })
-  const coEditActive = coEdit.available === true
-  const peerPresence = useMemo(() => presenceByPath(blocks, coEdit.others), [blocks, coEdit.others])
-  // Send local tree changes to the room (small ops, a short pause after typing).
-  const pushCoEditOps = coEdit.pushOps
-  useEffect(() => {
-    if (!coEditActive) return
-    const timer = window.setTimeout(() => {
-      const last = lastSyncedRef.current
-      if (!last || translateRef.current.translating) return
-      const ops = diffBlocks(last, blocks)
-      lastSyncedRef.current = blocks
-      if (ops.length) pushCoEditOps(ops)
-    }, 300)
-    return () => window.clearTimeout(timer)
-  }, [coEditActive, blocks, pushCoEditOps])
   // Multi-selection (blocks only). It is tied to the tree it was made on, so any edit, undo or redo
   // drops it, and it only counts while the primary selection is one of its members.
   const [multi, setMulti] = useState<{ paths: NodePath[]; blocks: SectionNode[] } | null>(null)
@@ -547,6 +508,45 @@ export const VisualEditorView: React.FC = () => {
   useEffect(() => {
     translateRef.current = { translating, cells, blocks, blocksField, focusField, lockedText, locale: editLocale ?? '', sourceId: translation?.sourceId ?? '' }
   })
+
+  // Real-time co-editing (Site Settings, Features). Off: this does nothing and the edit lock applies.
+  const coEditId = surface?.kind === 'collection' && route?.id && Number.isFinite(Number(route.id)) ? Number(route.id) : undefined
+  const onRemoteOps = useCallback((ops: BlockOp[]) => {
+    const merged = applyBlockOps(blocksRef.current, ops)
+    if (lastSyncedRef.current) lastSyncedRef.current = applyBlockOps(lastSyncedRef.current, ops)
+    historyRef.current = applyOpsToHistory(historyRef.current, ops)
+    if (merged === blocksRef.current) return
+    blocksRef.current = merged
+    setBlocks(merged)
+    setDirty(true)
+  }, [])
+  const [coEditReload, setCoEditReload] = useState(false)
+  const coEdit = useCoEditing({
+    collection: surface?.slug ?? '',
+    id: coEditId,
+    enabled: coEditId !== undefined,
+    selectedKey: selectedNode ? nodeKey(selectedNode) ?? null : null,
+    onRemoteOps,
+    onRemoteSaved: (updatedAt) => {
+      loadedUpdatedAtRef.current = updatedAt
+    },
+    onResync: () => setCoEditReload(true),
+  })
+  const coEditActive = coEdit.available === true
+  const peerPresence = useMemo(() => presenceByPath(blocks, coEdit.others), [blocks, coEdit.others])
+  // Send local tree changes to the room (small ops, a short pause after typing).
+  const pushCoEditOps = coEdit.pushOps
+  useEffect(() => {
+    if (!coEditActive) return
+    const timer = window.setTimeout(() => {
+      const last = lastSyncedRef.current
+      if (!last || translateRef.current.translating) return
+      const ops = diffBlocks(last, blocks)
+      lastSyncedRef.current = blocks
+      if (ops.length) pushCoEditOps(ops)
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [coEditActive, blocks, pushCoEditOps])
   /** A short message in the top toast slot. */
   const notifyTranslate = useCallback((text: string) => {
     setTemplateToast(text)
