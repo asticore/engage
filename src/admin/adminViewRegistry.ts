@@ -66,12 +66,14 @@ const ShopReportsView = lazyView(() => import('@/admin/views/ShopReportsView').t
 const NotificationsView = lazyView(() => import('@/admin/views/NotificationsView').then((mod) => mod.NotificationsView))
 const TaskboardView = lazyView(() => import('@/admin/views/TaskboardView').then((mod) => mod.TaskboardView))
 const MyTasksView = lazyView(() => import('@/admin/views/MyTasksView').then((mod) => mod.MyTasksView))
+const ContentCalendarView = lazyView(() => import('@/admin/views/ContentCalendarView').then((mod) => mod.ContentCalendarView))
 const BulkCreateView = lazyView(() => import('@/admin/views/BulkCreateView').then((mod) => mod.BulkCreateView))
 const BookingsView = lazyView(() => import('@/admin/views/BookingsView').then((mod) => mod.BookingsView))
 const QuotesView = lazyView(() => import('@/admin/views/QuotesView').then((mod) => mod.QuotesView))
 const PurchaseLimitsView = lazyView(() => import('@/admin/views/PurchaseLimitsView').then((mod) => mod.PurchaseLimitsView))
 const AuthenticationView = lazyView(() => import('@/admin/views/AuthenticationView').then((mod) => mod.AuthenticationView))
 const RateRulesView = lazyView(() => import('@/admin/views/RateRulesView').then((mod) => mod.RateRulesView))
+const DomainSignupView = lazyView(() => import('@/admin/views/DomainSignupView').then((mod) => mod.DomainSignupView))
 const IpRulesView = lazyView(() => import('@/admin/views/IpRulesView').then((mod) => mod.IpRulesView))
 const MapsWeatherView = lazyView(() => import('@/admin/views/MapsWeatherView').then((mod) => mod.MapsWeatherView))
 const FrontendAssetsView = lazyView(() => import('@/admin/views/FrontendAssetsView').then((mod) => mod.FrontendAssetsView))
@@ -279,12 +281,14 @@ export const CUSTOM_ADMIN_VIEWS = [
   { key: 'my-tasks', Component: MyTasksView, path: '/my-tasks', meta: { title: 'My tasks', description: 'Open tasks given to you on every taskboard you can open.' } },
   { key: 'settingLocks', Component: SettingLocksView, path: '/design-locks', meta: { title: 'Design locks', description: 'Lock design settings in the visual builder and the email builder.' } },
   { key: 'productFeeds', Component: ProductFeedsView, path: '/product-feeds', meta: { title: 'Product feeds', description: 'Feeds for Google, Meta, Pinterest and others, each with a secret address.' } },
+  { key: 'contentCalendar', Component: ContentCalendarView, path: '/content-calendar', meta: { title: 'Content calendar', description: 'Published and scheduled pages, posts, events, courses and products on one calendar.' } },
   { key: 'bulkCreate', Component: BulkCreateView, path: '/bulk-create', meta: { title: 'Bulk create', description: 'Make many draft pages, posts or products from a list or CSV.' } },
   { key: 'bookings', Component: BookingsView, path: '/bookings', meta: { title: 'Bookings', description: 'Booking types, opening hours and the bookings made.' } },
   { key: 'quotes', Component: QuotesView, path: '/quotes', meta: { title: 'Quotes and requests', description: 'Quote, offer and item requests, and the quotes sent back.' } },
   { key: 'purchase-limits', Component: PurchaseLimitsView, path: '/purchase-limits', meta: { title: 'Purchase limits', description: 'Per-person limits, waits between orders and refused attempts.' } },
   { key: 'authentication', Component: AuthenticationView, path: '/authentication', meta: { title: 'Authentication', description: 'Every sign-in method with its status and a link to change it.' } },
   { key: 'rate-rules', Component: RateRulesView, path: '/security/rate-rules', meta: { title: 'Rate limit rules', description: 'Limit requests per address to a path.' } },
+  { key: 'domain-signup', Component: DomainSignupView, path: '/security/domain-signup', meta: { title: 'Sign-up by email domain', description: 'Let people on a listed email domain sign up and get a set role.' } },
   { key: 'ip-rules', Component: IpRulesView, path: '/security/ip-lists', meta: { title: 'IP lists', description: 'Block or allow addresses and ranges.' } },
   { key: 'custom-elements', Component: CustomElementsView, path: '/custom-elements', meta: { title: 'Custom elements', description: 'Build elements from HTML, CSS and JavaScript that run in an isolated frame on published pages. Administrators only.' } },
   { key: 'product-templates', Component: ProductTemplatesView, path: '/product-templates', meta: { title: 'Product templates', description: 'Give one product, category or tag its own page layout and CSS.' } },

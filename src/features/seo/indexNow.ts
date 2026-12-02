@@ -2,6 +2,7 @@ import { getEngine } from '@/lib/engine'
 
 import { isValidIndexNowKey } from './indexNowKey'
 import { sendIndexNow, type IndexNowSettings } from './indexNowPayload'
+import { isSiteHidden } from '@/features/site/visibility'
 import { getSeoContext } from './settings'
 
 /** Reads the IndexNow group of the seo-settings global. */
@@ -19,6 +20,8 @@ export const readIndexNowSettings = async (): Promise<IndexNowSettings> => {
  */
 export const submitIndexNow = async (urls: readonly string[]): Promise<boolean> => {
   try {
+    // A hidden site (staging, or Hide from search engines on) tells no search engine about its pages.
+    if (await isSiteHidden()) return false
     const context = await getSeoContext()
     if (!context.enabled) return false
     return await sendIndexNow(await readIndexNowSettings(), context.baseUrl, urls)

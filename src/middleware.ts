@@ -4,7 +4,7 @@ import { domainMiddleware } from '@/features/domains/middleware'
 import { multilingualMiddleware } from '@/features/multilingual/middleware'
 import { LOCALE_HEADER } from '@/features/multilingual/routing'
 import { securityMiddleware, readSecuritySettingsFromD1 } from '@/features/security'
-import { STAGING_NOINDEX, isStaging } from '@/features/site/staging'
+import { HIDDEN_NOINDEX, isSiteHidden, readHideSwitch } from '@/features/site/visibility'
 import { NOINDEX_HEADER_VALUE, isPickerRequest, isNoindexPath } from '@/features/security/noindex'
 import { SESSION_COOKIE, tokenIssuedAt } from '@/features/security/loginProtection'
 import {
@@ -67,8 +67,8 @@ export async function middleware(request: NextRequest) {
   if (isUnderSignInRoot(pathname, signInPaths.customer) || isUnderSignInRoot(pathname, signInPaths.member)) {
     response.headers.set('X-Robots-Tag', NOINDEX_HEADER_VALUE)
   }
-  // A staging site is never indexed, whatever the page says.
-  if (isStaging()) response.headers.set('X-Robots-Tag', STAGING_NOINDEX)
+  // A staging site, or a live site with Hide from search engines on, is never indexed, whatever the page says.
+  if (await isSiteHidden()) response.headers.set('X-Robots-Tag', HIDDEN_NOINDEX)
   await traceMark('middleware end')
   return response
 }
@@ -89,6 +89,7 @@ async function warmSettingCaches(): Promise<void> {
     refreshCspBuilder(),
     readBlogBase(),
     readShopBase(),
+    readHideSwitch(),
   ])
 }
 

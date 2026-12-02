@@ -18,6 +18,9 @@ import { withEdgeCache } from './src/features/speed/edgeCacheWorker'
 // @ts-ignore - generated at build time by opennextjs-cloudflare
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from './.open-next/worker.js'
 
+// Co-editing room (one per document), used by the admin co-editing API.
+export { CoEditRoom } from './src/features/coEditing/CoEditRoom'
+
 type CronEnv = { ENGAGE_SECRET?: string } & Record<string, unknown>
 
 type OpenNextWorker = {
