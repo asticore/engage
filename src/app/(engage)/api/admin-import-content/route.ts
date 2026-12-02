@@ -7,6 +7,10 @@ import type * as damStore from '@/features/dam/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { readUploadPolicy, type MediaEngine } from '@/features/media/store'
 import { getFeatureFlags } from '@/utilities/features'
+import { planRedirects } from '@/features/importContent/redirects'
+import { insertComment, type D1 as CommentD1 } from '@/features/comments/store'
+import { toHeaderRows } from '@/features/importContent/menus'
+import type { ImportComment, MenuEntry } from '@/features/importContent/types'
 import { readSite } from '@/features/importContent/wordpressRest'
 import { parseImportText } from '@/features/importContent/parse'
 import { planItems } from '@/features/importContent/plan'
@@ -68,7 +72,7 @@ export async function POST(request: Request): Promise<Response> {
       return json({ error: `This file has ${parsed.items.length} items; one import handles at most ${IMPORT_MAX_ITEMS}. Split the file and import the parts one at a time.` }, 400)
     }
 
-    const engine = context.engine as unknown as ImportEngine
+    const engine = context.engine as unknown as ImportEngine & { findGlobal: (a: Record<string, unknown>) => Promise<unknown>; updateGlobal: (a: Record<string, unknown>) => Promise<unknown> }
     const options = { conflicts, keepPublished, allowed }
     if (form.get('action') === 'import') {
       const wantMedia = ['1', 'true', 'on'].includes(String(form.get('copyMedia') ?? '')) && (context.isAdmin || can('media', 'create'))
@@ -87,13 +91,53 @@ export async function POST(request: Request): Promise<Response> {
           return typeof saved.doc.url === 'string' ? saved.doc.url : null
         }
       }
-      const result = await runImport(engine, context.user, parsed.items, options, { copyMedia, createRedirects: wantRedirects })
+      const on = (name: string): boolean => ['1', 'true', 'on'].includes(String(form.get(name) ?? ''))
+      let saveComments: ((postId: number, comments: ImportComment[]) => Promise<number>) | undefined
+      if (on('comments')) {
+        const d1 = (await rawD1()) as never as CommentD1
+        saveComments = async (postId, comments) => {
+          // Held for moderation: always pending. Replies keep their place when the parent was imported.
+          const ids = new Map<string, number>()
+          let saved = 0
+          for (const c of comments) {
+            const id = await insertComment(d1, { refType: 'post', refId: postId, parentId: ids.get(c.parentId) ?? null, name: c.author.slice(0, 120), email: c.email.slice(0, 200), userId: null, content: c.content.slice(0, 5000), status: 'pending', fromTeam: false, ipHash: '', path: '' }, c.date ?? new Date().toISOString())
+            ids.set(c.id, id)
+            saved++
+          }
+          return saved
+        }
+      }
+      let saveMenu: ((menu: MenuEntry[]) => Promise<number>) | undefined
+      if (on('menu') && context.isAdmin) {
+        saveMenu = async (menu) => {
+          const header = (await engine.findGlobal({ slug: 'header', depth: 0, overrideAccess: true })) as { menu?: Array<{ label?: string }> } | null
+          const current = (header?.menu ?? []) as Array<Record<string, unknown>>
+          const rows = toHeaderRows(menu, new Set(current.map((m) => String(m.label ?? '').toLowerCase())))
+          if (rows.length) await engine.updateGlobal({ slug: 'header', data: { menu: [...current, ...rows] }, user: context.user })
+          return rows.length
+        }
+      }
+      const emails = [...new Set(parsed.items.map((i) => i.authorEmail).filter((e): e is string => Boolean(e)))]
+      const authorIdByEmail = new Map<string, number>()
+      if (emails.length) {
+        const found = await engine.find({ collection: 'users', where: { email: { in: emails } }, limit: 200, depth: 0, overrideAccess: true }).catch((): { docs: Array<Record<string, unknown>> } => ({ docs: [] }))
+        for (const doc of found.docs) authorIdByEmail.set(String(doc.email ?? '').toLowerCase(), Number(doc.id))
+      }
+      const result = await runImport(engine, context.user, parsed.items, options, { copyMedia, createRedirects: wantRedirects, saveComments, saveMenu, menu: parsed.menu, authorIdByEmail })
       return json({ ...result, parseErrors: parsed.errors, parseWarnings: parsed.warnings })
     }
 
     const existing = await loadExisting(engine, parsed.items)
     const { rows, counts } = planItems(parsed.items, existing, options)
+    const existingPaths = new Set<string>()
+    if (['1', 'true', 'on'].includes(String(form.get('redirects') ?? ''))) {
+      const found = await engine.find({ collection: 'redirects', limit: 1000, depth: 0, overrideAccess: true }).catch((): { docs: Array<Record<string, unknown>> } => ({ docs: [] }))
+      for (const doc of found.docs) existingPaths.add(String(doc.fromPath ?? ''))
+    }
+    const redirects = ['1', 'true', 'on'].includes(String(form.get('redirects') ?? '')) ? planRedirects(parsed.items, rows, existingPaths) : []
     return json({
+      redirectCount: redirects.length,
+      redirectPreview: redirects.slice(0, PREVIEW_ROW_LIMIT).map(({ from, to }) => ({ from, to })),
       format: parsed.format,
       counts,
       skippedEntries: parsed.skipped,

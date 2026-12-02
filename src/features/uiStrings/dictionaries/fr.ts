@@ -1831,6 +1831,12 @@ const fr: UiDictionary = {
   'media.show': "Afficher",
   // --- admin leftovers (import content view) ---
   'importContent.title': "Importer pages et articles",
+  'importContent.siteLabel': "Ou connecter par adresse de site WordPress",
+  'importContent.siteHelp': "Lit les pages et articles publics du site. Les brouillons, pages privées et menus nécessitent un fichier d'export. Laisser vide pour utiliser le fichier ou le texte ci-dessous.",
+  'importContent.copyMedia': "Copier les images dans la médiathèque",
+  'importContent.comments': "Importer les commentaires (mis en attente de modération, jamais publiés automatiquement)",
+  'importContent.menu': "Ajouter le menu WordPress au menu d'en-tête (administrateurs uniquement, ignore les libellés déjà présents)",
+  'importContent.redirects': "Créer des redirections 301 depuis les anciennes adresses WordPress",
   'importContent.limit': "Jusqu’à 6 Mo et 500 éléments par import.",
   'importContent.csvHeading': "Signification des colonnes du CSV",
   'importContent.urlInUse': "Lorsqu’une adresse web est déjà utilisée",

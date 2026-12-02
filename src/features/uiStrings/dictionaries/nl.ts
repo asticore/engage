@@ -1831,6 +1831,12 @@ const nl: UiDictionary = {
   'media.show': "Tonen",
   // --- admin leftovers (import content view) ---
   'importContent.title': "Pagina's en berichten importeren",
+  'importContent.siteLabel': "Of verbind via een WordPress-sitadres",
+  'importContent.siteHelp': "Leest de openbare pagina's en berichten van de site. Concepten, privépagina's en menu's hebben een exportbestand nodig. Laat leeg om het bestand of de tekst hieronder te gebruiken.",
+  'importContent.copyMedia': "Afbeeldingen kopiëren naar de mediabibliotheek",
+  'importContent.comments': "Reacties importeren (in de wacht voor moderatie, nooit automatisch gepubliceerd)",
+  'importContent.menu': "WordPress-menu toevoegen aan het headermenu (alleen beheerders, slaat al aanwezige labels over)",
+  'importContent.redirects': "301-redirects maken vanaf de oude WordPress-adressen",
   'importContent.limit': "Tot 6 MB en 500 items per import.",
   'importContent.csvHeading': "Wat de CSV-kolommen betekenen",
   'importContent.urlInUse': "Wanneer een webadres al in gebruik is",

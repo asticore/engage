@@ -1831,6 +1831,12 @@ const hi: UiDictionary = {
   'media.show': "दिखाएँ",
   // --- admin leftovers (import content view) ---
   'importContent.title': "पेज और पोस्ट आयात करें",
+  'importContent.siteLabel': "या WordPress साइट का पता डालकर जुड़ें",
+  'importContent.siteHelp': "साइट के सार्वजनिक पेज और पोस्ट पढ़ता है। ड्राफ़्ट, निजी पेज और मेनू के लिए एक एक्सपोर्ट फ़ाइल चाहिए। नीचे की फ़ाइल या टेक्स्ट उपयोग करने के लिए इसे खाली छोड़ें।",
+  'importContent.copyMedia': "छवियाँ मीडिया लाइब्रेरी में कॉपी करें",
+  'importContent.comments': "टिप्पणियाँ आयात करें (मॉडरेशन के लिए रोकी जाएँगी, कभी अपने-आप प्रकाशित नहीं होंगी)",
+  'importContent.menu': "WordPress मेनू को हेडर मेनू में जोड़ें (केवल एडमिन के लिए, पहले से मौजूद लेबल छोड़ देता है)",
+  'importContent.redirects': "पुराने WordPress पतों से 301 रीडायरेक्ट बनाएँ",
   'importContent.limit': "एक आयात में अधिकतम 6 MB और 500 आइटम।",
   'importContent.csvHeading': "CSV कॉलम का अर्थ",
   'importContent.urlInUse': "जब कोई वेब पता पहले से उपयोग में हो",
