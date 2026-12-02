@@ -23,6 +23,20 @@ export const VIEW_TABS: Record<string, ViewTab[]> = {
   pages: [
     { view: 'list', label: 'List' },
     { view: 'tree', label: 'Tree' },
+    { view: 'calendar', label: 'Calendar' },
+  ],
+  // Content calendar (Task 52): scheduled and published items by day. Events keep their own calendar above.
+  posts: [
+    { view: 'list', label: 'List' },
+    { view: 'calendar', label: 'Calendar' },
+  ],
+  courses: [
+    { view: 'list', label: 'List' },
+    { view: 'calendar', label: 'Calendar' },
+  ],
+  products: [
+    { view: 'list', label: 'List' },
+    { view: 'calendar', label: 'Calendar' },
   ],
 }
 

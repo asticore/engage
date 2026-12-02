@@ -116,3 +116,28 @@ async function getUnpublishDone(engineOrDb: Drizzle, collection: string, docId: 
   )) as { unpublish_done: number }[]
   return rows[0]?.unpublish_done ?? 0
 }
+
+export interface ScheduleRow {
+  collection: string
+  docId: number
+  publishAt: string | null
+  unpublishAt: string | null
+  publishDone: boolean
+  unpublishDone: boolean
+}
+
+/** Schedules with a publish or unpublish time inside [fromIso, toIso). Used by the content calendar. */
+export async function listSchedulesInRange(engineOrDb: Drizzle, fromIso: string, toIso: string): Promise<ScheduleRow[]> {
+  const rows = (await engineOrDb.all(
+    sql`SELECT collection, doc_id, publish_at, unpublish_at, publish_done, unpublish_done FROM \`eg_scheduled_publishes\`
+        WHERE (publish_at >= ${fromIso} AND publish_at < ${toIso}) OR (unpublish_at >= ${fromIso} AND unpublish_at < ${toIso})`
+  )) as { collection: string; doc_id: number; publish_at: string | null; unpublish_at: string | null; publish_done: number; unpublish_done: number }[]
+  return rows.map((r) => ({
+    collection: r.collection,
+    docId: r.doc_id,
+    publishAt: r.publish_at,
+    unpublishAt: r.unpublish_at,
+    publishDone: r.publish_done === 1,
+    unpublishDone: r.unpublish_done === 1,
+  }))
+}

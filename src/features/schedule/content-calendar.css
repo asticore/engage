@@ -1,0 +1,47 @@
+/* Content calendar (Task 52). Uses the admin theme tokens, so light and dark follow the admin theme. */
+.cc { display: flex; flex-direction: column; gap: 12px; }
+.cc-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.cc-nav { display: flex; align-items: center; gap: 6px; }
+.cc-title { margin: 0 0 0 8px; font-size: 1.15rem; }
+.cc-modes { display: flex; gap: 4px; }
+.cc-btn { padding: 6px 12px; border: 1px solid var(--theme-elevation-200); background: var(--theme-elevation-0, transparent); color: var(--theme-elevation-800); border-radius: 6px; cursor: pointer; font: inherit; min-height: 36px; }
+.cc-btn:hover:not(:disabled) { background: var(--theme-elevation-100); }
+.cc-btn--on { border-color: var(--ac-gold); color: var(--ac-gold); }
+.cc-btn:focus-visible, .cc-chip:focus-visible { outline: 2px solid var(--ac-gold); outline-offset: 2px; }
+.cc-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.cc-fs { border: 1px solid var(--theme-elevation-200); border-radius: 6px; padding: 4px 10px 6px; margin: 0; font-size: 0.85rem; }
+.cc-fs legend { padding: 0 4px; color: var(--theme-elevation-600); }
+.cc-check { margin-right: 10px; white-space: nowrap; }
+.cc-hint { margin: 0; font-size: 0.85rem; color: var(--theme-elevation-600); }
+.cc-error { margin: 0; color: #c0392b; }
+.cc-empty { text-align: center; color: var(--theme-elevation-600); padding: 24px; }
+.cc-grid { border: 1px solid var(--theme-elevation-200); border-radius: 8px; overflow: hidden; }
+.cc-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cc-head { padding: 6px; text-align: center; font-size: 0.8rem; color: var(--theme-elevation-600); background: var(--theme-elevation-50); }
+.cc-day { min-height: 104px; padding: 4px; border-top: 1px solid var(--theme-elevation-200); border-inline-start: 1px solid var(--theme-elevation-200); display: flex; flex-direction: column; gap: 3px; }
+.cc-row .cc-day:first-child { border-inline-start: 0; }
+.cc-day--out { background: var(--theme-elevation-50); opacity: 0.65; }
+.cc-day--today .cc-day__num { background: var(--ac-gold); color: #fff; border-radius: 10px; padding: 0 6px; }
+.cc-day--over { outline: 2px dashed var(--ac-gold); outline-offset: -2px; }
+.cc-day__num { font-size: 0.8rem; color: var(--theme-elevation-600); align-self: flex-start; }
+.cc-chip { font-size: 0.78rem; padding: 2px 6px; border-radius: 4px; border-inline-start: 4px solid var(--cc-c, #6b7a90); background: var(--theme-elevation-100); color: var(--theme-elevation-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; touch-action: none; }
+.cc-chip--scheduled, .cc-chip--unpublish { cursor: grab; }
+.cc-chip--drag { opacity: 0.6; }
+.cc-chip--published { opacity: 0.85; }
+.cc-chip--unpublish { border-style: dashed; }
+.cc-chip--release { --cc-c: #8e44ad; }
+.cc-chip--posts { --cc-c: #2f7de1; }
+.cc-chip--pages { --cc-c: #1e9e6a; }
+.cc-chip--events { --cc-c: #e67e22; }
+.cc-chip--courses { --cc-c: #c0392b; }
+.cc-chip--products { --cc-c: #16a2b8; }
+.cc-chip__link { color: inherit; text-decoration: none; }
+.cc-chip__time { color: var(--theme-elevation-600); }
+.cc-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #6b7a90; }
+.cc-dot--posts { background: #2f7de1; } .cc-dot--pages { background: #1e9e6a; } .cc-dot--events { background: #e67e22; } .cc-dot--courses { background: #c0392b; } .cc-dot--products { background: #16a2b8; }
+.cc-agenda { display: flex; flex-direction: column; gap: 14px; }
+.cc-agenda__day h3 { margin: 0 0 6px; font-size: 0.95rem; }
+.cc-agenda__item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+.cc-agenda__item .cc-chip { flex: 1 1 220px; font-size: 0.9rem; padding: 6px 8px; white-space: normal; }
+.cc-agenda__meta { font-size: 0.8rem; color: var(--theme-elevation-600); }
+@media (max-width: 700px) { .cc-day { min-height: 70px; } }
