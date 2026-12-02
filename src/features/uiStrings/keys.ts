@@ -1907,6 +1907,12 @@ export const UI_STRING_SOURCE = {
   'media.show': "Show",
   // --- admin leftovers (import content view) ---
   'importContent.title': "Import pages and posts",
+  'importContent.siteLabel': "Or connect by WordPress site address",
+  'importContent.siteHelp': "Reads the public pages and posts of the site. Drafts, private pages and menus need an export file. Leave empty to use the file or text below.",
+  'importContent.copyMedia': "Copy images into the media library",
+  'importContent.comments': "Import comments (held for moderation, never published automatically)",
+  'importContent.menu': "Add the WordPress menu to the header menu (admins only, skips labels already there)",
+  'importContent.redirects': "Create 301 redirects from the old WordPress addresses",
   'importContent.limit': "Up to 6 MB and 500 items per import.",
   'importContent.csvHeading': "What the CSV columns mean",
   'importContent.urlInUse': "When a web address is already in use",
