@@ -23,6 +23,26 @@ export const ADMIN_UI_LOCALES = [
   'hi',
   'ru',
   'he',
+  'id',
+  'tr',
+  'pl',
+  'vi',
+  'th',
+  'sv',
+  'uk',
+  'cs',
+  'el',
+  'da',
+  'fi',
+  'no',
+  'ro',
+  'hu',
+  'fa',
+  'ur',
+  'bn',
+  'ms',
+  'zh-Hant',
+  'ca',
 ] as const
 
 export type AdminUiLocale = (typeof ADMIN_UI_LOCALES)[number]
@@ -30,7 +50,7 @@ export type AdminUiLocale = (typeof ADMIN_UI_LOCALES)[number]
 export const DEFAULT_ADMIN_UI_LOCALE: AdminUiLocale = 'en'
 
 /** Right-to-left scripts. Drives `dir` on the admin's <html>. */
-export const RTL_ADMIN_UI_LOCALES: ReadonlySet<AdminUiLocale> = new Set<AdminUiLocale>(['ar', 'he'])
+export const RTL_ADMIN_UI_LOCALES: ReadonlySet<AdminUiLocale> = new Set<AdminUiLocale>(['ar', 'he', 'fa', 'ur'])
 
 export const ADMIN_UI_LOCALE_LABELS: Record<AdminUiLocale, { label: string; native: string }> = {
   en: { label: 'English', native: 'English' },
@@ -47,6 +67,26 @@ export const ADMIN_UI_LOCALE_LABELS: Record<AdminUiLocale, { label: string; nati
   hi: { label: 'Hindi', native: 'हिन्दी' },
   ru: { label: 'Russian', native: 'Русский' },
   he: { label: 'Hebrew', native: 'עברית' },
+  id: { label: 'Indonesian', native: 'Bahasa Indonesia' },
+  tr: { label: 'Turkish', native: 'Türkçe' },
+  pl: { label: 'Polish', native: 'Polski' },
+  vi: { label: 'Vietnamese', native: 'Tiếng Việt' },
+  th: { label: 'Thai', native: 'ไทย' },
+  sv: { label: 'Swedish', native: 'Svenska' },
+  uk: { label: 'Ukrainian', native: 'Українська' },
+  cs: { label: 'Czech', native: 'Čeština' },
+  el: { label: 'Greek', native: 'Ελληνικά' },
+  da: { label: 'Danish', native: 'Dansk' },
+  fi: { label: 'Finnish', native: 'Suomi' },
+  no: { label: 'Norwegian', native: 'Norsk' },
+  ro: { label: 'Romanian', native: 'Română' },
+  hu: { label: 'Hungarian', native: 'Magyar' },
+  fa: { label: 'Persian', native: 'فارسی' },
+  ur: { label: 'Urdu', native: 'اردو' },
+  bn: { label: 'Bengali', native: 'বাংলা' },
+  ms: { label: 'Malay', native: 'Bahasa Melayu' },
+  'zh-Hant': { label: 'Chinese (Traditional)', native: '繁體中文' },
+  ca: { label: 'Catalan', native: 'Català' },
 }
 
 /** Case-insensitive match onto a supported admin locale. */
@@ -89,14 +129,15 @@ export function matchAcceptLanguage(header: string | null | undefined): AdminUiL
 
     const [rawBase = '', ...rest] = entry.tag.toLowerCase().split('-')
     // Browsers still send the retired code `iw` for Hebrew.
-    const base = rawBase === 'iw' ? 'he' : rawBase
-    // Chinese written in Simplified script or from the mainland / Singapore. Traditional-script tags are not supported.
+    // Norwegian Bokmål and Nynorsk both use the Norwegian dictionary.
+    const base = rawBase === 'iw' ? 'he' : rawBase === 'nb' || rawBase === 'nn' ? 'no' : rawBase
+    // Chinese: Traditional script or Taiwan / Hong Kong / Macau gets zh-Hant, everything else zh-Hans.
     if (base === 'zh') {
       const script = rest.find((part) => part.length === 4)?.toLowerCase()
       const region = rest.find((part) => part.length === 2)?.toUpperCase()
-      if (script === 'hans' || (!script && region !== 'TW' && region !== 'HK' && region !== 'MO'))
-        return 'zh-Hans'
-      continue
+      if (script === 'hant' || (!script && (region === 'TW' || region === 'HK' || region === 'MO')))
+        return 'zh-Hant'
+      return 'zh-Hans'
     }
     const byBase = ADMIN_UI_LOCALES.find((code) => code.toLowerCase() === base)
     if (byBase) return byBase
