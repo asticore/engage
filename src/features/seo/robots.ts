@@ -1,4 +1,5 @@
 import { DEFAULT_ADMIN_ROOT } from '@/features/security/noindex'
+import { aiTrainingBlock } from './aiCrawlers'
 import { getSeoContext, parsePathList } from './settings'
 
 /** Never useful in search results, whatever the settings say. */
@@ -30,6 +31,7 @@ export const buildRobotsTxt = async (adminRoot: string = DEFAULT_ADMIN_ROOT): Pr
   const sitemapEnabled = context.settings?.sitemap?.enabled !== false
   const sitemapLine = sitemapEnabled ? `Sitemap: ${context.baseUrl}/sitemap.xml` : null
 
+  const disallowAiTraining = indexing?.disallowAiTraining === true
   const custom = indexing?.customRobotsTxt?.trim()
   if (custom) {
     // The override is verbatim, but a missing Sitemap line is almost always an
@@ -40,6 +42,7 @@ export const buildRobotsTxt = async (adminRoot: string = DEFAULT_ADMIN_ROOT): Pr
     const missing = required.filter((path) => !hasDisallow(custom, path))
     const parts = [custom]
     if (missing.length > 0) parts.push(['User-agent: *', ...missing.map((path) => `Disallow: ${path}`)].join('\n'))
+    if (disallowAiTraining) parts.push(aiTrainingBlock())
     if (sitemapLine && !/^\s*sitemap\s*:/im.test(custom)) parts.push(sitemapLine)
     return `${parts.join('\n\n')}\n`
   }
@@ -59,6 +62,7 @@ export const buildRobotsTxt = async (adminRoot: string = DEFAULT_ADMIN_ROOT): Pr
     })
   }
 
+  if (disallowAiTraining) lines.push('', aiTrainingBlock())
   if (sitemapLine) lines.push('', sitemapLine)
 
   return `${lines.join('\n')}\n`

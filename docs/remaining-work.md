@@ -318,10 +318,11 @@ Done when: an admin can hide and show a live site to search engines in one click
 
 ### Task 56. "Disallow AI training" switch in robots.txt (new, 2 Dec 2026, from the EmDash gap list)
 Matt (2 Dec): likes it. EmDash adds rules to robots.txt that ask AI crawlers not to use the site for training while search engines can still index it. Engage builds robots.txt in `src/features/seo/robots.ts` (route `src/app/robots.txt/route.ts`), with a settings page in SEO and an optional hand-written file.
-- [ ] 56a Switch in SEO settings, off by default: "Ask AI companies not to train on this site". Adds `User-agent` blocks with `Disallow: /` for training crawlers (GPTBot, ClaudeBot, anthropic-ai, Google-Extended, CCBot, PerplexityBot, Bytespider, Applebot-Extended, Meta-ExternalAgent, cohere-ai, Amazonbot, Diffbot). Keep the list in one file so it is easy to update.
-- [ ] 56b Works with a custom robots file (appended, like the required admin and api lines) and with Staging (disallow all already covers it).
-- [ ] 56c Say plainly in the setting that robots.txt is a request, not a block; optional second line: add a `noai, noimageai` robots meta tag option. Do not block search crawlers.
-- [ ] 56d Tests (output with and without switch, custom file) and strings in all dictionaries.
+- [x] 56a Switch in SEO settings, off by default: "Ask AI companies not to train on this site". Adds `User-agent` blocks with `Disallow: /` for training crawlers (GPTBot, ClaudeBot, anthropic-ai, Google-Extended, CCBot, PerplexityBot, Bytespider, Applebot-Extended, Meta-ExternalAgent, cohere-ai, Amazonbot, Diffbot). Keep the list in one file so it is easy to update.
+- [x] 56b Works with a custom robots file (appended, like the required admin and api lines) and with Staging (disallow all already covers it).
+- [x] 56c Say plainly in the setting that robots.txt is a request, not a block; optional second line: add a `noai, noimageai` robots meta tag option. Do not block search crawlers.
+- [x] 56d Tests (output with and without switch, custom file) and strings in all dictionaries.
+Done 2 Dec 2026: switch `indexing.disallowAiTraining` (migration 20270408, baseline regenerated), crawler list in `src/features/seo/aiCrawlers.ts`, appended to custom files, tests in `tests/int/seo-ai-training.int.spec.ts`. The `noai` meta tag option was not added (optional). Live check goes in Task 47.
 Done when: switching it on adds the AI crawler rules to /robots.txt and nothing for Googlebot or Bingbot changes.
 
 ### Task 57. Self-signup by email domain with an assigned role (new, 2 Dec 2026, from the EmDash gap list)
@@ -1073,3 +1074,4 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
   11. **Repo-deployed sites stay quiet.** Open gracengatsby.com/admin (deploys from the repository): expected no update popup however many releases exist, and no "Update site code" ever.
   12. **Rollback and clean up.** In the install repository set `"version": "1.4.0"` in `engage.config.json` and let it redeploy: expected the site runs 1.4.0 again (tables stay as they are; restore the R2 backup only if data must go back). Delete the test Worker, D1 database, R2 bucket and the install repository, and revoke the token in GitHub.
   Report back which step differed from "Expected" and paste any message shown.
+- [ ] Disallow AI training (Task 56, built 2 Dec 2026): in SEO settings, Indexing, turn on "Ask AI companies not to train on this site", save, open /robots.txt: a `User-agent: GPTBot` / `Disallow: /` group appears for each AI crawler, `User-agent: *` and the sitemap line are unchanged, nothing for Googlebot or Bingbot. Turn it off: groups gone. Repeat with a custom robots file typed in: the groups are appended.
