@@ -10,7 +10,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 
 | Code | Category | Entries |
 |---|---|---|
-| [SPD](#cat-spd) | Speed, builds and updates | 18 |
+| [SPD](#cat-spd) | Speed, builds and updates | 19 |
 | [STY](#cat-sty) | Spark, Shine and fonts | 21 |
 | [SEC](#cat-sec) | Security, sign-in and privacy | 57 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
@@ -21,9 +21,9 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [MED](#cat-med) | Media and files | 13 |
 | [I18N](#cat-i18n) | Languages and translations | 17 |
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
-| [SEO](#cat-seo) | SEO, blog and content | 27 |
-| [BLD](#cat-bld) | Visual builder, templates and elements | 85 |
-| [ADM](#cat-adm) | Admin and settings | 46 |
+| [SEO](#cat-seo) | SEO, blog and content | 30 |
+| [BLD](#cat-bld) | Visual builder, templates and elements | 86 |
+| [ADM](#cat-adm) | Admin and settings | 48 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -199,6 +199,26 @@ _Date: 22 Nov 2026 · Original group: Task 4 leftovers 41a to 41c (built 22 Nov 
 41c: `tests/int/d1-column-limit-guard.int.spec.ts` fails when a table comes within 5 columns of D1's 100-column limit; the four tables already there (`eg_integrations` 97, `eg_shop_settings` 100, `eg_security_settings` 100, `_eg_products_v` 99) are listed and may not grow.
 
 **Where to find it:** No UI (backend only): tests/int/d1-column-limit-guard.int.spec.ts
+
+<a id="spd-019"></a>
+#### SPD-019 · Task 1 speed and Worker size history (closed items, 18 to 22 Nov 2026)
+
+_Date: 22 Nov 2026 · Original group: Task 1 (was Task 39)_
+
+- **Speed cause found 20 Nov 2026 (Matt asked: admin and front end load very slowly).** On gracengatsby.com every public page rendered live (first byte 2.7 s on `/about`, 6 to 12 s on busy loads). The edge page cache already existed but was off (no saved Speed settings row), and even when on it could never store a page because Next.js stamps `private, no-cache, no-store` on every dynamic page. Fixed: the cache now ignores that framework default (still never stores a response that sets a cookie, nor a visitor with a session or unlock cookie), keys copies by language and cookie-banner region, and is **on by default for a fresh install** (no saved Speed row means on when the Speed feature is on; saving Speed settings later decides, so it stays switchable in Settings → Speed). Page cache turned on for gracengatsby by hand (row inserted 20 Nov). Worker startup measured: 35 ms active, far under the 1 s limit.
+- 20 Nov 2026 trace of an uncached `/blog`: 150 D1 statements, each about 165 ms because the database is in Denver and the Worker runs in Sydney (settings reads at the start run one after another, then about 100 parallel page and block reads). Debug headers `x-eg-timing: 1` (count and time) and `2` (each statement) exist for re-measuring. Shipped: anonymous page views read from the nearest D1 replica (`d1Replica.ts`) and concurrent settings reads share one query. **Needs Matt:** switch on D1 read replication (Cloudflare dashboard, D1, Gracengatsby, Settings); until then reads still go to the primary. Open: batch the first sequential settings reads into one D1 batch, and a render cache so fewer queries run.
+- 20 Nov 2026: observability switched OFF in `wrangler.jsonc` (every flag false, comment says why); each deploy re-applies this block, so it had been turning logs back on. Matt turned D1 read replication on for gracengatsby by hand. `scripts/setup-cloudflare.mjs` now switches replication on for new installs when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set (otherwise it prints the one dashboard step); the Deploy button path still needs this checked.
+- Publishing now creates the Speed row (page cache on) when a site has none, so the epoch purge works on fresh installs that never saved the Speed screen (21 Nov 2026).
+- Uncached public pages now 0.6-0.75 s (was 4-7 s): engine per-request D1 binding (PR 521), page list memo keyed by cache epoch (PR 524), root layout starts independent reads together (PR 525). Remaining time is mostly page render plus network, so the single-document page snapshot / R2 render source has less to gain for public pages now; keep it only if render CPU shows up in a profile.
+- Signed-in reads (admin included) use a D1 session starting at the primary then nearby replicas, so editors see their own saves (21 Nov 2026). Writes and /api keep the primary. Re-measure the admin after deploy.
+- Public page snapshots in R2 (PR 541, 22 Nov 2026): every cacheable public page is also kept in R2, so a visitor in a location without an edge copy gets the stored HTML with no page build and no database read; right after a publish (10 min) or after the cache time (up to 1 day) the old copy is served at once while the page rebuilds in the background. Clear cache now deletes all snapshots; backups skip them. Live: misses 0.67-0.72 s, hits 56-59 ms.
+- Step 1 done 19 Nov 2026: admin UI translations moved to static JSON (`public/ui-strings/*.json`, regenerate with `node scripts/gen-ui-strings.mjs`). Worker 10.8 -> 7.8 MiB gzip (58.2 -> 42.4 MiB raw). Next: static admin shell + data routes, R2-cached public pages (D1 stays the editable source, export on publish per domain/language), static widget JS, then ENFORCE_FREE_LIMIT at 2048.
+- Minify on 20 Nov 2026: `"minify": true` in `wrangler.jsonc` (also used for the release's `worker.js`): 8.0 -> 6.9 MiB gzip (43.5 -> 31.4 MiB raw). Verify after deploy that pages, admin and API still work.
+- Server actions removed 20 Nov 2026: the 21 `use server` files are plain modules, and browsers call them through `/api/rpc` with generated `*.client.ts` stubs (`node scripts/gen-action-stubs.mjs`, list in `src/features/rpc/modules.json`; server components use `RpcForm` for forms). Worker 6.9 -> 6.0 MiB gzip. Do not add `'use server'` again (a test fails): it brings back a third copy of the code. Live check: sign in, sign out, 2FA, account switcher, API keys, webhooks, privacy, organisations.
+- Step 2b batch 1 done 20 Nov 2026: the visual builder and 35 large admin client screens load with `ssr: false` (generated `*.nossr.tsx` wrappers next to each, used only by admin server views), so the server-render copy no longer carries them. Worker 5.95 -> 5.68 MiB gzip. Replacing the `stripe` package with a fetch client saved only 30 KiB gzip, so it was not kept. Next: find what else the server copy holds, then static admin shell, then R2 public pages.
+- Step 2b batch 2 done 20 Nov 2026: 36 more admin client panels (3 KB source or more) load with `ssr: false`; tables, link and button primitives, the session watcher and the results tabs stay server-rendered on purpose. Worker 5.62 -> 5.56 MiB gzip. Each further batch of this kind gains under 0.1 MiB, so the rest of the gain has to come from the static admin shell and the runtime review below.
+
+**Where to find it:** docs and Settings > Speed; open items stay in Task 1
 
 <a id="cat-sty"></a>
 ### STY: Spark, Shine and fonts
@@ -2810,6 +2830,52 @@ _Date: 23 Nov 2026_
 
 **Where to find it:** edit any page, post or product, change the slug, press Publish; /admin SEO settings > Permalinks.
 
+<a id="seo-026"></a>
+#### SEO-026 · Task 51 WordPress import from a live site, media and more (built 2 Dec 2026)
+
+_Date: 2 Dec 2026 · Original group: Task 51 (EmDash gap list)_
+
+Matt (2 Dec): wants WordPress import. Engage today reads a WXR file only (`src/features/importContent/wxr.ts`): title, slug, HTML to blocks, excerpt, status, date, parent page, categories. It skips attachments (images), menus, revisions, tags, authors and comments. EmDash's Import screen offers three ways: paste a migration key from its WordPress exporter plugin, enter a site URL (it checks what is available), or upload a file; then Connect, Review, Import.
+- 51a Media (engine + route, `mediaRewrite.ts`; admin screen checkbox still open under 51g): download images and files named in the content (and featured images) into the media library and rewrite the URLs in the imported blocks (biggest win, do first).
+- 51b Tags, authors (matched to site users by email from the export file's author list), menu (first WordPress menu appended to the header menu, admins only, skips labels already there), comments (approved and held ones imported as pending, replies kept). Admin ticks on the Import screen.
+- 51c Connect by URL (`wordpressRest.ts`, route field `siteUrl`; admin screen field still open under 51g): read the site's public WordPress REST API (posts, pages, media, categories, tags, users) with no file; WordPress.com sites too. Review step shows counts and skipped items before importing.
+- 51d Decided: no plugin or application password. Private content, drafts and menus come through an export file; a site address reads public content only (the review step says so).
+- 51e Redirects (`redirects.ts`, route field `redirects`; preview list still open under 51g): create a 301 from each old WordPress address to the new one (uses the existing redirects feature), with a preview list.
+- 51g Admin Import screen: site address field, Copy images, Create redirects, Import comments and Add menu checkboxes, redirect preview list, result counts, uiStrings in all 13 dictionaries.
+- 51f Tests: `tests/int/import-content-wordpress-more.int.spec.ts`. Live check is in Task 47.
+Done when: a WordPress site imports with posts, pages, images, categories, tags, authors and redirects, and the report says what was skipped.
+
+**Where to find it:** Import screen (WordPress); live check in Task 47
+
+<a id="seo-027"></a>
+#### SEO-027 · Task 55 Live or Staging site status with hide from search engines (built 2 Dec 2026)
+
+_Date: 2 Dec 2026 · Original group: Task 55 (EmDash gap list)_
+
+Matt (2 Dec): likes EmDash's Live/Staging card on General settings ("Visible to search engines", "Switch back to staging" to hide the site during a relaunch). Engage already has staging, but only from the host environment (`SITE_ENV=staging`, built 16 Nov, SEO-007): noindex header and meta, robots.txt disallow all, orange Staging bar in admin. It is deliberately not in the database so copying the live database cannot flip it. Keep that rule.
+- 55a Site status card on Site Settings, General: shows Live or Staging (read from the environment, read-only for Staging) with a plain sentence of what search engines see.
+- 55b "Hide from search engines" switch for a live site, stored in the database and separate from Staging: adds the same noindex header, meta and robots.txt disallow all, an orange banner in admin, and turns off sitemap pings. Off by default; Matt confirms the copy-live-database risk is acceptable (a copied database would carry the switch over, which fails safe: hidden, not exposed).
+- 55c Launch checklist line: when the switch is on, the SEO audit and Lighthouse screens warn "site is hidden from search engines".
+- 55d Tests for the status rules (tests/int/site-visibility.int.spec.ts). Built on the existing Site Settings `seo.siteIndexable` value, so no migration. SEO audit shows the hidden warning; there is no Lighthouse screen yet. Live check still to do in Task 47: with the switch on, `/robots.txt` shows `Disallow: /`, a page has the `X-Robots-Tag: noindex, nofollow, noarchive` header and the robots meta, the admin shows the orange bar, and the SEO audit shows the warning; with it off all return to normal.
+Done when: an admin can hide and show a live site to search engines in one click and the admin shows the state.
+
+**Where to find it:** Site Settings, General (Site status card); live check in Task 47
+
+<a id="seo-028"></a>
+#### SEO-028 · Task 56 Disallow AI training switch in robots.txt (built 2 Dec 2026)
+
+_Date: 2 Dec 2026 · Original group: Task 56 (EmDash gap list)_
+
+Matt (2 Dec): likes it. EmDash adds rules to robots.txt that ask AI crawlers not to use the site for training while search engines can still index it. Engage builds robots.txt in `src/features/seo/robots.ts` (route `src/app/robots.txt/route.ts`), with a settings page in SEO and an optional hand-written file.
+- 56a Switch in SEO settings, off by default: "Ask AI companies not to train on this site". Adds `User-agent` blocks with `Disallow: /` for training crawlers (GPTBot, ClaudeBot, anthropic-ai, Google-Extended, CCBot, PerplexityBot, Bytespider, Applebot-Extended, Meta-ExternalAgent, cohere-ai, Amazonbot, Diffbot). Keep the list in one file so it is easy to update.
+- 56b Works with a custom robots file (appended, like the required admin and api lines) and with Staging (disallow all already covers it).
+- 56c Say plainly in the setting that robots.txt is a request, not a block; optional second line: add a `noai, noimageai` robots meta tag option. Do not block search crawlers.
+- 56d Tests (output with and without switch, custom file) and strings in all dictionaries.
+Done 2 Dec 2026: switch `indexing.disallowAiTraining` (migration 20270408, baseline regenerated), crawler list in `src/features/seo/aiCrawlers.ts`, appended to custom files, tests in `tests/int/seo-ai-training.int.spec.ts`. The `noai` meta tag option was not added (optional). Live check goes in Task 47.
+Done when: switching it on adds the AI crawler rules to /robots.txt and nothing for Googlebot or Bingbot changes.
+
+**Where to find it:** SEO settings, Indexing; /robots.txt; live check in Task 47
+
 <a id="cat-bld"></a>
 ### BLD: Visual builder, templates and elements
 
@@ -3733,6 +3799,15 @@ New in this task (19z): the Preloader is now also a site-wide page effect. Setti
 
 **Where to find it:** Admin > Settings > General > Effects. Live check is in Task 47.
 
+<a id="bld-100"></a>
+#### BLD-100 · Task 46 examples built from core elements (built 2 Dec 2026)
+
+_Date: 2 Dec 2026 · Original group: Task 46_
+
+Matt (23 Nov): stop adding elements. Anything that is not a core element belongs in `engage-templates`, not in Engage. This task builds ready-made examples (pricing comparison, schedule, leaderboard, and others such as team, FAQ, feature grid, testimonials) by combining the existing core elements (Chart, Table, Card, Heading, Accordion, Counter and the like) on a page, saved as templates or examples. No new element types. Done when: each example inserts from the Examples picker, renders on a phone and on desktop in light and dark, and uses only core elements. Code: the Examples picker and `engage-templates`. **Built 2 Dec 2026:** eight new examples in `libraryExamplePresets.ts` (pricing comparison, schedule, leaderboard, team, FAQ, feature grid, testimonials, stats row), core elements only, with a test that every element type exists. Examples still to add only if Matt asks.
+
+**Where to find it:** visual editor Examples picker; live check in Task 47
+
 <a id="cat-adm"></a>
 ### ADM: Admin and settings
 
@@ -4175,9 +4250,45 @@ Research only, no code. `docs/emdash-gap-list.md` compares EmDash (`emdash-cms/e
 
 **Third-party plugins not allowed (2 Dec 2026).** Matt decided against a plugin system (EmDash-style registry, sandbox or no-code recipes). He will integrate extensions himself for security reasons. Nothing built; 54b to 54f dropped. Use custom elements, webhooks, the API builder and agent access, or ask for a first-party feature. Reopen only if Matt asks.
 
+<a id="adm-049"></a>
+#### ADM-049 · Task 58 Cmd+K command palette in the admin (built 2 Dec 2026)
+
+_Date: 2 Dec 2026 · Original group: Task 58 (EmDash gap list)_
+
+Matt (2 Dec): wants it. EmDash has `AdminCommandPalette.tsx`. Engage has no admin-wide palette: only Ctrl+B (sidebar) in `src/admin/context/NavContext.tsx`, and in the visual editor "/" quick insert (`QuickInsertPalette.tsx`) and Ctrl+E Finder (`FinderPalette`). Reuse the visual editor palette's ranking and styling.
+- 58a Palette opens on Cmd+K or Ctrl+K anywhere in the admin (not inside the visual editor where Ctrl+K is the link button; there Ctrl+E stays) and from a Search button in the sidebar header. Focus trap, Escape closes, works on touch via the button.
+- 58b Sources: every admin screen and setting from the nav registry (names and descriptions, in the admin language), recent screens, and documents by title (pages, posts, products, events, courses, members, orders) from a fast search endpoint with the caller's permissions only.
+- 58c Actions: New page, New post, New product, Switch site, Toggle theme, Log out, Open preferences; results grouped with keyboard up, down, Enter, and a hint row.
+- 58d Tests done (`tests/int/command-palette.int.spec.ts`); live check is in Task 47.
+Done when: Cmd+K opens a palette that jumps to any screen or document the person may open.
+
+**Where to find it:** Ctrl+K or Cmd+K anywhere in the admin; sidebar Search button; live check in Task 47
+
+<a id="adm-050"></a>
+#### ADM-050 · Task 59 per-person admin sidebar (built 2 Dec 2026; dock tabs 59c still open)
+
+_Date: 2 Dec 2026 · Original group: Task 59 (EmDash gap list)_
+
+Matt (2 Dec): wants it. EmDash has Settings > Personal > Sidebars: each person chooses what the navigation and the editor sidebars show and in which order. Engage has per-person preferences (`src/admin/ui/MyPreferencesLink.tsx`, My preferences) and a fixed nav built from the registry (`src/admin/ui/NavGroup.tsx`, `src/admin/context/NavContext.tsx`); no nav order or hiding. Not stored on the site, only per person, so one admin's layout never changes another's. Matt: Cloudflare D1 Time Travel note is not needed (restore stays an approval flow someone can build).
+- 59a (2 Dec 2026) My preferences > Sidebar: list of nav groups and items with a switch to hide and drag (and up/down buttons for touch and keyboard) to reorder; Reset to default. Items a person has no permission for never appear.
+- 59b (2 Dec 2026) Store per person (user preferences, like the site switcher choice), applied on the server so there is no flash; new screens added later show at the end of their group until the person moves them; hidden items stay reachable by Cmd+K (Task 58) and direct link.
+- 59d (2 Dec 2026) Tests in `tests/int/adminNavLayout.int.spec.ts`; live check is in Task 47.
+Built 2 Dec 2026: layout saved per person in `preferences` key `admin-nav-layout` (`src/features/adminNav/`), applied in `AdminNav` on the server, saved by `POST /api/admin-nav-layout`, edited in My preferences > Sidebar (`SidebarLayoutEditor.tsx`). New UI strings are held in English in every dictionary until translated.
+Done when: an admin can hide and reorder their own left menu and it persists across sessions without affecting anyone else.
+
+**Where to find it:** My preferences > Sidebar; live check in Task 47
+
 ## Part 2: Log by date
 
 ### 2 Dec 2026
+
+- [ADM-050](#adm-050) Task 59 per-person admin sidebar (59c dock tabs open; live check in Task 47)
+- [ADM-049](#adm-049) Task 58 Cmd+K command palette (live check in Task 47)
+- [SEO-028](#seo-028) Task 56 disallow AI training in robots.txt (live check in Task 47)
+- [SEO-027](#seo-027) Task 55 Live or Staging status and hide from search engines (live check in Task 47)
+- [SEO-026](#seo-026) Task 51 WordPress import from a live site (live check in Task 47)
+- [BLD-100](#bld-100) Task 46 examples from core elements (live check in Task 47)
+- [SPD-019](#spd-019) Task 1 closed speed items moved here
 
 - Plugin system declined by Matt, nothing built (ADM-048).
 
