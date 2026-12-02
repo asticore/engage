@@ -10,23 +10,7 @@ import { parseDate, statusFromWordPress } from './items'
 import type { ImportItem, ParseResult } from './types'
 
 export type RestFetch = (url: string) => Promise<unknown>
-type WpTerm = { taxonomy?: string; name?: unknown }
-type WpPost = {
-  id?: number | string
-  slug?: unknown
-  status?: unknown
-  date_gmt?: unknown
-  link?: unknown
-  parent?: unknown
-  title?: { rendered?: unknown }
-  content?: { rendered?: unknown }
-  excerpt?: { rendered?: unknown }
-  _embedded?: {
-    'wp:term'?: WpTerm[][]
-    author?: { name?: unknown }[]
-    'wp:featuredmedia'?: { source_url?: unknown }[]
-  }
-}
+type Json = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const PER_PAGE = 50
 const MAX_PAGES = 10
@@ -49,13 +33,13 @@ export function restBase(root: string): string {
   return host.endsWith('.wordpress.com') ? `https://public-api.wordpress.com/wp/v2/sites/${host}` : `${root}/wp-json/wp/v2`
 }
 
-function termNames(post: WpPost, taxonomy: 'category' | 'post_tag'): string[] {
-  const groups = (post._embedded?.['wp:term'] ?? []) as WpTerm[][]
+function termNames(post: Json, taxonomy: 'category' | 'post_tag'): string[] {
+  const groups = (post._embedded?.['wp:term'] ?? []) as Json[][]
   return groups.flat().filter((term) => term?.taxonomy === taxonomy).map((term) => decodeEntities(String(term.name ?? '')).trim()).filter(Boolean)
 }
 
-function toItem(post: WpPost, type: 'post' | 'page', index: number): ImportItem {
-  const author = (post._embedded?.author?.[0] ?? {}) as { name?: unknown }
+function toItem(post: Json, type: 'post' | 'page', index: number): ImportItem {
+  const author = (post._embedded?.author?.[0] ?? {}) as Json
   return {
     ref: `${type} ${post.id ?? index}`,
     type,
@@ -72,7 +56,7 @@ function toItem(post: WpPost, type: 'post' | 'page', index: number): ImportItem 
     parentRef: post.parent ? String(post.parent) : undefined,
     oldPath: oldPathOf(String(post.link ?? '')),
     authorName: author.name ? String(author.name) : undefined,
-    featuredImage: post._embedded?.['wp:featuredmedia']?.[0]?.source_url ? String(post._embedded?.['wp:featuredmedia']?.[0]?.source_url) : undefined,
+    featuredImage: post._embedded?.['wp:featuredmedia']?.[0]?.source_url ? String(post._embedded['wp:featuredmedia'][0].source_url) : undefined,
   }
 }
 
@@ -95,7 +79,7 @@ export async function readSite(rootInput: string, get: RestFetch): Promise<Parse
         break
       }
       if (!Array.isArray(batch) || batch.length === 0) break
-      for (const post of batch as WpPost[]) items.push(toItem(post, type, items.length + 1))
+      for (const post of batch as Json[]) items.push(toItem(post, type, items.length + 1))
       if (batch.length < PER_PAGE) break
     }
   }
