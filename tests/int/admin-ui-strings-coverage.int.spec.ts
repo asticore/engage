@@ -60,6 +60,8 @@ describe('admin UI reference table coverage', () => {
         'hi',
         'ru',
         'he',
+        'id', 'tr', 'pl', 'vi', 'th', 'sv', 'uk', 'cs', 'el', 'da',
+        'fi', 'no', 'ro', 'hu', 'fa', 'ur', 'bn', 'ms', 'zh-Hant', 'ca',
       ]),
     )
   })

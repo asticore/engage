@@ -283,10 +283,10 @@ Matt (2 Dec): wants WordPress import. Engage today reads a WXR file only (`src/f
 Done when: a WordPress site imports with posts, pages, images, categories, tags, authors and redirects, and the report says what was skipped.
 
 ### Task 53. More admin languages (new, 2 Dec 2026, from the EmDash gap list)
-Matt (2 Dec): EmDash has about 40 admin languages; Engage has 14 (en es fr de pt it nl ja zh-Hans ko ar hi ru he; right to left for ar and he), listed in `src/features/uiStrings/locales.ts`. Each language is a dictionary in `src/features/uiStrings/dictionaries/` plus a static `public/ui-strings/<code>.json`, same as Hebrew (UI-strings pattern in `docs/remaining-work-done.md`, I18N).
+Matt (2 Dec): EmDash has about 40 admin languages; Engage had 14 before this task (en es fr de pt it nl ja zh-Hans ko ar hi ru he; right to left for ar and he), now 34, listed in `src/features/uiStrings/locales.ts`. Each language is a dictionary in `src/features/uiStrings/dictionaries/` plus a static `public/ui-strings/<code>.json`, same as Hebrew (UI-strings pattern in `docs/remaining-work-done.md`, I18N).
 - [x] 53a Languages picked by Matt (2 Dec 2026): all twenty: id Indonesian, tr Turkish, pl Polish, vi Vietnamese, th Thai, sv Swedish, uk Ukrainian, cs Czech, el Greek, da Danish, fi Finnish, no Norwegian, ro Romanian, hu Hungarian, fa Persian (right to left), ur Urdu (right to left), bn Bengali, ms Malay, zh-Hant Traditional Chinese, ca Catalan.
-- [ ] 53b Add each chosen language as a machine written dictionary and static file, join `ADMIN_UI_LOCALES` (and `RTL_ADMIN_UI_LOCALES` where needed), language picker lists them; date and number formats follow the language.
-- [ ] 53c Tests (every dictionary has every key, picker, right to left direction) and a live check in Task 47 (machine translations, native review by Matt).
+- [x] 53b Built 2 Dec 2026: add each chosen language as a machine written dictionary and static file, join `ADMIN_UI_LOCALES` (and `RTL_ADMIN_UI_LOCALES` where needed), language picker lists them; date and number formats follow the language.
+- [x] 53c Tests built 2 Dec 2026 (every dictionary has every key, picker, right to left direction, browser matching); the live check is in Task 47 (Languages and tracking).
 Done when: the picked languages appear in the admin language picker and the admin and portal render in them.
 
 ### Task 54. Plugin system for third-party extensions (new, 2 Dec 2026, from the EmDash gap list)
@@ -878,6 +878,7 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Editor tools (#144): mode switch shows Navigate and Select with explanation and tooltips, first-open hint once; Suggestions on the homepage lists add to cart, checkout link, phone link, newsletter form with right event names; Add makes a tag; hover outlines the element; Add all asks to confirm. Japanese and Arabic layouts.
 - [ ] Values and Add all (#145): Add all shows progress, result count and errors; a tag's Value dropdown (fixed, cart total, product price, order total, quantity, element text or attribute, data layer variable) with smart defaults; test-mode toast shows value and currency; cart total units confirmed on the live shop (assumed cents, currency from payment settings, default AUD); GA4 receives value and currency.
 - [ ] GA4 and GTM consent (#151): private window, accept Analytics only: `googletagmanager.com/gtm.js` and `gtag/js` load, `fbq` and `ttq` do not. Marketing only: GA4 and GTM do not load. Check GTM container Marketing tags (they now run on Analytics-only without Consent Mode).
+- [ ] New admin languages (Task 53, machine written): in My preferences pick each of id tr pl vi th sv uk cs el da fi no ro hu fa ur bn ms zh-Hant ca; the admin (Home, Posts, Settings) and /account render in it with no English leftovers or cut-off labels. Persian and Urdu run right to left (menus, tables and the sidebar mirror, numbers stay readable). Thai, Bengali and Urdu show proper fonts. A browser set to Norwegian Bokmål or Traditional Chinese (Taiwan) picks no and zh-Hant on Automatic. Native speakers flag wrong or awkward wording; send fixes to Claude.
 
 #### Portal search (#152)
 - [ ] `/account` signed in, type `ord`: Orders appears. Type a product name: site results link to the product. Switch to French or Japanese: placeholder and labels translate.
