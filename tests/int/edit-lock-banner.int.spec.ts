@@ -4,7 +4,7 @@ import { createElement as h } from 'react'
 import { EditLockBanner } from '@/admin/views/EditLockBanner'
 
 // Co-editing off: the banner uses the plain edit lock without asking the room first.
-const OFF = { available: false as const, others: [], clientId: 'test', pushOps: () => {}, pushSaved: () => {} }
+const OFF = { available: false as const, others: [] as never[], clientId: 'test', pushOps: () => {}, pushSaved: () => {} }
 
 describe('EditLockBanner component', () => {
   beforeEach(() => {

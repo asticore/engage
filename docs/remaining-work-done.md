@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 27 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 85 |
-| [ADM](#cat-adm) | Admin and settings | 45 |
+| [ADM](#cat-adm) | Admin and settings | 46 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4134,6 +4134,10 @@ _Date: 1 Dec 2026 · Original group: Task 29 (was Task 10)_
 **Where to find it:** /admin/taskboard (switch on Taskboard in Site Settings, Features). Live checks stay in Live checks (Task 10 taskboard, activity log, 18j company scope).
 
 <a id="adm-045"></a>
+#### ADM-047 · Task 50 real-time co-editing (2 Dec 2026)
+Model chosen (50a): presence plus live block sync (models 1 and 2); full text merge inside one text field with Yjs (model 3) is not built, the same field is last write wins. Built: feature switch `coedit` (Site Settings, Features, off by default). One Durable Object room per document (`CoEditRoom`, `src/features/coEditing/CoEditRoom.ts`, binding `CO_EDIT_ROOMS`, migration `co-edit-v1` in both wrangler files, exported from `cloudflare-worker.ts`). Editors talk to it over plain HTTP polling every 2.5 seconds through `/api/admin-co-edit` (join, poll, leave, ops, saved; admin and document access checked; returns `available:false` when the feature is off or the binding is missing). Room state is pure (`roomState.ts`: members with 45 second timeout, event log of 500, epoch so an evicted room tells editors to reload). Live block sync (`blockSync.ts`): the tree is diffed into small ops keyed by the saved block id (set field, set column field, insert, remove, move, reorder) and applied to the other editors' trees; collaborator edits are also carried into undo and redo history (`historySync.ts`). Presence: the Navigator shows a coloured name chip on the block each person has selected and the canvas outlines it with a name tag (`presenceMap.ts`). Saving is unchanged (one writer, approval, versions, schedule): after a save the room sends a saved notice so the other editors' overwrite check does not trigger. Lock behaviour (50d): `EditLockBanner` shows "Also editing: X" and does not take a lock when co-editing is on; with it off or unavailable the lock works as before. Tests: `tests/int/co-editing.int.spec.ts` (join, leave, timeout, resync, merge of edits to different blocks and fields, last write wins, insert, remove, reorder, move) and `edit-lock-banner.int.spec.ts` (lock fallback). Live check in Task 47.
+- Leftovers: blocks without a saved id (added since the last save) sync under their editor id; two editors adding blocks in the same millisecond could clash (rare). Presence and sync use polling, not WebSockets. Unsaved-id blocks, columns added or removed replace the whole section field (last write wins).
+
 #### ADM-045 · Task 52 content calendar (2 Dec 2026)
 
 _Date: 2 Dec 2026 · Original group: Task 52_
@@ -4153,6 +4157,7 @@ Research only, no code. `docs/emdash-gap-list.md` compares EmDash (`emdash-cms/e
 
 ### 2 Dec 2026
 
+- [ADM-047](#adm-047) Task 50 real-time co-editing (live check in Task 47)
 - [ADM-045](#adm-045) Task 52 content calendar (live check in Task 47)
 
 ### 1 Dec 2026
