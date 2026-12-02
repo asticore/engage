@@ -149,6 +149,16 @@ export type VerifyResult = { ok: boolean; message?: string; userId?: number | st
 
 const VERIFY_INVALID = 'That link has expired or has already been used.'
 
+/** Task 57: a freshly proven address on a listed domain gets that domain's role. Never throws, never blocks verification. */
+const grantByDomain = async (engine: Engine, userId: number | string): Promise<void> => {
+  try {
+    const { applyDomainGrantFor } = await import('@/features/domainSignup/runtime')
+    await applyDomainGrantFor(engine, userId)
+  } catch {
+    // No grant is the safe outcome.
+  }
+}
+
 /** Consumes a token once: hash, match, check expiry, mark verified, clear. */
 export const completeVerification = async (engine: Engine, token: string): Promise<VerifyResult> => {
   if (!token) return { ok: false, message: VERIFY_INVALID }
@@ -164,6 +174,7 @@ export const completeVerification = async (engine: Engine, token: string): Promi
         data: { emailVerifiedAt: new Date().toISOString(), emailVerifyTokenHash: null, emailVerifyExpiresAt: null },
         overrideAccess: true,
       })
+      await grantByDomain(engine, consumed.userId)
       return { ok: true, userId: consumed.userId }
     }
   } catch {
@@ -193,6 +204,7 @@ export const completeVerification = async (engine: Engine, token: string): Promi
       },
       overrideAccess: true,
     })
+    await grantByDomain(engine, user.id)
     return { ok: true, userId: user.id }
   } catch {
     return { ok: false, message: VERIFY_INVALID }

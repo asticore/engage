@@ -12,7 +12,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 18 |
 | [STY](#cat-sty) | Spark, Shine and fonts | 21 |
-| [SEC](#cat-sec) | Security, sign-in and privacy | 56 |
+| [SEC](#cat-sec) | Security, sign-in and privacy | 57 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
 | [COM](#cat-com) | Commerce and shop | 55 |
@@ -902,6 +902,15 @@ _Date: 1 Dec 2026_
 **CSP script nonces and Reporting API (1 Dec 2026).** The CSP builder has a nonce box: each response gets a fresh nonce used in `script-src` in place of `'unsafe-inline'`, forwarded as the `x-nonce` request header and read by `SpeedHead` and `ABTracker` (`src/features/security/nonce.ts`). Reports also go through the Reporting API (`report-to` and a `Reporting-Endpoints` header) next to `report-uri`. Code: `cspBuilder.ts` (`makeNonce`, `applyNonce`, `builderHeaders`), `headers.ts`, `requestGuard.ts`, tests in `tests/int/csp-builder.int.spec.ts`. No migration. Live check is in Live checks. Task 37 closed: its other leftovers are parked in Future ideas.
 
 **Where to find it:** /admin/settings/security, Content Security Policy builder (nonce box)
+
+<a id="sec-057"></a>
+#### SEC-057 · Task 57 sign-up by email domain (built 2 Dec 2026)
+
+_Date: 2 Dec 2026_
+
+**Sign-up by email domain (2 Dec 2026).** Scope decided: both staff and members, staff limited to non-admin roles. An admin lists domains with a role (`customer`, `viewer` or `editor`) at Admin, Settings, Security, Sign-up by email domain (table `eg_domain_signup`, migration `20270410_100000_domain_signup`). When a person confirms their email from the emailed link and the address is on a listed domain, they get that role (a customer rule can also add a free membership tier). Rules: the admin role and any other role are refused when saving and again when granting; nothing is granted before the address is confirmed; an account that already holds a staff role is never changed; free-mail domains such as gmail.com are refused unless the box is ticked on purpose (with a warning); subdomains match only when opted in and never look-alikes (`evilcompany.com`); the most specific rule wins. A rule can be set to hold for an admin: the request is written to the audit log and no role is given. Every grant, hold and rule change writes an audit entry (`domain-signup.granted`, `domain-signup.held`, `domain-signup.rule`). Code: `src/features/domainSignup/`, hook in `completeVerification`, API `/api/admin-domain-signup` (admin only, same-origin check). Tests: `tests/int/domain-signup.int.spec.ts`. Leftovers: held grants have no approve button yet (an admin sets the role by hand); company-portal join by domain is not built (organisation SSO already covers verified domains).
+
+**Where to find it:** /admin/security/domain-signup
 
 <a id="cat-int"></a>
 ### INT: Integrations, API and webhooks
@@ -4168,6 +4177,7 @@ Research only, no code. `docs/emdash-gap-list.md` compares EmDash (`emdash-cms/e
 
 - [ADM-047](#adm-047) Task 50 real-time co-editing (live check in Task 47)
 - [ADM-045](#adm-045) Task 52 content calendar (live check in Task 47)
+- [SEC-057](#sec-057) Task 57 sign-up by email domain (live check in Task 47)
 
 ### 1 Dec 2026
 

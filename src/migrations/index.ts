@@ -285,6 +285,7 @@ import * as migration_20270406_100000_custom_elements_product_templates from './
 import * as migration_20270407_100000_domains_more_content from './20270407_100000_domains_more_content';
 import * as migration_20270408_100000_seo_disallow_ai_training from './20270408_100000_seo_disallow_ai_training';
 import * as migration_20270408_110000_coedit_feature from './20270408_110000_coedit_feature';
+import * as migration_20270410_100000_domain_signup from './20270410_100000_domain_signup';
 
 export const migrations = [
   {
@@ -1716,5 +1717,10 @@ export const migrations = [
     up: migration_20270408_110000_coedit_feature.up,
     down: migration_20270408_110000_coedit_feature.down,
     name: '20270408_110000_coedit_feature',
+  },
+  {
+    up: migration_20270410_100000_domain_signup.up,
+    down: migration_20270410_100000_domain_signup.down,
+    name: '20270410_100000_domain_signup',
   },
 ];
