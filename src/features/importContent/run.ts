@@ -9,6 +9,8 @@
 import { convertHtml, type HtmlConversion } from './htmlToBlocks'
 import { modernizeBlocks } from '@/features/legacyBlocks/convertTree'
 import { itemSlug } from './items'
+import { copyImages, extractImageUrls, rewriteImageUrls, type CopyMedia } from './mediaRewrite'
+import { planRedirects } from './redirects'
 import { lexicalRoot, paragraph } from './lexical'
 import { creationOrder, planItems, type ExistingIndex, type PlanOptions, type PlanRow } from './plan'
 import type { ContentType, ImportItem } from './types'
@@ -27,6 +29,8 @@ export type ImportResult = {
   skipped: number
   failed: number
   imagesNotCopied: number
+  imagesCopied: number
+  redirectsCreated: number
   embedsRemoved: number
   warnings: string[]
   errors: ImportError[]
@@ -88,6 +92,7 @@ function documentData(item: ImportItem, row: PlanRow, converted: HtmlConversion,
   if (item.type === 'post') {
     data.content = lexicalRoot(converted.children.length ? converted.children : [paragraph([])])
     data.categories = item.categories.map((name) => ({ name }))
+    if (item.tags?.length) data.tags = item.tags.map((name) => ({ name }))
     if (item.date) data.publishedDate = item.date
   } else {
     data.blocks = converted.children.length ? modernizeBlocks([{ blockType: 'richText', content: lexicalRoot(converted.children) }]) : []
@@ -106,14 +111,25 @@ export async function runImport(
   user: unknown,
   items: ImportItem[],
   options: PlanOptions,
+  extras: { copyMedia?: CopyMedia; createRedirects?: boolean } = {},
 ): Promise<ImportResult> {
   const existing = await loadExisting(engine, items)
   const { rows } = planItems(items, existing, options)
-  const result: ImportResult = { created: 0, updated: 0, skipped: 0, failed: 0, imagesNotCopied: 0, embedsRemoved: 0, warnings: [], errors: [] }
+  const result: ImportResult = { created: 0, updated: 0, skipped: 0, failed: 0, imagesNotCopied: 0, imagesCopied: 0, redirectsCreated: 0, embedsRemoved: 0, warnings: [], errors: [] }
 
   // Pages already on the site keep their ids, so children of existing parents can be linked too.
   const pageIds = new Map<string, number>()
   existing.page.forEach((doc, slug) => pageIds.set(slug, doc.id))
+
+  // Media first: copy each image once, then point every body at the library copy.
+  let mediaMap = new Map<string, string>()
+  if (extras.copyMedia) {
+    const urls = items.flatMap((item, i) => (rows[i].action === 'create' || rows[i].action === 'update' ? [...extractImageUrls(item.html), ...(item.featuredImage ? [item.featuredImage] : [])] : []))
+    const copied = await copyImages(urls, extras.copyMedia)
+    mediaMap = copied.map
+    result.imagesCopied = copied.report.copied
+    if (copied.report.failed) result.warnings.push(`${copied.report.failed} image(s) could not be copied and keep their old address: ${copied.report.failures.slice(0, 5).join(', ')}${copied.report.failures.length > 5 ? ', ...' : ''}`)
+  }
 
   for (const index of creationOrder(items)) {
     const item = items[index]
@@ -127,7 +143,7 @@ export async function runImport(
       result.errors.push({ ref: item.ref, title: item.title, message: row.reason })
       continue
     }
-    const converted = convertHtml(item.html)
+    const converted = convertHtml(rewriteImageUrls(item.html, mediaMap))
     result.imagesNotCopied += converted.imagesNotCopied
     result.embedsRemoved += converted.embedsRemoved
     const data = documentData(item, row, converted, pageIds, result.warnings)
@@ -147,6 +163,24 @@ export async function runImport(
     } catch (error) {
       result.failed++
       result.errors.push({ ref: item.ref, title: item.title, message: errorText(error) })
+    }
+  }
+
+  if (extras.createRedirects) {
+    const existingPaths = new Set<string>()
+    try {
+      const { docs } = await engine.find({ collection: 'redirects', limit: 1000, depth: 0, overrideAccess: true })
+      for (const doc of docs) existingPaths.add(String(doc.fromPath ?? ''))
+    } catch {
+      /* no redirects feature: nothing to compare against */
+    }
+    for (const redirect of planRedirects(items, rows, existingPaths)) {
+      try {
+        await engine.create({ collection: 'redirects', data: { fromPath: redirect.from, toPath: redirect.to, redirectType: '301', enabled: true, note: `WordPress import (${redirect.ref})` }, user })
+        result.redirectsCreated++
+      } catch (error) {
+        result.warnings.push(`Redirect from ${redirect.from} was not created: ${errorText(error)}`)
+      }
     }
   }
   return result
