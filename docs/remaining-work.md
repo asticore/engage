@@ -288,7 +288,7 @@ Matt (2 Dec): wants WordPress import. Engage today reads a WXR file only (`src/f
 - [ ] 51d Optional exporter plugin or application password for private content and menus (decide after 51c).
 - [x] 51e Redirects (`redirects.ts`, route field `redirects`; preview list still open under 51g): create a 301 from each old WordPress address to the new one (uses the existing redirects feature), with a preview list.
 - [ ] 51g Admin Import screen: site address field, Copy images and Create redirects checkboxes, counts and skipped items on the review step, redirect preview list, uiStrings.
-- [ ] 51f Tests (done: `tests/int/import-content-wordpress-more.int.spec.ts`; still open: (fixture WXR and REST payloads) and a live check in Task 47 with a real WordPress site.
+- [ ] 51f Tests (done: `tests/int/import-content-wordpress-more.int.spec.ts`; still open: live check in Task 47 with a real WordPress site, covering media copy, site address connect and redirects).
 Done when: a WordPress site imports with posts, pages, images, categories, tags, authors and redirects, and the report says what was skipped.
 
 ### Task 52. Calendar view on Posts and other scheduled content (new, 2 Dec 2026, from the EmDash gap list)
