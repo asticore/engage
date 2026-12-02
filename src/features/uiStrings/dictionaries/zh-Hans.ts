@@ -1830,6 +1830,12 @@ const zhHans: UiDictionary = {
   'media.show': "显示",
   // --- admin leftovers (import content view) ---
   'importContent.title': "导入页面和文章",
+  'importContent.siteLabel': "或通过 WordPress 站点地址连接",
+  'importContent.siteHelp': "读取站点的公开页面和文章。草稿、私密页面和菜单需要导出文件。留空则使用下方的文件或文本。",
+  'importContent.copyMedia': "将图片复制到媒体库",
+  'importContent.comments': "导入评论（进入待审核状态，绝不自动发布）",
+  'importContent.menu': "将 WordPress 菜单添加到页眉菜单（仅管理员，跳过已存在的标签）",
+  'importContent.redirects': "从旧的 WordPress 地址创建 301 重定向",
   'importContent.limit': "每次导入最多 6 MB 和 500 条。",
   'importContent.csvHeading': "CSV 各列的含义",
   'importContent.urlInUse': "网址已被占用时",

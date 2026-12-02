@@ -10,17 +10,21 @@ import { parseDate, statusFromWordPress } from './items'
 import type { ImportItem, ParseResult } from './types'
 
 export type RestFetch = (url: string) => Promise<unknown>
-type Json = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+type Obj = Record<string, unknown>
 
 const PER_PAGE = 50
 const MAX_PAGES = 10
 
+const obj = (value: unknown): Obj => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Obj) : {})
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
+const text = (value: unknown): string => (typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '')
+
 /** Normalised site root (https, no path) or null when the text is not a usable address. */
 export function siteRoot(input: string): string | null {
-  const text = input.trim()
-  if (!text) return null
+  const value = input.trim()
+  if (!value) return null
   try {
-    const url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`)
+    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`)
     if (url.protocol !== 'https:') return null
     return `${url.protocol}//${url.host}`
   } catch {
@@ -33,30 +37,37 @@ export function restBase(root: string): string {
   return host.endsWith('.wordpress.com') ? `https://public-api.wordpress.com/wp/v2/sites/${host}` : `${root}/wp-json/wp/v2`
 }
 
-function termNames(post: Json, taxonomy: 'category' | 'post_tag'): string[] {
-  const groups = (post._embedded?.['wp:term'] ?? []) as Json[][]
-  return groups.flat().filter((term) => term?.taxonomy === taxonomy).map((term) => decodeEntities(String(term.name ?? '')).trim()).filter(Boolean)
+function termNames(post: Obj, taxonomy: 'category' | 'post_tag'): string[] {
+  return list(obj(post._embedded)['wp:term'])
+    .flatMap((group) => list(group))
+    .map(obj)
+    .filter((term) => term.taxonomy === taxonomy)
+    .map((term) => decodeEntities(text(term.name)).trim())
+    .filter(Boolean)
 }
 
-function toItem(post: Json, type: 'post' | 'page', index: number): ImportItem {
-  const author = (post._embedded?.author?.[0] ?? {}) as Json
+function toItem(post: Obj, type: 'post' | 'page', index: number): ImportItem {
+  const embedded = obj(post._embedded)
+  const author = obj(list(embedded.author)[0])
+  const featured = text(obj(list(embedded['wp:featuredmedia'])[0]).source_url)
+  const id = text(post.id)
   return {
-    ref: `${type} ${post.id ?? index}`,
+    ref: `${type} ${id || index}`,
     type,
-    title: decodeEntities(String(post.title?.rendered ?? '')),
-    slug: String(post.slug ?? ''),
-    html: String(post.content?.rendered ?? ''),
-    excerpt: decodeEntities(String(post.excerpt?.rendered ?? '').replace(/<[^>]+>/g, '')).trim(),
-    status: statusFromWordPress(String(post.status ?? 'publish')),
-    date: parseDate(String(post.date_gmt ?? '')),
+    title: decodeEntities(text(obj(post.title).rendered)),
+    slug: text(post.slug),
+    html: text(obj(post.content).rendered),
+    excerpt: decodeEntities(text(obj(post.excerpt).rendered).replace(/<[^>]+>/g, '')).trim(),
+    status: statusFromWordPress(text(post.status) || 'publish'),
+    date: parseDate(text(post.date_gmt)),
     parentSlug: null,
     categories: type === 'page' ? [] : termNames(post, 'category'),
     tags: type === 'page' ? [] : termNames(post, 'post_tag'),
-    sourceId: post.id !== undefined ? String(post.id) : undefined,
-    parentRef: post.parent ? String(post.parent) : undefined,
-    oldPath: oldPathOf(String(post.link ?? '')),
-    authorName: author.name ? String(author.name) : undefined,
-    featuredImage: post._embedded?.['wp:featuredmedia']?.[0]?.source_url ? String(post._embedded['wp:featuredmedia'][0].source_url) : undefined,
+    sourceId: id || undefined,
+    parentRef: post.parent ? text(post.parent) : undefined,
+    oldPath: oldPathOf(text(post.link)),
+    authorName: text(author.name) || undefined,
+    featuredImage: featured || undefined,
   }
 }
 
@@ -79,7 +90,7 @@ export async function readSite(rootInput: string, get: RestFetch): Promise<Parse
         break
       }
       if (!Array.isArray(batch) || batch.length === 0) break
-      for (const post of batch as Json[]) items.push(toItem(post, type, items.length + 1))
+      for (const post of batch) items.push(toItem(obj(post), type, items.length + 1))
       if (batch.length < PER_PAGE) break
     }
   }

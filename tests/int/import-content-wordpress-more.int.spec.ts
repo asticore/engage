@@ -87,3 +87,43 @@ describe('WordPress import extras', () => {
     expect(urls[0]).toContain('/wp-json/wp/v2/posts')
   })
 })
+
+describe('WordPress comments and menus', () => {
+  const XML = `<?xml version="1.0"?><rss xmlns:wp="w" xmlns:dc="d" xmlns:content="c" xmlns:excerpt="e"><channel><link>https://old.example</link>
+<item><title>Hi</title><link>https://old.example/hi/</link><content:encoded>x</content:encoded><wp:post_id>1</wp:post_id><wp:post_name>hi</wp:post_name><wp:status>publish</wp:status><wp:post_type>post</wp:post_type>
+<wp:comment><wp:comment_id>10</wp:comment_id><wp:comment_author>Zed</wp:comment_author><wp:comment_author_email>z@e.co</wp:comment_author_email><wp:comment_date_gmt>2020-01-01 00:00:00</wp:comment_date_gmt><wp:comment_content>Nice</wp:comment_content><wp:comment_approved>1</wp:comment_approved><wp:comment_parent>0</wp:comment_parent></wp:comment>
+<wp:comment><wp:comment_id>11</wp:comment_id><wp:comment_author>Spam</wp:comment_author><wp:comment_content>Buy</wp:comment_content><wp:comment_approved>spam</wp:comment_approved><wp:comment_parent>0</wp:comment_parent></wp:comment>
+</item>
+<item><title>Home</title><wp:post_id>20</wp:post_id><wp:post_type>nav_menu_item</wp:post_type><wp:status>publish</wp:status><category domain="nav_menu">Main</category><wp:postmeta><wp:meta_key>_menu_item_type</wp:meta_key><wp:meta_value>custom</wp:meta_value></wp:postmeta><wp:postmeta><wp:meta_key>_menu_item_url</wp:meta_key><wp:meta_value>https://old.example/about/</wp:meta_value></wp:postmeta><wp:postmeta><wp:meta_key>_menu_item_menu_item_parent</wp:meta_key><wp:meta_value>0</wp:meta_value></wp:postmeta></item>
+<item><title>Sub</title><wp:post_id>21</wp:post_id><wp:post_type>nav_menu_item</wp:post_type><wp:status>publish</wp:status><category domain="nav_menu">Main</category><wp:postmeta><wp:meta_key>_menu_item_type</wp:meta_key><wp:meta_value>custom</wp:meta_value></wp:postmeta><wp:postmeta><wp:meta_key>_menu_item_url</wp:meta_key><wp:meta_value>https://other.test/x</wp:meta_value></wp:postmeta><wp:postmeta><wp:meta_key>_menu_item_menu_item_parent</wp:meta_key><wp:meta_value>20</wp:meta_value></wp:postmeta></item>
+</channel></rss>`
+
+  it('reads approved comments only and builds the menu tree', () => {
+    const parsed = parseWxr(XML)
+    expect(parsed.items).toHaveLength(1)
+    expect(parsed.items[0].comments).toHaveLength(1)
+    expect(parsed.items[0].comments![0]).toMatchObject({ author: 'Zed', content: 'Nice' })
+    expect(parsed.menu).toEqual([{ label: 'Home', url: '/about/', newTab: false, children: [{ label: 'Sub', url: 'https://other.test/x', newTab: false, children: [] }] }])
+  })
+
+  it('runImport saves comments and the menu through the supplied savers', async () => {
+    const { engine } = engineStub()
+    const parsed = parseWxr(XML)
+    let held = 0
+    const result = await runImport(engine, {}, parsed.items, { conflicts: 'skip', keepPublished: false, allowed: { page: true, post: true } }, { saveComments: async (_id, c) => (held = c.length), saveMenu: async (m) => m.length, menu: parsed.menu })
+    expect(held).toBe(1)
+    expect(result.commentsHeld).toBe(1)
+    expect(result.menuItemsAdded).toBe(1)
+  })
+})
+
+describe('author matching', () => {
+  it('sets the post author when the email matches a site user', async () => {
+    const xml = `<?xml version="1.0"?><rss xmlns:wp="w" xmlns:dc="d" xmlns:content="c" xmlns:excerpt="e"><channel><wp:author><wp:author_login>sam</wp:author_login><wp:author_email>Sam@E.co</wp:author_email></wp:author><item><title>T</title><dc:creator>sam</dc:creator><content:encoded>x</content:encoded><wp:post_id>1</wp:post_id><wp:post_name>t</wp:post_name><wp:status>publish</wp:status><wp:post_type>post</wp:post_type></item></channel></rss>`
+    const parsed = parseWxr(xml)
+    expect(parsed.items[0].authorEmail).toBe('sam@e.co')
+    const { engine, created } = engineStub()
+    await runImport(engine, {}, parsed.items, { conflicts: 'skip', keepPublished: false, allowed: { page: true, post: true } }, { authorIdByEmail: new Map([['sam@e.co', 42]]) })
+    expect(created.find((c) => c.collection === 'posts')!.data.author).toBe(42)
+  })
+})
