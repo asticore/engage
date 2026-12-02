@@ -17,7 +17,7 @@ Most of EmDash is already in Engage in another form. The real gaps are about pla
 7. **WordPress REST API and WordPress.com import, plus agent skills to port WordPress plugins and themes.** Medium. Partly (WXR file import exists).
 8. **Content API per collection with scoped tokens, OAuth 2.0 server for third-party apps.** Small to medium. Partly (API builder, API keys, device flow exist).
 
-Recommended to build, if any: 4 (small, visible), 7 (helps WordPress switchers), 3 (helps agents and developers). Skip 5 and 6. Plugins (1) is a product decision.
+Recommended to build, if any: 4 (small, visible), 7 (helps WordPress switchers), 3 (helps agents and developers). Skip 5 and 6. Plugins (1): declined by Matt 2 Dec 2026, he integrates extensions himself for security.
 
 ## Table
 
