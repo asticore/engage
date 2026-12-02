@@ -2265,6 +2265,15 @@ _Date: 29 Nov 2026 · Original group: Task 30 (commerce gaps)_
 Labels and tooltips for the Wholesale mode fields in Shop switches, the Wholesale only product checkbox, the Packaging fields (units per carton, cartons per pallet, sell in multiples of, round up, minimum cartons) and the Ready for pickup order fields (`label.field.*`, `desc.field.*`) are now translated into the twelve other languages. `public/ui-strings/*.json` regenerated with `node scripts/gen-ui-strings.mjs`. The Ready for pickup filter on the Orders list already existed.
 
 **Where to find it:** /admin/globals/shop-extra-settings (Wholesale mode), a product's Packaging group, an order's sidebar, with the admin language changed.
+<a id="i18n-019"></a>
+#### I18N-019 · Twenty more admin and portal languages (Task 53, built 2 Dec 2026)
+
+_Date: 2 Dec 2026 · Original group: Task 53 (EmDash gap list)_
+
+`id`, `tr`, `pl`, `vi`, `th`, `sv`, `uk`, `cs`, `el`, `da`, `fi`, `no`, `ro`, `hu`, `fa`, `ur`, `bn`, `ms`, `zh-Hant` and `ca` join the admin interface languages (34 in all). Each has `dictionaries/<code>.ts` and the static `public/ui-strings/<code>.json` (same pattern as Hebrew, nothing bundled in the Worker) and covers every admin and portal key. `fa` and `ur` are right to left (`RTL_ADMIN_UI_LOCALES`). The browser language match sends `nb` and `nn` to `no`, and Traditional Chinese (`zh-Hant`, `zh-TW`, `zh-HK`, `zh-MO`) to `zh-Hant` (it used to match nothing). The language picker and the Users language field list them from `ADMIN_UI_LOCALE_LABELS`. Translations are machine written (live check in Task 47, native review by Matt). Tests: coverage, direction, browser matching, portal and static file suites extended.
+
+**Where to find it:** /admin/settings/my-preferences (admin language picker), /account (portal in the chosen language)
+
 <a id="cat-aff"></a>
 ### AFF: Affiliates, agencies and franchising
 
@@ -4196,6 +4205,7 @@ Research only, no code. `docs/emdash-gap-list.md` compares EmDash (`emdash-cms/e
 - [MED-012](#med-012) Task 41 closed: Media stays a CMS asset library, full DAM dropped
 - [MED-011](#med-011) Media share link password limit and rendition browser cache
 - [INT-020](#int-020) Task 11 11x Weather element uses the saved weather connection
+- [I18N-019](#i18n-019) Twenty more admin and portal languages (Task 53, built 2 Dec 2026)
 - [I18N-018](#i18n-018) Task 30 wholesale, packaging and pickup field text in all languages
 - [I18N-014](#i18n-014) Task 16 regions: domain currency, region choice
 - [I18N-015](#i18n-015) Task 16 more translatable text
