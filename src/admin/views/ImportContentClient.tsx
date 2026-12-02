@@ -17,6 +17,8 @@ type PreviewReport = {
   rowCount: number
   warnings: string[]
   errors: string[]
+  redirectCount: number
+  redirectPreview: Array<{ from: string; to: string }>
 }
 type ImportReport = {
   created: number
@@ -24,6 +26,10 @@ type ImportReport = {
   skipped: number
   failed: number
   imagesNotCopied: number
+  imagesCopied: number
+  redirectsCreated: number
+  commentsHeld: number
+  menuItemsAdded: number
   embedsRemoved: number
   warnings: string[]
   errors: Array<{ ref: string; title: string; message: string }>
@@ -53,6 +59,11 @@ export function ImportContentClient() {
   const [pasted, setPasted] = useState('')
   const [conflicts, setConflicts] = useState<ConflictMode>('skip')
   const [keepPublished, setKeepPublished] = useState(false)
+  const [siteUrl, setSiteUrl] = useState('')
+  const [copyMedia, setCopyMedia] = useState(true)
+  const [redirects, setRedirects] = useState(true)
+  const [comments, setComments] = useState(true)
+  const [menu, setMenu] = useState(false)
   const [busy, setBusy] = useState<'preview' | 'import' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [preview, setPreview] = useState<PreviewReport | null>(null)
@@ -67,8 +78,13 @@ export function ImportContentClient() {
 
   function buildForm(action: 'preview' | 'import'): FormData {
     const form = new FormData()
-    if (file) form.append('file', file)
+    if (siteUrl.trim()) form.append('siteUrl', siteUrl.trim())
+    else if (file) form.append('file', file)
     else form.append('text', pasted)
+    if (copyMedia) form.append('copyMedia', '1')
+    if (redirects) form.append('redirects', '1')
+    if (comments) form.append('comments', '1')
+    if (menu) form.append('menu', '1')
     form.append('action', action)
     form.append('conflicts', conflicts)
     if (keepPublished) form.append('keepPublished', '1')
@@ -125,6 +141,13 @@ export function ImportContentClient() {
           <p className="ic-muted">{t('importContent.limit')}</p>
         </div>
         <div className="ic-field">
+          <label className="ic-label" htmlFor="ic-site">
+            {t('importContent.siteLabel')}
+          </label>
+          <input id="ic-site" type="text" inputMode="url" placeholder="https://example.com" value={siteUrl} onChange={(event) => changeInput(() => setSiteUrl(event.target.value))} />
+          <p className="ic-muted">{t('importContent.siteHelp')}</p>
+        </div>
+        <div className="ic-field">
           <label className="ic-label" htmlFor="ic-paste">
             {t('importContent.pasteLabel')}
           </label>
@@ -170,6 +193,22 @@ export function ImportContentClient() {
           ))}
         </fieldset>
         <label className="ic-checkbox">
+          <input type="checkbox" checked={copyMedia} onChange={(event) => changeInput(() => setCopyMedia(event.target.checked))} />
+          <span>{t('importContent.copyMedia')}</span>
+        </label>
+        <label className="ic-checkbox">
+          <input type="checkbox" checked={redirects} onChange={(event) => changeInput(() => setRedirects(event.target.checked))} />
+          <span>{t('importContent.redirects')}</span>
+        </label>
+        <label className="ic-checkbox">
+          <input type="checkbox" checked={comments} onChange={(event) => changeInput(() => setComments(event.target.checked))} />
+          <span>{t('importContent.comments')}</span>
+        </label>
+        <label className="ic-checkbox">
+          <input type="checkbox" checked={menu} onChange={(event) => changeInput(() => setMenu(event.target.checked))} />
+          <span>{t('importContent.menu')}</span>
+        </label>
+        <label className="ic-checkbox">
           <input type="checkbox" checked={keepPublished} onChange={(event) => changeInput(() => setKeepPublished(event.target.checked))} />
           <span>{t('importContent.keepPublished')}</span>
         </label>
@@ -194,6 +233,16 @@ export function ImportContentClient() {
             {t('importContent.foundIn', { pages: preview.counts.pages, posts: preview.counts.posts, source: t(preview.format === 'wxr' ? 'importContent.sourceWxr' : 'importContent.sourceCsv') })}
             {preview.skippedEntries ? ` ${preview.skippedEntries} entr${preview.skippedEntries === 1 ? 'y was' : 'ies were'} left out (attachments, menus, revisions or trashed items).` : ''}
           </p>
+          {preview.redirectCount ? (
+            <div>
+              <p className="ic-muted">{preview.redirectCount} redirect(s) will be created{preview.redirectCount > preview.redirectPreview.length ? `, first ${preview.redirectPreview.length} shown` : ''}:</p>
+              <ul>
+                {preview.redirectPreview.map((r) => (
+                  <li key={r.from}>{r.from} → {r.to}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {preview.totals.imagesNotCopied ? (
             <p className="ic-warning">
               {preview.totals.imagesNotCopied} image(s) were not copied. The imported text keeps their web addresses, which still point at the old site.
@@ -257,6 +306,10 @@ export function ImportContentClient() {
         <CollapsibleCard id="import-content-result" title={`4. Result: ${result.created} created, ${result.updated} replaced, ${result.failed} failed`}>
           <ul className="ic-list">
             <li>Created: {result.created}</li>
+            <li>Images copied: {result.imagesCopied}</li>
+            <li>Redirects created: {result.redirectsCreated}</li>
+            <li>Comments held for moderation: {result.commentsHeld}</li>
+            <li>Menu items added: {result.menuItemsAdded}</li>
             <li>Replaced drafts: {result.updated}</li>
             <li>Skipped: {result.skipped}</li>
             <li>Failed: {result.failed}</li>

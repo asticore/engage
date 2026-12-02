@@ -1831,6 +1831,12 @@ const ja: UiDictionary = {
   'media.show': "表示",
   // --- admin leftovers (import content view) ---
   'importContent.title': "ページと投稿のインポート",
+  'importContent.siteLabel': "または WordPress サイトのアドレスで接続",
+  'importContent.siteHelp': "サイトの公開ページと投稿を読み取ります。下書き、非公開ページ、メニューにはエクスポートファイルが必要です。下のファイルまたはテキストを使う場合は空欄のままにしてください。",
+  'importContent.copyMedia': "画像をメディアライブラリにコピー",
+  'importContent.comments': "コメントをインポート（モデレーションのため保留され、自動公開されません）",
+  'importContent.menu': "WordPress メニューをヘッダーメニューに追加（管理者のみ、既存のラベルはスキップ）",
+  'importContent.redirects': "以前の WordPress アドレスから 301 リダイレクトを作成",
   'importContent.limit': "1回のインポートで最大6 MB、500件まで。",
   'importContent.csvHeading': "CSVの列の意味",
   'importContent.urlInUse': "Web アドレスが既に使用されている場合",

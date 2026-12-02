@@ -5,9 +5,10 @@
  * which is turned into a slug in a second pass.
  */
 
+import { readMenu } from './menus'
 import { itemSlug, parseDate, statusFromWordPress } from './items'
 import { childNamed, childrenNamed, findFirst, parseMarkup, textOf, type MarkupNode } from './markup'
-import type { ImportItem, ParseResult } from './types'
+import type { ImportComment, ImportItem, ParseResult } from './types'
 
 const SKIP_STATUSES = new Set(['trash', 'auto-draft'])
 
@@ -37,6 +38,20 @@ export function oldPathOf(link: string): string | undefined {
   }
 }
 
+function readComments(entry: MarkupNode): ImportComment[] {
+  return childrenNamed(entry, 'wp:comment')
+    .filter((c) => ['1', '0'].includes(textOf(childNamed(c, 'wp:comment_approved')).trim()) && !textOf(childNamed(c, 'wp:comment_type')).trim().match(/^(pingback|trackback)$/))
+    .map((c) => ({
+      id: textOf(childNamed(c, 'wp:comment_id')).trim(),
+      parentId: textOf(childNamed(c, 'wp:comment_parent')).trim(),
+      author: textOf(childNamed(c, 'wp:comment_author')).trim() || 'Guest',
+      email: textOf(childNamed(c, 'wp:comment_author_email')).trim(),
+      date: parseDate(textOf(childNamed(c, 'wp:comment_date_gmt'))),
+      content: textOf(childNamed(c, 'wp:comment_content')).trim(),
+    }))
+    .filter((c) => c.content)
+}
+
 /** One WXR item as an import item, or null for types and statuses this import leaves out. */
 function readItem(entry: MarkupNode, ordinal: number): ImportItem | null {
   const type = textOf(childNamed(entry, 'wp:post_type')).toLowerCase()
@@ -60,6 +75,7 @@ function readItem(entry: MarkupNode, ordinal: number): ImportItem | null {
     tags: type === 'page' ? [] : uniqueByDomain(entry, 'post_tag'),
     oldPath: oldPathOf(textOf(childNamed(entry, 'link'))),
     authorName: textOf(childNamed(entry, 'dc:creator')) || undefined,
+    comments: type === 'post' ? readComments(entry) : [],
   }
 }
 
@@ -93,6 +109,23 @@ export function parseWxr(text: string): ParseResult {
   const warnings: string[] = []
   if (orphans) warnings.push(`${orphans} page(s) had a parent that is not in this file, so they will be imported at the top level.`)
 
+  // wp:author blocks give each login an email, so the importer can match site users.
+  const emailByLogin = new Map<string, string>()
+  for (const author of childrenNamed(channel, 'wp:author')) {
+    const login = textOf(childNamed(author, 'wp:author_login')).trim()
+    const email = textOf(childNamed(author, 'wp:author_email')).trim().toLowerCase()
+    if (login && email) emailByLogin.set(login, email)
+  }
+  for (const item of items) if (item.authorName && emailByLogin.has(item.authorName)) item.authorEmail = emailByLogin.get(item.authorName)
+  const entries = childrenNamed(channel, 'item')
+  const siteHost = (() => {
+    try {
+      return new URL(textOf(childNamed(channel, 'link')).trim()).host
+    } catch {
+      return ''
+    }
+  })()
+  const menu = readMenu(entries, items, siteHost)
   const errors = items.length === 0 ? ['No pages or posts were found in this file.'] : []
-  return { format: 'wxr', items, errors, warnings, skipped }
+  return { format: 'wxr', items, errors, warnings, skipped, menu }
 }

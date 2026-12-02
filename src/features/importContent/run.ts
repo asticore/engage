@@ -10,6 +10,7 @@ import { convertHtml, type HtmlConversion } from './htmlToBlocks'
 import { modernizeBlocks } from '@/features/legacyBlocks/convertTree'
 import { itemSlug } from './items'
 import { copyImages, extractImageUrls, rewriteImageUrls, type CopyMedia } from './mediaRewrite'
+import type { ImportComment, MenuEntry } from './types'
 import { planRedirects } from './redirects'
 import { lexicalRoot, paragraph } from './lexical'
 import { creationOrder, planItems, type ExistingIndex, type PlanOptions, type PlanRow } from './plan'
@@ -31,6 +32,8 @@ export type ImportResult = {
   imagesNotCopied: number
   imagesCopied: number
   redirectsCreated: number
+  commentsHeld: number
+  menuItemsAdded: number
   embedsRemoved: number
   warnings: string[]
   errors: ImportError[]
@@ -86,7 +89,7 @@ function errorText(error: unknown): string {
   return text.slice(0, 300)
 }
 
-function documentData(item: ImportItem, row: PlanRow, converted: HtmlConversion, pageIds: Map<string, number>, warnings: string[]): Record<string, unknown> {
+function documentData(item: ImportItem, row: PlanRow, converted: HtmlConversion, pageIds: Map<string, number>, warnings: string[], authorIds: Map<string, number>): Record<string, unknown> {
   const data: Record<string, unknown> = { title: item.title, slug: row.slug }
   if (item.excerpt) data.excerpt = item.excerpt
   if (item.type === 'post') {
@@ -94,6 +97,8 @@ function documentData(item: ImportItem, row: PlanRow, converted: HtmlConversion,
     data.categories = item.categories.map((name) => ({ name }))
     if (item.tags?.length) data.tags = item.tags.map((name) => ({ name }))
     if (item.date) data.publishedDate = item.date
+    const authorId = item.authorEmail ? authorIds.get(item.authorEmail.toLowerCase()) : undefined
+    if (authorId) data.author = authorId
   } else {
     data.blocks = converted.children.length ? modernizeBlocks([{ blockType: 'richText', content: lexicalRoot(converted.children) }]) : []
     if (item.parentSlug) {
@@ -111,11 +116,11 @@ export async function runImport(
   user: unknown,
   items: ImportItem[],
   options: PlanOptions,
-  extras: { copyMedia?: CopyMedia; createRedirects?: boolean } = {},
+  extras: { copyMedia?: CopyMedia; createRedirects?: boolean; saveComments?: (postId: number, comments: ImportComment[]) => Promise<number>; saveMenu?: (menu: MenuEntry[]) => Promise<number>; menu?: MenuEntry[]; authorIdByEmail?: Map<string, number> } = {},
 ): Promise<ImportResult> {
   const existing = await loadExisting(engine, items)
   const { rows } = planItems(items, existing, options)
-  const result: ImportResult = { created: 0, updated: 0, skipped: 0, failed: 0, imagesNotCopied: 0, imagesCopied: 0, redirectsCreated: 0, embedsRemoved: 0, warnings: [], errors: [] }
+  const result: ImportResult = { created: 0, updated: 0, skipped: 0, failed: 0, imagesNotCopied: 0, imagesCopied: 0, redirectsCreated: 0, commentsHeld: 0, menuItemsAdded: 0, embedsRemoved: 0, warnings: [], errors: [] }
 
   // Pages already on the site keep their ids, so children of existing parents can be linked too.
   const pageIds = new Map<string, number>()
@@ -146,7 +151,7 @@ export async function runImport(
     const converted = convertHtml(rewriteImageUrls(item.html, mediaMap))
     result.imagesNotCopied += converted.imagesNotCopied
     result.embedsRemoved += converted.embedsRemoved
-    const data = documentData(item, row, converted, pageIds, result.warnings)
+    const data = documentData(item, row, converted, pageIds, result.warnings, extras.authorIdByEmail ?? new Map())
     const draft = row.status !== 'published'
     try {
       let id: number
@@ -160,9 +165,24 @@ export async function runImport(
         result.created++
       }
       if (item.type === 'page') pageIds.set(row.slug, id)
+      else if (extras.saveComments && item.comments?.length && row.action === 'create') {
+        try {
+          result.commentsHeld += await extras.saveComments(id, item.comments)
+        } catch (error) {
+          result.warnings.push(`${item.ref} ("${item.title}"): comments were not imported: ${errorText(error)}`)
+        }
+      }
     } catch (error) {
       result.failed++
       result.errors.push({ ref: item.ref, title: item.title, message: errorText(error) })
+    }
+  }
+
+  if (extras.saveMenu && extras.menu?.length) {
+    try {
+      result.menuItemsAdded = await extras.saveMenu(extras.menu)
+    } catch (error) {
+      result.warnings.push(`The menu was not imported: ${errorText(error)}`)
     }
   }
 

@@ -1831,6 +1831,12 @@ const ko: UiDictionary = {
   'media.show': "표시",
   // --- admin leftovers (import content view) ---
   'importContent.title': "페이지 및 글 가져오기",
+  'importContent.siteLabel': "또는 WordPress 사이트 주소로 연결",
+  'importContent.siteHelp': "사이트의 공개 페이지와 글을 읽어옵니다. 초안, 비공개 페이지, 메뉴는 내보내기 파일이 필요합니다. 아래 파일이나 텍스트를 사용하려면 비워 두세요.",
+  'importContent.copyMedia': "이미지를 미디어 라이브러리로 복사",
+  'importContent.comments': "댓글 가져오기 (검토를 위해 보류되며 자동으로 게시되지 않음)",
+  'importContent.menu': "WordPress 메뉴를 헤더 메뉴에 추가 (관리자만 가능, 이미 있는 라벨은 건너뜀)",
+  'importContent.redirects': "이전 WordPress 주소에서 301 리디렉션 만들기",
   'importContent.limit': "가져오기 한 번에 최대 6MB, 500개 항목.",
   'importContent.csvHeading': "CSV 열의 의미",
   'importContent.urlInUse': "웹 주소가 이미 사용 중일 때",
