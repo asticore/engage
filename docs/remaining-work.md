@@ -335,10 +335,10 @@ Done when: a person with an address on a listed domain signs up, verifies, and l
 
 ### Task 58. Cmd+K / Ctrl+K command palette in the admin (new, 2 Dec 2026, from the EmDash gap list)
 Matt (2 Dec): wants it. EmDash has `AdminCommandPalette.tsx`. Engage has no admin-wide palette: only Ctrl+B (sidebar) in `src/admin/context/NavContext.tsx`, and in the visual editor "/" quick insert (`QuickInsertPalette.tsx`) and Ctrl+E Finder (`FinderPalette`). Reuse the visual editor palette's ranking and styling.
-- [ ] 58a Palette opens on Cmd+K or Ctrl+K anywhere in the admin (not inside the visual editor where Ctrl+K is the link button; there Ctrl+E stays) and from a Search button in the sidebar header. Focus trap, Escape closes, works on touch via the button.
-- [ ] 58b Sources: every admin screen and setting from the nav registry (names and descriptions, in the admin language), recent screens, and documents by title (pages, posts, products, events, courses, members, orders) from a fast search endpoint with the caller's permissions only.
-- [ ] 58c Actions: New page, New post, New product, Switch site, Toggle theme, Log out, Open preferences; results grouped with keyboard up, down, Enter, and a hint row.
-- [ ] 58d Tests (ranking, permission filter, keyboard) and a live check in Task 47.
+- [x] 58a Palette opens on Cmd+K or Ctrl+K anywhere in the admin (not inside the visual editor where Ctrl+K is the link button; there Ctrl+E stays) and from a Search button in the sidebar header. Focus trap, Escape closes, works on touch via the button.
+- [x] 58b Sources: every admin screen and setting from the nav registry (names and descriptions, in the admin language), recent screens, and documents by title (pages, posts, products, events, courses, members, orders) from a fast search endpoint with the caller's permissions only.
+- [x] 58c Actions: New page, New post, New product, Switch site, Toggle theme, Log out, Open preferences; results grouped with keyboard up, down, Enter, and a hint row.
+- [x] 58d Tests done (`tests/int/command-palette.int.spec.ts`); live check is in Task 47.
 Done when: Cmd+K opens a palette that jumps to any screen or document the person may open.
 
 ### Task 59. Per-person admin sidebar: choose what shows and in what order (new, 2 Dec 2026, from the EmDash gap list)
@@ -351,6 +351,7 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 
 ### Task 47. Live checks (Matt, with his own accounts)
 - [ ] WordPress import live check (Task 51, 2 Dec 2026): Import screen with a real WordPress site. (a) Enter its address, preview shows counts and redirects, import: posts and pages appear as drafts with images in the media library (not old-site links). (b) Upload its export file with Copy images, comments and menu on: comments show as pending in Comments, tags and categories on posts, menu added to the Header menu, author matched to a user with the same email. (c) Open an old WordPress address: 301 to the new page.
+- [ ] Task 58 live check (2 Dec 2026): in the admin press Ctrl+K (Cmd+K on Mac) on the dashboard and on a list screen: the palette opens, focus is in the box, Escape closes it and focus returns. Open it again from the sidebar Search button (also on a phone). Type "settings": screens and settings show with descriptions. Type two letters of a page, post and product title: matching documents show; as an Editor-role account, products you cannot read do not show. Run each action: New page, New post, New product, Switch site (two-site install), Switch to dark theme, Open my preferences, Log out. Open the visual editor: Ctrl+K stays the link button and the palette does not open.
 - [ ] Live check bid terms migration (Task 4, 17 Nov 2026): after deploy on an install whose `_eg_products_v` is near 100 columns, open a product's version history and confirm old bid values still show (migration `20270318_200000_bid_json_column`).
 - [ ] Task 34 live check (1 Dec 2026): open the busiest public pages (home, shop, checkout, account) in light and dark and run the browser Lighthouse Accessibility audit on each; pass = no contrast failure. Report any failing control by name; a failure becomes a new task.
 - [ ] Live check Task 20 (29 Nov): with an AI key connected, select a Heading, open Build with AI, ask "What does Align do? Give an example" then press Explain with an example: text only, page unchanged. Pick After the selection, build a section: it lands below, Undo removes it. Inside the selection on a Section puts it in the first column.
