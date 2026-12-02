@@ -4171,9 +4171,15 @@ _Date: 1 Dec 2026 · Original group: Task 49_
 
 Research only, no code. `docs/emdash-gap-list.md` compares EmDash (`emdash-cms/emdash`) with Engage row by row (Have, Partly, Missing, size, Engage place to build on). Read from source; the live demo could not be opened from the cloud (proxy), so the demo walk-through is a live check in Task 47. Real gaps: third-party sandboxed plugins with a registry, real-time co-editing, per-entry editorial threads with mentions, a command line tool, an admin-wide command palette, WordPress REST and WordPress.com import. Matt picks which become tasks.
 
+## ADM-048 · Plugins declined (2 Dec 2026)
+
+**Third-party plugins not allowed (2 Dec 2026).** Matt decided against a plugin system (EmDash-style registry, sandbox or no-code recipes). He will integrate extensions himself for security reasons. Nothing built; 54b to 54f dropped. Use custom elements, webhooks, the API builder and agent access, or ask for a first-party feature. Reopen only if Matt asks.
+
 ## Part 2: Log by date
 
 ### 2 Dec 2026
+
+- Plugin system declined by Matt, nothing built (ADM-048).
 
 - [ADM-047](#adm-047) Task 50 real-time co-editing (live check in Task 47)
 - [ADM-045](#adm-045) Task 52 content calendar (live check in Task 47)

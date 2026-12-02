@@ -289,16 +289,6 @@ Matt (2 Dec): EmDash has about 40 admin languages; Engage had 14 before this tas
 - [x] 53c Tests built 2 Dec 2026 (every dictionary has every key, picker, right to left direction, browser matching); the live check is in Task 47 (Languages and tracking).
 Done when: the picked languages appear in the admin language picker and the admin and portal render in them.
 
-### Task 54. Plugin system for third-party extensions (new, 2 Dec 2026, from the EmDash gap list)
-Matt (2 Dec): include plugins. EmDash plugins use `definePlugin()` with a capability list (for example `content:read`, `email:send`), lifecycle hooks, KV storage, settings, admin pages and dashboard widgets, run in sandboxed Worker isolates, and install from a registry or marketplace. Engage features are all first party; custom elements, webhooks, the API builder and agent access cover part of it. This is a product decision with a real security cost, so start with design only.
-- [ ] 54a Design note written in `docs/plugins-design.md` (2 Dec 2026), waiting for Matt's approval. Brief: (write it in this task, no code): what a plugin can do in Engage (hooks on save, publish, order, form submit, comment; its own settings screen; admin page; dashboard card; custom elements; API routes), the capability list and consent screen, where plugin code runs (options: Cloudflare Worker Loader or Workers for Platforms sandbox, versus declarative "recipes" that only call webhooks and set fields with no custom code), storage (per plugin KV or D1 table prefix), limits (CPU, subrequests), and how an update or uninstall works. Recommend the safest option that still lets a developer ship something useful.
-- [ ] 54b Capability manifest and hook API (types in a package, tests for denied capability).
-- [ ] 54c Sandbox runner with capability checks, per plugin storage and settings.
-- [ ] 54d Plugins admin screen: installed list, enable, disable, update, uninstall, consent dialog; install from a file first, from a registry later.
-- [ ] 54e Plugin starter and CLI (init, build, dev, publish) and docs; registry (browse, verify, update) only after 54a to 54d are proven.
-- [ ] 54f Security review with Claude Red and Cloudflare Security (Task 45) before any third-party plugin can be installed on a live site.
-Done when: 54a is approved by Matt; later items follow his chosen option. Needs Matt's decision on 54a.
-
 ### Task 55. Live or Staging site status with a "hide from search engines" switch (new, 2 Dec 2026, from the EmDash gap list)
 Matt (2 Dec): likes EmDash's Live/Staging card on General settings ("Visible to search engines", "Switch back to staging" to hide the site during a relaunch). Engage already has staging, but only from the host environment (`SITE_ENV=staging`, built 16 Nov, SEO-007): noindex header and meta, robots.txt disallow all, orange Staging bar in admin. It is deliberately not in the database so copying the live database cannot flip it. Keep that rule.
 - [x] 55a Site status card on Site Settings, General: shows Live or Staging (read from the environment, read-only for Staging) with a plain sentence of what search engines see.
