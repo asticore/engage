@@ -93,6 +93,10 @@ import { ContextMenu, type ContextMenuItem } from './visualEditor/ContextMenu'
 import { ShortcutsHelp } from './visualEditor/ShortcutsHelp'
 import { SaveStatusChip } from './visualEditor/SaveStatusChip'
 import { EditLockBanner } from '@/admin/views/EditLockBanner'
+import { useCoEditing } from '@/features/coEditing/useCoEditing'
+import { applyBlockOps, diffBlocks, type BlockOp } from '@/features/coEditing/blockSync'
+import { applyOpsToHistory } from '@/features/coEditing/historySync'
+import { presenceByPath } from '@/features/coEditing/presenceMap'
 import { savedByAnotherSince, updatedAtFromSave } from './visualEditor/saveConflict'
 import { CoachMarks, coachMarksSeen } from './visualEditor/CoachMarks'
 import { isDirtyAfterRestore } from './visualEditor/dirtyState'
@@ -235,6 +239,8 @@ export const VisualEditorView: React.FC = () => {
   const [lockedByOther, setLockedByOther] = useState(false)
   /** The document's updatedAt as of load / our last save; save() compares it with the server's before it writes. */
   const loadedUpdatedAtRef = useRef<string | null>(null)
+  /** Co-editing: the tree as the room last knew it (what the next local change is compared against). */
+  const lastSyncedRef = useRef<SectionNode[] | null>(null)
   // Local draft recovery: an unsaved copy of the tree kept in this browser. Offered back on the next open, never applied on its own.
   const [draftOffer, setDraftOffer] = useState<BlockDraft | null>(null)
   const draftKeyRef = useRef<string | null>(null)
@@ -369,6 +375,7 @@ export const VisualEditorView: React.FC = () => {
           setBlocks(withStableIds)
           savedTreeRef.current = comparableTree(withStableIds)
           loadedUpdatedAtRef.current = typeof doc.updatedAt === 'string' ? doc.updatedAt : null
+          lastSyncedRef.current = withStableIds
           const key = draftKeyRef.current
           const stored = key ? readBlockDraft(key) : null
           if (key && stored && draftNeedsOffer(stored, withStableIds, doc.updatedAt as string | undefined)) setDraftOffer(stored)
@@ -501,6 +508,45 @@ export const VisualEditorView: React.FC = () => {
   useEffect(() => {
     translateRef.current = { translating, cells, blocks, blocksField, focusField, lockedText, locale: editLocale ?? '', sourceId: translation?.sourceId ?? '' }
   })
+
+  // Real-time co-editing (Site Settings, Features). Off: this does nothing and the edit lock applies.
+  const coEditId = surface?.kind === 'collection' && route?.id && Number.isFinite(Number(route.id)) ? Number(route.id) : undefined
+  const onRemoteOps = useCallback((ops: BlockOp[]) => {
+    const merged = applyBlockOps(blocksRef.current, ops)
+    if (lastSyncedRef.current) lastSyncedRef.current = applyBlockOps(lastSyncedRef.current, ops)
+    historyRef.current = applyOpsToHistory(historyRef.current, ops)
+    if (merged === blocksRef.current) return
+    blocksRef.current = merged
+    setBlocks(merged)
+    setDirty(true)
+  }, [])
+  const [coEditReload, setCoEditReload] = useState(false)
+  const coEdit = useCoEditing({
+    collection: surface?.slug ?? '',
+    id: coEditId,
+    enabled: coEditId !== undefined,
+    selectedKey: selectedNode ? nodeKey(selectedNode) ?? null : null,
+    onRemoteOps,
+    onRemoteSaved: (updatedAt) => {
+      loadedUpdatedAtRef.current = updatedAt
+    },
+    onResync: () => setCoEditReload(true),
+  })
+  const coEditActive = coEdit.available === true
+  const peerPresence = useMemo(() => presenceByPath(blocks, coEdit.others), [blocks, coEdit.others])
+  // Send local tree changes to the room (small ops, a short pause after typing).
+  const pushCoEditOps = coEdit.pushOps
+  useEffect(() => {
+    if (!coEditActive) return
+    const timer = window.setTimeout(() => {
+      const last = lastSyncedRef.current
+      if (!last || translateRef.current.translating) return
+      const ops = diffBlocks(last, blocks)
+      lastSyncedRef.current = blocks
+      if (ops.length) pushCoEditOps(ops)
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [coEditActive, blocks, pushCoEditOps])
   /** A short message in the top toast slot. */
   const notifyTranslate = useCallback((text: string) => {
     setTemplateToast(text)
@@ -1439,10 +1485,10 @@ export const VisualEditorView: React.FC = () => {
   useEffect(() => {
     if (!frameReady) return
     iframeRef.current?.contentWindow?.postMessage(
-      { source: 've-canvas', type: 'init', blocks: canvasBlocks, selectedPath, selectedPaths: multiPaths, locks: lockMapForCanvas(blocks, locks, lockUser), device },
+      { source: 've-canvas', type: 'init', blocks: canvasBlocks, selectedPath, selectedPaths: multiPaths, locks: lockMapForCanvas(blocks, locks, lockUser), presence: peerPresence, device },
       CANVAS_ORIGIN(),
     )
-  }, [frameReady, canvasBlocks, blocks, selectedPath, multiPaths, locks, lockUser, device])
+  }, [frameReady, canvasBlocks, blocks, selectedPath, multiPaths, locks, lockUser, device, peerPresence])
 
   // Translate mode marks for the frame (the language's status per block, the source tooltip, and whether it may be edited).
   useEffect(() => {
@@ -1640,6 +1686,7 @@ export const VisualEditorView: React.FC = () => {
       const serverStamp = updatedAtFromSave(saved)
       if (serverStamp) {
         loadedUpdatedAtRef.current = serverStamp
+        coEdit.pushSaved(serverStamp)
       } else {
         // The response did not carry the document: read the stamp back so the next save compares against this one.
         const again = await fetch(`${apiUrl}?depth=0`, { credentials: 'include' }).catch((): Response | null => null)
@@ -2030,7 +2077,15 @@ export const VisualEditorView: React.FC = () => {
         </div>
       </div>
       {surface?.kind === 'collection' && route?.id && Number.isFinite(Number(route.id)) && (
-        <EditLockBanner collectionSlug={surface.slug} id={Number(route.id)} onLockedByOther={setLockedByOther} />
+        <EditLockBanner collectionSlug={surface.slug} id={Number(route.id)} onLockedByOther={setLockedByOther} coEdit={coEdit} />
+      )}
+      {coEditReload && (
+        <div className="edit-lock-banner edit-lock-banner--warning" role="alert" data-testid="co-edit-reload">
+          <div className="edit-lock-banner__content">
+            <span className="edit-lock-banner__text">Live editing restarted. Save your work, then reload to see the latest changes from the others.</span>
+            <button type="button" className="edit-lock-banner__button" onClick={() => window.location.reload()}>Reload</button>
+          </div>
+        </div>
       )}
 
       <FormEditorContext.Provider value={{ fields: formFieldChoices }}>
@@ -2121,6 +2176,7 @@ export const VisualEditorView: React.FC = () => {
               onDesignChange={(path, design) =>
                 applyBlocks((prev) => updateNode(prev, path, (n) => ({ ...n, design: design as typeof n.design })), `design:${pathKey(path)}`, 'Style edited')
               }
+              presence={peerPresence}
               isLocked={(path) => {
                 const lock = effectiveLock(lockCtx.current.blocks, path, lockCtx.current.locks, lockCtx.current.lockUser)
                 return Boolean(lock?.blocked && lock.mode === 'full')

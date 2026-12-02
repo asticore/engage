@@ -30,7 +30,7 @@ const SOURCE = 've-canvas' as const
 export type CanvasDevice = 'desktop' | 'tablet' | 'mobile'
 
 export type ParentToFrameMessage =
-  | { source: typeof SOURCE; type: 'init'; blocks: SectionNode[]; selectedPath: NodePath | null; /** Every block of an active multi-selection (empty or absent when none). */ selectedPaths?: NodePath[]; locks?: Record<string, { mode: 'structure' | 'full'; blocked: boolean }>; device?: CanvasDevice }
+  | { source: typeof SOURCE; type: 'init'; blocks: SectionNode[]; selectedPath: NodePath | null; /** Every block of an active multi-selection (empty or absent when none). */ selectedPaths?: NodePath[]; locks?: Record<string, { mode: 'structure' | 'full'; blocked: boolean }>; /** Co-editing: blocks other editors have selected, by path key. */ presence?: Record<string, { color: string; label: string }>; device?: CanvasDevice }
   | { source: typeof SOURCE; type: 'selected'; selectedPath: NodePath | null }
   /** Site templates "Preview as": sample data the canvas shows in the template widgets' placeholders (null clears it). */
   | { source: typeof SOURCE; type: 'previewContext'; context: BlockContext | null }
