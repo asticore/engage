@@ -39,7 +39,7 @@ import { MaintenanceScreen } from '@/features/site/MaintenanceScreen'
 import { setScreenContext, withLaunchDate } from '@/features/site/screenContext'
 import { renderWithTemplate } from '@/features/siteTemplates/render'
 import { comingSoonSignupFor } from '@/features/forms/comingSoonSignup'
-import { STAGING_NOINDEX, isStaging } from '@/features/site/staging'
+import { HIDDEN_NOINDEX, isSiteHidden } from '@/features/site/visibility'
 import { buildFontCss, preloadLinks, remoteStylesheetUrls, resolveThemeFont } from '@/features/fonts/css'
 import { buildBuiltInFontCss } from '@/features/fonts/builtIn'
 import { readSelfHostBuiltInFonts } from '@/features/fonts/selfHost'
@@ -307,6 +307,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   ) : (
     sidebarAds
   )
+  const siteHidden = await isSiteHidden()
   const siteEffects = siteEffectsFor(settings, requestPathOf(await headers()))
 
   const storeDict = await storeTextsRead
@@ -322,7 +323,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         <SpeedHead />
         <ShineLink />
         <FrontendAssetsHead portal={portal} />
-        {(showMaintenance || isStaging()) && <meta name="robots" content={isStaging() ? STAGING_NOINDEX : 'noindex'} />}
+        {(showMaintenance || siteHidden) && <meta name="robots" content={siteHidden ? HIDDEN_NOINDEX : 'noindex'} />}
         {googleStylesheets.length > 0 && <link rel="preconnect" href="https://fonts.googleapis.com" />}
         {googleStylesheets.length > 0 && <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />}
         {usesFontsource && <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />}
