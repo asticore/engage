@@ -271,6 +271,51 @@ Matt: right after the admin page review and before the live checks, audit the se
 ### Task 46. Examples built from common core elements (new, 23 Nov 2026)
 Matt (23 Nov): stop adding elements. Anything that is not a core element belongs in `engage-templates`, not in Engage. This task builds ready-made examples (pricing comparison, schedule, leaderboard, and others such as team, FAQ, feature grid, testimonials) by combining the existing core elements (Chart, Table, Card, Heading, Accordion, Counter and the like) on a page, saved as templates or examples. No new element types. Done when: each example inserts from the Examples picker, renders on a phone and on desktop in light and dark, and uses only core elements. Code: the Examples picker and `engage-templates`.
 
+### Task 50. Real-time co-editing (new, 2 Dec 2026, from the EmDash gap list)
+Matt (2 Dec): wants real-time co-editing. EmDash does it with Yjs rooms; Engage has an edit lock only (`src/admin/views/EditLockBanner.tsx`, 20 second heartbeat, Take over button). Build on the lock: keep it as the fallback.
+- [ ] 50a Decide the model (write the choice in this task): (1) presence only: see who is in the document, which block they have selected, live avatars (small); (2) live block sync: edits to different blocks and fields merge as they happen, same field is last write wins (medium); (3) full text merge inside text elements with Yjs (large). Recommend 1 then 2.
+- [ ] 50b Durable Object per document (room): join with the signed-in admin, heartbeat, leave, presence list, cursor or selected-block marker in the visual editor Navigator and canvas.
+- [ ] 50c Live sync of block tree changes between editors in a room, save stays a single writer through the existing save path (approval, versions, schedule unchanged).
+- [ ] 50d Edit lock behaviour: with co-editing on, the "locked by" banner becomes "also editing: X"; with it off, the lock works as today. Setting in Site Settings, Features, off by default.
+- [ ] 50e Tests (room join/leave, merge of two block edits, lock fallback) and a live check in Task 47 with two accounts.
+Done when: two admins edit the same page, see each other's presence, and edits to different blocks both survive.
+
+### Task 51. WordPress import from a live site, media and more (new, 2 Dec 2026, from the EmDash gap list)
+Matt (2 Dec): wants WordPress import. Engage today reads a WXR file only (`src/features/importContent/wxr.ts`): title, slug, HTML to blocks, excerpt, status, date, parent page, categories. It skips attachments (images), menus, revisions, tags, authors and comments. EmDash's Import screen offers three ways: paste a migration key from its WordPress exporter plugin, enter a site URL (it checks what is available), or upload a file; then Connect, Review, Import.
+- [ ] 51a Media: download images and files named in the content (and featured images) into the media library and rewrite the URLs in the imported blocks (biggest win, do first).
+- [ ] 51b Tags, authors (match by email or create a display name), menus into the Engage menus, and comments (held for moderation).
+- [ ] 51c Connect by URL: read the site's public WordPress REST API (posts, pages, media, categories, tags, users) with no file; WordPress.com sites too. Review step shows counts and skipped items before importing.
+- [ ] 51d Optional exporter plugin or application password for private content and menus (decide after 51c).
+- [ ] 51e Redirects: create a 301 from each old WordPress address to the new one (uses the existing redirects feature), with a preview list.
+- [ ] 51f Tests (fixture WXR and REST payloads) and a live check in Task 47 with a real WordPress site.
+Done when: a WordPress site imports with posts, pages, images, categories, tags, authors and redirects, and the report says what was skipped.
+
+### Task 52. Calendar view on Posts and other scheduled content (new, 2 Dec 2026, from the EmDash gap list)
+Matt (2 Dec): the Posts section should have a calendar view so the publishing schedule is easy to see. Today scheduled publish works (`src/features/schedule`, Schedule panel per document, Scheduled tasks screen with Releases), but there is no calendar of scheduled content; the calendar feature is for public events and bookings only. EmDash has a Calendar page (month and agenda, filters, side panel, site time zone).
+- [ ] 52a Posts list: List / Calendar toggle. Month grid and agenda (list by day) of published and scheduled posts in the site time zone; filters by status and category; click opens the post.
+- [ ] 52b Same toggle on Pages, Events, Courses and Products (the five collections that support scheduling), plus an All content calendar screen under Content that mixes them with a type filter and colours.
+- [ ] 52c Drag a scheduled item to another day to reschedule (keeps the time of day); unpublish dates shown too; releases shown as one marker. Approval rules still apply (held items show a lock, not draggable).
+- [ ] 52d Mobile layout (agenda by default), light and dark, keyboard navigation, uiStrings in all dictionaries.
+- [ ] 52e Tests (grouping by day in a time zone, reschedule path) and a live check in Task 47.
+Done when: Posts has a Calendar tab showing every scheduled and published post by day and a scheduled post can be moved by dragging.
+
+### Task 53. More admin languages (new, 2 Dec 2026, from the EmDash gap list)
+Matt (2 Dec): EmDash has about 40 admin languages; Engage has 14 (en es fr de pt it nl ja zh-Hans ko ar hi ru he; right to left for ar and he), listed in `src/features/uiStrings/locales.ts`. Each language is a dictionary in `src/features/uiStrings/dictionaries/` plus a static `public/ui-strings/<code>.json`, same as Hebrew (UI-strings pattern in `docs/remaining-work-done.md`, I18N).
+- [ ] 53a Matt picks the languages (suggested next: id Indonesian, tr Turkish, pl Polish, vi Vietnamese, th Thai, sv Swedish, uk Ukrainian, cs Czech, el Greek, da Danish, fi Finnish, no Norwegian, ro Romanian, hu Hungarian, fa Persian (right to left), ur Urdu (right to left), bn Bengali, ms Malay, zh-Hant Traditional Chinese, ca Catalan).
+- [ ] 53b Add each chosen language as a machine written dictionary and static file, join `ADMIN_UI_LOCALES` (and `RTL_ADMIN_UI_LOCALES` where needed), language picker lists them; date and number formats follow the language.
+- [ ] 53c Tests (every dictionary has every key, picker, right to left direction) and a live check in Task 47 (machine translations, native review by Matt).
+Done when: the picked languages appear in the admin language picker and the admin and portal render in them.
+
+### Task 54. Plugin system for third-party extensions (new, 2 Dec 2026, from the EmDash gap list)
+Matt (2 Dec): include plugins. EmDash plugins use `definePlugin()` with a capability list (for example `content:read`, `email:send`), lifecycle hooks, KV storage, settings, admin pages and dashboard widgets, run in sandboxed Worker isolates, and install from a registry or marketplace. Engage features are all first party; custom elements, webhooks, the API builder and agent access cover part of it. This is a product decision with a real security cost, so start with design only.
+- [ ] 54a Design note (write it in this task, no code): what a plugin can do in Engage (hooks on save, publish, order, form submit, comment; its own settings screen; admin page; dashboard card; custom elements; API routes), the capability list and consent screen, where plugin code runs (options: Cloudflare Worker Loader or Workers for Platforms sandbox, versus declarative "recipes" that only call webhooks and set fields with no custom code), storage (per plugin KV or D1 table prefix), limits (CPU, subrequests), and how an update or uninstall works. Recommend the safest option that still lets a developer ship something useful.
+- [ ] 54b Capability manifest and hook API (types in a package, tests for denied capability).
+- [ ] 54c Sandbox runner with capability checks, per plugin storage and settings.
+- [ ] 54d Plugins admin screen: installed list, enable, disable, update, uninstall, consent dialog; install from a file first, from a registry later.
+- [ ] 54e Plugin starter and CLI (init, build, dev, publish) and docs; registry (browse, verify, update) only after 54a to 54d are proven.
+- [ ] 54f Security review with Claude Red and Cloudflare Security (Task 45) before any third-party plugin can be installed on a live site.
+Done when: 54a is approved by Matt; later items follow his chosen option. Needs Matt's decision on 54a.
+
 ### Task 47. Live checks (Matt, with his own accounts)
 - [ ] Live check bid terms migration (Task 4, 17 Nov 2026): after deploy on an install whose `_eg_products_v` is near 100 columns, open a product's version history and confirm old bid values still show (migration `20270318_200000_bid_json_column`).
 - [ ] Task 34 live check (1 Dec 2026): open the busiest public pages (home, shop, checkout, account) in light and dark and run the browser Lighthouse Accessibility audit on each; pass = no contrast failure. Report any failing control by name; a failure becomes a new task.

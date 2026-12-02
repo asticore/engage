@@ -79,10 +79,21 @@ Recommended to build, if any: 4 (small, visible), 7 (helps WordPress switchers),
 | Project upgrade tool | `upgrade-emdash` | Have (`updates`, one-click updates) | n/a | n/a |
 | Analytics | None in EmDash | Engage ahead (`tracking`, `abTesting`) | n/a | n/a |
 
+## Seen on the EmDash playground (Matt's screenshots, 2 Dec 2026)
+
+Admin screens checked by eye: Transfer, Backups, Email, API Tokens, Self-Signup Domains, SEO, Social Links, General, Settings index, WordPress Import, Plugins, Users, Widgets, Redirects, Menus, Comments. The layout is clean and flat: one Manage / Admin sidebar, a settings index grouped under Site, Media, Security, API Tokens, Email, Personal. Most of it Engage already has. New small things worth a look, not tasked:
+- **Site status Live or Staging** with "Switch back to staging" (hides the site from search engines during a relaunch). Engage has maintenance mode and admin noindex; a one-click Staging toggle that adds noindex is small.
+- **Disallow AI training** toggle that adds AI crawler rules to robots.txt. Engage has no such toggle (small, `src/utilities/seo.ts`, robots route).
+- **Self-signup domains**: people with an email on a listed domain sign up with an assigned role, no invite. Not found in Engage (small to medium, `src/features/roles`, `accounts`).
+- **Personal Sidebars setting**: each admin chooses what the navigation shows and in what order. Engage has per-person preferences (`MyPreferencesLink`) but no nav order (medium).
+- **Backups page** shows Cloudflare D1 Time Travel (restore to any minute in 30 days) as an always-on note. Engage backups run to destinations; adding the Time Travel note and link is small.
+- **Transfer**: one `.emdash` package with content, revisions, media, menus, SEO and settings; import only into an empty site; MCP assistants need admin approval to export. Engage has settings transfer and site templates; a full content package is bigger (medium).
+- **WordPress Import**: migration key from an exporter plugin, or site URL check, or file upload, three steps Connect, Review, Import (now Task 51).
+
 ## What Engage has that EmDash does not
 
 Shop, tickets and bookings, members and companies, affiliates, A/B tests, Spark and Shine effects, visual builder with per-device styles, AI builder, page speed tools, approvals, taskboard, multisite.
 
 ## Decision for Matt
 
-Pick which Missing or Partly rows become tasks. Nothing is added to `remaining-work.md` until picked. Live demo walk-through is in Task 47.
+Matt picked 2 Dec 2026: co-editing (Task 50), WordPress import (Task 51), calendar view on Posts (Task 52), admin languages (Task 53), plugins (Task 54). Other rows stay unbuilt until picked. Live demo walk-through is in Task 47.
