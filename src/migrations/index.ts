@@ -283,6 +283,7 @@ import * as migration_20270404_100000_design_taste from './20270404_100000_desig
 import * as migration_20270405_100000_events_category_tags_zone from './20270405_100000_events_category_tags_zone';
 import * as migration_20270406_100000_custom_elements_product_templates from './20270406_100000_custom_elements_product_templates';
 import * as migration_20270407_100000_domains_more_content from './20270407_100000_domains_more_content';
+import * as migration_20270408_100000_seo_disallow_ai_training from './20270408_100000_seo_disallow_ai_training';
 
 export const migrations = [
   {
@@ -1704,5 +1705,10 @@ export const migrations = [
     up: migration_20270407_100000_domains_more_content.up,
     down: migration_20270407_100000_domains_more_content.down,
     name: '20270407_100000_domains_more_content',
+  },
+  {
+    up: migration_20270408_100000_seo_disallow_ai_training.up,
+    down: migration_20270408_100000_seo_disallow_ai_training.down,
+    name: '20270408_100000_seo_disallow_ai_training',
   },
 ];
