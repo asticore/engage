@@ -75,6 +75,7 @@ export const CanvasFrame: React.FC = () => {
   const [selectedPath, setSelectedPath] = useState<NodePath | null>(null)
   const [multiPaths, setMultiPaths] = useState<NodePath[]>([])
   const [locks, setLocks] = useState<NonNullable<CanvasHandlers['locks']>>({})
+  const [presence, setPresence] = useState<NonNullable<CanvasHandlers['presence']>>({})
   // The device preview the parent is showing; column widths are read and written for it.
   const [device, setDevice] = useState<CanvasDevice>('desktop')
   const [previewCtx, setPreviewCtx] = useState<BlockContext | null>(null)
@@ -116,6 +117,7 @@ export const CanvasFrame: React.FC = () => {
       if (msg.type === 'init') {
         setBlocks(msg.blocks)
         setLocks(msg.locks ?? {})
+        setPresence(msg.presence ?? {})
         setSelectedPath(msg.selectedPath)
         setMultiPaths(msg.selectedPaths ?? [])
         if (msg.device) setDevice(msg.device)
@@ -261,6 +263,7 @@ export const CanvasFrame: React.FC = () => {
     selectedKey: selectedPath ? pathKey(selectedPath) : null,
     multiKeys: multiPaths.map((p) => pathKey(p)),
     locks,
+    presence,
     dragHoverKey,
     openInsertKey,
     dragPath: drag?.path ?? null,

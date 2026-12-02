@@ -64,6 +64,12 @@
   "images": {
     "binding": "IMAGES",
   },
+  // Real-time co-editing (Task 50): one Durable Object room per document. The feature is off by default
+  // (Site Settings, Features); without this binding the edit lock works as before.
+  "durable_objects": {
+    "bindings": [{ "name": "CO_EDIT_ROOMS", "class_name": "CoEditRoom" }],
+  },
+  "migrations": [{ "tag": "co-edit-v1", "new_sqlite_classes": ["CoEditRoom"] }],
   // Matt (20 Nov 2026): observability stays OFF. Every deploy applies this block, so any `enabled: true` here
   // switches it back on in the dashboard. Do not turn it on without asking.
   "observability": {

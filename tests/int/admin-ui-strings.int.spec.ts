@@ -30,7 +30,7 @@ describe('fallbackChain', () => {
   })
 
   it('ends at English for unsupported or empty input', () => {
-    expect(fallbackChain('sv')).toEqual(['en'])
+    expect(fallbackChain('sw')).toEqual(['en'])
     expect(fallbackChain('')).toEqual(['en'])
     expect(fallbackChain(null)).toEqual(['en'])
   })
@@ -78,15 +78,24 @@ describe('Accept-Language auto pick', () => {
     expect(matchAcceptLanguage('xx,fr-CA;q=0.5')).toBe('fr')
   })
 
-  it('maps Simplified and mainland Chinese to zh-Hans, but not Traditional', () => {
+  it('maps Simplified and mainland Chinese to zh-Hans, Traditional to zh-Hant', () => {
     expect(matchAcceptLanguage('zh-CN')).toBe('zh-Hans')
     expect(matchAcceptLanguage('zh-Hans-HK')).toBe('zh-Hans')
-    expect(matchAcceptLanguage('zh-TW')).toBeNull()
-    expect(matchAcceptLanguage('zh-Hant')).toBeNull()
+    expect(matchAcceptLanguage('zh-TW')).toBe('zh-Hant')
+    expect(matchAcceptLanguage('zh-HK')).toBe('zh-Hant')
+    expect(matchAcceptLanguage('zh-Hant')).toBe('zh-Hant')
+  })
+
+  it('maps the new languages, with nb and nn onto Norwegian', () => {
+    expect(matchAcceptLanguage('nb-NO,en;q=0.5')).toBe('no')
+    expect(matchAcceptLanguage('nn')).toBe('no')
+    expect(matchAcceptLanguage('sv-SE,fi;q=0.8')).toBe('sv')
+    expect(matchAcceptLanguage('fa-IR')).toBe('fa')
+    expect(matchAcceptLanguage('ca-ES')).toBe('ca')
   })
 
   it('returns null when nothing is supported', () => {
-    expect(matchAcceptLanguage('sv-SE,fi;q=0.8')).toBeNull()
+    expect(matchAcceptLanguage('sw-KE,am;q=0.8')).toBeNull()
     expect(matchAcceptLanguage('')).toBeNull()
     expect(matchAcceptLanguage('*')).toBeNull()
   })
@@ -134,10 +143,10 @@ describe('Hebrew browser tags', () => {
 })
 
 describe('right-to-left direction', () => {
-  it('Arabic and Hebrew are rtl and everything else is ltr', () => {
-    expect(directionFor('ar')).toBe('rtl')
-    expect(directionFor('he')).toBe('rtl')
-    for (const locale of ADMIN_UI_LOCALES.filter((code) => code !== 'ar' && code !== 'he')) {
+  it('Arabic, Hebrew, Persian and Urdu are rtl and everything else is ltr', () => {
+    const rtl = ['ar', 'he', 'fa', 'ur']
+    for (const code of rtl) expect(directionFor(code as 'ar'), code).toBe('rtl')
+    for (const locale of ADMIN_UI_LOCALES.filter((code) => !rtl.includes(code))) {
       expect(directionFor(locale), locale).toBe('ltr')
     }
   })

@@ -73,6 +73,7 @@ const QuotesView = lazyView(() => import('@/admin/views/QuotesView').then((mod) 
 const PurchaseLimitsView = lazyView(() => import('@/admin/views/PurchaseLimitsView').then((mod) => mod.PurchaseLimitsView))
 const AuthenticationView = lazyView(() => import('@/admin/views/AuthenticationView').then((mod) => mod.AuthenticationView))
 const RateRulesView = lazyView(() => import('@/admin/views/RateRulesView').then((mod) => mod.RateRulesView))
+const DomainSignupView = lazyView(() => import('@/admin/views/DomainSignupView').then((mod) => mod.DomainSignupView))
 const IpRulesView = lazyView(() => import('@/admin/views/IpRulesView').then((mod) => mod.IpRulesView))
 const MapsWeatherView = lazyView(() => import('@/admin/views/MapsWeatherView').then((mod) => mod.MapsWeatherView))
 const FrontendAssetsView = lazyView(() => import('@/admin/views/FrontendAssetsView').then((mod) => mod.FrontendAssetsView))
@@ -287,6 +288,7 @@ export const CUSTOM_ADMIN_VIEWS = [
   { key: 'purchase-limits', Component: PurchaseLimitsView, path: '/purchase-limits', meta: { title: 'Purchase limits', description: 'Per-person limits, waits between orders and refused attempts.' } },
   { key: 'authentication', Component: AuthenticationView, path: '/authentication', meta: { title: 'Authentication', description: 'Every sign-in method with its status and a link to change it.' } },
   { key: 'rate-rules', Component: RateRulesView, path: '/security/rate-rules', meta: { title: 'Rate limit rules', description: 'Limit requests per address to a path.' } },
+  { key: 'domain-signup', Component: DomainSignupView, path: '/security/domain-signup', meta: { title: 'Sign-up by email domain', description: 'Let people on a listed email domain sign up and get a set role.' } },
   { key: 'ip-rules', Component: IpRulesView, path: '/security/ip-lists', meta: { title: 'IP lists', description: 'Block or allow addresses and ranges.' } },
   { key: 'custom-elements', Component: CustomElementsView, path: '/custom-elements', meta: { title: 'Custom elements', description: 'Build elements from HTML, CSS and JavaScript that run in an isolated frame on published pages. Administrators only.' } },
   { key: 'product-templates', Component: ProductTemplatesView, path: '/product-templates', meta: { title: 'Product templates', description: 'Give one product, category or tag its own page layout and CSS.' } },

@@ -25,6 +25,8 @@ import { resolvePermittedNavGroups } from './resolveNavGroups'
 import { applyNavLayout } from '@/features/adminNav/navLayout'
 import { readNavLayout } from '@/features/adminNav/store'
 import type { LocalReq } from '@/localapi/access'
+import { CommandPalette, CommandPaletteButton } from '@/components/admin/nav/CommandPalette'
+import { adminCollectionPath } from '@/admin/adminPaths'
 import { SettingsRefresh } from '@/components/admin/shared/SettingsRefresh'
 import { getMultilingualSettings } from '@/features/multilingual/settings'
 import { countItemsNeedingTranslation } from '@/features/multilingual/views/translationsData'
@@ -152,9 +154,19 @@ export const AdminNav: React.FC<AdminNavProps> = async (props) => {
   return (
     <AdminNavShell>
       <SettingsRefresh />
+      <CommandPalette
+        groups={groups}
+        create={{
+          page: canFn('pages', 'create') ? `${adminCollectionPath('pages', adminRoute)}/create` : undefined,
+          post: canFn('posts', 'create') ? `${adminCollectionPath('posts', adminRoute)}/create` : undefined,
+          product: canFn('products', 'create') ? `${adminCollectionPath('products', adminRoute)}/create` : undefined,
+        }}
+        sites={switcherSites}
+      />
       <nav className={`${baseClass}__wrap`} id="admin-nav">
         <div className={`${baseClass}__brand`}>
           <span className={`${baseClass}__brand-name`}>{siteName}</span>
+          <CommandPaletteButton />
           <NavToggler />
         </div>
         {siteState && switcherSites.length > 1 ? (

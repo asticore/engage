@@ -14,6 +14,9 @@
   "d1_databases": [{ "binding": "D1", "database_name": "engage-site" }],
   "r2_buckets": [{ "binding": "R2", "bucket_name": "engage-site" }],
   "images": { "binding": "IMAGES" },
+  // Real-time co-editing rooms (one per document). Off until switched on in Site Settings, Features.
+  "durable_objects": { "bindings": [{ "name": "CO_EDIT_ROOMS", "class_name": "CoEditRoom" }] },
+  "migrations": [{ "tag": "co-edit-v1", "new_sqlite_classes": ["CoEditRoom"] }],
   "triggers": { "crons": ["*/5 * * * *"] },
   "vars": {
     // Marks this as a lean install so the admin updates by changing engage.config.json here.
