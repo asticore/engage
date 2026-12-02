@@ -1831,6 +1831,12 @@ const ru: UiDictionary = {
   'media.show': "Показать",
   // --- admin leftovers (import content view) ---
   'importContent.title': "Импорт страниц и записей",
+  'importContent.siteLabel': "Или подключитесь по адресу сайта WordPress",
+  'importContent.siteHelp': "Читает публичные страницы и записи сайта. Черновики, личные страницы и меню требуют файл экспорта. Оставьте пустым, чтобы использовать файл или текст ниже.",
+  'importContent.copyMedia': "Копировать изображения в медиатеку",
+  'importContent.comments': "Импортировать комментарии (отправляются на модерацию, никогда не публикуются автоматически)",
+  'importContent.menu': "Добавить меню WordPress в меню шапки (только для администраторов, пропускает уже имеющиеся пункты)",
+  'importContent.redirects': "Создать перенаправления 301 со старых адресов WordPress",
   'importContent.limit': "До 6 МБ и 500 элементов за один импорт.",
   'importContent.csvHeading': "Что означают столбцы CSV",
   'importContent.urlInUse': "Когда веб-адрес уже занят",

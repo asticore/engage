@@ -1831,6 +1831,12 @@ const ar: UiDictionary = {
   'media.show': "عرض",
   // --- admin leftovers (import content view) ---
   'importContent.title': "استيراد الصفحات والمنشورات",
+  'importContent.siteLabel': "أو اتصل عبر عنوان موقع WordPress",
+  'importContent.siteHelp': "يقرأ الصفحات والمنشورات العامة للموقع. تحتاج المسودات والصفحات الخاصة والقوائم إلى ملف تصدير. اتركه فارغا لاستخدام الملف أو النص أدناه.",
+  'importContent.copyMedia': "انسخ الصور إلى مكتبة الوسائط",
+  'importContent.comments': "استيراد التعليقات (تُحفظ للمراجعة ولا تُنشر تلقائيًا)",
+  'importContent.menu': "أضف قائمة WordPress إلى قائمة الرأس (للمسؤولين فقط، وتتخطى التسميات الموجودة)",
+  'importContent.redirects': "أنشئ عمليات إعادة توجيه 301 من عناوين WordPress القديمة",
   'importContent.limit': "حتى 6 ميغابايت و500 عنصر لكل استيراد.",
   'importContent.csvHeading': "معنى أعمدة ملف CSV",
   'importContent.urlInUse': "عندما يكون عنوان الويب مستخدمًا بالفعل",

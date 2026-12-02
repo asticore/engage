@@ -1831,6 +1831,12 @@ const pt: UiDictionary = {
   'media.show': "Mostrar",
   // --- admin leftovers (import content view) ---
   'importContent.title': "Importar páginas e posts",
+  'importContent.siteLabel': "Ou conecte pelo endereço de um site WordPress",
+  'importContent.siteHelp': "Lê as páginas e posts públicos do site. Rascunhos, páginas privadas e menus precisam de um arquivo de exportação. Deixe em branco para usar o arquivo ou o texto abaixo.",
+  'importContent.copyMedia': "Copiar imagens para a biblioteca de mídia",
+  'importContent.comments': "Importar comentários (retidos para moderação, nunca publicados automaticamente)",
+  'importContent.menu': "Adicionar o menu do WordPress ao menu do cabeçalho (apenas administradores, ignora rótulos que já existem)",
+  'importContent.redirects': "Criar redirecionamentos 301 a partir dos endereços antigos do WordPress",
   'importContent.limit': "Até 6 MB e 500 itens por importação.",
   'importContent.csvHeading': "O que significam as colunas do CSV",
   'importContent.urlInUse': "Quando um endereço web já está em uso",
