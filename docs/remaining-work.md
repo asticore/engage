@@ -291,15 +291,6 @@ Matt (2 Dec): wants WordPress import. Engage today reads a WXR file only (`src/f
 - [ ] 51f Tests (done: `tests/int/import-content-wordpress-more.int.spec.ts`; still open: live check in Task 47 with a real WordPress site, covering media copy, site address connect and redirects).
 Done when: a WordPress site imports with posts, pages, images, categories, tags, authors and redirects, and the report says what was skipped.
 
-### Task 52. Calendar view on Posts and other scheduled content (new, 2 Dec 2026, from the EmDash gap list)
-Matt (2 Dec): the Posts section should have a calendar view so the publishing schedule is easy to see. Today scheduled publish works (`src/features/schedule`, Schedule panel per document, Scheduled tasks screen with Releases), but there is no calendar of scheduled content; the calendar feature is for public events and bookings only. EmDash has a Calendar page (month and agenda, filters, side panel, site time zone).
-- [ ] 52a Posts list: List / Calendar toggle. Month grid and agenda (list by day) of published and scheduled posts in the site time zone; filters by status and category; click opens the post.
-- [ ] 52b Same toggle on Pages, Events, Courses and Products (the five collections that support scheduling), plus an All content calendar screen under Content that mixes them with a type filter and colours.
-- [ ] 52c Drag a scheduled item to another day to reschedule (keeps the time of day); unpublish dates shown too; releases shown as one marker. Approval rules still apply (held items show a lock, not draggable).
-- [ ] 52d Mobile layout (agenda by default), light and dark, keyboard navigation, uiStrings in all dictionaries.
-- [ ] 52e Tests (grouping by day in a time zone, reschedule path) and a live check in Task 47.
-Done when: Posts has a Calendar tab showing every scheduled and published post by day and a scheduled post can be moved by dragging.
-
 ### Task 53. More admin languages (new, 2 Dec 2026, from the EmDash gap list)
 Matt (2 Dec): EmDash has about 40 admin languages; Engage has 14 (en es fr de pt it nl ja zh-Hans ko ar hi ru he; right to left for ar and he), listed in `src/features/uiStrings/locales.ts`. Each language is a dictionary in `src/features/uiStrings/dictionaries/` plus a static `public/ui-strings/<code>.json`, same as Hebrew (UI-strings pattern in `docs/remaining-work-done.md`, I18N).
 - [x] 53a Languages picked by Matt (2 Dec 2026): all twenty: id Indonesian, tr Turkish, pl Polish, vi Vietnamese, th Thai, sv Swedish, uk Ukrainian, cs Czech, el Greek, da Danish, fi Finnish, no Norwegian, ro Romanian, hu Hungarian, fa Persian (right to left), ur Urdu (right to left), bn Bengali, ms Malay, zh-Hant Traditional Chinese, ca Catalan.
@@ -327,10 +318,11 @@ Done when: an admin can hide and show a live site to search engines in one click
 
 ### Task 56. "Disallow AI training" switch in robots.txt (new, 2 Dec 2026, from the EmDash gap list)
 Matt (2 Dec): likes it. EmDash adds rules to robots.txt that ask AI crawlers not to use the site for training while search engines can still index it. Engage builds robots.txt in `src/features/seo/robots.ts` (route `src/app/robots.txt/route.ts`), with a settings page in SEO and an optional hand-written file.
-- [ ] 56a Switch in SEO settings, off by default: "Ask AI companies not to train on this site". Adds `User-agent` blocks with `Disallow: /` for training crawlers (GPTBot, ClaudeBot, anthropic-ai, Google-Extended, CCBot, PerplexityBot, Bytespider, Applebot-Extended, Meta-ExternalAgent, cohere-ai, Amazonbot, Diffbot). Keep the list in one file so it is easy to update.
-- [ ] 56b Works with a custom robots file (appended, like the required admin and api lines) and with Staging (disallow all already covers it).
-- [ ] 56c Say plainly in the setting that robots.txt is a request, not a block; optional second line: add a `noai, noimageai` robots meta tag option. Do not block search crawlers.
-- [ ] 56d Tests (output with and without switch, custom file) and strings in all dictionaries.
+- [x] 56a Switch in SEO settings, off by default: "Ask AI companies not to train on this site". Adds `User-agent` blocks with `Disallow: /` for training crawlers (GPTBot, ClaudeBot, anthropic-ai, Google-Extended, CCBot, PerplexityBot, Bytespider, Applebot-Extended, Meta-ExternalAgent, cohere-ai, Amazonbot, Diffbot). Keep the list in one file so it is easy to update.
+- [x] 56b Works with a custom robots file (appended, like the required admin and api lines) and with Staging (disallow all already covers it).
+- [x] 56c Say plainly in the setting that robots.txt is a request, not a block; optional second line: add a `noai, noimageai` robots meta tag option. Do not block search crawlers.
+- [x] 56d Tests (output with and without switch, custom file) and strings in all dictionaries.
+Done 2 Dec 2026: switch `indexing.disallowAiTraining` (migration 20270408, baseline regenerated), crawler list in `src/features/seo/aiCrawlers.ts`, appended to custom files, tests in `tests/int/seo-ai-training.int.spec.ts`. The `noai` meta tag option was not added (optional). Live check goes in Task 47.
 Done when: switching it on adds the AI crawler rules to /robots.txt and nothing for Googlebot or Bingbot changes.
 
 ### Task 57. Self-signup by email domain with an assigned role (new, 2 Dec 2026, from the EmDash gap list)
@@ -365,6 +357,7 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 - [ ] Live check Task 20 (29 Nov): with an AI key connected, select a Heading, open Build with AI, ask "What does Align do? Give an example" then press Explain with an example: text only, page unchanged. Pick After the selection, build a section: it lands below, Undo removes it. Inside the selection on a Section puts it in the first column.
 - [ ] Live check Task 24 (1 Dec 2026): (a) Notifications screen: add a rule on Comment posted (recipient admin or a set address), post a comment on a post that goes live at once, and approve a held one from Comments: one email each with commenter, comment and title filled; a webhook subscribed to `comment.posted` gets the same. (b) SMTP provider not yet tried on a real server: set one in Email settings, send a test, and check a 4xx reply fails over to the next provider in the fallback list.
 - [ ] EmDash demo walk-through (Task 49, 1 Dec 2026): the cloud session could not open the Cloudflare EmDash demo (proxy refuses it). Open the demo from the emdash-cms/emdash README as visitor and editor, click every admin screen, and add any feature not in `docs/emdash-gap-list.md` to that table.
+- [ ] Task 52 live check (calendar view, 2 Dec 2026): on a test site, schedule two posts for different days (Schedule panel), then open Posts > Calendar: both show on their days in the site time zone, published posts show too, Month and Agenda switch, filters work. Drag a scheduled post to another day: it moves and keeps its time (reload to confirm; Schedule panel shows the new date). A post held for approval shows a lock and cannot be dragged. Repeat on Pages, Courses and Products, and open Content > Content calendar: the type filter and colours work, and an open Release with a time shows as one marker. On a phone width the Agenda shows by default; in dark mode text stays readable. Events keep their existing Calendar tab.
 Matt (22 Nov 2026): live checks are a task of their own, last in the order. Tick an item when checked on the live site; delete it once it passes. Add new items here when a built task only needs a live check.
 
 Every built item that still needs a live check is listed here, in groups. Tick an item when checked on the live site; delete it once it passes.
@@ -1083,3 +1076,4 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
   11. **Repo-deployed sites stay quiet.** Open gracengatsby.com/admin (deploys from the repository): expected no update popup however many releases exist, and no "Update site code" ever.
   12. **Rollback and clean up.** In the install repository set `"version": "1.4.0"` in `engage.config.json` and let it redeploy: expected the site runs 1.4.0 again (tables stay as they are; restore the R2 backup only if data must go back). Delete the test Worker, D1 database, R2 bucket and the install repository, and revoke the token in GitHub.
   Report back which step differed from "Expected" and paste any message shown.
+- [ ] Disallow AI training (Task 56, built 2 Dec 2026): in SEO settings, Indexing, turn on "Ask AI companies not to train on this site", save, open /robots.txt: a `User-agent: GPTBot` / `Disallow: /` group appears for each AI crawler, `User-agent: *` and the sitemap line are unchanged, nothing for Googlebot or Bingbot. Turn it off: groups gone. Repeat with a custom robots file typed in: the groups are appended.

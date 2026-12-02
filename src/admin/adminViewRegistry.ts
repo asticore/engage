@@ -66,6 +66,7 @@ const ShopReportsView = lazyView(() => import('@/admin/views/ShopReportsView').t
 const NotificationsView = lazyView(() => import('@/admin/views/NotificationsView').then((mod) => mod.NotificationsView))
 const TaskboardView = lazyView(() => import('@/admin/views/TaskboardView').then((mod) => mod.TaskboardView))
 const MyTasksView = lazyView(() => import('@/admin/views/MyTasksView').then((mod) => mod.MyTasksView))
+const ContentCalendarView = lazyView(() => import('@/admin/views/ContentCalendarView').then((mod) => mod.ContentCalendarView))
 const BulkCreateView = lazyView(() => import('@/admin/views/BulkCreateView').then((mod) => mod.BulkCreateView))
 const BookingsView = lazyView(() => import('@/admin/views/BookingsView').then((mod) => mod.BookingsView))
 const QuotesView = lazyView(() => import('@/admin/views/QuotesView').then((mod) => mod.QuotesView))
@@ -279,6 +280,7 @@ export const CUSTOM_ADMIN_VIEWS = [
   { key: 'my-tasks', Component: MyTasksView, path: '/my-tasks', meta: { title: 'My tasks', description: 'Open tasks given to you on every taskboard you can open.' } },
   { key: 'settingLocks', Component: SettingLocksView, path: '/design-locks', meta: { title: 'Design locks', description: 'Lock design settings in the visual builder and the email builder.' } },
   { key: 'productFeeds', Component: ProductFeedsView, path: '/product-feeds', meta: { title: 'Product feeds', description: 'Feeds for Google, Meta, Pinterest and others, each with a secret address.' } },
+  { key: 'contentCalendar', Component: ContentCalendarView, path: '/content-calendar', meta: { title: 'Content calendar', description: 'Published and scheduled pages, posts, events, courses and products on one calendar.' } },
   { key: 'bulkCreate', Component: BulkCreateView, path: '/bulk-create', meta: { title: 'Bulk create', description: 'Make many draft pages, posts or products from a list or CSV.' } },
   { key: 'bookings', Component: BookingsView, path: '/bookings', meta: { title: 'Bookings', description: 'Booking types, opening hours and the bookings made.' } },
   { key: 'quotes', Component: QuotesView, path: '/quotes', meta: { title: 'Quotes and requests', description: 'Quote, offer and item requests, and the quotes sent back.' } },

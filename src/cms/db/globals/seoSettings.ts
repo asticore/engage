@@ -63,6 +63,7 @@ export type SeoSettingsDoc = {
     allowIndexing?: boolean | null
     noindexPaths?: string | null
     customRobotsTxt?: string | null
+    disallowAiTraining?: boolean | null
   } | null
   verification?: {
     google?: string | null

@@ -44,6 +44,7 @@ import { loadNotFoundTab, type PageFinder } from '@/features/redirects/notFoundA
 import { MediaGalleryView } from '@/views/media/MediaGalleryView'
 import { EventsCalendarView } from '@/views/events/EventsCalendarView'
 import { PagesTreeView } from './PagesTreeView'
+import { ContentCalendar } from '@/features/schedule/ContentCalendar.nossr'
 import { breadcrumbTitle } from '@/features/pagesTree/breadcrumb'
 import { ListRowActions } from './ListRowActions.nossr'
 import { getSecuritySettings } from '@/features/security/settings'
@@ -654,7 +655,8 @@ export async function ListView({
       )}
 
       {/* Calendar view for events */}
-      {activeTab.view === 'calendar' && (
+      {activeTab.view === 'calendar' && collectionSlug !== 'events' && <ContentCalendar collections={[collectionSlug]} />}
+      {activeTab.view === 'calendar' && collectionSlug === 'events' && (
         <EventsCalendarView
           collectionConfig={{ slug: collectionSlug }}
           data={{ docs: result.docs, totalDocs: result.totalDocs, page: effectiveState.page }}

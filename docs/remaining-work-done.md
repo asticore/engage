@@ -4133,6 +4133,15 @@ _Date: 1 Dec 2026 · Original group: Task 29 (was Task 10)_
 
 **Where to find it:** /admin/taskboard (switch on Taskboard in Site Settings, Features). Live checks stay in Live checks (Task 10 taskboard, activity log, 18j company scope).
 
+<a id="adm-045"></a>
+#### ADM-045 · Task 52 content calendar (2 Dec 2026)
+
+_Date: 2 Dec 2026 · Original group: Task 52_
+
+**Built (live check in Task 47).** Posts, Pages, Courses and Products lists have a List / Calendar toggle (`?view=calendar`); Events keep their existing Calendar tab. Content > Content calendar (`/admin/content-calendar`) mixes all five with a type filter and colours. Month grid (Monday first) and Agenda (default under 700px), previous / next / Today, filters for kind (published, scheduled, unpublish, release), type and post category. Days are computed in the site time zone. Published items sit on their publish date (posts `publishedDate`, events `startDate`, others `updatedAt`); scheduled publishes and unpublishes come from `eg_scheduled_publishes`; open releases with a time show as one marker. Drag a scheduled or unpublish marker to another day (mouse, touch or keyboard through dnd-kit): `PATCH /api/admin-calendar` keeps the time of day, refuses past times, unpublish before publish, and documents held for review (lock shown, not draggable). Strings `cal.*` in all dictionaries (English text for now, same as other new keys). Code: `src/features/schedule/{calendarCore.ts,ContentCalendar.tsx,ContentCalendar.nossr.tsx,content-calendar.css}`, `api/admin-calendar/route.ts`, `admin/views/ContentCalendarView.tsx`, `listSchedulesInRange` in `cms/db/scheduledPublishes.ts`; tests `tests/int/CalendarCore.int.spec.ts`. Not done: pages, courses and products use `updatedAt` for published markers; no side panel.
+
+**Where to find it:** Posts > Calendar; Content > Content calendar
+
 <a id="adm-044"></a>
 #### ADM-044 · Task 49 EmDash gap list (1 Dec 2026)
 
@@ -4141,6 +4150,10 @@ _Date: 1 Dec 2026 · Original group: Task 49_
 Research only, no code. `docs/emdash-gap-list.md` compares EmDash (`emdash-cms/emdash`) with Engage row by row (Have, Partly, Missing, size, Engage place to build on). Read from source; the live demo could not be opened from the cloud (proxy), so the demo walk-through is a live check in Task 47. Real gaps: third-party sandboxed plugins with a registry, real-time co-editing, per-entry editorial threads with mentions, a command line tool, an admin-wide command palette, WordPress REST and WordPress.com import. Matt picks which become tasks.
 
 ## Part 2: Log by date
+
+### 2 Dec 2026
+
+- [ADM-045](#adm-045) Task 52 content calendar (live check in Task 47)
 
 ### 1 Dec 2026
 

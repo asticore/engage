@@ -6059,6 +6059,10 @@ export interface SeoSetting {
      * Leave blank and a sensible robots.txt is generated for you. Anything typed here replaces it completely.
      */
     customRobotsTxt?: string | null;
+    /**
+     * Adds rules to robots.txt asking AI training crawlers (GPTBot, ClaudeBot, Google-Extended, CCBot and others) to stay away. Search engines such as Google and Bing are not affected. This is a request, not a block: well-behaved crawlers follow it, others may not. Also added to a custom robots.txt.
+     */
+    disallowAiTraining?: boolean | null;
   };
   /**
    * Codes each search engine gives you to prove you own this site. Paste in just the code, not the whole tag they show you.
@@ -7921,6 +7925,7 @@ export interface SeoSettingsSelect<T extends boolean = true> {
         allowIndexing?: T;
         noindexPaths?: T;
         customRobotsTxt?: T;
+        disallowAiTraining?: T;
       };
   verification?:
     | T
