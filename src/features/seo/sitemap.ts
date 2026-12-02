@@ -13,6 +13,7 @@ import { nonDefaultLocales, publishIndex, publishableLocalesForDocument, type Pu
 import { findTranslations } from '@/features/multilingual/store'
 import { docIdOf, isTranslatableSlugCollection, localizedPath, slugMapFor } from '@/features/multilingual/localizedSlugs'
 import { getAllResolvedPages, getHomepage } from '@/utilities/pagePaths'
+import { isSiteHidden } from '@/features/site/visibility'
 import { domainAlternates, mergeAlternates } from '@/features/domains/alternates'
 import { readDomainsFromD1 } from '@/features/domains/store'
 import { requestDomain } from '@/features/domains/request'
@@ -74,7 +75,7 @@ export const buildSitemapEntries = async (): Promise<SitemapEntry[] | null> => {
   const changeFrequency = (sitemap?.changeFrequency || 'weekly') as ChangeFrequency
   const excluded = parsePathList(sitemap?.excludePaths)
   const noindexed = parsePathList(context.settings?.indexing?.noindexPaths)
-  const siteBlocked = context.settings?.indexing?.allowIndexing === false
+  const siteBlocked = context.settings?.indexing?.allowIndexing === false || (await isSiteHidden())
 
   // Asking a crawler to index nothing and then handing it a list of everything
   // is a contradiction, so a blocked site gets an empty sitemap, not a 404 -

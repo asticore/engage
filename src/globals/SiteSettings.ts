@@ -29,6 +29,10 @@ export const SiteSettings: GlobalConfig = {
     // A feature switched on for the first time gets its database tables before the save lands.
     beforeChange: [provisionFeaturesBeforeChange],
     afterChange: [
+      async () => {
+        const { invalidateHideSwitchCache } = await import('@/features/site/visibility')
+        invalidateHideSwitchCache()
+      },
       async ({ req }) => {
         await revalidateAdmin(req?.engine?.config?.routes?.admin ?? '/admin')
       },
@@ -209,7 +213,7 @@ export const SiteSettings: GlobalConfig = {
         { name: 'defaultDescription', type: 'textarea' },
         { name: 'defaultOgImage', type: 'upload', relationTo: 'media' },
         { name: 'twitterHandle', type: 'text' },
-        { name: 'siteIndexable', type: 'checkbox', defaultValue: true, admin: { description: 'Turn off to ask search engines not to index the whole site (useful pre-launch).' } },
+        { name: 'siteIndexable', type: 'checkbox', defaultValue: true, label: 'Site status', admin: { components: { Field: '@/admin/components/SiteStatusField#SiteStatusField' } } },
       ],
     },
     {
