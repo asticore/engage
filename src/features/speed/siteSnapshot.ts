@@ -1,6 +1,7 @@
 import { cache } from 'react'
 
 import { getEngine } from '@/lib/engine'
+import { memoByEpoch } from './renderMemo'
 import type { Footer as FooterGlobal, Header as HeaderGlobal, SiteSetting } from '@/engage-types'
 
 /**
@@ -12,9 +13,8 @@ import type { Footer as FooterGlobal, Header as HeaderGlobal, SiteSetting } from
  * React's cache(): a page render makes one read of each global, whatever
  * number of callers ask for it.
  *
- * This is memory for one request only. A snapshot shared across requests
- * would need its own invalidation; the page edge cache (pageCache.ts) already
- * serves anonymous visitors and is purged on content change.
+ * Anonymous visitors also share a copy across requests on a warm Worker instance (renderMemo.ts),
+ * thrown away when the cache epoch changes on publish.
  */
 export type SiteSnapshot = {
   settings: SiteSetting | null
@@ -23,7 +23,7 @@ export type SiteSnapshot = {
   shopSettings: Record<string, unknown> | null
 }
 
-export const getSiteSnapshot = cache(async (): Promise<SiteSnapshot> => {
+const loadSiteSnapshot = async (): Promise<SiteSnapshot> => {
   const engine = await getEngine()
   const [settings, header, footer, shopSettings] = await Promise.all([
     engine.findGlobal({ slug: 'site-settings', depth: 1 }).catch((): null => null),
@@ -36,5 +36,20 @@ export const getSiteSnapshot = cache(async (): Promise<SiteSnapshot> => {
     header: header as HeaderGlobal | null,
     footer: footer as FooterGlobal | null,
     shopSettings: shopSettings as Record<string, unknown> | null,
+  }
+}
+
+/** Per request via cache(); across requests via memoByEpoch (anonymous visitors only, dropped on the next publish). */
+export const getSiteSnapshot = cache(async (): Promise<SiteSnapshot> => {
+  // A failed read gives null settings: throw so memoByEpoch keeps nothing, then read directly.
+  const loadChecked = async (): Promise<SiteSnapshot> => {
+    const snap = await loadSiteSnapshot()
+    if (!snap.settings) throw new Error('site settings unavailable')
+    return snap
+  }
+  try {
+    return await memoByEpoch('site-snapshot', loadChecked)
+  } catch {
+    return loadSiteSnapshot()
   }
 })
