@@ -7,6 +7,8 @@ import { getAdminUi } from '@/admin/i18n/serverUi'
 import { resolvePermittedNavGroups } from '@/components/admin/nav/resolveNavGroups'
 import { applyNavLayout } from '@/features/adminNav/navLayout'
 import { readNavLayout } from '@/features/adminNav/store'
+import { applyDockLayout } from '@/features/editorDock/dockLayout'
+import { readDockLayout } from '@/features/editorDock/store'
 import { MyPreferencesClient } from '@/admin/ui/MyPreferencesClient'
 
 /**
@@ -41,13 +43,16 @@ export async function MyPreferencesView() {
     entities: group.entities.map((entity) => ({ slug: entity.slug, label: entity.label, hidden: entity.hidden })),
   }))
 
+  const dockLayout = await readDockLayout(context.engine, context.user)
+  const editorTabs = applyDockLayout(['elements', 'settings', 'navigator', 'history'], dockLayout, true)
+
   return (
     <div className="list-view">
       <div className="list-header">
         <h1>{ui.t('profile.title')}</h1>
       </div>
       <p>{ui.t('profile.description')}</p>
-      <MyPreferencesClient adminLanguage={user?.adminLanguage} displayName={user?.displayName} photoUrl={photoUrl} sidebar={sidebar} userId={user?.id} />
+      <MyPreferencesClient adminLanguage={user?.adminLanguage} displayName={user?.displayName} photoUrl={photoUrl} editorTabs={editorTabs} sidebar={sidebar} userId={user?.id} />
     </div>
   )
 }

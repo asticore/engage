@@ -4104,6 +4104,8 @@ const ar: UiDictionary = {
   'profile.sidebarReset': 'Reset to default',
   'profile.sidebarSaved': 'Saved',
   'profile.sidebarError': 'Could not save. Try again.',
+  'profile.editorTabsTitle': "Editor tabs",
+  'profile.editorTabsHelp': "Choose the order of the tabs in the visual editor's left panel, and hide Navigator or History if you do not use them. This is only for you. Elements and Settings always stay.",
   'tp.title': "أنماط النص",
   'tp.help': "أنماط نص عامة، على غرار Elementor Global Fonts. اختر نمطاً لكتلة في المحرر المرئي (التصميم، الطباعة)، وسيؤدي تغييره هنا إلى تحديث كل كتلة تستخدمه. القيم التي تحددها الكتلة بنفسها تبقى لها الأولوية. تعرض المعاينة على اليمين كل نمط.",
   'tp.empty': "لا توجد أنماط نص بعد. أضف نمطاً أدناه.",

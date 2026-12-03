@@ -4104,6 +4104,8 @@ const fr: UiDictionary = {
   'profile.sidebarReset': 'Reset to default',
   'profile.sidebarSaved': 'Saved',
   'profile.sidebarError': 'Could not save. Try again.',
+  'profile.editorTabsTitle': "Editor tabs",
+  'profile.editorTabsHelp': "Choose the order of the tabs in the visual editor's left panel, and hide Navigator or History if you do not use them. This is only for you. Elements and Settings always stay.",
   'tp.title': "Styles de texte",
   'tp.help': "Styles de texte globaux, comme les Global Fonts d'Elementor. Choisissez-en un pour un bloc dans l'éditeur visuel (Design, Typographie) : le modifier ici met à jour chaque bloc qui l'utilise. Les valeurs définies par un bloc lui-même restent prioritaires. L'aperçu à droite montre chaque style.",
   'tp.empty': "Aucun style de texte pour l'instant. Ajoutez-en un ci-dessous.",

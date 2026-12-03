@@ -4104,6 +4104,8 @@ const nl: UiDictionary = {
   'profile.sidebarReset': 'Reset to default',
   'profile.sidebarSaved': 'Saved',
   'profile.sidebarError': 'Could not save. Try again.',
+  'profile.editorTabsTitle': "Editor tabs",
+  'profile.editorTabsHelp': "Choose the order of the tabs in the visual editor's left panel, and hide Navigator or History if you do not use them. This is only for you. Elements and Settings always stay.",
   'tp.title': "Tekststijlen",
   'tp.help': "Globale tekststijlen, zoals Elementor Global Fonts. Kies er een voor een blok in de visuele editor (Design, Typography). Als je deze hier wijzigt, wordt elk blok dat hem gebruikt bijgewerkt. Waarden die een blok zelf instelt, blijven voorrang houden. De voorbeeldweergave rechts toont elke stijl.",
   'tp.empty': "Nog geen tekststijlen. Voeg hieronder een toe.",

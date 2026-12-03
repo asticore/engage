@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 30 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 86 |
-| [ADM](#cat-adm) | Admin and settings | 48 |
+| [ADM](#cat-adm) | Admin and settings | 49 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4265,7 +4265,7 @@ Done when: Cmd+K opens a palette that jumps to any screen or document the person
 **Where to find it:** Ctrl+K or Cmd+K anywhere in the admin; sidebar Search button; live check in Task 47
 
 <a id="adm-050"></a>
-#### ADM-050 · Task 59 per-person admin sidebar (built 2 Dec 2026; dock tabs 59c still open)
+#### ADM-050 · Task 59 per-person admin sidebar (built 2 Dec 2026; dock tabs done as ADM-051)
 
 _Date: 2 Dec 2026 · Original group: Task 59 (EmDash gap list)_
 
@@ -4278,11 +4278,27 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 
 **Where to find it:** My preferences > Sidebar; live check in Task 47
 
+<a id="adm-051"></a>
+#### ADM-051 · Task 6 per-person visual editor dock tabs (built 3 Dec 2026; was Task 59c)
+
+_Date: 3 Dec 2026 · Original group: Task 59c (leftover of the per-person sidebar, ADM-050)_
+
+The dock allows it, so each person orders the visual editor's left dock tabs and hides Navigator or History from My preferences > Editor tabs. Elements, Settings and Form can move but never hide, because "+" and a block click switch to them and the form builder needs its Form tab.
+- Rules and tests: `src/features/editorDock/dockLayout.ts` (pure), `tests/int/editorDockLayout.int.spec.ts`.
+- Saved per person in `preferences` key `editor-dock-layout` (`src/features/editorDock/store.ts`), no new table or migration; `GET` and `POST /api/editor-dock-layout`; edited in `EditorDockLayoutEditor.tsx`; applied in `EditorDock.tsx` (tab list is data driven; a hidden open tab falls back to Settings). New UI strings are held in English in every dictionary until translated.
+Done when: a person can reorder and hide their dock tabs, it persists across sessions and does not affect anyone else.
+
+**Where to find it:** My preferences > Editor tabs, then the visual editor dock; live check in Task 7
+
 ## Part 2: Log by date
+
+### 3 Dec 2026
+
+- [ADM-051](#adm-051) Task 6 per-person visual editor dock tabs (live check in Task 7)
 
 ### 2 Dec 2026
 
-- [ADM-050](#adm-050) Task 59 per-person admin sidebar (59c dock tabs open; live check in Task 47)
+- [ADM-050](#adm-050) Task 59 per-person admin sidebar (59c dock tabs: see ADM-051; live check in Task 47)
 - [ADM-049](#adm-049) Task 58 Cmd+K command palette (live check in Task 47)
 - [SEO-028](#seo-028) Task 56 disallow AI training in robots.txt (live check in Task 47)
 - [SEO-027](#seo-027) Task 55 Live or Staging status and hide from search engines (live check in Task 47)

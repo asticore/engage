@@ -20,6 +20,7 @@ import { collectWarnings, indexNodePaths, type DesignWarning } from './designWar
 import type { LockUi } from './LockControls'
 import { SelectionPath } from './SelectionPath'
 import type { NodePath } from './treeOps'
+import { applyDockLayout, EMPTY_DOCK_LAYOUT, sanitizeDockLayout, type DockLayout } from '@/features/editorDock/dockLayout'
 import './editorWarnings.css'
 
 export type DockTab = 'elements' | 'settings' | 'form' | 'navigator' | 'history'
@@ -258,6 +259,33 @@ export const EditorDock: React.FC<{
     if (plannerBrief) setAiOpen(true)
   }, [plannerBrief])
 
+  // The tabs this editor has, in the person's saved order (My preferences > Editor tabs), minus the ones they hid.
+  const [dockLayout, setDockLayout] = useState<DockLayout>(EMPTY_DOCK_LAYOUT)
+  useEffect(() => {
+    let live = true
+    fetch('/api/editor-dock-layout', { credentials: 'same-origin' })
+      .then((res): Promise<{ layout?: unknown } | null> => (res.ok ? res.json() : Promise.resolve(null)))
+      .then((body) => {
+        if (live && body) setDockLayout(sanitizeDockLayout(body.layout))
+      })
+      .catch((): void => undefined)
+    return () => {
+      live = false
+    }
+  }, [])
+  const hasHistory = Boolean(historyPanel)
+  const hasForm = Boolean(formPanel)
+  const visibleTabs = useMemo(() => {
+    const available: DockTab[] = ['elements', 'settings', 'navigator']
+    if (hasHistory) available.push('history')
+    if (hasForm) available.push('form')
+    return applyDockLayout(available, dockLayout, false)
+  }, [dockLayout, hasHistory, hasForm])
+  // A tab the person hid is never left open (for example when the editor starts on it).
+  useEffect(() => {
+    if (!translatePanel && !visibleTabs.some((entry) => entry.id === tab)) onTabChange('settings')
+  }, [translatePanel, visibleTabs, tab, onTabChange])
+
   const warnings = useMemo(() => (tree ? collectWarnings(tree) : []), [tree])
   const nodePaths = useMemo(() => (tree ? indexNodePaths(tree) : new Map<string, NodePath>()), [tree])
   const selectWarningNode = useCallback(
@@ -290,6 +318,16 @@ export const EditorDock: React.FC<{
   // Build with AI dialog and its draft survive a collapse.
   // While the translate panel replaces the dock body, no tab is the active one.
   const shownTab = translatePanel ? null : tab
+  const tabLabel = (id: DockTab): string =>
+    id === 'elements'
+      ? `+ ${t('ve.tab.elements')}`
+      : id === 'settings'
+        ? `${GEAR} ${t('ve.tab.settings')}`
+        : id === 'navigator'
+          ? `${PAGE_ICON} ${t('ve.tab.navigator')}`
+          : id === 'history'
+            ? `${CLOCK_ICON} ${t('ve.tab.history')}`
+            : t('ve.tab.form')
   const dock = collapsed ? null : (
     <div className="ve-dock">
       {tree && onSelectPath && <SelectionPath tree={tree} selectedPath={selectedPath} onSelectPath={onSelectPath} />}
@@ -310,55 +348,18 @@ export const EditorDock: React.FC<{
           tabs[next]!.click()
         }}
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={shownTab === 'elements'}
-          className={`ve-dock__tab ${shownTab === 'elements' ? 've-dock__tab--active' : ''}`}
-          onClick={() => onTabChange('elements')}
-        >
-          + {t('ve.tab.elements')}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={shownTab === 'settings'}
-          className={`ve-dock__tab ${shownTab === 'settings' ? 've-dock__tab--active' : ''}`}
-          onClick={() => onTabChange('settings')}
-        >
-          {GEAR} {t('ve.tab.settings')}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={shownTab === 'navigator'}
-          className={`ve-dock__tab ${shownTab === 'navigator' ? 've-dock__tab--active' : ''}`}
-          onClick={() => onTabChange('navigator')}
-        >
-          {PAGE_ICON} {t('ve.tab.navigator')}
-        </button>
-        {historyPanel && (
+        {visibleTabs.map(({ id }) => (
           <button
+            key={id}
             type="button"
             role="tab"
-            aria-selected={shownTab === 'history'}
-            className={`ve-dock__tab ${shownTab === 'history' ? 've-dock__tab--active' : ''}`}
-            onClick={() => onTabChange('history')}
+            aria-selected={shownTab === id}
+            className={`ve-dock__tab ${shownTab === id ? 've-dock__tab--active' : ''}`}
+            onClick={() => onTabChange(id)}
           >
-            {CLOCK_ICON} {t('ve.tab.history')}
+            {tabLabel(id)}
           </button>
-        )}
-        {formPanel && (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={shownTab === 'form'}
-            className={`ve-dock__tab ${shownTab === 'form' ? 've-dock__tab--active' : ''}`}
-            onClick={() => onTabChange('form')}
-          >
-            {t('ve.tab.form')}
-          </button>
-        )}
+        ))}
       </div>
 
       <div className="ve-dock__body">

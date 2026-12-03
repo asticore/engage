@@ -4103,6 +4103,8 @@ const zhHans: UiDictionary = {
   'profile.sidebarReset': 'Reset to default',
   'profile.sidebarSaved': 'Saved',
   'profile.sidebarError': 'Could not save. Try again.',
+  'profile.editorTabsTitle': "Editor tabs",
+  'profile.editorTabsHelp': "Choose the order of the tabs in the visual editor's left panel, and hide Navigator or History if you do not use them. This is only for you. Elements and Settings always stay.",
   'tp.title': "文本样式",
   'tp.help': "全局文本样式，类似 Elementor 的全局字体。在可视化编辑器（设计、排版）中为某个区块选择一种样式；在此修改会更新所有使用该样式的区块。区块自身设置的值仍然优先。右侧的预览会显示每种样式。",
   'tp.empty': "暂无文本样式，请在下方添加。",

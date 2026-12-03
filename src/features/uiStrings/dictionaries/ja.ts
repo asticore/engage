@@ -4104,6 +4104,8 @@ const ja: UiDictionary = {
   'profile.sidebarReset': 'Reset to default',
   'profile.sidebarSaved': 'Saved',
   'profile.sidebarError': 'Could not save. Try again.',
+  'profile.editorTabsTitle': "Editor tabs",
+  'profile.editorTabsHelp': "Choose the order of the tabs in the visual editor's left panel, and hide Navigator or History if you do not use them. This is only for you. Elements and Settings always stay.",
   'tp.title': "テキストスタイル",
   'tp.help': "Elementorのグローバルフォントと同様の、共通のテキストスタイルです。ビジュアルエディターでブロックを選び、(Design, Typography) から設定します。ここで変更すると、そのスタイルを使用しているすべてのブロックに反映されます。ブロック側で個別に設定した値が優先されます。右側のプレビューで各スタイルを確認できます。",
   'tp.empty': "テキストスタイルはまだありません。下から追加してください。",

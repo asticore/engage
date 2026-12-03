@@ -12,7 +12,9 @@ import { type ThemePref, useTheme } from '@/admin/context/ThemeContext'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { AdminLanguagePicker } from '@/admin/ui/AdminLanguagePicker'
 import { SidebarLayoutEditor } from '@/admin/ui/SidebarLayoutEditor'
+import { EditorDockLayoutEditor } from '@/admin/ui/EditorDockLayoutEditor'
 import type { LayoutGroupView } from '@/features/adminNav/navLayout'
+import type { DockTabView } from '@/features/editorDock/dockLayout'
 import { ProfileNamePhoto } from '@/admin/ui/ProfileNamePhoto'
 import { ADMIN_TOUR_START_EVENT } from '@/features/adminTour/steps'
 
@@ -28,12 +30,14 @@ export function MyPreferencesClient({
   displayName,
   photoUrl,
   sidebar,
+  editorTabs,
 }: {
   userId: number | string | null | undefined
   adminLanguage: string | null | undefined
   displayName?: string | null
   photoUrl?: string | null
   sidebar?: LayoutGroupView<{ slug: string; label: string }>[]
+  editorTabs?: DockTabView[]
 }) {
   const t = useAdminT()
   const { setTheme, theme } = useTheme()
@@ -76,6 +80,14 @@ export function MyPreferencesClient({
           <h2>{t('profile.sidebarTitle')}</h2>
           <p>{t('profile.sidebarHelp')}</p>
           <SidebarLayoutEditor initial={sidebar} />
+        </section>
+      ) : null}
+
+      {editorTabs && editorTabs.length > 0 ? (
+        <section className="my-prefs__card">
+          <h2>{t('profile.editorTabsTitle')}</h2>
+          <p>{t('profile.editorTabsHelp')}</p>
+          <EditorDockLayoutEditor initial={editorTabs} />
         </section>
       ) : null}
 

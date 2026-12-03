@@ -4104,6 +4104,8 @@ const hi: UiDictionary = {
   'profile.sidebarReset': 'Reset to default',
   'profile.sidebarSaved': 'Saved',
   'profile.sidebarError': 'Could not save. Try again.',
+  'profile.editorTabsTitle': "Editor tabs",
+  'profile.editorTabsHelp': "Choose the order of the tabs in the visual editor's left panel, and hide Navigator or History if you do not use them. This is only for you. Elements and Settings always stay.",
   'tp.title': "टेक्स्ट स्टाइल",
   'tp.help': "ग्लोबल टेक्स्ट स्टाइल, जैसे Elementor Global Fonts। विज़ुअल एडिटर में किसी ब्लॉक के लिए एक चुनें (डिज़ाइन, टाइपोग्राफ़ी); यहाँ बदलने पर उसका उपयोग करने वाला हर ब्लॉक अपडेट हो जाता है। ब्लॉक द्वारा खुद सेट किए गए मान फिर भी प्राथमिकता रखते हैं। दाईं ओर का पूर्वावलोकन हर स्टाइल दिखाता है।",
   'tp.empty': "अभी कोई टेक्स्ट स्टाइल नहीं है। नीचे एक जोड़ें।",
