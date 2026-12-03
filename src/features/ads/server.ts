@@ -18,6 +18,7 @@ import {
   type AdsSettings,
 } from './config'
 import { AD_PLACEMENTS_SLUG, AD_SETTINGS_SLUG, AD_UNITS_SLUG } from './slugs'
+import { memoByTableStamp } from '@/features/speed/tableStamp'
 
 /**
  * Everything a server component needs to place ads, read once per request.
@@ -68,8 +69,8 @@ export const getAdsContext = cache(async (): Promise<AdsContext> => {
 
     const [rawSettings, unitDocs, placementDocs, integrations] = await Promise.all([
       engine.findGlobal({ slug: AD_SETTINGS_SLUG, depth: 0, overrideAccess: true }).catch((): null => null),
-      engine.find({ collection: AD_UNITS_SLUG, limit: 200, depth: 0, overrideAccess: true, pagination: false }).catch(() => ({ docs: [] as unknown[] })),
-      engine.find({ collection: AD_PLACEMENTS_SLUG, limit: 200, depth: 0, overrideAccess: true, pagination: false }).catch(() => ({ docs: [] as unknown[] })),
+      memoByTableStamp('ad-units', () => engine.find({ collection: AD_UNITS_SLUG, limit: 200, depth: 0, overrideAccess: true, pagination: false })).catch(() => ({ docs: [] as unknown[] })),
+      memoByTableStamp('ad-placements', () => engine.find({ collection: AD_PLACEMENTS_SLUG, limit: 200, depth: 0, overrideAccess: true, pagination: false })).catch(() => ({ docs: [] as unknown[] })),
       engine.findGlobal({ slug: 'integrations', depth: 0, overrideAccess: true }).catch((): null => null),
     ])
 
