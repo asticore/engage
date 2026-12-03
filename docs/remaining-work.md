@@ -94,7 +94,7 @@ Ideas Matt chose not to build now. Nothing here is waiting on anyone.
 - **Security leftovers (Task 37 closed 1 Dec 2026, parked, not wanted now).** Per-account rate-limit counters, captcha and delay actions, ready-made rules per flow and a blocked-attempts report (19b). Banned column, default ban length, no-reason ban email and Ban button on the user screen (19e). Bulk user actions (force reset, require 2FA, delete, email) and more Users list filters (19f). "Was this you" link, impossible-travel flag and admin alert for login emails (19g). Scheduled disposable-email list refresh, MX check and "Did you mean" hint (19h). Drain batching and a non-webhook log endpoint (19i). CSP per-path policies and a violation-log retention setting (19j). Bot score on checkout, offline orders, back-in-stock, RSVP and newsletter, flagged-visitor count, JA3/JA4 rules and a per-form bot mode (19k). Pick up only if Matt asks.
 - **Carrier rates and labels: StarTrack, Couriers Please, Shippit (Task 32 13c, parked 1 Dec 2026).** Needs each carrier's test account from Matt, so nothing to build yet. Today key check only (`KeysOnlyAdapter` in `src/features/ecommerce/shipping/registry.ts`, live false in `ecom/shipping/catalogue.ts`). When accounts exist: rate quote at checkout and label in admin per carrier in test mode.
 
-## Tasks (7: tasks 1 to 5 open, Task 6 is the live checks, Task 7 is the final PageSpeed review; renumbered 3 Dec 2026)
+## Tasks (7: tasks 1 to 4 open, Task 5 removed 4 Dec 2026 (Matt dropped it), Task 6 is the live checks, Task 7 is the final PageSpeed review; renumbered 3 Dec 2026)
 Finished tasks live in `remaining-work-done.md`; this list keeps only what is still open. Renumbered 2 Dec 2026 in the old order; each heading shows its old number as "was Task N"; sub-ids such as 44a and 45c keep their old letters. Reference sections are collected at the bottom under "Reference".
 
 **Order set by Matt on 22 Nov 2026 (this is the numbering below):** first Task 39 (the old "first per Matt" speed and Worker task), then old 4, 40, 41, 21, 16, a new bulk page creation task, old 27, then old 28 to 38, then the new visual builder AI, Shine and Spark review and home page AI assistant tasks, old 42, the rest in their old order, and Live checks last.
@@ -131,9 +131,6 @@ Matt: right after the admin page review and before the live checks, audit the se
 - [ ] 45e Review the small public endpoints the builder elements call: `/api/visibility-state` (country, roles and the `?orders=1` lookup, never cached), the auth-options endpoint once built (Task 36, 18m), and the age gate country lookup. Check each returns only what the page needs and cannot be used to guess other people's data.
 - [ ] 45d Record the findings, fixes and anything accepted with its reason; repeat the scan after the fixes. Put the finished audit in the done file.
 - [ ] Add a live check for anything that needs Matt's accounts.
-
-### Task 5. Editor sidebars: order and hide the visual editor dock tabs (was Task 59c, leftover of Task 59)
-- [ ] Editor sidebars: same for the visual editor dock tabs (order and hide) if the dock allows it; otherwise note it as a leftover. Not done: the left menu was built first, the dock tabs are still fixed.
 
 ### Task 6. Live checks (was Task 47; old "Task 47" mentions in the done file mean this section) (Matt, with his own accounts)
 - [ ] Live check Task 59 (2 Dec 2026): My preferences > Sidebar: untick an item and move a group and an item up and down (also drag an item): the left menu changes after save with no flash and survives sign out and in. Hidden item still opens by its link. A second admin's menu is unchanged. Reset to default restores the original order. A limited role never lists screens it cannot open.
