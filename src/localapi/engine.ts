@@ -106,6 +106,7 @@ import { createDocument, deleteDocument, updateDocument, updateGlobalDocument, V
 import { collectionConfigs, globalConfigs, readRegistry, writeRegistry } from './registry'
 import type { Doc, PaginatedDocs, Sort } from './read-operations'
 import { clearGlobalMemo, memoGlobalRead } from './requestGlobalMemo'
+import { memoByEpoch } from '@/features/speed/renderMemo'
 import { count as readCount, find as readFind, findByID as readFindByID, findGlobal as readFindGlobal } from './read-operations'
 import { deleteMediaObject } from './storage'
 import { prepareUploadFile, storePreparedUpload, type PreparedUpload } from '@/features/media/uploadHook'
@@ -312,6 +313,16 @@ async function buildMigrateDb(): Promise<{ db: MigrateDrizzle; engineDb: EngineD
  * every real `await getEngine()` call site) get it back immediately -
  * awaiting a non-Promise is a no-op.
  */
+/** A saved global changes every page, so start a new cache version (page cache plus the cross-request memo). Never throws. */
+async function startNewCacheVersion(): Promise<void> {
+  try {
+    const { purgeCache } = await import('@/features/speed/purge')
+    await purgeCache('/')
+  } catch (error) {
+    console.error('global save purge failed', error)
+  }
+}
+
 export function createEngine(): Engine {
   const secret = deriveSecret()
   const authDb = buildAuthDb()
@@ -351,7 +362,10 @@ export function createEngine(): Engine {
       const { slug, depth, overrideAccess, disableErrors, user, req } = args
       const load = () => readFindGlobal(readRegistry, slug, { req: toLocalReq(engine, { user, req }), depth, overrideAccess, disableErrors })
       // Shared within one page render only (see requestGlobalMemo.ts); reads that carry a user or request are never shared.
-      return memoGlobalRead(user === undefined && req === undefined ? `${slug}|${depth ?? ''}|${overrideAccess ?? ''}|${disableErrors ?? ''}` : null, load)
+      const key = user === undefined && req === undefined ? `${slug}|${depth ?? ''}|${overrideAccess ?? ''}|${disableErrors ?? ''}` : null
+      // Anonymous visitors also share the read across requests on a warm Worker until the next publish or global save
+      // (renderMemo.ts; updateGlobal below bumps the cache epoch). Failed reads reject, so nothing bad is kept.
+      return memoGlobalRead(key, key === null ? load : () => memoByEpoch(`global|${key}`, load))
     },
 
     create: async (args) => {
@@ -474,6 +488,7 @@ export function createEngine(): Engine {
         return await updateGlobalDocument({ global: entry.config, db, data, req: toLocalReq(engine, { user, req }), overrideAccess, expectedUpdatedAt })
       } finally {
         clearGlobalMemo()
+        await startNewCacheVersion()
       }
     },
 
