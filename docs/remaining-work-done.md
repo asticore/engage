@@ -10,7 +10,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 
 | Code | Category | Entries |
 |---|---|---|
-| [SPD](#cat-spd) | Speed, builds and updates | 19 |
+| [SPD](#cat-spd) | Speed, builds and updates | 20 |
 | [STY](#cat-sty) | Spark, Shine and fonts | 21 |
 | [SEC](#cat-sec) | Security, sign-in and privacy | 57 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
@@ -219,6 +219,15 @@ _Date: 22 Nov 2026 · Original group: Task 1 (was Task 39)_
 - Step 2b batch 2 done 20 Nov 2026: 36 more admin client panels (3 KB source or more) load with `ssr: false`; tables, link and button primitives, the session watcher and the results tabs stay server-rendered on purpose. Worker 5.62 -> 5.56 MiB gzip. Each further batch of this kind gains under 0.1 MiB, so the rest of the gain has to come from the static admin shell and the runtime review below.
 
 **Where to find it:** docs and Settings > Speed; open items stay in Task 1
+
+<a id="spd-020"></a>
+#### SPD-020 · Update popup release notes closed (3 Dec 2026)
+
+_Date: 3 Dec 2026 · Original group: Task 3 (was Task 28, earlier Task 9)_
+
+The update popup for super admins was already built (`src/features/updates/`, `src/admin/ui/UpdateNotice.tsx`, `/api/admin-update-check`). Its last open item was to tag `v1.1.0` and publish a GitHub release so the popup's Changelog link opens notes. Releases are now published up to `v1.5.10`, each from its `CHANGELOG.md` section, so the item is closed with no code change.
+
+**Where to find it:** Admin sidebar update popup (super admins); release notes at github.com/asticore/engage/releases
 
 <a id="cat-sty"></a>
 ### STY: Spark, Shine and fonts
@@ -4279,6 +4288,10 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 **Where to find it:** My preferences > Sidebar; live check in Task 47
 
 ## Part 2: Log by date
+
+### 3 Dec 2026
+
+- [SPD-020](#spd-020) Task 3 update popup release notes closed (releases published up to v1.5.10)
 
 ### 2 Dec 2026
 
