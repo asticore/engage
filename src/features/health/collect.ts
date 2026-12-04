@@ -108,12 +108,14 @@ export async function gatherSiteHealth(engine: Engine, db: D1Database, bucket: R
     last: job.source === 'backups' ? backupRun : (lastRuns.get(job.name) ?? null),
   }))
 
-  const siteSettings = await globalValue<{ seo?: { siteIndexable?: boolean | null } | null }>(engine, 'site-settings')
-  const sitePages = await globalValue<{ maintenance?: { enabled?: boolean | null } | null }>(engine, 'site-pages')
-  const seoSettings = await globalValue<{ indexNow?: { enabled?: boolean | null } | null }>(engine, 'seo-settings')
-  const emailSummary = await settle(async () => summariseConnections(await loadEmailSettings(engine as never)), null)
-  const details = await settle(() => loadSiteDetails(), null)
-  const lastBackupAt = await settle(() => lastSuccessfulBackup(db), null)
+  const [siteSettings, sitePages, seoSettings, emailSummary, details, lastBackupAt] = await Promise.all([
+    globalValue<{ seo?: { siteIndexable?: boolean | null } | null }>(engine, 'site-settings'),
+    globalValue<{ maintenance?: { enabled?: boolean | null } | null }>(engine, 'site-pages'),
+    globalValue<{ indexNow?: { enabled?: boolean | null } | null }>(engine, 'seo-settings'),
+    settle(async () => summariseConnections(await loadEmailSettings(engine as never)), null),
+    settle(() => loadSiteDetails(), null),
+    settle(() => lastSuccessfulBackup(db), null),
+  ])
 
   const cronStale = isCronStale(tick, now)
   const cronNeverRan = !tick
