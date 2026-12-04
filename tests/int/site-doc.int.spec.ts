@@ -34,3 +34,15 @@ describe('site-wide snapshot document', () => {
     expect(store.size).toBe(0)
   })
 })
+
+describe('named data documents', () => {
+  beforeEach(() => store.clear())
+
+  it('keeps the page list under its own key and checks the shape on read', async () => {
+    const { PAGES_DOC_KEY, readDataDoc, writeDataDoc } = await import('@/features/speed/siteDoc')
+    await writeDataDoc(PAGES_DOC_KEY, [{ id: 1 }], 1000)
+    expect(PAGES_DOC_KEY.endsWith('/data/pages.json')).toBe(true)
+    expect(await readDataDoc(PAGES_DOC_KEY, Array.isArray, 1001)).toEqual([{ id: 1 }])
+    expect(await readDataDoc(PAGES_DOC_KEY, (doc: unknown) => typeof doc === 'string', 1001)).toBeNull()
+  })
+})
