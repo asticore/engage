@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 
-import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
+import { buildAdminContext, getAdminSessionUser, hasAdminPanelAccess } from '@/admin/auth'
+import { buildAdminUi } from '@/admin/i18n/serverUi'
+import { flagsFromSettings } from '@/components/admin/shared/resolveEntities'
 import { resolvePermittedNavGroups } from '@/components/admin/nav/resolveNavGroups'
 import { applyNavLayout } from '@/features/adminNav/navLayout'
 import { readNavLayout } from '@/features/adminNav/store'
@@ -19,16 +21,30 @@ const NO_STORE = { 'Cache-Control': 'private, no-store' }
  */
 export async function GET(): Promise<Response> {
   try {
-    const context = await getAdminContext()
-    if (!context.user || !hasAdminPanelAccess(context.user)) return NextResponse.json({ error: 'unauthorised' }, { status: 401, headers: NO_STORE })
+    // One session lookup, shared with everything below: React's per-request cache does not apply in a route
+    // handler, so each helper that looked the person up again would repeat it. Signed-out people stop here.
+    const sessionUser = await getAdminSessionUser()
+    if (!sessionUser || !hasAdminPanelAccess(sessionUser)) return NextResponse.json({ error: 'unauthorised' }, { status: 401, headers: NO_STORE })
+    const context = await buildAdminContext(sessionUser)
     const { engine, user } = context
+    if (!user) return NextResponse.json({ error: 'unauthorised' }, { status: 401, headers: NO_STORE })
 
-    const [adminRoot, permittedGroups, navLayout, siteSettings] = await Promise.all([
+    // The site settings are read once and give both the feature switches and the site name.
+    const [adminRoot, navLayout, siteSettings, ui] = await Promise.all([
       getAdminRoot(),
-      resolvePermittedNavGroups({ engine, i18n: context.i18n, permissions: context.permissions, visibleEntities: context.visibleEntities, user }),
       readNavLayout(engine, user),
       engine.findGlobal({ slug: 'site-settings', depth: 0 }).catch((): null => null),
+      buildAdminUi(user),
     ])
+    const permittedGroups = await resolvePermittedNavGroups({
+      engine,
+      i18n: context.i18n,
+      permissions: context.permissions,
+      visibleEntities: context.visibleEntities,
+      user,
+      flags: flagsFromSettings(siteSettings as { features?: unknown } | null),
+      ui,
+    })
     const groups = applyNavLayout(permittedGroups, navLayout, false).map((group) => ({
       label: group.label,
       entities: group.entities.map(({ hidden: _hidden, ...entity }) => entity),

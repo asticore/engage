@@ -70,18 +70,22 @@ type I18nLike = { language?: string; t: (key: never) => string }
  * instance, which is a per-request singleton, so a miss only costs the query
  * that would have run anyway.
  */
-export const readFeatureFlags = cache(async (engine: Engine): Promise<FeatureFlags> => {
+/** The feature switches in a site-settings document (defaults for any not saved). */
+export function flagsFromSettings(settings: { features?: unknown } | null | undefined): FeatureFlags {
   const flags: FeatureFlags = { ...DEFAULT_FLAGS }
-  try {
-    const settings = await engine.findGlobal({ slug: 'site-settings', depth: 0 })
-    const saved = (settings?.features ?? {}) as Partial<Record<FeatureKey, boolean | null>>
-    for (const feature of FEATURES) {
-      flags[feature.key] = saved[feature.key] ?? feature.defaultEnabled
-    }
-  } catch {
-    // Defaults it is.
+  const saved = (settings?.features ?? {}) as Partial<Record<FeatureKey, boolean | null>>
+  for (const feature of FEATURES) {
+    flags[feature.key] = saved[feature.key] ?? feature.defaultEnabled
   }
   return flags
+}
+
+export const readFeatureFlags = cache(async (engine: Engine): Promise<FeatureFlags> => {
+  try {
+    return flagsFromSettings((await engine.findGlobal({ slug: 'site-settings', depth: 0 })) as { features?: unknown })
+  } catch {
+    return { ...DEFAULT_FLAGS } // Defaults it is.
+  }
 })
 
 /**
