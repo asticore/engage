@@ -1,0 +1,27 @@
+/* Static admin shell. Shine tokens only: no other framework. */
+html, body { margin: 0; background: var(--sh-bg); color: var(--sh-text); font-family: var(--sh-font-sans); }
+.as-app { display: flex; min-height: 100vh; }
+.as-nav { width: 240px; flex: none; background: var(--sh-surface); border-right: 1px solid var(--sh-border); padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; max-height: 100vh; position: sticky; top: 0; }
+.as-nav__brand { font-weight: 700; padding: 6px 8px 10px; }
+.as-nav__link { display: block; padding: 6px 8px; border-radius: var(--sh-radius); color: var(--sh-text); text-decoration: none; font-size: 14px; }
+.as-nav__link:hover { background: var(--sh-surface-2); }
+.as-nav__link[aria-current="page"] { background: var(--sh-surface-2); font-weight: 600; }
+.as-nav__group { border: 0; padding: 0; margin: 0; }
+.as-nav__toggle { all: unset; box-sizing: border-box; display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 6px 8px; border-radius: var(--sh-radius); cursor: pointer; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--sh-text-muted); }
+.as-nav__toggle:hover, .as-nav__toggle:focus-visible { background: var(--sh-surface-2); }
+.as-nav__items { padding-left: 8px; }
+.as-nav__items[hidden] { display: none; }
+.as-nav__foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--sh-border); display: flex; flex-direction: column; gap: 4px; }
+.as-nav__photo { width: 20px; height: 20px; border-radius: 50%; vertical-align: middle; margin-right: 6px; }
+.as-main { flex: 1; min-width: 0; padding: 24px; max-width: 900px; }
+.as-main h1 { font-size: 22px; margin: 0 0 16px; }
+.as-card { margin-bottom: 16px; }
+.as-muted { color: var(--sh-text-muted); }
+.as-notice { margin: 12px 0 0; font-size: 13px; }
+.as-notice--ok { color: var(--sh-success); }
+.as-notice--error { color: var(--sh-danger); }
+.as-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+@media (max-width: 768px) {
+  .as-app { flex-direction: column; }
+  .as-nav { width: auto; position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--sh-border); }
+}
