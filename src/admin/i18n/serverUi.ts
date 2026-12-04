@@ -32,9 +32,11 @@ export type AdminUiServer = {
  * their browser's Accept-Language, else English. Cached per request so layout,
  * nav and each view share one resolution.
  */
-export const getAdminUi = cache(async (): Promise<AdminUiServer> => {
-  const context = await getAdminContext()
-  const stored = (context.user as { adminLanguage?: string | null } | null)?.adminLanguage ?? null
+export const getAdminUi = cache(async (): Promise<AdminUiServer> => buildAdminUi((await getAdminContext()).user))
+
+/** The same for a user already looked up (a route handler, where `cache()` does not dedupe). */
+export async function buildAdminUi(user: unknown): Promise<AdminUiServer> {
+  const stored = (user as { adminLanguage?: string | null } | null)?.adminLanguage ?? null
   const requestHeaders = await headers()
   const resolved = resolveAdminUiLocale({
     stored,
@@ -49,4 +51,4 @@ export const getAdminUi = cache(async (): Promise<AdminUiServer> => {
     t: (key, vars) => translateWith(dict, key, vars),
     label: (kind, slug, fallbackEnglish) => adminLabel(kind, slug, fallbackEnglish, { locale: resolved.locale, dict }),
   }
-})
+}

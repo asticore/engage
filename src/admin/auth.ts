@@ -164,6 +164,16 @@ export async function buildCollectionPermissions(
 }
 
 /**
+ * Who is signed in, and nothing else: one session lookup, shared (per request) with `getAdminContext`. Use it to
+ * refuse a signed-out request before the per-collection access checks that `getAdminContext` runs.
+ */
+export const getAdminSessionUser = cache(async (): Promise<unknown> => {
+  const engine = await getEngine()
+  const { user } = await engine.auth({ headers: await headers() }).catch(() => ({ user: null as unknown }))
+  return user
+})
+
+/**
  * Everything a Stage 11 admin page needs to decide what to show and whether
  * it may. Wrapped in React's `cache()` (same dedup convention
  * `resolveEntities.ts`'s own `readFeatureFlags` already uses) since
@@ -172,9 +182,14 @@ export async function buildCollectionPermissions(
  * comments) end up calling this once each per request; `cache()` collapses
  * those into the one real `engine.auth()`/config pass per render.
  */
-export const getAdminContext = cache(async (): Promise<AdminContext> => {
+export const getAdminContext = cache(async (): Promise<AdminContext> => buildAdminContext(await getAdminSessionUser()))
+
+/**
+ * The context for an already-looked-up session user. JSON routes use it to share one session lookup with their
+ * own sign-in check: React's `cache()` only dedupes inside a render, not inside a route handler.
+ */
+export async function buildAdminContext(user: unknown): Promise<AdminContext> {
   const engine = await getEngine()
-  const { user } = await engine.auth({ headers: await headers() }).catch(() => ({ user: null as unknown }))
 
   const collections = allCollectionConfigs()
   const globals = allGlobalConfigs()
@@ -215,7 +230,7 @@ export const getAdminContext = cache(async (): Promise<AdminContext> => {
     visibleEntities,
     can: canFn,
   }
-})
+}
 
 export function getCollectionConfig(engine: Engine, slug: string): SanitizedCollectionConfig | undefined {
   void engine // kept for call-site symmetry with getGlobalConfig/future engine-scoped lookups; the real config comes from readRegistry - see this file's header.
