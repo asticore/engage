@@ -36,6 +36,18 @@ async function count(db: D1Database, table: string): Promise<number> {
 }
 
 /**
+ * One statement for the "is this site set up" check. Warm sites answer it in one round trip instead of six, which
+ * matters on a cold instance where D1 is slow and other requests are waiting on it. Throws when a table is missing
+ * (fresh database); callers then fall back to the step-by-step checks.
+ */
+async function setupCounts(db: D1Database): Promise<{ migrations: number; users: number; pages: number }> {
+  const row = await db
+    .prepare('SELECT (SELECT COUNT(*) FROM eg_migrations) AS migrations, (SELECT COUNT(*) FROM eg_users) AS users, (SELECT COUNT(*) FROM eg_pages) AS pages')
+    .first<{ migrations: number; users: number; pages: number }>()
+  return { migrations: row?.migrations ?? 0, users: row?.users ?? 0, pages: row?.pages ?? 0 }
+}
+
+/**
  * Reports a seed failure to the Error log (Worker logs are off on lean installs). Raw SQL, because the normal
  * logger goes through getEngine(), which waits on this very initialisation. Never throws.
  */
@@ -110,6 +122,12 @@ const MAX_BACKGROUND_SEEDS = 3
 /** Resolves true when the site is fully set up, false while the starter content is still being retried in the background. */
 export async function initialise(engine: Engine): Promise<boolean> {
   const db = await resolveD1Binding()
+  try {
+    const counts = await setupCounts(db)
+    if (counts.migrations > 0 && counts.users > 0 && counts.pages > 0) return true
+  } catch {
+    // A table is missing: fall through to the step-by-step checks below.
+  }
   const migrated = (await tableExists(db, 'eg_migrations')) && (await count(db, 'eg_migrations')) > 0
   if (migrated && !(await needsSeed(db))) return true
   if (!migrated) {
@@ -159,9 +177,15 @@ async function waitForOtherSetup(): Promise<void> {
   const db = await resolveD1Binding()
   for (let step = 0; step < WAIT_STEPS; step++) {
     try {
-      if ((await tableExists(db, 'eg_migrations')) && (await count(db, 'eg_migrations')) > 0 && (await tableExists(db, 'eg_users')) && (await count(db, 'eg_users')) > 0) return
+      const counts = await setupCounts(db)
+      if (counts.migrations > 0 && counts.users > 0) return
     } catch {
-      // The tables may not exist yet: keep waiting.
+      // A table may not exist yet (or eg_pages is absent): use the step-by-step check, and keep waiting if it fails too.
+      try {
+        if ((await tableExists(db, 'eg_migrations')) && (await count(db, 'eg_migrations')) > 0 && (await tableExists(db, 'eg_users')) && (await count(db, 'eg_users')) > 0) return
+      } catch {
+        // keep waiting
+      }
     }
     await new Promise((resolve) => setTimeout(resolve, WAIT_STEP_MS))
   }

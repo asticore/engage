@@ -20,6 +20,11 @@ const db = {
         return { results: state.tables.has(String(bound[0])) ? [{ name: bound[0] }] : [] }
       },
       async first() {
+        // The combined setup check: one row with the three counts, and a missing table fails the whole statement like D1 does.
+        if (sql.includes('AS migrations')) {
+          for (const table of ['eg_migrations', 'eg_users', 'eg_pages']) if (!state.tables.has(table)) throw new Error(`no such table: ${table}`)
+          return { migrations: state.counts.eg_migrations ?? 0, users: state.counts.eg_users ?? 0, pages: state.counts.eg_pages ?? 0 }
+        }
         const table = /FROM (\w+)/.exec(sql)?.[1] ?? ''
         return { n: state.counts[table] ?? 0 }
       },
