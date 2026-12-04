@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const store = new Map<string, string>()
 const bucket = {
-  get: async (key: string) => (store.has(key) ? { text: async () => store.get(key) as string } : null),
-  put: async (key: string, value: string) => void store.set(key, value),
-  delete: async (key: string) => void store.delete(key),
-  list: async () => ({ objects: [], truncated: false }),
+  get: async (key: string): Promise<{ text: () => Promise<string> } | null> => (store.has(key) ? { text: async () => store.get(key) as string } : null),
+  put: async (key: string, value: string): Promise<void> => void store.set(key, value),
+  delete: async (key: string): Promise<void> => void store.delete(key),
+  list: async (): Promise<{ objects: { key: string }[]; truncated: boolean }> => ({ objects: [], truncated: false }),
 }
 vi.mock('@opennextjs/cloudflare', () => ({ getCloudflareContext: async () => ({ env: { R2: bucket } }) }))
 
