@@ -6,6 +6,7 @@ import { flagsFromSettings } from '@/components/admin/shared/resolveEntities'
 import { resolvePermittedNavGroups } from '@/components/admin/nav/resolveNavGroups'
 import { applyNavLayout } from '@/features/adminNav/navLayout'
 import { readNavLayout } from '@/features/adminNav/store'
+import { FIND_REPLACE_COLLECTIONS } from '@/features/editScreens/findReplace'
 import { siteNameOf } from '@/features/brand/siteName'
 import { getAdminRoot } from '@/features/security/settings'
 
@@ -45,6 +46,10 @@ export async function GET(): Promise<Response> {
       flags: flagsFromSettings(siteSettings as { features?: unknown } | null),
       ui,
     })
+    const flags = flagsFromSettings(siteSettings as { features?: unknown } | null)
+    const canUpdate = context.can as unknown as (resource: string, action: string) => boolean
+    const findReplaceLabels: Record<string, string> = { pages: 'Pages', posts: 'Blog', products: 'Products', events: 'Events' }
+    const findReplacePlaces = FIND_REPLACE_COLLECTIONS.filter((key) => context.isAdmin || canUpdate(key, 'update')).map((key) => ({ key, label: findReplaceLabels[key] ?? key }))
     const groups = applyNavLayout(permittedGroups, navLayout, false).map((group) => ({
       label: group.label,
       entities: group.entities.map(({ hidden: _hidden, ...entity }) => entity),
@@ -66,7 +71,14 @@ export async function GET(): Promise<Response> {
         photoUrl,
         isAdmin: context.isAdmin,
         groups,
-        screens: { cacheTools: context.isAdmin || context.can('settings:speed-settings', 'update') },
+        screens: {
+          cacheTools: context.isAdmin || context.can('settings:speed-settings', 'update'),
+          // Find and replace: the places this role may change (null = may not open the screen).
+          findReplace: findReplacePlaces.length ? findReplacePlaces : null,
+          // Categories and Email testing are admin-only.
+          categories: context.isAdmin ? { shopEnabled: Boolean(flags.ecommerce), blogEnabled: Boolean(flags.blog) } : null,
+          emailTesting: context.isAdmin,
+        },
       },
       { headers: NO_STORE },
     )

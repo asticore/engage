@@ -1,0 +1,9 @@
+/* Categories screen, static version. Shine tokens only. */
+.cat-table-wrap { overflow-x: auto; }
+.cat-table-wrap .btn { margin: 2px 4px 2px 0; }
+.cat-picker { max-height: 18rem; overflow-y: auto; margin: 8px 0; }
+.cat-picker-check { display: block; font-size: 14px; padding: 2px 0; }
+.cat-picker-fieldset { border: 1px solid var(--sh-border); border-radius: var(--sh-radius); padding: 12px; margin: 16px 0 0; }
+.cat-picker-fieldset legend { font-weight: 600; padding: 0 4px; }
+.cat-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.cat-add input, .cat-add select, .cat-table-wrap input { font: inherit; padding: 6px 8px; border: 1px solid var(--sh-border); border-radius: var(--sh-radius); background: var(--sh-bg); color: var(--sh-text); }
