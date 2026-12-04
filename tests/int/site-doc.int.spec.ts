@@ -1,0 +1,36 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const store = new Map<string, string>()
+const bucket = {
+  get: async (key: string) => (store.has(key) ? { text: async () => store.get(key) as string } : null),
+  put: async (key: string, value: string) => void store.set(key, value),
+  delete: async (key: string) => void store.delete(key),
+  list: async () => ({ objects: [], truncated: false }),
+}
+vi.mock('@opennextjs/cloudflare', () => ({ getCloudflareContext: async () => ({ env: { R2: bucket } }) }))
+
+import { SITE_DOC_KEY, SITE_DOC_MAX_AGE_SECONDS, deleteSiteDoc, readSiteDoc, writeSiteDoc } from '@/features/speed/siteDoc'
+
+const doc = { settings: { id: 1 }, header: null, footer: null, shopSettings: null } as never
+
+describe('site-wide snapshot document', () => {
+  beforeEach(() => store.clear())
+
+  it('reads back what was written', async () => {
+    await writeSiteDoc(doc, 1000)
+    expect(await readSiteDoc(1001)).toEqual(doc)
+  })
+
+  it('ignores a copy past the age limit', async () => {
+    await writeSiteDoc(doc, 1000)
+    expect(await readSiteDoc(1000 + SITE_DOC_MAX_AGE_SECONDS + 1)).toBeNull()
+  })
+
+  it('is gone after delete, and never stores empty settings', async () => {
+    await writeSiteDoc(doc, 1000)
+    await deleteSiteDoc()
+    expect(store.has(SITE_DOC_KEY)).toBe(false)
+    await writeSiteDoc({ ...(doc as object), settings: null } as never, 1000)
+    expect(store.size).toBe(0)
+  })
+})
