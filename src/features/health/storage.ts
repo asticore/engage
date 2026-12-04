@@ -47,7 +47,29 @@ export async function topTables(db: D1Database): Promise<{ tables: TableCount[];
 
   const capped = names.length > MAX_TABLES_COUNTED
   const counts: TableCount[] = []
-  for (const name of names.slice(0, MAX_TABLES_COUNTED)) {
+  const wanted = names.slice(0, MAX_TABLES_COUNTED)
+  const asRows = (value: unknown): number => {
+    const rows = Number(value ?? 0)
+    return Number.isFinite(rows) ? rows : 0
+  }
+
+  // One round trip for all counts. If the batch fails (or the binding has no batch), count one by one below.
+  if (typeof db.batch === 'function' && wanted.length > 0) {
+    try {
+      const results = await db.batch(wanted.map((name) => db.prepare(`SELECT COUNT(*) AS n FROM \`${name}\``)))
+      if (results.length === wanted.length) {
+        wanted.forEach((name, index) => {
+          counts.push({ name, rows: asRows((results[index]?.results?.[0] as { n?: number } | undefined)?.n) })
+        })
+        counts.sort((a, b) => b.rows - a.rows || a.name.localeCompare(b.name))
+        return { tables: counts.slice(0, TOP_TABLES_SHOWN), counted: counts.length, capped }
+      }
+    } catch {
+      // fall through to the per-table loop
+    }
+  }
+
+  for (const name of wanted) {
     try {
       const result = await db.prepare(`SELECT COUNT(*) AS n FROM \`${name}\``).all()
       const rows = Number((result.results?.[0] as { n?: number } | undefined)?.n ?? 0)
