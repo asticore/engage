@@ -1,7 +1,8 @@
 import { cache } from 'react'
 
 import { getEngine } from '@/lib/engine'
-import { memoByEpoch } from './renderMemo'
+import { isAnonymousRequest, memoByEpoch } from './renderMemo'
+import { readSiteDoc, writeSiteDoc } from './siteDoc'
 import type { Footer as FooterGlobal, Header as HeaderGlobal, SiteSetting } from '@/engage-types'
 
 /**
@@ -43,8 +44,13 @@ const loadSiteSnapshot = async (): Promise<SiteSnapshot> => {
 export const getSiteSnapshot = cache(async (): Promise<SiteSnapshot> => {
   // A failed read gives null settings: throw so memoByEpoch keeps nothing, then read directly.
   const loadChecked = async (): Promise<SiteSnapshot> => {
+    // One R2 read for anonymous visitors, else the four reads (then stored for the next visitor).
+    const anonymous = await isAnonymousRequest()
+    const stored = anonymous ? await readSiteDoc() : null
+    if (stored) return stored
     const snap = await loadSiteSnapshot()
     if (!snap.settings) throw new Error('site settings unavailable')
+    if (anonymous) await writeSiteDoc(snap)
     return snap
   }
   try {

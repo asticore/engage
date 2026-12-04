@@ -550,6 +550,7 @@ import {
   findProductVersions,
 } from '@/cms/db'
 import { auditAfterChange, auditAfterCreate, auditAfterDelete, auditGlobalAfterChange } from '@/features/security/hooks'
+import { SITE_DOC_SLUGS, deleteSiteDoc } from '@/features/speed/siteDoc'
 import type { CollectionDbOps, GlobalDbOps } from './operations'
 import type { CollectionReadEntry, GlobalReadEntry, ReadRegistry } from './read-operations'
 
@@ -836,9 +837,17 @@ export const collectionConfigs = baseCollectionConfigs.map((config) => withActiv
  * the saver), which the settings pages read for "Last changed by". The hook
  * never throws, so it cannot fail a save.
  */
-const withSettingsAudit = <T extends { hooks?: object }>(config: T): T => {
+const dropSiteDocAfterChange = async ({ doc }: { doc: unknown }): Promise<unknown> => {
+  await deleteSiteDoc()
+  return doc
+}
+
+const withSettingsAudit = <T extends { slug?: string; hooks?: object }>(config: T): T => {
   const hooks = (config.hooks ?? {}) as { afterChange?: unknown[] }
-  return { ...config, hooks: { ...hooks, afterChange: [...(hooks.afterChange ?? []), auditGlobalAfterChange] } }
+  // Globals inside the site-wide snapshot document (features/speed/siteDoc.ts) drop it when saved.
+  const dropsSiteDoc = config.slug !== undefined && SITE_DOC_SLUGS.has(config.slug)
+  const added: unknown[] = dropsSiteDoc ? [auditGlobalAfterChange, dropSiteDocAfterChange] : [auditGlobalAfterChange]
+  return { ...config, hooks: { ...hooks, afterChange: [...(hooks.afterChange ?? []), ...added] } }
 }
 
 export const globalConfigs = [DomainSettings, FaqSettings, BlogSettings, Integrations, PaymentSettings, ShippingSettings, FormSettings, SiteSettings, MemberSettings, EmailSettings, EmailTemplates, EmailBrand, EmailSchedule, GoogleConnection, ShopSettings, ShopExtraSettings, SiteDetails, SitePages, SecuritySettings,Header, Footer, BackupSettings, LanguageSettings, SeoSettings, SpeedSettings, MediaSettings, AdSettings, TemplateLibraries].map(withSettingsAudit)

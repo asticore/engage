@@ -19,7 +19,7 @@ const UNLOCK_PREFIX = 'eg_unlock_'
 
 import { currentEpoch } from './epochState'
 
-async function isAnonymous(): Promise<boolean> {
+export async function isAnonymousRequest(): Promise<boolean> {
   try {
     const { cookies } = await import('next/headers')
     const jar = await cookies()
@@ -31,7 +31,7 @@ async function isAnonymous(): Promise<boolean> {
 
 export async function memoByEpoch<T>(key: string, load: () => Promise<T>): Promise<T> {
   const epoch = currentEpoch()
-  if (epoch === undefined || !(await isAnonymous())) return load()
+  if (epoch === undefined || !(await isAnonymousRequest())) return load()
   const hit = store.get(key)
   if (hit && hit.epoch === epoch) return structuredClone(hit.value) as T
   const value = await load()

@@ -7,6 +7,7 @@ import { bumpCacheEpoch } from './epoch'
 import { requestSiteOrigin } from '@/utilities/siteOrigin'
 
 import { getSpeedSettings } from './settings'
+import { clearSnapshots, readSnapshotBucket } from './pageSnapshot'
 
 
 export type PurgeResult = {
@@ -18,6 +19,17 @@ export type PurgeResult = {
   /** Paths handed to the framework's own revalidation. */
   revalidated: string[]
   errors: string[]
+}
+
+async function clearStoredSnapshots(result: PurgeResult): Promise<void> {
+  try {
+    const { getCloudflareContext } = await import('@opennextjs/cloudflare')
+    const { env } = await getCloudflareContext({ async: true })
+    const bucket = readSnapshotBucket(env)
+    if (bucket) await clearSnapshots(bucket)
+  } catch (error) {
+    result.errors.push(`snapshots: ${String(error)}`)
+  }
 }
 
 /**
@@ -65,7 +77,12 @@ export async function purgeCache(paths: string[] | string, options: { force?: bo
   // With page caching on, every publish starts a new cache version (see epoch.ts).
   // `force` (security-relevant changes such as a password set/clear) always bumps the
   // epoch, which also orphans keyed variants (v=, m=1) that cannot be deleted by path.
-  if (force || (speed.enabled && speed.caching.pageCache)) await bumpCacheEpoch()
+  if (force || (speed.enabled && speed.caching.pageCache)) {
+    await bumpCacheEpoch()
+    // The stored R2 page copies go too, so the next visitor gets the new content, not an old copy
+    // served while the page rebuilds. Best effort: a failure leaves the epoch check to catch it.
+    await clearStoredSnapshots(result)
+  }
   if (!force && (!speed.enabled || !speed.caching.purgeOnPublish)) return result
   result.ran = true
 
