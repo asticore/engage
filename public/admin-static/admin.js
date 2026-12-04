@@ -71,7 +71,33 @@
     if (!res.ok) { document.getElementById('as-main').textContent = 'Something went wrong. Reload to try again.'; return }
     var shell = await res.json()
     drawNav(shell)
-    window.AdminStatic = { shell: shell, el: el, main: document.getElementById('as-main') }
+    // Helpers every static screen shares. Screens are plain scripts in /admin-static/screens/.
+    function api(url, options) {
+      var init = Object.assign({ credentials: 'include' }, options || {})
+      if (init.json !== undefined) {
+        init.method = init.method || 'POST'
+        init.headers = Object.assign({ 'Content-Type': 'application/json' }, init.headers || {})
+        init.body = JSON.stringify(init.json)
+        delete init.json
+      }
+      return fetch(url, init).then(function (res) {
+        return res.json().catch(function () { return {} }).then(function (body) { return { ok: res.ok, status: res.status, body: body } })
+      })
+    }
+    function card(title, nodes) {
+      return el('section', { class: 'card as-card' }, [
+        el('div', { class: 'card-header' }, [el('strong', { text: title })]),
+        el('div', { class: 'card-body' }, nodes),
+      ])
+    }
+    function notice(holder, tone, text) {
+      holder.textContent = ''
+      if (text) holder.appendChild(el('p', { class: 'as-notice as-notice--' + tone, role: 'status', text: text }))
+    }
+    function field(label, control) {
+      return el('label', { class: 'as-field' }, [el('span', { class: 'as-field__label', text: label }), control])
+    }
+    window.AdminStatic = { shell: shell, el: el, main: document.getElementById('as-main'), api: api, card: card, notice: notice, field: field }
     document.dispatchEvent(new CustomEvent('admin-static-ready', { detail: shell }))
   }
 

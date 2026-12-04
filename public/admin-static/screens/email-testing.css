@@ -1,0 +1,35 @@
+/* Email testing screen, static version. Classes are prefixed et-. Shine tokens only, so dark mode follows shine.css. */
+.et-page { max-width: 1000px; }
+.et-intro { margin: 0 0 8px; font-size: 14px; }
+.et-muted { color: var(--sh-text-muted); font-size: 13px; margin: 8px 0; }
+.et-headline { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+
+.et-card { border: var(--sh-border-width, 1px) solid var(--sh-border); border-radius: var(--sh-card-radius, var(--sh-radius)); background: var(--sh-surface); margin-bottom: 16px; padding: 12px 16px; }
+.et-card__heading { margin: 0; font-size: inherit; }
+.et-card__toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.et-card__toggle:hover .et-card__title { text-decoration: underline; }
+.et-card__toggle:focus-visible { outline: 2px solid var(--sh-primary); outline-offset: 2px; }
+.et-card__chevron { display: inline-block; width: 1em; color: var(--sh-text-muted); }
+.et-card__body { margin-top: 8px; }
+.et-card__body[hidden] { display: none; }
+
+.et-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+.et-table th, .et-table td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--sh-border); }
+.et-table th { font-weight: 600; font-size: 13px; }
+
+.et-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--sh-surface-2); color: var(--sh-text); }
+.et-badge--good { background: var(--sh-success); color: var(--sh-on-success); }
+.et-badge--missing { background: var(--sh-danger); color: var(--sh-on-danger); }
+
+.et-form { display: grid; gap: 12px; max-width: 520px; }
+.et-field { display: grid; gap: 4px; }
+.et-label { font-size: 13px; font-weight: 600; }
+.et-input { padding: 8px; font: inherit; font-size: 14px; border: 1px solid var(--sh-border); border-radius: var(--sh-input-radius, var(--sh-radius)); background: var(--sh-bg); color: var(--sh-text); max-width: 100%; box-sizing: border-box; }
+
+.et-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.et-button { padding: 8px 14px; font: inherit; font-size: 14px; border-radius: var(--sh-btn-radius, var(--sh-radius)); border: 1px solid var(--sh-primary); background: var(--sh-primary); color: var(--sh-on-primary); cursor: pointer; }
+.et-button--secondary { background: transparent; color: var(--sh-primary); }
+.et-button:disabled { opacity: .5; cursor: default; }
+
+.et-notice { padding: 8px 12px; margin: 8px 0; font-size: 14px; border-left: 3px solid var(--sh-primary); }
+.et-sms-row { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--sh-border); }

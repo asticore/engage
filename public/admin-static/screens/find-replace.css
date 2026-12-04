@@ -1,0 +1,21 @@
+/* Find and replace screen, static version. Shine tokens only. Classes are prefixed fr-. */
+.fr-page { max-width: 880px; }
+.fr-intro { margin: 0 0 16px; font-size: 14px; color: var(--sh-text-muted); }
+.fr-card { margin-bottom: 16px; padding: 16px; }
+.fr-heading { margin: 0 0 12px; font-size: 16px; font-weight: 600; color: var(--sh-text); }
+.fr-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.fr-label { font-size: 13px; font-weight: 600; color: var(--sh-text); }
+.fr-input { width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; font-size: 14px; border: 1px solid var(--sh-border); border-radius: var(--sh-radius); background: var(--sh-bg); color: var(--sh-text); }
+.fr-fieldset { margin: 0 0 12px; padding: 0; border: 0; }
+.fr-fieldset legend { margin-bottom: 6px; }
+.fr-check { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 14px; color: var(--sh-text); }
+.fr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.fr-error { margin: 0 0 16px; padding: 10px 12px; border: 1px solid var(--sh-danger); border-radius: var(--sh-radius); background: color-mix(in srgb, var(--sh-danger) 12%, transparent); color: var(--sh-danger); font-size: 14px; }
+.fr-summary { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--sh-text); }
+.fr-counts { margin: 0 0 8px; padding-left: 18px; font-size: 14px; color: var(--sh-text-muted); }
+.fr-note { margin: 8px 0; font-size: 13px; color: var(--sh-text-muted); }
+.fr-samples { margin: 8px 0 0; padding: 0; list-style: none; }
+.fr-sample { padding: 8px 0; border-top: 1px solid var(--sh-border); font-size: 13px; }
+.fr-sample-place { display: block; margin-bottom: 2px; font-size: 12px; color: var(--sh-text-muted); }
+.fr-sample-text { display: block; word-break: break-word; color: var(--sh-text); }
+.fr-mark { padding: 0 2px; border-radius: 2px; background: var(--sh-warning); color: var(--sh-on-warning); }
