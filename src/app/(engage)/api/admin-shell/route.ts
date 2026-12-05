@@ -78,6 +78,7 @@ export async function GET(): Promise<Response> {
           // Categories and Email testing are admin-only.
           categories: context.isAdmin ? { shopEnabled: Boolean(flags.ecommerce), blogEnabled: Boolean(flags.blog) } : null,
           emailTesting: context.isAdmin,
+          siteHealth: context.isAdmin,
         },
       },
       { headers: NO_STORE },
