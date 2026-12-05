@@ -221,3 +221,28 @@ describe('storedCopy', () => {
     expect(copy.headers.get('x-edge-cache')).toBeNull()
   })
 })
+
+describe('withEdgeCache 404 pages', () => {
+  beforeEach(() => resetEdgeSettingsMemo())
+  afterEach(() => {
+    delete (globalThis as { caches?: unknown }).caches
+  })
+
+  it('stores an anonymous 404 HTML page for a short time and keeps its status', async () => {
+    const cache = installCache()
+    const handler = vi.fn(async () => new Response('<html>nope</html>', { status: 404, headers: { 'Content-Type': 'text/html' } }))
+    const res = await withEdgeCache(new Request(`${BASE}/missing`), liveEnv(), ctx(), handler)
+    expect(res.status).toBe(404)
+    expect(cache.put).toHaveBeenCalledTimes(1)
+    const stored = cache.put.mock.calls[0][1] as Response
+    expect(stored.status).toBe(404)
+    expect(stored.headers.get('cache-control')).toContain('s-maxage=60')
+  })
+
+  it('does not store a 404 that sets a cookie', async () => {
+    const cache = installCache()
+    const handler = vi.fn(async () => new Response('x', { status: 404, headers: { 'Content-Type': 'text/html', 'Set-Cookie': 'a=b' } }))
+    await withEdgeCache(new Request(`${BASE}/missing`), liveEnv(), ctx(), handler)
+    expect(cache.put).not.toHaveBeenCalled()
+  })
+})

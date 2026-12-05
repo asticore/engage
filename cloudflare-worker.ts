@@ -13,6 +13,8 @@ import openNextWorker from './.open-next/worker.js'
 import { openReplicaEnv, replicaConstraint, withBookmarkCookie } from './src/features/speed/d1Replica'
 import { addTimingHeaders, envWithD1Timing, traceGlobalFetch, traceMark, startTimingMarks, type D1Timing } from './src/features/speed/d1Timing'
 import { withEdgeCache } from './src/features/speed/edgeCacheWorker'
+import { isDroppablePrefetch, prefetchSkippedResponse } from './src/features/speed/prefetchGuard'
+import { isScannerPath, scannerResponse } from './src/features/speed/scannerPaths'
 
 // Durable Object classes must stay top-level exports of the Worker entry.
 // @ts-ignore - generated at build time by opennextjs-cloudflare
@@ -52,7 +54,10 @@ export async function runScheduled(worker: OpenNextWorker, env: CronEnv, ctx: un
 
 export default {
   async fetch(request: Request, rawEnv: unknown, ctx: unknown): Promise<Response> {
+    // Bot probes (wp-login.php, .env, ...) never reach Next.js: a render costs far more CPU than a 404 needs.
+    if ((request.method === 'GET' || request.method === 'HEAD') && isScannerPath(new URL(request.url).pathname)) return scannerResponse()
     // Page views read from a nearby D1 replica when read replication is on (see d1Replica.ts).
+    if (isDroppablePrefetch(request.method, new URL(request.url).pathname, request.headers)) return prefetchSkippedResponse()
     const constraint = replicaConstraint(request)
     const handle = constraint ? openReplicaEnv(rawEnv, constraint) : null
     const env = handle ? handle.env : rawEnv
