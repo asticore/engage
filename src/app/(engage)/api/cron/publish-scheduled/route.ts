@@ -6,6 +6,7 @@ import { CRON_JOBS } from '@/features/cron/registry'
 import { JOB_RUNNERS } from '@/features/cron/jobs'
 import { listDisabledJobs } from '@/features/cron/jobState'
 import { isHourlyTick } from '@/features/cron/model'
+import { checkGates } from '@/features/cron/gate'
 import { runJob } from '@/features/cron/runJob'
 
 export const dynamic = 'force-dynamic'
@@ -68,9 +69,14 @@ async function handleCronRequest(request: Request): Promise<Response> {
     const hourly = isHourlyTick(now)
     const ctx = { engine, env, db, now }
     const disabled = await listDisabledJobs(env.D1)
+    // A job whose cheap SQL check proves it has nothing to do is recorded as a quick run without loading its code.
+    // Only 'idle' skips; 'work' and 'unknown' run the job as before.
+    const gates = await checkGates(env.D1, now)
 
     // Scheduled publishing first: it is also the heartbeat, and a failure here stops the tick.
-    const scheduled = await runJob('schedules', () => JOB_RUNNERS.schedules(ctx))
+    const scheduled = await runJob('schedules', () =>
+      gates.schedules === 'idle' ? Promise.resolve({ published: [], unpublished: [], failed: [], skipped: [] }) : JOB_RUNNERS.schedules(ctx),
+    )
     if (scheduled.status !== 'ok') {
       return NextResponse.json({ error: 'Internal server error' }, { status: 500, headers: { 'Cache-Control': 'no-store' } })
     }
@@ -79,7 +85,8 @@ async function handleCronRequest(request: Request): Promise<Response> {
       if (job.source !== 'cron' || job.name === 'schedules') continue
       const runner = JOB_RUNNERS[job.name]
       if (!runner) continue
-      await runJob(job.name, () => runner(ctx), { due: !disabled.has(job.name) && (job.schedule === 'every 5 minutes' || hourly) })
+      const idle = gates[job.name] === 'idle'
+      await runJob(job.name, () => (idle ? Promise.resolve(null) : runner(ctx)), { due: !disabled.has(job.name) && (job.schedule === 'every 5 minutes' || hourly) })
     }
 
     return NextResponse.json(scheduled.value, {

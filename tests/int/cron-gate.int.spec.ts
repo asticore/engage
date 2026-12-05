@@ -1,0 +1,109 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+import { GATES, checkGates, combine, type GateDb } from '@/features/cron/gate'
+
+type Answer = Record<string, unknown> | null | Error
+
+/** Fake D1: the first answer whose key appears in the SQL is returned (or thrown). */
+const fakeDb = (answers: Record<string, Answer>): GateDb => ({
+  prepare(sql: string) {
+    return {
+      bind() {
+        return {
+          async first<T>() {
+            const key = Object.keys(answers).find((k) => sql.includes(k))
+            const answer = key ? answers[key] : null
+            if (answer instanceof Error) throw answer
+            return answer as T | null
+          },
+        }
+      },
+    }
+  },
+})
+
+const NOW = new Date('2026-12-05T12:30:00Z')
+const HOURLY = new Date('2026-12-05T13:02:00Z')
+const row = { x: 1 }
+const noTable = (t: string) => new Error(`D1_ERROR: no such table: ${t}`)
+
+describe('combine', () => {
+  it('lets work win, then unknown, otherwise idle', () => {
+    expect(combine(['idle', 'idle'])).toBe('idle')
+    expect(combine(['idle', 'unknown'])).toBe('unknown')
+    expect(combine(['unknown', 'work', 'idle'])).toBe('work')
+  })
+})
+
+describe('schedules gate', () => {
+  const quiet: Record<string, Answer> = { eg_scheduled_publishes: null, eg_releases: null, eg_approval_workflows: null }
+  it('is idle only when no publish, release or overdue-review work exists', async () => {
+    expect(await GATES.schedules(fakeDb(quiet), NOW)).toBe('idle')
+  })
+  it('has work for a due publish, a due release, or an active workflow with a due-days limit', async () => {
+    expect(await GATES.schedules(fakeDb({ ...quiet, eg_scheduled_publishes: row }), NOW)).toBe('work')
+    expect(await GATES.schedules(fakeDb({ ...quiet, eg_releases: row }), NOW)).toBe('work')
+    expect(await GATES.schedules(fakeDb({ ...quiet, eg_approval_workflows: row }), NOW)).toBe('work')
+  })
+  it('treats a releases table that was never created as idle, but any other failure as unknown', async () => {
+    expect(await GATES.schedules(fakeDb({ ...quiet, eg_releases: noTable('eg_releases') }), NOW)).toBe('idle')
+    expect(await GATES.schedules(fakeDb({ ...quiet, eg_releases: new Error('D1 is down') }), NOW)).toBe('unknown')
+    expect(await GATES.schedules(fakeDb({ ...quiet, eg_scheduled_publishes: noTable('eg_scheduled_publishes') }), NOW)).toBe('unknown')
+  })
+})
+
+describe('webhook-deliveries gate', () => {
+  it('is idle with nothing pending and due, and runs on the hourly tick for the log trim', async () => {
+    expect(await GATES['webhook-deliveries'](fakeDb({ eg_webhook_deliveries: null }), NOW)).toBe('idle')
+    expect(await GATES['webhook-deliveries'](fakeDb({ eg_webhook_deliveries: row }), NOW)).toBe('work')
+    expect(await GATES['webhook-deliveries'](fakeDb({ eg_webhook_deliveries: null }), HOURLY)).toBe('work')
+    expect(await GATES['webhook-deliveries'](fakeDb({ eg_webhook_deliveries: new Error('x') }), NOW)).toBe('unknown')
+  })
+})
+
+describe('gcal-sync gate', () => {
+  const cfg = (o: Record<string, unknown>) => fakeDb({ eg_gcal_config: { enabled: 1, last_run_at: '2026-12-05T12:00:00Z', interval_min: 15, ...o } })
+  it('is idle when off, never configured, or inside the interval', async () => {
+    expect(await GATES['gcal-sync'](cfg({ enabled: 0 }), NOW)).toBe('idle')
+    expect(await GATES['gcal-sync'](fakeDb({ eg_gcal_config: null }), NOW)).toBe('idle')
+    expect(await GATES['gcal-sync'](fakeDb({ eg_gcal_config: noTable('eg_gcal_config') }), NOW)).toBe('idle')
+    expect(await GATES['gcal-sync'](cfg({ last_run_at: '2026-12-05T12:20:00Z' }), NOW)).toBe('idle')
+  })
+  it('has work when never run or the interval (less 30 s) has passed, and unknown on bad data', async () => {
+    expect(await GATES['gcal-sync'](cfg({ last_run_at: null }), NOW)).toBe('work')
+    expect(await GATES['gcal-sync'](cfg({ last_run_at: '2026-12-05T12:15:30Z' }), NOW)).toBe('work')
+    expect(await GATES['gcal-sync'](cfg({ last_run_at: 'garbage' }), NOW)).toBe('unknown')
+    expect(await GATES['gcal-sync'](fakeDb({ eg_gcal_config: new Error('boom') }), NOW)).toBe('unknown')
+  })
+})
+
+describe('pagespeed gate', () => {
+  it('is idle with an empty queue and has work (or clean-up) with any row', async () => {
+    expect(await GATES.pagespeed(fakeDb({ eg_pagespeed_queue: null }), NOW)).toBe('idle')
+    expect(await GATES.pagespeed(fakeDb({ eg_pagespeed_queue: row }), NOW)).toBe('work')
+    expect(await GATES.pagespeed(fakeDb({ eg_pagespeed_queue: noTable('eg_pagespeed_queue') }), NOW)).toBe('unknown')
+  })
+})
+
+describe('checkGates', () => {
+  it('returns nothing without a database, and unknown for a throwing gate', async () => {
+    expect(await checkGates(null, NOW)).toEqual({})
+    const broken: GateDb = {
+      prepare() {
+        throw new Error('no prepare')
+      },
+    }
+    const result = await checkGates(broken, NOW)
+    expect(Object.values(result).every((g) => g === 'unknown')).toBe(true)
+    expect(Object.keys(result).sort()).toEqual(Object.keys(GATES).sort())
+  })
+  it('is used by the cron route, which skips a job only on idle', () => {
+    const route = readFileSync(join(process.cwd(), 'src/app/(engage)/api/cron/publish-scheduled/route.ts'), 'utf8')
+    expect(route).toContain('checkGates')
+    expect(route).toContain("gates.schedules === 'idle'")
+    expect(route).toContain("gates[job.name] === 'idle'")
+  })
+})
