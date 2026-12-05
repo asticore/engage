@@ -5,6 +5,7 @@ import { Hamburger, Link, NavGroup, useNav } from '@/engine/ui'
 import { usePathname } from 'next/navigation'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { NAV_GROUP_KEYS } from '@/admin/i18n/navKeys'
+import { staticScreenHref } from '@/admin/adminRoute/staticScreens'
 
 const baseClass = 'nav'
 
@@ -77,6 +78,16 @@ export const AdminNavClient: React.FC<{
         <div className={`${baseClass}__link`} id={entity.id} key={entityKey}>
           {label}
         </div>
+      )
+    }
+
+    // A screen with a static version opens that file (a plain page load, not a Next route).
+    const staticHref = entity.slug === 'seo-audit' ? staticScreenHref('/seo-audit') : null
+    if (staticHref) {
+      return (
+        <a className={`${baseClass}__link`} href={staticHref} id={entity.id} key={entityKey}>
+          {label}
+        </a>
       )
     }
 

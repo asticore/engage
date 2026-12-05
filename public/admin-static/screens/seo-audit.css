@@ -1,0 +1,326 @@
+/* SEO audit screen, static version. Classes are prefixed sa-. Shine tokens only, so dark mode follows data-theme through shine.css. */
+
+.sa-hidden-banner {
+  margin: 16px 16px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--sh-warning);
+  border-radius: var(--sh-radius);
+  background: color-mix(in srgb, var(--sh-warning) 12%, transparent);
+  color: var(--sh-text);
+  font-size: 14px;
+}
+
+.sa-page {
+  padding: 16px;
+  max-width: 1100px;
+  box-sizing: border-box;
+  color: var(--sh-text);
+}
+
+.sa-header {
+  margin-bottom: 16px;
+}
+
+.sa-title-main {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--sh-text);
+}
+
+.sa-intro {
+  margin: 0;
+  font-size: 14px;
+  color: var(--sh-text-muted);
+}
+
+.sa-muted {
+  color: var(--sh-text-muted);
+  font-size: 13px;
+}
+
+.sa-alert {
+  padding: 12px;
+  border: 1px solid var(--sh-danger);
+  border-radius: var(--sh-radius);
+  color: var(--sh-danger);
+}
+
+.sa-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.sa-tile {
+  padding: 12px;
+  border: 1px solid var(--sh-border);
+  border-radius: var(--sh-radius);
+  background: var(--sh-surface);
+}
+
+.sa-tile__value {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--sh-text);
+}
+
+.sa-tile__label {
+  font-size: 12px;
+  color: var(--sh-text-muted);
+}
+
+/* Collapsible filters card (the static stand-in for CollapsibleCard). */
+.sa-collapse {
+  margin-bottom: 16px;
+  border: 1px solid var(--sh-border);
+  border-radius: var(--sh-radius);
+  background: var(--sh-surface);
+}
+
+.sa-collapse__heading {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sa-collapse__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  color: var(--sh-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sa-collapse__body {
+  padding: 0 16px 16px;
+}
+
+.sa-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.sa-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--sh-text);
+}
+
+.sa-field__label {
+  color: var(--sh-text-muted);
+}
+
+.sa-field select,
+.sa-field input {
+  padding: 6px 8px;
+  border: 1px solid var(--sh-border);
+  border-radius: var(--sh-radius);
+  font: inherit;
+  background: var(--sh-bg);
+  color: var(--sh-text);
+}
+
+.sa-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--sh-text);
+}
+
+.sa-results {
+  margin-top: 16px;
+}
+
+.sa-results__heading {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sh-text);
+}
+
+.sa-table-wrap {
+  overflow-x: auto;
+}
+
+.sa-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  color: var(--sh-text);
+}
+
+.sa-table th,
+.sa-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--sh-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.sa-row {
+  cursor: pointer;
+}
+
+.sa-row:hover {
+  background: var(--sh-surface-2);
+}
+
+.sa-title {
+  font-weight: 600;
+  color: var(--sh-text);
+}
+
+.sa-slug {
+  font-size: 12px;
+  color: var(--sh-text-muted);
+}
+
+.sa-missing {
+  color: var(--sh-warning);
+  font-weight: 600;
+}
+
+.sa-problems {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+}
+
+/* Shape as well as colour: good is a circle, ok a diamond, bad a square. */
+.sa-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sh-text-muted);
+}
+
+.sa-dot--good {
+  background: var(--sh-success);
+}
+
+.sa-dot--ok {
+  background: var(--sh-warning);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.sa-dot--bad {
+  background: var(--sh-danger);
+  border-radius: 2px;
+}
+
+.sa-dot--info {
+  background: var(--sh-text-muted);
+}
+
+.sa-edit-input,
+.sa-edit-area {
+  width: 100%;
+  min-width: 140px;
+  padding: 4px 6px;
+  border: 1px solid var(--sh-border);
+  border-radius: var(--sh-radius);
+  font: inherit;
+  background: var(--sh-bg);
+  color: var(--sh-text);
+  box-sizing: border-box;
+}
+
+.sa-edit-area {
+  min-height: 52px;
+  resize: vertical;
+}
+
+.sa-edit-changed {
+  outline: 2px solid var(--sh-success);
+  outline-offset: -1px;
+}
+
+.sa-savebar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+
+.sa-savebar button {
+  padding: 6px 12px;
+  border-radius: var(--sh-radius);
+  border: 1px solid var(--sh-border);
+  background: var(--sh-surface);
+  color: var(--sh-text);
+  cursor: pointer;
+  font: inherit;
+}
+
+.sa-savebar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sa-orphan {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--sh-radius);
+  background: color-mix(in srgb, var(--sh-warning) 15%, transparent);
+  color: var(--sh-text);
+  font-size: 12px;
+}
+
+.sa-suggestions {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 12px;
+}
+
+.sa-error-text {
+  color: var(--sh-danger);
+  font-size: 12px;
+}
+
+.sa-sitewide__list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.sa-sitewide__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--sh-text);
+}
+
+/* Marks a finding as SEO or Accessibility. */
+.sa-kind {
+  display: inline-block;
+  padding: 0 0.4em;
+  border-radius: 0.6em;
+  font-size: 0.75em;
+  font-weight: 600;
+  background: var(--sh-surface-2);
+  color: var(--sh-text);
+}
+
+.sa-kind--accessibility {
+  background: color-mix(in srgb, var(--sh-info) 15%, transparent);
+  color: var(--sh-info);
+}

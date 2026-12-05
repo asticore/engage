@@ -7,6 +7,7 @@ import { resolvePermittedNavGroups } from '@/components/admin/nav/resolveNavGrou
 import { applyNavLayout } from '@/features/adminNav/navLayout'
 import { readNavLayout } from '@/features/adminNav/store'
 import { FIND_REPLACE_COLLECTIONS } from '@/features/editScreens/findReplace'
+import { AUDIT_COLLECTIONS } from '@/features/seo/audit'
 import { siteNameOf } from '@/features/brand/siteName'
 import { getAdminRoot } from '@/features/security/settings'
 
@@ -50,6 +51,8 @@ export async function GET(): Promise<Response> {
     const canUpdate = context.can as unknown as (resource: string, action: string) => boolean
     const findReplaceLabels: Record<string, string> = { pages: 'Pages', posts: 'Blog', products: 'Products', events: 'Events' }
     const findReplacePlaces = FIND_REPLACE_COLLECTIONS.filter((key) => context.isAdmin || canUpdate(key, 'update')).map((key) => ({ key, label: findReplaceLabels[key] ?? key }))
+    // SEO audit: the audited places this role may read (anyone who can read one may open it).
+    const seoAuditPlaces = AUDIT_COLLECTIONS.filter((key) => context.isAdmin || canUpdate(key, 'read'))
     const groups = applyNavLayout(permittedGroups, navLayout, false).map((group) => ({
       label: group.label,
       entities: group.entities.map(({ hidden: _hidden, ...entity }) => entity),
@@ -81,6 +84,7 @@ export async function GET(): Promise<Response> {
           categories: context.isAdmin ? { shopEnabled: Boolean(flags.ecommerce), blogEnabled: Boolean(flags.blog) } : null,
           emailTesting: context.isAdmin,
           siteHealth: context.isAdmin,
+          seoAudit: seoAuditPlaces.length ? seoAuditPlaces : null,
         },
       },
       { headers: NO_STORE },

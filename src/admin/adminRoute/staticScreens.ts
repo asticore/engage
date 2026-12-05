@@ -9,6 +9,7 @@ const STATIC_SCREEN_PATHS: Record<string, string> = {
   '/categories': '/admin-static/categories',
   '/email-testing': '/admin-static/email-testing',
   '/site-health': '/admin-static/site-health',
+  '/seo-audit': '/admin-static/seo-audit',
 }
 
 /** The static address for an admin-relative path, or null when the screen has no static version. */
