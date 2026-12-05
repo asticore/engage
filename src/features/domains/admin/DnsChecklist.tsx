@@ -12,6 +12,7 @@ import { dnsChecklistFor, dnsHintFor, type ChecklistDomain } from '@/features/do
 export function DnsChecklist() {
   const [domains, setDomains] = useState<ChecklistDomain[] | null>(null)
   const [configured, setConfigured] = useState(false)
+  const [setupHref, setSetupHref] = useState('')
   const [messages, setMessages] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState<string | null>(null)
   const t = useAdminT()
@@ -20,10 +21,11 @@ export function DnsChecklist() {
     let alive = true
     fetch('/api/admin-domain-list', { credentials: 'include' })
       .then((response) => (response.ok ? response.json() : null))
-      .then((json: { domains?: ChecklistDomain[]; attachConfigured?: boolean } | null) => {
+      .then((json: { domains?: ChecklistDomain[]; attachConfigured?: boolean; setupHref?: string } | null) => {
         if (!alive) return
         setDomains(json?.domains ?? [])
         setConfigured(Boolean(json?.attachConfigured))
+        setSetupHref(json?.setupHref ?? '')
       })
       .catch(() => {
         if (alive) setDomains([])
@@ -104,6 +106,9 @@ export function DnsChecklist() {
               </button>
             </div>
           )}
+          {domain.status !== 'disabled' && !domain.isPrimary && setupHref ? (
+            <a href={`${setupHref}?site=${encodeURIComponent(domain.host)}`}>Set up this website with the guided questions</a>
+          ) : null}
           {messages[domain.host] ? <span role="status">{messages[domain.host]}</span> : null}
         </div>
       ))}

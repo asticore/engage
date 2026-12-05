@@ -1,6 +1,7 @@
 import { getEngine } from '@/lib/engine'
 
 import { parseSavedPrompts, type SavedPrompt } from '../blogBuilder/savedPrompts'
+import { readGeminiKey } from './gemini'
 import { AI_BUILDER_MODELS, AI_PROVIDERS, isAllowedBuilderModel, type AiProvider } from './models'
 
 /**
@@ -9,6 +10,7 @@ import { AI_BUILDER_MODELS, AI_PROVIDERS, isAllowedBuilderModel, type AiProvider
  * returns a key to anything that is not this server code.
  */
 export async function readAiKey(provider: AiProvider): Promise<string | null> {
+  if (provider === 'gemini') return readGeminiKey().catch((): null => null)
   const engine = await getEngine()
   const integrations = (await engine
     .findGlobal({ slug: 'integrations', depth: 0, overrideAccess: true })
@@ -48,6 +50,7 @@ export async function readBuilderSettings(): Promise<{
     models: {
       claude: isAllowedBuilderModel('claude', claude) ? claude : AI_BUILDER_MODELS.claude,
       openai: isAllowedBuilderModel('openai', openai) ? openai : AI_BUILDER_MODELS.openai,
+      gemini: AI_BUILDER_MODELS.gemini,
     },
     capUsd: Number.isFinite(cap) && cap > 0 ? cap : 0,
     brandVoice: voice,

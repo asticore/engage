@@ -30,7 +30,8 @@ describe('setup wizard rules', () => {
 
   it('needs at least one AI provider', () => {
     expect(stepBlockers('connections', {})).not.toEqual([])
-    expect(stepBlockers('connections', { connections: { ai: ['gemini'] } })).toEqual([])
+    expect(stepBlockers('connections', { connections: { ai: ['gemini'] } })).toEqual(['Connect GitHub.', 'Connect Cloudflare.'])
+    expect(stepBlockers('connections', { connections: { ai: ['gemini'], github: true, cloudflare: true } })).toEqual([])
   })
 
   it('accepts liked examples when there is no reference website', () => {
@@ -78,5 +79,17 @@ describe('page plan clean-up', () => {
   it('reads a json array out of a chatty reply', () => {
     expect(parsePlanReply('Here: [{"title":"Shop"}] done')).toEqual([{ slug: 'shop', title: 'Shop' }])
     expect(parsePlanReply('no json')).toEqual([])
+  })
+})
+
+describe('buildOrder', () => {
+  it('puts parents before children and keeps other order', async () => {
+    const { buildOrder } = await import('@/features/setup/wizard')
+    const out = buildOrder([
+      { slug: 'team', title: 'Team', parent: 'about' },
+      { slug: 'home', title: 'Home' },
+      { slug: 'about', title: 'About' },
+    ])
+    expect(out.map((p) => p.slug)).toEqual(['home', 'about', 'team'])
   })
 })

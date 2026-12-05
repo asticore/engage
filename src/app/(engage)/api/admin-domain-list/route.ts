@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 
 import { getAdminContext } from '@/admin/auth'
 import { getEngine } from '@/lib/engine'
+import { adminHref } from '@/features/security/adminPath'
+import { getAdminRoot } from '@/features/security/settings'
 import { attachConfigured } from '@/features/domains/cloudflareAttach'
 
 export const dynamic = 'force-dynamic'
@@ -29,5 +31,6 @@ export async function GET(): Promise<Response> {
       isPrimary: Boolean(row.isPrimary),
     }))
   const integrations = await engine.findGlobal({ slug: 'integrations', depth: 0, overrideAccess: true }).catch((): null => null)
-  return NextResponse.json({ domains, attachConfigured: attachConfigured(integrations) })
+  const setupHref = adminHref('/setup', await getAdminRoot().catch((): undefined => undefined))
+  return NextResponse.json({ domains, attachConfigured: attachConfigured(integrations), setupHref })
 }

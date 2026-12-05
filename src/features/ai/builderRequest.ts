@@ -8,7 +8,7 @@
 import { buildGuide, type BuilderMode, type GuideContext } from './builderGuide'
 import { cleanText, extractJson } from './builderValidate'
 import type { AiChatMessage } from './client'
-import { isAllowedBuilderModel, type AiProvider } from './models'
+import { AI_PROVIDER_NAMES, isAllowedBuilderModel, type AiProvider } from './models'
 
 export const BUILDER_REQUEST_LIMITS = {
   briefChars: 4000,
@@ -29,7 +29,7 @@ export const BUILDER_REQUEST_LIMITS = {
   totalChars: 70_000,
 }
 
-export const BUILDER_PROVIDER_LABELS: Record<AiProvider, string> = { claude: 'Claude', openai: 'OpenAI' }
+export const BUILDER_PROVIDER_LABELS: Record<AiProvider, string> = AI_PROVIDER_NAMES
 
 export type BuilderAction = 'plan' | 'build' | 'explain'
 
@@ -57,7 +57,7 @@ export type ParsedRequest = { ok: true; value: BuilderRequest } | { ok: false; e
 
 const isPlain = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 
-const PROVIDERS: readonly AiProvider[] = ['claude', 'openai']
+const PROVIDERS: readonly AiProvider[] = ['claude', 'openai', 'gemini']
 const MODES: readonly BuilderMode[] = ['section', 'page', 'edit']
 const ACTIONS: readonly BuilderAction[] = ['plan', 'build', 'explain']
 
@@ -66,7 +66,7 @@ export function parseBuilderRequest(body: unknown): ParsedRequest {
   if (!isPlain(body)) return { ok: false, error: 'Send JSON with an action, a provider, a mode and a brief.' }
   const { action, provider, mode } = body
   if (!ACTIONS.includes(action as BuilderAction)) return { ok: false, error: 'Choose plan, build or explain.' }
-  if (!PROVIDERS.includes(provider as AiProvider)) return { ok: false, error: 'Choose Claude or OpenAI.' }
+  if (!PROVIDERS.includes(provider as AiProvider)) return { ok: false, error: 'Choose Claude, OpenAI or Google Gemini.' }
   if (!MODES.includes(mode as BuilderMode)) return { ok: false, error: 'Choose a section, a page or an edit.' }
 
   if (typeof body.brief !== 'string') return { ok: false, error: 'Describe what to build.' }

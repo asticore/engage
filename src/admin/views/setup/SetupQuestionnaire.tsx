@@ -39,6 +39,8 @@ type Props = {
   /** The flags as saved now, so Apply keeps every switch the owner already made. */
   currentFlags: Partial<FeatureFlags>
   onClose: () => void
+  /** Used by the one-time setup page: called with the saved answers instead of refreshing the dashboard. */
+  onDone?: (answers: SetupAnswers) => void
 }
 
 /**
@@ -46,7 +48,7 @@ type Props = {
  * Apply saves the ticked sections and the answers in one request; Skip saves only "skipped".
  * Escape closes without saving, so it is offered again on the next visit.
  */
-export function SetupQuestionnaire({ currentFlags, onClose }: Props) {
+export function SetupQuestionnaire({ currentFlags, onClose, onDone }: Props) {
   const t = useAdminT()
   const router = useRouter()
   const titleId = useId()
@@ -139,14 +141,15 @@ export function SetupQuestionnaire({ currentFlags, onClose }: Props) {
           return
         }
         onClose()
-        router.refresh()
+        if (onDone && mode === 'apply') onDone(answers)
+        else router.refresh()
       } catch {
         setError(t(key('errorGeneric')))
       } finally {
         setBusy(null)
       }
     },
-    [answers, currentFlags, onClose, router, selected, t],
+    [answers, currentFlags, onClose, onDone, router, selected, t],
   )
 
   const setAnswer = <K extends keyof SetupAnswers>(name: K, value: SetupAnswers[K]): void => {

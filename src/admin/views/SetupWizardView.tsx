@@ -5,6 +5,9 @@ import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import { flowOf, readSetup } from '@/features/setup/wizardStore'
 import { stepsFor } from '@/features/setup/wizard'
+import { readFeatureFlags } from '@/components/admin/shared/resolveEntities'
+import { getEngine } from '@/lib/engine'
+import type { FeatureFlags } from '@/features/registry'
 import { SetupWizardClient } from './SetupWizardClient.nossr'
 
 /**
@@ -22,6 +25,7 @@ export async function SetupWizardView(props: { searchParams?: Record<string, unk
   const row = await readSetup(scope).catch((): null => null)
   if (row?.status === 'complete') redirect(adminHref('', root))
 
+  const currentFlags = await getEngine().then((engine) => readFeatureFlags(engine)).catch((): Partial<FeatureFlags> => ({}))
   const user = context.user as { id: number | string; email?: string }
   return (
     <SetupWizardClient
@@ -31,6 +35,7 @@ export async function SetupWizardView(props: { searchParams?: Record<string, unk
       userId={user.id}
       email={user.email ?? ''}
       dashboardHref={adminHref('', root)}
+      currentFlags={currentFlags}
     />
   )
 }

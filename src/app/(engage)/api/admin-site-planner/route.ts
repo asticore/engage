@@ -162,7 +162,7 @@ export async function POST(request: Request): Promise<Response> {
   if (body.action !== 'sections' && idea.length < 10) return json({ error: 'Describe the site in a sentence or two first.' }, 400)
 
   const provider = await pickProvider()
-  if (!provider) return json({ error: 'No Claude or OpenAI API key is set in Integrations.' }, 400)
+  if (!provider) return json({ error: 'No AI API key (Claude, OpenAI or Google Gemini) is set in Integrations.' }, 400)
   const settings = await readBuilderSettings()
   const before = await readUsageSummary(settings.capUsd)
   if (before.capReached) return json({ error: `The monthly Build with AI spend cap ($${before.capUsd.toFixed(2)}) has been reached. Raise or clear the cap in Integrations to continue.`, code: 'cap_reached' }, 429)

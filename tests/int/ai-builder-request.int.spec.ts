@@ -30,7 +30,7 @@ describe('parsing a builder request', () => {
 
   it('rejects unknown action, provider and mode', () => {
     expect(parseBuilderRequest({ ...valid, action: 'delete' })).toMatchObject({ ok: false })
-    expect(parseBuilderRequest({ ...valid, provider: 'gemini' })).toMatchObject({ ok: false })
+    expect(parseBuilderRequest({ ...valid, provider: 'mistral' })).toMatchObject({ ok: false })
     expect(parseBuilderRequest({ ...valid, mode: 'site' })).toMatchObject({ ok: false })
   })
 

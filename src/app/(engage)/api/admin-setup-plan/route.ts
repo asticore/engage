@@ -2,9 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { getAdminContext } from '@/admin/auth'
 import { callAi } from '@/features/ai/client'
-import { callGemini, readGeminiKey } from '@/features/ai/gemini'
 import { readAiKey } from '@/features/ai/keys'
-import { AI_BUILDER_MODELS, type AiProvider } from '@/features/ai/models'
+import { AI_BUILDER_MODELS, AI_PROVIDERS } from '@/features/ai/models'
 import { adminRequestRefusal } from '@/features/forms/origin'
 import { fallbackPlan, parsePlanReply, type WizardState } from '@/features/setup/wizard'
 import { readSetup, saveSetup } from '@/features/setup/wizardStore'
@@ -44,25 +43,11 @@ export async function POST(request: NextRequest): Promise<Response> {
     const system =
       'You plan website page hierarchies. Reply with ONLY a JSON array of {"title","slug","parent"} objects (parent is another slug or omitted). 4 to 15 pages, a home page first. Titles only, no content.'
     const prompt = `Plan the pages for this site:\n${briefOf(state)}`
-    const geminiKey = await readGeminiKey().catch((): null => null)
-    if (geminiKey) {
-      const parsed = parsePlanReply(await callGemini({ prompt, system }, { apiKey: geminiKey }).catch((): string => ''))
-      if (parsed.length > 0) {
-        pages = parsed
-        source = 'ai'
-      }
-    }
-    for (const provider of source === 'ai' ? [] : (['claude', 'openai'] as AiProvider[])) {
+    for (const provider of AI_PROVIDERS) {
       const key = await readAiKey(provider).catch((): null => null)
       if (!key) continue
       const reply = await callAi(
-        {
-          provider,
-          model: AI_BUILDER_MODELS[provider],
-          maxTokens: 1200,
-          system,
-          prompt,
-        },
+        { provider, model: AI_BUILDER_MODELS[provider], maxTokens: 1200, system, prompt },
         { apiKey: key, timeoutMs: 25000 },
       ).catch((): string => '')
       const parsed = parsePlanReply(reply)
