@@ -115,3 +115,15 @@ describe('alt text', () => {
     expect(text).toBe('Sailboats in a marina')
   })
 })
+
+describe('gemini provider', () => {
+  it('builds a request with the picture and reads text and usage', async () => {
+    const { buildGeminiRequest, extractText, extractUsage } = await import('@/features/ai/client')
+    const body = buildGeminiRequest({ provider: 'gemini', prompt: 'hi', system: 's', image: { data: new Uint8Array([1, 2]), mimeType: 'image/png' } }) as { contents: { parts: unknown[] }[]; systemInstruction: unknown }
+    expect(body.contents[0].parts).toHaveLength(2)
+    expect(body.systemInstruction).toBeTruthy()
+    const reply = { candidates: [{ content: { parts: [{ text: ' ok ' }] } }], usageMetadata: { promptTokenCount: 3, candidatesTokenCount: 4 } }
+    expect(extractText('gemini', reply)).toBe('ok')
+    expect(extractUsage('gemini', reply)).toEqual({ inputTokens: 3, outputTokens: 4 })
+  })
+})

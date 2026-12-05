@@ -8,7 +8,7 @@
  */
 
 import { createSseParser, createStreamAccumulator, parseProviderEvent } from './streamParse'
-import { AI_MODELS, AI_TIMEOUT_MS, ANTHROPIC_URL, ANTHROPIC_VERSION, OPENAI_URL, type AiProvider } from './models'
+import { AI_MODELS, AI_PROVIDER_NAMES, AI_TIMEOUT_MS, ANTHROPIC_URL, ANTHROPIC_VERSION, GEMINI_URL, OPENAI_URL, type AiProvider } from './models'
 
 export type AiImage = { data: Uint8Array; mimeType: string }
 
@@ -108,7 +108,27 @@ export function buildOpenAiRequest(args: CallAiArgs): ChatRequestBody {
   return body
 }
 
-/** Pulls the text out of either provider's response. Returns '' when there is none. */
+/** The request body for Google's generateContent API. Pure. Messages map to user and model turns. */
+export function buildGeminiRequest(args: CallAiArgs): Record<string, unknown> {
+  const contents = args.messages
+    ? args.messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }))
+    : [
+        {
+          role: 'user',
+          parts: [
+            ...(args.image ? [{ inline_data: { mime_type: args.image.mimeType, data: base64(args.image.data) } }] : []),
+            { text: args.prompt ?? '' },
+          ],
+        },
+      ]
+  return {
+    ...(args.system ? { systemInstruction: { parts: [{ text: args.system }] } } : {}),
+    contents,
+    generationConfig: { maxOutputTokens: args.maxTokens ?? 200, ...(args.temperature !== undefined ? { temperature: args.temperature } : {}) },
+  }
+}
+
+/** Pulls the text out of any provider's response. Returns '' when there is none. */
 export function extractText(provider: AiProvider, body: unknown): string {
   if (!body || typeof body !== 'object') return ''
   if (provider === 'claude') {
@@ -118,6 +138,10 @@ export function extractText(provider: AiProvider, body: unknown): string {
       .map((block) => (block && typeof block === 'object' && (block as { type?: unknown }).type === 'text' ? String((block as { text?: unknown }).text ?? '') : ''))
       .join('')
       .trim()
+  }
+  if (provider === 'gemini') {
+    const parts = (body as { candidates?: { content?: { parts?: { text?: unknown }[] } }[] }).candidates?.[0]?.content?.parts
+    return Array.isArray(parts) ? parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('').trim() : ''
   }
   const choices = (body as { choices?: unknown }).choices
   if (!Array.isArray(choices) || !choices[0] || typeof choices[0] !== 'object') return ''
@@ -130,6 +154,11 @@ export type AiUsage = { inputTokens: number; outputTokens: number }
 /** Token counts the provider reported, or null when the response carries none. */
 export function extractUsage(provider: AiProvider, body: unknown): AiUsage | null {
   if (!body || typeof body !== 'object') return null
+  if (provider === 'gemini') {
+    const meta = (body as { usageMetadata?: { promptTokenCount?: unknown; candidatesTokenCount?: unknown } }).usageMetadata
+    if (typeof meta?.promptTokenCount !== 'number' || typeof meta?.candidatesTokenCount !== 'number') return null
+    return { inputTokens: Math.max(0, Math.round(meta.promptTokenCount)), outputTokens: Math.max(0, Math.round(meta.candidatesTokenCount)) }
+  }
   const usage = (body as { usage?: unknown }).usage
   if (!usage || typeof usage !== 'object') return null
   const u = usage as Record<string, unknown>
@@ -141,7 +170,7 @@ export function extractUsage(provider: AiProvider, body: unknown): AiUsage | nul
 
 /** Maps an HTTP status to a message the admin can act on. */
 export function messageForStatus(provider: AiProvider, status: number): string {
-  const name = provider === 'claude' ? 'Claude' : 'OpenAI'
+  const name = AI_PROVIDER_NAMES[provider]
   if (status === 401 || status === 403) return `${name} rejected the API key. Check it in Integrations.`
   if (status === 429) return `${name} rate limit reached. Wait a minute and try again.`
   if (status === 400 || status === 413 || status === 415) return `${name} could not read this picture.`
@@ -160,7 +189,7 @@ export async function callAi(args: CallAiArgs, options: CallAiOptions): Promise<
 /** Like callAi, and also returns the provider's token counts (null when it sent none). */
 export async function callAiDetailed(args: CallAiArgs, options: CallAiOptions): Promise<{ text: string; usage: AiUsage | null }> {
   if (!options.apiKey) {
-    throw new AiError(`No ${args.provider === 'claude' ? 'Claude' : 'OpenAI'} API key is set in Integrations.`)
+    throw new AiError(`No ${AI_PROVIDER_NAMES[args.provider]} API key is set in Integrations.`)
   }
 
   const fetchImpl = options.fetch ?? fetch
@@ -168,7 +197,13 @@ export async function callAiDetailed(args: CallAiArgs, options: CallAiOptions): 
   const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? AI_TIMEOUT_MS)
 
   const request =
-    args.provider === 'claude'
+    args.provider === 'gemini'
+      ? {
+          url: GEMINI_URL(args.model ?? AI_MODELS.gemini),
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': options.apiKey },
+          body: buildGeminiRequest(args),
+        }
+      : args.provider === 'claude'
       ? {
           url: ANTHROPIC_URL,
           headers: {
@@ -203,9 +238,9 @@ export async function callAiDetailed(args: CallAiArgs, options: CallAiOptions): 
   } catch (error) {
     if (error instanceof AiError) throw error
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new AiError(`${args.provider === 'claude' ? 'Claude' : 'OpenAI'} took too long to respond.`)
+      throw new AiError(`${AI_PROVIDER_NAMES[args.provider]} took too long to respond.`)
     }
-    throw new AiError(`${args.provider === 'claude' ? 'Claude' : 'OpenAI'} could not be reached.`)
+    throw new AiError(`${AI_PROVIDER_NAMES[args.provider]} could not be reached.`)
   } finally {
     clearTimeout(timer)
   }
@@ -229,8 +264,10 @@ export async function streamAiDetailed(
   options: CallAiOptions,
   handlers: StreamHandlers = {},
 ): Promise<{ text: string; usage: AiUsage | null }> {
-  const name = args.provider === 'claude' ? 'Claude' : 'OpenAI'
+  const name = AI_PROVIDER_NAMES[args.provider]
   if (!options.apiKey) throw new AiError(`No ${name} API key is set in Integrations.`)
+  // Gemini answers in one piece here: no progress while it works, same result.
+  if (args.provider === 'gemini') return callAiDetailed(args, options)
   const fetchImpl = options.fetch ?? fetch
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? AI_TIMEOUT_MS)
@@ -256,7 +293,7 @@ export async function streamAiDetailed(
     const acc = createStreamAccumulator()
     const take = (chunk: string) => {
       const before = acc.text.length
-      for (const message of chunk ? parser.feed(chunk) : parser.flush()) acc.add(parseProviderEvent(args.provider, message))
+      for (const message of chunk ? parser.feed(chunk) : parser.flush()) acc.add(parseProviderEvent(args.provider as 'claude' | 'openai', message))
       if (acc.text.length !== before) handlers.onProgress?.(acc.text.length)
     }
     for (;;) {

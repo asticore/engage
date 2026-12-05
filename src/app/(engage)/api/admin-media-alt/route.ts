@@ -43,7 +43,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!ids) return NextResponse.json({ error: `Choose between 1 and ${MAX_PER_REQUEST} pictures.` }, { status: 400 })
 
   const provider = body.provider as AiProvider
-  if (!AI_PROVIDERS.includes(provider)) return NextResponse.json({ error: 'Choose Claude or OpenAI.' }, { status: 400 })
+  if (!AI_PROVIDERS.includes(provider)) return NextResponse.json({ error: 'Choose Claude, OpenAI or Google Gemini.' }, { status: 400 })
 
   const overwrite = body.overwrite === true
   if (overwrite && body.confirmOverwrite !== true) {

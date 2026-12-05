@@ -140,7 +140,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const provider = await pickProvider()
   if (!provider)
-    return json({ ok: false, error: 'No Claude or OpenAI API key is set in Integrations.' }, 400)
+    return json({ ok: false, error: 'No AI API key (Claude, OpenAI or Google Gemini) is set in Integrations.' }, 400)
 
   const settings = await readBuilderSettings()
   const before = await readUsageSummary(settings.capUsd)

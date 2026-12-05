@@ -62,7 +62,7 @@ export async function POST(request: Request): Promise<Response> {
   const ids = parseIdList(body.ids, MAX_PER_REQUEST)
   if (!ids) return json({ error: `Choose between 1 and ${MAX_PER_REQUEST} pictures.` }, 400)
   const provider = body.provider as AiProvider
-  if (!AI_PROVIDERS.includes(provider)) return json({ error: 'Choose Claude or OpenAI.' }, 400)
+  if (!AI_PROVIDERS.includes(provider)) return json({ error: 'Choose Claude, OpenAI or Google Gemini.' }, 400)
   const apply = body.apply === true
 
   const apiKey = await readAiKey(provider).catch((): null => null)

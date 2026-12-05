@@ -60,7 +60,7 @@ export async function POST(request: Request): Promise<Response> {
     const kind = ASSIST_KINDS.find((k) => k === body?.kind) as AssistKind | undefined
     if (!kind) return json({ ok: false, error: 'Choose what to build.' }, 400)
     const provider = body?.provider as AiProvider
-    if (!AI_PROVIDERS.includes(provider)) return json({ ok: false, error: 'Choose Claude or OpenAI.' }, 400)
+    if (!AI_PROVIDERS.includes(provider)) return json({ ok: false, error: 'Choose Claude, OpenAI or Google Gemini.' }, 400)
     const apiKey = await readAiKey(provider).catch((): null => null)
     if (!apiKey) return json({ ok: false, error: `No ${provider === 'claude' ? 'Claude' : 'OpenAI'} API key is set in Integrations.` }, 400)
 

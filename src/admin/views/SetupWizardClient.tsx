@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react'
 
+import { SetupQuestionnaire } from '@/admin/views/setup/SetupQuestionnaire'
+import type { FeatureFlags } from '@/features/registry'
+import type { SetupAnswers } from '@/features/setup/questionnaire'
 import type { PlannedPage, WizardState, WizardStep } from '@/features/setup/wizard'
 
 type Props = {
@@ -11,6 +14,7 @@ type Props = {
   userId: number | string
   email: string
   dashboardHref: string
+  currentFlags: Partial<FeatureFlags>
 }
 
 const TITLES: Record<WizardStep, string> = {
@@ -28,6 +32,21 @@ const TITLES: Record<WizardStep, string> = {
 /** Opens GitHub's new fine-grained token page with the name and Contents read and write already chosen. */
 const GITHUB_TOKEN_LINK = 'https://github.com/settings/personal-access-tokens/new?name=engage-updates&description=Engage+one-click+updates&contents=write'
 
+/** Sends files to the media library one by one (folder "setup"). Returns how many went in and the first refusal, if any. */
+async function uploadFiles(files: FileList | null, folder = 'setup'): Promise<{ sent: number; error: string }> {
+  let sent = 0
+  let error = ''
+  for (const file of Array.from(files ?? [])) {
+    const form = new FormData()
+    form.set('file', file)
+    form.set('folder', folder)
+    const r = await fetch('/api/admin-media-upload', { method: 'POST', credentials: 'include', body: form })
+    if (r.ok) sent += 1
+    else if (!error) error = ((await r.json().catch(() => ({}))) as { error?: string }).error ?? `${file.name}: HTTP ${r.status}`
+  }
+  return { sent, error }
+}
+
 const TEMPLATE_DOC = (pages: string[]) =>
   pages.map((p) => `# ${p}\nPurpose of this page:\nKey messages:\nText:\nImages to use:\nCalls to action:\n`).join('\n')
 
@@ -36,7 +55,7 @@ async function post(url: string, body: unknown): Promise<{ ok: boolean; [k: stri
   return (await r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` }))) as { ok: boolean }
 }
 
-export function SetupWizardClient({ scope, steps, initialState, userId, email: startEmail, dashboardHref }: Props) {
+export function SetupWizardClient({ scope, steps, initialState, userId, email: startEmail, dashboardHref, currentFlags }: Props) {
   const flow = scope === 'install' ? 'install' : 'site'
   const [state, setState] = useState<WizardState>(initialState)
   const [index, setIndex] = useState(() => Math.max(0, steps.findIndex((s) => !(initialState.done ?? []).includes(s))))
@@ -51,6 +70,9 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
   const [cfZone, setCfZone] = useState('')
   const [ghRepo, setGhRepo] = useState('')
   const [ghToken, setGhToken] = useState('')
+  const [askingCompany, setAskingCompany] = useState(false)
+  const [examples, setExamples] = useState<{ key: string; title: string; previewUrl: string }[]>([])
+  const [likedPicked, setLikedPicked] = useState<string[]>([])
   const [cfLink, setCfLink] = useState('')
   const [cfZones, setCfZones] = useState<{ id: string; name: string; account: string }[]>([])
   const [urls, setUrls] = useState((initialState.references?.urls ?? []).join('\n'))
@@ -104,6 +126,14 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
     fetch('/api/admin-setup-cloudflare', { credentials: 'include' }).then((r) => r.json()).then((j: { tokenLink?: string }) => setCfLink(j.tokenLink ?? '')).catch((): void => undefined)
   }, [step])
 
+  useEffect(() => {
+    if (step !== 'references') return
+    fetch('/api/template-libraries', { credentials: 'include' })
+      .then((r) => r.json())
+      .then((j: { ok?: boolean; items?: { key: string; kind: string; title: string; previewUrl: string }[] }) => setExamples(j.ok ? (j.items ?? []).filter((i) => i.kind === 'page').slice(0, 24) : []))
+      .catch((): void => undefined)
+  }, [step])
+
   /** Cloudflare: paste one token (made from the pre-filled link), then pick the website from the list. */
   const listCf = async () => {
     setBusy(true)
@@ -134,6 +164,16 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
     setGhToken('')
     await save({ connections: { ...state.connections, github: true } })
     setMsg('GitHub connected.')
+  }
+
+  const upload = async (files: FileList | null, apply: (sent: number) => Partial<WizardState>) => {
+    if (!files || files.length === 0) return
+    setBusy(true)
+    setMsg('')
+    const { sent, error } = await uploadFiles(files)
+    setBusy(false)
+    if (sent > 0) await save(apply(sent))
+    setMsg(error ? `${sent} uploaded. ${error}` : `${sent} uploaded to the media library (folder "setup").`)
   }
 
   const generate = async () => {
@@ -278,15 +318,28 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
                 <input id={`sw-c-${k}`} value={company[k] ?? ''} onChange={(e) => setState((s) => ({ ...s, company: { ...s.company, [k]: e.target.value } }))} />
               </div>
             ))}
+            <p className="doc-muted">{company.questionnaireDone ? 'Feature questions answered: the matching sections are switched on.' : 'Optional but recommended: answer the feature questions so the right sections (shop, events, blog, forms, languages) are switched on, and pick a starter page.'}</p>
+            <button type="button" disabled={busy} onClick={() => setAskingCompany(true)}>{company.questionnaireDone ? 'Answer the feature questions again' : 'Answer the feature questions'}</button>
+            {askingCompany ? (
+              <SetupQuestionnaire
+                currentFlags={currentFlags}
+                onClose={() => setAskingCompany(false)}
+                onDone={(answers: SetupAnswers) => {
+                  setState((s) => ({ ...s, company: { ...s.company, questionnaireDone: 'yes', features: JSON.stringify(answers).slice(0, 2000) } }))
+                }}
+              />
+            ) : null}
             <button type="button" disabled={busy} onClick={() => void next({ company: state.company ?? {} })}>Save and continue</button>
           </div>
         )}
 
         {step === 'images' && (
           <div className="stack">
-            <p>Upload every image you want to use (logo, photos, product shots) to the media library. Open it in a new tab, then come back.</p>
-            <a href={`${dashboardHref}/collections/media`} target="_blank" rel="noreferrer">Open the media library</a>
-            <button type="button" disabled={busy} onClick={() => void next({ images: { skipped: false } })}>I have uploaded my images</button>
+            <p>Upload every image you want to use (logo, photos, product shots). They go into the media library, in a folder called setup.</p>
+            <label htmlFor="sw-images">Choose images</label>
+            <input id="sw-images" type="file" accept="image/*" multiple disabled={busy} onChange={(e) => void upload(e.target.files, (n) => ({ images: { uploaded: (state.images?.uploaded ?? 0) + n, skipped: false } }))} />
+            <p className="doc-muted">Uploaded so far: {state.images?.uploaded ?? 0}</p>
+            <button type="button" disabled={busy} onClick={() => void next({ images: { ...state.images, skipped: false } })}>Continue</button>
             <button type="button" disabled={busy} onClick={() => void next({ images: { skipped: true } })}>Skip for now</button>
           </div>
         )}
@@ -297,7 +350,19 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
             <textarea id="sw-urls" rows={4} value={urls} onChange={(e) => setUrls(e.target.value)} />
             <label htmlFor="sw-liked">No reference site? Name sites or styles you like (comma separated)</label>
             <input id="sw-liked" value={liked} onChange={(e) => setLiked(e.target.value)} />
-            <button type="button" disabled={busy} onClick={() => void next({ references: { urls: urls.split('\n'), likedExamples: liked.split(',').map((s) => s.trim()).filter(Boolean) } })}>Save and continue</button>
+            {examples.length > 0 ? (
+              <fieldset>
+                <legend>Or tick example pages you like from our template libraries</legend>
+                {examples.map((ex) => (
+                  <label key={ex.key} className="cluster">
+                    <input type="checkbox" checked={likedPicked.includes(ex.title)} onChange={() => setLikedPicked((l) => (l.includes(ex.title) ? l.filter((t) => t !== ex.title) : [...l, ex.title]))} />
+                    <span>{ex.title}</span>
+                    {ex.previewUrl ? <a href={ex.previewUrl} target="_blank" rel="noopener noreferrer">Preview</a> : null}
+                  </label>
+                ))}
+              </fieldset>
+            ) : null}
+            <button type="button" disabled={busy} onClick={() => void next({ references: { urls: urls.split('\n'), likedExamples: [...new Set([...liked.split(',').map((s) => s.trim()).filter(Boolean), ...likedPicked])] } })}>Save and continue</button>
           </div>
         )}
 
@@ -306,6 +371,9 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
             <p>Give us everything you know about the new site. Paste it here, or download the per-page template, fill it in and paste or upload it to the media library.</p>
             <textarea aria-label="Site information" rows={8} value={notes} onChange={(e) => setNotes(e.target.value)} />
             <button type="button" onClick={download}>Download the page info template</button>
+            <label htmlFor="sw-docs">Upload your filled-in template or other documents (PDF, Word, text)</label>
+            <input id="sw-docs" type="file" accept=".pdf,.doc,.docx,.txt,.rtf,.csv" multiple disabled={busy} onChange={(e) => void upload(e.target.files, (n) => ({ content: { ...state.content, notes, uploads: (state.content?.uploads ?? 0) + n } }))} />
+            <p className="doc-muted">Documents uploaded: {state.content?.uploads ?? 0}</p>
             <button type="button" disabled={busy} onClick={() => void next({ content: { ...state.content, notes } })}>Save and continue</button>
           </div>
         )}
@@ -328,7 +396,9 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
                 <input id="sw-pal" value={state.style?.palette ?? ''} onChange={(e) => setState((s) => ({ ...s, style: { ...s.style, theme: s.style?.theme ?? 'new', palette: e.target.value } }))} />
                 <label htmlFor="sw-mood">Mood (for example: calm, bold, playful)</label>
                 <input id="sw-mood" value={state.style?.mood ?? ''} onChange={(e) => setState((s) => ({ ...s, style: { ...s.style, theme: s.style?.theme ?? 'new', mood: e.target.value } }))} />
-                <p className="doc-muted">Have a style guide? Upload it to the media library and mention its name in the notes on the previous step.</p>
+                <label htmlFor="sw-guide">Have a style guide? Upload it (PDF, Word, text or a picture)</label>
+                <input id="sw-guide" type="file" accept=".pdf,.doc,.docx,.txt,.rtf,image/*" disabled={busy} onChange={(e) => void upload(e.target.files, () => ({ style: { ...state.style, theme: state.style?.theme ?? 'new', guideUploaded: true } }))} />
+                {state.style?.guideUploaded ? <p className="doc-muted">Style guide uploaded.</p> : null}
               </>
             )}
             <button type="button" disabled={busy} onClick={() => void next({ style: { ...state.style, theme: state.style?.theme ?? 'new' } })}>Save and continue</button>

@@ -22,14 +22,14 @@ export const AI_LIMITS = {
   outlineSummary: 600,
 } as const
 
-export type AiProvider = 'claude' | 'openai'
+export type AiProvider = 'claude' | 'openai' | 'gemini'
 export type AiMode = 'section' | 'page' | 'edit'
-export type AiProviders = Record<AiProvider, boolean>
+export type AiProviders = Partial<Record<AiProvider, boolean>>
 export type AiAnswer = { q: string; a: string }
 export type AiOutlineItem = { title: string; summary: string }
 
-export const AI_PROVIDER_ORDER: readonly AiProvider[] = ['claude', 'openai']
-export const AI_PROVIDER_LABELS: Record<AiProvider, string> = { claude: 'Claude', openai: 'OpenAI' }
+export const AI_PROVIDER_ORDER: readonly AiProvider[] = ['claude', 'openai', 'gemini']
+export const AI_PROVIDER_LABELS: Record<AiProvider, string> = { claude: 'Claude', openai: 'OpenAI', gemini: 'Google Gemini' }
 
 export const AI_QUICK_STARTS: readonly string[] = [
   'Hero with headline, short text and two buttons',
