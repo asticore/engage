@@ -4,6 +4,7 @@ import { bulkPermissions } from '@/features/editScreens/authors'
 import { AUDIT_COLLECTIONS, summariseAuditRows, type AuditCollection } from '@/features/seo/audit'
 import { loadAuditRows, type AuditFindEngine } from '@/features/seo/auditLoader'
 import { parseSeoEdits, seoEditData, type SeoEditRow } from '@/features/seo/auditEdits'
+import { currentSiteStatus } from '@/features/site/visibility'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,7 +44,10 @@ export async function GET(): Promise<Response> {
     const rows = await loadAuditRows(context.engine as unknown as AuditFindEngine, allowed)
     // Site-wide lights are for admins; a role that only reads some places gets the rows alone.
     const sitewide = context.isAdmin ? await loadSitewideChecks(rows.map((row) => row.metaTitle || row.title)) : []
-    return json({ rows, summary: summariseAuditRows(rows), sitewide })
+    // The static page shows the "hidden from search engines" notice the server page used to draw itself.
+    const status = await currentSiteStatus().catch((): null => null)
+    const siteStatus = status ? { hidden: status.hidden, summary: status.summary } : null
+    return json({ rows, summary: summariseAuditRows(rows), sitewide, siteStatus })
   } catch (error) {
     console.error('admin-seo-audit GET error:', error)
     return json({ error: 'Internal server error' }, 500)
