@@ -3,28 +3,34 @@
 (function () {
   'use strict'
 
-  var TIP_FIND = 'The exact text to look for. Spaces count.'
-  var TIP_REPLACE = 'Leave this empty to delete the found text.'
-  var TIP_WHOLE = 'Only match the text as a whole word, not inside a longer word.'
-  var MSG_FAIL = 'Something went wrong. Try again.'
-  var MSG_NET = 'Could not reach the server. Check your connection and try again.'
+
+  var TIP_FIND, TIP_REPLACE, TIP_WHOLE, MSG_FAIL, MSG_NET
+  // Read when the screen starts, after the person's language file has loaded.
+  function initText() {
+    TIP_FIND = AdminT('The exact text to look for. Spaces count.')
+    TIP_REPLACE = AdminT('Leave this empty to delete the found text.')
+    TIP_WHOLE = AdminT('Only match the text as a whole word, not inside a longer word.')
+    MSG_FAIL = AdminT('Something went wrong. Try again.')
+    MSG_NET = AdminT('Could not reach the server. Check your connection and try again.')
+  }
 
   function summaryLine(preview) {
-    if (preview.matches === 0) return 'Nothing matches. Nothing would be changed.'
-    var items = preview.documents + ' ' + (preview.documents === 1 ? 'item' : 'items')
-    return preview.matches + ' ' + (preview.matches === 1 ? 'match' : 'matches') + ' in ' + items + '.'
+    if (preview.matches === 0) return AdminT('Nothing matches. Nothing would be changed.')
+    var items = preview.documents + ' ' + (preview.documents === 1 ? AdminT('item') : AdminT('items'))
+    return preview.matches + ' ' + (preview.matches === 1 ? AdminT('match') : AdminT('matches')) + ' in ' + items + '.'
   }
 
   document.addEventListener('admin-static-ready', function () {
+    initText()
     var admin = window.AdminStatic
     var el = admin.el
     var main = admin.main
     main.textContent = ''
-    main.appendChild(el('h1', { text: 'Find and replace' }))
+    main.appendChild(el('h1', { text: AdminT('Find and replace') }))
 
     var places = admin.shell.screens.findReplace
     if (!places || places.length === 0) {
-      main.appendChild(el('p', { class: 'as-muted', text: 'You do not have permission to open this screen.' }))
+      main.appendChild(el('p', { class: 'as-muted', text: AdminT('You do not have permission to open this screen.') }))
       return
     }
 
@@ -104,7 +110,7 @@
             matches: Number(data.matches) || 0,
             updated: Number(data.updated) || 0,
             refused: Number(data.refused) || 0,
-            message: typeof data.message === 'string' ? data.message : 'Done.',
+            message: typeof data.message === 'string' ? data.message : AdminT('Done.'),
           }
         }
         render()
@@ -135,7 +141,7 @@
     }
 
     // Controls are built once so typing keeps focus. render() only redraws the buttons and results.
-    var previewBtn = el('button', { type: 'button', class: 'btn btn-outline', text: 'Preview matches' })
+    var previewBtn = el('button', { type: 'button', class: 'btn btn-outline', text: AdminT('Preview matches') })
     previewBtn.addEventListener('click', runPreview)
     var errorHolder = el('div')
     var results = el('div')
@@ -145,21 +151,21 @@
     })
 
     var form = el('section', { class: 'card as-card fr-card', 'aria-labelledby': 'fr-form-heading' }, [
-      el('h2', { class: 'fr-heading', id: 'fr-form-heading', text: 'What to change' }),
-      textField('fr-find', 'Find this text', TIP_FIND, 200, function (v) { state.find = v }, state.find),
-      textField('fr-replace', 'Replace it with', TIP_REPLACE, 500, function (v) { state.replace = v }, state.replace),
+      el('h2', { class: 'fr-heading', id: 'fr-form-heading', text: AdminT('What to change') }),
+      textField('fr-find', AdminT('Find this text'), TIP_FIND, 200, function (v) { state.find = v }, state.find),
+      textField('fr-replace', AdminT('Replace it with'), TIP_REPLACE, 500, function (v) { state.replace = v }, state.replace),
       el('fieldset', { class: 'fr-fieldset' }, [
-        el('legend', { class: 'fr-label', text: 'Options' }),
-        checkbox('Match upper and lower case', false, function (on) { state.caseSensitive = on; render() }),
-        checkbox('Whole words only', false, function (on) { state.wholeWord = on; render() }, TIP_WHOLE),
+        el('legend', { class: 'fr-label', text: AdminT('Options') }),
+        checkbox(AdminT('Match upper and lower case'), false, function (on) { state.caseSensitive = on; render() }),
+        checkbox(AdminT('Whole words only'), false, function (on) { state.wholeWord = on; render() }, TIP_WHOLE),
       ]),
-      el('fieldset', { class: 'fr-fieldset' }, [el('legend', { class: 'fr-label', text: 'Where to look' })].concat(placeBoxes)),
+      el('fieldset', { class: 'fr-fieldset' }, [el('legend', { class: 'fr-label', text: AdminT('Where to look') })].concat(placeBoxes)),
       el('div', { class: 'fr-actions' }, [previewBtn]),
     ])
 
     var intro = el('p', {
       class: 'fr-intro',
-      text: 'Change a word or phrase across your content. You see every match first, and nothing changes until you confirm. Only the text on the page is changed. Links, images and layout stay as they are.',
+      text: AdminT('Change a word or phrase across your content. You see every match first, and nothing changes until you confirm. Only the text on the page is changed. Links, images and layout stay as they are.'),
     })
 
     main.appendChild(el('div', { class: 'fr-page' }, [intro, form, errorHolder, results]))
@@ -172,12 +178,12 @@
           return el('li', { text: place.label + ': ' + (c.matches || 0) + ' in ' + (c.documents || 0) })
         })
       var nodes = [
-        el('h2', { class: 'fr-heading', id: 'fr-preview-heading', text: 'Preview' }),
+        el('h2', { class: 'fr-heading', id: 'fr-preview-heading', text: AdminT('Preview') }),
         el('p', { class: 'fr-summary', text: summaryLine(fresh) }),
         el('ul', { class: 'fr-counts' }, counts),
       ]
       if (fresh.truncated) {
-        nodes.push(el('p', { class: 'fr-note', text: 'Only the first part of the content was checked. Search fewer places to see every match.' }))
+        nodes.push(el('p', { class: 'fr-note', text: AdminT('Only the first part of the content was checked. Search fewer places to see every match.') }))
       }
       if (fresh.samples && fresh.samples.length > 0) {
         nodes.push(el('p', { class: 'fr-note', text: 'Showing up to ' + String(fresh.sampleLimit) + ' matches.' }))
@@ -193,15 +199,15 @@
         })))
       }
       if (fresh.matches > 0) {
-        var confirmLabel = fresh.matches === 1 ? 'Replace 1 match' : 'Replace ' + fresh.matches + ' matches'
+        var confirmLabel = fresh.matches === 1 ? AdminT('Replace 1 match') : 'Replace ' + fresh.matches + ' matches'
         var replaceBtn = el('button', {
           type: 'button',
           class: 'btn tone-danger',
-          text: state.busy === 'apply' ? 'Replacing...' : confirmLabel,
+          text: state.busy === 'apply' ? AdminT('Replacing...') : confirmLabel,
         })
         replaceBtn.disabled = state.busy !== null
         replaceBtn.addEventListener('click', runApply)
-        var cancelBtn = el('button', { type: 'button', class: 'btn btn-ghost', text: 'Cancel' })
+        var cancelBtn = el('button', { type: 'button', class: 'btn btn-ghost', text: AdminT('Cancel') })
         cancelBtn.disabled = state.busy !== null
         cancelBtn.addEventListener('click', function () { state.preview = null; render() })
         nodes.push(el('div', { class: 'fr-actions' }, [replaceBtn, cancelBtn]))
@@ -211,11 +217,11 @@
 
     function appliedCard(applied) {
       var nodes = [
-        el('h2', { class: 'fr-heading', text: 'Done' }),
+        el('h2', { class: 'fr-heading', text: AdminT('Done') }),
         el('p', { class: 'fr-summary', text: applied.message }),
       ]
       if (applied.refused > 0) {
-        nodes.push(el('p', { class: 'fr-note', text: 'Some items were refused, usually because of a lock or the role rules. Check them one at a time.' }))
+        nodes.push(el('p', { class: 'fr-note', text: AdminT('Some items were refused, usually because of a lock or the role rules. Check them one at a time.') }))
       }
       return el('section', { class: 'card as-card fr-card', 'aria-live': 'polite' }, nodes)
     }
@@ -223,7 +229,7 @@
     function render() {
       var canPreview = state.find.trim() !== '' && state.picked.length > 0 && state.busy === null
       previewBtn.disabled = !canPreview
-      previewBtn.textContent = state.busy === 'preview' ? 'Searching...' : 'Preview matches'
+      previewBtn.textContent = state.busy === 'preview' ? AdminT('Searching...') : AdminT('Preview matches')
 
       errorHolder.textContent = ''
       if (state.error) errorHolder.appendChild(el('p', { class: 'fr-error', role: 'alert', text: state.error }))

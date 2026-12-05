@@ -70,6 +70,8 @@ export async function GET(): Promise<Response> {
         displayName: (user as { displayName?: string | null }).displayName ?? null,
         photoUrl,
         isAdmin: context.isAdmin,
+        locale: ui.locale,
+        dir: ui.dir,
         groups,
         screens: {
           cacheTools: context.isAdmin || context.can('settings:speed-settings', 'update'),

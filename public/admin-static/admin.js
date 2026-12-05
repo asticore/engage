@@ -3,6 +3,9 @@
 (function () {
   'use strict'
   var OPEN_KEY = 'as-nav-open'
+  // Translations for this person's language ({ English text: translation }), loaded in start(). English needs none.
+  var strings = {}
+  window.AdminT = function (text) { return Object.prototype.hasOwnProperty.call(strings, text) ? strings[text] : text }
 
   function el(tag, attrs, children) {
     var node = document.createElement(tag)
@@ -31,8 +34,8 @@
     var open = readOpen()
     var here = location.pathname
     nav.textContent = ''
-    nav.appendChild(el('div', { class: 'as-nav__brand', text: shell.siteName || 'Admin' }))
-    nav.appendChild(el('a', { class: 'as-nav__link', href: shell.adminRoot || '/admin', text: 'Home' }))
+    nav.appendChild(el('div', { class: 'as-nav__brand', text: shell.siteName || AdminT('Admin') }))
+    nav.appendChild(el('a', { class: 'as-nav__link', href: shell.adminRoot || '/admin', text: AdminT('Home') }))
     shell.groups.forEach(function (group) {
       var items = el('div', { class: 'as-nav__items' })
       group.entities.forEach(function (entity) {
@@ -54,7 +57,7 @@
     })
     var prefs = el('a', { class: 'as-nav__link', href: (shell.adminRoot || '/admin') + '/settings/my-preferences' })
     if (shell.photoUrl) prefs.appendChild(el('img', { class: 'as-nav__photo', src: shell.photoUrl, alt: '' }))
-    prefs.appendChild(document.createTextNode(shell.displayName || 'My preferences'))
+    prefs.appendChild(document.createTextNode(shell.displayName || AdminT('My preferences')))
     nav.appendChild(el('div', { class: 'as-nav__foot' }, [prefs]))
   }
 
@@ -70,6 +73,14 @@
     if (res.status === 401) { location.replace('/admin/login'); return }
     if (!res.ok) { document.getElementById('as-main').textContent = 'Something went wrong. Reload to try again.'; return }
     var shell = await res.json()
+    if (shell.locale) document.documentElement.setAttribute('lang', shell.locale)
+    if (shell.dir === 'rtl' || shell.dir === 'ltr') document.documentElement.setAttribute('dir', shell.dir)
+    if (shell.locale && shell.locale !== 'en') {
+      try {
+        var tr = await fetch('/admin-static/strings/' + encodeURIComponent(shell.locale) + '.json')
+        if (tr.ok) strings = await tr.json()
+      } catch (_e) { /* keep English */ }
+    }
     drawNav(shell)
     // Helpers every static screen shares. Screens are plain scripts in /admin-static/screens/.
     function api(url, options) {

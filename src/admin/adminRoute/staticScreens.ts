@@ -1,7 +1,7 @@
 /**
- * Admin screens that also exist as static files (public/admin-static). The
- * static versions are English only, so links use them only when the admin
- * interface language is English; every other language keeps the server screen.
+ * Admin screens that also exist as static files (public/admin-static). The static
+ * screens load the person's language from /admin-static/strings/<locale>.json
+ * (written by scripts/gen-static-strings.mjs); text without a translation shows in English.
  */
 const STATIC_SCREEN_PATHS: Record<string, string> = {
   '/cache-tools': '/admin-static/cache-tools',
@@ -11,8 +11,7 @@ const STATIC_SCREEN_PATHS: Record<string, string> = {
   '/site-health': '/admin-static/site-health',
 }
 
-/** The static address for an admin-relative path, or null when there is none or the language is not English. */
-export function staticScreenHref(path: string | undefined, locale: string): string | null {
-  if (locale !== 'en' || path === undefined) return null
-  return STATIC_SCREEN_PATHS[path] ?? null
+/** The static address for an admin-relative path, or null when the screen has no static version. */
+export function staticScreenHref(path: string | undefined): string | null {
+  return path === undefined ? null : (STATIC_SCREEN_PATHS[path] ?? null)
 }
