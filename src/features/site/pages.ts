@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import type { Page } from '@/engage-types'
 import { getEngine } from '@/lib/engine'
 import { getAllResolvedPages } from '@/utilities/pagePaths'
+import { SITE_PAGES_DOC_KEY, cachedDataDoc } from '@/features/speed/siteDoc'
 
 import { normaliseSitePages, pathForPage, type SitePagesConfig } from './pagesShape'
 
@@ -12,9 +13,22 @@ import { normaliseSitePages, pathForPage, type SitePagesConfig } from './pagesSh
  * database hiccup cannot take the site into maintenance or break the 404 page.
  */
 export const getSitePages = cache(async (): Promise<SitePagesConfig> => {
-  const engine = await getEngine()
-  const raw = await engine.findGlobal({ slug: 'site-pages', depth: 0, overrideAccess: true }).catch((): null => null)
-  return normaliseSitePages(raw)
+  // Anonymous visitors read one R2 document (features/speed/siteDoc.ts); saving the global drops it.
+  // A failed read gives the defaults and is not stored.
+  let failed = false
+  const config = await cachedDataDoc<SitePagesConfig>(
+    SITE_PAGES_DOC_KEY,
+    (doc) => !failed && Boolean(doc) && typeof doc === 'object',
+    async () => {
+      const engine = await getEngine()
+      const raw = await engine.findGlobal({ slug: 'site-pages', depth: 0, overrideAccess: true }).catch((): null => {
+        failed = true
+        return null
+      })
+      return normaliseSitePages(raw)
+    },
+  )
+  return config
 })
 
 /** A page to show as a special page, only when it is published and not in the trash. */
