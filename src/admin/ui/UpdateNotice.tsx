@@ -40,17 +40,19 @@ export function UpdateNotice() {
 
   useEffect(() => {
     let live = true
-    fetch('/api/admin-engage-migrate', { cache: 'no-store', credentials: 'same-origin' })
-      .then((res) => (res.ok ? (res.json() as Promise<{ pending?: boolean }>) : null))
-      .then((body) => {
-        if (live && body?.pending) setMigrate(true)
-      })
-      .catch((): void => undefined)
-    // While the one-time setup page is still open, the GitHub token is asked for there (connections step), not here.
+    // While the one-time setup page is open nothing is offered here (tables or code): setup runs first so the two never conflict.
     const setupOpen = fetch('/api/admin-setup?scope=install', { cache: 'no-store', credentials: 'same-origin' })
       .then((res) => (res.ok ? (res.json() as Promise<{ locked?: boolean }>) : null))
       .then((body) => body !== null && body.locked === false)
       .catch((): boolean => false)
+    fetch('/api/admin-engage-migrate', { cache: 'no-store', credentials: 'same-origin' })
+      .then((res) => (res.ok ? (res.json() as Promise<{ pending?: boolean }>) : null))
+      .then(async (body) => {
+        if (!live || !body?.pending) return
+        if (await setupOpen) return
+        if (live) setMigrate(true)
+      })
+      .catch((): void => undefined)
     fetch('/api/admin-update-check', { cache: 'no-store' })
       .then((res) => (res.ok ? (res.json() as Promise<Check>) : null))
       .then(async (body) => {
@@ -61,6 +63,7 @@ export function UpdateNotice() {
         } catch {
           // Storage can be blocked; the popup then shows each visit.
         }
+        if (!live) return
         setCheck(body)
         setConnected(Boolean(body.oneClick))
       })

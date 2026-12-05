@@ -71,7 +71,11 @@ export function stepBlockers(step: WizardStep, state: WizardState): string[] {
         ...(state.account?.passwordChanged ? [] : ['Change the start password.']),
       ]
     case 'connections':
-      return (state.connections?.ai?.length ?? 0) > 0 ? [] : ['Connect at least one AI provider.']
+      return [
+        ...((state.connections?.ai?.length ?? 0) > 0 ? [] : ['Connect at least one AI provider.']),
+        ...(state.connections?.github ? [] : ['Connect GitHub.']),
+        ...(state.connections?.cloudflare ? [] : ['Connect Cloudflare.']),
+      ]
     case 'company':
       return state.company && Object.keys(state.company).length > 0 ? [] : ['Answer the company questions.']
     case 'references':
@@ -157,4 +161,18 @@ export function parsePlanReply(reply: string): PlannedPage[] {
   } catch {
     return []
   }
+}
+
+/** Build order for the final step: a parent always comes before its children, the rest keep the person's order. */
+export function buildOrder(pages: PlannedPage[]): PlannedPage[] {
+  const placed = new Set<string>()
+  const out: PlannedPage[] = []
+  const remaining = [...pages]
+  while (remaining.length > 0) {
+    const index = remaining.findIndex((p) => !p.parent || placed.has(p.parent))
+    const [page] = remaining.splice(index < 0 ? 0 : index, 1)
+    placed.add(page!.slug)
+    out.push(page!)
+  }
+  return out
 }
