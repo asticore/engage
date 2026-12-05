@@ -2,6 +2,12 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.12
+
+- **Site health.** A static Site health screen shows how the site is doing, and a 500 error on the page is fixed.
+- **Page snapshots.** The homepage, theme styles and site pages are saved as documents in R2 so public pages load from a stored copy. The theme is cached even when no theme was saved.
+- **Speed.** Fewer database writes on each scheduled task run, and scheduled jobs are skipped when a cheap check shows there is nothing to do. Fixed PageSpeed contrast warnings and a Stripe.js console error. Worker CPU measuring is documented.
+
 ## 1.5.11
 
 - **Speed.** Speed options are on by default. Public pages serve from static copies, and the Worker does far less work on bot probes, 404s and link prefetch. Shared reads are kept between requests, the Next CSS is merged into fewer files, and Shine and Spark links are pinned to exact versions. A static admin pilot adds a Cache tools page, Find and replace, Categories and Email testing screens.
