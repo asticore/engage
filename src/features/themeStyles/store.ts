@@ -17,6 +17,15 @@ async function defaultD1(): Promise<ThemeStylesD1> {
 }
 
 export async function loadThemeStyles(d1?: ThemeStylesD1): Promise<{ styles: ThemeStyles; saved: boolean }> {
+  // The public layout (no d1 passed) reads one R2 document for anonymous visitors; saving the theme drops it.
+  if (!d1) {
+    const { THEME_DOC_KEY, cachedDataDoc } = await import('@/features/speed/siteDoc')
+    return cachedDataDoc(THEME_DOC_KEY, (doc: { saved: boolean }) => Boolean(doc?.saved), () => readThemeStyles())
+  }
+  return readThemeStyles(d1)
+}
+
+async function readThemeStyles(d1?: ThemeStylesD1): Promise<{ styles: ThemeStyles; saved: boolean }> {
   try {
     const db = d1 ?? (await defaultD1())
     const rows = (await db.prepare('SELECT data FROM eg_theme_styles WHERE id = 1').bind().all<{ data: string }>()).results
@@ -36,6 +45,10 @@ export async function saveThemeStyles(input: unknown, d1?: ThemeStylesD1): Promi
     .prepare('INSERT INTO eg_theme_styles (id, data, updated_at) VALUES (1, ?1, ?2) ON CONFLICT(id) DO UPDATE SET data = ?1, updated_at = ?2')
     .bind(JSON.stringify(styles), new Date().toISOString())
     .run()
+  if (!d1) {
+    const { THEME_DOC_KEY, deleteDataDoc } = await import('@/features/speed/siteDoc')
+    await deleteDataDoc(THEME_DOC_KEY)
+  }
   try {
     revalidatePath('/', 'layout')
   } catch {

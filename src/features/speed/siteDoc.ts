@@ -11,15 +11,21 @@ import { SNAPSHOT_PREFIX, readSnapshotBucket, type SnapshotBucket } from './page
  * invalidation or a render that raced a save can never keep old content for long.
  * Every failure falls back to the database reads.
  */
+/** A named document under the snapshot prefix (the published page list uses 'pages'). */
+export const dataDocKey = (name: string): string => `${SNAPSHOT_PREFIX}data/${name}.json`
 export const SITE_DOC_KEY = `${SNAPSHOT_PREFIX}data/site.json`
-export const SITE_DOC_SLUGS = new Set(['site-settings', 'header', 'footer', 'shop-settings'])
+export const SITE_PAGES_DOC_KEY = dataDocKey('site-pages')
+export const THEME_DOC_KEY = dataDocKey('theme-styles')
+/** Globals whose save drops the site-wide documents (the site document and the site-pages document). */
+export const SITE_DOC_SLUGS = new Set(['site-settings', 'header', 'footer', 'shop-settings', 'site-pages'])
+
+/** Key for a document that differs by host (the homepage): host letters only, so it is a safe object name. */
+export const hostDocKey = (name: string, host: string | null | undefined): string => dataDocKey(`${name}-${(host || 'default').toLowerCase().replace(/[^a-z0-9.-]/g, '_').slice(0, 80)}`)
 export const SITE_DOC_MAX_AGE_SECONDS = 600
 const FORMAT = 1
 
 type Stored<T> = { f: number; at: number; doc: T }
 
-/** A named document under the snapshot prefix (the published page list uses 'pages'). */
-export const dataDocKey = (name: string): string => `${SNAPSHOT_PREFIX}data/${name}.json`
 export const PAGES_DOC_KEY = dataDocKey('pages')
 
 async function bucket(): Promise<SnapshotBucket | undefined> {
@@ -60,10 +66,34 @@ export const readSiteDoc = (now?: number): Promise<SiteSnapshot | null> => readD
 
 export const writeSiteDoc = (doc: SiteSnapshot, now?: number): Promise<void> => (doc.settings ? writeDataDoc(SITE_DOC_KEY, doc, now) : Promise.resolve())
 
+/**
+ * Anonymous visitors read the document from R2; a miss (or any signed-in request) runs the real read, and an
+ * anonymous result is stored for the next visitor. Never throws on a bucket problem.
+ */
+export async function cachedDataDoc<T>(key: string, valid: (doc: T) => boolean, load: () => Promise<T>): Promise<T> {
+  const { isAnonymousRequest } = await import('./renderMemo')
+  const anonymous = await isAnonymousRequest()
+  if (!anonymous) return load()
+  const stored = await readDataDoc<T>(key, valid)
+  if (stored) return stored
+  const value = await load()
+  if (valid(value)) await writeDataDoc(key, value)
+  return value
+}
+
+export async function deleteDataDoc(...keys: string[]): Promise<void> {
+  try {
+    const r2 = await bucket()
+    if (r2) await r2.delete(keys)
+  } catch {
+    // The age limit catches it.
+  }
+}
+
 export async function deleteSiteDoc(): Promise<void> {
   try {
     const r2 = await bucket()
-    if (r2) await r2.delete(SITE_DOC_KEY)
+    if (r2) await r2.delete([SITE_DOC_KEY, SITE_PAGES_DOC_KEY])
   } catch {
     // The age limit catches it.
   }

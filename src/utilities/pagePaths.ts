@@ -3,7 +3,7 @@ import { cache } from 'react'
 import type { Page } from '@/engage-types'
 import { getEngine } from '@/lib/engine'
 import { isAnonymousRequest, memoByEpoch } from '@/features/speed/renderMemo'
-import { PAGES_DOC_KEY, readDataDoc, writeDataDoc } from '@/features/speed/siteDoc'
+import { PAGES_DOC_KEY, cachedDataDoc, hostDocKey, readDataDoc, writeDataDoc } from '@/features/speed/siteDoc'
 import { requestHost } from '@/features/domains/request'
 import { availableOnHost, pickForHost } from '@/features/domains/scope'
 
@@ -114,12 +114,20 @@ export const findPageByPath = async (segments: string[]): Promise<ResolvedPage |
 // Memoised per request: generateMetadata and the page both ask for it.
 export const getHomepage = cache(async (): Promise<Page | null> => {
   const host = await requestHost()
-  const engine = await getEngine()
-  const { docs } = await engine.find({
-    collection: 'pages',
-    where: { and: [{ isHomepage: { equals: true } }, { _status: { equals: 'published' } }] },
-    limit: 0,
-    depth: 2,
-  })
-  return pickForHost(docs as unknown as Page[], host, (page) => (page as { availableDomains?: unknown }).availableDomains)
+  // Anonymous visitors: one R2 read of this host's homepage (features/speed/siteDoc.ts), dropped on publish and Clear cache.
+  const stored = await cachedDataDoc<{ page: Page | null }>(
+    hostDocKey('homepage', host),
+    (doc) => Boolean(doc) && typeof doc === 'object' && doc.page !== null && typeof doc.page === 'object',
+    async () => {
+      const engine = await getEngine()
+      const { docs } = await engine.find({
+        collection: 'pages',
+        where: { and: [{ isHomepage: { equals: true } }, { _status: { equals: 'published' } }] },
+        limit: 0,
+        depth: 2,
+      })
+      return { page: pickForHost(docs as unknown as Page[], host, (page) => (page as { availableDomains?: unknown }).availableDomains) }
+    },
+  )
+  return stored.page
 })
