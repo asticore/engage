@@ -4,6 +4,8 @@
  * Returns 'open' if the document is accessible.
  */
 
+import { cache } from 'react'
+import { sql } from 'drizzle-orm'
 import type { cookies as getCookies } from 'next/headers'
 import { getPasswordHash } from '@/cms/db/contentPasswords'
 import { getAccessRule, getGroup } from '@/cms/db/passwordGroups'
@@ -16,6 +18,33 @@ export type PasswordGateState = 'open' | 'locked'
 const GATED_COLLECTIONS = new Set(['pages', 'posts', 'products', 'events'])
 
 type ResolveViewer = () => Promise<Viewer | null>
+
+/** More protected documents than this: skip the shortcut below and check each page on its own. */
+const MAX_PROTECTED_ROWS = 5000
+
+/**
+ * Every protected document, from one query per request: a per-document password, a shared password group or
+ * accounts rule, or a company restriction. A document that is on none of the three lists is open to everyone,
+ * whatever the visitor's cookies or session, so a page render can answer "open" from this list alone instead of
+ * running about six reads per check (and the page checks twice). Nothing is kept between requests, so a rule
+ * added a moment ago applies at once. Returns null when the read fails or the list is too long: the caller then
+ * runs the full check, which locks on error.
+ */
+const readProtectedKeys = cache(async (): Promise<Set<string> | null> => {
+  try {
+    const db = await getDb()
+    const rows = (await db.all(
+      sql`SELECT collection, doc_id FROM \`eg_content_passwords\`
+          UNION ALL SELECT collection, doc_id FROM \`eg_content_access\`
+          UNION ALL SELECT collection, doc_id FROM \`eg_content_org_visibility\`
+          LIMIT ${MAX_PROTECTED_ROWS + 1}`,
+    )) as { collection: string; doc_id: number | string }[]
+    if (!Array.isArray(rows) || rows.length > MAX_PROTECTED_ROWS) return null
+    return new Set(rows.map((row) => `${row.collection}:${Number(row.doc_id)}`))
+  } catch {
+    return null
+  }
+})
 
 /** The signed-in visitor of the current server-component request, or null. Never throws. */
 export async function viewerFromRequestContext(): Promise<Viewer | null> {
@@ -132,6 +161,11 @@ export async function getPasswordGateState({
   id: number
   cookies: Awaited<ReturnType<typeof getCookies>>
 }): Promise<PasswordGateState> {
+  // Not on the protected list: open for everyone, no per-document reads. On the list, or no list: the full check.
+  if (GATED_COLLECTIONS.has(collection)) {
+    const protectedKeys = await readProtectedKeys()
+    if (protectedKeys && !protectedKeys.has(`${collection}:${Number(id)}`)) return 'open'
+  }
   return evaluateGate(collection, id, (name) => cookies.get(name)?.value, viewerFromRequestContext)
 }
 
