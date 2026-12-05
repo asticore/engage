@@ -10,7 +10,8 @@ import {
   getProtectedIds,
 } from '@/features/visibility/excludeProtected'
 
-const dbWith = (rows: { doc_id: number }[]) => ({ all: vi.fn().mockResolvedValue(rows) })
+// The protected list (visibility/protectedList.ts) rows carry their collection and kind.
+const dbWith = (rows: { doc_id: number }[]) => ({ all: vi.fn().mockResolvedValue(rows.map((row) => ({ ...row, collection: 'posts', kind: 'p' }))) })
 
 describe('getProtectedIds', () => {
   beforeEach(() => vi.clearAllMocks())

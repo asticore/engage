@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm'
 import type { Access } from '@/engine'
 import { viewerQualifies, type Viewer } from './access'
+import { readProtectedRows } from './protectedList'
 
 export type ProtectedCollection = 'pages' | 'posts' | 'products' | 'events'
 
@@ -12,6 +13,20 @@ export type ProtectedCollection = 'pages' | 'posts' | 'products' | 'events'
  */
 export async function getProtectedIds(collection: ProtectedCollection, viewer?: Viewer | null): Promise<Set<number>> {
   // Lazy import: collections import this file, and connect pulls in the schema built from collections.
+  // One shared list per request (protectedList.ts); on null (read failed, or too long) the per-collection queries below run.
+  const shared = await readProtectedRows()
+  if (shared) {
+    const ids = new Set<number>()
+    for (const row of shared) {
+      if (row.collection !== collection) continue
+      if (row.kind === 'a' && row.mode === 'accounts' && viewer) {
+        const rule = { mode: 'accounts' as const, roles: parseList(row.roles), tiers: parseList(row.tiers) }
+        if (await viewerQualifies(rule, viewer)) continue
+      }
+      ids.add(Number(row.doc_id))
+    }
+    return ids
+  }
   const { getDb } = await import('@/cms/db/connect')
   const db = await getDb()
   const rows = (await db.all(

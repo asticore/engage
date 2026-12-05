@@ -25,13 +25,14 @@ import { checkEventCapacity } from '@/hooks/checkEventCapacity'
 import { POST as adminPost } from '@/app/(engage)/api/admin-visibility-password/route'
 import { POST as unlock } from '@/app/(engage)/api/content-unlock/route'
 
-const dbWith = (rows: { doc_id: number }[]) => ({ all: vi.fn().mockResolvedValue(rows) })
+// The protected list (visibility/protectedList.ts) rows carry their collection and kind.
+const dbWith = (rows: { doc_id: number }[], collection: string) => ({ all: vi.fn().mockResolvedValue(rows.map((row) => ({ ...row, collection, kind: 'p' }))) })
 
 describe('products and events are protectable collections', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it.each(['products', 'events'] as const)('excludeProtected drops locked %s and fails closed', async (collection) => {
-    getDb.mockResolvedValue(dbWith([{ doc_id: 2 }]))
+    getDb.mockResolvedValue(dbWith([{ doc_id: 2 }], collection))
     expect(await excludeProtected(collection, [{ id: 1 }, { id: 2 }])).toEqual([{ id: 1 }])
     getDb.mockRejectedValue(new Error('db down'))
     expect(await excludeProtected(collection, [{ id: 1 }])).toEqual([])
@@ -39,7 +40,7 @@ describe('products and events are protectable collections', () => {
 
   it.each(['products', 'events'] as const)('excludeProtectedAccess adds not_in for %s and denies on failure', async (collection) => {
     const published = { _status: { equals: 'published' } }
-    getDb.mockResolvedValue(dbWith([{ doc_id: 9 }]))
+    getDb.mockResolvedValue(dbWith([{ doc_id: 9 }], collection))
     expect(await excludeProtectedAccess(collection, () => published)({ req: { user: null } } as never)).toEqual({
       and: [published, { id: { not_in: [9] } }],
     })
