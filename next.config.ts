@@ -16,9 +16,8 @@ const nextConfig = {
   // Do not turn it on again without measuring the Worker size first.
 
 
-  // Fewer, larger CSS files: PageSpeed (5 Dec 2026) showed 12+ small render-blocking CSS chunks on the home page.
-  // 'loose' merges them (no inlining, so the Worker size is unchanged). Measure PageSpeed after deploy.
-  experimental: { cssChunking: 'loose' },
+  // experimental.cssChunking 'loose' was tried for PageSpeed (5 Dec 2026, PR 837): the live home page kept the same
+  // 12 CSS files, so it has no effect with this build. Removed.
 
   // Your Next.js config here
   webpack: (webpackConfig: any) => {
