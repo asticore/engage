@@ -2,6 +2,18 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.11
+
+- **Speed.** Speed options are on by default. Public pages serve from static copies, and the Worker does far less work on bot probes, 404s and link prefetch. Shared reads are kept between requests, the Next CSS is merged into fewer files, and Shine and Spark links are pinned to exact versions. A static admin pilot adds a Cache tools page, Find and replace, Categories and Email testing screens.
+- **Bookings.** Paid bookings create an order and can take deposits with an online balance payment, hold times, refunds and partial refunds, shop tax, questions and a private-details mode. Customers can move a booking. Staff manage the bookings of their own people or places. Calendar feeds, webhooks, seat maps and a Booking element in the visual editor are included.
+- **Shop and orders.** Editable tracking emails, carrier tracking polling (Australia Post, DHL, UPS, FedEx), order completes on delivery, subscription dunning, a checkout order summary element, per-variation packaging, carton wording, donation extras and affiliate link cloaking.
+- **Sign-in and security.** SMS codes as a second step, phone number sign-in, other sign-in methods in the Login form element, sign-up by email domain with a set role, CSP script nonces, a COOP header and a Disallow AI training switch for robots.txt.
+- **Visual editor.** Element Interactions (trigger and action rows), reusable section properties, shared style classes, custom elements, dynamic link and image sources, Load more on Loop grid, a loading screen page effect, template parameters form, a Find a design assistant, common examples built from core elements, and Builder AI that explains a selection and places new sections near it.
+- **Content and media.** Comments on pages and products, content calendar, release membership shown in the document sidebar with publishing blocked for unapproved items, WordPress import (images, tags, redirects, comments, menu, authors), advanced media search with AI tag suggestions, and bulk create with a 30 day undo.
+- **Admin.** Cmd+K command palette, per-person sidebar hide and reorder, real-time co-editing with presence, Live or Staging status card, 20 more admin languages, a home page AI assistant with site guide, a restyled Site planner, and multi-domain gaps closed (domain scope, per-domain sender, status check).
+- **Theming.** Chart palette, tooltip colours, corner radius, contrast warnings, map markers and popups, and effect defaults, all translated.
+- **Update popup.** Hidden during setup.
+
 ## 1.5.10
 
 - **One-time setup wizard.** A new install opens `/admin/setup`: change your login, connect an AI provider (Google Gemini, Claude or OpenAI), Cloudflare and GitHub, answer the company questions, add reference sites and site information, pick a style, then review the proposed page list. It locks once finished and existing sites never see it. `/admin/setup?site=your-host` runs the same flow to add another website.
