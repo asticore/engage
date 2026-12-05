@@ -4,7 +4,7 @@ import { CART_NOTE_KEY, composeOrderNote, parseCartNote } from '@/features/ecomm
 import { useStoreText } from '@/features/uiStrings/StoreTextsContext'
 import { useAddresses, useCart, usePayments } from '@/engine/commerce/react'
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
-import { loadStripe, type Stripe } from '@stripe/stripe-js'
+import { loadStripe, type Stripe } from '@stripe/stripe-js/pure'
 import { useRouter, useSearchParams } from 'next/navigation'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
