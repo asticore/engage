@@ -10,7 +10,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 
 | Code | Category | Entries |
 |---|---|---|
-| [SPD](#cat-spd) | Speed, builds and updates | 20 |
+| [SPD](#cat-spd) | Speed, builds and updates | 21 |
 | [STY](#cat-sty) | Spark, Shine and fonts | 21 |
 | [SEC](#cat-sec) | Security, sign-in and privacy | 57 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
@@ -228,6 +228,15 @@ _Date: 3 Dec 2026 · Original group: Task 3 (was Task 28, earlier Task 9)_
 The update popup for super admins was already built (`src/features/updates/`, `src/admin/ui/UpdateNotice.tsx`, `/api/admin-update-check`). Its last open item was to tag `v1.1.0` and publish a GitHub release so the popup's Changelog link opens notes. Releases are now published up to `v1.5.10`, each from its `CHANGELOG.md` section, so the item is closed with no code change.
 
 **Where to find it:** Admin sidebar update popup (super admins); release notes at github.com/asticore/engage/releases
+
+<a id="spd-021"></a>
+#### SPD-021 · Task 2 closed: static admin, R2 data and cold-start fixes (4 to 5 Dec 2026)
+
+_Date: 5 Dec 2026 · Original group: Task 2 (was Task 39, then Task 1)_
+
+Shipped: publish clears stored R2 page copies and site settings, header, footer, shop settings and the published page list are one R2 document each for anonymous visitors (PR 828). Static admin pilot Cache tools plus `/api/admin-shell` (one session lookup and one settings read, 12 down to 7 D1 statements, about 350 ms warm), static Find and replace, Categories and Email testing, static Site health (#847) after the server page 500 was fixed (#839), table counts in one batch (#834). Static screens linked from the menu cards (#851) and load the person's language as JSON (#853). Cold instance: setup wait polls with one statement instead of six (#830, max cold statements 193 to 163). Page access check from one protected-documents list per request (#852). PageSpeed: Shine and Spark pinned to exact tags (#835); `cssChunking: 'loose'` tried and removed (#837). CPU baseline 4 Dec on the `gracengatsby` Worker: median 419 ms, no Exceeded CPU errors. Left to threads: snapshot bundling (translations, theme, nav, ads, UI texts) and the SEO audit as a static screen. Live checks in `remaining-work.md` Task 6.
+
+**Where to find it:** `/admin-static/cache-tools.html`, `find-replace.html`, `categories.html`, `email-testing.html`, `/admin-static/site-health`; `/api/admin-shell`; response header `x-eg-timing`
 
 <a id="cat-sty"></a>
 ### STY: Spark, Shine and fonts
@@ -4288,6 +4297,10 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 **Where to find it:** My preferences > Sidebar; live check in Task 47
 
 ## Part 2: Log by date
+
+### 5 Dec 2026
+
+- [SPD-021](#spd-021) Task 2 closed: static admin, R2 data and cold-start fixes
 
 ### 3 Dec 2026
 
