@@ -882,7 +882,7 @@ a {
 .el-testimonial__who { display: flex; flex-direction: column; font-size: 0.9rem; }
 .el-pricing { position: relative; padding: 32px 24px; border: 1px solid var(--color-line); text-align: center; }
 .el-pricing--highlight { border-color: var(--color-gold); box-shadow: 0 8px 28px rgba(31, 34, 48, 0.12); }
-.el-pricing__ribbon { position: absolute; top: 0; right: 0; padding: 4px 12px; background: var(--color-gold); color: var(--color-cream); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.el-pricing__ribbon { position: absolute; top: 0; right: 0; padding: 4px 12px; background: var(--color-ink); color: var(--color-cream); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .el-pricing__title { margin: 0 0 8px; }
 .el-pricing__price { margin: 0 0 16px; }
 .el-pricing__amount { font-size: 3rem; font-weight: 700; }
@@ -890,7 +890,7 @@ a {
 .el-pricing__period { margin-left: 4px; font-size: 0.9rem; color: rgba(31, 34, 48, 0.65); }
 .el-pricing__features { margin: 0 0 24px; padding: 0; list-style: none; }
 .el-pricing__features li { padding: 8px 0; border-top: 1px solid var(--color-line); }
-.el-pricing__off { color: rgba(31, 34, 48, 0.45); }
+.el-pricing__off { color: rgba(31, 34, 48, 0.65); }
 .el-price-list { margin: 0; padding: 0; list-style: none; }
 .el-price-list li { margin-bottom: 14px; }
 .el-price-list__row { display: flex; align-items: baseline; gap: 8px; font-weight: 600; }
