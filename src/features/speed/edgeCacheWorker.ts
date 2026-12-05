@@ -169,6 +169,17 @@ export function tagResponse(response: Response, value: string): Response {
   }
 }
 
+/** Lifetime of a cached 404 page. Short, and the cache key carries the publish epoch, so a new page shows at once. */
+export const NOT_FOUND_TTL_SECONDS = 60
+
+/** Cached copy of a 404 HTML page: keeps the 404 status, shared-cache lifetime only. */
+export function storedNotFound(response: Response): Response {
+  const headers = new Headers(response.headers)
+  headers.set('Cache-Control', `public, max-age=0, s-maxage=${NOT_FOUND_TTL_SECONDS}`)
+  headers.delete('x-edge-cache')
+  return new Response(response.body, { status: 404, headers })
+}
+
 /** The copy that goes into the cache: shared-cache TTL only, no debug header. */
 export function storedCopy(response: Response, ttlSeconds: number): Response {
   const headers = new Headers(response.headers)
@@ -262,6 +273,10 @@ export async function withEdgeCache(request: Request, env: unknown, ctx: unknown
       const toStore = storedCopy(response.clone(), settings.ttlSeconds)
       if (cache) keepAlive(ctx, cache.put(key, toStore))
       if (bucket && snapshotKey) keepAlive(ctx, writeSnapshot(bucket, snapshotKey, settings.epoch, response.clone(), build))
+    } else if (cache && response.status === 404 && /^\s*text\/html/i.test(response.headers.get('content-type') || '') && !response.headers.get('set-cookie')) {
+      // Unknown URLs (mostly bots) would otherwise run the whole render every time.
+      keepAlive(ctx, cache.put(key, storedNotFound(response.clone())))
+      if (bucket && snapshotKey && hadSnapshot) keepAlive(ctx, bucket.delete(snapshotKey))
     } else if (bucket && snapshotKey && hadSnapshot) {
       // The page is gone or no longer shareable: its old snapshot must never be served again.
       keepAlive(ctx, bucket.delete(snapshotKey))
