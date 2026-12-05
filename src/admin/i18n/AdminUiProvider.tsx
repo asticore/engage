@@ -39,6 +39,11 @@ export function AdminUiProvider({
   return <AdminUiContext.Provider value={value}>{children}</AdminUiContext.Provider>
 }
 
+/** The admin interface language code, `en` when no provider is mounted. */
+export function useAdminLocale(): string {
+  return useContext(AdminUiContext).locale
+}
+
 /**
  * `t('common.save')` for the signed-in admin's language, or `t('list.total', { total: 5 })`
  * to fill `{name}` placeholders. English when no provider is mounted.
