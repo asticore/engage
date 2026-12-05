@@ -66,13 +66,14 @@ export const JOB_RUNNERS: Record<string, JobRunner> = {
     const { retryDueWebhooks } = await import('@/features/forms/maintenance')
     await retryDueWebhooks(engine as never)
   },
-  'webhook-deliveries': async ({ env }) => {
+  'webhook-deliveries': async ({ env, now }) => {
     const { createD1WebhookStore } = await import('@/features/webhooks/store')
     const { createD1InboundStore } = await import('@/features/webhooks/inboundStore')
     const { processDue } = await import('@/features/webhooks/delivery')
     const d1 = async () => env.D1 as never
     const store = createD1WebhookStore(d1)
-    await processDue({ store, inbound: createD1InboundStore(d1), retentionDays: () => store.getRetentionDays() })
+    const { isHourlyTick } = await import('./model')
+    await processDue({ store, inbound: createD1InboundStore(d1), retentionDays: () => store.getRetentionDays() }, 20, { purge: isHourlyTick(now) })
   },
   'prune-submissions': async ({ engine }) => {
     const { pruneSubmissions } = await import('@/features/forms/maintenance')
