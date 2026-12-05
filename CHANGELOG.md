@@ -2,6 +2,12 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.13
+
+- **Static admin screens.** The Settings cards and settings search open the static Site health, Cache tools, Find and replace, Categories and Email testing screens. They show in the signed-in person's language (right-to-left works). The SEO audit is now a static page, so it opens fast.
+- **Speed.** Page access is checked from one list of protected documents per request, shared by the page gate and the grid filters. A warm uncached home page runs far fewer database reads.
+- **Setup wizard.** The connections step requires an AI key, Cloudflare and GitHub, with clickable pre-filled token links and a website picker for Cloudflare. The last step builds draft pages from the confirmed list. The update popup stays hidden while setup is open.
+
 ## 1.5.12
 
 - **Site health.** A static Site health screen shows how the site is doing, and a 500 error on the page is fixed.
