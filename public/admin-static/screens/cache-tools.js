@@ -27,9 +27,9 @@
     var el = api.el
     var main = api.main
     main.textContent = ''
-    main.appendChild(el('h1', { text: 'Cache tools' }))
+    main.appendChild(el('h1', { text: AdminT('Cache tools') }))
     if (!api.shell.screens.cacheTools) {
-      main.appendChild(el('p', { class: 'as-muted', text: 'You do not have permission to open this screen.' }))
+      main.appendChild(el('p', { class: 'as-muted', text: AdminT('You do not have permission to open this screen.') }))
       return
     }
 
@@ -52,29 +52,29 @@
 
     var clearNotice = el('div')
     var devNotice = el('div')
-    var devStatus = el('p', { class: 'as-muted', text: 'Development mode: not checked yet' })
+    var devStatus = el('p', { class: 'as-muted', text: AdminT('Development mode: not checked yet') })
 
     function applyDev(body) {
       var value = body.value === 'on' || body.value === 'off' ? body.value : null
-      var text = value === 'on' ? 'Development mode is on' : value === 'off' ? 'Development mode is off' : 'Development mode: not checked yet'
+      var text = value === 'on' ? AdminT('Development mode is on') : value === 'off' ? AdminT('Development mode is off') : AdminT('Development mode: not checked yet')
       if (value === 'on' && typeof body.minutesRemaining === 'number') text += ' (about ' + body.minutesRemaining + ' minutes left)'
       devStatus.textContent = text
-      notice(api, devNotice, body.ok ? 'ok' : 'error', body.message || 'Development mode could not be read.')
+      notice(api, devNotice, body.ok ? 'ok' : 'error', body.message || AdminT('Development mode could not be read.'))
     }
     function devFail(text) { return function () { notice(api, devNotice, 'error', text) } }
 
-    var clearBtn = button('Clear cache now', function (b) {
+    var clearBtn = button(AdminT('Clear cache now'), function (b) {
       notice(api, clearNotice, 'ok', '')
-      run(b, 'Clearing...', function () {
+      run(b, AdminT('Clearing...'), function () {
         return jsonFetch('/api/admin-cache-clear', { method: 'POST' }).then(function (r) {
           if (r.ok && r.body.ok) {
             var cf = r.body.cloudflare && r.body.cloudflare.ran ? ' Cloudflare was asked to clear its copies too.' : ''
-            notice(api, clearNotice, 'ok', 'Saved copies cleared. Visitors see the latest pages within about 10 seconds.' + cf)
+            notice(api, clearNotice, 'ok', AdminT('Saved copies cleared. Visitors see the latest pages within about 10 seconds.') + cf)
           } else {
             var errors = r.body.cloudflare && r.body.cloudflare.errors ? r.body.cloudflare.errors.join(' ') : ''
-            notice(api, clearNotice, 'error', [r.body.error || 'The cache could not be cleared.', errors].filter(Boolean).join(' '))
+            notice(api, clearNotice, 'error', [r.body.error || AdminT('The cache could not be cleared.'), errors].filter(Boolean).join(' '))
           }
-        }).catch(function () { notice(api, clearNotice, 'error', 'The cache could not be cleared. Check the connection and try again.') })
+        }).catch(function () { notice(api, clearNotice, 'error', AdminT('The cache could not be cleared. Check the connection and try again.')) })
       })
     })
 
@@ -84,22 +84,22 @@
         run(b, busy, function () { return request().then(function (r) { applyDev(r.body) }).catch(devFail(failText)) })
       })
     }
-    var checkBtn = devButton('Check development mode', 'Checking...', function () { return jsonFetch('/api/admin-cloudflare-dev-mode') }, 'Development mode could not be read. Check the connection and try again.')
+    var checkBtn = devButton(AdminT('Check development mode'), AdminT('Checking...'), function () { return jsonFetch('/api/admin-cloudflare-dev-mode') }, AdminT('Development mode could not be read. Check the connection and try again.'))
     function setMode(value) {
       return function () {
         return jsonFetch('/api/admin-cloudflare-dev-mode', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ value: value }) })
       }
     }
-    var onBtn = devButton('Turn development mode on', 'Turning on...', setMode('on'), 'Development mode could not be changed. Check the connection and try again.')
-    var offBtn = devButton('Turn development mode off', 'Turning off...', setMode('off'), 'Development mode could not be changed. Check the connection and try again.')
+    var onBtn = devButton(AdminT('Turn development mode on'), AdminT('Turning on...'), setMode('on'), AdminT('Development mode could not be changed. Check the connection and try again.'))
+    var offBtn = devButton(AdminT('Turn development mode off'), AdminT('Turning off...'), setMode('off'), AdminT('Development mode could not be changed. Check the connection and try again.'))
 
-    main.appendChild(card(api, 'Clear saved copies', [
-      el('p', { text: 'Ignores every saved copy of your pages from now on, so the next visitor gets a freshly built page. Publishing does this automatically when page caching is on.' }),
+    main.appendChild(card(api, AdminT('Clear saved copies'), [
+      el('p', { text: AdminT('Ignores every saved copy of your pages from now on, so the next visitor gets a freshly built page. Publishing does this automatically when page caching is on.') }),
       el('div', { class: 'as-actions' }, [clearBtn]),
       clearNotice,
     ]))
-    main.appendChild(card(api, 'Cloudflare development mode', [
-      el('p', { text: 'While development mode is on, Cloudflare does not keep its own copies, so every change shows at once. It turns itself off after three hours. Leave it on only while you are actively editing.' }),
+    main.appendChild(card(api, AdminT('Cloudflare development mode'), [
+      el('p', { text: AdminT('While development mode is on, Cloudflare does not keep its own copies, so every change shows at once. It turns itself off after three hours. Leave it on only while you are actively editing.') }),
       devStatus,
       el('div', { class: 'as-actions' }, [checkBtn, onBtn, offBtn]),
       devNotice,

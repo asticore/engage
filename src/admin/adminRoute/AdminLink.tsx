@@ -6,7 +6,6 @@ import type React from 'react'
 
 import { useAdminHref, useAdminRoot } from './AdminRouteProvider'
 import { rebaseAdminPath } from '@/features/security/adminPath'
-import { useAdminLocale } from '@/admin/i18n/AdminUiProvider'
 import { staticScreenHref } from './staticScreens'
 
 type Props = Omit<ComponentProps<typeof Link>, 'href'> & {
@@ -23,9 +22,8 @@ type Props = Omit<ComponentProps<typeof Link>, 'href'> & {
 export function AdminLink({ path, href, ...rest }: Props) {
   const adminHref = useAdminHref()
   const root = useAdminRoot()
-  const locale = useAdminLocale()
   // A screen with a static version opens that file (a plain page load: it is not a Next route).
-  const staticHref = staticScreenHref(path, locale)
+  const staticHref = staticScreenHref(path)
   if (staticHref) {
     const { prefetch: _prefetch, replace: _replace, scroll: _scroll, shallow: _shallow, passHref: _passHref, legacyBehavior: _legacy, locale: _locale, onNavigate: _onNavigate, ...anchorProps } = rest
     return <a href={staticHref} {...(anchorProps as Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>)} />

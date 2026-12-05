@@ -3,19 +3,23 @@
 (function () {
   'use strict'
 
-  var ERRORS = {
-    cycle: 'A category cannot be moved under itself or one of its own sub categories.',
-    'too-deep': 'Categories can be nested up to six levels deep.',
-    name: 'A name is needed.',
-    missing: 'That category was not found. Reload the page.',
+  var ERRORS, GENERIC, LOAD_FAILED, PRODUCTS_FAILED, SCOPE_LABEL, BLOG_NOTE, INTRO, CONFIRM_DELETE
+  // Texts are read when the screen starts, after the person's language file has loaded.
+  function initText() {
+    ERRORS = {
+      cycle: AdminT('A category cannot be moved under itself or one of its own sub categories.'),
+      'too-deep': AdminT('Categories can be nested up to six levels deep.'),
+      name: AdminT('A name is needed.'),
+      missing: AdminT('That category was not found. Reload the page.'),
+    }
+    GENERIC = AdminT('Could not save. Try again.')
+    LOAD_FAILED = AdminT('Categories could not be loaded. Check the connection and reload.')
+    PRODUCTS_FAILED = AdminT('Products could not be loaded. Try again.')
+    SCOPE_LABEL = { shop: AdminT('Shop'), blog: AdminT('Blog') }
+    BLOG_NOTE = AdminT('Blog posts keep their own category names. A name that matches a category here gets this tree, its address and its breadcrumbs; posts in a sub category also show in the parent.')
+    INTRO = AdminT('Nested categories for the shop and the blog. Add a category under another one, move it, or change the order. Slugs become the address of the category page.')
+    CONFIRM_DELETE = AdminT('Delete this category? Its sub categories move up one level. Products and posts are not deleted.')
   }
-  var GENERIC = 'Could not save. Try again.'
-  var LOAD_FAILED = 'Categories could not be loaded. Check the connection and reload.'
-  var PRODUCTS_FAILED = 'Products could not be loaded. Try again.'
-  var SCOPE_LABEL = { shop: 'Shop', blog: 'Blog' }
-  var BLOG_NOTE = 'Blog posts keep their own category names. A name that matches a category here gets this tree, its address and its breadcrumbs; posts in a sub category also show in the parent.'
-  var INTRO = 'Nested categories for the shop and the blog. Add a category under another one, move it, or change the order. Slugs become the address of the category page.'
-  var CONFIRM_DELETE = 'Delete this category? Its sub categories move up one level. Products and posts are not deleted.'
 
   var api, el, main
   var state = {
@@ -133,7 +137,7 @@
   }
 
   function tabs() {
-    var wrap = el('div', { class: 'as-tabs', role: 'tablist', 'aria-label': 'Category type' })
+    var wrap = el('div', { class: 'as-tabs', role: 'tablist', 'aria-label': AdminT('Category type') })
     ;['shop', 'blog'].forEach(function (s) {
       var b = el('button', { type: 'button', role: 'tab', 'aria-selected': String(state.scope === s), class: 'btn btn-outline', text: SCOPE_LABEL[s] })
       b.addEventListener('click', function () {
@@ -154,17 +158,17 @@
     nameInput.addEventListener('input', function () { state.newName = nameInput.value })
 
     var parentSelect = el('select', { id: 'cat-new-parent' })
-    parentSelect.appendChild(el('option', { value: '', text: 'Top level' }))
+    parentSelect.appendChild(el('option', { value: '', text: AdminT('Top level') }))
     flat.forEach(function (n) {
       parentSelect.appendChild(el('option', { value: String(n.row.id), text: '- '.repeat(n.depth) + n.row.name }))
     })
     parentSelect.value = state.newParent
     parentSelect.addEventListener('change', function () { state.newParent = parentSelect.value })
 
-    var submit = busyButton('Add category', null, { type: 'submit' })
-    var form = el('form', { class: 'cat-add', 'aria-label': 'Add category' }, [
-      el('label', { for: 'cat-new-name', text: 'Name' }), nameInput,
-      el('label', { for: 'cat-new-parent', text: 'Under' }), parentSelect,
+    var submit = busyButton(AdminT('Add category'), null, { type: 'submit' })
+    var form = el('form', { class: 'cat-add', 'aria-label': AdminT('Add category') }, [
+      el('label', { for: 'cat-new-name', text: AdminT('Name') }), nameInput,
+      el('label', { for: 'cat-new-parent', text: AdminT('Under') }), parentSelect,
       submit,
     ])
     form.addEventListener('submit', function (event) {
@@ -185,13 +189,13 @@
       td.appendChild(document.createTextNode(r.name))
       return td
     }
-    var nameIn = el('input', { 'aria-label': 'Name', maxlength: '120' })
+    var nameIn = el('input', { 'aria-label': AdminT('Name'), maxlength: '120' })
     nameIn.value = state.renaming.name
     nameIn.addEventListener('input', function () { state.renaming.name = nameIn.value })
-    var slugIn = el('input', { 'aria-label': 'Slug', maxlength: '120' })
+    var slugIn = el('input', { 'aria-label': AdminT('Slug'), maxlength: '120' })
     slugIn.value = state.renaming.slug
     slugIn.addEventListener('input', function () { state.renaming.slug = slugIn.value })
-    var save = busyButton('Save', function () {
+    var save = busyButton(AdminT('Save'), function () {
       var pending = state.renaming
       send({ action: 'rename', id: r.id, name: pending.name, slug: pending.slug }).then(function (ok) {
         if (ok) state.renaming = null
@@ -209,8 +213,8 @@
   function moveCell(node, rows, flat) {
     var r = node.row
     var blocked = descendantIds(rows, r.id)
-    var select = el('select', { 'aria-label': 'Move under: ' + r.name })
-    select.appendChild(el('option', { value: '', text: 'Top level' }))
+    var select = el('select', { 'aria-label': AdminT('Move under') + ': ' + r.name })
+    select.appendChild(el('option', { value: '', text: AdminT('Top level') }))
     flat.forEach(function (n) {
       if (blocked.indexOf(n.row.id) !== -1) return
       select.appendChild(el('option', { value: String(n.row.id), text: '- '.repeat(n.depth) + n.row.name }))
@@ -229,11 +233,11 @@
     var r = node.row
     var td = el('td')
     function gap() { td.appendChild(document.createTextNode(' ')) }
-    td.appendChild(busyButton('Up', function () { send({ action: 'reorder', id: r.id, direction: 'up' }) }, { 'aria-label': 'Up: ' + r.name }))
+    td.appendChild(busyButton(AdminT('Up'), function () { send({ action: 'reorder', id: r.id, direction: 'up' }) }, { 'aria-label': AdminT('Up') + ': ' + r.name }))
     gap()
-    td.appendChild(busyButton('Down', function () { send({ action: 'reorder', id: r.id, direction: 'down' }) }, { 'aria-label': 'Down: ' + r.name }))
+    td.appendChild(busyButton(AdminT('Down'), function () { send({ action: 'reorder', id: r.id, direction: 'down' }) }, { 'aria-label': AdminT('Down') + ': ' + r.name }))
     gap()
-    var rename = el('button', { type: 'button', class: 'btn btn-outline', text: 'Rename' })
+    var rename = el('button', { type: 'button', class: 'btn btn-outline', text: AdminT('Rename') })
     td.appendChild(rename)
     rename.addEventListener('click', function () {
       state.renaming = { id: r.id, name: r.name, slug: r.slug }
@@ -241,12 +245,12 @@
     })
     gap()
     if (state.scope === 'shop' && state.shopEnabled) {
-      var products = el('button', { type: 'button', class: 'btn btn-outline', text: 'Products' })
+      var products = el('button', { type: 'button', class: 'btn btn-outline', text: AdminT('Products') })
       products.addEventListener('click', function () { openAssign(r.id) })
       td.appendChild(products)
       gap()
     }
-    td.appendChild(busyButton('Delete', function () {
+    td.appendChild(busyButton(AdminT('Delete'), function () {
       if (window.confirm(CONFIRM_DELETE)) send({ action: 'delete', id: r.id })
     }))
     return td
@@ -255,10 +259,10 @@
   function table(flat) {
     var rows = currentRows()
     var thead = el('thead', {}, [el('tr', {}, [
-      el('th', { scope: 'col', text: 'Name' }),
-      el('th', { scope: 'col', text: 'Slug' }),
-      el('th', { scope: 'col', text: 'Move under' }),
-      el('th', { scope: 'col', text: 'Actions' }),
+      el('th', { scope: 'col', text: AdminT('Name') }),
+      el('th', { scope: 'col', text: AdminT('Slug') }),
+      el('th', { scope: 'col', text: AdminT('Move under') }),
+      el('th', { scope: 'col', text: AdminT('Actions') }),
     ])])
     var tbody = el('tbody')
     flat.forEach(function (node) {
@@ -275,8 +279,8 @@
   function picker() {
     var a = state.assign
     var nodes = []
-    nodes.push(el('legend', { text: 'Products in this category' }))
-    nodes.push(el('p', { class: 'as-muted', text: 'Products also show in every parent category.' }))
+    nodes.push(el('legend', { text: AdminT('Products in this category') }))
+    nodes.push(el('p', { class: 'as-muted', text: AdminT('Products also show in every parent category.') }))
     if (state.products === null) {
       nodes.push(el('p', { class: 'as-notice as-notice--error', role: 'alert', text: PRODUCTS_FAILED }))
     } else {
@@ -291,13 +295,13 @@
       })
       nodes.push(list)
     }
-    var save = busyButton('Save', function () {
+    var save = busyButton(AdminT('Save'), function () {
       send({ action: 'links', id: a.id, docIds: a.ids }).then(function (ok) {
         if (ok) state.assign = null
         render()
       })
     })
-    var cancel = el('button', { type: 'button', class: 'btn btn-outline', text: 'Cancel' })
+    var cancel = el('button', { type: 'button', class: 'btn btn-outline', text: AdminT('Cancel') })
     cancel.addEventListener('click', function () {
       state.assign = null
       render()
@@ -310,31 +314,32 @@
     busyControls = []
     var flat = flatten(currentRows())
     main.textContent = ''
-    main.appendChild(el('h1', { text: 'Categories' }))
+    main.appendChild(el('h1', { text: AdminT('Categories') }))
     main.appendChild(el('p', { class: 'as-muted', text: INTRO }))
     main.appendChild(tabs())
     if (state.scope === 'blog') main.appendChild(el('p', { class: 'as-muted', text: BLOG_NOTE }))
     if (state.error) main.appendChild(el('p', { class: 'as-notice as-notice--error', role: 'alert', text: state.error }))
     main.appendChild(addForm(flat))
-    if (flat.length === 0) main.appendChild(el('p', { role: 'status', text: 'No categories yet. Add the first one above.' }))
+    if (flat.length === 0) main.appendChild(el('p', { role: 'status', text: AdminT('No categories yet. Add the first one above.') }))
     else main.appendChild(table(flat))
     if (state.assign && state.scope === 'shop') main.appendChild(picker())
   }
 
   document.addEventListener('admin-static-ready', function () {
+    initText()
     api = window.AdminStatic.api
     el = window.AdminStatic.el
     main = window.AdminStatic.main
     var allowed = window.AdminStatic.shell.screens.categories
     main.textContent = ''
-    main.appendChild(el('h1', { text: 'Categories' }))
+    main.appendChild(el('h1', { text: AdminT('Categories') }))
     if (!allowed) {
-      main.appendChild(el('p', { class: 'as-muted', text: 'You do not have permission to open this screen.' }))
+      main.appendChild(el('p', { class: 'as-muted', text: AdminT('You do not have permission to open this screen.') }))
       return
     }
     state.shopEnabled = Boolean(allowed.shopEnabled)
     state.scope = state.shopEnabled || !allowed.blogEnabled ? 'shop' : 'blog'
-    main.appendChild(el('p', { class: 'as-muted', text: 'Loading...' }))
+    main.appendChild(el('p', { class: 'as-muted', text: AdminT('Loading...') }))
     Promise.all([fetchTree('shop'), fetchTree('blog')]).then(function (loaded) {
       if (!loaded[0] || !loaded[1]) state.error = LOAD_FAILED
       render()

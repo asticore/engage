@@ -8,7 +8,13 @@
   var SMS_URL = '/api/internal-sms-test'
   var PREFS_URL = '/api/admin-edit-prefs'
 
-  var LEVEL_TEXT = { good: 'Good', 'needs-work': 'Needs work', missing: 'Missing', info: 'For information' }
+  // Read when used, after the person's language file has loaded.
+  var LEVEL_TEXT = {
+    get good() { return AdminT('Good') },
+    get 'needs-work'() { return AdminT('Needs work') },
+    get missing() { return AdminT('Missing') },
+    get info() { return AdminT('For information') },
+  }
   var LEVEL_CLASS = { good: 'et-badge et-badge--good', 'needs-work': 'et-badge et-badge--missing', missing: 'et-badge et-badge--missing', info: 'et-badge' }
 
   // Open cards, shared by every card on this page. Cards start folded, as on the server screen. The saved set
@@ -68,7 +74,7 @@
   function connectionHeadline(summary) {
     if (summary.emailConnected && summary.defaultLabel) return 'Email is connected. Sending through ' + summary.defaultLabel + '.'
     if (summary.defaultLabel) return summary.defaultLabel + ' is chosen as the default, but it is not fully connected yet.'
-    return 'No email provider is connected yet. Connect one on the Integrations page.'
+    return AdminT('No email provider is connected yet. Connect one on the Integrations page.')
   }
 
   function connectionCard(api, adminRoot, summary) {
@@ -76,23 +82,23 @@
     var rows = (summary.providers || []).map(function (provider) {
       var status = el('span', {
         class: provider.connected ? 'et-badge et-badge--good' : 'et-badge et-badge--missing',
-        text: provider.connected ? 'Connected' : 'Not connected',
+        text: provider.connected ? AdminT('Connected') : AdminT('Not connected'),
       })
       var statusCell = td(status)
       if (!provider.connected && provider.missing && provider.missing.length > 0) {
         statusCell.appendChild(el('span', { class: 'et-muted', text: ' Missing: ' + provider.missing.join(', ') }))
       }
-      var role = provider.isDefault ? 'Default' : provider.isFallback ? 'Fallback' : null
+      var role = provider.isDefault ? AdminT('Default') : provider.isFallback ? AdminT('Fallback') : null
       return el('tr', {}, [td(provider.label), statusCell, td(role ? role : dash(api))])
     })
     var note = el('p', { class: 'et-muted' }, [
-      document.createTextNode('Keys are never shown here. To add or change one, open the Integrations page: '),
-      el('a', { href: adminRoot + '/settings/site#integrations', text: 'Integrations' }),
+      document.createTextNode(AdminT('Keys are never shown here. To add or change one, open the Integrations page:') + ' '),
+      el('a', { href: adminRoot + '/settings/site#integrations', text: AdminT('Integrations') }),
       document.createTextNode('.'),
     ])
-    return collapsible(api, 'email-testing-connections', 'Is email connected?', [
+    return collapsible(api, 'email-testing-connections', AdminT('Is email connected?'), [
       el('p', { class: 'et-headline', text: connectionHeadline(summary) }),
-      table(api, ['Provider', 'Status', 'Role'], rows),
+      table(api, [AdminT('Provider'), AdminT('Status'), AdminT('Role')], rows),
       note,
     ])
   }
@@ -120,13 +126,13 @@
       if (rows && rows.length) results.appendChild(resultTable(rows))
     }
     function resultTable(rows) {
-      return table(api, ['Email', 'Result', 'Provider', 'Details'], rows.map(function (row) {
+      return table(api, [AdminT('Email'), AdminT('Result'), AdminT('Provider'), AdminT('Details')], rows.map(function (row) {
         var sent = Boolean(row.ok)
         return el('tr', {}, [
           td(row.label),
-          td(el('span', { class: sent ? 'et-badge et-badge--good' : 'et-badge et-badge--missing', text: sent ? 'Sent' : 'Not sent' })),
+          td(el('span', { class: sent ? 'et-badge et-badge--good' : 'et-badge et-badge--missing', text: sent ? AdminT('Sent') : AdminT('Not sent') })),
           td(row.provider ? row.provider : dash(api)),
-          td(sent ? el('span', { class: 'et-muted', text: 'Check the inbox' }) : row.error || row.reason || 'Unknown reason'),
+          td(sent ? el('span', { class: 'et-muted', text: AdminT('Check the inbox') }) : row.error || row.reason || AdminT('Unknown reason')),
         ])
       }))
     }
@@ -137,9 +143,9 @@
     }
     function setBusy(which) {
       busy = which
-      buttons.one.textContent = which === 'one' ? 'Sending...' : 'Send this test'
-      buttons.all.textContent = which === 'all' ? 'Sending all...' : 'Send all templates'
-      if (buttons.text) buttons.text.textContent = which === 'text' ? 'Sending...' : 'Send test text'
+      buttons.one.textContent = which === 'one' ? AdminT('Sending...') : AdminT('Send this test')
+      buttons.all.textContent = which === 'all' ? AdminT('Sending all...') : AdminT('Send all templates')
+      if (buttons.text) buttons.text.textContent = which === 'text' ? AdminT('Sending...') : AdminT('Send test text')
       refresh()
     }
     function failure(body, fallback) {
@@ -148,7 +154,7 @@
     function thrown(error, fallback) {
       return (error && error.message) || fallback
     }
-    var TEST_FAIL = 'The test could not be run. Are you still signed in as an admin?'
+    var TEST_FAIL = AdminT('The test could not be run. Are you still signed in as an admin?')
 
     function sendOne() {
       setBusy('one')
@@ -163,7 +169,7 @@
             setNotice(failure(r.body, TEST_FAIL))
           }
         })
-        .catch(function (error) { setRows([]); setNotice(thrown(error, 'The test could not be run.')) })
+        .catch(function (error) { setRows([]); setNotice(thrown(error, AdminT('The test could not be run.'))) })
         .then(function () { setBusy(null) })
     }
 
@@ -182,7 +188,7 @@
             setNotice(failure(r.body, TEST_FAIL))
           }
         })
-        .catch(function (error) { setRows([]); setNotice(thrown(error, 'The test could not be run.')) })
+        .catch(function (error) { setRows([]); setNotice(thrown(error, AdminT('The test could not be run.'))) })
         .then(function () { setBusy(null) })
     }
 
@@ -191,25 +197,25 @@
       setNotice('')
       api.api(SMS_URL, { json: {} })
         .then(function (r) {
-          setNotice(r.ok ? (r.body.message || 'Test text sent.') : failure(r.body, 'The text message could not be sent.'))
+          setNotice(r.ok ? (r.body.message || AdminT('Test text sent.')) : failure(r.body, AdminT('The text message could not be sent.')))
         })
-        .catch(function (error) { setNotice(thrown(error, 'The text message could not be sent.')) })
+        .catch(function (error) { setNotice(thrown(error, AdminT('The text message could not be sent.'))) })
         .then(function () { setBusy(null) })
     }
 
-    buttons.one = el('button', { type: 'button', class: 'et-button', text: 'Send this test' })
+    buttons.one = el('button', { type: 'button', class: 'et-button', text: AdminT('Send this test') })
     buttons.one.addEventListener('click', sendOne)
-    buttons.all = el('button', { type: 'button', class: 'et-button et-button--secondary', text: 'Send all templates' })
+    buttons.all = el('button', { type: 'button', class: 'et-button et-button--secondary', text: AdminT('Send all templates') })
     buttons.all.addEventListener('click', sendAll)
     toInput.addEventListener('input', refresh)
 
     var nodes = [
       el('div', { class: 'et-form' }, [
-        el('label', { class: 'et-field' }, [el('span', { class: 'et-label', text: 'Email to test' }), select]),
+        el('label', { class: 'et-field' }, [el('span', { class: 'et-label', text: AdminT('Email to test') }), select]),
         el('label', { class: 'et-field' }, [
-          el('span', { class: 'et-label', text: 'Send tests to' }),
+          el('span', { class: 'et-label', text: AdminT('Send tests to') }),
           toInput,
-          el('span', { class: 'et-muted', text: 'Your own address or the test recipient. Other addresses are refused.' }),
+          el('span', { class: 'et-muted', text: AdminT('Your own address or the test recipient. Other addresses are refused.') }),
         ]),
         el('div', { class: 'et-actions' }, [buttons.one, buttons.all]),
       ]),
@@ -218,16 +224,16 @@
     ]
 
     if (s.smsConnected) {
-      buttons.text = el('button', { type: 'button', class: 'et-button et-button--secondary', text: 'Send test text' })
+      buttons.text = el('button', { type: 'button', class: 'et-button et-button--secondary', text: AdminT('Send test text') })
       buttons.text.addEventListener('click', sendText)
       nodes.push(el('div', { class: 'et-sms-row' }, [
-        el('p', { class: 'et-muted', text: 'Text messages are connected through ' + (s.smsLabel || 'your provider') + '.' }),
+        el('p', { class: 'et-muted', text: 'Text messages are connected through ' + (s.smsLabel || AdminT('your provider')) + '.' }),
         buttons.text,
       ]))
     }
 
     refresh()
-    return collapsible(api, 'email-testing-send', 'Send a test', nodes)
+    return collapsible(api, 'email-testing-send', AdminT('Send a test'), nodes)
   }
 
   function domainCard(api, fromEmail) {
@@ -237,9 +243,9 @@
       class: 'et-muted',
       text: fromEmail
         ? 'Checking the domain of ' + fromEmail + '.'
-        : 'No From address is set yet. Add one under Sender and testing.',
+        : AdminT('No From address is set yet. Add one under Sender and testing.'),
     })
-    var button = el('button', { type: 'button', class: 'et-button', text: 'Check domain' })
+    var button = el('button', { type: 'button', class: 'et-button', text: AdminT('Check domain') })
     var notice = el('div')
     var result = el('div')
 
@@ -249,7 +255,7 @@
     }
     function refresh() {
       button.disabled = busy || !fromEmail
-      button.textContent = busy ? 'Checking...' : 'Check domain'
+      button.textContent = busy ? AdminT('Checking...') : AdminT('Check domain')
     }
     function renderReport(report) {
       result.textContent = ''
@@ -267,8 +273,8 @@
         ])
       })
       result.appendChild(el('p', { class: 'et-headline', text: headline }))
-      result.appendChild(table(api, ['Record', 'Result', 'What to do'], checks))
-      result.appendChild(el('p', { class: 'et-muted', text: 'MX records are not needed for sending, so they are not checked.' }))
+      result.appendChild(table(api, [AdminT('Record'), AdminT('Result'), AdminT('What to do')], checks))
+      result.appendChild(el('p', { class: 'et-muted', text: AdminT('MX records are not needed for sending, so they are not checked.') }))
     }
 
     button.addEventListener('click', function () {
@@ -282,10 +288,10 @@
             if (r.body.report.lookupError) setNotice(r.body.report.lookupError)
           } else {
             result.textContent = ''
-            setNotice(failure(r.body, 'The test could not be run. Are you still signed in as an admin?'))
+            setNotice(failure(r.body, AdminT('The test could not be run. Are you still signed in as an admin?')))
           }
         })
-        .catch(function (error) { result.textContent = ''; setNotice(thrown(error, 'The test could not be run.')) })
+        .catch(function (error) { result.textContent = ''; setNotice(thrown(error, AdminT('The test could not be run.'))) })
         .then(function () { busy = false; refresh() })
     })
 
@@ -293,7 +299,7 @@
     function thrown(error, fallback) { return (error && error.message) || fallback }
 
     refresh()
-    return collapsible(api, 'email-testing-domain', 'Is the sending domain set up?', [
+    return collapsible(api, 'email-testing-domain', AdminT('Is the sending domain set up?'), [
       status,
       el('div', { class: 'et-actions' }, [button]),
       notice,
@@ -307,8 +313,8 @@
     var main = api.main
     main.textContent = ''
     if (!api.shell.screens.emailTesting) {
-      main.appendChild(el('h1', { text: 'Email testing' }))
-      main.appendChild(el('p', { class: 'as-muted', text: 'You do not have permission to open this screen.' }))
+      main.appendChild(el('h1', { text: AdminT('Email testing') }))
+      main.appendChild(el('p', { class: 'as-muted', text: AdminT('You do not have permission to open this screen.') }))
       return
     }
     var adminRoot = api.shell.adminRoot || '/admin'
@@ -321,26 +327,26 @@
       painters.forEach(function (paint) { paint() })
     }).catch(function () { /* cards stay folded and nothing is saved */ })
 
-    main.appendChild(el('p', { class: 'as-muted', text: 'Loading...' }))
+    main.appendChild(el('p', { class: 'as-muted', text: AdminT('Loading...') }))
     api.api(SETTINGS_URL).then(function (r) {
       main.textContent = ''
       if (!r.ok) {
-        main.appendChild(el('h1', { text: 'Email testing' }))
+        main.appendChild(el('h1', { text: AdminT('Email testing') }))
         main.appendChild(el('p', {
           class: 'as-muted',
-          text: r.status === 403 ? 'You do not have permission to open this screen.' : 'Could not load. Check the connection and reload.',
+          text: r.status === 403 ? AdminT('You do not have permission to open this screen.') : AdminT('Could not load. Check the connection and reload.'),
         }))
         return
       }
       var s = r.body
       var page = el('div', { class: 'et-page' }, [
         el('header', { class: 'et-header' }, [
-          el('h1', { class: 'et-title', text: 'Email testing' }),
+          el('h1', { class: 'et-title', text: AdminT('Email testing') }),
           el('p', {
             class: 'et-intro',
-            text: 'Check that email is connected, send a test copy of each automatic email, and check that your sending domain is set up. Tests only go to your own address or the test recipient.',
+            text: AdminT('Check that email is connected, send a test copy of each automatic email, and check that your sending domain is set up. Tests only go to your own address or the test recipient.'),
           }),
-          el('p', { class: 'et-muted' }, [el('a', { href: adminRoot + '/settings/communication', text: 'Back to Communication' })]),
+          el('p', { class: 'et-muted' }, [el('a', { href: adminRoot + '/settings/communication', text: AdminT('Back to Communication') })]),
         ]),
         connectionCard(api, adminRoot, s.summary || { providers: [] }),
         sendCard(api, s),
@@ -349,8 +355,8 @@
       main.appendChild(page)
     }).catch(function () {
       main.textContent = ''
-      main.appendChild(el('h1', { text: 'Email testing' }))
-      main.appendChild(el('p', { class: 'as-muted', text: 'Could not load. Check the connection and reload.' }))
+      main.appendChild(el('h1', { text: AdminT('Email testing') }))
+      main.appendChild(el('p', { class: 'as-muted', text: AdminT('Could not load. Check the connection and reload.') }))
     })
   })
 })()
