@@ -40,6 +40,10 @@ function fakeCronDb() {
             const row = rows.find((r) => r.id === id)
             if (row) Object.assign(row, { finished_at: finishedAt, ok, error, duration_ms: duration })
           }
+          if (sql.startsWith('INSERT INTO `eg_cron_runs` (job, started_at, finished_at')) {
+            const [job, startedAt, finishedAt, ok, error, duration] = bound as [string, string, string, number, string | null, number | null]
+            rows.push({ id: nextId++, job, started_at: startedAt, finished_at: finishedAt, ok, error, duration_ms: duration })
+          }
           if (sql.startsWith('DELETE FROM `eg_cron_runs`')) {
             const cutoff = bound[0] as string
             for (let i = rows.length - 1; i >= 0; i--) if ((rows[i].started_at as string) < cutoff) rows.splice(i, 1)
@@ -105,6 +109,18 @@ describe('runJob', () => {
     expect(fake.rows).toHaveLength(1)
     expect(fake.rows[0]).toMatchObject({ job: 'schedules', ok: 1, error: null, duration_ms: 1200 })
     expect(fake.rows[0].finished_at).toBe('2026-10-14T12:00:01.200Z')
+  })
+
+  it('writes the heartbeat job in two steps and every other job in one', async () => {
+    const fake = fakeCronDb()
+    await runJob('schedules', async () => 1, { deps: { db: fake.db, now: at('2026-10-14T12:30:00Z'), report: quietReport } })
+    expect(fake.statements.filter((s) => s.includes('eg_cron_runs'))).toHaveLength(2)
+
+    const other = fakeCronDb()
+    await runJob('webhook-deliveries', async () => 1, { deps: { db: other.db, now: at('2026-10-14T12:30:00Z'), report: quietReport } })
+    expect(other.statements).toHaveLength(1)
+    expect(other.rows[0]).toMatchObject({ job: 'webhook-deliveries', ok: 1, error: null })
+    expect(other.rows[0].finished_at).not.toBeNull()
   })
 
   it('records a failure, reports it, and does not throw', async () => {

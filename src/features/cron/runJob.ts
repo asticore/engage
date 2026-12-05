@@ -7,8 +7,8 @@ import { clipError, durationMs, isHourlyTick, retentionCutoff } from './model'
  * error log), and the cron route carries on with the next job. runJob itself
  * never throws, so one broken job cannot stop the rest of the tick.
  *
- * Each run writes a row when it starts and fills it in when it finishes. A row
- * with no finished_at is a run that never came back, which the screen shows.
+ * The heartbeat job writes a row when it starts and fills it in when it finishes, so a row with no
+ * finished_at is a tick that never came back, which the screen shows. Other jobs write one row when they end.
  */
 
 export type JobOutcome<T> = { status: 'ok'; value: T } | { status: 'failed'; error: string } | { status: 'skipped' }
@@ -61,6 +61,24 @@ async function startRun(db: D1Database, job: string, startedAt: string): Promise
   }
 }
 
+/** One write for a run that has already finished: half the primary-database round trips of start plus finish. */
+async function recordFinishedRun(db: D1Database, job: string, startedAt: string, finishedAt: string, ok: boolean, error: string | null, duration: number | null): Promise<void> {
+  try {
+    await db
+      .prepare('INSERT INTO `eg_cron_runs` (job, started_at, finished_at, ok, error, duration_ms) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(job, startedAt, finishedAt, ok ? 1 : 0, error, duration)
+      .run()
+  } catch {
+    // The run already happened; losing its history row never fails the job.
+  }
+}
+
+/**
+ * The heartbeat job writes a row when it starts, so a tick that dies part way still shows as not finished (the
+ * Scheduled tasks screen reads the start time as the heartbeat). Every other job is written once, when it ends.
+ */
+const WRITES_START_ROW = new Set(['schedules'])
+
 async function finishRun(db: D1Database, id: number, finishedAt: string, ok: boolean, error: string | null, duration: number | null): Promise<void> {
   try {
     await db
@@ -86,7 +104,8 @@ export async function runJob<T>(name: string, fn: () => Promise<T>, options: Run
 
   const deps: JobDeps = { ...(await defaultDeps()), ...options.deps }
   const startedAt = deps.now()
-  const runId = deps.db ? await startRun(deps.db, name, startedAt.toISOString()) : null
+  const twoStep = WRITES_START_ROW.has(name)
+  const runId = deps.db && twoStep ? await startRun(deps.db, name, startedAt.toISOString()) : null
 
   let outcome: JobOutcome<T>
   try {
@@ -102,9 +121,12 @@ export async function runJob<T>(name: string, fn: () => Promise<T>, options: Run
   }
 
   const finishedAt = deps.now()
-  if (deps.db && runId !== null) {
-    const failure = outcome.status === 'failed' ? outcome.error : null
-    await finishRun(deps.db, runId, finishedAt.toISOString(), outcome.status === 'ok', failure, durationMs(startedAt.toISOString(), finishedAt.toISOString()))
+  const failure = outcome.status === 'failed' ? outcome.error : null
+  const duration = durationMs(startedAt.toISOString(), finishedAt.toISOString())
+  if (deps.db && twoStep && runId !== null) {
+    await finishRun(deps.db, runId, finishedAt.toISOString(), outcome.status === 'ok', failure, duration)
+  } else if (deps.db && !twoStep) {
+    await recordFinishedRun(deps.db, name, startedAt.toISOString(), finishedAt.toISOString(), outcome.status === 'ok', failure, duration)
   }
   if (deps.db && isHourlyTick(finishedAt)) await pruneRuns(deps.db, finishedAt)
 

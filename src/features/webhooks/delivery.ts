@@ -220,8 +220,12 @@ export async function purgeOldLogs(deps: DeliveryDeps): Promise<{ cutoff: string
   return { cutoff, days }
 }
 
-/** Sends the rows that are due, a few at a time, and removes log rows past the retention. */
-export async function processDue(deps: DeliveryDeps, limit = 20): Promise<{ attempted: number; ok: number; failed: number }> {
+/**
+ * Sends the rows that are due, a few at a time, and removes log rows past the retention.
+ * The cron job passes `purge: false` on ticks that are not the hourly one: retention is counted in days, so
+ * trimming once an hour is the same result for two fewer writes on each of the other eleven ticks.
+ */
+export async function processDue(deps: DeliveryDeps, limit = 20, options: { purge?: boolean } = {}): Promise<{ attempted: number; ok: number; failed: number }> {
   const nowMs = clock(deps)
   const rows = await deps.store.due(new Date(nowMs).toISOString(), limit)
   let ok = 0
@@ -233,7 +237,7 @@ export async function processDue(deps: DeliveryDeps, limit = 20): Promise<{ atte
       else if (result.error) failed += 1
     }
   }
-  await purgeOldLogs(deps)
+  if (options.purge !== false) await purgeOldLogs(deps)
   return { attempted: rows.length, ok, failed }
 }
 

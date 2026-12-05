@@ -162,6 +162,18 @@ describe('webhook delivery', () => {
     expect(failing).toHaveBeenCalledTimes(6)
   })
 
+  it('trims the delivery log on every run by default but skips it when the cron says purge is off', async () => {
+    const start = Date.UTC(2026, 9, 30, 12, 0, 0)
+    const f = fixture(start, vi.fn(async () => new Response(null, { status: 200 })) as unknown as typeof fetch)
+    const prune = vi.spyOn(f.store, 'pruneDeliveries')
+    await processDue(f.deps)
+    expect(prune).toHaveBeenCalledTimes(1)
+    await processDue(f.deps, 20, { purge: false })
+    expect(prune).toHaveBeenCalledTimes(1)
+    await processDue(f.deps, 20, { purge: true })
+    expect(prune).toHaveBeenCalledTimes(2)
+  })
+
   it('switches a webhook off after five failed deliveries in a row and tells the admins', async () => {
     const start = Date.UTC(2026, 9, 30, 12, 0, 0)
     const failing = vi.fn(async () => new Response(null, { status: 500 })) as unknown as typeof fetch
