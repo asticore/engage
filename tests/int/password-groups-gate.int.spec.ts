@@ -208,7 +208,8 @@ describe('visible to signed-in accounts', () => {
 })
 
 describe('leaks: lists, search, sitemap and REST', () => {
-  const rows = (list: Record<string, unknown>[]) => ({ all: vi.fn().mockResolvedValue(list) })
+  // Rows of the protected list (visibility/protectedList.ts): collection and kind (p password, a access rule) added here.
+  const rows = (list: Record<string, unknown>[]) => ({ all: vi.fn().mockResolvedValue(list.map((row) => ({ collection: 'posts', kind: row.mode ? 'a' : 'p', ...row }))) })
 
   it('hides group and accounts documents from visitors who do not qualify, and fails closed', async () => {
     m.getDb.mockResolvedValue(
