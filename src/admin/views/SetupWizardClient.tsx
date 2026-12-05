@@ -25,6 +25,9 @@ const TITLES: Record<WizardStep, string> = {
   review: 'Review and build',
 }
 
+/** Opens GitHub's new fine-grained token page with the name and Contents read and write already chosen. */
+const GITHUB_TOKEN_LINK = 'https://github.com/settings/personal-access-tokens/new?name=engage-updates&description=Engage+one-click+updates&contents=write'
+
 const TEMPLATE_DOC = (pages: string[]) =>
   pages.map((p) => `# ${p}\nPurpose of this page:\nKey messages:\nText:\nImages to use:\nCalls to action:\n`).join('\n')
 
@@ -48,9 +51,6 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
   const [cfZone, setCfZone] = useState('')
   const [ghRepo, setGhRepo] = useState('')
   const [ghToken, setGhToken] = useState('')
-  const [ghLogin, setGhLogin] = useState<boolean | null>(null)
-  const [ghCode, setGhCode] = useState<{ userCode: string; deviceCode: string; uri: string; interval: number } | null>(null)
-  const [ghRepos, setGhRepos] = useState<string[]>([])
   const [cfLink, setCfLink] = useState('')
   const [cfZones, setCfZones] = useState<{ id: string; name: string; account: string }[]>([])
   const [urls, setUrls] = useState((initialState.references?.urls ?? []).join('\n'))
@@ -101,7 +101,6 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
   }
   useEffect(() => {
     if (step !== 'connections') return
-    fetch('/api/admin-setup-github', { credentials: 'include' }).then((r) => r.json()).then((j: { login?: boolean }) => setGhLogin(Boolean(j.login))).catch(() => setGhLogin(false))
     fetch('/api/admin-setup-cloudflare', { credentials: 'include' }).then((r) => r.json()).then((j: { tokenLink?: string }) => setCfLink(j.tokenLink ?? '')).catch((): void => undefined)
   }, [step])
 
@@ -127,48 +126,6 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
     setMsg('Cloudflare connected.')
   }
 
-  /** GitHub: sign in on github.com with a short code, then pick the repository. No token is typed. */
-  const startGh = async () => {
-    setBusy(true)
-    const r = await post('/api/admin-setup-github', { action: 'start' })
-    setBusy(false)
-    if (!r.ok) return setMsg((r.error as string) || 'Could not start GitHub sign-in.')
-    setGhCode({ userCode: r.userCode as string, deviceCode: r.deviceCode as string, uri: r.verificationUri as string, interval: Number(r.interval) || 5 })
-    setMsg('')
-  }
-  const selectGh = async () => {
-    setBusy(true)
-    const r = await post('/api/admin-setup-github', { action: 'select', repo: ghRepo })
-    setBusy(false)
-    if (!r.ok) return setMsg((r.error as string) || 'Could not use that repository.')
-    setGhRepos([])
-    await save({ connections: { ...state.connections, github: true } })
-    setMsg('GitHub connected.')
-  }
-  useEffect(() => {
-    if (!ghCode) return
-    let live = true
-    const timer = setInterval(async () => {
-      const r = await post('/api/admin-setup-github', { action: 'poll', deviceCode: ghCode.deviceCode })
-      if (!live) return
-      if (r.status === 'ok') {
-        clearInterval(timer)
-        const repos = (r.repos as string[]) ?? []
-        setGhCode(null)
-        setGhRepos(repos)
-        setGhRepo(repos[0] ?? '')
-        setMsg(repos.length ? 'Signed in. Pick your Engage install repository.' : 'Signed in, but no repository you can write to was found.')
-      } else if (r.status === 'denied' || r.status === 'expired' || r.status === 'error' || !r.ok) {
-        clearInterval(timer)
-        setGhCode(null)
-        setMsg('GitHub sign-in did not finish. Start again.')
-      }
-    }, ghCode.interval * 1000)
-    return () => {
-      live = false
-      clearInterval(timer)
-    }
-  }, [ghCode])
   const saveGh = async () => {
     setBusy(true)
     const r = await post('/api/admin-update-connect', { repo: ghRepo, token: ghToken })
@@ -253,7 +210,7 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
 
         {step === 'connections' && (
           <div className="stack">
-            <p>Connect an AI provider, Cloudflare and GitHub. All three are needed before you can continue.</p>
+            <p>Connect an AI provider, Cloudflare and GitHub. All three are needed before you can continue. For Cloudflare and GitHub, follow the link and the steps under each.</p>
             <label htmlFor="sw-ai">AI provider</label>
             <select id="sw-ai" value={aiProvider} onChange={(e) => setAiProvider(e.target.value as 'gemini' | 'claude' | 'openai')}>
               <option value="gemini">Google (Gemini)</option>
@@ -265,8 +222,13 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
             <p className="doc-muted">Connected: {(state.connections?.ai ?? []).join(', ') || 'none yet'}</p>
             <hr />
             <strong>Cloudflare (needed)</strong>
-            <p className="doc-muted">Cloudflare has no sign-in for other apps, so create one token from the pre-filled page, paste it, then pick your website from the list. {state.connections?.cloudflare ? 'Connected.' : ''}</p>
-            {cfLink ? <a href={cfLink} target="_blank" rel="noopener noreferrer">Open Cloudflare to create the token</a> : null}
+            <p className="doc-muted">Engage needs a Cloudflare token to clear the cache for you. Do this once. {state.connections?.cloudflare ? 'Connected.' : ''}</p>
+            <ol className="stack doc-muted" style={{ paddingLeft: 18 }}>
+              <li>{cfLink ? <a href={cfLink} target="_blank" rel="noopener noreferrer">Open Cloudflare to create the token</a> : 'Open Cloudflare, My Profile, API Tokens, Create Token.'} The permissions are filled in for you; if they are not, add Zone, Cache Purge, Edit and Zone, Zone, Read.</li>
+              <li>Under Zone Resources choose your website (or All zones), then Continue to summary and Create Token.</li>
+              <li>Copy the token once and paste it below. Never share it in chat or email.</li>
+              <li>Press the check button, then pick your website from the list.</li>
+            </ol>
             <input aria-label="Cloudflare API token" type="password" autoComplete="off" placeholder="Paste the token" value={cfToken} onChange={(e) => setCfToken(e.target.value)} />
             {cfZones.length === 0 ? (
               <button type="button" disabled={busy || !cfToken} onClick={() => void listCf()}>Check token and list my websites</button>
@@ -283,33 +245,17 @@ export function SetupWizardClient({ scope, steps, initialState, userId, email: s
             )}
             <hr />
             <strong>GitHub (needed, for one-click updates)</strong>
-            {state.connections?.github ? <p className="doc-muted">Connected.</p> : null}
-            {ghLogin ? (
-              <>
-                {ghCode ? (
-                  <p>Open <a href={ghCode.uri} target="_blank" rel="noopener noreferrer">{ghCode.uri}</a>, sign in to GitHub, and enter the code <strong>{ghCode.userCode}</strong>. This page continues by itself.</p>
-                ) : ghRepos.length > 0 ? (
-                  <>
-                    <label htmlFor="sw-gh-repo">Install repository</label>
-                    <select id="sw-gh-repo" value={ghRepo} onChange={(e) => setGhRepo(e.target.value)}>
-                      {ghRepos.map((r) => (
-                        <option key={r} value={r}>{r}</option>
-                      ))}
-                    </select>
-                    <button type="button" disabled={busy || !ghRepo} onClick={() => void selectGh()}>Use this repository</button>
-                  </>
-                ) : (
-                  <button type="button" disabled={busy} onClick={() => void startGh()}>Sign in with GitHub</button>
-                )}
-              </>
-            ) : ghLogin === false ? (
-              <>
-                <p className="doc-muted">GitHub sign-in is not set up on this site (no GITHUB_CLIENT_ID), so use a fine-grained token for your install repository.</p>
-                <input aria-label="GitHub repository" placeholder="owner/repository" value={ghRepo} onChange={(e) => setGhRepo(e.target.value)} />
-                <input aria-label="GitHub token" type="password" autoComplete="off" placeholder="Fine-grained token" value={ghToken} onChange={(e) => setGhToken(e.target.value)} />
-                <button type="button" disabled={busy || !ghRepo || !ghToken} onClick={() => void saveGh()}>Connect GitHub</button>
-              </>
-            ) : null}
+            <p className="doc-muted">Engage needs a GitHub token for your install repository so it can update itself. Do this once. {state.connections?.github ? 'Connected.' : ''}</p>
+            <ol className="stack doc-muted" style={{ paddingLeft: 18 }}>
+              <li><a href={GITHUB_TOKEN_LINK} target="_blank" rel="noopener noreferrer">Open GitHub to create the token</a>. The name and Contents permission are filled in for you.</li>
+              <li>Resource owner: the account that owns your install repository.</li>
+              <li>Repository access: Only select repositories, then choose only your install repository.</li>
+              <li>Check that Contents is Read and write, then Generate token. Copy it once and paste it below.</li>
+              <li>Type the repository as owner/name (for example acme/my-site).</li>
+            </ol>
+            <input aria-label="GitHub repository" placeholder="owner/repository" value={ghRepo} onChange={(e) => setGhRepo(e.target.value)} />
+            <input aria-label="GitHub token" type="password" autoComplete="off" placeholder="Fine-grained token" value={ghToken} onChange={(e) => setGhToken(e.target.value)} />
+            <button type="button" disabled={busy || !ghRepo || !ghToken} onClick={() => void saveGh()}>Connect GitHub</button>
             <hr />
             <button type="button" disabled={busy} onClick={() => void next({})}>Continue</button>
           </div>

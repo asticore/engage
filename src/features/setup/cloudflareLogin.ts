@@ -1,6 +1,6 @@
 /**
- * Cloudflare connection for the setup page. Cloudflare gives third-party apps no sign-in flow, so the person creates one token
- * from a pre-filled Cloudflare page (one click), pastes it, and then picks the website (zone) from a list instead of typing IDs.
+ * Cloudflare connection for the setup page: the person creates one token from a pre-filled Cloudflare page, pastes it, and then
+ * picks the website (zone) from a list instead of typing IDs.
  */
 type Fetcher = (url: string, init?: RequestInit) => Promise<Response>
 

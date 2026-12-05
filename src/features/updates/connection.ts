@@ -29,21 +29,6 @@ export async function saveConnection(db: D1Database, connection: UpdateConnectio
   await setMeta(db, TOKEN_KEY, String(encryptSecret(connection.token)))
 }
 
-/** Holds a signed-in GitHub token before a repository is picked: readConnection ignores it until a repository is saved too. */
-export async function saveTokenOnly(db: D1Database, token: string): Promise<void> {
-  await setMeta(db, REPO_KEY, '')
-  await setMeta(db, TOKEN_KEY, String(encryptSecret(token)))
-}
-
-export async function readStoredToken(db: D1Database): Promise<string> {
-  const stored = await getMeta(db, TOKEN_KEY).catch((): null => null)
-  return typeof stored === 'string' && stored ? String(decryptSecret(stored)).trim() : ''
-}
-
-export async function saveRepoOnly(db: D1Database, repo: string): Promise<void> {
-  await setMeta(db, REPO_KEY, repo)
-}
-
 export async function clearConnection(db: D1Database): Promise<void> {
   await setMeta(db, REPO_KEY, '')
   await setMeta(db, TOKEN_KEY, '')
