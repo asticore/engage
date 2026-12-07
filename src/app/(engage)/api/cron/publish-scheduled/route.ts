@@ -62,16 +62,18 @@ async function handleCronRequest(request: Request): Promise<Response> {
     // and a failing job is reported to the error log without stopping the rest. The bodies are in
     // src/features/cron/jobs.ts (one per registry name); hourly jobs run on the first tick of the hour and a
     // job an admin switched off on the Scheduled tasks screen is skipped.
-    const engine = await getEngine()
     const { env } = await getCloudflareContext({ async: true })
     const db = drizzle(env.D1)
     const now = new Date()
     const hourly = isHourlyTick(now)
-    const ctx = { engine, env, db, now }
     const disabled = await listDisabledJobs(env.D1)
     // A job whose cheap SQL check proves it has nothing to do is recorded as a quick run without loading its code.
     // Only 'idle' skips; 'work' and 'unknown' run the job as before.
     const gates = await checkGates(env.D1, now)
+    // Starting the engine is the costly part of a tick, so it starts only when some job will actually run.
+    const anyWork = hourly || CRON_JOBS.some((job) => job.source === 'cron' && JOB_RUNNERS[job.name] && gates[job.name] !== 'idle')
+    const engine = anyWork ? await getEngine() : (null as never)
+    const ctx = { engine, env, db, now }
 
     // Scheduled publishing first: it is also the heartbeat, and a failure here stops the tick.
     const scheduled = await runJob('schedules', () =>

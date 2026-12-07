@@ -88,6 +88,65 @@ describe('pagespeed gate', () => {
   })
 })
 
+describe('webhooks-retry, gift-cards and error-alert gates', () => {
+  const cases: [string, string][] = [
+    ['webhooks-retry', 'eg_form_submissions'],
+    ['gift-cards', 'eg_gift_cards'],
+    ['error-alert', 'eg_error_log'],
+  ]
+  for (const [job, table] of cases) {
+    it(`${job}: idle with no row or no table, work with a row, unknown on other errors`, async () => {
+      expect(await GATES[job](fakeDb({ [table]: null }), NOW)).toBe('idle')
+      expect(await GATES[job](fakeDb({ [table]: row }), NOW)).toBe('work')
+      expect(await GATES[job](fakeDb({ [table]: noTable(table) }), NOW)).toBe('idle')
+      expect(await GATES[job](fakeDb({ [table]: new Error('boom') }), NOW)).toBe('unknown')
+    })
+  }
+})
+
+describe('abandoned-carts gate', () => {
+  it('is idle only when all four parts are quiet', async () => {
+    const quiet: Record<string, Answer> = { eg_carts: null, eg_stock_reservations: null, eg_stock_subscriptions: null }
+    expect(await GATES['abandoned-carts'](fakeDb(quiet), NOW)).toBe('idle')
+    expect(await GATES['abandoned-carts'](fakeDb({ ...quiet, eg_carts: row }), NOW)).toBe('work')
+    expect(await GATES['abandoned-carts'](fakeDb({ ...quiet, eg_stock_reservations: row }), NOW)).toBe('work')
+    expect(await GATES['abandoned-carts'](fakeDb({ ...quiet, eg_stock_subscriptions: row }), NOW)).toBe('work')
+    expect(await GATES['abandoned-carts'](fakeDb({ ...quiet, eg_stock_subscriptions: new Error('boom') }), NOW)).toBe('unknown')
+  })
+})
+
+describe('seo-crawl gate', () => {
+  const g = (config: Answer, runs: Answer) => GATES['seo-crawl'](fakeDb({ eg_seo_crawl_config: config, eg_seo_crawl_runs: runs }), NOW)
+  it('is idle when the schedule is off or missing and no crawl runs', async () => {
+    expect(await g(null, null)).toBe('idle')
+    expect(await g({ schedule: 'off' }, { status: 'done', started_at: '2026-12-01T00:00:00Z' })).toBe('idle')
+    expect(await g(noTable('eg_seo_crawl_config'), noTable('eg_seo_crawl_runs'))).toBe('idle')
+  })
+  it('works on a running crawl or a due schedule, idle when not yet due', async () => {
+    expect(await g({ schedule: 'off' }, { status: 'running', started_at: '2026-12-05T12:00:00Z' })).toBe('work')
+    expect(await g({ schedule: 'daily' }, null)).toBe('work')
+    expect(await g({ schedule: 'daily' }, { status: 'done', started_at: '2026-12-04T10:00:00Z' })).toBe('work')
+    expect(await g({ schedule: 'daily' }, { status: 'done', started_at: '2026-12-05T10:00:00Z' })).toBe('idle')
+    expect(await g({ schedule: 'weekly' }, { status: 'done', started_at: '2026-12-01T00:00:00Z' })).toBe('idle')
+  })
+  it('is unknown on other errors', async () => {
+    expect(await g(new Error('boom'), null)).toBe('unknown')
+  })
+})
+
+describe('scheduled-emails gate', () => {
+  const quiet: Record<string, Answer> = { eg_events: null, eg_bookings: null, eg_quote_requests: null }
+  it('is idle only when every part is quiet, and always runs in the first minutes of the hour', async () => {
+    expect(await GATES['scheduled-emails'](fakeDb(quiet), NOW)).toBe('idle')
+    expect(await GATES['scheduled-emails'](fakeDb(quiet), HOURLY)).toBe('work')
+    for (const t of ['eg_events', 'eg_bookings', 'eg_quote_requests']) {
+      expect(await GATES['scheduled-emails'](fakeDb({ ...quiet, [t]: row }), NOW)).toBe('work')
+      expect(await GATES['scheduled-emails'](fakeDb({ ...quiet, [t]: noTable(t) }), NOW)).toBe('idle')
+      expect(await GATES['scheduled-emails'](fakeDb({ ...quiet, [t]: new Error('boom') }), NOW)).toBe('unknown')
+    }
+  })
+})
+
 describe('checkGates', () => {
   it('returns nothing without a database, and unknown for a throwing gate', async () => {
     expect(await checkGates(null, NOW)).toEqual({})
@@ -105,5 +164,8 @@ describe('checkGates', () => {
     expect(route).toContain('checkGates')
     expect(route).toContain("gates.schedules === 'idle'")
     expect(route).toContain("gates[job.name] === 'idle'")
+    // The engine starts only when some job will run.
+    expect(route).toContain('const anyWork = hourly ||')
+    expect(route.indexOf('await getEngine()')).toBeGreaterThan(route.indexOf('await checkGates'))
   })
 })
