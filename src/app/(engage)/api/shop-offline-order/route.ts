@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import { getEngine } from '@/engine'
 import { refuseWhileImpersonating } from '@/features/impersonation/policy'
 import { authCaptchaRefusal, captchaFormFrom } from '@/features/security/authCaptcha'
-import { clientKey, hit } from '@/features/security/rateLimit'
+import { clientKey, hitShared } from '@/features/security/rateLimit'
 import { CheckoutError } from '@/features/ecommerce/server/pricing'
 import { createOfflineCheckout } from '@/features/ecommerce/payments/offlineCheckout'
 import { loadShopCurrency } from '@/features/ecommerce/lib/shopCurrency'
@@ -22,7 +22,7 @@ const obj = (v: unknown): Record<string, unknown> | undefined => (v && typeof v 
 export async function POST(request: Request): Promise<Response> {
   const blocked = refuseWhileImpersonating(request.headers)
   if (blocked) return NextResponse.json({ error: blocked }, { status: 403 })
-  const decision = hit(`shop-offline-order:${clientKey(request)}`, 20)
+  const decision = await hitShared(`shop-offline-order:${clientKey(request)}`, 20)
   if (decision.limited) {
     return NextResponse.json({ error: 'Too many requests. Try again in a moment.' }, { status: 429, headers: { 'Retry-After': String(decision.retryAfterSeconds) } })
   }

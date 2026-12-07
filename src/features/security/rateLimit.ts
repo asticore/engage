@@ -15,10 +15,12 @@ import type { SecuritySettings } from './settings'
  * most casual abuse and form spam, and it costs nothing. It is not a defence
  * against a distributed flood.
  *
- * Sign-in, reset, register, content-unlock and the login route class no longer rely on
- * this alone: they count in D1 through `hitShared` (rateLimitStore.ts) and use this
- * map only as the fallback when D1 is unavailable. The general API and form limits
- * below still use `hit` directly.
+ * Sign-in, reset, register, content-unlock, the login and form route classes, form
+ * submission and the checkout routes (card initiate, PayPal create and capture, offline
+ * order) no longer rely on this alone: they count in D1 through `hitShared`
+ * (rateLimitStore.ts) and use this map only as the fallback when D1 is unavailable. The
+ * general API limit and the cheap read-only routes still use `hit` directly (one D1
+ * write per request is not worth it there).
  *
  * Making it global needs shared state, in order of preference:
  *   1. A Durable Object keyed by client identifier - exact counts, strongly
