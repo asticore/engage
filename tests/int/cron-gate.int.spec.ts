@@ -134,6 +134,19 @@ describe('seo-crawl gate', () => {
   })
 })
 
+describe('scheduled-emails gate', () => {
+  const quiet: Record<string, Answer> = { eg_events: null, eg_bookings: null, eg_quote_requests: null }
+  it('is idle only when every part is quiet, and always runs in the first minutes of the hour', async () => {
+    expect(await GATES['scheduled-emails'](fakeDb(quiet), NOW)).toBe('idle')
+    expect(await GATES['scheduled-emails'](fakeDb(quiet), HOURLY)).toBe('work')
+    for (const t of ['eg_events', 'eg_bookings', 'eg_quote_requests']) {
+      expect(await GATES['scheduled-emails'](fakeDb({ ...quiet, [t]: row }), NOW)).toBe('work')
+      expect(await GATES['scheduled-emails'](fakeDb({ ...quiet, [t]: noTable(t) }), NOW)).toBe('idle')
+      expect(await GATES['scheduled-emails'](fakeDb({ ...quiet, [t]: new Error('boom') }), NOW)).toBe('unknown')
+    }
+  })
+})
+
 describe('checkGates', () => {
   it('returns nothing without a database, and unknown for a throwing gate', async () => {
     expect(await checkGates(null, NOW)).toEqual({})

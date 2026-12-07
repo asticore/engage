@@ -128,6 +128,27 @@ export const GATES: Record<string, (db: GateDb, now: Date) => Promise<Gate>> = {
       return 'unknown'
     }
   },
+  // Seven parts share this job. Membership renewals run in the first five minutes of the hour, so that window always runs.
+  // The checks are deliberately wider than each part's own window (any future event, any open quote, any future booking).
+  'scheduled-emails': async (db, now) => {
+    if (now.getUTCMinutes() < 5) return 'work'
+    const iso = now.toISOString()
+    return combine(
+      await Promise.all([
+        rowExists(db, 'SELECT 1 AS x FROM eg_events WHERE start_date > ?1 LIMIT 1', [iso], 'eg_events'),
+        rowExists(db, "SELECT 1 AS x FROM eg_bookings WHERE status = 'pending_payment' LIMIT 1", [], 'eg_bookings'),
+        rowExists(
+          db,
+          "SELECT 1 AS x FROM eg_bookings WHERE order_id IS NULL AND payment_intent_id IS NOT NULL AND paid_cents > 0 AND status IN ('confirmed','completed') AND refunded_cents < paid_cents LIMIT 1",
+          [],
+          'eg_bookings',
+        ),
+        rowExists(db, "SELECT 1 AS x FROM eg_bookings WHERE status = 'confirmed' AND reminder_sent_at IS NULL AND start_ms > ?1 LIMIT 1", [now.getTime()], 'eg_bookings'),
+        rowExists(db, "SELECT 1 AS x FROM eg_quote_requests WHERE status IN ('quoted','countered') AND valid_until IS NOT NULL LIMIT 1", [], 'eg_quote_requests'),
+        rowExists(db, "SELECT 1 AS x FROM eg_quote_requests WHERE kind = 'bid' AND status = 'new' LIMIT 1", [], 'eg_quote_requests'),
+      ]),
+    )
+  },
   pagespeed: (db) => rowExists(db, 'SELECT 1 AS x FROM eg_pagespeed_queue LIMIT 1', []),
 }
 
