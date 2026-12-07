@@ -1,6 +1,6 @@
 # Agent reference
 
-Moved here from project memory to keep memory small. Read only the section that matches the task at hand. Task list: `remaining-work.md`. Finished work: `remaining-work-done.md`.
+Moved here from project memory to keep memory small. Read only the section that matches the task at hand. Task list: `remaining-work.md`. Process, lessons and build recipe: `docs/process.md`. Live checks: `docs/live-checks.md`. Finished work: `remaining-work-done.md`.
 
 ## 1. Docs and task list rules
 
@@ -9,7 +9,7 @@ Moved here from project memory to keep memory small. Read only the section that 
 - Built, only live check left: add a live-check line, move details to the done file, leave an `<id> leftovers` line if part is open.
 - Done file is grouped by category with unique codes (SEC-007, COM-021) plus a date log linking to codes. Never use task numbers there. New entry: next free code in category plus one date-log line.
 - Task numbers changed 2026-11-22 (PR 539/544). Sub-ids (11a, 19c) and old live-check lines use OLD numbers. Look up by "(was Task N)".
-- Every finished task ends with a security check (Process step 10 in `remaining-work.md`: `claude-security:claude-security` scan of the diff, `npm audit`, secret grep, touched public endpoints) and a PageSpeed check (step 11: `cloudflare:web-perf` checklist, pagespeed.web.dev). Matt, 5 Dec 2026. Both run after EVERY finished task, in that order, before the PR is marked ready; PageSpeed is skipped only for docs-only or admin-only tasks (note the reason in the done file). The old Task 7 final review was removed 7 Dec 2026: step 11 replaces it.
+- Every finished task ends with a security check (Process step 10 in `process.md`: `claude-security:claude-security` scan of the diff, `npm audit`, secret grep, touched public endpoints) and a PageSpeed check (step 11: `cloudflare:web-perf` checklist, pagespeed.web.dev). Matt, 5 Dec 2026. Both run after EVERY finished task, in that order, before the PR is marked ready; PageSpeed is skipped only for docs-only or admin-only tasks (note the reason in the done file). The old Task 7 final review was removed 7 Dec 2026: step 11 replaces it.
 - Replies to Matt: bullets Done / Need from you / Suggested next, once after task and subtasks finish. Anything needing Matt (secrets, dev-console apps, live tests with his accounts) goes in the Live checks section, not "Need from you".
 - Notes-audit output: numbered list of every bullet, built or task added, decision in bold, end with numbered direct questions.
 
