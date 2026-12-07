@@ -136,7 +136,8 @@ export const requestAddress = async (): Promise<string> => {
 /** Where the site lives, for links inside emails. */
 export const siteOrigin = async (): Promise<string> => {
   const incoming = await headers()
-  const configured = process.env.NEXT_PUBLIC_SERVER_URL || process.env.ENGAGE_SERVER_URL
+  // Never trust the raw Host header for links in emails (reset, verify, sign-in): an attacker could point them at their own host.
+  const configured = process.env.NEXT_PUBLIC_SERVER_URL || process.env.ENGAGE_SERVER_URL || process.env.SITE_URL
   if (configured) return configured.replace(/\/$/, '')
 
   const host = incoming.get('host') || 'localhost:3000'

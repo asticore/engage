@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-import { getAdminContext } from '@/admin/auth'
+import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { getEngine } from '@/lib/engine'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic'
  */
 export async function GET(): Promise<Response> {
   const ctx = await getAdminContext()
-  if (!ctx.user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!ctx.user || !hasAdminPanelAccess(ctx.user)) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const engine = await getEngine()
   const doc = (await engine.findGlobal({ slug: 'domain-settings', depth: 0 }).catch((): null => null)) as

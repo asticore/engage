@@ -114,7 +114,7 @@ export async function POST(request: Request): Promise<Response> {
   if (challenge) return json({ error: challenge }, 400)
   const auth = (await engine.auth({ headers: request.headers }).catch(() => ({ user: null as unknown }))) as { user: { id?: number | string; email?: string; name?: string } | null }
   const user = auth.user
-  const checked = validateComment({ name: body.name ?? user?.name, email: body.email ?? user?.email, content: body.content })
+  const checked = validateComment({ name: user?.name ?? body.name, email: user?.email ?? body.email, content: body.content })
   if (checked.ok === false) return json({ error: checked.error }, 400)
   const { name, email, content } = checked.value
   // The ban list refuses quietly, like spam, so a banned person learns nothing.

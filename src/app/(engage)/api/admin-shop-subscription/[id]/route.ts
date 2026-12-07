@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 
+import { adminRequestRefusal } from '@/features/forms/origin'
+
 import { getAdminContext } from '@/admin/auth'
 import { manageSubscription, type ManageAction } from '@/features/ecommerce/subscriptions/manage'
 import { getStripeClient } from '@/features/ecommerce/payments/stripeAdapter'
@@ -12,6 +14,8 @@ const ACTIONS: ManageAction[] = ['cancel', 'keep', 'pause', 'resume']
 
 /** POST { action: 'cancel' | 'keep' | 'pause' | 'resume' } for one subscription. Needs product-subscriptions.update. */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
+  const refusal = adminRequestRefusal(request)
+  if (refusal) return NextResponse.json({ error: refusal }, { status: 403 })
   const context = await getAdminContext()
   if (!context.user) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   if (!(context.isAdmin || context.can('product-subscriptions', 'update'))) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })

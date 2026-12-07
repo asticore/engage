@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
-import { checkQuoteFiles, getQuoteBucket, storeQuoteFiles, type PendingQuoteFile } from '@/features/quotes/attachments'
+import { readLimitedForm } from '@/features/media/readBody'
+import { checkQuoteFiles, getQuoteBucket, MAX_QUOTE_FILES, storeQuoteFiles, type PendingQuoteFile } from '@/features/quotes/attachments'
 import { resolveUploadPolicy } from '@/features/media/fileTypes'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { bidRefusal, parseRequest, newQuoteNumber } from '@/features/quotes/logic'
@@ -23,12 +24,16 @@ export async function POST(request: Request): Promise<Response> {
   let body: Record<string, unknown> | null = null
   const pending: PendingQuoteFile[] = []
   if ((request.headers.get('content-type') || '').includes('multipart/form-data')) {
-    const form = await request.formData().catch((): null => null)
+    // Cap the body before it is read: an anonymous visitor must not be able to send a huge upload.
+    const limitPolicy = resolveUploadPolicy(await (await getEngineSafe() as never as { findGlobal: (a: { slug: string; depth: number }) => Promise<unknown> }).findGlobal({ slug: 'media-settings', depth: 0 }).catch((): null => null))
+    const read = await readLimitedForm(request, MAX_QUOTE_FILES * limitPolicy.maxBytes)
+    if ('response' in read) return read.response
+    const form = read.form
     if (form) {
       body = {}
       for (const [key, value] of form.entries()) {
         if (typeof value === 'string') body[key] = value
-        else if (key === 'files' && value.size > 0 && pending.length <= 5) pending.push({ name: value.name, type: value.type, size: value.size, data: new Uint8Array(await value.arrayBuffer()) })
+        else if (key === 'files' && value.size > 0 && pending.length <= MAX_QUOTE_FILES) pending.push({ name: value.name, type: value.type, size: value.size, data: new Uint8Array(await value.arrayBuffer()) })
       }
     }
   } else {
