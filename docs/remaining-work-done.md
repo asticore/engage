@@ -12,7 +12,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 21 |
 | [STY](#cat-sty) | Spark, Shine and fonts | 21 |
-| [SEC](#cat-sec) | Security, sign-in and privacy | 57 |
+| [SEC](#cat-sec) | Security, sign-in and privacy | 58 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
 | [COM](#cat-com) | Commerce and shop | 55 |
@@ -949,6 +949,19 @@ _Date: 2 Dec 2026_
 **Sign-up by email domain (2 Dec 2026).** Scope decided: both staff and members, staff limited to non-admin roles. An admin lists domains with a role (`customer`, `viewer` or `editor`) at Admin, Settings, Security, Sign-up by email domain (table `eg_domain_signup`, migration `20270410_100000_domain_signup`). When a person confirms their email from the emailed link and the address is on a listed domain, they get that role (a customer rule can also add a free membership tier). Rules: the admin role and any other role are refused when saving and again when granting; nothing is granted before the address is confirmed; an account that already holds a staff role is never changed; free-mail domains such as gmail.com are refused unless the box is ticked on purpose (with a warning); subdomains match only when opted in and never look-alikes (`evilcompany.com`); the most specific rule wins. A rule can be set to hold for an admin: the request is written to the audit log and no role is given. Every grant, hold and rule change writes an audit entry (`domain-signup.granted`, `domain-signup.held`, `domain-signup.rule`). Code: `src/features/domainSignup/`, hook in `completeVerification`, API `/api/admin-domain-signup` (admin only, same-origin check). Tests: `tests/int/domain-signup.int.spec.ts`. Leftovers: held grants have no approve button yet (an admin sets the role by hand); company-portal join by domain is not built (organisation SSO already covers verified domains).
 
 **Where to find it:** /admin/security/domain-signup
+
+<a id="sec-058"></a>
+#### SEC-058 · Task 1 whole-app security audit (closed 7 Dec 2026)
+
+_Date: 7 Dec 2026_
+
+**Whole-app security audit (5 to 7 Dec 2026, six rounds).** Dependencies: `npm audit --package-lock-only --omit=dev` shows 8 findings, all in build tooling (`@opennextjs/cloudflare` > `@opennextjs/aws` chain, Windows-only `cross-spawn`), none in the Worker bundle; bump `@opennextjs/cloudflare` when a release carries the fixes (the pnpm patch must be re-made). No committed secrets. `/api/visibility-state` and `/api/auth-options` only return the signed-in user's own role slugs, country, one `ordered` flag, and public button labels. Live unauthenticated pass on gracengatsby.com: about 150 admin routes answer 401, 403 or 404, no reflected script, no open redirect, the sign-in limiter answers 429 from the tenth wrong try. Manual review by Haiku agents (access control, auth, uploads, SSRF, webhooks, backups, XSS, SQL, payments, email, imports), each finding re-read by the main session; it stood in for the Claude Red scan, which needs the `Workflow` tool.
+
+Fixed: internal routes refuse everything when `INTERNAL_ROUTE_KEY` is unset; `locked-documents` limited to staff roles; SCIM needs `ENGAGE_SECRET`; A/B tracker JSON escaped; random `START_ADMIN_PASSWORD` instead of the public `admin`; reset tokens stored as sha256; one-time code tries counted in one SQL statement; cross-site guard on every `/api/admin-*` write; default `Permissions-Policy`; media import and form webhooks resolve the host over DNS-over-HTTPS and refuse private answers; backups encrypt hashes, salts, secrets and tokens (`bk:v1:`) and skip private form and quote uploads; captcha text fallback hardened; form, checkout and payment rate limits counted in D1 (`hitShared`); per-recipient mail caps; affiliate-join no longer returns the private link; PBKDF2 raised to 600,000 rounds with rehash on sign-in; inbound webhook replay claimed by signature; `javascript:` links in rich text, open redirect in `content-unlock`, comment identity, admin domain list, Host-header email links, LIKE escaping, GraphQL limit, REST cookie flags, constant-time secret compares; Stripe fails closed on a missing or mismatched amount; Mandrill and SES freshness windows; `shipment-tracking` secret in a header only. Release signing built (Ed25519 `manifest.json.sig`, off until Matt turns it on). Strict nonce CSP ships as Report-Only by default (`DEFAULT_CSP_BUILDER`).
+
+Cloudflare review of gracengatsby.com (read-only, plus minimum TLS raised from 1.0 to 1.2 by hand): TLS 1.3, Always Use HTTPS, HSTS from the app, SSL mode Full, managed free ruleset all fine. Accepted or left to Matt, each with its reason: no custom WAF or rate-limit rule, Bot Fight Mode off, DNSSEC off, SSL mode Full not Full strict, no Access policy on `/admin` (each could block real traffic, needs his choice); SPF, DKIM and DMARC parked in `docs/future-ideas.md`; the QJBD zone `jewishqld.com` (Jason's account) has Always Use HTTPS off, minimum TLS 1.0 and HSTS off, left alone because it serves a live site; Accepted 45l: `requestAddress` trusts `x-forwarded-for` only without `cf-connecting-ip` (never on Cloudflare), cart secret `!==` compare, passkey `sameSite()` with no `Origin`, inbound webhook body read before the 64 KB check, public `/api/pages` and `/api/access` show internal field names (trim later). Matt-only steps left as live checks: run the Claude Red scan locally, switch the CSP to Enforce, turn on release signing.
+
+**Where to find it:** No UI (backend only): `src/middleware.ts`, `src/features/security/`, `src/features/backups/export/protect.ts`; CSP builder at /admin/settings/security
 
 <a id="cat-int"></a>
 ### INT: Integrations, API and webhooks
@@ -4297,6 +4310,10 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 **Where to find it:** My preferences > Sidebar; live check in Task 47
 
 ## Part 2: Log by date
+
+### 7 Dec 2026
+
+- [SEC-058](#sec-058) Task 1 closed: whole-app security audit, six rounds
 
 ### 5 Dec 2026
 
