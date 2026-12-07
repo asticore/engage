@@ -1004,6 +1004,7 @@ _Date: 7 Dec 2026_
 **Setup note:** set `SES_SNS_TOPIC_ARN` (the full topic ARN) in the Worker environment (the topic check is now always on, see SEC-062: without it every SES post is refused).
 
 **Where to find it:** No UI (backend only): `src/localapi/rest.ts`, `src/features/bookings/payment.ts`, `src/features/ecommerce/collections/Orders.ts`, `src/app/(engage)/api/admin-order-refund/[id]/route.ts`, `src/app/(engage)/api/email-events/ses/route.ts`
+<a id="sec-059"></a>
 #### SEC-059 · Auth and sessions audit fixes (8 Dec 2026)
 
 _Date: 8 Dec 2026_
