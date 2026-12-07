@@ -1,4 +1,4 @@
-import type { CollectionConfig } from '@/engine'
+import type { Access, CollectionConfig } from '@/engine'
 
 /**
  * The reference engine's own internal `engine-locked-documents` collection,
@@ -35,12 +35,20 @@ import type { CollectionConfig } from '@/engine'
  *
  * `globalSlug` is a plain column, matching the real table exactly.
  *
- * No `access` block: same reasoning as `Preferences` - falls back to
- * this app's `/api/access` reproduction's `isLoggedIn` default.
+ * Access: admin-panel roles only (admin, editor, viewer). The old default of
+ * "any signed-in user" let a storefront customer read or delete edit locks
+ * through /api/locked-documents. Server helpers that pass `overrideAccess: true`
+ * are unaffected.
  */
+const panelUsersOnly: Access = ({ req }) => {
+  const roles = (req.user as { roles?: unknown } | null | undefined)?.roles
+  return Array.isArray(roles) && roles.some((r) => r === 'admin' || r === 'editor' || r === 'viewer')
+}
+
 export const LockedDocuments: CollectionConfig = {
   slug: 'locked-documents',
   dbName: 'eg_locked_documents',
+  access: { read: panelUsersOnly, create: panelUsersOnly, update: panelUsersOnly, delete: panelUsersOnly },
   fields: [
     { name: 'globalSlug', type: 'text' },
     { name: 'user', type: 'relationship', relationTo: ['users'], required: true },

@@ -44,7 +44,7 @@ const bindingsFor = (context: AbContext): Bindings => {
 
 const script = (bindings: Bindings, endpoint: string): string => `
 (function(){
-  var b=${JSON.stringify(bindings)};
+  var b=${JSON.stringify(bindings).replace(/</g, '\\u003c')};
   function send(p){try{fetch(${JSON.stringify(endpoint)},{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p),credentials:'same-origin',keepalive:true})}catch(e){}}
   function norm(v){v=String(v).split('?')[0].replace(/\\/+$/,'');return v===''?'/':v}
   var here=norm(location.pathname);

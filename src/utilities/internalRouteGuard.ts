@@ -12,18 +12,13 @@
  * runs unbounded D1 work per request, which is a cheap way to run up a bill or
  * hold the database busy. It now comes from the environment.
  *
- * `INTERNAL_ROUTE_KEY` is the name; the old value is accepted as a fallback so
- * a deploy that has not had the secret set yet still migrates rather than
- * silently skipping and leaving the schema behind. Set the secret and the
- * fallback stops applying.
+ * `INTERNAL_ROUTE_KEY` is the name. With no secret set every request is
+ * refused (fail closed). The retired committed default is no longer accepted.
  */
 
 const HEADER = 'x-seed-key'
 
-/** Retired default. Only used when no key is configured - see the note above. */
-const LEGACY_FALLBACK = 'gracengatsby-seed'
-
-const configuredKey = (): string => process.env.INTERNAL_ROUTE_KEY || LEGACY_FALLBACK
+const configuredKey = (): string => process.env.INTERNAL_ROUTE_KEY || ''
 
 /**
  * Compares in constant time. The keys are short and an attacker can only guess
@@ -42,9 +37,10 @@ const matches = (given: string, expected: string): boolean => {
 /** True when the request carries the right key. */
 export const hasInternalRouteKey = (request: Request): boolean => {
   const given = request.headers.get(HEADER)
-  if (!given) return false
-  return matches(given, configuredKey())
+  const expected = configuredKey()
+  if (!given || !expected) return false
+  return matches(given, expected)
 }
 
-/** True when the deploy is still relying on the retired default. */
+/** True when no key is configured, so the internal routes refuse every request. */
 export const usingLegacyKey = (): boolean => !process.env.INTERNAL_ROUTE_KEY

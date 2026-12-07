@@ -43,6 +43,8 @@ async function handle(request: Request, ctx: { params: Promise<{ path?: string[]
     findUserByID: async (id) => lite((await engine.findByID({ collection: 'users', id, depth: 0, overrideAccess: true }).catch((): null => null)) as UserDoc | null),
     findUserByEmail: async (email) => lite((await engine.find({ collection: 'users', where: { email: { equals: email } }, limit: 1, depth: 0, overrideAccess: true })).docs[0] as UserDoc | undefined),
     createCustomer: async (email, given, family) => {
+      // Without ENGAGE_SECRET the placeholder password would be a public value anyone could sign in with.
+      if (!secret) throw new Error('ENGAGE_SECRET is not set; refusing to provision users.')
       const created = (await engine.create({
         collection: 'users',
         data: { email, password: placeholderPassword(secret, email), roles: ['customer'], emailVerifiedAt: new Date().toISOString(), ...(given || family ? { displayName: `${given} ${family}`.trim() } : {}) },
