@@ -1536,6 +1536,22 @@ async function handleGlobalUpdate(engine: Engine, slug: string, request: Request
 /* -------------------------------------------------------------------------- */
 
 /**
+ * The session token travels in the HttpOnly `engage-token` cookie. It is left out of JSON bodies
+ * (login, two-step, reset, `/me`, refresh) unless a non-browser client asks for it with the header
+ * `X-Engage-Return-Token: 1`, so a script on the page, a proxy log or a stored response never holds it.
+ */
+function wantsTokenInBody(request: Request): boolean {
+  const asked = request.headers.get('x-engage-return-token')
+  return asked === '1' || asked?.toLowerCase() === 'true'
+}
+
+function withoutToken<T extends Record<string, unknown>>(body: T, request: Request): Omit<T, 'token'> | T {
+  if (wantsTokenInBody(request)) return body
+  const { token: _token, ...rest } = body
+  return rest
+}
+
+/**
  * `POST /login` - real shape `{message: 'Authentication Passed', user, token, exp}` plus a `Set-Cookie` (`auth/endpoints/login.js`, `translations/languages/en.js`'s `authentication:passed`). A failed login throws `AuthenticationError`/`LockedAuth` from `./auth.ts`'s own `login()`, mapped to 401/423 by `errorToResponse`.
  *
  * **Live-production bug fixed here (2026-09-18)**: this handler used to call
@@ -1597,7 +1613,7 @@ async function handleLogin(engine: Engine, collection: string, request: Request)
   await recordAuthEvent(engine, { action: 'login.success', collectionSlug: collection, actorId: result.user?.id ?? null, actorEmail: address }, auditContext(request))
   const headers = new Headers()
   if (result.token) headers.set('Set-Cookie', buildAuthCookie(result.token, 7200))
-  return Response.json({ message: 'Authentication Passed', ...result }, { status: 200, headers })
+  return Response.json({ message: 'Authentication Passed', ...withoutToken(result as Record<string, unknown>, request) }, { status: 200, headers })
 }
 
 /**
@@ -1661,7 +1677,7 @@ async function handleLoginSecondFactor(engine: Engine, collection: string, reque
     headers.append('Set-Cookie', buildClearedPendingBindingCookie())
     if (result.trustedDevice) headers.append('Set-Cookie', buildTrustedDeviceCookie(result.trustedDevice.token, result.trustedDevice.maxAgeSeconds))
     const { trustedDevice: _trusted, ...publicResult } = result
-    return Response.json({ message: 'Authentication Passed', ...publicResult }, { status: 200, headers })
+    return Response.json({ message: 'Authentication Passed', ...withoutToken(publicResult as Record<string, unknown>, request) }, { status: 200, headers })
   } catch (err) {
     await audit({ action: err instanceof LockedAuth ? 'login.locked' : 'two-factor.failed', collectionSlug: collection, detail: 'code step', ...context }, settings).catch((): void => undefined)
     throw err
@@ -1694,7 +1710,7 @@ async function handleMe(engine: Engine, request: Request): Promise<Response> {
     body.strategy = 'local-jwt'
     const token = extractTokenFromRequest(request)
     if (token) {
-      body.token = token
+      if (wantsTokenInBody(request)) body.token = token
       const exp = decodeJwtExpUnsafe(token)
       if (exp !== null) body.exp = exp
     }
@@ -1707,7 +1723,7 @@ async function handleRefreshToken(engine: Engine, collection: string, request: R
   const result = await engine.refreshToken({ collection, headers: request.headers })
   const headers = new Headers()
   if (result.setCookie) headers.set('Set-Cookie', buildAuthCookie(result.token, 7200))
-  return Response.json({ message: 'Token refresh successful.', exp: result.exp, refreshedToken: result.token, setCookie: result.setCookie, strategy: 'local-jwt', user: result.user }, { status: 200, headers })
+  return Response.json({ message: 'Token refresh successful.', exp: result.exp, ...(wantsTokenInBody(request) ? { refreshedToken: result.token } : {}), setCookie: result.setCookie, strategy: 'local-jwt', user: result.user }, { status: 200, headers })
 }
 
 /** `POST /forgot-password` - always `{message: 'Success'}` at 200, whether or not the email matches a real user (the reference engine's own `forgotPasswordHandler` never branches on the operation's own result - by design, so a caller can't use this endpoint to enumerate valid emails; `./auth.ts`'s own `forgotPassword()` already returns `null` rather than throwing for an unknown email, matching this). */
@@ -1741,7 +1757,7 @@ async function handleResetPassword(engine: Engine, collection: string, request: 
   await recordAuthEvent(engine, { action: 'password.reset', collectionSlug: collection, actorId: result.user?.id ?? null, actorEmail: result.user?.email ?? null, detail: 'api' }, auditContext(request))
   const headers = new Headers()
   headers.set('Set-Cookie', buildAuthCookie(result.token, 7200))
-  return Response.json({ message: 'Password reset successfully.', user: result.user, token: result.token }, { status: 200, headers })
+  return Response.json({ message: 'Password reset successfully.', user: result.user, ...(wantsTokenInBody(request) ? { token: result.token } : {}) }, { status: 200, headers })
 }
 
 /**
