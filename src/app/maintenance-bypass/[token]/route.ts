@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { getSitePages } from '@/features/site/pages'
+import { sameSecret } from '@/features/email/providerEvents'
 import { BYPASS_COOKIE, BYPASS_COOKIE_MAX_AGE, isValidBypassToken } from '@/features/site/maintenance'
 
 export const dynamic = 'force-dynamic'
@@ -13,7 +14,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
   const { token } = await params
   const stored = (await getSitePages()).maintenance.bypassToken
 
-  if (!isValidBypassToken(token) || !stored || token !== stored) {
+  if (!isValidBypassToken(token) || !stored || !sameSecret(stored, token)) {
     return new NextResponse('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } })
   }
 

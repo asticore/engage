@@ -3,6 +3,7 @@
 import { childNamed, childrenNamed, textOf, type MarkupNode } from './markup'
 import { itemSlug } from './items'
 import type { ImportItem, MenuEntry } from './types'
+import { safeUrl } from './htmlSafety'
 
 function metaOf(entry: MarkupNode, key: string): string {
   for (const meta of childrenNamed(entry, 'wp:postmeta')) {
@@ -38,6 +39,8 @@ export function readMenu(entries: MarkupNode[], items: ImportItem[], siteHost: s
     const objectId = metaOf(node, '_menu_item_object_id')
     let url = type === 'custom' ? metaOf(node, '_menu_item_url') : (slugById.get(objectId) ?? metaOf(node, '_menu_item_url'))
     url = localiseUrl(url, siteHost)
+    // A javascript: or data: menu link from the imported file never becomes a header link.
+    url = safeUrl(url) ?? ''
     const label = textOf(childNamed(node, 'title')).trim() || url
     if (!url) continue
     raws.push({ id: textOf(childNamed(node, 'wp:post_id')), parent: metaOf(node, '_menu_item_menu_item_parent'), entry: { label, url, newTab: metaOf(node, '_menu_item_target') === '_blank', children: [] } })

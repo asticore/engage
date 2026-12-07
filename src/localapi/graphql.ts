@@ -172,7 +172,7 @@ for (const coll of COLLECTIONS) {
       ctx.engine.find({
         collection: coll.slug,
         depth: args.depth,
-        limit: args.limit,
+        limit: args.limit === undefined ? undefined : Math.min(Math.max(args.limit, 1), 100),
         page: args.page,
         sort: args.sort,
         user: ctx.user,

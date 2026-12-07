@@ -4,10 +4,32 @@
  */
 
 const MAX_TEXT = 20_000
+/** Most bytes one decompressed document part may produce. */
+const MAX_INFLATED = 8 * 1024 * 1024
 
 async function inflate(data: Uint8Array, format: 'deflate' | 'deflate-raw'): Promise<Uint8Array> {
   const stream = new Blob([data as unknown as BlobPart]).stream().pipeThrough(new DecompressionStream(format))
-  return new Uint8Array(await new Response(stream).arrayBuffer())
+  // A small zip or PDF can inflate to gigabytes: stop reading once the output passes the cap.
+  const reader = stream.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > MAX_INFLATED) {
+      await reader.cancel().catch((): void => undefined)
+      throw new Error('Document inflates past the size limit')
+    }
+    chunks.push(value)
+  }
+  const out = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    out.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return out
 }
 
 const decodeEntities = (s: string): string =>

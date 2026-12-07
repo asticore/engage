@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { getEngine } from '@/engine'
+import { sameSecret } from '@/features/email/providerEvents'
 import { refuseWhileImpersonating } from '@/features/impersonation/policy'
 import { clientKey, hitShared } from '@/features/security/rateLimit'
 import { capturePayPalCheckout } from '@/features/ecommerce/payments/paypalCheckout'
@@ -29,7 +30,7 @@ async function handleCapture(request: Request): Promise<Response> {
     return NextResponse.json({ error: 'Order not found.' }, { status: 404 })
   }
   const cart = (await engine.findByID({ collection: 'carts', id: cartId, depth: 0, overrideAccess: true })) as { secret?: string | null } | null
-  if (!cart || !cart.secret || cart.secret !== body.secret) return NextResponse.json({ error: 'Order not found.' }, { status: 404 })
+  if (!cart || !cart.secret || !sameSecret(cart.secret, body.secret)) return NextResponse.json({ error: 'Order not found.' }, { status: 404 })
 
   try {
     const result = await capturePayPalCheckout(engine, { cartId, paypalOrderId })

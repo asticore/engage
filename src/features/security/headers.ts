@@ -124,6 +124,8 @@ export function securityHeaders(
   // Admin paths must not be cached
   if (isNoCachePath(pathname)) {
     headers['Cache-Control'] = 'no-store, private'
+    // The admin panel is never framed by another site, even while the security feature is off.
+    headers['X-Frame-Options'] = 'SAMEORIGIN'
   }
 
   // The embed page may show a private view to a signed-in reader; never let a shared cache keep it.
