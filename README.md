@@ -381,7 +381,7 @@ Brand marks live in `src/components/branding/`, and the browser-tab identity (ti
 
 `pnpm run bundle:size` (`scripts/bundle-size.mjs`) reads the `.next` build after `pnpm run build`. For each route it adds up the JavaScript files that route's first visit loads, from `.next/app-build-manifest.json` (or the pages section of `build-manifest.json` on older builds). A chunk shared by several routes counts once per route, and CSS is left out. It reports raw and gzip sizes (gzip level 9) and exits 1 when a route is over its limit in `bundle-budget.json`.
 
-`bundle-budget.json` has `defaultRouteGzipKB` for every route and optional `routes` entries for a route with its own limit. The committed default is a starting value, not a measurement: set it from the first live build (see Task 6 in `claude/remaining-work.md`). With no `.next` folder the script says so and exits 0; pass `--require` to make that an error. The reader is covered by `tests/int/bundle-size-reader.int.spec.ts` on a small fixture in `tests/fixtures/bundle-size`.
+`bundle-budget.json` has `defaultRouteGzipKB` for every route and optional `routes` entries for a route with its own limit. The committed default is a starting value, not a measurement: set it from the first live build (see the bundle size line in Task 2, Live checks, in `docs/remaining-work.md`). With no `.next` folder the script says so and exits 0; pass `--require` to make that an error. The reader is covered by `tests/int/bundle-size-reader.int.spec.ts` on a small fixture in `tests/fixtures/bundle-size`.
 
 ---
 
