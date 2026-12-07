@@ -827,13 +827,23 @@ describe('localapi/rest - globals', () => {
 /* -------------------------------------------------------------------------- */
 
 describe('localapi/rest - auth endpoints', () => {
-  it('POST /users/login returns {message, user, token, exp} with a Set-Cookie, 200', async () => {
+  it('POST /users/login keeps the token out of the JSON unless X-Engage-Return-Token is sent', async () => {
+    const engine = makeMockEngine()
+    const plain = await handleRestRequest(req('POST', 'http://x/api/users/login', { email: 'a@b.com', password: 'x' }), ['users', 'login'], engine)
+    const plainBody = (await plain!.json()) as Record<string, unknown>
+    expect(plainBody).not.toHaveProperty('token')
+    expect(plainBody.exp).toBe(1234)
+    expect(plain!.headers.get('Set-Cookie') ?? '').toContain('engage-token=tok')
+    const opted = await handleRestRequest(req('POST', 'http://x/api/users/login', { email: 'a@b.com', password: 'x' }, { 'X-Engage-Return-Token': '1' }), ['users', 'login'], engine)
+    expect(((await opted!.json()) as Record<string, unknown>).token).toBe('tok')
+  })
+
+  it('POST /users/login returns {message, user, exp} with a Set-Cookie, 200', async () => {
     const engine = makeMockEngine()
     const res = await handleRestRequest(req('POST', 'http://x/api/users/login', { email: 'a@b.com', password: 'x' }), ['users', 'login'], engine)
     expect(res!.status).toBe(200)
     const body = (await res!.json()) as Record<string, unknown>
     expect(body.message).toBe('Authentication Passed')
-    expect(body.token).toBe('tok')
     const setCookie = res!.headers.get('Set-Cookie') ?? ''
     expect(setCookie).toContain('engage-token=tok')
     expect(setCookie).toContain('HttpOnly')
@@ -884,11 +894,13 @@ describe('localapi/rest - auth endpoints', () => {
     // A syntactically JWT-shaped token (header.engine.signature) so decodeJwtExpUnsafe can read `exp` back out.
     const claims = Buffer.from(JSON.stringify({ exp: 999 })).toString('base64url')
     const token = `header.${claims}.sig`
-    const res = await handleRestRequest(req('GET', 'http://x/api/users/me', undefined, { Cookie: `engage-token=${token}` }), ['users', 'me'], engine)
+    const res = await handleRestRequest(req('GET', 'http://x/api/users/me', undefined, { Cookie: `engage-token=${token}`, 'X-Engage-Return-Token': '1' }), ['users', 'me'], engine)
     const body = (await res!.json()) as Record<string, unknown>
     expect(body.user).toEqual(user)
     expect(body.message).toBe('Account')
     expect(body.token).toBe(token)
+    const quiet = await handleRestRequest(req('GET', 'http://x/api/users/me', undefined, { Cookie: `engage-token=${token}` }), ['users', 'me'], engine)
+    expect(await quiet!.json()).not.toHaveProperty('token')
     expect(body.exp).toBe(999)
   })
 
@@ -897,8 +909,10 @@ describe('localapi/rest - auth endpoints', () => {
     const res = await handleRestRequest(req('POST', 'http://x/api/users/refresh-token'), ['users', 'refresh-token'], engine)
     expect(res!.status).toBe(200)
     const body = (await res!.json()) as Record<string, unknown>
-    expect(body.refreshedToken).toBe('newtok')
+    expect(body).not.toHaveProperty('refreshedToken')
     expect(body).not.toHaveProperty('token')
+    const opted = await handleRestRequest(req('POST', 'http://x/api/users/refresh-token', undefined, { 'X-Engage-Return-Token': '1' }), ['users', 'refresh-token'], engine)
+    expect(((await opted!.json()) as Record<string, unknown>).refreshedToken).toBe('newtok')
     expect(body.strategy).toBe('local-jwt')
     expect(res!.headers.get('Set-Cookie')).toContain('engage-token=newtok')
   })

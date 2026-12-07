@@ -61,7 +61,7 @@ export const AUTH_ROUTES: ReadonlyArray<readonly [string, string]> = [
 export function buildAuthOpenApi(options: GuideOptions): Json {
   const loginResult = ok(
     'Signed in. The session token is also set as the HttpOnly cookie `engage-token`.',
-    obj({ message: str(), user: ref('User'), token: str('Session token. Prefer the cookie in a browser.'), exp: { type: 'integer', description: 'Unix time the session ends.' } }),
+    obj({ message: str(), user: ref('User'), token: str('Only present when the request has the header `X-Engage-Return-Token: 1`. Otherwise the session lives in the cookie alone.'), exp: { type: 'integer', description: 'Unix time the session ends.' } }),
   )
   const stepUp = ok('The password was right but a second step is needed, or the sign-in is complete.', ref('SignInResult'))
   const limited = error('Too many attempts. See the Retry-After header.')
