@@ -383,13 +383,15 @@ export async function payInFullWithStoredValue(engine: Engine, cartId: number, o
 export async function finalizePaidIntent(engine: Engine, paymentIntent: Stripe.PaymentIntent, transactionId?: number): Promise<{ orderId: number; firstTime: boolean }> {
   const orderId = Number(paymentIntent.metadata?.orderID)
   if (!orderId) throw new Error('Order ID not found in the PaymentIntent metadata')
-  const order = (await engine.findByID({ collection: 'orders', id: orderId, depth: 0, overrideAccess: true })) as { amount?: number; giftCardTotal?: number; storeCreditTotal?: number } | null
+  const order = (await engine.findByID({ collection: 'orders', id: orderId, depth: 0, overrideAccess: true })) as { amount?: number; currency?: string; giftCardTotal?: number; storeCreditTotal?: number } | null
   if (!order) throw new Error('Order not found')
   // The card pays the total less any gift card / store credit applied to the order.
   const expected = cardAmountOf(order)
-  if (typeof order.amount === 'number' && expected !== paymentIntent.amount_received && expected !== paymentIntent.amount) {
+  // Fail closed: an order with no stored amount, or a charge in another currency, is never marked paid.
+  const currencyOk = String(paymentIntent.currency ?? '').toUpperCase() === String(order.currency ?? 'AUD').toUpperCase()
+  if (typeof order.amount !== 'number' || !currencyOk || (expected !== paymentIntent.amount_received && expected !== paymentIntent.amount)) {
     // Never 500 forever (Stripe would retry the webhook for days): record it for staff and acknowledge.
-    await flagMismatch(engine as never, orderId, `Payment ${paymentIntent.id} of ${paymentIntent.amount_received ?? paymentIntent.amount} cents does not match the amount due by card of ${expected} cents.`)
+    await flagMismatch(engine as never, orderId, `Payment ${paymentIntent.id} of ${paymentIntent.amount_received ?? paymentIntent.amount} cents does not match the amount due by card of ${expected} ${String(order.currency ?? 'AUD').toUpperCase()} cents (charged in ${String(paymentIntent.currency ?? '?').toUpperCase()}).`)
     return { orderId, firstTime: false }
   }
   const { firstTime } = await markOrderPaid(engine as never, orderId, { paymentIntentId: paymentIntent.id, transactionId })

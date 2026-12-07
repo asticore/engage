@@ -19,7 +19,7 @@ const same = (a: string, b: string): boolean => {
 /**
  * POST { trackingNumber, status?, text?, at?, location?, events?: [{ at, text, location, status }] }: a carrier (or a
  * tracking service such as ShipStation or AfterShip pointed at this address) reports where a parcel is. The shared secret
- * is the TRACKING_WEBHOOK_SECRET setting, sent as the `x-tracking-secret` header or `?secret=`. With no secret set the
+ * is the TRACKING_WEBHOOK_SECRET setting, sent as the `x-tracking-secret` header only (a query string value would be logged). With no secret set the
  * address does not exist.
  */
 export async function POST(request: Request): Promise<Response> {
@@ -27,7 +27,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!secret) return json({ error: 'Not found' }, 404)
   const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-real-ip') || 'unknown'
   if ((await hitShared(`tracking-webhook:${ip}`, 120)).limited) return json({ error: 'Too many requests.' }, 429)
-  const given = request.headers.get('x-tracking-secret') ?? new URL(request.url).searchParams.get('secret') ?? ''
+  const given = request.headers.get('x-tracking-secret') ?? ''
   if (!same(given, secret)) return json({ error: 'Unauthorised' }, 401)
   const body = (await request.json().catch((): null => null)) as Record<string, unknown> | null
   const trackingNumber = typeof body?.trackingNumber === 'string' ? body.trackingNumber.trim() : ''

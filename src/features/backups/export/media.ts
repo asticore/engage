@@ -21,6 +21,9 @@ export type MediaCopyResult = { objects: number; bytes: number; failures: string
 /** Where media lives inside a backup, relative to the backup's own prefix. */
 export const MEDIA_PREFIX = 'media'
 
+/** Private files kept in the media bucket (`UPLOAD_PREFIX` in forms/upload.ts, `QUOTE_UPLOAD_PREFIX` in quotes/attachments.ts). */
+const PRIVATE_PREFIXES = ['form-uploads/', 'quote-uploads/']
+
 export async function copyMedia(
   bucket: R2Bucket,
   store: S3Store,
@@ -37,6 +40,8 @@ export async function copyMedia(
     for (const object of listing.objects) {
       // Page snapshots are rebuildable copies of pages, not media.
       if (isSnapshotKey(object.key)) continue
+      // Private uploads (form files, quote files) are never copied: a backup destination is not a place for them.
+      if (PRIVATE_PREFIXES.some((prefix) => object.key.startsWith(prefix))) continue
       if (!shouldContinue()) {
         result.failures.push('Stopped early - the run reached its time limit before every file was copied.')
         return result
