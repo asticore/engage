@@ -1,5 +1,5 @@
 import { clampInterval } from '@/features/gcalSync/map'
-import { ERROR_ALERT_WINDOW_MS } from '@/features/errors/spikeAlert'
+import { ERROR_ALERT_WINDOW_MS } from '@/features/errors/alertWindow'
 import { isHourlyTick } from './model'
 
 /**
