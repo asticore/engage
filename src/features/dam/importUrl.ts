@@ -65,7 +65,7 @@ const decodeURIComponentSafe = (v: string): string => {
 const REDIRECTS = new Set([301, 302, 303, 307, 308])
 
 /** A public name can point at a private address, so the real fetch resolves the host first (same check as outbound webhooks). A test double skips it. */
-async function assertPublicTarget(url: URL, live: boolean): Promise<void> {
+export async function assertPublicTarget(url: URL, live: boolean): Promise<void> {
   if (!live) return
   const check = await checkDeliveryTarget(url.href)
   if (check.ok) return

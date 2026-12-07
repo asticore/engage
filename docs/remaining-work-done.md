@@ -963,6 +963,15 @@ Cloudflare review of gracengatsby.com (read-only, plus minimum TLS raised from 1
 
 **Where to find it:** No UI (backend only): `src/middleware.ts`, `src/features/security/`, `src/features/backups/export/protect.ts`; CSP builder at /admin/settings/security
 
+<a id="sec-059"></a>
+#### SEC-059 · AI and LLM security audit fixes (closed 7 Dec 2026)
+
+_Date: 7 Dec 2026_
+
+**AI and LLM audit (domain 7), report in the project files as `audit-7-llm-ai.md`.** Fixed: the public chatbot counts questions in D1 (`hitShared`) per visitor and adds a site-wide ceiling (`sitePerHour`, default 300), its own monthly cap now defaults to 5 US dollars, visitor history keeps only `user` turns, and an AI answer with no valid citation hands off; alt text, media tag and design assistant calls now stop at the monthly AI cap and write usage rows, alt text gets the cross-site guard, the design assistant counts in D1; page and blog builder POSTs get the cross-site guard and 60 requests per hour per user; the design assistant and theme clone fetch resolve the host over DNS-over-HTTPS (`assertPublicTarget`) and read at most the size limit; MCP tool results carry an "untrusted site data" notice. Left open: agent tokens are not forced to drafts or read-only by default (needs a per-collection draft check), the blog per-post call limit is still sent by the browser (the per-user hourly limit and monthly cap cover it), alt text from picture text, `llms-full.txt` shows blocks hidden by display conditions, machine translation output render path not traced.
+
+**Where to find it:** No UI (backend only): `src/features/chatbot/`, `src/features/agentAccess/mcp.ts`, `src/features/themeStyles/readSite.ts`, the `admin-media-alt`, `admin-media-ai-tags`, `admin-design-assist`, `admin-ai-builder` and `admin-blog-builder` routes
+
 <a id="cat-int"></a>
 ### INT: Integrations, API and webhooks
 
@@ -4313,6 +4322,7 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 
 ### 7 Dec 2026
 
+- [SEC-059](#sec-059) AI and LLM audit fixes
 - [SEC-058](#sec-058) Task 1 closed: whole-app security audit, six rounds
 
 ### 5 Dec 2026
