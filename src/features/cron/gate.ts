@@ -79,6 +79,55 @@ export const GATES: Record<string, (db: GateDb, now: Date) => Promise<Gate>> = {
   // The alert needs the threshold (at least 1) of new errors in the last 15 minutes, so none logged means nothing to do.
   'error-alert': (db, now) =>
     rowExists(db, 'SELECT 1 AS x FROM eg_error_log WHERE first_seen >= ?1 LIMIT 1', [new Date(now.getTime() - ERROR_ALERT_WINDOW_MS).toISOString()], 'eg_error_log'),
+  // Four parts share this job; each must be quiet. Cart reminders are bounded by the 14-day window and the longest cart lifetime (365 days).
+  'abandoned-carts': async (db, now) => {
+    const iso = now.toISOString()
+    const day = 24 * 3_600_000
+    const abandonedSince = new Date(now.getTime() - 14 * day).toISOString()
+    const expirySince = new Date(now.getTime() - 365 * day).toISOString()
+    return combine(
+      await Promise.all([
+        rowExists(
+          db,
+          "SELECT 1 AS x FROM eg_carts WHERE email IS NOT NULL AND email != '' AND purchased_at IS NULL AND recovered_at IS NULL AND COALESCE(unsubscribed,0) = 0 AND COALESCE(reminders_sent,0) < 2 AND updated_at > ?1 LIMIT 1",
+          [abandonedSince],
+          'eg_carts',
+        ),
+        rowExists(
+          db,
+          "SELECT 1 AS x FROM eg_carts WHERE email IS NOT NULL AND email != '' AND customer_id IS NULL AND purchased_at IS NULL AND recovered_at IS NULL AND expiry_reminder_at IS NULL AND COALESCE(unsubscribed,0) = 0 AND updated_at > ?1 LIMIT 1",
+          [expirySince],
+          'eg_carts',
+        ),
+        rowExists(db, 'SELECT 1 AS x FROM eg_stock_reservations WHERE expires_at <= ?1 LIMIT 1', [iso], 'eg_stock_reservations'),
+        // Waiting-list sweep looks at lines that are offered or pending.
+        rowExists(db, "SELECT 1 AS x FROM eg_stock_subscriptions WHERE status IN ('offered','pending') LIMIT 1", [], 'eg_stock_subscriptions'),
+      ]),
+    )
+  },
+  // A crawl in progress always continues; otherwise it runs only when the schedule is on and due (same hours as scheduleDue in the crawl store).
+  'seo-crawl': async (db, now) => {
+    try {
+      const sched = await db.prepare('SELECT schedule FROM eg_seo_crawl_config WHERE id = 1').bind().first<{ schedule: string | null }>().catch((e: unknown) => {
+        if (missingTable(e, 'eg_seo_crawl_config')) return null
+        throw e
+      })
+      const latest = await db.prepare('SELECT status, started_at FROM eg_seo_crawl_runs ORDER BY id DESC LIMIT 1').bind().first<{ status: string | null; started_at: string | null }>().catch((e: unknown) => {
+        if (missingTable(e, 'eg_seo_crawl_runs')) return null
+        throw e
+      })
+      if (latest && latest.status !== 'done') return 'work'
+      const schedule = sched?.schedule
+      if (schedule !== 'daily' && schedule !== 'weekly') return 'idle'
+      if (!latest?.started_at) return 'work'
+      const started = new Date(latest.started_at).getTime()
+      if (Number.isNaN(started)) return 'unknown'
+      const hours = schedule === 'daily' ? 23 : 24 * 7 - 1
+      return now.getTime() - started >= hours * 3_600_000 ? 'work' : 'idle'
+    } catch {
+      return 'unknown'
+    }
+  },
   pagespeed: (db) => rowExists(db, 'SELECT 1 AS x FROM eg_pagespeed_queue LIMIT 1', []),
 }
 

@@ -104,6 +104,36 @@ describe('webhooks-retry, gift-cards and error-alert gates', () => {
   }
 })
 
+describe('abandoned-carts gate', () => {
+  it('is idle only when all four parts are quiet', async () => {
+    const quiet: Record<string, Answer> = { eg_carts: null, eg_stock_reservations: null, eg_stock_subscriptions: null }
+    expect(await GATES['abandoned-carts'](fakeDb(quiet), NOW)).toBe('idle')
+    expect(await GATES['abandoned-carts'](fakeDb({ ...quiet, eg_carts: row }), NOW)).toBe('work')
+    expect(await GATES['abandoned-carts'](fakeDb({ ...quiet, eg_stock_reservations: row }), NOW)).toBe('work')
+    expect(await GATES['abandoned-carts'](fakeDb({ ...quiet, eg_stock_subscriptions: row }), NOW)).toBe('work')
+    expect(await GATES['abandoned-carts'](fakeDb({ ...quiet, eg_stock_subscriptions: new Error('boom') }), NOW)).toBe('unknown')
+  })
+})
+
+describe('seo-crawl gate', () => {
+  const g = (config: Answer, runs: Answer) => GATES['seo-crawl'](fakeDb({ eg_seo_crawl_config: config, eg_seo_crawl_runs: runs }), NOW)
+  it('is idle when the schedule is off or missing and no crawl runs', async () => {
+    expect(await g(null, null)).toBe('idle')
+    expect(await g({ schedule: 'off' }, { status: 'done', started_at: '2026-12-01T00:00:00Z' })).toBe('idle')
+    expect(await g(noTable('eg_seo_crawl_config'), noTable('eg_seo_crawl_runs'))).toBe('idle')
+  })
+  it('works on a running crawl or a due schedule, idle when not yet due', async () => {
+    expect(await g({ schedule: 'off' }, { status: 'running', started_at: '2026-12-05T12:00:00Z' })).toBe('work')
+    expect(await g({ schedule: 'daily' }, null)).toBe('work')
+    expect(await g({ schedule: 'daily' }, { status: 'done', started_at: '2026-12-04T10:00:00Z' })).toBe('work')
+    expect(await g({ schedule: 'daily' }, { status: 'done', started_at: '2026-12-05T10:00:00Z' })).toBe('idle')
+    expect(await g({ schedule: 'weekly' }, { status: 'done', started_at: '2026-12-01T00:00:00Z' })).toBe('idle')
+  })
+  it('is unknown on other errors', async () => {
+    expect(await g(new Error('boom'), null)).toBe('unknown')
+  })
+})
+
 describe('checkGates', () => {
   it('returns nothing without a database, and unknown for a throwing gate', async () => {
     expect(await checkGates(null, NOW)).toEqual({})
