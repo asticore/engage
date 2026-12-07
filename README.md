@@ -76,6 +76,7 @@ The first visit sets up the database by itself (this can take a few seconds). Th
 4. Open **Settings**, **Variables and Secrets** and set `SITE_URL` to the new address, for example `https://www.example.com`, then save. This fixes the sitemap, `robots.txt` and the canonical links.
 5. Optional: once the custom domain works, you can turn the workers.dev address off in the same **Domains & Routes** list.
 6. Recommended: in Cloudflare open **SSL/TLS**, **Edge Certificates**, and set **Minimum TLS Version** to **TLS 1.2** (new zones default to 1.0). The app cannot set this for you; its stored Cloudflare token only has Cache Purge and Zone Read access.
+7. Recommended, all optional and done by hand (the app's stored Cloudflare token only has Cache Purge and Zone Read, so it cannot set them): turn on **DNSSEC** (DNS, Settings; add the DS record at your registrar); turn on **Bot Fight Mode** (Security, Bots) if you do not use outside services that call your site; add one **rate limiting rule** on `/api/*` (Security, WAF) as a second layer behind the app's own sign-in limit; put the admin behind **Cloudflare Access** (Zero Trust, free up to 50 users) with a policy on `/admin*`; and delete DNS records that point at tunnels you no longer run.
 
 **Step 8. Optional: one-click updates.** To update from the admin, set `UPDATE_REPO` (your site's repository, `owner/name`) and `UPDATE_GITHUB_TOKEN` (a GitHub token limited to that repository with Contents read and write). Without them, update by retrying the build in Cloudflare.
 

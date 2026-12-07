@@ -1,5 +1,6 @@
 import type { StreamingUpload } from '../destinations'
 
+import { protectValue } from './protect'
 import { columnsOf } from './tables'
 
 /**
@@ -115,7 +116,7 @@ export async function dumpTables(
 
       for (const row of results) {
         after = Number(row.__rid)
-        await line({ t: 'r', v: columns.map((name) => encodeValue(row[name])) })
+        await line({ t: 'r', v: columns.map((name) => protectValue(name, encodeValue(row[name]))) })
         rows++
       }
 

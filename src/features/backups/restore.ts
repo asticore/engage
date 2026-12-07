@@ -4,6 +4,7 @@ import type { S3Store } from './destinations'
 import { listBackups, readManifest, prefixFor, type CataloguedBackup } from './catalogue'
 import { resolveDestination } from './destinations'
 import { decodeValue } from './export/database'
+import { unprotectValue } from './export/protect'
 import { MEDIA_PREFIX } from './export/media'
 import { columnsOf } from './export/tables'
 import { readBackupSettings } from './settings'
@@ -214,7 +215,7 @@ export async function stageDump(
     }
 
     if (record.t === 'r' && table) {
-      pending.push((record.v ?? []).map(decodeValue))
+      pending.push((record.v ?? []).map((cell, index) => decodeValue(unprotectValue(columns[index] ?? '', cell))))
       if (pending.length >= perStatement * BATCH_STATEMENTS) await flush()
       continue
     }
