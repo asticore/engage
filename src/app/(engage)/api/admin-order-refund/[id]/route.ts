@@ -48,7 +48,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const id = parseOrderId((await params).id)
   if (id === null) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
-  // `orders.update` alone is not enough: issuing a refund needs `order-refunds.create`, and a refund to store credit also needs `store-credits.update`.
+  // Order update permission alone is not enough: issuing a refund needs the order refunds create permission, and a refund to store credit also needs the store credits update permission.
   if (!(auth.context.isAdmin || auth.context.can('order-refunds', 'create'))) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   if (body.toStoreCredit === true && !(auth.context.isAdmin || auth.context.can('store-credits', 'update'))) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   const lineMode = Array.isArray(body.lines) || body.shippingCents !== undefined
