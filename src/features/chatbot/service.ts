@@ -155,7 +155,8 @@ export async function answerQuestion(input: AnswerInput, spend: Spend = { chatbo
       const cost = estimateCostMicro(provider, model, inTok, outTok)
       if (isNoAnswer(result.text)) return done(handoff(settings, 'handoff'), cost)
       const cited = citedIndexes(result.text, ordered.length)
-      const used = (cited.length > 0 ? cited.map((n) => ordered[n - 1]!) : ordered.slice(0, 1)).map((s) => ({ title: s.title, url: s.url }))
+      if (cited.length === 0) return done(handoff(settings, 'handoff'), cost)
+      const used = cited.map((n) => ordered[n - 1]!).map((s) => ({ title: s.title, url: s.url }))
       return done({ via: 'ai', answer: stripCitations(result.text), sources: dedupeLinks(used), handoff: null }, cost)
     } catch (error) {
       await recordUsage({ userId: input.user ? String(input.user.id) : null, provider, model, mode: 'chatbot', inputTokens: 0, outputTokens: 0, ok: false })

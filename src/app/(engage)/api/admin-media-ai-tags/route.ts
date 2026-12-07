@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
 
 import { AiError } from '@/features/ai/client'
-import { aiKeyAvailability, readAiKey } from '@/features/ai/keys'
-import { AI_PROVIDERS, type AiProvider } from '@/features/ai/models'
+import { aiKeyAvailability, readAiKey, readBuilderSettings } from '@/features/ai/keys'
+import { AI_MODELS, AI_PROVIDERS, type AiProvider } from '@/features/ai/models'
+import { estimateTokensFromChars, readUsageSummary, recordUsage } from '@/features/ai/builderUsage'
 import { suggestTags } from '@/features/ai/tagSuggest'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { adminRequestRefusal } from '@/features/forms/origin'
@@ -68,6 +69,11 @@ export async function POST(request: Request): Promise<Response> {
   const apiKey = await readAiKey(provider).catch((): null => null)
   if (!apiKey) return json({ error: `No ${provider === 'claude' ? 'Claude' : 'OpenAI'} API key is set in Integrations.` }, 400)
 
+  const shared = await readBuilderSettings().catch((): null => null)
+  if ((await readUsageSummary(shared?.capUsd ?? 0)).capReached) {
+    return json({ error: 'The monthly AI spend cap has been reached. Raise or clear it in Integrations.', code: 'cap_reached' }, 429)
+  }
+
   const d1 = (await rawD1()) as never as store.D1
   const tags = await store.listTags(d1)
   if (tags.length === 0) return json({ error: 'Add some tags first. AI only picks from tags you already have.' }, 400)
@@ -82,6 +88,16 @@ export async function POST(request: Request): Promise<Response> {
       const stored = await readMediaObject(doc.filename)
       if (!stored) return { id, status: 'failed', reason: 'The file is missing from storage.' }
       const tagIds = await suggestTags(provider, { data: stored.data, mimeType: doc.mimeType }, choices, apiKey)
+      await recordUsage({
+        userId: null,
+        provider,
+        model: AI_MODELS[provider],
+        mode: 'assistant',
+        inputTokens: estimateTokensFromChars(1500),
+        outputTokens: estimateTokensFromChars(100),
+        ok: true,
+        estimated: true,
+      })
       if (tagIds.length === 0) return { id, status: 'skipped', reason: 'No tag fits this picture.' }
       if (!apply) return { id, status: 'suggested', tagIds }
       await store.assign(d1, [id], tagIds, false)

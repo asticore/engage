@@ -49,6 +49,8 @@ export type ChatbotSettings = {
   provider: ProviderChoice
   /** Questions per visitor per hour. */
   ratePerHour: number
+  /** Questions per hour across all visitors. */
+  sitePerHour: number
   /** Optional cap on chatbot spend in US dollars per month, on top of the shared AI cap in Integrations. 0 means none. */
   capUsd: number
   /** Ask for agreement before the first message. */
@@ -80,7 +82,8 @@ export const DEFAULT_CHATBOT_SETTINGS: ChatbotSettings = {
   useAi: true,
   provider: 'auto',
   ratePerHour: 20,
-  capUsd: 0,
+  sitePerHour: 300,
+  capUsd: 5,
   requireConsent: true,
   consentText: 'This chat is automated. Your messages are stored to improve answers. Please do not share personal or payment details.',
   retentionDays: 90,
@@ -107,7 +110,7 @@ export function cleanSettings(raw: Partial<Record<keyof ChatbotSettings, unknown
   const d = DEFAULT_CHATBOT_SETTINGS
   const r = raw ?? {}
   const avatar = typeof r.avatar === 'string' ? r.avatar.trim() : ''
-  const cap = Number(r.capUsd)
+  const cap = r.capUsd === undefined ? d.capUsd : Number(r.capUsd)
   return {
     sitewide: flag(r.sitewide, d.sitewide),
     position: POSITIONS.includes(r.position as Position) ? (r.position as Position) : d.position,
@@ -130,6 +133,7 @@ export function cleanSettings(raw: Partial<Record<keyof ChatbotSettings, unknown
     useAi: flag(r.useAi, d.useAi),
     provider: PROVIDER_CHOICES.includes(r.provider as ProviderChoice) ? (r.provider as ProviderChoice) : d.provider,
     ratePerHour: clampInt(r.ratePerHour, 1, 200, d.ratePerHour),
+    sitePerHour: clampInt(r.sitePerHour, 1, 100000, d.sitePerHour),
     capUsd: Number.isFinite(cap) && cap > 0 ? Math.min(100000, Math.round(cap * 100) / 100) : 0,
     requireConsent: flag(r.requireConsent, d.requireConsent),
     consentText: str(r.consentText, 500, d.consentText),
@@ -151,7 +155,7 @@ export function cleanHistory(raw: unknown): VisitorMessage[] {
   for (const item of raw.slice(-MAX_HISTORY)) {
     if (!item || typeof item !== 'object') continue
     const { role, content } = item as { role?: unknown; content?: unknown }
-    if ((role === 'user' || role === 'assistant') && typeof content === 'string' && content.trim()) out.push({ role, content: content.trim().slice(0, 800) })
+    if (role === 'user' && typeof content === 'string' && content.trim()) out.push({ role, content: content.trim().slice(0, 800) })
   }
   return out
 }

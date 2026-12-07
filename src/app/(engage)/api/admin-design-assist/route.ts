@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server'
 
 import { AiError, callAi } from '@/features/ai/client'
-import { aiKeyAvailability, readAiKey } from '@/features/ai/keys'
-import { AI_PROVIDERS, type AiProvider } from '@/features/ai/models'
+import { aiKeyAvailability, readAiKey, readBuilderSettings } from '@/features/ai/keys'
+import { AI_MODELS, AI_PROVIDERS, type AiProvider } from '@/features/ai/models'
+import { estimateTokensFromChars, readUsageSummary, recordUsage } from '@/features/ai/builderUsage'
 import { digestPage, type PageDigest } from '@/features/designAssist/digest'
 import { ASSIST_KINDS, candidatesFor, parseSuggestions, suggestPrompt, type AssistKind } from '@/features/designAssist/prompt'
 import { loadTaste, saveTaste } from '@/features/designAssist/store'
 import { addLiked, addNote, addSite, EMPTY_TASTE } from '@/features/designAssist/taste'
 import { adminRequestRefusal } from '@/features/forms/origin'
-import { clientKey, hit } from '@/features/security/rateLimit'
+import { clientKey, hitShared } from '@/features/security/rateLimit'
 import { listLibraries } from '@/features/templateLibraries/list'
 import { libraryUseAccess, storeEngine } from '@/features/templateLibraries/server'
 import { readSiteText } from '@/features/themeStyles/readSite'
@@ -56,13 +57,17 @@ export async function POST(request: Request): Promise<Response> {
     }
     if (action !== 'suggest') return json({ ok: false, error: 'Unknown action.' }, 400)
 
-    if (hit(`design-assist:${clientKey(request)}`, RATE_LIMIT_PER_MINUTE).limited) return json({ ok: false, error: 'Too many requests. Wait a minute and try again.' }, 429)
+    if ((await hitShared(`design-assist:${clientKey(request)}`, RATE_LIMIT_PER_MINUTE)).limited) return json({ ok: false, error: 'Too many requests. Wait a minute and try again.' }, 429)
     const kind = ASSIST_KINDS.find((k) => k === body?.kind) as AssistKind | undefined
     if (!kind) return json({ ok: false, error: 'Choose what to build.' }, 400)
     const provider = body?.provider as AiProvider
     if (!AI_PROVIDERS.includes(provider)) return json({ ok: false, error: 'Choose Claude, OpenAI or Google Gemini.' }, 400)
     const apiKey = await readAiKey(provider).catch((): null => null)
     if (!apiKey) return json({ ok: false, error: `No ${provider === 'claude' ? 'Claude' : 'OpenAI'} API key is set in Integrations.` }, 400)
+    const shared = await readBuilderSettings().catch((): null => null)
+    if ((await readUsageSummary(shared?.capUsd ?? 0)).capReached) {
+      return json({ ok: false, error: 'The monthly AI spend cap has been reached. Raise or clear it in Integrations.', code: 'cap_reached' }, 429)
+    }
 
     const listing = await listLibraries(storeEngine(access.context))
     const candidates = candidatesFor(listing.items, kind)
@@ -89,7 +94,18 @@ export async function POST(request: Request): Promise<Response> {
     const colour = (id: string): string => themed.styles.colours.find((c) => c.id === id)?.value ?? ''
     const themeNote = [colour('primary') && `primary ${colour('primary')}`, colour('accent') && `accent ${colour('accent')}`, colour('background') && `background ${colour('background')}`].filter(Boolean).join(', ')
 
-    const raw = await callAi({ provider, prompt: suggestPrompt({ kind, notes, taste, digest, themeNote, candidates }), maxTokens: 500, temperature: 0.3 }, { apiKey })
+    const prompt = suggestPrompt({ kind, notes, taste, digest, themeNote, candidates })
+    const raw = await callAi({ provider, prompt, maxTokens: 500, temperature: 0.3 }, { apiKey })
+    await recordUsage({
+      userId: null,
+      provider,
+      model: AI_MODELS[provider],
+      mode: 'assistant',
+      inputTokens: estimateTokensFromChars(prompt.length),
+      outputTokens: estimateTokensFromChars(raw.length),
+      ok: true,
+      estimated: true,
+    })
     const picks = parseSuggestions(raw, candidates)
     if (picks.length === 0) return json({ ok: false, error: 'The assistant did not name a usable example. Try again with a few more words about what you like.' }, 502)
 
