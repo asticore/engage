@@ -2,6 +2,10 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.16
+
+- **Speed.** A scheduled-task run with nothing to do is now recorded straight from the Worker entry, with one database write, and never wakes the site. Runs with work and the hourly run work as before. This replaces 1.5.15, whose build failed.
+
 ## 1.5.15
 
 - **Speed.** A scheduled-task run with nothing to do is now recorded straight from the Worker entry, with one database write, and never wakes the site. Runs with work or the hourly run work as before.
