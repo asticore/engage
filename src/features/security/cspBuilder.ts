@@ -36,6 +36,13 @@ export type CspBuilderConfig = {
 
 export const EMPTY_CSP_BUILDER: CspBuilderConfig = { mode: 'off', collectReports: true, scriptNonce: false, directives: {} }
 
+/**
+ * What a site uses until someone saves the builder (no stored row): the nonce policy in Report only. The enforced
+ * default policy is untouched, so nothing can break; browsers report what the stricter policy (no 'unsafe-inline'
+ * or 'unsafe-eval' in script-src) would block, and the Violations list shows it. Switch Mode to Enforce once the list is clean.
+ */
+export const DEFAULT_CSP_BUILDER: CspBuilderConfig = { mode: 'report-only', collectReports: true, scriptNonce: true, directives: {} }
+
 export const CSP_REPORT_PATH = '/api/csp-report'
 
 /** The directives the picker offers, in the order shown, each with a plain-language label. */
@@ -146,7 +153,7 @@ export function builderWarnings(config: CspBuilderConfig): string[] {
       out.push("script-src replaces the default without 'unsafe-inline', a nonce or a hash: the visual editor and the framework's own inline scripts will be blocked on public pages. Try report-only first.")
     if (entry.replace && entry.sources.includes("'none'") && ['default-src', 'script-src', 'style-src'].includes(name)) out.push(`${name} 'none' blocks every ${name === 'script-src' ? 'script' : name === 'style-src' ? 'style' : 'resource'} on public pages. Try report-only first.`)
   }
-  if (config.scriptNonce) out.push("Script nonces drop 'unsafe-inline' for scripts. Any inline script on a public page without the nonce (custom code blocks, pasted tag snippets) is blocked: run report-only and clear the violations first. Styles keep 'unsafe-inline'.")
+  if (config.scriptNonce) out.push("Script nonces drop 'unsafe-inline' and 'unsafe-eval' for scripts. Any inline script on a public page without the nonce (custom code blocks, pasted tag snippets) is blocked: run report-only and clear the violations first. Styles keep 'unsafe-inline'.")
   if (config.mode === 'enforce') out.push('Enforce mode blocks content on public pages straight away. Run report-only for a few days and check the violation list first.')
   return out
 }
@@ -184,12 +191,12 @@ export function makeNonce(): string {
   return btoa(binary)
 }
 
-/** Swaps 'unsafe-inline' for 'nonce-<nonce>' and 'strict-dynamic' in script-src (and script-src-elem when present). */
+/** Swaps 'unsafe-inline' for 'nonce-<nonce>' and 'strict-dynamic' in script-src (and script-src-elem when present), and drops 'unsafe-eval'. */
 export function applyNonce(policy: string, nonce: string): string {
   return parsePolicy(policy)
     .map(({ name, sources }) => {
       if (name !== 'script-src' && name !== 'script-src-elem') return [name, ...sources].join(' ')
-      const kept = sources.filter((x) => x.toLowerCase() !== "'unsafe-inline'" && !x.startsWith("'nonce-") && x.toLowerCase() !== "'strict-dynamic'")
+      const kept = sources.filter((x) => x.toLowerCase() !== "'unsafe-inline'" && x.toLowerCase() !== "'unsafe-eval'" && !x.startsWith("'nonce-") && x.toLowerCase() !== "'strict-dynamic'")
       return [name, ...kept, `'nonce-${nonce}'`, "'strict-dynamic'"].join(' ')
     })
     .join('; ')
