@@ -108,11 +108,11 @@ export const GATES: Record<string, (db: GateDb, now: Date) => Promise<Gate>> = {
   // A crawl in progress always continues; otherwise it runs only when the schedule is on and due (same hours as scheduleDue in the crawl store).
   'seo-crawl': async (db, now) => {
     try {
-      const sched = await db.prepare('SELECT schedule FROM eg_seo_crawl_config WHERE id = 1').bind().first<{ schedule: string | null }>().catch((e: unknown) => {
+      const sched = await db.prepare('SELECT schedule FROM eg_seo_crawl_config WHERE id = 1').bind().first<{ schedule: string | null }>().catch((e: unknown): null => {
         if (missingTable(e, 'eg_seo_crawl_config')) return null
         throw e
       })
-      const latest = await db.prepare('SELECT status, started_at FROM eg_seo_crawl_runs ORDER BY id DESC LIMIT 1').bind().first<{ status: string | null; started_at: string | null }>().catch((e: unknown) => {
+      const latest = await db.prepare('SELECT status, started_at FROM eg_seo_crawl_runs ORDER BY id DESC LIMIT 1').bind().first<{ status: string | null; started_at: string | null }>().catch((e: unknown): null => {
         if (missingTable(e, 'eg_seo_crawl_runs')) return null
         throw e
       })
