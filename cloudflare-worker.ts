@@ -15,6 +15,7 @@ import { addTimingHeaders, envWithD1Timing, traceGlobalFetch, traceMark, startTi
 import { withEdgeCache } from './src/features/speed/edgeCacheWorker'
 import { isDroppablePrefetch, prefetchSkippedResponse } from './src/features/speed/prefetchGuard'
 import { isScannerPath, scannerResponse } from './src/features/speed/scannerPaths'
+import { runIdleTick } from './src/features/cron/idleTick'
 
 // Durable Object classes must stay top-level exports of the Worker entry.
 // @ts-ignore - generated at build time by opennextjs-cloudflare
@@ -41,6 +42,8 @@ export async function runScheduled(worker: OpenNextWorker, env: CronEnv, ctx: un
   const secret = env.ENGAGE_SECRET
   if (!secret) return
   try {
+    // Nothing due: record the tick with D1 alone and never wake Next.js (see idleTick.ts).
+    if (await runIdleTick(env.D1, new Date())) return
     const request = new Request('https://cron.internal/api/cron/publish-scheduled', {
       method: 'POST',
       headers: { 'x-cron-key': await computeCronKey(secret) },
