@@ -147,6 +147,70 @@ describe('scheduled-emails gate', () => {
   })
 })
 
+describe('hourly job gates', () => {
+  it('taskboard-due: idle with no card due by tomorrow, work with one, unknown on errors', async () => {
+    expect(await GATES['taskboard-due'](fakeDb({ eg_task_cards: null }), NOW)).toBe('idle')
+    expect(await GATES['taskboard-due'](fakeDb({ eg_task_cards: row }), NOW)).toBe('work')
+    expect(await GATES['taskboard-due'](fakeDb({ eg_task_cards: new Error('boom') }), NOW)).toBe('unknown')
+  })
+  it('affiliate-payable: idle with no payable commission, work with one, unknown on errors', async () => {
+    expect(await GATES['affiliate-payable'](fakeDb({ eg_affiliate_commissions: null }), NOW)).toBe('idle')
+    expect(await GATES['affiliate-payable'](fakeDb({ eg_affiliate_commissions: row }), NOW)).toBe('work')
+    expect(await GATES['affiliate-payable'](fakeDb({ eg_affiliate_commissions: new Error('boom') }), NOW)).toBe('unknown')
+  })
+  it('client-reports: idle with no due report, work with one, unknown on errors', async () => {
+    expect(await GATES['client-reports'](fakeDb({ eg_client_reports: null }), NOW)).toBe('idle')
+    expect(await GATES['client-reports'](fakeDb({ eg_client_reports: row }), NOW)).toBe('work')
+    expect(await GATES['client-reports'](fakeDb({ eg_client_reports: new Error('boom') }), NOW)).toBe('unknown')
+  })
+  it('display-rates: idle when no automatic rate is stale or for another currency, work otherwise', async () => {
+    expect(await GATES['display-rates'](fakeDb({ eg_shop_display_currencies: null }), NOW)).toBe('idle')
+    expect(await GATES['display-rates'](fakeDb({ eg_shop_display_currencies: row }), NOW)).toBe('work')
+    expect(await GATES['display-rates'](fakeDb({ eg_shop_display_currencies: new Error('boom') }), NOW)).toBe('unknown')
+  })
+  it('demo-reset: idle when off, missing or not yet due; work when due; unknown on other errors and unknown schedules', async () => {
+    const demo = (o: Record<string, unknown>) => fakeDb({ eg_demo_settings: { reset_every: 'off', last_reset_at: null, ...o } })
+    expect(await GATES['demo-reset'](fakeDb({ eg_demo_settings: null }), NOW)).toBe('idle')
+    expect(await GATES['demo-reset'](demo({}), NOW)).toBe('idle')
+    expect(await GATES['demo-reset'](demo({ reset_every: 'daily', last_reset_at: '2026-12-04T12:00:00Z' }), NOW)).toBe('work')
+    expect(await GATES['demo-reset'](demo({ reset_every: 'daily', last_reset_at: '2026-12-05T10:00:00Z' }), NOW)).toBe('idle')
+    expect(await GATES['demo-reset'](demo({ reset_every: 'hourly', last_reset_at: '2026-12-05T11:00:00Z' }), NOW)).toBe('work')
+    expect(await GATES['demo-reset'](demo({ reset_every: 'hourly', last_reset_at: '2026-12-05T12:20:00Z' }), NOW)).toBe('idle')
+    expect(await GATES['demo-reset'](demo({ reset_every: 'hourly', last_reset_at: null }), NOW)).toBe('work')
+    expect(await GATES['demo-reset'](demo({ reset_every: 'monthly' }), NOW)).toBe('unknown')
+    expect(await GATES['demo-reset'](fakeDb({ eg_demo_settings: noTable('eg_demo_settings') }), NOW)).toBe('idle')
+    expect(await GATES['demo-reset'](fakeDb({ eg_demo_settings: new Error('boom') }), NOW)).toBe('unknown')
+  })
+  it('shipment-tracking: idle with no order shipped in 45 days, work with one, unknown on errors', async () => {
+    expect(await GATES['shipment-tracking'](fakeDb({ eg_orders: null }), NOW)).toBe('idle')
+    expect(await GATES['shipment-tracking'](fakeDb({ eg_orders: row }), NOW)).toBe('work')
+    expect(await GATES['shipment-tracking'](fakeDb({ eg_orders: new Error('boom') }), NOW)).toBe('unknown')
+  })
+  it('member-dunning: always work at 03:00 UTC (card expiry), otherwise idle only with no past-due membership or subscription', async () => {
+    const at3 = new Date('2026-12-05T03:02:00Z')
+    const quiet: Record<string, Answer> = { eg_memberships: null, eg_product_subscriptions: null }
+    expect(await GATES['member-dunning'](fakeDb(quiet), at3)).toBe('work')
+    expect(await GATES['member-dunning'](fakeDb(quiet), HOURLY)).toBe('idle')
+    expect(await GATES['member-dunning'](fakeDb({ ...quiet, eg_memberships: row }), HOURLY)).toBe('work')
+    expect(await GATES['member-dunning'](fakeDb({ ...quiet, eg_product_subscriptions: row }), HOURLY)).toBe('work')
+    expect(await GATES['member-dunning'](fakeDb({ ...quiet, eg_memberships: new Error('boom') }), HOURLY)).toBe('unknown')
+  })
+  it('has no gate for the jobs that cannot be proven idle cheaply', () => {
+    expect(GATES['prune-submissions']).toBeUndefined()
+    expect(GATES['prune-email-log']).toBeUndefined()
+    expect(GATES.cleanup).toBeUndefined()
+    expect(GATES['webhook-deliveries']).toBeDefined()
+  })
+  it('keeps the constants the gates copy in step with their jobs', () => {
+    const read = (file: string) => readFileSync(join(process.cwd(), file), 'utf8')
+    expect(read('src/features/ecommerce/lib/displayCurrency.ts')).toMatch(/AUTO_RATE_MAX_AGE_HOURS = 23\b/)
+    expect(read('src/features/clientReports/core.ts')).toMatch(/cadence === 'weekly' \? 7 : 30\) \* 86_400_000/)
+    expect(read('src/features/clientReports/core.ts')).toMatch(/gap - 300_000/)
+    expect(read('src/features/demos/core.ts')).toMatch(/every === 'hourly' \? 3_600_000 : 86_400_000/)
+    expect(read('src/features/demos/core.ts')).toMatch(/gap - 300_000/)
+  })
+})
+
 describe('checkGates', () => {
   it('returns nothing without a database, and unknown for a throwing gate', async () => {
     expect(await checkGates(null, NOW)).toEqual({})

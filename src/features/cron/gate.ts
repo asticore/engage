@@ -36,6 +36,12 @@ export const combine = (parts: Gate[]): Gate => (parts.includes('work') ? 'work'
 
 type GcalRow = { enabled: number | null; last_run_at: string | null; interval_min: number | null }
 const GCAL_SLACK_MS = 30_000
+const DAY_MS = 86_400_000
+const HOUR_MS = 3_600_000
+/** Slack the report and demo jobs allow before a period counts as due (same value as their own checks). */
+const REPORT_SLACK_MS = 300_000
+/** Same value as AUTO_RATE_MAX_AGE_HOURS in src/features/ecommerce/lib/displayCurrency.ts (a test checks the two agree). */
+const DISPLAY_RATE_MAX_AGE_HOURS = 23
 
 export const GATES: Record<string, (db: GateDb, now: Date) => Promise<Gate>> = {
   // Scheduled publishing also runs due releases and chases overdue reviews, so all three have to be quiet.
@@ -150,6 +156,63 @@ export const GATES: Record<string, (db: GateDb, now: Date) => Promise<Gate>> = {
     )
   },
   pagespeed: (db) => rowExists(db, 'SELECT 1 AS x FROM eg_pagespeed_queue LIMIT 1', []),
+
+  // Hourly jobs. Each query mirrors the job's own selection (same columns, same comparisons), and where the job adds a
+  // condition the gate leaves out, the gate says more work, never less. Jobs with no gate here (prune-submissions,
+  // prune-email-log, cleanup) always run; see the note on the hourly fast path in idleTick.ts.
+
+  // Reminders for open cards due by tomorrow that were not yet reminded for that due date (the job also skips the last column).
+  'taskboard-due': (db, now) =>
+    rowExists(
+      db,
+      "SELECT 1 AS x FROM eg_task_cards k WHERE k.assignee_id IS NOT NULL AND k.archived_at IS NULL AND k.due_date IS NOT NULL AND k.due_date <= ?1 AND (k.due_notified IS NULL OR k.due_notified <> k.due_date) LIMIT 1",
+      [new Date(now.getTime() + DAY_MS).toISOString().slice(0, 10)],
+    ),
+  // Same selection as the affiliate payable job (pending, not yet emailed, eligible by now).
+  'affiliate-payable': (db, now) =>
+    rowExists(db, "SELECT 1 AS x FROM eg_affiliate_commissions WHERE status = 'pending' AND payable_notified = 0 AND amount_cents > 0 AND eligible_at IS NOT NULL AND eligible_at <= ?1 LIMIT 1", [now.toISOString()]),
+  // Weekly reports are due 7 days after the last send, monthly (and any other cadence except none) 30 days, less 5 minutes (isReportDue).
+  'client-reports': (db, now) =>
+    rowExists(
+      db,
+      "SELECT 1 AS x FROM eg_client_reports WHERE COALESCE(revoked, 0) = 0 AND ((cadence = 'weekly' AND (last_sent_at IS NULL OR julianday(last_sent_at) IS NULL OR julianday(last_sent_at) <= julianday(?1))) OR (COALESCE(cadence, '') NOT IN ('none', 'weekly') AND (last_sent_at IS NULL OR julianday(last_sent_at) IS NULL OR julianday(last_sent_at) <= julianday(?2)))) LIMIT 1",
+      [new Date(now.getTime() - (7 * DAY_MS - REPORT_SLACK_MS)).toISOString(), new Date(now.getTime() - (30 * DAY_MS - REPORT_SLACK_MS)).toISOString()],
+    ),
+  // Automatic display rates are refreshed when missing, older than the job's maximum age, or fetched for another shop currency.
+  // The shop currency comes from the shop settings row (general_currency); a missing or different value counts as work.
+  'display-rates': (db, now) =>
+    rowExists(
+      db,
+      "SELECT 1 AS x FROM eg_shop_display_currencies WHERE enabled = 1 AND rate_mode = 'auto' AND (auto_rate_base IS NULL OR COALESCE(auto_rate_base, '') <> COALESCE((SELECT general_currency FROM eg_shop_settings ORDER BY id LIMIT 1), '') OR julianday(auto_rate_at) IS NULL OR julianday(auto_rate_at) <= julianday(?1)) LIMIT 1",
+      [new Date(now.getTime() - DISPLAY_RATE_MAX_AGE_HOURS * HOUR_MS).toISOString()],
+    ),
+  // The reset is due on the schedule in the demo settings (isResetDue). A missing row is the default: off.
+  'demo-reset': async (db, now) => {
+    try {
+      const row = await db.prepare('SELECT reset_every, last_reset_at FROM eg_demo_settings WHERE id = 1').bind().first<{ reset_every: string | null; last_reset_at: string | null }>()
+      if (!row || row.reset_every === 'off') return 'idle'
+      if (row.reset_every !== 'hourly' && row.reset_every !== 'daily') return 'unknown'
+      if (!row.last_reset_at) return 'work'
+      const last = Date.parse(row.last_reset_at)
+      if (Number.isNaN(last)) return 'work'
+      const gap = row.reset_every === 'hourly' ? HOUR_MS : DAY_MS
+      return now.getTime() - last >= gap - REPORT_SLACK_MS ? 'work' : 'idle'
+    } catch (error) {
+      return missingTable(error, 'eg_demo_settings') ? 'idle' : 'unknown'
+    }
+  },
+  // Orders shipped in the last 45 days are polled for tracking (pollTracking). No such order means nothing to poll.
+  'shipment-tracking': (db, now) => rowExists(db, 'SELECT 1 AS x FROM eg_orders WHERE shipped_at > ?1 LIMIT 1', [new Date(now.getTime() - 45 * DAY_MS).toISOString()]),
+  // Failed membership payments and failed product-subscription payments (both 'past-due'). The daily card-expiry sweep runs at 03:00 UTC.
+  'member-dunning': async (db, now) => {
+    if (now.getUTCHours() === 3) return 'work'
+    return combine(
+      await Promise.all([
+        rowExists(db, "SELECT 1 AS x FROM eg_memberships WHERE status = 'past-due' LIMIT 1", []),
+        rowExists(db, "SELECT 1 AS x FROM eg_product_subscriptions WHERE status = 'past-due' LIMIT 1", []),
+      ]),
+    )
+  },
 }
 
 /** One gate per job that has one. A throwing gate counts as unknown. */

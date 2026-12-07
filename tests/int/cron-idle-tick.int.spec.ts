@@ -1,7 +1,9 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
+import { GATES } from '@/features/cron/gate'
 import { runIdleTick } from '@/features/cron/idleTick'
+import { retentionCutoff } from '@/features/cron/model'
 import { CRON_JOBS } from '@/features/cron/registry'
 
 const FIVE = CRON_JOBS.filter((j) => j.source === 'cron' && j.schedule === 'every 5 minutes').map((j) => j.name)
@@ -71,6 +73,61 @@ describe('runIdleTick', () => {
   })
   it('falls through when the write fails', async () => {
     expect(await runIdleTick(fakeD1({ batchThrows: true }).db, NOW)).toBe(false)
+  })
+})
+
+describe('runIdleTick on the hourly tick', () => {
+  const HOURLY_JOBS = CRON_JOBS.filter((j) => j.source === 'cron' && j.schedule === 'hourly').map((j) => j.name)
+  // Jobs with no gate (prune-submissions, prune-email-log, cleanup) keep the hourly tick on the route.
+  const UNGATED = HOURLY_JOBS.filter((name) => !GATES[name])
+  const snapshot = { ...GATES }
+  /** Makes every hourly gate idle, as if the tick had nothing to do, so only the missing gates decide. */
+  const allIdle = () => {
+    for (const name of UNGATED) GATES[name] = async () => 'idle'
+    GATES['scheduled-emails'] = async () => 'idle'
+    GATES['member-dunning'] = async () => 'idle'
+    // Stands in for a proven log purge (its real gate returns work on every hourly tick).
+    GATES['webhook-deliveries'] = async () => 'idle'
+  }
+  afterEach(() => {
+    for (const key of Object.keys(GATES)) delete GATES[key]
+    Object.assign(GATES, snapshot)
+  })
+
+  it('stays on the route while a job has no gate, or the email gate says work at the top of the hour', async () => {
+    expect(UNGATED.sort()).toEqual(['cleanup', 'prune-email-log', 'prune-submissions'])
+    expect(await runIdleTick(fakeD1().db, HOURLY)).toBe(false)
+    allIdle()
+    delete GATES['scheduled-emails']
+    Object.assign(GATES, { 'scheduled-emails': snapshot['scheduled-emails'] })
+    expect(await runIdleTick(fakeD1().db, HOURLY)).toBe(false)
+  })
+
+  it('takes the fast path when every gate is idle, writing a row per job plus the run-history prune', async () => {
+    allIdle()
+    const { db, writes } = fakeD1()
+    expect(await runIdleTick(db, HOURLY)).toBe(true)
+    const names = writes.filter((w) => w.length === 3).map((w) => w[0])
+    expect(names.sort()).toEqual([...FIVE, ...HOURLY_JOBS].sort())
+    expect(writes.some((w) => w.length === 1 && w[0] === retentionCutoff(HOURLY))).toBe(true)
+  })
+
+  it('skips switched-off hourly jobs and still writes the heartbeat', async () => {
+    allIdle()
+    const { db, writes } = fakeD1({ disabled: ['member-dunning', 'schedules'] })
+    expect(await runIdleTick(db, HOURLY)).toBe(true)
+    const names = writes.filter((w) => w.length === 3).map((w) => w[0])
+    expect(names).not.toContain('member-dunning')
+    expect(names).toContain('schedules')
+  })
+
+  it('falls through when an hourly gate has work, and when the batch fails', async () => {
+    allIdle()
+    GATES['member-dunning'] = async () => 'work'
+    expect(await runIdleTick(fakeD1().db, HOURLY)).toBe(false)
+    delete GATES['member-dunning']
+    allIdle()
+    expect(await runIdleTick(fakeD1({ batchThrows: true }).db, HOURLY)).toBe(false)
   })
 })
 
