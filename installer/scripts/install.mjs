@@ -7,7 +7,7 @@
 //   ENGAGE_SOURCE        overrides "source" (owner/repo or github.com URL)
 //   ENGAGE_SOURCE_TOKEN  needed only if the source repository is private
 import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
+import { createHash, createPublicKey, verify } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -29,6 +29,35 @@ export function releaseUrl(repo, version, file) {
 
 export function sha256(buf) {
   return createHash('sha256').update(buf).digest('hex')
+}
+
+// Ed25519 public key (base64 SPKI DER) that release manifests are signed with. Empty until the owner runs
+// `node scripts/release-keygen.mjs` and commits the printed key; while empty, signatures are not checked.
+// Override with ENGAGE_RELEASE_KEY (same format). ENGAGE_REQUIRE_SIGNED=1 refuses unsigned releases.
+export const RELEASE_PUBLIC_KEY = ''
+
+/** True if sigB64 is a valid Ed25519 signature of the manifest bytes under the base64 SPKI public key. */
+export function verifyManifest(manifestBytes, sigB64, publicKeyB64) {
+  try {
+    const key = createPublicKey({ key: Buffer.from(publicKeyB64, 'base64'), format: 'der', type: 'spki' })
+    return verify(null, manifestBytes, key, Buffer.from(String(sigB64).trim(), 'base64'))
+  } catch {
+    return false
+  }
+}
+
+/** Decides what to do with a manifest: 'verified', 'unchecked' (no key pinned), 'unsigned' (warn) or throws. */
+export function checkManifestSignature(manifestBytes, sigBytes, { publicKey, requireSigned }) {
+  if (!publicKey) {
+    if (requireSigned) throw new Error('ENGAGE_REQUIRE_SIGNED is set but this installer has no release public key.')
+    return 'unchecked'
+  }
+  if (!sigBytes) {
+    if (requireSigned) throw new Error('Release manifest is not signed (manifest.json.sig missing).')
+    return 'unsigned'
+  }
+  if (!verifyManifest(manifestBytes, sigBytes.toString('utf8'), publicKey)) throw new Error('Release manifest signature is invalid. Refusing to install.')
+  return 'verified'
 }
 
 /** Rewrites the UPDATE_SOURCE var in a wrangler.jsonc text (adds it after ENGAGE_INSTALL). */
@@ -61,12 +90,24 @@ async function main() {
   const token = (process.env.ENGAGE_SOURCE_TOKEN || '').trim()
   console.log(`Installing Engage ${version} from ${repo}`)
 
-  const manifest = JSON.parse((await download(repo, version, 'manifest.json', token)).toString('utf8'))
+  const manifestBytes = await download(repo, version, 'manifest.json', token)
+  const manifest = JSON.parse(manifestBytes.toString('utf8'))
   const pinned = manifest.version
+  // Sign check: the manifest carries the checksums, so signing it covers worker.js and the assets archive.
+  // Fetch the signature from the pinned version so "latest" cannot mix two releases.
+  const sig = await download(repo, pinned, 'manifest.json.sig', token).catch(() => null)
+  const signature = checkManifestSignature(manifestBytes, sig, {
+    publicKey: (process.env.ENGAGE_RELEASE_KEY || RELEASE_PUBLIC_KEY).trim(),
+    requireSigned: process.env.ENGAGE_REQUIRE_SIGNED === '1',
+  })
+  if (signature === 'unsigned') console.warn('Warning: this release has no signature. Only checksums from the same release were checked.')
+  if (signature === 'verified') console.log('Release signature verified.')
   const worker = await download(repo, pinned, manifest.assets.worker, token)
   const assets = await download(repo, pinned, manifest.assets.assetsArchive, token)
-  if (manifest.assets.workerSha256 && sha256(worker) !== manifest.assets.workerSha256) throw new Error('worker.js failed its checksum.')
-  if (manifest.assets.assetsSha256 && sha256(assets) !== manifest.assets.assetsSha256) throw new Error('assets archive failed its checksum.')
+  // A signed release must carry both checksums, otherwise stripping them would skip the file checks.
+  const mustHash = signature === 'verified'
+  if ((mustHash || manifest.assets.workerSha256) && sha256(worker) !== manifest.assets.workerSha256) throw new Error('worker.js failed its checksum.')
+  if ((mustHash || manifest.assets.assetsSha256) && sha256(assets) !== manifest.assets.assetsSha256) throw new Error('assets archive failed its checksum.')
 
   fs.rmSync(OUT, { recursive: true, force: true })
   fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true })
