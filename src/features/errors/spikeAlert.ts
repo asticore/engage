@@ -1,3 +1,4 @@
+import { ERROR_ALERT_WINDOW_MS } from './alertWindow'
 import { adminEmails } from '@/features/security/sensitiveChanges'
 
 /**
@@ -14,7 +15,7 @@ import { adminEmails } from '@/features/security/sensitiveChanges'
  */
 
 export const ERROR_ALERT_TEMPLATE = 'error.spike'
-export const ERROR_ALERT_WINDOW_MS = 15 * 60 * 1000
+export { ERROR_ALERT_WINDOW_MS } from './alertWindow'
 export const ERROR_ALERT_GAP_MS = 60 * 60 * 1000
 export const ERROR_ALERT_DEFAULT_THRESHOLD = 10
 export const ERROR_ALERT_MAX_THRESHOLD = 1000

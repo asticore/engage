@@ -73,3 +73,16 @@ describe('runIdleTick', () => {
     expect(await runIdleTick(fakeD1({ batchThrows: true }).db, NOW)).toBe(false)
   })
 })
+
+describe('Worker entry import weight', () => {
+  // wrangler bundles cloudflare-worker.ts itself, so these files must not reach the engine or Next.js
+  // (the 1.5.15 build failed on "Could not resolve @opentelemetry/api" when one did).
+  const ALLOWED = new Set(['@/features/gcalSync/map', '@/features/errors/alertWindow', './gate', './jobState', './model', './registry', './idleTick'])
+  it.each(['gate.ts', 'idleTick.ts', 'jobState.ts', 'model.ts', 'registry.ts'])('%s imports only light modules', async (file) => {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const text = readFileSync(join(process.cwd(), 'src/features/cron', file), 'utf8')
+    const imports = [...text.matchAll(/^import\s+(type\s+)?[^\n]*?from\s+'([^']+)'/gm)].filter((m) => !m[1]).map((m) => m[2])
+    for (const spec of imports) expect(ALLOWED.has(spec), `${file} imports ${spec}`).toBe(true)
+  })
+})
