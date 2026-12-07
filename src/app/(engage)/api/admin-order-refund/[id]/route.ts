@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 
+import { adminRequestRefusal } from '@/features/forms/origin'
+
 import { authorizeOrders, parseOrderId } from '@/features/ecommerce/server/adminOrder'
 import { refundedByLine, refundedShippingCents } from '@/features/ecommerce/lib/refundLines'
 
@@ -39,6 +41,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
  * The refund collection's hooks enforce the paid cap atomically and call the provider.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
+  const refusal = adminRequestRefusal(request)
+  if (refusal) return NextResponse.json({ error: refusal }, { status: 403 })
   const auth = await authorizeOrders('update')
   if (!auth.ok) return auth.response
   const id = parseOrderId((await params).id)

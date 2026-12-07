@@ -100,6 +100,7 @@ import { localizeForRequest } from '@/features/multilingual/requestLinkLocale'
  * anything that isn't literally diffing this render against a previous one.
  */
 import type { ReactElement, ReactNode } from 'react'
+import { safeUrl } from '@/lib/mergeTags'
 
 import * as React from 'react'
 
@@ -282,7 +283,8 @@ function convertLink({ node, convertChildren }: ConverterArgs): ReactNode {
   const children = convertChildren(node.children, node)
   const rel = node.fields?.newTab ? 'noopener noreferrer' : undefined
   const target = node.fields?.newTab ? '_blank' : undefined
-  let href = localizeForRequest(node.fields?.url ?? '')
+  // Only http(s), mailto, tel, #anchors and root-relative paths: a stored javascript: URL must never reach the page.
+  let href: string | undefined = safeUrl(localizeForRequest(node.fields?.url ?? '')) ?? undefined
   if (node.fields?.linkType === 'internal') {
     console.error('RichText: Link converter: found internal link, but internalDocToHref is not provided')
     href = '#'
