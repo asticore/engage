@@ -300,4 +300,9 @@ describe('sitemap files in the edge cache', () => {
     expect(isCacheableResponse(200, headers({ 'Content-Type': 'application/xml', 'Cache-Control': 'private, max-age=0' }), '/sitemap.xml')).toBe(false)
     expect(isCacheableResponse(404, xml, '/sitemap.xml')).toBe(false)
   })
+  it('starts a new copy after Clear cache (the epoch is part of the key)', () => {
+    const before = cacheKeyFor('https://example.com/sitemap.xml', 5, false)
+    expect(cacheKeyFor('https://example.com/sitemap.xml', 6, false)).not.toBe(before)
+    expect(cacheKeyFor('https://example.com/sitemap.xml?utm_source=a', 5, false)).toBe(before)
+  })
 })
