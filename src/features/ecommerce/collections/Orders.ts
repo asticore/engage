@@ -39,7 +39,7 @@ export const Orders: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
-      async ({ data, originalDoc, operation }) => {
+      async ({ data, originalDoc, operation, req }) => {
         if (!data) return data
         // A new order gets its number here, once. An existing number is never replaced.
         if (operation === 'create' && !data.orderNumber) {
@@ -52,6 +52,12 @@ export const Orders: CollectionConfig = {
           const from = (originalDoc as { status?: string } | undefined)?.status
           const problem = transitionError(from, data.status)
           if (problem) throw new Error(problem)
+          // A person (not the payment code) cannot mark an unpaid order paid: that skips stock, coupon, invoice and the payment record. Staff use "Mark paid".
+          const user = (req as { user?: { roles?: string[] } | null } | undefined)?.user
+          const isAdmin = Boolean(user?.roles?.includes('admin'))
+          if (user && !isAdmin && (from === 'pending' || from === 'failed') && ['processing', 'completed'].includes(data.status)) {
+            throw new Error('An unpaid order cannot be set to paid by hand. Use Mark paid on the order, or wait for the payment.')
+          }
         }
         return data
       },
@@ -115,30 +121,30 @@ export const Orders: CollectionConfig = {
       defaultValue: 'pending',
       options: ORDER_STATUSES.map((value) => ({ label: ORDER_STATUS_LABELS[value], value })),
     },
-    { name: 'amount', type: 'number', admin: { position: 'sidebar', readOnly: true, description: 'Grand total, in cents.' } },
+    { name: 'amount', type: 'number', access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess }, admin: { position: 'sidebar', readOnly: true, description: 'Grand total, in cents.' } },
     currencyField,
     {
       type: 'row',
       fields: [
-        { name: 'subtotal', type: 'number', admin: { readOnly: true, description: 'Cents.' } },
-        { name: 'discountTotal', type: 'number', admin: { readOnly: true } },
-        { name: 'shippingTotal', type: 'number', admin: { readOnly: true } },
-        { name: 'taxTotal', type: 'number', admin: { readOnly: true } },
-        { name: 'refundedTotal', type: 'number', defaultValue: 0, admin: { readOnly: true } },
+        { name: 'subtotal', type: 'number', access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess }, admin: { readOnly: true, description: 'Cents.' } },
+        { name: 'discountTotal', type: 'number', access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess }, admin: { readOnly: true } },
+        { name: 'shippingTotal', type: 'number', access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess }, admin: { readOnly: true } },
+        { name: 'taxTotal', type: 'number', access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess }, admin: { readOnly: true } },
+        { name: 'refundedTotal', type: 'number', defaultValue: 0, access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess }, admin: { readOnly: true } },
       ],
     },
     { name: 'pricesIncludeTax', type: 'checkbox', defaultValue: true, admin: { readOnly: true } },
-    { name: 'shippingMethod', type: 'json', admin: { readOnly: true } },
-    { name: 'taxLines', type: 'json', admin: { readOnly: true } },
-    { name: 'couponLines', type: 'json', admin: { readOnly: true } },
-    { name: 'lineItems', type: 'json', admin: { readOnly: true, description: 'Prices and names as they were when the order was placed.' } },
+    { name: 'shippingMethod', type: 'json', access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess }, admin: { readOnly: true } },
+    { name: 'taxLines', type: 'json', access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess }, admin: { readOnly: true } },
+    { name: 'couponLines', type: 'json', access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess }, admin: { readOnly: true } },
+    { name: 'lineItems', type: 'json', access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess }, admin: { readOnly: true, description: 'Prices and names as they were when the order was placed.' } },
     { name: 'preorderPanel', type: 'ui', admin: { components: { Field: '@/features/ecommerce/admin/PreorderOrderPanel#PreorderOrderPanel' } } },
     { name: 'bookingPanel', type: 'ui', admin: { components: { Field: '@/features/ecommerce/admin/BookingOrderPanel#BookingOrderPanel' } } },
     { name: 'paymentMethod', type: 'text', admin: { readOnly: true, position: 'sidebar', description: 'Set when the order is placed without a card: bank-transfer, cheque or cash-on-delivery.' } },
     { name: 'offlinePaymentPanel', type: 'ui', admin: { components: { Field: '@/features/ecommerce/admin/OrderPanels#OfflinePaymentPanel' } } },
     { name: 'checkoutFields', type: 'json', admin: { readOnly: true, description: 'Answers to the optional checkout fields.' } },
     { name: 'customerNote', type: 'textarea', admin: { readOnly: true } },
-    { name: 'paidAt', type: 'date', admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+    { name: 'paidAt', type: 'date', access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess }, admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
     {
       name: 'notes',
       type: 'json',
@@ -174,8 +180,8 @@ export const Orders: CollectionConfig = {
     },
     { name: 'orderNumber', type: 'text', index: true, admin: { position: 'sidebar', readOnly: true, description: 'The number shown to the customer.' } },
     { name: 'invoiceNumber', type: 'text', admin: { position: 'sidebar', readOnly: true } },
-    { name: 'giftCardTotal', type: 'number', defaultValue: 0, admin: { readOnly: true, description: 'Cents paid with gift cards.' } },
-    { name: 'storeCreditTotal', type: 'number', defaultValue: 0, admin: { readOnly: true, description: 'Cents paid with store credit.' } },
+    { name: 'giftCardTotal', type: 'number', defaultValue: 0, access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess }, admin: { readOnly: true, description: 'Cents paid with gift cards.' } },
+    { name: 'storeCreditTotal', type: 'number', defaultValue: 0, access: { create: adminOnlyFieldAccess, update: adminOnlyFieldAccess }, admin: { readOnly: true, description: 'Cents paid with store credit.' } },
     { name: 'storedValue', type: 'json', admin: { hidden: true }, access: { create: staffFieldAccess, read: staffFieldAccess, update: staffFieldAccess } },
     { name: 'storedValueApplied', type: 'checkbox', defaultValue: false, admin: { hidden: true }, access: { create: staffFieldAccess, read: staffFieldAccess, update: staffFieldAccess } },
     { name: 'giftCardsIssued', type: 'checkbox', defaultValue: false, admin: { hidden: true }, access: { create: staffFieldAccess, read: staffFieldAccess, update: staffFieldAccess } },
