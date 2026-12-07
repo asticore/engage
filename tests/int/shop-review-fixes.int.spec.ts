@@ -126,7 +126,7 @@ describe('shop review fixes (real engine and database)', () => {
 
     it('records an amount mismatch and returns instead of throwing; the unpaid order is put on hold', async () => {
       const o = await makeOrder({ status: 'pending', amount: 1000, lineItems: [] })
-      const result = await finalizePaidIntent(engine, { id: 'pi_x', amount: 900, amount_received: 900, metadata: { orderID: String(o.id) } } as never)
+      const result = await finalizePaidIntent(engine, { id: 'pi_x', amount: 900, amount_received: 900, currency: 'aud', metadata: { orderID: String(o.id) } } as never)
       expect(result).toEqual({ orderId: o.id, firstTime: false })
       const after = await order(o.id)
       expect(after.status).toBe('on-hold')

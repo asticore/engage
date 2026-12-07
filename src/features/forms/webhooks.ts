@@ -165,6 +165,7 @@ export async function deliver(
   attempt: number,
   fetcher: typeof fetch = fetch,
   now: () => number = () => Date.now(),
+  resolveHost?: (host: string) => Promise<string[]>,
 ): Promise<WebhookAttempt> {
   const base: WebhookAttempt = {
     webhookId: hook.id || '',
@@ -175,6 +176,12 @@ export async function deliver(
     ok: false,
   }
   if (!hook.url || !isSafeWebhookUrl(hook.url)) return { ...base, error: 'The URL is not a public https address.' }
+  // The host may point at a private address even when the URL looks public: look it up now (skipped only when a test passes its own fetcher).
+  if (fetcher === fetch || resolveHost) {
+    const { checkDeliveryTarget } = await import('@/features/webhooks/outbound')
+    const target = await checkDeliveryTarget(hook.url, resolveHost)
+    if (target.ok === false) return { ...base, error: target.error }
+  }
 
   const body = JSON.stringify(payload)
   const timestamp = Math.floor(now() / 1000)
