@@ -299,7 +299,7 @@ export async function securityMiddleware(request: NextRequest): Promise<NextResp
 
   if (limit !== null) {
     const decision =
-      route === 'login'
+      route === 'login' || route === 'form'
         ? await hitShared(`${route}:${clientKey(request)}`, limit)
         : hit(`${route}:${clientKey(request)}`, limit)
 

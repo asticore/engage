@@ -1,7 +1,7 @@
 import type { FormDoc, FormFieldDef, SubmissionValues } from './types'
 
 import { emitWebhookEvent } from '@/features/webhooks/emit'
-import { clientKey, getSecuritySettings, hit, limitFor } from '@/features/security'
+import { clientKey, getSecuritySettings, hitShared, limitFor } from '@/features/security'
 import { resolveUploadPolicy } from '@/features/media/fileTypes'
 
 import { normaliseFormConfig } from './config'
@@ -424,8 +424,8 @@ export const FALLBACK_FORM_LIMIT_PER_MINUTE = 30
  * The rate-limit decision for one submission.
  *
  * Uses the Security feature's limiter so forms share the same budget and the
- * same caveats as everything else - read the note at the top of rateLimit.ts
- * before trusting the number. Keyed per form as well as per client so a busy
+ * budget as everything else, counted in D1 so it holds across isolates (memory
+ * fallback when D1 is unavailable; see the note at the top of rateLimit.ts). Keyed per form as well as per client so a busy
  * newsletter signup cannot exhaust the allowance for the contact form. When
  * the Security feature is off (or has no form limit) a fallback still applies:
  * an embeddable endpoint must never be completely unmetered.
@@ -438,7 +438,7 @@ export async function rateLimitSubmission(
   const security = await getSecuritySettings(engine as never)
   const limit = limitFor(security, 'form') ?? FALLBACK_FORM_LIMIT_PER_MINUTE
 
-  const decision = hit(`form:${formID}:${clientKey(request)}`, limit)
+  const decision = await hitShared(`form:${formID}:${clientKey(request)}`, limit)
   return { limited: decision.limited, retryAfterSeconds: decision.retryAfterSeconds }
 }
 

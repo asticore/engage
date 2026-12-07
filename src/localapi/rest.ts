@@ -1370,7 +1370,7 @@ async function resolvePaymentsCart(
 /** `POST /payments/stripe/initiate` - body `{cartID, secret?, customerEmail?, billingAddress?, shippingAddress?}`. Validates every cart item's product has a price and enough inventory (`defaultProductsValidation.js`, simplified as above) before handing off to `initiateStripePayment`. */
 async function handlePaymentsStripeInitiate(engine: Engine, request: Request, user: Parameters<Engine['find']>[0]['user']): Promise<Response> {
   // Doubles as a gift-card code checker, so it is limited per client.
-  const limited = hit(`initiate:${clientKey(request)}`, 20)
+  const limited = await hitShared(`initiate:${clientKey(request)}`, 20)
   if (limited.limited) return Response.json({ message: 'Too many requests. Try again in a moment.' }, { status: 429, headers: { 'Retry-After': String(limited.retryAfterSeconds) } })
   const { data } = await readRequestBody(request)
   // Task 19a: the CAPTCHA before a card payment starts (place "cardCheckout"; off unless Form settings turn it on). Only the request is checked, never an order or payment record.
