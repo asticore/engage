@@ -523,9 +523,29 @@ export const TOKEN_EXPIRATION_SECONDS = 2_592_000 // 30 days; sessions are serve
  */
 export const USE_SESSIONS = true
 
-const PBKDF2_ITERATIONS = 25_000
-const PBKDF2_KEY_LENGTH = 512
+/** Hashes written before the cost bump: 25,000 rounds, 512-byte key, bare hex salt. Still accepted, rewritten on the next good sign-in. */
+const LEGACY_PBKDF2_ITERATIONS = 25_000
+const LEGACY_PBKDF2_KEY_LENGTH = 512
+/** New hashes: OWASP's SHA-256 figure, 32-byte key (a 512-byte key makes every round cost 16 SHA-256 blocks). */
+export const PBKDF2_ITERATIONS = 600_000
+const PBKDF2_KEY_LENGTH = 32
 const PBKDF2_DIGEST = 'sha256'
+/** New salts carry their own cost: `pbkdf2$<iterations>$<hex>`. A bare hex salt is a legacy hash. */
+const SALT_PREFIX = 'pbkdf2$'
+
+/** Cost parameters for a stored salt; anything unrecognised falls back to the legacy cost. */
+function parseSalt(salt: string): { iterations: number; keyLength: number } {
+  if (salt.startsWith(SALT_PREFIX)) {
+    const iterations = Number.parseInt(salt.split('$')[1] ?? '', 10)
+    if (Number.isInteger(iterations) && iterations > 0) return { iterations, keyLength: PBKDF2_KEY_LENGTH }
+  }
+  return { iterations: LEGACY_PBKDF2_ITERATIONS, keyLength: LEGACY_PBKDF2_KEY_LENGTH }
+}
+
+/** True when a stored salt was made at a lower cost than today's and should be rewritten after a correct password. */
+export function needsRehash(salt: string): boolean {
+  return parseSalt(salt).iterations < PBKDF2_ITERATIONS
+}
 
 /** How long a password-correct sign-in may wait for its code. */
 export const PENDING_TWO_FACTOR_SECONDS = 300
@@ -811,7 +831,7 @@ export type UnlockArgs = { email: string }
  * and resets an existing one).
  */
 export function hashPassword(password: string): { salt: string; hash: string } {
-  const salt = crypto.randomBytes(32).toString('hex')
+  const salt = `${SALT_PREFIX}${PBKDF2_ITERATIONS}$${crypto.randomBytes(32).toString('hex')}`
   const hash = crypto.pbkdf2Sync(password, salt, PBKDF2_ITERATIONS, PBKDF2_KEY_LENGTH, PBKDF2_DIGEST).toString('hex')
   return { salt, hash }
 }
@@ -827,7 +847,8 @@ export function hashPassword(password: string): { salt: string; hash: string } {
  * length mismatch is treated as "does not match", never as a crash.
  */
 export function verifyPassword(password: string, salt: string, storedHashHex: string): boolean {
-  const candidate = crypto.pbkdf2Sync(password, salt, PBKDF2_ITERATIONS, PBKDF2_KEY_LENGTH, PBKDF2_DIGEST)
+  const { iterations, keyLength } = parseSalt(salt)
+  const candidate = crypto.pbkdf2Sync(password, salt, iterations, keyLength, PBKDF2_DIGEST)
   let stored: Buffer
   try {
     stored = Buffer.from(storedHashHex, 'hex')
@@ -1009,7 +1030,7 @@ export async function login(db: AuthDbOps, args: LoginArgs): Promise<LoginResult
   const now = Date.now()
   const normalizedEmail = args.email.toLowerCase().trim()
 
-  const row = await db.findByEmail(normalizedEmail)
+  let row = await db.findByEmail(normalizedEmail)
   checkLoginPermission(row, now)
 
   const passwordOk = typeof row.salt === 'string' && typeof row.hash === 'string' && verifyPassword(args.password, row.salt, row.hash)
@@ -1018,6 +1039,18 @@ export async function login(db: AuthDbOps, args: LoginArgs): Promise<LoginResult
     const updated = await incrementAndCheckLock(db, row, now)
     if (isLocked(updated.lockUntil, now)) throw new LockedAuth()
     throw new AuthenticationError()
+  }
+
+  // Old low-cost hash and the password was right: rewrite it at today's cost. Never blocks the sign-in.
+  if (needsRehash(row.salt as string)) {
+    try {
+      const upgraded = hashPassword(args.password)
+      const written = await db.updateByID(row.id, { salt: upgraded.salt, hash: upgraded.hash })
+      // Later writes spread this row back, so it must carry the new hash or they would undo the upgrade.
+      row = { ...row, ...(written ?? {}), salt: upgraded.salt, hash: upgraded.hash }
+    } catch {
+      /* keep the old hash; the next sign-in tries again */
+    }
   }
 
   // Confirmed two-step: the password alone does not earn a session. Nothing is

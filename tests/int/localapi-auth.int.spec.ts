@@ -6,6 +6,7 @@
 // logic tests. Real, unmodified wiring against the real `src/cms/db` users
 // collection is a separate concern for whichever later stage cuts this
 // module over.
+import crypto from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 
 import type { AuthDbOps, AuthUserRow } from '@/localapi/auth'
@@ -14,6 +15,8 @@ import {
   AuthenticationError,
   forgotPassword,
   hashPassword,
+  needsRehash,
+  PBKDF2_ITERATIONS,
   InvalidResetToken,
   LOCK_TIME_MS,
   LockedAuth,
@@ -553,6 +556,42 @@ describe('localapi/auth - hashPassword / verifyPassword', () => {
     const b = hashPassword('hunter2')
     expect(a.salt).not.toBe(b.salt)
     expect(a.hash).not.toBe(b.hash)
+  })
+})
+
+describe('localapi/auth - password cost upgrade', () => {
+  const legacy = (password: string) => {
+    const salt = crypto.randomBytes(32).toString('hex')
+    return { salt, hash: crypto.pbkdf2Sync(password, salt, 25_000, 512, 'sha256').toString('hex') }
+  }
+
+  it('new hashes carry their cost, legacy ones do not need it', () => {
+    const fresh = hashPassword('hunter2')
+    expect(fresh.salt.startsWith(`pbkdf2$${PBKDF2_ITERATIONS}$`)).toBe(true)
+    expect(needsRehash(fresh.salt)).toBe(false)
+    expect(needsRehash(legacy('hunter2').salt)).toBe(true)
+  })
+
+  it('a legacy 25,000 round hash still verifies', () => {
+    const { salt, hash } = legacy('hunter2')
+    expect(verifyPassword('hunter2', salt, hash)).toBe(true)
+    expect(verifyPassword('hunter3', salt, hash)).toBe(false)
+  })
+
+  it('login with a legacy hash succeeds and rewrites it at the new cost, surviving the session write', async () => {
+    const db = makeFakeAuthDb([makeUser(legacy(CORRECT_PASSWORD))])
+    await login(db, { email: 'user@example.com', password: CORRECT_PASSWORD, secret: SECRET })
+    const stored = db.rows[0]
+    expect(needsRehash(stored.salt as string)).toBe(false)
+    expect(verifyPassword(CORRECT_PASSWORD, stored.salt as string, stored.hash as string)).toBe(true)
+  })
+
+  it('a wrong password leaves a legacy hash untouched', async () => {
+    const user = makeUser(legacy(CORRECT_PASSWORD))
+    const db = makeFakeAuthDb([user])
+    await expect(login(db, { email: 'user@example.com', password: 'nope', secret: SECRET })).rejects.toThrow()
+    expect(db.rows[0].salt).toBe(user.salt)
+    expect(db.rows[0].hash).toBe(user.hash)
   })
 })
 
