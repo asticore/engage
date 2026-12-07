@@ -322,7 +322,7 @@ export function createD1InboundStore(getDb: () => Promise<D1Like>): InboundStore
     },
     async listReceipts(endpointId, limit) {
       const rows = await all<RawReceipt>(
-        `SELECT ${RECEIPT_COLUMNS} FROM ${LOG} WHERE endpoint_id = ? ORDER BY id DESC LIMIT ?`,
+        `SELECT ${RECEIPT_COLUMNS} FROM ${LOG} WHERE endpoint_id = ? AND (idempotency_key IS NULL OR idempotency_key NOT LIKE '~sig:%') ORDER BY id DESC LIMIT ?`,
         endpointId,
         Math.max(1, Math.min(200, limit)),
       )

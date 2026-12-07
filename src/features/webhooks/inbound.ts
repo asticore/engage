@@ -23,7 +23,11 @@ import type {
  *  4. Idempotency-Key header is required (letters, digits, dot, colon, dash, underscore; up to 200).
  *     A key already used by a request that was created or triggered is answered 200 as a duplicate and
  *     nothing runs again. A key whose earlier try failed may be sent again.
- *  5. The body must be a JSON object; a content endpoint needs its title field; an event endpoint
+ *  5. The signature itself is also single use: a request whose exact signature was already accepted is
+ *     answered 200 as a duplicate whatever Idempotency-Key it carries. The key is not part of the
+ *     signed text, so without this a captured request could be replayed inside the window with a new
+ *     key. A signature whose earlier try failed may be sent again.
+ *  6. The body must be a JSON object; a content endpoint needs its title field; an event endpoint
  *     sends only the fields that event allows (see EVENT_FIELDS).
  *
  * Every request that gets past the endpoint lookup is written to the log (outcome and reason, never
@@ -41,6 +45,9 @@ const MAX_TITLE = 200
 const TITLE_PATH = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*){0,4}$/
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9._:-]{1,200}$/
 const UNSAFE_PATH_PARTS = new Set(['__proto__', 'constructor', 'prototype'])
+
+/** Log key prefix for a claimed signature. The tilde is not allowed in a sender's key, so they never clash. */
+export const SIGNATURE_KEY_PREFIX = '~sig:'
 
 export const IDEMPOTENCY_HEADER = 'Idempotency-Key'
 
@@ -245,27 +252,47 @@ export async function handleInbound(
     const claim: ClaimResult = await store.claim(endpoint.id, key, at)
     if (!claim.claimed) return reply(200, { status: 'duplicate' })
 
+    // The signature was verified above, so the header matches. Claim it too (see rule 5).
+    const signatureHex = /v1=([0-9a-f]{64})/.exec(request.signature ?? '')?.[1] ?? ''
+    const signatureClaim: ClaimResult = await store.claim(
+      endpoint.id,
+      `${SIGNATURE_KEY_PREFIX}${signatureHex}`,
+      at,
+    )
+    if (!signatureClaim.claimed) {
+      await store.finish(claim.id, 'failed', 'This signature was already used.', null, at)
+      return reply(200, { status: 'duplicate' })
+    }
+    const finish = async (
+      outcome: 'created' | 'triggered' | 'failed',
+      reason: string | null,
+      result: string | null,
+    ): Promise<void> => {
+      await store.finish(claim.id, outcome, reason, result, at)
+      await store.finish(signatureClaim.id, outcome, reason, result, at)
+    }
+
     if (endpoint.action === 'content') {
       const data = contentDataFor(fields, endpoint)
       if (data.ok === false) {
-        await store.finish(claim.id, 'failed', data.error, null, at)
+        await finish('failed', data.error, null)
         return reply(422, { error: data.error })
       }
       try {
         await deps.createContent(endpoint.collection as InboundCollection, data.value)
       } catch {
-        await store.finish(claim.id, 'failed', 'The content item could not be created.', null, at)
+        await finish('failed', 'The content item could not be created.', null)
         return reply(500, {
           error: 'The content item could not be created. Send the same request again to retry.',
         })
       }
-      await store.finish(claim.id, 'created', null, endpoint.collection, at)
+      await finish('created', null, endpoint.collection)
       return reply(200, { status: 'created' })
     }
 
     const event = endpoint.event as WebhookEvent
     await deps.dispatchEvent(event, pickEventFields(event, fields))
-    await store.finish(claim.id, 'triggered', null, event, at)
+    await finish('triggered', null, event)
     return reply(200, { status: 'triggered' })
   } catch {
     return reply(500, { error: 'The request could not be processed.' })
