@@ -60,7 +60,7 @@ function makeMockEngine(overrides: Partial<Engine> = {}): Engine {
     delete: vi.fn().mockResolvedValue({ id: 1 }),
     updateGlobal: vi.fn().mockResolvedValue({ id: 1, siteName: 'Updated' }),
     login: vi.fn().mockResolvedValue({ user: { id: 1, email: 'a@b.com' }, token: 'tok', exp: 1234 }),
-    resetPassword: vi.fn().mockResolvedValue({ user: { id: 1, email: 'a@b.com' }, token: 'tok' }),
+    resetPassword: vi.fn().mockResolvedValue({ user: { id: 1, email: 'a@b.com' } }),
     forgotPassword: vi.fn().mockResolvedValue('reset-token'),
     auth: vi.fn().mockResolvedValue({ user: null }),
     logout: vi.fn().mockResolvedValue({ message: 'Logged out successfully.' }),
@@ -924,13 +924,15 @@ describe('localapi/rest - auth endpoints', () => {
     expect(await res!.json()).toEqual({ message: 'Success' })
   })
 
-  it('POST /users/reset-password returns {message, user, token} with a Set-Cookie, 200', async () => {
+  it('POST /users/reset-password returns {message, user} with no token and no Set-Cookie, 200', async () => {
     const engine = makeMockEngine()
     const res = await handleRestRequest(req('POST', 'http://x/api/users/reset-password', { password: 'new', token: 'reset-tok' }), ['users', 'reset-password'], engine)
     expect(res!.status).toBe(200)
     const body = (await res!.json()) as Record<string, unknown>
-    expect(body.message).toBe('Password reset successfully.')
-    expect(res!.headers.get('Set-Cookie')).toContain('engage-token=tok')
+    expect(body.message).toBe('Password reset successfully. Sign in with the new password.')
+    expect(body).toHaveProperty('user')
+    expect(body).not.toHaveProperty('token')
+    expect(res!.headers.get('Set-Cookie')).toBeNull()
   })
 
   it('POST /users/reset-password maps a thrown InvalidResetToken to 400', async () => {
@@ -939,11 +941,19 @@ describe('localapi/rest - auth endpoints', () => {
     expect(res!.status).toBe(400)
   })
 
-  it('POST /users/unlock returns {message: "Success"}, 200 for an authenticated caller', async () => {
-    const engine = makeMockEngine({ auth: vi.fn().mockResolvedValue({ user: { id: 1, email: 'a@b.com' } }) })
+  it('POST /users/unlock returns {message: "Success"}, 200 for an authenticated admin', async () => {
+    const engine = makeMockEngine({ auth: vi.fn().mockResolvedValue({ user: { id: 1, email: 'a@b.com', roles: ['admin'] } }) })
     const res = await handleRestRequest(req('POST', 'http://x/api/users/unlock', { email: 'a@b.com' }), ['users', 'unlock'], engine)
     expect(res!.status).toBe(200)
     expect(await res!.json()).toEqual({ message: 'Success' })
+  })
+
+  it('POST /users/unlock returns 403 for a signed-in customer and never reaches the engine', async () => {
+    const unlock = vi.fn().mockResolvedValue(true)
+    const engine = makeMockEngine({ auth: vi.fn().mockResolvedValue({ user: { id: 2, email: 'shopper@b.com', roles: ['customer'] } }), unlock })
+    const res = await handleRestRequest(req('POST', 'http://x/api/users/unlock', { email: 'a@b.com' }), ['users', 'unlock'], engine)
+    expect(res!.status).toBe(403)
+    expect(unlock).not.toHaveBeenCalled()
   })
 
   // The reference engine's `users` collection has no explicit `access.unlock`, so its

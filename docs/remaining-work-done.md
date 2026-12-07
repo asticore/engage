@@ -963,6 +963,15 @@ Cloudflare review of gracengatsby.com (read-only, plus minimum TLS raised from 1
 
 **Where to find it:** No UI (backend only): `src/middleware.ts`, `src/features/security/`, `src/features/backups/export/protect.ts`; CSP builder at /admin/settings/security
 
+<a id="sec-059"></a>
+#### SEC-059 · Auth and sessions audit fixes (8 Dec 2026)
+
+_Date: 8 Dec 2026_
+
+**Auth and sessions white-box audit, fixed.** Report: `audit-1-auth-sessions.md` in project files. Fixed: `POST /api/users/unlock` is admin only and never lifts a ban; a password reset no longer signs the person in (no session, cookie or token), so two-step, ban, lock and single sign-on checks always apply, and a banned account cannot reset; single sign-on enforcement now also covers the portal password form, passkeys, emailed and texted codes (checked in `engine.login` and `engine.loginAsUser`); single sign-on no longer links an existing account whose email is unverified; the reset-token lookup in `passwordStore.ts` hashes the token and checks expiry again, so the password policy and history run on every reset; the sign-in length setting is enforced for staff on every API call from the session start (a refreshed token does not extend it); an empty `ENGAGE_SECRET` now refuses to sign or verify tokens and to seal two-step secrets; passkey sign-in and second-step challenges are single use (`eg_kv` key `pkc:`). Left open (Low): lockout counter not atomic, REST 423 and login timing reveal real accounts, two-step management guesses use a per-isolate limiter, TOTP and backup code replay race, email code accepted as second step for authenticator-only accounts, passkey origin fallback without `SITE_URL`. Not yet audited: impersonation service, API keys, social and SAML flows.
+
+**Where to find it:** No UI (backend only): `src/localapi/auth.ts`, `src/localapi/rest.ts`, `src/localapi/engine.ts`, `src/features/orgSso/`, `src/features/passkeys/`, `src/features/security/passwordStore.ts`
+
 <a id="cat-int"></a>
 ### INT: Integrations, API and webhooks
 
@@ -4310,6 +4319,10 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 **Where to find it:** My preferences > Sidebar; live check in Task 47
 
 ## Part 2: Log by date
+
+### 8 Dec 2026
+
+- [SEC-059](#sec-059) Auth and sessions audit: four High and four Medium findings fixed
 
 ### 7 Dec 2026
 

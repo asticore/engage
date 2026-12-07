@@ -3,7 +3,7 @@ import { methodAllowed, readMatrix } from '@/features/security/authMatrix'
 import { resolveD1Binding } from '@/cms/db/connect'
 import { DEFAULT_SECURITY_SETTINGS, audit, getSecuritySettings } from '@/features/security'
 import { defaultTwoFactorStore } from '@/features/security/twoFactorStore'
-import { isEnrolled, verifySecondFactor } from '@/features/security/twoFactor'
+import { isEnrolled, sha256Hex, verifySecondFactor } from '@/features/security/twoFactor'
 import { type SecuritySettings } from '@/features/security/settings'
 import { defaultPasskeyStore, type PasskeyDeps, type PasskeyUser } from '@/features/passkeys'
 import { USERS_SLUG } from '@/features/accounts/types'
@@ -70,6 +70,17 @@ export const passkeyDepsFor = async (engine: Engine, client: PasskeyClient, requ
     loginAsUser: async (userId, skipSecondFactor): Promise<{ token?: string; twoFactorRequired?: boolean; pendingToken?: string; pendingBinding?: string }> =>
       (await engine.loginAsUser({ collection: USERS_SLUG, id: userId, client: { userAgent: client.userAgent, ip: client.ip, country: client.country ?? null }, skipSecondFactor, method: 'passkey' } as never)) as never,
     reauthenticate,
+    consumeChallenge: async (challenge, expiresAtMs) => {
+      try {
+        const d1 = await resolveD1Binding()
+        const key = `pkc:${(await sha256Hex(challenge)).slice(0, 40)}`
+        const result = await d1.prepare('INSERT OR IGNORE INTO `eg_kv` (`key`, `data`) VALUES (?, ?)').bind(key, new Date(expiresAtMs).toISOString()).run()
+        await d1.prepare('DELETE FROM `eg_kv` WHERE `key` LIKE ? AND `data` < ?').bind('pkc:%', new Date().toISOString()).run().catch((): undefined => undefined)
+        return (result.meta?.changes ?? 0) === 1
+      } catch {
+        return false
+      }
+    },
     hasOtherSignInMethod: (userId) => hasOtherSignIn(engine, userId, settings),
     audit: async (action, detail, userId) => {
       try {

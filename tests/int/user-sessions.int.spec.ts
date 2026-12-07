@@ -340,14 +340,18 @@ describe('revoking', () => {
     expect((await verifyAuth(db, { headers: headersFor(b.token as string), secret: SECRET })).user).not.toBeNull()
   })
 
-  it('a password reset ends every earlier session and issues a fresh one', async () => {
+  it('a password reset ends every earlier session and mints none, so the next sign-in is the only live device', async () => {
     const { store, db, a, b } = await twoDevices()
     db.resetToken = 'reset-token'
     const result = await resetPassword(db, { token: 'reset-token', password: 'a brand new password', secret: SECRET, client: { userAgent: SAFARI_IOS } })
 
+    expect(result).not.toHaveProperty('token')
     expect((await verifyAuth(db, { headers: headersFor(a.token as string), secret: SECRET })).user).toBeNull()
     expect((await verifyAuth(db, { headers: headersFor(b.token as string), secret: SECRET })).user).toBeNull()
-    expect((await verifyAuth(db, { headers: headersFor(result.token), secret: SECRET })).user?.id).toBe(1)
+    expect(store.rows.filter((r) => !r.revokedAt)).toHaveLength(0)
+
+    const fresh = await login(db, { email: 'user@example.com', password: 'a brand new password', secret: SECRET, client: { userAgent: SAFARI_IOS } })
+    expect((await verifyAuth(db, { headers: headersFor(fresh.token as string), secret: SECRET })).user?.id).toBe(1)
     expect(store.rows.filter((r) => !r.revokedAt)).toHaveLength(1)
   })
 
@@ -366,7 +370,7 @@ describe('revoking', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     db.resetToken = 'reset-token'
     const result = await resetPassword(db, { token: 'reset-token', password: 'a brand new password', secret: SECRET })
-    expect(result.token).toBeTruthy()
+    expect(result.user.id).toBe(1)
     warn.mockRestore()
   })
 
