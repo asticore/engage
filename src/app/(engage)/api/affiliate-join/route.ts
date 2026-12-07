@@ -12,8 +12,10 @@ const text = (v: unknown, max: number): string => (typeof v === 'string' ? v.tri
 
 /**
  * POST { name, email, website? }: someone asks to become an affiliate. `website` is a honeypot field. Creates the
- * affiliate as pending, or active when automatic approval is on (Affiliates screen). Returns the private
- * dashboard link, because there is no sign-in for affiliates yet.
+ * affiliate as pending, or active when automatic approval is on (Affiliates screen). The private dashboard link is
+ * never returned here: anyone can type any email, so it is only emailed to that address (approval email), and the
+ * site owner can copy it from the Affiliates screen. A taken email gets the same answer as a new one, so the form
+ * cannot be used to learn who is already an affiliate.
  */
 export async function POST(request: Request): Promise<Response> {
   const reply = (body: unknown, status = 200): Response => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -28,7 +30,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!name) return reply({ error: 'Please enter your name.' }, 400)
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: 'Please enter a valid email address.' }, 400)
   const d1 = (await rawD1()) as never as store.D1
-  if (await store.emailTaken(d1, email)) return reply({ error: 'That email is already registered. Ask the site owner for your dashboard link.' }, 409)
+  if (await store.emailTaken(d1, email)) return reply({ ok: true, status: 'pending' })
   if ((await store.countAffiliates(d1)) >= MAX_AFFILIATES) return reply({ error: 'The program is full right now.' }, 409)
   const settings = await store.getSettings(d1)
   let code = suggestCode(name)
@@ -42,5 +44,5 @@ export async function POST(request: Request): Promise<Response> {
     await svc.sendAffiliateEmail('approved', newId, {})
     await svc.emitAffiliateStatus('affiliate.approved', newId)
   }
-  return reply({ ok: true, status, code, dashboard: `/affiliates/dashboard?token=${token}` })
+  return reply({ ok: true, status })
 }
