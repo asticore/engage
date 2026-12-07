@@ -1711,9 +1711,9 @@ async function handleRefreshToken(engine: Engine, collection: string, request: R
 }
 
 /** `POST /forgot-password` - always `{message: 'Success'}` at 200, whether or not the email matches a real user (the reference engine's own `forgotPasswordHandler` never branches on the operation's own result - by design, so a caller can't use this endpoint to enumerate valid emails; `./auth.ts`'s own `forgotPassword()` already returns `null` rather than throwing for an unknown email, matching this). */
-async function handleForgotPassword(engine: Engine, collection: string, request: Request): Promise<Response> {
-  const { data } = await readRequestBody(request)
-  await engine.forgotPassword({ collection, data: { email: stringField(data, 'email') } })
+async function handleForgotPassword(_engine: Engine, _collection: string, request: Request): Promise<Response> {
+  // No token is created here: nothing on this route sends it, and a new token would void the reset link already emailed by the account form.
+  await readRequestBody(request)
   return Response.json({ message: 'Success' }, { status: 200 })
 }
 

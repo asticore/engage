@@ -18,7 +18,7 @@ export const BACKUP_ROOT = 'backups'
 /** Sortable and human-readable: 2026-08-29T041500Z-a1b2c3. */
 export function newBackupId(now: Date = new Date()): string {
   const stamp = now.toISOString().replace(/[:.]/g, '').replace(/\d{3}Z$/, 'Z')
-  const suffix = Math.random().toString(36).slice(2, 8)
+  const suffix = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => (b % 36).toString(36)).join('')
   return `${stamp}-${suffix}`
 }
 

@@ -133,6 +133,7 @@ export function certificateSpki(der: Uint8Array<ArrayBuffer>): Uint8Array<ArrayB
   return der.slice(offset, spki.next)
 }
 
+const SNS_MAX_AGE_MS = 60 * 60 * 1000
 const SNS_CERT_URL = /^https:\/\/sns\.[a-z0-9-]+\.amazonaws\.com(\.cn)?\//
 
 /** The SNS subscribe address must also be on amazonaws.com, so a confirmation can only go to AWS. */
@@ -150,6 +151,9 @@ export async function verifySnsMessage(message: Record<string, unknown>): Promis
           ? ['Message', 'MessageId', 'SubscribeURL', 'Timestamp', 'Token', 'TopicArn', 'Type']
           : []
     if (names.length === 0) return false
+    // A captured, validly signed message must not be replayable later.
+    const sentAt = Date.parse(String(message.Timestamp))
+    if (!Number.isFinite(sentAt) || Math.abs(Date.now() - sentAt) > SNS_MAX_AGE_MS) return false
     const stringToSign = names.filter((name) => message[name] !== undefined).map((name) => `${name}\n${String(message[name])}\n`).join('')
     const hash = message.SignatureVersion === '2' ? 'SHA-256' : message.SignatureVersion === '1' ? 'SHA-1' : null
     if (!hash) return false

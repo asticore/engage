@@ -33,7 +33,7 @@ export const asList = <T>(v: T[] | T | null | undefined): T[] => (Array.isArray(
 
 /** A fresh id for request headers (alphanumeric, 28 to 32 characters). */
 export function requestId(): string {
-  return (Date.now().toString(36) + Math.random().toString(36).slice(2)).padEnd(28, '0').slice(0, 32)
+  return (Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(20)), (b) => (b % 36).toString(36)).join('')).padEnd(28, '0').slice(0, 32)
 }
 
 export const countryOf = (a: Address): string => (a.country || 'AU').trim().toUpperCase()

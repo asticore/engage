@@ -1,6 +1,7 @@
 import crypto from 'crypto'
 
 import { mergeCartLines, mergeLine, GUEST_CART_DAYS, type CartLine, type GuestCartRef } from '../lib/guestCart'
+import { sameSecret } from '@/features/email/providerEvents'
 
 /**
  * The signed-in shopper's cart, and the merge of a guest cart into it.
@@ -86,7 +87,7 @@ type EngineLike = {
 export const engineAccountCartStore = (engine: EngineLike): AccountCartStore => ({
   findGuest: async (ref) => {
     const doc = (await engine.findByID({ collection: 'carts', id: ref.id, depth: 0, overrideAccess: true }).catch((): null => null)) as CartRow | null
-    if (!doc || doc.secret !== ref.secret || doc.purchasedAt || customerId(doc) !== null) return null
+    if (!doc || !sameSecret(doc.secret ?? '', ref.secret) || doc.purchasedAt || customerId(doc) !== null) return null
     return doc
   },
   findAccountCarts: async (userId) =>
