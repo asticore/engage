@@ -76,6 +76,8 @@ export type PasskeyDeps = {
   hasOtherSignInMethod: (userId: number) => Promise<boolean>
   audit: (action: PasskeyAuditAction, detail: string, userId?: number) => Promise<void>
   userAgent?: string | null
+  /** Marks a challenge used. False when it was already used or cannot be recorded, so one answer is only ever accepted once. */
+  consumeChallenge?: (challenge: string, expiresAtMs: number) => Promise<boolean>
 }
 
 export type ChallengeOutcome = { ok: boolean; options?: Record<string, unknown>; cookie?: string; message?: string; status?: number }
@@ -306,6 +308,7 @@ export async function loginWithPasskey(
 
   const issued = await readChallenge(deps.secret, cookie, 'login', deps.now())
   if (!issued) return refusedFor('no valid challenge')
+  if (deps.consumeChallenge && !(await deps.consumeChallenge(issued.challenge, deps.now() + 10 * 60_000))) return refusedFor('challenge already used')
 
   const checked = await checkAssertion(deps, body, issued)
   if (checked.ok === false) return refusedFor(checked.reason, checked.userId)
@@ -378,6 +381,7 @@ export async function verifySecondStep(
   if (!featureReady(deps)) return { status: 'refused', message: PASSKEY_DISABLED_MESSAGE }
   const issued = await readChallenge(deps.secret, cookie, 'second', deps.now())
   if (!issued || issued.userId !== userId) return refusedFor('no valid challenge')
+  if (deps.consumeChallenge && !(await deps.consumeChallenge(issued.challenge, deps.now() + 10 * 60_000))) return refusedFor('challenge already used')
   const checked = await checkAssertion(deps, body, issued, userId)
   if (checked.ok === false) return refusedFor(checked.reason)
   await deps.store.recordUse(checked.row.id, checked.auth.signCount, new Date(checked.now).toISOString())

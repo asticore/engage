@@ -31,6 +31,7 @@ import {
   verifyJWT,
   verifyPassword,
 } from '@/localapi/auth'
+import { BAN_FOREVER, BAN_MARKER } from '@/features/security/userBans'
 
 /* -------------------------------------------------------------------------- */
 /* Test fixtures                                                              */
@@ -220,7 +221,7 @@ describe('localapi/auth - login', () => {
 /* -------------------------------------------------------------------------- */
 
 describe('localapi/auth - resetPassword', () => {
-  it('success path: new password verifies, old password no longer verifies, returns { user, token } with NO exp field, and does not touch loginAttempts/lockUntil', async () => {
+  it('success path: new password verifies, old password no longer verifies, returns { user } only, and does not touch loginAttempts/lockUntil', async () => {
     const db = makeFakeAuthDb([
       makeUser({
         resetPasswordToken: hashResetToken('a-valid-token'),
@@ -243,11 +244,32 @@ describe('localapi/auth - resetPassword', () => {
     expect(db.rows[0].loginAttempts).toBe(2)
     expect(db.rows[0].lockUntil).toBeNull()
 
-    // A session was minted and a real, verifiable JWT was returned.
-    const claims = verifyJWT(result.token, SECRET)
-    expect(claims).not.toBeNull()
-    expect(claims?.id).toBe(1)
-    expect(claims?.collection).toBe('users')
+    // No session is minted by a reset: the person signs in normally afterwards.
+    expect(result).not.toHaveProperty('token')
+    expect(db.rows[0].sessions).toEqual([])
+  })
+
+  it('returns only the user (no token key) and clears every existing session on reset', async () => {
+    const db = makeFakeAuthDb([makeUser({ resetPasswordToken: hashResetToken('a-valid-token'), resetPasswordExpiration: isoInFuture(30 * 60_000), sessions: [{ id: 'old', expiresAt: isoInFuture(60_000) }] })])
+
+    const result = await resetPassword(db, { token: 'a-valid-token', password: 'a brand new password', secret: SECRET })
+
+    expect(Object.keys(result)).toEqual(['user'])
+    expect(db.rows[0].sessions).toEqual([])
+  })
+
+  it('refuses a banned account with InvalidResetToken and leaves the password alone', async () => {
+    const banned = makeUser({
+      resetPasswordToken: hashResetToken('a-valid-token'),
+      resetPasswordExpiration: isoInFuture(30 * 60_000),
+      loginAttempts: BAN_MARKER,
+      lockUntil: BAN_FOREVER,
+    })
+    const db = makeFakeAuthDb([banned])
+
+    await expect(resetPassword(db, { token: 'a-valid-token', password: 'a brand new password', secret: SECRET })).rejects.toBeInstanceOf(InvalidResetToken)
+    expect(db.rows[0].hash).toBe(banned.hash)
+    expect(verifyPassword(CORRECT_PASSWORD, db.rows[0].salt as string, db.rows[0].hash as string)).toBe(true)
   })
 
   it('expires the resetPasswordToken immediately (resetPasswordExpiration moved to now) rather than clearing the token itself', async () => {
@@ -402,6 +424,19 @@ describe('localapi/auth - verifyAuth', () => {
     expect(result).toEqual({ user: null })
   })
 
+  it('ends a staff session older than the admin sign-in length, but keeps a customer session of the same age', async () => {
+    const hourAgo = isoInPast(60 * 60_000)
+    const staffDb = { ...makeFakeAuthDb([makeUser({ roles: ['admin'] })]), sessionMaxAgeMs: async () => 30 * 60_000 }
+    const staff = await login(staffDb, { email: 'user@example.com', password: CORRECT_PASSWORD, secret: SECRET })
+    staffDb.rows[0].sessions![0].createdAt = hourAgo
+    expect((await verifyAuth(staffDb, { headers: headersFrom({ Authorization: `Bearer ${staff.token}` }), secret: SECRET })).user).toBeNull()
+
+    const customerDb = { ...makeFakeAuthDb([makeUser({ roles: ['customer'] })]), sessionMaxAgeMs: async () => 30 * 60_000 }
+    const customer = await login(customerDb, { email: 'user@example.com', password: CORRECT_PASSWORD, secret: SECRET })
+    customerDb.rows[0].sessions![0].createdAt = hourAgo
+    expect((await verifyAuth(customerDb, { headers: headersFrom({ Authorization: `Bearer ${customer.token}` }), secret: SECRET })).user?.id).toBe(1)
+  })
+
   it('returns { user: null } when the user id in the token no longer exists', async () => {
     const db = makeFakeAuthDb([makeUser()])
     const { token } = await login(db, { email: 'user@example.com', password: CORRECT_PASSWORD, secret: SECRET })
@@ -528,6 +563,13 @@ describe('localapi/auth - unlockUser', () => {
     const db = makeFakeAuthDb([makeUser()])
     await expect(unlockUser(db, { email: 'nobody@example.com' })).rejects.toBeInstanceOf(AuthenticationError)
   })
+
+  it('refuses a banned account with AuthenticationError and leaves the ban in place', async () => {
+    const db = makeFakeAuthDb([makeUser({ loginAttempts: BAN_MARKER, lockUntil: BAN_FOREVER })])
+    await expect(unlockUser(db, { email: 'user@example.com' })).rejects.toBeInstanceOf(AuthenticationError)
+    expect(db.rows[0].loginAttempts).toBe(BAN_MARKER)
+    expect(db.rows[0].lockUntil).toBe(BAN_FOREVER)
+  })
 })
 
 /* -------------------------------------------------------------------------- */
@@ -629,5 +671,14 @@ describe('localapi/auth - signJWT / verifyJWT', () => {
   it('rejects a token verified with the wrong secret', () => {
     const { token } = signJWT({ id: 1 }, SECRET)
     expect(verifyJWT(token, 'wrong-secret')).toBeNull()
+  })
+
+  it('returns null, never a claims object, when the secret is empty', () => {
+    const { token } = signJWT({ id: 1 }, SECRET)
+    expect(verifyJWT(token, '')).toBeNull()
+  })
+
+  it('refuses to sign when the secret is empty', () => {
+    expect(() => signJWT({ id: 1 }, '')).toThrow(/ENGAGE_SECRET/)
   })
 })

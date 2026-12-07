@@ -317,9 +317,20 @@ describe('password policy - database, hooks and first admin (migrated D1)', () =
   })
 
   it('a reset token finds its account, and an unknown token finds nothing', async () => {
-    await proxy.env.D1.prepare("UPDATE `eg_users` SET reset_password_token = 'tok-abc' WHERE id = ?").bind(userId).run()
+    // The column holds sha256 hex of the emailed token, and only while the expiry is still in the future.
+    const stored = createHash('sha256').update('tok-abc').digest('hex')
+    const future = new Date(Date.now() + 30 * 60_000).toISOString()
+    await proxy.env.D1.prepare('UPDATE `eg_users` SET reset_password_token = ?, reset_password_expiration = ? WHERE id = ?').bind(stored, future, userId).run()
     expect((await readPasswordStateByResetToken('tok-abc'))?.id).toBe(userId)
+    expect(await readPasswordStateByResetToken(stored)).toBeNull()
     expect(await readPasswordStateByResetToken('no-such-token')).toBeNull()
+  })
+
+  it('a reset token past its expiry finds nothing', async () => {
+    const stored = createHash('sha256').update('tok-old').digest('hex')
+    const past = new Date(Date.now() - 60_000).toISOString()
+    await proxy.env.D1.prepare('UPDATE `eg_users` SET reset_password_token = ?, reset_password_expiration = ? WHERE id = ?').bind(stored, past, userId).run()
+    expect(await readPasswordStateByResetToken('tok-old')).toBeNull()
   })
 
   it('maximum age: a password older than the limit is due, and a recent one is not; nothing is locked', async () => {
