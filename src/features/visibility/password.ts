@@ -2,11 +2,13 @@
  * Password hashing, verification, and unlock token generation using WebCrypto.
  * Works on Workers and Node.js.
  *
- * Hash format: pbkdf2$100000$<salt b64url>$<hash b64url>
+ * Hash format: pbkdf2$600000$<salt b64url>$<hash b64url>
  * Unlock token: HMAC-SHA256 signed JSON with collection, id, expiry.
  */
 
-const PBKDF2_ITERATIONS = 100000
+const PBKDF2_ITERATIONS = 600000
+const MIN_STORED_ITERATIONS = 100000
+const MAX_STORED_ITERATIONS = 2000000
 const SALT_BYTES = 16
 const HASH_BYTES = 32
 const UNLOCK_SECRET_SUFFIX = ':unlock'
@@ -28,6 +30,13 @@ function base64urlDecode(str: string): Uint8Array {
   return new Uint8Array(Array.from(binary, (c) => c.charCodeAt(0)))
 }
 
+/** Parses a stored iteration count made of digits only. Returns null otherwise. */
+function parseStoredIterations(text: string): number | null {
+  if (!/^\d+$/.test(text)) return null
+  const value = Number(text)
+  return Number.isSafeInteger(value) ? value : null
+}
+
 async function deriveUnlockSecret(engageSecret: string): Promise<Uint8Array> {
   const combined = engageSecret + UNLOCK_SECRET_SUFFIX
   const encoder = new TextEncoder()
@@ -38,7 +47,7 @@ async function deriveUnlockSecret(engageSecret: string): Promise<Uint8Array> {
 
 /**
  * Hash a password using PBKDF2-SHA256.
- * Returns format: pbkdf2$100000$<salt b64url>$<hash b64url>
+ * Returns format: pbkdf2$600000$<salt b64url>$<hash b64url>
  */
 export async function hashPassword(password: string): Promise<string> {
   // Generate random salt
@@ -78,8 +87,8 @@ export async function verifyPassword(password: string, storedHash: string): Prom
     return false
   }
 
-  const iterations = parseInt(parts[1], 10)
-  if (iterations !== PBKDF2_ITERATIONS) {
+  const iterations = parseStoredIterations(parts[1])
+  if (iterations === null || iterations < MIN_STORED_ITERATIONS || iterations > MAX_STORED_ITERATIONS) {
     return false
   }
 
@@ -92,7 +101,7 @@ export async function verifyPassword(password: string, storedHash: string): Prom
     return false
   }
 
-  // Derive key from provided password
+  // Derive key from provided password, using the stored iteration count
   const encoder = new TextEncoder()
   const passwordBuffer = encoder.encode(password)
   const baseKey = await crypto.subtle.importKey('raw', passwordBuffer as BufferSource, 'PBKDF2', false, ['deriveBits'])
@@ -101,7 +110,7 @@ export async function verifyPassword(password: string, storedHash: string): Prom
     {
       name: 'PBKDF2',
       salt: salt as BufferSource,
-      iterations: PBKDF2_ITERATIONS,
+      iterations,
       hash: 'SHA-256',
     },
     baseKey,
@@ -123,6 +132,19 @@ export async function verifyPassword(password: string, storedHash: string): Prom
   }
 
   return isEqual
+}
+
+/**
+ * True when the stored hash uses fewer iterations than PBKDF2_ITERATIONS,
+ * so it should be re-hashed on the next successful password check.
+ * Returns false for malformed hashes.
+ */
+export function needsRehash(storedHash: string): boolean {
+  const parts = storedHash.split('$')
+  if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false
+  const iterations = parseStoredIterations(parts[1])
+  if (iterations === null) return false
+  return iterations < PBKDF2_ITERATIONS
 }
 
 export interface UnlockTokenPayload {

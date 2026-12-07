@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { hasInternalRouteKey, usingLegacyKey } from '@/utilities/internalRouteGuard'
+import { hasInternalRouteKey, internalRoutesDisabled } from '@/utilities/internalRouteGuard'
 
 const request = (key?: string): Request => new Request('https://example.com/api/internal-migrate', { method: 'POST', headers: key ? { 'x-seed-key': key } : {} })
 
@@ -13,7 +13,7 @@ describe('internal route guard', () => {
 
   it('refuses everything, including the retired default, when no key is set', () => {
     delete process.env.INTERNAL_ROUTE_KEY
-    expect(usingLegacyKey()).toBe(true)
+    expect(internalRoutesDisabled()).toBe(true)
     expect(hasInternalRouteKey(request('gracengatsby-seed'))).toBe(false)
     expect(hasInternalRouteKey(request(''))).toBe(false)
     expect(hasInternalRouteKey(request())).toBe(false)

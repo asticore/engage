@@ -74,7 +74,7 @@
  * `void` to something real callers can already safely ignore is not an
  * observable break.
  */
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 
 import type { Where } from './access'
 import type { LocalReq } from './access'
@@ -208,8 +208,18 @@ async function mediaFilenameExists(req: LocalReq, filename: string): Promise<boo
 }
 
 /** The derived JWT secret: `sha256(ENGAGE_SECRET).hex().slice(0, 32)`, NOT the raw env var. Load-bearing: existing sessions are signed with it. */
+let unsetSecretFallback: string | null = null
 function deriveSecret(): string {
   const raw = process.env.ENGAGE_SECRET || ''
+  if (!raw) {
+    // No ENGAGE_SECRET: never sign sessions with the public hash of an empty string (anyone could forge one).
+    // A random per-process key keeps the site up, signs everyone out on each restart and cannot be guessed.
+    if (!unsetSecretFallback) {
+      unsetSecretFallback = randomBytes(32).toString('hex').slice(0, 32)
+      console.warn('ENGAGE_SECRET is not set: sessions use a temporary random key and end on every restart. Set ENGAGE_SECRET.')
+    }
+    return unsetSecretFallback
+  }
   return createHash('sha256').update(raw).digest('hex').slice(0, 32)
 }
 

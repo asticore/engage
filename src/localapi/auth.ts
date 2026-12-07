@@ -476,6 +476,7 @@
  * the reference engine behavior before anything is cut over.
  */
 
+import { DEFAULT_ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD } from '@/features/security/defaultAdmin'
 import crypto from 'crypto'
 
 import { notifySignIn } from '@/features/security/loginAlert'
@@ -1033,7 +1034,10 @@ export async function login(db: AuthDbOps, args: LoginArgs): Promise<LoginResult
   let row = await db.findByEmail(normalizedEmail)
   checkLoginPermission(row, now)
 
-  const passwordOk = typeof row.salt === 'string' && typeof row.hash === 'string' && verifyPassword(args.password, row.salt, row.hash)
+  // The retired public start password never signs in, even on a site seeded before it was retired.
+  // The owner sets a new one with scripts/reset-admin.mjs or Forgot password.
+  const retiredStartPassword = normalizedEmail === DEFAULT_ADMIN_EMAIL && args.password === DEFAULT_ADMIN_PASSWORD
+  const passwordOk = !retiredStartPassword && typeof row.salt === 'string' && typeof row.hash === 'string' && verifyPassword(args.password, row.salt, row.hash)
 
   if (!passwordOk) {
     const updated = await incrementAndCheckLock(db, row, now)

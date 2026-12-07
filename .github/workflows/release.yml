@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm install --frozen-lockfile
       - name: Check tag matches package.json
         run: |
           [ "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} does not match package.json version"; exit 1; }
@@ -40,11 +40,14 @@ jobs:
       - name: Build release files
         run: node scripts/make-release.mjs --prev prev/manifest.json --notes "$(cat notes.md)"
       - name: Sign manifest
-        # Optional: needs repo secret RELEASE_SIGNING_KEY (PEM from scripts/release-keygen.mjs). Without it the release stays unsigned.
+        # Needs repo secret RELEASE_SIGNING_KEY (PEM from scripts/release-keygen.mjs). Without it the job fails unless the repo variable ALLOW_UNSIGNED_RELEASE is 1.
         run: |
-          if [ -n "$RELEASE_SIGNING_KEY" ]; then node scripts/release-sign.mjs release/manifest.json release/manifest.json.sig; else echo "No RELEASE_SIGNING_KEY: manifest left unsigned"; fi
+          if [ -n "$RELEASE_SIGNING_KEY" ]; then node scripts/release-sign.mjs release/manifest.json release/manifest.json.sig
+          elif [ "$ALLOW_UNSIGNED_RELEASE" = "1" ]; then echo "No RELEASE_SIGNING_KEY: manifest left unsigned (ALLOW_UNSIGNED_RELEASE=1)"
+          else echo "RELEASE_SIGNING_KEY is missing: refusing to publish an unsigned release. Add the secret, or set the repo variable ALLOW_UNSIGNED_RELEASE=1."; exit 1; fi
         env:
           RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          ALLOW_UNSIGNED_RELEASE: ${{ vars.ALLOW_UNSIGNED_RELEASE }}
       - name: Fail if the Worker is near Cloudflare's size limit
         # The limit is 64 MiB uncompressed on Free and Paid (no compressed limit); fail with headroom at 60 MiB.
         run: node -e "const m=require('./release/manifest.json');console.log('worker KiB',m.workerKiB,'gzip KiB',m.workerGzipKiB);if(m.workerKiB>61440)process.exit(1)"

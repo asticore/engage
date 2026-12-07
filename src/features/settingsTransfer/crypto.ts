@@ -7,7 +7,11 @@
  * the data: a wrong password and a tampered file both fail the same way.
  */
 
-export const PBKDF2_ITERATIONS = 210_000
+export const PBKDF2_ITERATIONS = 600_000
+/** Iteration count used by files exported before `i` was stored in the envelope. */
+const LEGACY_PBKDF2_ITERATIONS = 210_000
+const MIN_STORED_ITERATIONS = 100_000
+const MAX_STORED_ITERATIONS = 2_000_000
 const SALT_BYTES = 16
 const IV_BYTES = 12
 const KEY_BITS = 256
@@ -22,6 +26,8 @@ export type EncryptedEnvelope = {
   iv: string
   /** base64 AES-GCM ciphertext (includes the auth tag) */
   data: string
+  /** PBKDF2 iteration count used to derive the key. Absent on legacy files (210000). */
+  i?: number
 }
 
 /** Thrown when the password is wrong or the file has been altered. */
@@ -63,11 +69,11 @@ function fromBase64(text: string): Uint8Array<ArrayBuffer> {
   return bytes
 }
 
-async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
+async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<CryptoKey> {
   const subtle = getSubtle()
   const baseKey = await subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey'])
   return subtle.deriveKey(
-    { name: 'PBKDF2', salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
     baseKey,
     { name: 'AES-GCM', length: KEY_BITS },
     false,
@@ -83,7 +89,8 @@ export function isEncryptedEnvelope(value: unknown): value is EncryptedEnvelope 
     candidate.v === ENVELOPE_VERSION &&
     typeof candidate.salt === 'string' &&
     typeof candidate.iv === 'string' &&
-    typeof candidate.data === 'string'
+    typeof candidate.data === 'string' &&
+    (candidate.i === undefined || typeof candidate.i === 'number')
   )
 }
 
@@ -93,7 +100,7 @@ export async function encryptJson(value: unknown, password: string): Promise<Enc
 
   const salt = randomBytes(SALT_BYTES)
   const iv = randomBytes(IV_BYTES)
-  const key = await deriveKey(password, salt)
+  const key = await deriveKey(password, salt, PBKDF2_ITERATIONS)
   const plaintext = encoder.encode(JSON.stringify(value))
   const ciphertext = await getSubtle().encrypt({ name: 'AES-GCM', iv }, key, plaintext)
 
@@ -103,6 +110,7 @@ export async function encryptJson(value: unknown, password: string): Promise<Enc
     salt: toBase64(salt),
     iv: toBase64(iv),
     data: toBase64(new Uint8Array(ciphertext)),
+    i: PBKDF2_ITERATIONS,
   }
 }
 
@@ -127,9 +135,18 @@ export async function decryptJson(envelope: unknown, password: string): Promise<
     throw new DecryptionError('The encrypted export is damaged and cannot be read.')
   }
 
+  const storedIterations = envelope.i
+  const iterations =
+    typeof storedIterations === 'number' &&
+    Number.isInteger(storedIterations) &&
+    storedIterations >= MIN_STORED_ITERATIONS &&
+    storedIterations <= MAX_STORED_ITERATIONS
+      ? storedIterations
+      : LEGACY_PBKDF2_ITERATIONS
+
   let plaintext: ArrayBuffer
   try {
-    const key = await deriveKey(password, salt)
+    const key = await deriveKey(password, salt, iterations)
     plaintext = await getSubtle().decrypt({ name: 'AES-GCM', iv }, key, data)
   } catch {
     throw new DecryptionError('Wrong password, or the file has been changed since it was exported.')
