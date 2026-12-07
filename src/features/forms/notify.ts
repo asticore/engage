@@ -240,6 +240,8 @@ export async function sendSubmissionEmails(
 
     if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
       result.confirmation = 'skipped: no address in the nominated field'
+    } else if (!context.sendEmail && !(await (await import('@/features/security/recipientMailCap')).allowAnonymousMail(to, 'form-confirmation'))) {
+      result.confirmation = 'skipped: too many mails to this address'
     } else {
       const subject = form.confirmation.subject
         ? renderTemplate(form.confirmation.subject, values, rows, false, extras)

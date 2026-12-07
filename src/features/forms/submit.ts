@@ -160,7 +160,8 @@ async function feedRequest(engine: SubmitEngine, feed: NonNullable<import('./typ
   const saved = await store.createRequest(d1, newQuoteNumber(), parsed.value, currency, new Date().toISOString())
   if (!saved) return
   engine.logger.info({ request: saved.number, entry: entryId }, 'A form entry became a request')
-  await service.sendQuoteEmail(qEngine, 'received', saved, { to: 'customer' })
+  const { allowAnonymousMail } = await import('@/features/security/recipientMailCap')
+  if (await allowAnonymousMail(saved.email, 'quote-received')) await service.sendQuoteEmail(qEngine, 'received', saved, { to: 'customer' })
   await service.sendQuoteEmail(qEngine, 'adminNew', saved, { to: 'admin' })
 }
 

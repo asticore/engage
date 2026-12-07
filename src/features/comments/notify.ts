@@ -1,5 +1,6 @@
 import { authorMailText, replyMailText } from './moderatorMail'
 import * as store from './store'
+import { allowAnonymousMail } from '@/features/security/recipientMailCap'
 
 /** The site address the link in the email starts with. The path comes from the comment itself. */
 export type CommentLink = { origin: string }
@@ -22,7 +23,7 @@ export async function notifyPublished(
     if (c.parentId) {
       const parent = await store.parentRow(d1, c.parentId, c.refType, c.refId)
       const to = parent?.email.trim().toLowerCase() ?? ''
-      if (to && !sent.has(to)) {
+      if (to && !sent.has(to) && (await allowAnonymousMail(to, 'comment-reply'))) {
         sent.add(to)
         const mail = replyMailText({ name: c.name, content: c.content, title: info.title }, href)
         await sendEmail({ to, subject: mail.subject, template: 'comments.reply', text: mail.text, bulk: true })
@@ -30,7 +31,7 @@ export async function notifyPublished(
     }
     if (c.refType === 'post') {
       const to = (await store.postAuthorEmail(d1, c.refId)).trim().toLowerCase()
-      if (to && !sent.has(to)) {
+      if (to && !sent.has(to) && (await allowAnonymousMail(to, 'comment-author'))) {
         const mail = authorMailText({ name: c.name, content: c.content, title: info.title }, href)
         await sendEmail({ to, subject: mail.subject, template: 'comments.author', text: mail.text, bulk: true })
       }

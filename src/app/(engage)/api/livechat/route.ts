@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { availability, buildTranscript, cleanEmail, cleanMessage, cleanName, retentionCutoff, staffCutoff } from '@/features/livechat/core'
 import { notifyStaff, sendVisitorEmail } from '@/features/livechat/notify'
+import { allowAnonymousMail } from '@/features/security/recipientMailCap'
 import * as store from '@/features/livechat/store'
 import { authCaptchaRefusal } from '@/features/security/authCaptcha'
 import { adminHref } from '@/features/security/adminPath'
@@ -99,6 +100,7 @@ export async function POST(request: Request): Promise<Response> {
     const to = chat.email || cleanEmail(body.email)
     if (!to) return json({ error: 'Please enter your email address.' }, 400)
     if (hit(`livechat-transcript:${clientKey(request)}`, 3, Date.now(), 3_600_000).limited) return json({ error: 'Too many requests. Try again later.' }, 429)
+    if (!(await allowAnonymousMail(to, 'chat-transcript'))) return json({ error: 'Too many requests. Try again later.' }, 429)
     const lines = (await store.messagesAfter(d1, chat.id, 0, false)).map((m) => ({ sender: m.sender, name: m.name, content: m.content, at: m.createdAt }))
     const sent = await sendVisitorEmail(to, 'Your chat transcript', buildTranscript('', lines), 'livechat.transcript')
     return sent ? json({ ok: true }) : json({ error: 'The email could not be sent. Please try again later.' }, 502)
