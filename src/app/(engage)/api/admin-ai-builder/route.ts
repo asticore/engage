@@ -23,6 +23,9 @@ import { formatBuilderEvent, type BuilderStreamEvent } from '@/features/ai/strea
 import { audit, auditContext } from '@/features/security/auditLog'
 import { getSecuritySettings } from '@/features/security/settings'
 
+import { adminRequestRefusal } from '@/features/forms/origin'
+import { hitShared } from '@/features/security/rateLimit'
+
 export const dynamic = 'force-dynamic'
 
 /** Builder replies are whole sections, so they get more room than alt text. */
@@ -106,6 +109,11 @@ async function recordAudit(
 export async function POST(request: Request): Promise<Response> {
   const auth = await authorizeBuilder()
   if (!auth.context) return auth.response
+
+  const refusal = adminRequestRefusal(request)
+  if (refusal) return json({ ok: false, error: refusal }, 403)
+  const who = String((auth.context.user as { id?: number | string } | null)?.id ?? 'anon')
+  if ((await hitShared(`ai-builder:${who}`, 60, { windowMs: 3_600_000 })).limited) return json({ ok: false, error: 'Too many AI requests this hour. Try again later.' }, 429)
 
   const body = await request.json().catch((): null => null)
   const parsed = parseBuilderRequest(body)

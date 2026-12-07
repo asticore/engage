@@ -6,7 +6,7 @@ import { answerQuestion } from '@/features/chatbot/service'
 import { monthStart } from '@/features/ai/builderUsage'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { authCaptchaRefusal } from '@/features/security/authCaptcha'
-import { clientKey, hit } from '@/features/security/rateLimit'
+import { clientKey, hitShared } from '@/features/security/rateLimit'
 import { getEngine } from '@/lib/engine'
 import { getFeatureFlags } from '@/utilities/features'
 
@@ -42,7 +42,9 @@ export async function POST(request: Request): Promise<Response> {
   if (body.action !== 'ask') return json({ error: 'Unknown action.' }, 400)
 
   const settings = await store.getSettings(d1)
-  if (hit(`chatbot:${clientKey(request)}`, settings.ratePerHour, Date.now(), 3_600_000).limited) return json({ error: 'You have asked a lot of questions. Please try again in a little while.' }, 429)
+  if ((await hitShared(`chatbot:${clientKey(request)}`, settings.ratePerHour, { windowMs: 3_600_000 })).limited) return json({ error: 'You have asked a lot of questions. Please try again in a little while.' }, 429)
+  // Site-wide ceiling per hour, so many addresses together cannot run up the provider bill.
+  if ((await hitShared('chatbot:all', settings.sitePerHour, { windowMs: 3_600_000 })).limited) return json({ error: 'The assistant is busy. Please try again in a little while.' }, 429)
   if (typeof body.website === 'string' && body.website.trim()) return json({ ok: true, via: 'handoff', answer: settings.handoffMessage, sources: [], handoff: null })
   const question = cleanQuestion(body.message)
   if (question.length < 2) return json({ error: 'Please type a question.' }, 400)
