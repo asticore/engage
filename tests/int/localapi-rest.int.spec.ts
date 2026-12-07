@@ -137,6 +137,14 @@ describe('localapi/rest - collection list/create/byID/count', () => {
     expect(engine.find).toHaveBeenCalledWith(expect.objectContaining({ collection: 'posts', limit: 5, sort: '-createdAt' }))
   })
 
+  it('GET / caps limit at 100 and keeps pagination on for an anonymous caller', async () => {
+    const engine = makeMockEngine()
+    await handleRestRequest(req('GET', 'http://x/api/posts?limit=0&pagination=false'), ['posts'], engine)
+    expect(engine.find).toHaveBeenCalledWith(expect.objectContaining({ limit: 10, pagination: true }))
+    await handleRestRequest(req('GET', 'http://x/api/posts?limit=100000'), ['posts'], engine)
+    expect(engine.find).toHaveBeenLastCalledWith(expect.objectContaining({ limit: 100 }))
+  })
+
   it('POST / creates and returns {doc, message}, 201', async () => {
     const engine = makeMockEngine()
     const res = await handleRestRequest(req('POST', 'http://x/api/posts', { title: 'Hi' }), ['posts'], engine)
@@ -405,7 +413,8 @@ describe('localapi/rest - cart item endpoints', () => {
     const engine = makeMockEngine({ findByID: vi.fn().mockResolvedValue({ id: 1, items: [] }) })
     const res = await handleRestRequest(req('POST', 'http://x/api/carts/1/remove-item', { itemID: 'missing' }), ['carts', '1', 'remove-item'], engine)
     expect(res!.status).toBe(404)
-    expect(await res!.json()).toEqual({ success: false, message: 'Item with ID missing not found in cart', cart: { id: 1, items: [] } })
+    expect(await res!.json()).toEqual({ success: false, message: 'Item with ID missing not found in cart', cart: null })
+    expect(engine.findByID).toHaveBeenCalledWith(expect.objectContaining({ overrideAccess: false }))
   })
 
   it('update-item: sets quantity to a direct value', async () => {

@@ -963,8 +963,8 @@ Cloudflare review of gracengatsby.com (read-only, plus minimum TLS raised from 1
 
 **Where to find it:** No UI (backend only): `src/middleware.ts`, `src/features/security/`, `src/features/backups/export/protect.ts`; CSP builder at /admin/settings/security
 
-<a id="sec-061"></a>
-#### SEC-061 · Cryptography and secrets audit fixes (7 Dec 2026)
+<a id="sec-062"></a>
+#### SEC-062 · Cryptography and secrets audit fixes (7 Dec 2026)
 
 _Date: 7 Dec 2026_
 
@@ -994,7 +994,16 @@ Accepted or left open, each with its reason (open ones are in `docs/remaining-wo
 
 **Where to find it:** No UI (backend only): `src/features/email/providerSignatures.ts`, `installer/scripts/install.mjs`, `.github/workflows/release.yml`, `src/localapi/engine.ts`
 
-<a id="sec-059"></a>
+<a id="sec-061"></a>
+#### SEC-061 · Audit 4 API and business logic fixes (7 Dec 2026)
+
+_Date: 7 Dec 2026_
+
+**Audit 4 (API and business logic) fixes.** Found by a white-box review of REST, checkout, payments, refunds, bookings, quotes and webhooks; the report is `engage/audit-4-api-business-logic.md` in the project files. Fixed: (1) cart item routes in `src/localapi/rest.ts` (add, remove, update, clear, merge) read the cart with access checks on, and the not-found answer no longer carries the cart, so a stranger can no longer read a guest cart's secret and email by id; (2) `releaseExpiredHolds` now uses `releaseHold`, which only cancels a booking still waiting for payment, so a payment that lands first is never cancelled; (3) `/api/admin-order-refund/:id` needs `order-refunds.create`, and refunds to store credit also need `store-credits.update`, on top of `orders.update`; (4) order money fields (`amount`, `subtotal`, `discountTotal`, `shippingTotal`, `taxTotal`, `refundedTotal`, `giftCardTotal`, `storeCreditTotal`, `lineItems`, `couponLines`, `taxLines`, `shippingMethod`, `paidAt`) can only be written by an admin through the REST API, and a non-admin cannot set an unpaid order straight to processing or completed (use Mark paid); (5) the SES webhook checks the SNS topic when `SES_SNS_TOPIC_ARN` is set; (6) a bid with no product is refused; (7) REST list calls from visitors and customers are capped at 100 rows and `limit=0` or `pagination=false` no longer return the whole table; (8) `/api/users/unlock` is admin only. Tests: `localapi-rest` (cart read, unlock, limit cap) and `paid-bookings` updated; tsc clean. Left open (listed in Open now): bookings status changes and cancel race, chatbot captcha fail-open, shared rate limits on shop-quote, polls and comments, CSRF guard outside `/api/admin-*`, separate cron key, and the Low items in the report.
+
+**Setup note:** set `SES_SNS_TOPIC_ARN` (the full topic ARN) in the Worker environment (the topic check is now always on, see SEC-062: without it every SES post is refused).
+
+**Where to find it:** No UI (backend only): `src/localapi/rest.ts`, `src/features/bookings/payment.ts`, `src/features/ecommerce/collections/Orders.ts`, `src/app/(engage)/api/admin-order-refund/[id]/route.ts`, `src/app/(engage)/api/email-events/ses/route.ts`
 #### SEC-059 · Auth and sessions audit fixes (8 Dec 2026)
 
 _Date: 8 Dec 2026_
@@ -4366,8 +4375,9 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 
 ### 7 Dec 2026
 
-- [SEC-061](#sec-061) Cryptography and secrets audit fixes
+- [SEC-062](#sec-062) Cryptography and secrets audit fixes
 - [SEC-060](#sec-060) AI and LLM audit fixes
+- [SEC-061](#sec-061) Audit 4 API and business logic fixes (cart read, booking hold race, refund permissions, order money fields, SES topic, REST limit, unlock)
 - [SEC-058](#sec-058) Task 1 closed: whole-app security audit, six rounds
 
 ### 5 Dec 2026

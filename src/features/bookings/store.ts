@@ -205,6 +205,11 @@ export async function getBookingByTokenHash(d1: D1, hash: string): Promise<Booki
 export async function setBookingStatus(d1: D1, id: number, status: BookingStatus, nowIso: string): Promise<void> {
   await run(d1, 'UPDATE eg_bookings SET status = ?1, cancelled_at = CASE WHEN ?1 = ?4 THEN ?2 ELSE cancelled_at END, updated_at = ?2 WHERE id = ?3', status, nowIso, id, 'cancelled')
 }
+/** Releases an unpaid hold. Only a booking still waiting for payment changes, so a payment that landed first is never cancelled. */
+export async function releaseHold(d1: D1, id: number, nowIso: string): Promise<boolean> {
+  const res = (await d1.prepare("UPDATE eg_bookings SET status = 'cancelled', cancelled_at = ?1, updated_at = ?1 WHERE id = ?2 AND status = 'pending_payment'").bind(nowIso, id).run()) as { meta?: { changes?: number } }
+  return (res.meta?.changes ?? 0) > 0
+}
 export async function listBookings(d1: D1, filter: { status?: string; from?: number }, limit = 200): Promise<Booking[]> {
   const where: string[] = []
   const args: unknown[] = []

@@ -45,6 +45,7 @@ export async function POST(request: Request): Promise<Response> {
   const parsed = parseRequest(body)
   if (parsed.ok === false) return json({ error: parsed.error }, 400)
   const d1 = (await rawD1()) as never as store.D1
+  if (parsed.value.kind === 'bid' && !parsed.value.productId) return json({ error: 'Choose the product you are bidding on.' }, 400)
   if (parsed.value.kind === 'bid' && parsed.value.productId) {
     const terms = await store.productBidTerms(d1, parsed.value.productId).catch((): null => null)
     const refusal = terms ? bidRefusal(terms, parsed.value.offerCents, new Date(), await (await import('@/features/uiStrings/requestText')).requestText()) : null
