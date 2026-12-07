@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 
-type State = { kind: 'idle' | 'busy' | 'done' | 'error'; text?: string; dashboard?: string; active?: boolean }
+type State = { kind: 'idle' | 'busy' | 'done' | 'error'; text?: string; active?: boolean }
 
 /** The public affiliate sign-up form. English only. */
 export const JoinForm: React.FC = () => {
@@ -10,12 +10,7 @@ export const JoinForm: React.FC = () => {
   if (state.kind === 'done') {
     return (
       <div role="status">
-        <p>{state.active ? 'You are in. Your link is ready.' : 'Thanks. Your application is with the site owner for approval.'}</p>
-        {state.dashboard && (
-          <p>
-            Keep this private link. It is how you see your link, visits and earnings: <a href={state.dashboard}>Open your dashboard</a>
-          </p>
-        )}
+        <p>{state.active ? 'You are in. We emailed your link and your private dashboard link.' : 'Thanks. Your application is with the site owner. When it is approved, your link and your private dashboard link are emailed to you.'}</p>
       </div>
     )
   }
@@ -26,9 +21,9 @@ export const JoinForm: React.FC = () => {
         setState({ kind: 'busy' })
         const form = new FormData(e.currentTarget)
         const res = await fetch('/api/affiliate-join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(form)) })
-        const data = (await res.json().catch((): null => null)) as { ok?: boolean; error?: string; status?: string; dashboard?: string } | null
+        const data = (await res.json().catch((): null => null)) as { ok?: boolean; error?: string; status?: string } | null
         if (!res.ok || !data?.ok) return setState({ kind: 'error', text: data?.error ?? 'That did not work. Please try again.' })
-        setState({ kind: 'done', dashboard: data.dashboard, active: data.status === 'active' })
+        setState({ kind: 'done', active: data.status === 'active' })
       }}
       style={{ display: 'grid', gap: '0.75rem', maxWidth: '28rem' }}
     >
