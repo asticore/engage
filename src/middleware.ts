@@ -24,6 +24,7 @@ import {
 import { DEFAULT_BLOG_BASE, DEFAULT_SHOP_BASE, isUnderPath } from '@/features/seo/permalinks'
 import { parseFeedAddress } from '@/features/blog/feedAddress'
 import { traceMark } from '@/features/speed/d1Timing'
+import { isCrossSiteAdminWrite } from '@/features/security/crossSiteGuard'
 import { readBlogBase, readShopBase } from '@/features/seo/permalinkStore'
 import { readMultilingualSettingsFromD1 } from '@/features/multilingual/settings'
 import { readDomainsFromD1 } from '@/features/domains/store'
@@ -49,6 +50,9 @@ import { refreshCspBuilder } from '@/features/security/cspBuilderStore'
  * it is the worst place for logic to accumulate quietly.
  */
 export async function middleware(request: NextRequest) {
+  if (isCrossSiteAdminWrite(request.method, request.url, request.headers)) {
+    return NextResponse.json({ error: 'Cross-site requests are not allowed.' }, { status: 403, headers: { 'cache-control': 'private, no-store' } })
+  }
   await traceMark('middleware start')
   await warmSettingCaches()
   await traceMark('middleware warmed')

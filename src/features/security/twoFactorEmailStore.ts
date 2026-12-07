@@ -68,6 +68,11 @@ export const defaultEmailOtpStore: EmailOtpStore = {
     const d1 = await resolveD1Binding()
     await d1.prepare(`UPDATE ${T} SET attempts = ? WHERE id = ?`).bind(attempts, id).run()
   },
+  async reserveAttempt(id, max) {
+    const d1 = await resolveD1Binding()
+    const result = await d1.prepare(`UPDATE ${T} SET attempts = attempts + 1 WHERE id = ? AND attempts < ? AND used_at IS NULL`).bind(id, max).run()
+    return (result.meta?.changes ?? 0) === 1
+  },
   async consume(id, at) {
     const d1 = await resolveD1Binding()
     const result = await d1.prepare(`UPDATE ${T} SET used_at = ? WHERE id = ? AND used_at IS NULL`).bind(at, id).run()

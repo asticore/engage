@@ -123,9 +123,11 @@ export async function verifySmsOtp(deps: SmsOtpDeps, input: { userId: number; co
     await checkCode('00:00', digits).catch((): boolean => false)
     return false
   }
+  // Take the try first, in one statement: parallel guesses each need their own try, so the cap holds.
+  if (deps.store.reserveAttempt && !(await deps.store.reserveAttempt(row.id, Math.min(EMAIL_OTP_MAX_ATTEMPTS, MAX_CODE_ATTEMPTS)))) return false
   if (!/^\d{6}$/.test(digits) || !(await checkCode(row.codeHash, bound(input.purpose, phone ?? '', digits)))) {
     const attempts = row.attempts + 1
-    await deps.store.setAttempts(row.id, attempts)
+    if (!deps.store.reserveAttempt) await deps.store.setAttempts(row.id, attempts)
     if (attempts >= EMAIL_OTP_MAX_ATTEMPTS) await deps.store.consume(row.id, new Date(now).toISOString())
     return false
   }

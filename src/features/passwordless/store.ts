@@ -29,6 +29,8 @@ export type LoginTokenStore = {
   findLatestOpen(userId: number, kind: LoginKind): Promise<LoginTokenRow | null>
   findByHash(kind: LoginKind, tokenHash: string): Promise<LoginTokenRow | null>
   setAttempts(id: number, attempts: number): Promise<void>
+  /** Counts one try in a single statement, only while the row is under `max`. True when this call got a try: parallel guesses cannot share one count. */
+  reserveAttempt?(id: number, max: number): Promise<boolean>
   /** Marks the row used only if it was unused. True when this call did it: the single-use guard. */
   consume(id: number, at: string): Promise<boolean>
 }
@@ -90,6 +92,11 @@ export const defaultLoginTokenStore: LoginTokenStore = {
   async setAttempts(id, attempts) {
     const d1 = await resolveD1Binding()
     await d1.prepare(`UPDATE ${TABLE} SET attempts = ? WHERE id = ?`).bind(attempts, id).run()
+  },
+  async reserveAttempt(id, max) {
+    const d1 = await resolveD1Binding()
+    const result = await d1.prepare(`UPDATE ${TABLE} SET attempts = attempts + 1 WHERE id = ? AND attempts < ? AND used_at IS NULL`).bind(id, max).run()
+    return (result.meta?.changes ?? 0) === 1
   },
   async consume(id, at) {
     const d1 = await resolveD1Binding()

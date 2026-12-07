@@ -61,6 +61,9 @@ export const DEFAULT_CONTENT_SECURITY_POLICY = [
   'upgrade-insecure-requests',
 ].join('; ')
 
+/** Sent when the Permissions-Policy setting is blank. Own pages keep every feature; embedded third-party frames get none of these. */
+export const DEFAULT_PERMISSIONS_POLICY = 'camera=(self), microphone=(self), geolocation=(self), payment=(self), usb=(), interest-cohort=()'
+
 /**
  * Routes where no default policy is applied at all.
  *
@@ -148,9 +151,8 @@ export function securityHeaders(
     headers['Referrer-Policy'] = config.referrerPolicy
   }
 
-  if (config.permissionsPolicy) {
-    headers['Permissions-Policy'] = normalisePermissionsPolicy(config.permissionsPolicy)
-  }
+  // A blank setting still gets a safe default: other sites' frames may not use the camera, microphone, location or payment.
+  headers['Permissions-Policy'] = config.permissionsPolicy ? normalisePermissionsPolicy(config.permissionsPolicy) : DEFAULT_PERMISSIONS_POLICY
 
   // A custom policy is added to the default one (see customPolicy.ts), so it never drops the default's hosts.
   const csp = config.contentSecurityPolicy?.trim()

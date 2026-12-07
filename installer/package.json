@@ -19,6 +19,9 @@
       "INTERNAL_ROUTE_KEY": {
         "description": "Optional. Generated automatically on the first build; only set it to use your own value."
       },
+      "START_ADMIN_PASSWORD": {
+        "description": "Optional. Generated automatically on the first build and printed once in the build log as the first admin's password; only set it to use your own value (12 or more characters)."
+      },
       "SITE_URL": {
         "description": "Public site URL, e.g. https://your-domain.example. Used for sitemap.xml, robots.txt and canonical/OG URLs."
       },

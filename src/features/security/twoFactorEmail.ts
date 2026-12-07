@@ -35,6 +35,8 @@ export type EmailOtpStore = {
   invalidateOpen(userId: number, purpose: EmailOtpPurpose, at: string): Promise<void>
   findLatestOpen(userId: number, purpose: EmailOtpPurpose): Promise<EmailOtpRow | null>
   setAttempts(id: number, attempts: number): Promise<void>
+  /** Counts one try in a single statement, only while the row is under `max`. True when this call got a try: parallel guesses cannot share one count. */
+  reserveAttempt?(id: number, max: number): Promise<boolean>
   /** True only for the call that marked an unused row used: the single-use guard. */
   consume(id: number, at: string): Promise<boolean>
   /** Marks every unused code of the user as used, whatever its purpose. */
@@ -104,9 +106,11 @@ export async function verifyEmailOtp(
     return false
   }
 
+  // Take the try first, in one statement: parallel guesses each need their own try, so the cap holds.
+  if (deps.store.reserveAttempt && !(await deps.store.reserveAttempt(row.id, EMAIL_OTP_MAX_ATTEMPTS))) return false
   if (!/^\d{6}$/.test(digits) || !(await checkCode(row.codeHash, digits))) {
     const attempts = row.attempts + 1
-    await deps.store.setAttempts(row.id, attempts)
+    if (!deps.store.reserveAttempt) await deps.store.setAttempts(row.id, attempts)
     // The last allowed wrong try kills the code outright.
     if (attempts >= EMAIL_OTP_MAX_ATTEMPTS) await deps.store.consume(row.id, new Date(now).toISOString())
     return false
