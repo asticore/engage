@@ -19,6 +19,9 @@ export async function POST(request: Request): Promise<Response> {
     return new Response('Not a notification.', { status: 400 })
   }
   if (!(await verifySnsMessage(message))) return new Response('Signature not valid.', { status: 403 })
+  // Pin the SNS topic when SES_SNS_TOPIC_ARN is set: a valid signature alone only proves the message came from some AWS topic.
+  const pinnedTopic = process.env.SES_SNS_TOPIC_ARN
+  if (pinnedTopic && message.TopicArn !== pinnedTopic) return new Response('Topic not allowed.', { status: 403 })
 
   if (message.Type === 'SubscriptionConfirmation' && isSnsUrl(message.SubscribeURL)) {
     await fetch(message.SubscribeURL, { redirect: 'error' }).catch((): null => null)

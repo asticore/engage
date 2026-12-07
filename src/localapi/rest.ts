@@ -556,7 +556,11 @@ async function readRequestBody(request: Request): Promise<{ data: Record<string,
 
 async function handleFind(engine: Engine, collection: string, request: Request, user: Parameters<Engine['find']>[0]['user']): Promise<Response> {
   const query = parseSearchParams(new URL(request.url).searchParams)
-  const result = await engine.find({ collection, where: query.where as Where | undefined, sort: query.sort, limit: query.limit, page: query.page, pagination: query.pagination, depth: query.depth, user, overrideAccess: false })
+  // Visitors and customers get at most 100 rows a call; `limit=0` and `pagination=false` would otherwise return the whole table.
+  const roles = (user as { roles?: string[] } | null | undefined)?.roles
+  const staff = Boolean(roles?.some((role) => role !== 'customer'))
+  const capped = staff ? query.limit : Math.min(Math.max(Math.trunc(query.limit ?? 10) || 10, 1), 100)
+  const result = await engine.find({ collection, where: query.where as Where | undefined, sort: query.sort, limit: capped, page: query.page, pagination: staff ? query.pagination : true, depth: query.depth, user, overrideAccess: false })
   return Response.json(result, { status: 200 })
 }
 
@@ -1147,7 +1151,7 @@ async function handleCartAddItem(engine: Engine, cartId: number, request: Reques
   }
   const quantity = typeof data.quantity === 'number' ? data.quantity : 1
   const req = bodySecretReq(data.secret, request)
-  const cart = await engine.findByID({ collection: 'carts', id: cartId, depth: 0, user, req })
+  const cart = await engine.findByID({ collection: 'carts', id: cartId, depth: 0, user, req, overrideAccess: false })
   if (!cart) return Response.json({ success: false, message: `Cart with ID ${cartId} not found`, cart: null }, { status: 404 })
   const items = (cart.items as CartItemRow[] | undefined) ?? []
   // A variable product's lines are told apart by variation id; the cart hook re-checks price and stock from the database.
@@ -1196,11 +1200,11 @@ async function handleCartRemoveItem(engine: Engine, cartId: number, request: Req
     return Response.json({ success: false, message: 'Item ID is required', cart: null }, { status: 400 })
   }
   const req = bodySecretReq(data.secret, request)
-  const cart = await engine.findByID({ collection: 'carts', id: cartId, depth: 0, user, req })
+  const cart = await engine.findByID({ collection: 'carts', id: cartId, depth: 0, user, req, overrideAccess: false })
   if (!cart) return Response.json({ success: false, message: `Cart with ID ${cartId} not found`, cart: null }, { status: 404 })
   const items = (cart.items as CartItemRow[] | undefined) ?? []
   const index = items.findIndex((it) => it.id === itemId)
-  if (index === -1) return Response.json({ success: false, message: `Item with ID ${itemId} not found in cart`, cart }, { status: 404 })
+  if (index === -1) return Response.json({ success: false, message: `Item with ID ${itemId} not found in cart`, cart: null }, { status: 404 })
   const updatedItems = [...items]
   updatedItems.splice(index, 1)
   const updatedCart = await engine.update({ collection: 'carts', id: cartId, data: { items: updatedItems }, user, req })
@@ -1224,11 +1228,11 @@ async function handleCartUpdateItem(engine: Engine, cartId: number, request: Req
   }
   const removeOnZero = data.removeOnZero !== false
   const req = bodySecretReq(data.secret, request)
-  const cart = await engine.findByID({ collection: 'carts', id: cartId, depth: 0, user, req })
+  const cart = await engine.findByID({ collection: 'carts', id: cartId, depth: 0, user, req, overrideAccess: false })
   if (!cart) return Response.json({ success: false, message: `Cart with ID ${cartId} not found`, cart: null }, { status: 404 })
   const items = (cart.items as CartItemRow[] | undefined) ?? []
   const index = items.findIndex((it) => it.id === itemId)
-  if (index === -1) return Response.json({ success: false, message: `Item with ID ${itemId} not found in cart`, cart }, { status: 404 })
+  if (index === -1) return Response.json({ success: false, message: `Item with ID ${itemId} not found in cart`, cart: null }, { status: 404 })
   const updatedItems = [...items]
   const current = updatedItems[index]
   const currentQuantity = current.quantity ?? 0
@@ -1248,7 +1252,7 @@ async function handleCartUpdateItem(engine: Engine, cartId: number, request: Req
 async function handleCartClear(engine: Engine, cartId: number, request: Request, user: Parameters<Engine['find']>[0]['user']): Promise<Response> {
   const { data } = await readRequestBody(request)
   const req = bodySecretReq(data.secret, request)
-  const cart = await engine.findByID({ collection: 'carts', id: cartId, depth: 0, user, req })
+  const cart = await engine.findByID({ collection: 'carts', id: cartId, depth: 0, user, req, overrideAccess: false })
   if (!cart) return Response.json({ success: false, message: `Cart with ID ${cartId} not found`, cart: null }, { status: 404 })
   const updatedCart = await engine.update({ collection: 'carts', id: cartId, data: { items: [] }, user, req })
   return Response.json({ success: true, message: 'Cart cleared', cart: updatedCart })
@@ -1271,7 +1275,7 @@ async function handleCartMerge(engine: Engine, targetCartId: number, request: Re
   if (!guestCart) {
     return Response.json({ success: false, message: `Source cart with ID ${sourceCartId} not found or secret mismatch`, cart: null }, { status: 404 })
   }
-  const targetCart = await engine.findByID({ collection: 'carts', id: targetCartId, depth: 0, user })
+  const targetCart = await engine.findByID({ collection: 'carts', id: targetCartId, depth: 0, user, overrideAccess: false })
   if (!targetCart) {
     return Response.json({ success: false, message: `Target cart with ID ${targetCartId} not found`, cart: null }, { status: 404 })
   }
@@ -1789,7 +1793,7 @@ async function handleResetPassword(engine: Engine, collection: string, request: 
  */
 async function handleUnlock(engine: Engine, collection: string, request: Request): Promise<Response> {
   const { user } = await engine.auth({ headers: request.headers, apiKeys: true })
-  if (!user) throw new Forbidden()
+  if (!user || !(user as { roles?: string[] }).roles?.includes('admin')) throw new Forbidden()
   const { data } = await readRequestBody(request)
   await engine.unlock({ collection, data: { email: stringField(data, 'email') } })
   return Response.json({ message: 'Success' }, { status: 200 })
