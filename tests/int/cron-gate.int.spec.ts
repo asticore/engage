@@ -164,5 +164,8 @@ describe('checkGates', () => {
     expect(route).toContain('checkGates')
     expect(route).toContain("gates.schedules === 'idle'")
     expect(route).toContain("gates[job.name] === 'idle'")
+    // The engine starts only when some job will run.
+    expect(route).toContain('const anyWork = hourly ||')
+    expect(route.indexOf('await getEngine()')).toBeGreaterThan(route.indexOf('await checkGates'))
   })
 })
