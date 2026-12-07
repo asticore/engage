@@ -4,7 +4,7 @@ Moved here from project memory to keep memory small. Read only the section that 
 
 ## 1. Docs and task list rules
 
-- Exactly two task docs: `docs/remaining-work.md` (open tasks only, live checks as last task) and `docs/remaining-work-done.md`. No per-task or run-status docs (exception: `commit-breakdown.md`).
+- Exactly two task docs: `docs/remaining-work.md` (open tasks only; live checks are Task 2, the admin review Task 3 comes after them) and `docs/remaining-work-done.md`. No per-task or run-status docs (exception: `commit-breakdown.md`).
 - Update `remaining-work.md` as tasks complete and remove finished tasks.
 - Built, only live check left: add a live-check line, move details to the done file, leave an `<id> leftovers` line if part is open.
 - Done file is grouped by category with unique codes (SEC-007, COM-021) plus a date log linking to codes. Never use task numbers there. New entry: next free code in category plus one date-log line.
