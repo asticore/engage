@@ -2,8 +2,10 @@ import { NextResponse } from 'next/server'
 
 import { AiError } from '@/features/ai/client'
 import { generateAltText } from '@/features/ai/altText'
-import { AI_PROVIDERS, type AiProvider } from '@/features/ai/models'
-import { aiKeyAvailability, readAiKey } from '@/features/ai/keys'
+import { AI_MODELS, AI_PROVIDER_NAMES, AI_PROVIDERS, type AiProvider } from '@/features/ai/models'
+import { aiKeyAvailability, readAiKey, readBuilderSettings } from '@/features/ai/keys'
+import { estimateTokensFromChars, readUsageSummary, recordUsage } from '@/features/ai/builderUsage'
+import { adminRequestRefusal } from '@/features/forms/origin'
 import { authorizeMedia } from '@/features/media/access'
 import { readMediaObject } from '@/localapi/storage'
 import { cleanAltText } from '@/features/media/library'
@@ -33,6 +35,9 @@ export async function GET(): Promise<Response> {
  * its own; one failure does not stop the rest.
  */
 export async function POST(request: Request): Promise<Response> {
+  const refusal = adminRequestRefusal(request)
+  if (refusal) return NextResponse.json({ error: refusal }, { status: 403 })
+
   const auth = await authorizeMedia('update')
   if (!auth.context) return auth.response
 
@@ -54,8 +59,13 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const apiKey = await readAiKey(provider).catch((): null => null)
-  const name = provider === 'claude' ? 'Claude' : 'OpenAI'
+  const name = AI_PROVIDER_NAMES[provider]
   if (!apiKey) return NextResponse.json({ error: `No ${name} API key is set in Integrations.` }, { status: 400 })
+
+  const shared = await readBuilderSettings().catch((): null => null)
+  if ((await readUsageSummary(shared?.capUsd ?? 0)).capReached) {
+    return NextResponse.json({ error: 'The monthly AI spend cap has been reached. Raise or clear it in Integrations.', code: 'cap_reached' }, { status: 429 })
+  }
 
   const engine = auth.context.engine as unknown as MediaEngine
   const update = mediaUpdater(engine)
@@ -72,7 +82,18 @@ export async function POST(request: Request): Promise<Response> {
     try {
       const stored = await readMediaObject(doc.filename)
       if (!stored) return { id, status: 'failed', reason: 'The file is missing from storage.' }
-      const alt = cleanAltText(await generateAltText(provider, { data: stored.data, mimeType: doc.mimeType }, apiKey))
+      const reply = await generateAltText(provider, { data: stored.data, mimeType: doc.mimeType }, apiKey)
+      await recordUsage({
+        userId: null,
+        provider,
+        model: AI_MODELS[provider],
+        mode: 'assistant',
+        inputTokens: estimateTokensFromChars(1500),
+        outputTokens: estimateTokensFromChars(reply.length),
+        ok: true,
+        estimated: true,
+      })
+      const alt = cleanAltText(reply)
       if (!alt) return { id, status: 'failed', reason: 'The model returned no usable alt text.' }
       await update(id, { alt })
       return { id, status: 'updated', alt }
