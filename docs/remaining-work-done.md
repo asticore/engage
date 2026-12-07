@@ -963,8 +963,8 @@ Cloudflare review of gracengatsby.com (read-only, plus minimum TLS raised from 1
 
 **Where to find it:** No UI (backend only): `src/middleware.ts`, `src/features/security/`, `src/features/backups/export/protect.ts`; CSP builder at /admin/settings/security
 
-<a id="sec-059"></a>
-#### SEC-059 · Cryptography and secrets audit fixes (7 Dec 2026)
+<a id="sec-060"></a>
+#### SEC-060 · Cryptography and secrets audit fixes (7 Dec 2026)
 
 _Date: 7 Dec 2026_
 
@@ -974,7 +974,7 @@ Fixed in code:
 - **SES bounce webhook** (`/api/email-events/ses`): the SNS signature only proves the message came from AWS, and every AWS account shares the certificates, so anyone could post bounces for any address. The topic is now pinned: set `SES_SNS_TOPIC_ARN` to the topic's ARN or every post is refused. The certificate URL must also end in `.pem`.
 - **Installer** (`installer/scripts/install.mjs`): a missing signature file only counts as unsigned on a plain 404 (any other download error stops the install); once `RELEASE_PUBLIC_KEY` is pinned an unsigned release is refused by default (`ENGAGE_REQUIRE_SIGNED=0` opts out); both checksums are always required, so a manifest with them stripped can no longer skip the file checks.
 - **Release workflow** (`.github/workflows/release.yml`): refuses to publish an unsigned release unless the repo variable `ALLOW_UNSIGNED_RELEASE` is `1`; installs with `--frozen-lockfile`. `pnpm-lock.yaml` is now committed and no longer ignored (after changing dependencies run `pnpm install --lockfile-only` and commit it). CI keeps `--no-frozen-lockfile` so open branches do not break.
-- **Unset `ENGAGE_SECRET`** (`src/localapi/engine.ts`): sessions were signed with the public hash of an empty string, so anyone could forge one. Now a random per-process key is used and a warning is logged (everyone is signed out on each restart until the secret is set).
+- **Unset `ENGAGE_SECRET`**: sessions were signed with the public hash of an empty string. The auth audit round (SEC-059) now makes sign-in fail closed with an empty secret (`signJWT` and `verifyJWT` refuse it); nothing more was needed here.
 - **Retired start password** (`src/localapi/auth.ts`): `example@example.com` with password `admin` can never sign in, even on a site seeded before that password was retired. Use `scripts/reset-admin.mjs` or Forgot password.
 - **Content-password gates** (`src/features/visibility/password.ts`): new hashes use 600,000 PBKDF2 rounds; hashes with 100,000 to 2,000,000 rounds still verify using their stored count; `needsRehash` exported.
 - **Settings export** (`src/features/settingsTransfer/crypto.ts`): 600,000 rounds, the count stored in the file (`i`); older files (210,000) still open.
@@ -993,6 +993,15 @@ Accepted or left open, each with its reason (open ones are in `docs/remaining-wo
 - A retired `INTERNAL_ROUTE_KEY` value is in git history (history is not rewritten). Matt must rotate `INTERNAL_ROUTE_KEY` on every live site (live check).
 
 **Where to find it:** No UI (backend only): `src/features/email/providerSignatures.ts`, `installer/scripts/install.mjs`, `.github/workflows/release.yml`, `src/localapi/engine.ts`
+
+<a id="sec-059"></a>
+#### SEC-059 · Auth and sessions audit fixes (8 Dec 2026)
+
+_Date: 8 Dec 2026_
+
+**Auth and sessions white-box audit, fixed.** Report: `audit-1-auth-sessions.md` in project files. Fixed: `POST /api/users/unlock` is admin only and never lifts a ban; a password reset no longer signs the person in (no session, cookie or token), so two-step, ban, lock and single sign-on checks always apply, and a banned account cannot reset; single sign-on enforcement now also covers the portal password form, passkeys, emailed and texted codes (checked in `engine.login` and `engine.loginAsUser`); single sign-on no longer links an existing account whose email is unverified; the reset-token lookup in `passwordStore.ts` hashes the token and checks expiry again, so the password policy and history run on every reset; the sign-in length setting is enforced for staff on every API call from the session start (a refreshed token does not extend it); an empty `ENGAGE_SECRET` now refuses to sign or verify tokens and to seal two-step secrets; passkey sign-in and second-step challenges are single use (`eg_kv` key `pkc:`). Left open (Low): lockout counter not atomic, REST 423 and login timing reveal real accounts, two-step management guesses use a per-isolate limiter, TOTP and backup code replay race, email code accepted as second step for authenticator-only accounts, passkey origin fallback without `SITE_URL`. Not yet audited: impersonation service, API keys, social and SAML flows.
+
+**Where to find it:** No UI (backend only): `src/localapi/auth.ts`, `src/localapi/rest.ts`, `src/localapi/engine.ts`, `src/features/orgSso/`, `src/features/passkeys/`, `src/features/security/passwordStore.ts`
 
 <a id="cat-int"></a>
 ### INT: Integrations, API and webhooks
@@ -4342,9 +4351,13 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 
 ## Part 2: Log by date
 
+### 8 Dec 2026
+
+- [SEC-059](#sec-059) Auth and sessions audit: four High and four Medium findings fixed
+
 ### 7 Dec 2026
 
-- [SEC-059](#sec-059) Cryptography and secrets audit fixes
+- [SEC-060](#sec-060) Cryptography and secrets audit fixes
 - [SEC-058](#sec-058) Task 1 closed: whole-app security audit, six rounds
 
 ### 5 Dec 2026

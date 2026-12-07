@@ -7,9 +7,9 @@ import type { SsoRuntime } from './http'
 import type { SsoUser } from './service'
 import * as store from './store'
 
-type UserDoc = { id: number | string; email?: string; roles?: unknown }
+type UserDoc = { id: number | string; email?: string; roles?: unknown; emailVerifiedAt?: string | null }
 const toUser = (doc: UserDoc | null | undefined): SsoUser | null =>
-  doc ? { id: Number(doc.id), email: String(doc.email ?? ''), roles: Array.isArray(doc.roles) ? (doc.roles as string[]) : [] } : null
+  doc ? { id: Number(doc.id), email: String(doc.email ?? ''), roles: Array.isArray(doc.roles) ? (doc.roles as string[]) : [], emailVerified: Boolean(doc.emailVerifiedAt) } : null
 
 /** The real wiring for the public routes. Server only. */
 export async function ssoRuntime(): Promise<SsoRuntime> {

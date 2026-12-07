@@ -131,11 +131,22 @@ describe('completeSso rules', () => {
     expect(again).toMatchObject({ ok: true, created: false, userId: first.userId })
   })
   it('links an existing customer but never a staff account', async () => {
-    const d = fakeDeps([{ id: 5, email: 'ann@acme.com', roles: ['customer'] }])
+    const d = fakeDeps([{ id: 5, email: 'ann@acme.com', roles: ['customer'], emailVerified: true }])
     expect(await completeSso(d, conn(), id)).toMatchObject({ ok: true, userId: 5, created: false })
-    const staff = fakeDeps([{ id: 6, email: 'ann@acme.com', roles: ['admin'] }])
+    const staff = fakeDeps([{ id: 6, email: 'ann@acme.com', roles: ['admin'], emailVerified: true }])
     expect(await completeSso(staff, conn(), id)).toMatchObject({ ok: false, code: 'staff-account' })
     expect(staff.links.size).toBe(0)
+  })
+  it('never links an existing account whose email was not verified, and adds no membership', async () => {
+    const unverified = fakeDeps([{ id: 7, email: 'ann@acme.com', roles: ['customer'], emailVerified: false }])
+    expect(await completeSso(unverified, conn(), id)).toMatchObject({ ok: false, code: 'unverified-account' })
+    expect(unverified.links.size).toBe(0)
+    expect(unverified.members).toHaveLength(0)
+
+    // A store that cannot tell whether the address was confirmed (field absent) must not count as verified either.
+    const unknown = fakeDeps([{ id: 8, email: 'ann@acme.com', roles: ['customer'] }])
+    expect(await completeSso(unknown, conn(), id)).toMatchObject({ ok: false, code: 'unverified-account' })
+    expect(unknown.links.size).toBe(0)
   })
   it('refuses a new person when just-in-time creation is off', async () => {
     const d = fakeDeps()

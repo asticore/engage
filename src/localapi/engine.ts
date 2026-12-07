@@ -74,7 +74,7 @@
  * `void` to something real callers can already safely ignore is not an
  * observable break.
  */
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash } from 'node:crypto'
 
 import type { Where } from './access'
 import type { LocalReq } from './access'
@@ -190,7 +190,7 @@ export type Engine = {
   pendingTokenUser: (args: { pendingToken: string; client?: SessionClient }) => Promise<number | null>
   /** Session (or a pending second-factor token) for an already-proven identity - social login. Locked accounts are refused; two-step accounts still need their code. */
   loginAsUser: (args: { collection: string; id: number; client?: SessionClient; skipSecondFactor?: boolean; session?: SessionOverride; method?: string }) => Promise<{ user: AuthUserDoc; token?: string; exp?: number; twoFactorRequired?: boolean; pendingToken?: string; pendingBinding?: string }>
-  resetPassword: (args: { collection: string; data: { password: string; token: string }; overrideAccess?: boolean; client?: SessionClient }) => Promise<{ user: AuthUserDoc; token: string }>
+  resetPassword: (args: { collection: string; data: { password: string; token: string }; overrideAccess?: boolean; client?: SessionClient }) => Promise<{ user: AuthUserDoc }>
   forgotPassword: (args: { collection: string; data: { email: string }; disableEmail?: boolean; expiration?: number }) => Promise<string | null>
   auth: (args: { headers: HeadersLike; apiKeys?: boolean }) => Promise<{ user: AuthUserDoc | null; apiKey?: ApiKeyContext }>
   logout: (args: { collection: string; headers: HeadersLike; allSessions?: boolean }) => Promise<{ message: string }>
@@ -208,18 +208,9 @@ async function mediaFilenameExists(req: LocalReq, filename: string): Promise<boo
 }
 
 /** The derived JWT secret: `sha256(ENGAGE_SECRET).hex().slice(0, 32)`, NOT the raw env var. Load-bearing: existing sessions are signed with it. */
-let unsetSecretFallback: string | null = null
 function deriveSecret(): string {
   const raw = process.env.ENGAGE_SECRET || ''
-  if (!raw) {
-    // No ENGAGE_SECRET: never sign sessions with the public hash of an empty string (anyone could forge one).
-    // A random per-process key keeps the site up, signs everyone out on each restart and cannot be guessed.
-    if (!unsetSecretFallback) {
-      unsetSecretFallback = randomBytes(32).toString('hex').slice(0, 32)
-      console.warn('ENGAGE_SECRET is not set: sessions use a temporary random key and end on every restart. Set ENGAGE_SECRET.')
-    }
-    return unsetSecretFallback
-  }
+  // An empty ENGAGE_SECRET gives a value anyone can compute. signJWT and verifyJWT in ./auth.ts refuse it, so sign-in fails closed.
   return createHash('sha256').update(raw).digest('hex').slice(0, 32)
 }
 
@@ -257,6 +248,24 @@ function apiKeyDeps(authDb: AuthDbOps): ApiKeyDeps {
   }
 }
 
+/** Methods that skip the identity provider. Social and single sign-on themselves are not on this list. */
+const SSO_BYPASS_METHODS = new Set(['passkey', 'email-code', 'magic-link', 'sms-code'])
+
+/** True when this address must sign in through single sign-on, so a password, passkey or emailed or texted code may not start a session. Staff are never blocked. */
+async function ssoRequiredFor(authDb: AuthDbOps, email: string): Promise<boolean> {
+  try {
+    const [{ passwordBlockedBySso }, { listConnectionsSafe }, { getFeatureFlags }] = await Promise.all([import('@/features/orgSso/enforce'), import('@/features/orgSso/store'), import('@/utilities/features')])
+    return await passwordBlockedBySso({
+      email,
+      featureOn: () => getFeatureFlags().then((f) => Boolean(f.sso), (): boolean => false),
+      listConnections: () => listConnectionsSafe(),
+      rolesOf: async (address) => ((await authDb.findByEmail(address.trim().toLowerCase()))?.roles as string[] | null | undefined) ?? null,
+    })
+  } catch {
+    return false
+  }
+}
+
 function buildAuthDb(): AuthDbOps {
   return {
     findByEmail: async (email) => {
@@ -277,6 +286,10 @@ function buildAuthDb(): AuthDbOps {
     smsOtp: smsOtpOps,
     trustedDevices: trustedDeviceOps,
     pendingTokens: pendingTokenOps,
+    sessionMaxAgeMs: async () => {
+      const settings = await readSecuritySettingsFromD1()
+      return settings.featureEnabled ? settings.loginProtection.sessionTimeoutMinutes * 60_000 : null
+    },
   }
 }
 
@@ -503,6 +516,7 @@ export function createEngine(): Engine {
     },
 
     login: async (args) => {
+      if (await ssoRequiredFor(authDb, args.data.email.trim().toLowerCase())) throw new AuthenticationError()
       const result = await authLogin(authDb, { email: args.data.email.trim().toLowerCase(), password: args.data.password, secret, client: args.client }).catch((err) => {
         // The reference engine's own login rejects on a wrong password / locked
         // account too - AuthenticationError/LockedAuth are this module's
@@ -513,7 +527,13 @@ export function createEngine(): Engine {
       })
       return result
     },
-    loginAsUser: (args) => authLoginAsUser(authDb, { id: args.id, secret, client: args.client, skipSecondFactor: args.skipSecondFactor, session: args.session, method: args.method }),
+    loginAsUser: async (args) => {
+      if (args.method && SSO_BYPASS_METHODS.has(args.method)) {
+        const row = await authDb.findByID(args.id)
+        if (row && (await ssoRequiredFor(authDb, row.email))) throw new AuthenticationError()
+      }
+      return authLoginAsUser(authDb, { id: args.id, secret, client: args.client, skipSecondFactor: args.skipSecondFactor, session: args.session, method: args.method })
+    },
     loginSecondFactor: (args) => authLoginSecondFactor(authDb, { pendingToken: args.data.pendingToken, code: args.data.code, method: args.data.method, passkeyVerifiedUserId: args.passkeyVerifiedUserId, secret, client: args.client }),
     pendingTokenUser: (args) => authPendingTokenUser(authDb, { pendingToken: args.pendingToken, secret, client: args.client }),
     sendSecondFactorEmail: (args) => authSendSecondFactorEmail(authDb, { pendingToken: args.data.pendingToken, secret, client: args.client }),

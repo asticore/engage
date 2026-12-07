@@ -83,6 +83,8 @@ const fromHex = (hex: string): Uint8Array => {
 }
 
 async function aesKey(): Promise<CryptoKey> {
+  // An empty key would be one anyone can compute, so authenticator secrets must never be sealed with it.
+  if (!process.env.ENGAGE_SECRET) throw new Error('ENGAGE_SECRET is not set, so two-step secrets cannot be stored. Set it and try again.')
   const digest = await crypto.subtle.digest(
     'SHA-256',
     new TextEncoder().encode(process.env.ENGAGE_SECRET || ''),

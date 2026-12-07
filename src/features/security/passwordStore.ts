@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+
 import { resolveD1Binding } from '@/cms/db/connect'
 
 import { parseHistory, pushHistory, serializeHistory, type PasswordHistoryEntry } from './passwordPolicy'
@@ -49,7 +51,12 @@ export async function readPasswordStateById(id: number): Promise<PasswordState |
 export async function readPasswordStateByResetToken(token: string): Promise<PasswordState | null> {
   if (!token) return null
   const d1 = await resolveD1Binding()
-  const row = await d1.prepare(`${SELECT} WHERE reset_password_token = ?`).bind(token).first<Raw>()
+  // The table holds only sha256 of the emailed token (see hashResetToken in localapi/auth.ts), so hash before comparing.
+  const hashed = createHash('sha256').update(token).digest('hex')
+  const row = await d1
+    .prepare(`${SELECT} WHERE reset_password_token = ? AND reset_password_expiration > ?`)
+    .bind(hashed, new Date().toISOString())
+    .first<Raw>()
   return row ? toState(row) : null
 }
 

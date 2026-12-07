@@ -15,7 +15,7 @@ import { emailDomain, type SsoConnection } from './core'
 
 export type SsoIdentity = { subject: string; email: string | null; emailVerified: boolean }
 
-export type SsoUser = { id: number; email: string; roles: string[] }
+export type SsoUser = { id: number; email: string; roles: string[]; /** Optional so a store that cannot tell never counts as verified. */ emailVerified?: boolean }
 
 export type SsoDeps = {
   findLink(connId: string, subject: string): Promise<number | null>
@@ -27,7 +27,7 @@ export type SsoDeps = {
   ensureMember(orgId: string, userId: number, role: string): Promise<void>
 }
 
-export type SsoRefusal = 'no-email' | 'unverified-email' | 'domain' | 'staff-account' | 'signup-disabled' | 'not-found'
+export type SsoRefusal = 'no-email' | 'unverified-email' | 'domain' | 'staff-account' | 'unverified-account' | 'signup-disabled' | 'not-found'
 export type SsoOutcome = { ok: boolean; userId?: number; created?: boolean; code?: SsoRefusal }
 
 const refuse = (code: SsoRefusal): SsoOutcome => ({ ok: false, code })
@@ -52,6 +52,8 @@ export async function completeSso(deps: SsoDeps, conn: SsoConnection, identity: 
   const existing = await deps.findUserByEmail(email)
   if (existing) {
     if (isStaff(existing.roles)) return refuse('staff-account')
+    // An address nobody confirmed may have been registered by someone else (pre-hijack), so it is never linked.
+    if (!existing.emailVerified) return refuse('unverified-account')
     await deps.insertLink(conn.id, identity.subject, existing.id)
     await deps.ensureMember(conn.orgId, existing.id, conn.defaultRole)
     return { ok: true, userId: existing.id, created: false }
