@@ -1,4 +1,5 @@
 import { clampInterval } from '@/features/gcalSync/map'
+import { ERROR_ALERT_WINDOW_MS } from '@/features/errors/spikeAlert'
 import { isHourlyTick } from './model'
 
 /**
@@ -69,6 +70,15 @@ export const GATES: Record<string, (db: GateDb, now: Date) => Promise<Gate>> = {
     }
   },
   // With nothing queued there is nothing to run, and nothing for the "setting is off" clean-up to delete.
+  // Form webhooks waiting for a retry that is now due.
+  'webhooks-retry': (db, now) =>
+    rowExists(db, "SELECT 1 AS x FROM eg_form_submissions WHERE webhook_state = 'retry' AND webhook_retry_at <= ?1 LIMIT 1", [now.toISOString()], 'eg_form_submissions'),
+  // Gift cards scheduled to send that are now due.
+  'gift-cards': (db, now) =>
+    rowExists(db, "SELECT 1 AS x FROM eg_gift_cards WHERE status = 'pending' AND send_at <= ?1 LIMIT 1", [now.toISOString()], 'eg_gift_cards'),
+  // The alert needs the threshold (at least 1) of new errors in the last 15 minutes, so none logged means nothing to do.
+  'error-alert': (db, now) =>
+    rowExists(db, 'SELECT 1 AS x FROM eg_error_log WHERE first_seen >= ?1 LIMIT 1', [new Date(now.getTime() - ERROR_ALERT_WINDOW_MS).toISOString()], 'eg_error_log'),
   pagespeed: (db) => rowExists(db, 'SELECT 1 AS x FROM eg_pagespeed_queue LIMIT 1', []),
 }
 

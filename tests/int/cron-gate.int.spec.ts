@@ -88,6 +88,22 @@ describe('pagespeed gate', () => {
   })
 })
 
+describe('webhooks-retry, gift-cards and error-alert gates', () => {
+  const cases: [string, string][] = [
+    ['webhooks-retry', 'eg_form_submissions'],
+    ['gift-cards', 'eg_gift_cards'],
+    ['error-alert', 'eg_error_log'],
+  ]
+  for (const [job, table] of cases) {
+    it(`${job}: idle with no row or no table, work with a row, unknown on other errors`, async () => {
+      expect(await GATES[job](fakeDb({ [table]: null }), NOW)).toBe('idle')
+      expect(await GATES[job](fakeDb({ [table]: row }), NOW)).toBe('work')
+      expect(await GATES[job](fakeDb({ [table]: noTable(table) }), NOW)).toBe('idle')
+      expect(await GATES[job](fakeDb({ [table]: new Error('boom') }), NOW)).toBe('unknown')
+    })
+  }
+})
+
 describe('checkGates', () => {
   it('returns nothing without a database, and unknown for a throwing gate', async () => {
     expect(await checkGates(null, NOW)).toEqual({})
