@@ -2,6 +2,11 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.14
+
+- **Speed.** Scheduled tasks now check with one cheap query whether there is anything to do. Every five-minute job has this check, and the site engine starts only when a job has work or it is the hourly run, so most runs do almost nothing.
+- **Security.** Internal routes refuse every request unless `INTERNAL_ROUTE_KEY` is set and matches. Locked documents are limited to panel roles, SCIM needs `ENGAGE_SECRET`, and the A/B tracker escapes its data. The full deploy script copies the key to the Worker.
+
 ## 1.5.13
 
 - **Static admin screens.** The Settings cards and settings search open the static Site health, Cache tools, Find and replace, Categories and Email testing screens. They show in the signed-in person's language (right-to-left works). The SEO audit is now a static page, so it opens fast.
