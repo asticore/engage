@@ -1,7 +1,13 @@
 import type { Sort, Where } from '@/engine'
 
-import { and, asc, desc, eq, gt, gte, isNotNull, isNull, like, lt, lte, ne, notInArray, notLike, inArray, or, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, gte, isNotNull, isNull, lt, lte, ne, not, notInArray, inArray, or, sql, type SQL } from 'drizzle-orm'
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
+
+/** LIKE '%term%' with `%`, `_` and `\` in the term matched literally, so a visitor's search text cannot act as a wildcard. */
+function likeContains(column: SQLiteColumn, term: string): SQL {
+  const escaped = term.replace(/[\\%_]/g, (ch) => `\\${ch}`)
+  return sql`${column} LIKE ${`%${escaped}%`} ESCAPE '\\'`
+}
 
 /**
  * Translates a the original engine `Where` clause into a drizzle SQL condition, for one
@@ -31,7 +37,7 @@ export function buildWhere(columns: Record<string, SQLiteColumn>, where: Where |
       continue
     }
 
-    const column = columns[key]
+    const column = Object.hasOwn(columns, key) ? columns[key] : undefined
     if (!column) {
       throw new Error(`buildWhere: no column mapped for field "${key}" - this collection's field-to-column map is incomplete.`)
     }
@@ -56,10 +62,10 @@ export function buildWhere(columns: Record<string, SQLiteColumn>, where: Where |
           break
         case 'contains':
         case 'like':
-          parts.push(like(column, `%${String(operand)}%`))
+          parts.push(likeContains(column, String(operand)))
           break
         case 'not_like':
-          parts.push(notLike(column, `%${String(operand)}%`))
+          parts.push(not(likeContains(column, String(operand))))
           break
         case 'greater_than':
           parts.push(gt(column, operand))
@@ -111,7 +117,7 @@ export function applySort(columns: Record<string, SQLiteColumn>, sort: Sort | un
     const isDescending = item.startsWith('-')
     const field = isDescending ? item.slice(1) : item
     if (field === 'id') sortsById = true
-    const column = columns[field]
+    const column = Object.hasOwn(columns, field) ? columns[field] : undefined
     if (!column) continue
     terms.push(isDescending ? desc(column) : asc(column))
   }

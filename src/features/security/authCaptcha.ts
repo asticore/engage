@@ -1,7 +1,7 @@
 import { RECAPTCHA_FIELD, TURNSTILE_FIELD, checkCaptcha } from '@/features/forms/spam'
 import { getFormSettings, type EngineLike } from '@/features/forms/settings'
 import type { ResolvedFormSettings } from '@/features/forms/types'
-import { FALLBACK_ANSWER_FIELD, FALLBACK_TOKEN_FIELD, checkFallback, makeFallback, type FallbackQuestion } from './captchaFallback'
+import { FALLBACK_ANSWER_FIELD, FALLBACK_LIFETIME_MS, FALLBACK_MAX_TRIES, FALLBACK_TOKEN_FIELD, checkFallback, fallbackNonce, makeFallback, type FallbackQuestion } from './captchaFallback'
 import { botDecision, currentBotSignals, parseList, type BotSignals } from './botSignals'
 import { CAPTCHA_PLACES, effectiveMode, failuresReached, isPlaceId, type PlaceId } from './captchaPlaces'
 import { hitShared, peekShared } from './rateLimit'
@@ -64,6 +64,14 @@ export async function authCaptchaConfig(engine: EngineLike, place: CaptchaPlace 
   return siteKey ? { provider: d.settings.captchaProvider, siteKey, appearance: d.settings.captchaAppearance, fallback: await makeFallback().catch((): null => null) } : null
 }
 
+/** The text answer counts only if tries per address are not used up, it is right, and its question was not used before. */
+async function fallbackPasses(token: unknown, answer: unknown, ip?: string): Promise<boolean> {
+  const windowMs = FALLBACK_LIFETIME_MS
+  if ((await hitShared(`captcha:fbtry:${ip || 'unknown'}`, FALLBACK_MAX_TRIES, { windowMs })).limited) return false
+  if (!(await checkFallback(token, answer))) return false
+  return !(await hitShared(`captcha:fbused:${fallbackNonce(token)}`, 1, { windowMs })).limited
+}
+
 const REFUSAL = 'Please complete the challenge and try again.'
 
 /** A message to show when the challenge failed, else null. A refusal is logged to the audit log (Security, Audit log). */
@@ -83,7 +91,7 @@ export async function authCaptchaRefusal(engine: EngineLike, form: FormData, ip?
       return null
     }
     // The text question is the accessible way through when the widget cannot be used.
-    if (form.get(FALLBACK_ANSWER_FIELD) && (await checkFallback(form.get(FALLBACK_TOKEN_FIELD), form.get(FALLBACK_ANSWER_FIELD)))) return null
+    if (form.get(FALLBACK_ANSWER_FIELD) && (await fallbackPasses(form.get(FALLBACK_TOKEN_FIELD), form.get(FALLBACK_ANSWER_FIELD), ip))) return null
     const verdict = await checkCaptcha({ turnstile: form.get(TURNSTILE_FIELD), recaptcha: form.get(RECAPTCHA_FIELD) }, { ...d.settings, turnstile: true }, ip)
     if (!verdict.spam || verdict.reason === 'turnstile-unavailable') return null
     await logRefusal(engine, id, ip, `${d.why}: ${verdict.detail ?? 'challenge not passed'}`)

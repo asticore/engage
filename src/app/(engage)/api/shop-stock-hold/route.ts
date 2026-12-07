@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { getEngine } from '@/engine'
+import { sameSecret } from '@/features/email/providerEvents'
 import { holdAndReadCartStock } from '@/features/ecommerce/server/cartHold'
 import type { PricingEngine } from '@/features/ecommerce/server/pricing'
 import { clientKey, hit } from '@/features/security/rateLimit'
@@ -19,7 +20,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!Number.isInteger(cartId) || typeof body.secret !== 'string') return NextResponse.json({ expiresAt: null }, { status: 404 })
   const engine = (await getEngine()) as unknown as PricingEngine & { findByID: (a: unknown) => Promise<Record<string, unknown> | null> }
   const cart = await engine.findByID({ collection: 'carts', id: cartId, depth: 0, overrideAccess: true }).catch((): null => null)
-  if (!cart || !cart.secret || cart.secret !== body.secret || cart.purchasedAt) return NextResponse.json({ expiresAt: null }, { status: 404 })
+  if (!cart || !cart.secret || !sameSecret(String(cart.secret), String(body.secret)) || cart.purchasedAt) return NextResponse.json({ expiresAt: null }, { status: 404 })
   const result = await holdAndReadCartStock(engine, cartId, (cart.items as never) ?? [])
   return NextResponse.json(result, { headers: { 'Cache-Control': 'no-store' } })
 }

@@ -836,7 +836,7 @@ describe('localapi/rest - auth endpoints', () => {
     expect(body.token).toBe('tok')
     const setCookie = res!.headers.get('Set-Cookie') ?? ''
     expect(setCookie).toContain('engage-token=tok')
-    expect(setCookie).toContain('HttpOnly=true')
+    expect(setCookie).toContain('HttpOnly')
     expect(setCookie).toContain('SameSite=Lax')
     expect(engine.login).toHaveBeenCalledWith({ collection: 'users', data: { email: 'a@b.com', password: 'x' }, client: { userAgent: null, ip: null, country: null, trustedDeviceToken: null, pendingBinding: null } })
   })

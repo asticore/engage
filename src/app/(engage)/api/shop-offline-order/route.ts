@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { getEngine } from '@/engine'
+import { sameSecret } from '@/features/email/providerEvents'
 import { refuseWhileImpersonating } from '@/features/impersonation/policy'
 import { authCaptchaRefusal, captchaFormFrom } from '@/features/security/authCaptcha'
 import { clientKey, hit } from '@/features/security/rateLimit'
@@ -35,7 +36,7 @@ export async function POST(request: Request): Promise<Response> {
   const cart = (await engine.findByID({ collection: 'carts', id: cartId, depth: 0, overrideAccess: true })) as
     | { id: number; secret?: string | null; items?: never[] }
     | null
-  if (!cart || !cart.secret || cart.secret !== body.secret) return NextResponse.json({ error: 'Cart not found.' }, { status: 404 })
+  if (!cart || !cart.secret || !sameSecret(cart.secret, body.secret)) return NextResponse.json({ error: 'Cart not found.' }, { status: 404 })
   if (!Array.isArray(cart.items) || cart.items.length === 0) return NextResponse.json({ error: 'Your cart is empty.' }, { status: 400 })
 
   const auth = await (engine as unknown as { auth: (a: unknown) => Promise<{ user?: { id?: number; email?: string } | null }> })

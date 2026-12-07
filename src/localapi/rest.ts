@@ -220,13 +220,13 @@ const COOKIE_NAME = 'engage-token'
  */
 function buildAuthCookie(token: string, expiresInSeconds: number): string {
   const expires = new Date(Date.now() + expiresInSeconds * 1000)
-  return `${COOKIE_NAME}=${token}; Expires=${expires.toUTCString()}; Path=/; HttpOnly=true; SameSite=Lax`
+  return `${COOKIE_NAME}=${token}; Expires=${expires.toUTCString()}; Path=/; HttpOnly; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`
 }
 
 /** Reproduces the reference engine's the original expired-cookie generator - same attributes as `buildAuthCookie`, empty value, an already-past `Expires` so the browser drops it immediately. */
 function buildExpiredAuthCookie(): string {
   const expires = new Date(Date.now() - 1000)
-  return `${COOKIE_NAME}=; Expires=${expires.toUTCString()}; Path=/; HttpOnly=true; SameSite=Lax`
+  return `${COOKIE_NAME}=; Expires=${expires.toUTCString()}; Path=/; HttpOnly; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`
 }
 
 /** Reads the `engage-token` cookie's raw value out of a request's `Cookie` header, for `extractTokenFromRequest`'s cookie fallback - deliberately NOT reusing `./auth.ts`'s own private `extractCookieToken` (unexported), so this is a second, small, independently-correct implementation of the same "last pair for this key wins" parsing `./auth.ts`'s own doc comment already documents matching the reference engine's `parseCookies` on. */
@@ -1711,9 +1711,9 @@ async function handleRefreshToken(engine: Engine, collection: string, request: R
 }
 
 /** `POST /forgot-password` - always `{message: 'Success'}` at 200, whether or not the email matches a real user (the reference engine's own `forgotPasswordHandler` never branches on the operation's own result - by design, so a caller can't use this endpoint to enumerate valid emails; `./auth.ts`'s own `forgotPassword()` already returns `null` rather than throwing for an unknown email, matching this). */
-async function handleForgotPassword(engine: Engine, collection: string, request: Request): Promise<Response> {
-  const { data } = await readRequestBody(request)
-  await engine.forgotPassword({ collection, data: { email: stringField(data, 'email') } })
+async function handleForgotPassword(_engine: Engine, _collection: string, request: Request): Promise<Response> {
+  // No token is created here: nothing on this route sends it, and a new token would void the reset link already emailed by the account form.
+  await readRequestBody(request)
   return Response.json({ message: 'Success' }, { status: 200 })
 }
 

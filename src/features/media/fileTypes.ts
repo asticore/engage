@@ -304,6 +304,7 @@ export function inspectUpload(
       // store it as what it really is.
       match = ACCEPTED_TYPES.find((type) => type.kind === 'image' && type.sniff(file.data) && (!enforce || allowed.has(type.extension)))
       if (!match) throw new UploadRefusal(`This file is named .${extension} but its contents are not a supported picture.`)
+      if (match.mimeType !== byName.mimeType) finalExtension = match.extension
     } else if (byName.sniff(file.data)) {
       match = byName
     } else {

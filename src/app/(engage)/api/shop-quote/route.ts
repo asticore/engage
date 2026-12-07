@@ -1,5 +1,6 @@
 import { customerTypesForUser } from '@/features/ecommerce/server/customerTypes'
 import { wholesaleMinOrderNotice } from '@/features/ecommerce/server/wholesale'
+import { sameSecret } from '@/features/email/providerEvents'
 import { NextResponse } from 'next/server'
 
 import { getEngine } from '@/engine'
@@ -25,7 +26,7 @@ export async function POST(request: Request): Promise<Response> {
   const cartId = Number(body.cartID)
   if (!Number.isInteger(cartId) || typeof body.secret !== 'string') return NextResponse.json({ error: 'Cart not found.' }, { status: 404 })
   const cart = await engine.findByID({ collection: 'carts', id: cartId, depth: 0, overrideAccess: true })
-  if (!cart || !cart.secret || cart.secret !== body.secret) return NextResponse.json({ error: 'Cart not found.' }, { status: 404 })
+  if (!cart || !cart.secret || !sameSecret(String(cart.secret), String(body.secret))) return NextResponse.json({ error: 'Cart not found.' }, { status: 404 })
 
   const a = (body.address ?? {}) as Record<string, unknown>
   const str = (v: unknown) => (typeof v === 'string' ? v.slice(0, 100) : undefined)

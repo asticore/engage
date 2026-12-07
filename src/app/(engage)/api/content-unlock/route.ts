@@ -145,7 +145,8 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   // Validate redirect is safe
-  const isSafeRedirect = redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.includes('\\')
+  // Control characters (a tab) are stripped by URL parsing, so '/\t/evil.com' would become '//evil.com'.
+  const isSafeRedirect = redirect.startsWith('/') && !redirect.startsWith('//') && !/[\\\u0000-\u0020\u007F]/.test(redirect)
   const safeRedirect = isSafeRedirect ? redirect : '/'
 
   if (!process.env.ENGAGE_SECRET) {
