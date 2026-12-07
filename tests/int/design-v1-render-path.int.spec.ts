@@ -2,7 +2,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { asBlockStyle, blockStyleClasses, blockStyleCss, blockStyleToCss, type BlockStyle } from '@/lib/blockStyle'
+import { asBlockStyle, blockStyleClasses, blockStyleCss, blockStyleToCss, sanitizeCustomCss, type BlockStyle } from '@/lib/blockStyle'
 import { readFlatDesign } from '@/lib/design/upgrade'
 import { upgradeV1 } from '@/lib/design/upgradeV1'
 import { StyledBlock as StyledBlockProps } from '@/components/blocks/StyledBlock'
@@ -87,5 +87,24 @@ describe('render path: grouped values render as their v1 source', () => {
       expect(fromV1).toContain('body')
       expect(fromGrouped).toBe(fromV1)
     }
+  })
+})
+
+describe('custom CSS scope', () => {
+  it('rejects a selector list that adds a global selector', () => {
+    expect(sanitizeCustomCss('selector,body{color:red}')).toBeUndefined()
+  })
+
+  it('rejects url() that does not pass the media URL check', () => {
+    expect(sanitizeCustomCss('selector input[value^=a]{background:url(https://evil/x)}')).toBeUndefined()
+    expect(sanitizeCustomCss('background:url(//evil/x.png)')).toBeUndefined()
+  })
+
+  it('accepts a scoped rule', () => {
+    expect(sanitizeCustomCss('selector .a{color:red}')).toBe('selector .a{color:red}')
+  })
+
+  it('accepts a selector list where every part is scoped, and a safe image url', () => {
+    expect(sanitizeCustomCss('selector .a, selector :is(b,i){background:url(/img/a.png)}')).toBe('selector .a, selector :is(b,i){background:url(/img/a.png)}')
   })
 })

@@ -7,6 +7,7 @@ import type * as damStore from '@/features/dam/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { readUploadPolicy, type MediaEngine } from '@/features/media/store'
 import { getFeatureFlags } from '@/utilities/features'
+import { fetchJsonChecked } from '@/features/importContent/fetchJsonChecked'
 import { planRedirects } from '@/features/importContent/redirects'
 import { insertComment, type D1 as CommentD1 } from '@/features/comments/store'
 import { toHeaderRows } from '@/features/importContent/menus'
@@ -62,9 +63,7 @@ export async function POST(request: Request): Promise<Response> {
     const parsed = siteUrl
       ? await readSite(siteUrl, async (address) => {
           const { url } = parseImportAddress(address)
-          const response = await fetch(url, { headers: { Accept: 'application/json' }, redirect: 'follow', signal: AbortSignal.timeout(15000) })
-          if (!response.ok) throw new Error(`HTTP ${response.status}`)
-          return response.json()
+          return fetchJsonChecked(url, { maxBytes: IMPORT_MAX_BYTES, timeoutMs: 15000 })
         })
       : parseImportText(text, { fileName })
     if (parsed.items.length === 0) return json({ error: parsed.errors[0] ?? 'Nothing to import was found.', errors: parsed.errors, warnings: parsed.warnings }, 400)

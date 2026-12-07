@@ -5,8 +5,8 @@ import { listBackups, readManifest, prefixFor, type CataloguedBackup } from './c
 import { resolveDestination } from './destinations'
 import { decodeValue } from './export/database'
 import { unprotectValue } from './export/protect'
-import { MEDIA_PREFIX } from './export/media'
-import { columnsOf } from './export/tables'
+import { MEDIA_PREFIX, PRIVATE_PREFIXES } from './export/media'
+import { columnsOf, quoteTable } from './export/tables'
 import { readBackupSettings } from './settings'
 import type { BackupManifest } from './types'
 
@@ -208,8 +208,8 @@ export async function stageDump(
 
       const target = stagingName(name)
       staging.set(name, target)
-      await db.prepare(`DROP TABLE IF EXISTS \`${target}\``).run()
-      await db.prepare(`CREATE TABLE \`${target}\` AS SELECT * FROM \`${name}\` WHERE 0`).run()
+      await db.prepare(`DROP TABLE IF EXISTS ${quoteTable(target)}`).run()
+      await db.prepare(`CREATE TABLE ${quoteTable(target)} AS SELECT * FROM ${quoteTable(name)} WHERE 0`).run()
       staged[name] = 0
       continue
     }
@@ -251,9 +251,9 @@ export async function swapIn(db: D1Database, staging: Map<string, string>): Prom
     // it is stricter rather than looser - the constraints are all still checked,
     // just once the data is whole again. It lasts for this transaction only.
     db.prepare('PRAGMA defer_foreign_keys = ON'),
-    ...[...staging.keys()].map((table) => db.prepare(`DELETE FROM \`${table}\``)),
+    ...[...staging.keys()].map((table) => db.prepare(`DELETE FROM ${quoteTable(table)}`)),
     ...[...staging.entries()].map(([table, target]) =>
-      db.prepare(`INSERT INTO \`${table}\` SELECT * FROM \`${target}\``),
+      db.prepare(`INSERT INTO ${quoteTable(table)} SELECT * FROM ${quoteTable(target)}`),
     ),
   ]
 
@@ -266,6 +266,13 @@ export async function swapIn(db: D1Database, staging: Map<string, string>): Prom
 
 /** Where a backup's media object sits, relative to the store's own prefix. */
 const mediaKeyPrefix = (backupId: string): string => `${prefixFor(backupId)}/${MEDIA_PREFIX}/`
+
+/** Why a backed-up media key may not be written back, or null when it is a flat, servable key. */
+function mediaKeyRefusal(key: string): string | null {
+  if (key.includes('..') || key.includes('\\') || key.startsWith('/')) return 'the key is not a flat, servable name'
+  if (PRIVATE_PREFIXES.some((prefix) => key.startsWith(prefix))) return 'the key is under a private prefix'
+  return null
+}
 
 async function restoreMedia(
   store: S3Store,
@@ -281,6 +288,12 @@ async function restoreMedia(
   for (const object of objects) {
     const key = object.key.startsWith(root) ? object.key.slice(root.length) : ''
     if (!key) continue
+
+    const refusal = mediaKeyRefusal(key)
+    if (refusal) {
+      warnings.push(`${key}: skipped, ${refusal}.`)
+      continue
+    }
 
     try {
       const response = await store.get(`${prefix}${key}`)
@@ -362,8 +375,9 @@ export async function restoreBackup(request: RestoreRequest): Promise<RestoreRep
   ]
 
   for (const table of wantedTables) {
+    const quoted = quoteTable(table)
     try {
-      const result = await db.prepare(`SELECT COUNT(*) AS n FROM \`${table}\``).all()
+      const result = await db.prepare(`SELECT COUNT(*) AS n FROM ${quoted}`).all()
       const count = Number((result.results?.[0] as { n?: number })?.n ?? 0)
       if (count > 0) occupied[table] = count
     } catch {

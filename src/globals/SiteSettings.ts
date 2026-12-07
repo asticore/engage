@@ -4,6 +4,10 @@ import { isAdmin } from '../access/ecommerceAccess'
 import { featureToggleField } from '../features/featureToggleField'
 import { provisionFeaturesBeforeChange } from '../features/provisionOnEnable'
 import { DEFAULT_SITE_NAME } from '../features/brand/siteName'
+import { sanitizeColourValue } from '../features/themeStyles/sanitize'
+
+// Empty is allowed. Anything else must pass the same check the page's <style> output uses.
+const validColour = (value: unknown) => !value || sanitizeColourValue(value) !== '' || 'Use a hex colour, rgb(), hsl() or transparent.'
 
 /**
  * The sidebar and dashboard are server-rendered from these feature flags, so a
@@ -88,6 +92,7 @@ export const SiteSettings: GlobalConfig = {
               name: 'primaryColor',
               type: 'text',
               defaultValue: '#1f2230',
+              validate: validColour,
               admin: {
                 width: '33%',
                 description: 'Ink / text color.',
@@ -98,6 +103,7 @@ export const SiteSettings: GlobalConfig = {
               name: 'accentColor',
               type: 'text',
               defaultValue: '#2e3192',
+              validate: validColour,
               admin: {
                 width: '33%',
                 description: 'Buttons, links, highlights.',
@@ -108,6 +114,7 @@ export const SiteSettings: GlobalConfig = {
               name: 'backgroundColor',
               type: 'text',
               defaultValue: '#f5f3f5',
+              validate: validColour,
               admin: {
                 width: '33%',
                 description: 'Page background.',

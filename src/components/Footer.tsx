@@ -2,6 +2,7 @@ import Link from 'next/link'
 import React from 'react'
 
 import { DEFAULT_SITE_NAME } from '@/features/brand/siteName'
+import { safeUrl } from '@/lib/mergeTags'
 
 type FooterLink = { href: string; label: string }
 type FooterColumn = { title: string; links: FooterLink[] }
@@ -71,7 +72,7 @@ export const Footer: React.FC<{
               {socialLinks.map((link, index) => (
                 <a
                   key={index}
-                  href={link.url || '#'}
+                  href={safeUrl(link.url) ?? '#'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[0.75rem] uppercase tracking-[0.08em] text-[var(--color-gold-light)]"

@@ -5,7 +5,7 @@ import * as store from '@/features/dam/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { authorizeMedia } from '@/features/media/access'
 import { resolveImagesBinding } from '@/features/media/imagesBinding'
-import { applySafeServingHeaders, readMediaObject } from '@/localapi/storage'
+import { applySafeServingHeaders, dispositionFileName, readMediaObject } from '@/localapi/storage'
 import { getFeatureFlags } from '@/utilities/features'
 
 export const dynamic = 'force-dynamic'
@@ -42,7 +42,7 @@ export async function GET(request: Request): Promise<Response> {
     const name = renditionFileName(row.filename, preset.name, mime)
     const headers = new Headers({ 'Content-Type': mime, 'Cache-Control': 'private, max-age=300' })
     applySafeServingHeaders(headers, name)
-    if (url.searchParams.get('download') === '1') headers.set('Content-Disposition', `attachment; filename="${name}"`)
+    if (url.searchParams.get('download') === '1') headers.set('Content-Disposition', `attachment; filename="${dispositionFileName(name)}"`)
     await store.logActivity(d1, id, 'download', `Rendition ${preset.name}`, Number((auth.context.user as { id?: unknown } | null)?.id) || null, new Date().toISOString())
     return new Response(bytes as unknown as BodyInit, { headers })
   } catch (error) {

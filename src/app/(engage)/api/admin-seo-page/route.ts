@@ -35,14 +35,54 @@ const parseId = (value: unknown): number | null => {
 type Ctx = Awaited<ReturnType<typeof getAdminContext>>
 const allowed = (context: Ctx, collection: PageSpeedCollection, action: 'read' | 'update'): boolean => context.isAdmin || Boolean(context.permissions.collections?.[collection]?.[action])
 
+const PAGE_MAX_BYTES = 1_500_000
+const PAGE_MAX_HOPS = 3
+
+/** Reads at most `maxBytes` of the body, then stops, so a huge page is never held in memory. */
+async function readPageCapped(response: Response, maxBytes: number): Promise<string> {
+  if (!response.body) return ''
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  while (total < maxBytes) {
+    const { done, value } = await reader.read()
+    if (done) break
+    const room = maxBytes - total
+    const kept = value.byteLength > room ? value.subarray(0, room) : value
+    chunks.push(kept)
+    total += kept.byteLength
+  }
+  await reader.cancel().catch((): void => undefined)
+  const bytes = new Uint8Array(total)
+  let at = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, at)
+    at += chunk.byteLength
+  }
+  return new TextDecoder().decode(bytes)
+}
+
+/** Loads the live page. Redirects are followed by hand, only to the same origin and at most PAGE_MAX_HOPS times; anything else is no page. */
 async function loadPage(url: string): Promise<{ html: string; status: number; ms: number } | null> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 12_000)
   const started = Date.now()
   try {
-    const response = await fetch(url, { signal: controller.signal, redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (compatible; SiteAuditCrawler/1.0)', accept: 'text/html' } })
-    const html = (await response.text()).slice(0, 1_500_000)
-    return { html, status: response.status, ms: Date.now() - started }
+    const origin = new URL(url).origin
+    let target = url
+    for (let hop = 0; ; hop += 1) {
+      const response = await fetch(target, { signal: controller.signal, redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (compatible; SiteAuditCrawler/1.0)', accept: 'text/html' } })
+      if (response.status < 300 || response.status >= 400) {
+        const html = await readPageCapped(response, PAGE_MAX_BYTES)
+        return { html, status: response.status, ms: Date.now() - started }
+      }
+      await response.body?.cancel().catch((): void => undefined)
+      const location = response.headers.get('location')
+      if (!location || hop >= PAGE_MAX_HOPS) return null
+      const next = new URL(location, target)
+      if (next.origin !== origin) return null
+      target = next.href
+    }
   } catch {
     return null
   } finally {

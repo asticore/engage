@@ -96,9 +96,20 @@ export async function listAppTables(db: D1Database): Promise<TableSplit> {
   return split
 }
 
+const SAFE_TABLE = /^[A-Za-z_][A-Za-z0-9_]*$/
+
+/**
+ * Backtick-quotes a table name for SQL. Names come from a backup manifest as well as from the live
+ * database, so anything that is not a plain identifier is refused before it reaches a statement.
+ */
+export function quoteTable(name: string): string {
+  if (!SAFE_TABLE.test(name)) throw new Error('A table name in the backup is not a plain identifier, so nothing has been changed.')
+  return `\`${name}\``
+}
+
 /** Column names in declaration order, which is the order rows are written in. */
 export async function columnsOf(db: D1Database, table: string): Promise<string[]> {
-  const result = await db.prepare(`PRAGMA table_info(\`${table}\`)`).all()
+  const result = await db.prepare(`PRAGMA table_info(${quoteTable(table)})`).all()
   return ((result.results ?? []) as { name: string }[]).map((row) => row.name)
 }
 

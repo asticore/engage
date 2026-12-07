@@ -82,7 +82,7 @@ export function validSubscription(input: unknown): { endpoint: string; p256dh: s
   if (typeof s.endpoint !== 'string' || s.endpoint.length > 1000) return null
   try {
     const url = new URL(s.endpoint)
-    if (url.protocol !== 'https:') return null
+    if (url.protocol !== 'https:' || url.username || url.password || url.port !== '') return null
     const host = url.hostname.toLowerCase()
     if (!PUSH_SERVICE_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`))) return null
   } catch {

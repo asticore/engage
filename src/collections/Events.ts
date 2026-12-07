@@ -217,6 +217,8 @@ export const Events: CollectionConfig = {
     {
       name: 'externalRegistrationUrl',
       type: 'text',
+      validate: (value: unknown) =>
+        !value || /^https?:\/\//i.test(String(value).trim()) || 'Use an http or https address.',
       admin: {
         position: 'sidebar',
         description:
