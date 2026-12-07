@@ -75,6 +75,7 @@ The first visit sets up the database by itself (this can take a few seconds). Th
 3. Type the domain, for example `www.example.com` or `example.com`, and click **Add domain**. Cloudflare creates the DNS record and the certificate by itself; it is usually live within a few minutes.
 4. Open **Settings**, **Variables and Secrets** and set `SITE_URL` to the new address, for example `https://www.example.com`, then save. This fixes the sitemap, `robots.txt` and the canonical links.
 5. Optional: once the custom domain works, you can turn the workers.dev address off in the same **Domains & Routes** list.
+6. Recommended: in Cloudflare open **SSL/TLS**, **Edge Certificates**, and set **Minimum TLS Version** to **TLS 1.2** (new zones default to 1.0). The app cannot set this for you; its stored Cloudflare token only has Cache Purge and Zone Read access.
 
 **Step 8. Optional: one-click updates.** To update from the admin, set `UPDATE_REPO` (your site's repository, `owner/name`) and `UPDATE_GITHUB_TOKEN` (a GitHub token limited to that repository with Contents read and write). Without them, update by retrying the build in Cloudflare.
 
