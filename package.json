@@ -37,7 +37,7 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
-    "@opennextjs/cloudflare": "~1.18.1",
+    "@opennextjs/cloudflare": "~1.20.20",
     "@stripe/react-stripe-js": "^6.9.0",
     "@stripe/stripe-js": "^9.15.0",
     "@xmldom/xmldom": "^0.9.12",
@@ -72,8 +72,8 @@
     "tsx": "4.23.13",
     "typescript": "6.0.3",
     "vite-tsconfig-paths": "6.1.1",
-    "vitest": "4.1.6",
-    "wrangler": "~4.129.0"
+    "vitest": "4.1.12",
+    "wrangler": "4.171.0"
   },
   "engines": {
     "node": ">=24.15.0",
@@ -84,10 +84,7 @@
       "sharp",
       "esbuild",
       "unrs-resolver"
-    ],
-    "patchedDependencies": {
-      "@opennextjs/cloudflare": "patches/@opennextjs__cloudflare.patch"
-    }
+    ]
   },
   "cloudflare": {
     "bindings": {

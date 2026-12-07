@@ -1759,9 +1759,7 @@ async function handleResetPassword(engine: Engine, collection: string, request: 
   const result = await engine.resetPassword({ collection, data: { password, token }, client: sessionClient(request) })
   if (account) await recordPasswordSet(account.id, password).catch((): undefined => undefined)
   await recordAuthEvent(engine, { action: 'password.reset', collectionSlug: collection, actorId: result.user?.id ?? null, actorEmail: result.user?.email ?? null, detail: 'api' }, auditContext(request))
-  const headers = new Headers()
-  headers.set('Set-Cookie', buildAuthCookie(result.token, 7200))
-  return Response.json({ message: 'Password reset successfully.', user: result.user, ...(wantsTokenInBody(request) ? { token: result.token } : {}) }, { status: 200, headers })
+  return Response.json({ message: 'Password reset successfully. Sign in with the new password.', user: result.user }, { status: 200 })
 }
 
 /**
@@ -1793,7 +1791,8 @@ async function handleResetPassword(engine: Engine, collection: string, request: 
  */
 async function handleUnlock(engine: Engine, collection: string, request: Request): Promise<Response> {
   const { user } = await engine.auth({ headers: request.headers, apiKeys: true })
-  if (!user || !(user as { roles?: string[] }).roles?.includes('admin')) throw new Forbidden()
+  // Only an administrator may unlock an account: `users` also holds every storefront customer.
+  if (!user || !(user as { roles?: unknown }).roles || !Array.isArray((user as { roles?: unknown }).roles) || !((user as { roles: string[] }).roles).includes('admin')) throw new Forbidden()
   const { data } = await readRequestBody(request)
   await engine.unlock({ collection, data: { email: stringField(data, 'email') } })
   return Response.json({ message: 'Success' }, { status: 200 })
