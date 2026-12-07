@@ -6,6 +6,7 @@ import {
   isCacheableRequest,
   isCacheableResponse,
   isMobileUserAgent,
+  isSitemapPath,
   isNeverCacheSegment,
   isStrippedQueryParam,
   matchesNeverCache,
@@ -281,5 +282,27 @@ describe('fresh install defaults and visitor variants', () => {
     expect(visitorVariant('en', 'DE', optIn)).toBe('en.o')
     expect(visitorVariant(null, null, optIn)).toBe('-.u')
     expect(cacheKeyFor(`${BASE}/`, 1, false, 'en.o')).toBe(`${BASE}/?v=1&x=en.o`)
+  })
+})
+
+describe('sitemap files in the edge cache', () => {
+  it('recognises sitemap file paths only', () => {
+    for (const path of ['/sitemap.xml', '/sitemap-1.xml', '/Sitemap-pages.xml']) expect(isSitemapPath(path)).toBe(true)
+    for (const path of ['/sitemap', '/blog/sitemap.xml', '/sitemap.xml/x', '/api/sitemap.xml', '/other.xml']) expect(isSitemapPath(path)).toBe(false)
+  })
+  it('keeps XML only on a sitemap path', () => {
+    const xml = headers({ 'Content-Type': 'application/xml' })
+    expect(isCacheableResponse(200, xml, '/sitemap.xml')).toBe(true)
+    expect(isCacheableResponse(200, headers({ 'Content-Type': 'text/xml; charset=utf-8' }), '/sitemap-1.xml')).toBe(true)
+    expect(isCacheableResponse(200, xml, '/api/feed.xml')).toBe(false)
+    expect(isCacheableResponse(200, xml)).toBe(false)
+    expect(isCacheableResponse(200, headers({ 'Content-Type': 'application/xml', 'Set-Cookie': 'a=1' }), '/sitemap.xml')).toBe(false)
+    expect(isCacheableResponse(200, headers({ 'Content-Type': 'application/xml', 'Cache-Control': 'private, max-age=0' }), '/sitemap.xml')).toBe(false)
+    expect(isCacheableResponse(404, xml, '/sitemap.xml')).toBe(false)
+  })
+  it('starts a new copy after Clear cache (the epoch is part of the key)', () => {
+    const before = cacheKeyFor('https://example.com/sitemap.xml', 5, false)
+    expect(cacheKeyFor('https://example.com/sitemap.xml', 6, false)).not.toBe(before)
+    expect(cacheKeyFor('https://example.com/sitemap.xml?utm_source=a', 5, false)).toBe(before)
   })
 })

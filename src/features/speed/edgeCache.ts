@@ -213,11 +213,20 @@ export function isMobileUserAgent(userAgent: string | null | undefined): boolean
 
 const NEXT_DYNAMIC_DEFAULT = 'private,no-cache,no-store,max-age=0,must-revalidate'
 
-/** Only a plain 200 HTML page is worth keeping: no cookies set, nothing marked private or no-store. */
-export function isCacheableResponse(status: number, headers: HeadersLike): boolean {
+/** The sitemap files search engines fetch: sitemap.xml and numbered or named parts such as sitemap-1.xml. */
+export function isSitemapPath(pathname: string): boolean {
+  return /^\/sitemap[^/]*\.xml$/i.test(pathname)
+}
+
+/**
+ * Only a plain 200 HTML page is worth keeping: no cookies set, nothing marked private or no-store. A sitemap file
+ * (XML) is kept the same way, but only when `pathname` says it is one, so other XML and API answers are never stored.
+ */
+export function isCacheableResponse(status: number, headers: HeadersLike, pathname?: string): boolean {
   if (status !== 200) return false
   const type = headers.get('content-type') || ''
-  if (!/^\s*text\/html/i.test(type)) return false
+  const sitemap = pathname !== undefined && isSitemapPath(pathname) && /^\s*(application|text)\/xml/i.test(type)
+  if (!sitemap && !/^\s*text\/html/i.test(type)) return false
   if (headers.get('set-cookie')) return false
   const control = (headers.get('cache-control') || '').toLowerCase().replace(/\s+/g, '')
   // Next.js stamps this exact value on every dynamic page. It is a framework default, not a decision

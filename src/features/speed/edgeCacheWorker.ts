@@ -269,10 +269,11 @@ export async function withEdgeCache(request: Request, env: unknown, ctx: unknown
   if (!key || request.method !== 'GET') return tagResponse(response, 'MISS')
 
   try {
-    if (isCacheableResponse(response.status, response.headers)) {
+    if (isCacheableResponse(response.status, response.headers, new URL(request.url).pathname)) {
       const toStore = storedCopy(response.clone(), settings.ttlSeconds)
       if (cache) keepAlive(ctx, cache.put(key, toStore))
-      if (bucket && snapshotKey) keepAlive(ctx, writeSnapshot(bucket, snapshotKey, settings.epoch, response.clone(), build))
+      // Shared snapshots hold HTML pages only; a sitemap stays in this location's cache.
+      if (bucket && snapshotKey && /^\s*text\/html/i.test(response.headers.get('content-type') || '')) keepAlive(ctx, writeSnapshot(bucket, snapshotKey, settings.epoch, response.clone(), build))
     } else if (cache && response.status === 404 && /^\s*text\/html/i.test(response.headers.get('content-type') || '') && !response.headers.get('set-cookie')) {
       // Unknown URLs (mostly bots) would otherwise run the whole render every time.
       keepAlive(ctx, cache.put(key, storedNotFound(response.clone())))
