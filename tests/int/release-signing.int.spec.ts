@@ -1,6 +1,5 @@
 import { generateKeyPairSync, sign } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-// @ts-expect-error plain .mjs installer script
 import { checkManifestSignature } from '../../installer/scripts/install.mjs'
 
 const { publicKey, privateKey } = generateKeyPairSync('ed25519')
