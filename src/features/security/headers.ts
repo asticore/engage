@@ -33,8 +33,9 @@ const HSTS_VALUE = 'max-age=63072000; includeSubDomains'
  * it does NOT stop reflected or stored cross-site scripting, because
  * 'unsafe-inline' is exactly the thing that would. Tightening it means moving
  * to per-request nonces, which the engine's admin bundle does not currently
- * emit. Until then the defence against injected script is output encoding, not
- * this header.
+ * emit. The nonce policy now ships as Content-Security-Policy-Report-Only by default (cspBuilder.ts,
+ * DEFAULT_CSP_BUILDER) and replaces this one when Mode is set to Enforce. Until then the defence against
+ * injected script is output encoding, not this header.
  *
  * `frame-ancestors` is deliberately absent: X-Frame-Options already carries
  * that, from a setting the user controls, and having both disagree is worse

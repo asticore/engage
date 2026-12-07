@@ -1,4 +1,4 @@
-import { EMPTY_CSP_BUILDER, normaliseConfig, type CspBuilderConfig, type Violation } from './cspBuilder'
+import { DEFAULT_CSP_BUILDER, EMPTY_CSP_BUILDER, normaliseConfig, type CspBuilderConfig, type Violation } from './cspBuilder'
 
 type Stmt = { bind: (...args: unknown[]) => { all: <T>() => Promise<{ results: T[] }>; run: () => Promise<unknown> }; all: <T>() => Promise<{ results: T[] }> }
 export type D1 = { prepare: (sql: string) => Stmt }
@@ -12,7 +12,8 @@ export type StoredViolation = Violation & { id: number; hits: number; firstSeen:
 export async function readConfig(d1: D1): Promise<CspBuilderConfig> {
   const res = await d1.prepare('SELECT config FROM eg_csp_builder WHERE id = 1').all<Row>()
   const raw = res.results[0]?.config
-  if (typeof raw !== 'string') return EMPTY_CSP_BUILDER
+  // No saved row: the safe default (nonce policy in Report only). A saved row, even one that says off, is respected.
+  if (typeof raw !== 'string') return DEFAULT_CSP_BUILDER
   try {
     return normaliseConfig(JSON.parse(raw))
   } catch {

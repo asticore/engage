@@ -8,6 +8,7 @@ import {
   blockedSource,
   builderHeaders,
   builderWarnings,
+  DEFAULT_CSP_BUILDER,
   directiveForViolation,
   EMPTY_CSP_BUILDER,
   isReportNoise,
@@ -174,5 +175,38 @@ describe('csp violation reports', () => {
     const once = addSource(EMPTY_CSP_BUILDER, 'script-src', 'https://a.com')
     expect(addSource(once, 'script-src', 'https://a.com')).toBe(once)
     expect(once.directives['script-src'].sources).toEqual(['https://a.com'])
+  })
+})
+
+describe('csp nonce default (45k)', () => {
+  it('drops unsafe-inline and unsafe-eval from script-src, keeps style-src alone', () => {
+    const out = applyNonce(DEFAULT_CONTENT_SECURITY_POLICY, 'N0nce=')
+    expect(directive(out, 'script-src')).not.toContain('unsafe-inline')
+    expect(directive(out, 'script-src')).not.toContain('unsafe-eval')
+    expect(directive(out, 'script-src')).toContain("'nonce-N0nce='")
+    expect(directive(out, 'style-src')).toContain("'unsafe-inline'")
+  })
+  it('default config sends the nonce policy as report-only and leaves the enforced policy as is', () => {
+    const h = securityHeaders(enabled, '/', DEFAULT_CSP_BUILDER, 'N0nce=')
+    expect(h['Content-Security-Policy']).toBe(DEFAULT_CONTENT_SECURITY_POLICY)
+    expect(h['Content-Security-Policy-Report-Only']).toContain("'nonce-N0nce='")
+    expect(h['Content-Security-Policy-Report-Only']).not.toContain("script-src 'self' 'unsafe-inline'")
+    expect(h['Content-Security-Policy-Report-Only']).toContain('report-uri /api/csp-report')
+  })
+  it('enforce mode puts the nonce policy in the enforced header', () => {
+    const h = securityHeaders(enabled, '/', { ...DEFAULT_CSP_BUILDER, mode: 'enforce' }, 'N0nce=')
+    expect(h['Content-Security-Policy']).toContain("'nonce-N0nce='")
+    expect(h['Content-Security-Policy']).not.toContain('unsafe-eval')
+    expect(h['Content-Security-Policy-Report-Only']).toBeUndefined()
+  })
+  it('admin pages never get it', () => {
+    expect(securityHeaders(enabled, '/admin/x', DEFAULT_CSP_BUILDER, 'N0nce=')['Content-Security-Policy-Report-Only']).toBeUndefined()
+  })
+  it('a site with no saved row gets the default, a saved off stays off', async () => {
+    const { readConfig } = await import('@/features/security/cspBuilderStore')
+    const mk = (rows: unknown[]) => ({ prepare: () => ({ all: async () => ({ results: rows }), bind: () => ({ all: async () => ({ results: rows }), run: async () => ({}) }) }) })
+    expect((await readConfig(mk([]) as never)).mode).toBe('report-only')
+    expect((await readConfig(mk([]) as never)).scriptNonce).toBe(true)
+    expect((await readConfig(mk([{ config: '{"mode":"off"}' }]) as never)).mode).toBe('off')
   })
 })
