@@ -213,6 +213,18 @@ describe('inbound webhooks', () => {
     expect(h.created).toHaveLength(1)
   })
 
+  it('answers a replay of the same signature with a new key as a duplicate', async () => {
+    const h = harness()
+    const body = payloadOf({ title: 'Replay' })
+    const signature = await signed(body)
+    expect((await h.send(body, { key: 'k-1', signature })).body).toEqual({ status: 'created' })
+    expect(await h.send(body, { key: 'k-2', signature })).toEqual({
+      status: 200,
+      body: { status: 'duplicate' },
+    })
+    expect(h.created).toHaveLength(1)
+  })
+
   it('lets a failed key be sent again and runs it then', async () => {
     const h = harness({}, true)
     const body = payloadOf({ title: 'Retry me' })
