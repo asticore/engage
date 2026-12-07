@@ -4,6 +4,7 @@
  * while the bytes arrive. Drive import covers files shared as "anyone with the link"; it asks for no Google sign-in.
  */
 import { isPrivateHostname } from '@/features/media/stock'
+import { checkDeliveryTarget } from '@/features/webhooks/outbound'
 
 export class ImportError extends Error {
   constructor(message: string, public status: number) {
@@ -63,10 +64,21 @@ const decodeURIComponentSafe = (v: string): string => {
 
 const REDIRECTS = new Set([301, 302, 303, 307, 308])
 
+/** A public name can point at a private address, so the real fetch resolves the host first (same check as outbound webhooks). A test double skips it. */
+async function assertPublicTarget(url: URL, live: boolean): Promise<void> {
+  if (!live) return
+  const check = await checkDeliveryTarget(url.href)
+  if (check.ok) return
+  const permanent = 'permanent' in check && check.permanent
+  throw new ImportError(permanent ? 'That address is not allowed.' : 'The address could not be checked. Try again shortly.', permanent ? 400 : 502)
+}
+
 export async function downloadForImport(start: URL, maxBytes: number, drive: boolean, fetchImpl: typeof fetch = fetch): Promise<{ data: Uint8Array; mimeType: string; filename: string }> {
   let url = start
   let response: Response | null = null
+  const live = fetchImpl === fetch
   for (let hop = 0; hop < 4; hop += 1) {
+    await assertPublicTarget(url, live)
     try {
       response = await fetchImpl(url.href, { redirect: 'manual', signal: AbortSignal.timeout(20_000), headers: { 'user-agent': 'EngageImport/1.0' } })
     } catch {

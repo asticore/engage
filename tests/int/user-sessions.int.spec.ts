@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuthDbOps, AuthUserRow } from '@/localapi/auth'
-import { hashPassword, login, logout, refreshToken, resetPassword, verifyAuth, verifyJWT } from '@/localapi/auth'
+import { hashPassword, hashResetToken, login, logout, refreshToken, resetPassword, verifyAuth, verifyJWT } from '@/localapi/auth'
 import {
   SESSION_TOUCH_INTERVAL_MS,
   coarseIp,
@@ -105,8 +105,8 @@ function makeDb(initial: Partial<AuthUserRow>[], sessions?: UserSessionStore): A
     async findByID(id: number) {
       return rows.find((r) => r.id === id) ?? null
     },
-    async findByResetToken(token: string) {
-      return token && token === db.resetToken ? rows[0] : null
+    async findByResetToken(tokenHash: string) {
+      return tokenHash && db.resetToken && tokenHash === hashResetToken(db.resetToken) ? rows[0] : null
     },
     async updateByID(id: number, data: Record<string, unknown>) {
       const idx = rows.findIndex((r) => r.id === id)

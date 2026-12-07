@@ -52,7 +52,7 @@ The video above shows Engage in action and complements the written steps below. 
 2. Click **Connect to GitHub** and authorise Cloudflare. On the authorise screen, check that the **account or organisation shown is the one you want to own the site**, and switch it if not.
 3. Fill in the form, then click **Deploy**. Leave everything as it is, with one exception: **make sure "Create private Git repository" is ticked** (Cloudflare decides the starting state of this box and a Deploy button cannot change it, so check it every time), so your site's repository stays private. Leave the other options alone.
 
-Cloudflare creates the repository on GitHub, the database and the storage bucket for you. The site's two secret keys (`ENGAGE_SECRET` and `INTERNAL_ROUTE_KEY`) are generated automatically on the first build, so there is nothing to type or keep. The first build takes a couple of minutes.
+Cloudflare creates the repository on GitHub, the database and the storage bucket for you. The site's secret keys (`ENGAGE_SECRET`, `INTERNAL_ROUTE_KEY` and the start password) are generated automatically on the first build, so there is nothing to type; only read the start password in the build log. The first build takes a couple of minutes.
 
 <!-- ![Deploy form](docs/images/step5-deploy-form.png) -->
 
@@ -66,7 +66,7 @@ Optional settings you can leave blank: `SITE_URL` (your site address; set it onc
 
 <!-- ![workers.dev](docs/images/step6-workersdev.png) -->
 
-The first visit sets up the database by itself (this can take a few seconds). The new site is blank. Go to `/admin` and sign in with the start login **`example@example.com`** / **`admin`**. You are sent straight to your profile: **change the email and password right away** (this is the super admin account and anyone who finds the site before you can use the start login). Then set up two-step sign-in. Only after those two steps do the setup questions appear. See [Keys and admin login](#keys-and-admin-login). The last question offers example pages from the Engage templates library; the one you pick is installed as your Home page, or keep the site blank.
+The first visit sets up the database by itself (this can take a few seconds). The new site is blank. Go to `/admin` and sign in with the start login **`example@example.com`** and the start password the first build printed in the Cloudflare build log (look for the line `START LOGIN`; it is shown once). You are sent straight to your profile: **change the email and password right away** (this is the super admin account and anyone who finds the site before you can use the start login). Then set up two-step sign-in. Only after those two steps do the setup questions appear. See [Keys and admin login](#keys-and-admin-login). The last question offers example pages from the Engage templates library; the one you pick is installed as your Home page, or keep the site blank.
 
 **Step 7. Use your own domain name (optional).** Your domain must be added to your Cloudflare account first (**Domains**, **Onboard a domain**, then change the nameservers at your registrar to the two Cloudflare gives you).
 
@@ -75,12 +75,13 @@ The first visit sets up the database by itself (this can take a few seconds). Th
 3. Type the domain, for example `www.example.com` or `example.com`, and click **Add domain**. Cloudflare creates the DNS record and the certificate by itself; it is usually live within a few minutes.
 4. Open **Settings**, **Variables and Secrets** and set `SITE_URL` to the new address, for example `https://www.example.com`, then save. This fixes the sitemap, `robots.txt` and the canonical links.
 5. Optional: once the custom domain works, you can turn the workers.dev address off in the same **Domains & Routes** list.
+6. Recommended: in Cloudflare open **SSL/TLS**, **Edge Certificates**, and set **Minimum TLS Version** to **TLS 1.2** (new zones default to 1.0). The app cannot set this for you; its stored Cloudflare token only has Cache Purge and Zone Read access.
 
 **Step 8. Optional: one-click updates.** To update from the admin, set `UPDATE_REPO` (your site's repository, `owner/name`) and `UPDATE_GITHUB_TOKEN` (a GitHub token limited to that repository with Contents read and write). Without them, update by retrying the build in Cloudflare.
 
 #### Keys and admin login
 
-- **Start login:** a new site has one admin, email `example@example.com` and password `admin`. Open `https://<your-site>/admin` and sign in. The admin keeps sending you to your profile until you change the email, so do that first: set your own email and a password of 12 or more characters, and save. This account is the super admin and controls the whole site. The order is always: new email and password, then two-step sign-in, then the setup questions. Keep them in a password manager. Nothing is emailed and nothing is stored in Cloudflare or GitHub for you.
+- **Start login:** a new site has one admin, email `example@example.com`. Its password is random and is printed once in the Cloudflare build log (the line starts `START LOGIN`) and stored as the `START_ADMIN_PASSWORD` secret. Lost it? Run the reset script below. Open `https://<your-site>/admin` and sign in. The admin keeps sending you to your profile until you change the email, so do that first: set your own email and a password of 12 or more characters, and save. This account is the super admin and controls the whole site. The order is always: new email and password, then two-step sign-in, then the setup questions. Keep them in a password manager. Nothing is emailed and nothing is stored in Cloudflare or GitHub for you.
 
   <!-- ![First login](docs/images/step7-first-login.png) -->
 - **Lost the password or forgot which email you used?** Use the **reset script**. It is a small file called `scripts/reset-admin.mjs` inside **your site's GitHub repository** (the one the Deploy button created). You run it on your own computer, in a terminal opened in a copy of that repository:
@@ -98,7 +99,7 @@ The first visit sets up the database by itself (this can take a few seconds). Th
   A reset signs that admin out everywhere and clears any lock. Sign in at `/admin` and change the password on your profile. If email sending is set up, the **Forgot password** link on the sign-in page also works.
 
   <!-- ![Reset script](docs/images/reset-script.png) -->
-- **`ENGAGE_SECRET`** signs sessions and encrypts secret settings. **`INTERNAL_ROUTE_KEY`** guards the internal maintenance routes. Both are generated for you on the first build and stored as Worker secrets, so you never type them. Cloudflare never shows a secret again after it is saved; to use your own value, set it under **Settings**, **Variables and Secrets**. Do not change `ENGAGE_SECRET` on a live site: everyone is signed out and encrypted settings stop reading.
+- **`ENGAGE_SECRET`** signs sessions and encrypts secret settings. **`INTERNAL_ROUTE_KEY`** guards the internal maintenance routes. **`START_ADMIN_PASSWORD`** is the first admin's password, printed once in the build log. All three are generated for you on the first build and stored as Worker secrets, so you never type them. Cloudflare never shows a secret again after it is saved; to use your own value, set it under **Settings**, **Variables and Secrets**. Do not change `ENGAGE_SECRET` on a live site: everyone is signed out and encrypted settings stop reading.
 - **Optional keys:** `STRIPE_*` (Shop only), `UPDATE_REPO` and `UPDATE_GITHUB_TOKEN` (one-click updates), `ENGAGE_SOURCE_TOKEN` (only if the source repository is private).
 
 Something failed? The most common causes: R2 not activated (step 2), Workers Paid not turned on (step 3), the wrong GitHub account chosen on the authorise screen (step 5).
@@ -177,6 +178,7 @@ Wrangler creates local emulated D1 and R2 bindings automatically — no connecti
 | `SITE_URL` | for prod | Used by `sitemap.xml`, `robots.txt` and canonical/OG URLs. |
 | `STRIPE_*` | shop only | Leave blank to deploy with the Shop feature off. |
 | `INTERNAL_ROUTE_KEY` | recommended | Guards the four internal maintenance routes (`/api/internal-migrate`, `/api/internal-seed`, `/api/internal-backup-run`, `/api/internal-backup-restore`). Not a hard security boundary — none of those routes can drop or modify data — but worth setting so a stray request can't run up unbounded D1 work. If unset, every internal route refuses all requests. Generate with `openssl rand -hex 32`. |
+| `START_ADMIN_PASSWORD` | generated | The first admin's password (`example@example.com`). The installer build makes a random one and prints it once in the build log. Only used when the database is empty. Without it the first admin gets a random password nobody knows, and `scripts/reset-admin.mjs` sets one. |
 | `ENGAGE_LOG_LEVEL` | no | `debug` \| `info` \| `warn` \| `error`. Defaults to `info` in production. |
 | `EMAIL_EVENTS_KEY` | for bounce feeds | Secret in the URL of the Postmark and Brevo bounce webhooks (`/api/email-events/<provider>?key=`). Generate with `openssl rand -hex 24`. Without it those routes refuse every post. |
 | `RESEND_WEBHOOK_SECRET`, `SENDGRID_WEBHOOK_PUBLIC_KEY`, `MAILGUN_WEBHOOK_SIGNING_KEY`, `MANDRILL_WEBHOOK_KEY` | for those feeds | The signing secret or key each provider shows for its webhook. The route checks every post against it. Amazon SES needs none (SNS signs its messages). Cloudflare Email has no bounce feed. |
@@ -402,4 +404,4 @@ Brand marks live in `src/components/branding/`, and the browser-tab identity (ti
 - **`"version": "latest"` is read only when a build runs.** A build runs when the admin clicks Update or someone retries the build in Cloudflare. A pinned version stays put.
 - **Token needed.** One-click update needs a fine-grained GitHub token for the install repo (Contents read and write), pasted once in the popup. Without it, retry the build in Cloudflare by hand. To create it: GitHub, Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token. Name it, set an expiry, Resource owner your account or organisation, Repository access **Only select repositories** and pick only the install repo, Repository permissions **Contents: Read and write** and nothing else. Generate, copy it once, paste it in the popup. The repository field can stay blank when the token reaches only one repository. The same steps show in the popup under "How to create the token".
 - **Static-only releases** (admin assets, builder scripts, Spark, Shine) reach every site with no click.
-- **Start login.** A fresh install signs in with `example@example.com` / `admin`. A popup then asks for the owner's own email and a new password together, before two-step setup and the site questions. Username and email, and Change password, are separate dropdowns on the profile.
+- **Start login.** A fresh install signs in with `example@example.com` and the random start password from the build log (`START_ADMIN_PASSWORD`; the old public `admin` is retired). A popup then asks for the owner's own email and a new password together, before two-step setup and the site questions. Username and email, and Change password, are separate dropdowns on the profile.

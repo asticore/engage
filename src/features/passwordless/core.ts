@@ -175,10 +175,15 @@ export async function verifyCode(deps: PasswordlessDeps, email: string, code: st
     return refuse(deps, 'code', user ? Number(user.id) : undefined)
   }
 
+  // Take the try first, in one statement: parallel guesses each need their own try, so the cap holds.
+  if (deps.store.reserveAttempt && !(await deps.store.reserveAttempt(row.id, MAX_CODE_ATTEMPTS))) {
+    await dummyWork()
+    return refuse(deps, 'code', Number(user.id))
+  }
   const trimmed = code.trim()
   if (!(await checkCode(row.tokenHash, trimmed))) {
     const attempts = row.attempts + 1
-    await deps.store.setAttempts(row.id, attempts)
+    if (!deps.store.reserveAttempt) await deps.store.setAttempts(row.id, attempts)
     // The last allowed wrong try kills the code outright, so it cannot be guessed on.
     if (attempts >= MAX_CODE_ATTEMPTS) await deps.store.consume(row.id, new Date(now).toISOString())
     return refuse(deps, 'code', Number(user.id))

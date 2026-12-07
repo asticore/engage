@@ -1213,13 +1213,17 @@ export async function sendSecondFactorSms(db: AuthDbOps, args: { pendingToken: s
  * hash new password -> expire the token -> mint a session -> sign a JWT with
  * NO `exp` in the return).
  */
+/** sha256 of an emailed reset token: what the table stores and looks up. */
+export const hashResetToken = (token: string): string => crypto.createHash('sha256').update(token).digest('hex')
+
 export async function resetPassword(db: AuthDbOps, args: ResetPasswordArgs): Promise<ResetPasswordResult> {
   if (!Object.prototype.hasOwnProperty.call(args, 'token') || !Object.prototype.hasOwnProperty.call(args, 'password')) {
     throw new Error('Missing required data.')
   }
 
   const now = Date.now()
-  const row = await db.findByResetToken(args.token)
+  // The table holds only a hash of the emailed token, so a database or backup read cannot be turned into reset links.
+  const row = typeof args.token === 'string' ? await db.findByResetToken(hashResetToken(args.token)) : null
   if (!row) throw new InvalidResetToken()
 
   const { salt, hash } = hashPassword(args.password)
@@ -1264,7 +1268,7 @@ export async function forgotPassword(db: AuthDbOps, args: ForgotPasswordArgs): P
 
   const token = crypto.randomBytes(20).toString('hex')
   const resetPasswordExpiration = new Date(Date.now() + args.expirationMs).toISOString()
-  await db.updateByID(row.id, { resetPasswordToken: token, resetPasswordExpiration })
+  await db.updateByID(row.id, { resetPasswordToken: hashResetToken(token), resetPasswordExpiration })
 
   return token
 }

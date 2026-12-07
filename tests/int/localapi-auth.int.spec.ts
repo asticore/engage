@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { AuthDbOps, AuthUserRow } from '@/localapi/auth'
 import {
+  hashResetToken,
   AuthenticationError,
   forgotPassword,
   hashPassword,
@@ -219,7 +220,7 @@ describe('localapi/auth - resetPassword', () => {
   it('success path: new password verifies, old password no longer verifies, returns { user, token } with NO exp field, and does not touch loginAttempts/lockUntil', async () => {
     const db = makeFakeAuthDb([
       makeUser({
-        resetPasswordToken: 'a-valid-token',
+        resetPasswordToken: hashResetToken('a-valid-token'),
         resetPasswordExpiration: isoInFuture(30 * 60_000),
         loginAttempts: 2,
         lockUntil: null,
@@ -247,29 +248,29 @@ describe('localapi/auth - resetPassword', () => {
   })
 
   it('expires the resetPasswordToken immediately (resetPasswordExpiration moved to now) rather than clearing the token itself', async () => {
-    const db = makeFakeAuthDb([makeUser({ resetPasswordToken: 'a-valid-token', resetPasswordExpiration: isoInFuture(30 * 60_000) })])
+    const db = makeFakeAuthDb([makeUser({ resetPasswordToken: hashResetToken('a-valid-token'), resetPasswordExpiration: isoInFuture(30 * 60_000) })])
 
     const before = Date.now()
     await resetPassword(db, { token: 'a-valid-token', password: 'new-password', secret: SECRET })
 
-    expect(db.rows[0].resetPasswordToken).toBe('a-valid-token')
+    expect(db.rows[0].resetPasswordToken).toBe(hashResetToken('a-valid-token'))
     const expiresAtMs = new Date(db.rows[0].resetPasswordExpiration as string).getTime()
     expect(expiresAtMs).toBeGreaterThanOrEqual(before)
     expect(expiresAtMs).toBeLessThanOrEqual(Date.now() + 1_000)
   })
 
   it('throws InvalidResetToken for an unknown token', async () => {
-    const db = makeFakeAuthDb([makeUser({ resetPasswordToken: 'the-real-token', resetPasswordExpiration: isoInFuture(30 * 60_000) })])
+    const db = makeFakeAuthDb([makeUser({ resetPasswordToken: hashResetToken('the-real-token'), resetPasswordExpiration: isoInFuture(30 * 60_000) })])
     await expect(resetPassword(db, { token: 'wrong-token', password: 'new-password', secret: SECRET })).rejects.toBeInstanceOf(InvalidResetToken)
   })
 
   it('throws InvalidResetToken for a correct-but-expired token', async () => {
-    const db = makeFakeAuthDb([makeUser({ resetPasswordToken: 'the-real-token', resetPasswordExpiration: isoInPast(1_000) })])
+    const db = makeFakeAuthDb([makeUser({ resetPasswordToken: hashResetToken('the-real-token'), resetPasswordExpiration: isoInPast(1_000) })])
     await expect(resetPassword(db, { token: 'the-real-token', password: 'new-password', secret: SECRET })).rejects.toBeInstanceOf(InvalidResetToken)
   })
 
   it('throws when token or password is missing from the args object entirely (explicit presence check)', async () => {
-    const db = makeFakeAuthDb([makeUser({ resetPasswordToken: 'tok', resetPasswordExpiration: isoInFuture(60_000) })])
+    const db = makeFakeAuthDb([makeUser({ resetPasswordToken: hashResetToken('tok'), resetPasswordExpiration: isoInFuture(60_000) })])
     // Simulate an untyped caller (e.g. a raw API route body) omitting a key entirely.
     const badArgs = { token: 'tok' } as unknown as Parameters<typeof resetPassword>[1]
     await expect(resetPassword(db, badArgs)).rejects.toThrow('Missing required data.')
@@ -290,7 +291,7 @@ describe('localapi/auth - forgotPassword', () => {
 
     expect(typeof token).toBe('string')
     expect(token).toHaveLength(40) // randomBytes(20).toString('hex')
-    expect(db.rows[0].resetPasswordToken).toBe(token)
+    expect(db.rows[0].resetPasswordToken).toBe(hashResetToken(token as string))
     const expiresAtMs = new Date(db.rows[0].resetPasswordExpiration as string).getTime()
     expect(expiresAtMs).toBeGreaterThanOrEqual(before + expirationMs)
     expect(expiresAtMs).toBeLessThanOrEqual(Date.now() + expirationMs + 1_000)

@@ -267,6 +267,10 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Migration on the live database: `SELECT name FROM eg_migrations ORDER BY id DESC` lists `20270304_100000_webhook_redaction_inbound` at the top.
 
 #### Accounts, sign-in and security (site: magic link, email code and passkeys ON since 25 Oct; "test 2" is "Visible to signed-in accounts"; anonymous visitors see the sign-in gate, verified 25 Oct)
+- [ ] Start admin password (7 Dec 2026, Task 1): on a fresh install, read the Cloudflare build log for the `START LOGIN` line and sign in with it; the old public password `admin` must be refused. Setting `admin` as a new password from the profile screen must also be refused.
+- [ ] Cross-site admin write guard (7 Dec 2026, Task 1): from a page on another origin, POST to an `/api/admin-*` route with the admin session cookie attached (a second tab's console works). Pass = 403, "Cross-site requests are not allowed." A same-site admin save still works as before.
+- [ ] Reset-password token (7 Dec 2026, Task 1): request a reset email, click the link within its window. Pass = still works (the token is hashed before lookup, the emailed link is unchanged). An old reset link sent before this deploy must fail.
+- [ ] Permissions-Policy header (7 Dec 2026, Task 1): with the Security > Permissions Policy field left blank, load a public page and check the response header `Permissions-Policy` is present (camera, microphone, geolocation and payment limited to `self`). A site with its own value in that field still shows that value unchanged.
 - [ ] Sign-up and verify: private window, `/account/sign-up`, register a test customer, click the email link. Pass = account page opens.
 - [ ] Password sign-in: `/account/sign-in` with that customer. Pass = lands on `/account`.
 - [ ] Protected page: signed in, open `/gotcha/test-2` (content shows); private window (gate shows).

@@ -63,7 +63,7 @@ import {
   type TrustedDeviceStore,
 } from '@/features/security/trustedDevices'
 import type { AuthDbOps, AuthUserRow, EmailOtpOps, TrustedDeviceOps } from '@/localapi/auth'
-import { hashPassword, login, loginAsUser, loginWithSecondFactor, resetPassword, sendSecondFactorEmail, TwoFactorCodeError } from '@/localapi/auth'
+import { hashPassword, hashResetToken, login, loginAsUser, loginWithSecondFactor, resetPassword, sendSecondFactorEmail, TwoFactorCodeError } from '@/localapi/auth'
 import { gateTwoFactorEnforcement } from '@/localapi/rest'
 
 const SECRET = 'test-secret-do-not-use-in-prod'
@@ -687,7 +687,7 @@ describe('trusted devices at sign-in', () => {
     await loginWithSecondFactor(db, { pendingToken: first.pendingToken!, code: codes[0], secret: SECRET, client: { pendingBinding: first.pendingBinding, trustDevice: true } })
     expect(await listTrustedDevices(store, 1)).toHaveLength(1)
 
-    db.rows[0] = { ...db.rows[0], resetPasswordToken: 'reset-token', resetPasswordExpiration: new Date(Date.now() + HOUR).toISOString() } as AuthUserRow
+    db.rows[0] = { ...db.rows[0], resetPasswordToken: hashResetToken('reset-token'), resetPasswordExpiration: new Date(Date.now() + HOUR).toISOString() } as AuthUserRow
     await resetPassword(db, { token: 'reset-token', password: 'a brand new password', secret: SECRET })
     expect(await listTrustedDevices(store, 1)).toHaveLength(0)
   })
