@@ -9,6 +9,7 @@ import { getEngineSafe, sendQuoteEmail } from '@/features/quotes/service'
 import * as store from '@/features/quotes/store'
 import { loadShopCurrency } from '@/features/ecommerce/lib/shopCurrency'
 import { hitShared } from '@/features/security/rateLimit'
+import { allowAnonymousMail } from '@/features/security/recipientMailCap'
 import { getFeatureFlags } from '@/utilities/features'
 
 export const dynamic = 'force-dynamic'
@@ -65,7 +66,7 @@ export async function POST(request: Request): Promise<Response> {
       console.error('quote-request: attachments could not be stored', error)
     })
   }
-  await sendQuoteEmail(engine, 'received', saved, { to: 'customer' })
+  if (await allowAnonymousMail(saved.email, 'quote-received')) await sendQuoteEmail(engine, 'received', saved, { to: 'customer' })
   await sendQuoteEmail(engine, 'adminNew', saved, { to: 'admin' })
   return json({ ok: true, number: saved.number })
 }
