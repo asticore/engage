@@ -12,7 +12,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 21 |
 | [STY](#cat-sty) | Spark, Shine and fonts | 21 |
-| [SEC](#cat-sec) | Security, sign-in and privacy | 58 |
+| [SEC](#cat-sec) | Security, sign-in and privacy | 59 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
 | [COM](#cat-com) | Commerce and shop | 55 |
