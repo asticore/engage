@@ -479,6 +479,7 @@
 import crypto from 'crypto'
 
 import { notifySignIn } from '@/features/security/loginAlert'
+import { isBanned } from '@/features/security/userBans'
 import { requiresSecondFactor, verifySecondFactor } from '@/features/security/twoFactor'
 import {
   checkSession,
@@ -757,6 +758,8 @@ export type AuthDbOps = {
   trustedDevices?: TrustedDeviceOps
   /** Single-use pending two-step tokens. Absent: a token can be used again until it expires. */
   pendingTokens?: PendingTokenOps
+  /** The configured sign-in length in milliseconds, or null for no extra cap. Measured from the session's own start, so a refreshed token does not extend it. */
+  sessionMaxAgeMs?: () => Promise<number | null>
 }
 
 export type PendingTokenOps = { isUsed: (jti: string) => Promise<boolean>; markUsed: (jti: string, expiresAtIso: string) => Promise<void> }
@@ -797,7 +800,7 @@ export type LoginArgs = { email: string; password: string; secret: string; clien
 export type LoginResult = { user: AuthUserDoc; token?: string; exp?: number; twoFactorRequired?: boolean; pendingToken?: string; /** Random value the caller must hand the browser in a cookie; the second step must send it back. */ pendingBinding?: string; trustedDevice?: { token: string; maxAgeSeconds: number } }
 
 export type ResetPasswordArgs = { token: string; password: string; secret: string; client?: SessionClient }
-export type ResetPasswordResult = { user: AuthUserDoc; token: string }
+export type ResetPasswordResult = { user: AuthUserDoc }
 
 export type ForgotPasswordArgs = { email: string; expirationMs: number }
 
@@ -878,6 +881,7 @@ function base64UrlDecode(input: string): Buffer {
  * the same way the reference engine's `jwtSign` does (`auth/jwt.js:4-5`).
  */
 export function signJWT(claims: Record<string, unknown>, secret: string, tokenExpirationSeconds: number = TOKEN_EXPIRATION_SECONDS): { token: string; iat: number; exp: number } {
+  if (!secret) throw new Error('ENGAGE_SECRET is not set, so sign-in cannot be protected.')
   const iat = Math.floor(Date.now() / 1000)
   const exp = iat + tokenExpirationSeconds
   const header = { alg: 'HS256', typ: 'JWT' }
@@ -900,6 +904,7 @@ export function signJWT(claims: Record<string, unknown>, secret: string, tokenEx
  * expired/missing `exp` claim - ALL return `null`, never throw.
  */
 export function verifyJWT(token: string, secret: string): (Record<string, unknown> & { exp?: number }) | null {
+  if (!secret) return null
   try {
     const parts = token.split('.')
     if (parts.length !== 3) return null
@@ -1258,10 +1263,12 @@ export async function resetPassword(db: AuthDbOps, args: ResetPasswordArgs): Pro
   // The table holds only a hash of the emailed token, so a database or backup read cannot be turned into reset links.
   const row = typeof args.token === 'string' ? await db.findByResetToken(hashResetToken(args.token)) : null
   if (!row) throw new InvalidResetToken()
+  // A banned account cannot be recovered through a reset link. Only the Unban action lifts a ban.
+  if (isBanned(row, now)) throw new InvalidResetToken()
 
   const { salt, hash } = hashPassword(args.password)
-  const afterPasswordWrite = await db.updateByID(row.id, { salt, hash, resetPasswordExpiration: new Date(now).toISOString() })
-  const rowAfterPasswordWrite = afterPasswordWrite ?? { ...row, salt, hash, resetPasswordExpiration: new Date(now).toISOString() }
+  const afterPasswordWrite = await db.updateByID(row.id, { salt, hash, sessions: [], resetPasswordExpiration: new Date(now).toISOString() })
+  const rowAfterPasswordWrite = afterPasswordWrite ?? { ...row, salt, hash, sessions: [], resetPasswordExpiration: new Date(now).toISOString() }
 
   // A reset is the "I may have lost control of this account" path: every
   // tracked device is signed out before the new session is created. Quiet on
@@ -1270,12 +1277,9 @@ export async function resetPassword(db: AuthDbOps, args: ResetPasswordArgs): Pro
   // ...and every remembered device must answer the second step again.
   if (db.trustedDevices) await db.trustedDevices.revokeAll(row.id).catch((): undefined => undefined)
 
-  const { sid, row: rowAfterSession } = await mintSession(db, rowAfterPasswordWrite, now)
-  const device = await openDeviceSession(db, row.id, now, args.client)
-
-  const { token } = signJWT({ id: row.id, collection: 'users', email: row.email, sid, ...device }, args.secret, TOKEN_EXPIRATION_SECONDS)
-
-  return { user: toAuthUserDoc(rowAfterSession), token }
+  // No session is minted here. A reset proves control of the mailbox only, so the person signs in normally and
+  // meets two-step, ban, lock and single sign-on checks like any other sign-in.
+  return { user: toAuthUserDoc(rowAfterPasswordWrite) }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1378,8 +1382,15 @@ export async function verifyAuth(db: AuthDbOps, args: VerifyAuthArgs): Promise<V
   if (!row) return { user: null }
 
   const sid = decoded.sid
-  const sessionStillLive = typeof sid === 'string' && (row.sessions ?? []).some((session) => session.id === sid)
-  if (!sessionStillLive) return { user: null }
+  const session = typeof sid === 'string' ? (row.sessions ?? []).find((candidate) => candidate.id === sid) : undefined
+  if (!session) return { user: null }
+
+  // The setting is the admin panel's sign-in length, so it applies to staff only; shoppers keep the 30 day session.
+  if (db.sessionMaxAgeMs && (row.roles ?? []).some((role) => role === 'admin' || role === 'editor' || role === 'viewer')) {
+    const maxAge = await db.sessionMaxAgeMs().catch((): null => null)
+    const started = session.createdAt ? Date.parse(session.createdAt) : NaN
+    if (maxAge !== null && Number.isFinite(started) && Date.now() - started > maxAge) return { user: null }
+  }
 
   // Per-device session: only tokens that carry a `usid` are checked, and only a
   // positive "revoked / expired / unknown" answer refuses them. See userSessions.ts.
@@ -1523,6 +1534,8 @@ export async function unlockUser(db: AuthDbOps, args: UnlockArgs): Promise<boole
 
   const row = await db.findByEmail(normalizedEmail)
   if (!row) throw new AuthenticationError()
+  // A ban rides on the lock. Only the Unban action lifts it, never this call.
+  if (isBanned(row, Date.now())) throw new AuthenticationError()
 
   await db.updateByID(row.id, { loginAttempts: 0, lockUntil: null })
   return true
