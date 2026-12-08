@@ -237,12 +237,10 @@ _Batch 1 (8 Dec 2026, Claude): home page no overflow at 375 px; rest needs Matt 
 _Batch 2 (8 Dec 2026, Claude): all need Matt. D1: migration `20270306_100000_form_embeds` applied, `eg_form_embeds` has 2 rows, `eg_form_submissions` and `eg_form_drafts` are empty, `form_id` column exists._
 - [ ] Form element: New form, Design the fields, Choose existing. Pass = works; admin Forms list has no Create button.
 - [ ] Form fields panel on a Form block in the page editor (#175). Pass = fields edit in the editor.
-- [ ] Forms screens: the "Pages using this form" list shows the page (#175).
 - [ ] RSVP: an RSVP with verification on requires a verified email (#170). Settings 404 page shows (#170).
 - [ ] Legacy snippet (#213): a snippet placed before this deploy still shows its form on the other site after deploy:migrate (migration 20270306_100000_form_embeds). Pass = the form shows, and External embeds lists that embed with its old websites.
 - [ ] Embed submissions (#213): send the form through an embed, then open its submissions in Forms. Pass = the entry's Source shows the embed's name.
 - [ ] Draft-only page (#213): a page that uses a form only in an unpublished draft is listed on that form's row in Forms with the draft label. Pass = listed as a draft.
-- [ ] Form block on a page (#204): after deploy:migrate, add a Form block to a page, pick a form, save and reload. Pass = it saves with no "no such column: form_id" error.
 
 #### 12. Templates and pages (#153, #159, #169, #179)
 
