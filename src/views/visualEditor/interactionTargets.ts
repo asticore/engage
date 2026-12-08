@@ -17,7 +17,7 @@ export function collectAnchors(nodes: SectionNode[]): string[] {
   const walk = (list: SectionNode[]) => {
     for (const node of list) {
       add(node.design)
-      for (const column of node.columns || []) {
+      for (const column of Array.isArray(node.columns) ? node.columns : []) {
         add(column.design)
         walk(column.blocks || [])
       }

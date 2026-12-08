@@ -63,7 +63,7 @@ export function stripIdKeys(value: unknown): unknown {
 /** Every node in a section subtree (the section itself, its columns' blocks, and nested sections). */
 export function collectSubtree(section: SectionNode): SectionNode[] {
   const out: SectionNode[] = [section]
-  for (const column of section.columns ?? []) {
+  for (const column of Array.isArray(section.columns) ? section.columns : []) {
     for (const child of column.blocks ?? []) out.push(...collectSubtree(child as SectionNode))
   }
   return out

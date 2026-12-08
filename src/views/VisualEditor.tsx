@@ -1677,7 +1677,14 @@ export const VisualEditorView: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       })
-      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
+      if (!res.ok) {
+        // Say why the server refused, for example "Choose a form" when a Form element has none, instead of only the status.
+        const failure = (await res.clone().json().catch((): null => null)) as { errors?: Array<{ message?: string; field?: string; data?: { errors?: Array<{ message?: string; path?: string }> } }> } | null
+        const first = failure?.errors?.[0]
+        const detail = first?.data?.errors?.[0]
+        const reason = detail?.message ? `${detail.path ? `${detail.path.replace(/^blocks\.(\d+)\./, 'Element $1 > ')}: ` : ''}${detail.message}` : first?.message
+        throw new Error(reason || `${res.status} ${res.statusText}`)
+      }
 
       setSaving(publish ? 'published' : 'saved')
       setSavedAt(Date.now())

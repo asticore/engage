@@ -273,7 +273,7 @@ function collectAnchorIds(nodes: SectionNode[], into: Set<string>): void {
   for (const node of nodes) {
     const own = anchorOf(node.design)
     if (own) into.add(own)
-    for (const column of node.columns ?? []) {
+    for (const column of Array.isArray(node.columns) ? node.columns : []) {
       const colAnchor = anchorOf(column.design)
       if (colAnchor) into.add(colAnchor)
       collectAnchorIds(column.blocks ?? [], into)

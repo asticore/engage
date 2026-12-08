@@ -9,7 +9,7 @@ export function AffiliateCaptureClient(): null {
       const params = new URLSearchParams(window.location.search)
       const code = params.get('ref')
       if (!code) return
-      const key = `eg_ref_sent:${code}`
+      const key = `eg_ref_sent:${code}:${params.get('utm_source') ?? ''}:${params.get('utm_medium') ?? ''}:${params.get('utm_campaign') ?? ''}`
       if (window.sessionStorage.getItem(key)) return
       const send = (): void => {
         void fetch('/api/affiliate-visit', {

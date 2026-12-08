@@ -124,7 +124,7 @@ function AddControl({ productId, variationId, disabled, label, limits, buyerPric
           </div>
         ) : null}
         <ProductAddOns defs={addOns} values={answers} onChange={(id, value) => setAnswers((current) => ({ ...current, [id]: value }))} />
-        <QtyPriceFields qty={qty} onQty={(value) => setQty(value)} min={min} max={limits?.max ?? null} step={step} buyerPrice={named} priceText={priceText} onPriceText={setPriceText} />
+        <QtyPriceFields qty={qty} onQty={(value) => setQty(value)} onQtyBlur={() => setQty((value) => snap(value))} min={min} max={limits?.max ?? null} step={step} buyerPrice={named} priceText={priceText} onPriceText={setPriceText} />
         <button type="button" className="btn btn--primary" onClick={add} disabled={disabled || isLoading}>
           {isLoading ? t('store.addingProgress') : (label ?? t('store.addToCart'))}
         </button>
