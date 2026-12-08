@@ -44,7 +44,7 @@ export async function POST(request: Request): Promise<Response> {
     if (typeof body.pin === 'string' && body.pin.trim()) {
       const id = pinIdFromAddress(body.pin)
       if (!id) return NextResponse.json({ error: 'That is not a Pinterest pin address (https://www.pinterest.com/pin/123456789/).' }, { status: 400 })
-      const res = await fetch(pinApiUrl(id), { headers: { Authorization: `Bearer ${account.token}` }, redirect: 'error' }).catch((): null => null)
+      const res = await fetch(pinApiUrl(id), { headers: { Authorization: `Bearer ${account.token}` }, redirect: 'manual' }).catch((): null => null)
       if (!res || !res.ok) return NextResponse.json({ error: 'Pinterest did not return that pin. Check the address and that the account may see it.' }, { status: 502 })
       const image = pinImageFromApi(await res.text())
       if (!image) return NextResponse.json({ error: 'That pin has no picture to import.' }, { status: 422 })

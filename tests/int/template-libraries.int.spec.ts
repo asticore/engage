@@ -180,7 +180,7 @@ describe('loading from GitHub (mocked fetch)', () => {
     expect(result.ok && result.value.format).toBe('library')
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe('https://raw.githubusercontent.com/acme/sections/main/lib/library.json')
-    expect((init as RequestInit).redirect).toBe('error')
+    expect((init as RequestInit).redirect).toBe('manual')
   })
 
   it('falls back to an older manifest.json and maps its categories', async () => {

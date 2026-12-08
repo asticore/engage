@@ -2005,7 +2005,7 @@ export interface Post {
    * Shown on the blog archive card.
    */
   excerpt?: string | null;
-  content: {
+  content?: {
     root: {
       type: string;
       children: {
@@ -2019,7 +2019,7 @@ export interface Post {
       version: number;
     };
     [k: string]: unknown;
-  };
+  } | null;
   /**
    * Extra visually-editable sections shown below the post content (galleries, CTAs, etc).
    */

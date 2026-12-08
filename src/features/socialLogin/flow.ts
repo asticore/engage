@@ -34,7 +34,7 @@ async function timed(fetchImpl: Fetcher, url: string, init: RequestInit): Promis
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), HTTP_TIMEOUT_MS)
   try {
-    return await fetchImpl(url, { ...init, redirect: 'error', signal: controller.signal })
+    return await fetchImpl(url, { ...init, redirect: 'manual', signal: controller.signal })
   } finally {
     clearTimeout(timer)
   }

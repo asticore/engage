@@ -124,7 +124,7 @@ async function fetchBytes(request: BuiltRequest, maxBytes: number, deps: FetchDe
     const response = await fetchImpl(request.url, {
       method: 'GET',
       headers: request.headers,
-      redirect: 'error',
+      redirect: 'manual',
       signal: controller.signal,
     })
     if (!response.ok) return { ok: false, error: statusMessage(response.status, request.authed), missing: response.status === 404 }
@@ -279,7 +279,7 @@ export async function testRepoAccess(repo: TemplateRepoConfig, token: string | n
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), LIMITS.fetchTimeoutMs)
   try {
-    const response = await fetchImpl(request.url, { method: 'HEAD', headers: request.headers, redirect: 'error', signal: controller.signal })
+    const response = await fetchImpl(request.url, { method: 'HEAD', headers: request.headers, redirect: 'manual', signal: controller.signal })
     if (!response.ok) return { ok: false, error: statusMessage(response.status, request.authed) }
     return { ok: true, value: request.authed ? 'The token works and can read this repository.' : 'The repository is readable without a token.' }
   } catch {

@@ -83,7 +83,7 @@ export const Posts: CollectionConfig = {
     { name: 'tags', type: 'array', labels: { singular: 'Tag', plural: 'Tags' }, fields: [{ name: 'name', type: 'text' }], admin: { position: 'sidebar', initCollapsed: true, description: 'Public tags. Each links to /blog/tag/<tag>.' } },
     { name: 'featuredImage', type: 'upload', relationTo: 'media' },
     { name: 'excerpt', type: 'textarea', admin: { description: 'Shown on the blog archive card.' } },
-    { name: 'content', type: 'richText', required: true },
+    { name: 'content', type: 'richText', admin: { description: 'The post body. Leave empty when the post is built only from the sections below.' } },
     {
       name: 'layout',
       type: 'blocks',

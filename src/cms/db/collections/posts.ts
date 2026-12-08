@@ -6,12 +6,14 @@ import { createCollectionOps, createDraftOps, createVersionsOps } from '../gener
 import {
   postsBlockTypes,
   postsCategories,
+  postsTags,
   postsGenerated,
   posts,
   postsRels,
   postsRelsTargetColumns,
   postsVersionsBlockTypes,
   postsVersionsCategories,
+  postsVersionsTags,
   postsVersions,
   postsVersionsRels,
   postsVersionsRelsTargetColumns,
@@ -35,6 +37,7 @@ export type PostDoc = {
   publishedDate?: string | null
   author?: number | null
   categories?: PostCategory[] | null
+  tags?: Array<{ id: string; name?: string | null }> | null
   featuredImage?: number | null
   excerpt?: string | null
   content: unknown
@@ -77,7 +80,7 @@ export type PostVersion = {
 const baseOps = createCollectionOps(
   posts,
   Posts,
-  { categories: postsCategories },
+  { categories: postsCategories, tags: postsTags },
   {
     relsTable: { table: postsRels, targetColumns: postsRelsTargetColumns },
     blocksFields: { layout: { blockTypes: postsBlockTypes } },
@@ -86,7 +89,7 @@ const baseOps = createCollectionOps(
 )
 
 const versionsOps = createVersionsOps(postsVersions, postsGenerated.groupFields, {
-  arrayTables: { categories: postsVersionsCategories },
+  arrayTables: { categories: postsVersionsCategories, tags: postsVersionsTags },
   relsTable: { table: postsVersionsRels, targetColumns: postsVersionsRelsTargetColumns },
   blocksFields: { layout: { blockTypes: postsVersionsBlockTypes } },
 })
