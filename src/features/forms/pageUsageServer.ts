@@ -46,7 +46,8 @@ export async function loadFormUsage(engine: EngineLike, user: FindUser, forms: A
   for (const raw of live.docs) {
     const doc = raw as Record<string, unknown>
     const id = idOf(doc.id)
-    if (id !== undefined) liveById.set(String(id), doc)
+    // A plain read also returns pages that were never published. Only a page whose status is published has a live version.
+    if (id !== undefined && doc._status === 'published') liveById.set(String(id), doc)
   }
   const pages: PageUsePage[] = []
   for (const raw of latest.docs) {

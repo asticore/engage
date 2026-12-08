@@ -9,7 +9,7 @@
 import type { SectionColumn, SectionNode } from '@/lib/sectionTree'
 
 import type { ColumnOp } from './canvasBridge'
-import { cloneNode, getNode, updateNode, type NodePath } from './treeOps'
+import { cloneNode, getNode, uniquifyAnchors, updateNode, type NodePath } from './treeOps'
 
 export const isColumnPath = (path: NodePath | null | undefined): path is NodePath =>
   Array.isArray(path) && path.length > 0 && path.length % 2 === 0
@@ -65,11 +65,14 @@ export function applyColumnOp(blocks: SectionNode[], path: NodePath, op: ColumnO
       }
     }
     case 'duplicate': {
-      const copy: SectionColumn = {
+      const cloned: SectionColumn = {
         ...column,
         _id: makeId(),
         blocks: (column.blocks || []).map((child) => cloneNode(child, makeId)),
       }
+      // CSS ids must stay unique on the page: the copy of the column and of its blocks gets "-2" style ids.
+      const [holder] = uniquifyAnchors(blocks, [{ _id: '', columns: [cloned] } as unknown as SectionNode])
+      const copy = (holder.columns?.[0] ?? cloned) as SectionColumn
       return {
         blocks: updateColumns(blocks, ownerPath, (cols) => [...cols.slice(0, index + 1), copy, ...cols.slice(index + 1)]),
         selectedPath: at(index + 1),
