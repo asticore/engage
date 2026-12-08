@@ -30,7 +30,7 @@ Full text: [docs/future-ideas.md](future-ideas.md). Rule: ask Matt before buildi
 - **Remove or shrink the cold Next start on Workers Free (idea, Matt 7 Dec 2026).**
 
 ## Tasks
-2 open. Finished tasks live in `remaining-work-done.md`.
+3 open. Finished tasks live in `remaining-work-done.md`.
 
 ### Task 2. Live checks (Matt, with his own accounts)
 All live checks are kept whole in [docs/live-checks.md](live-checks.md) (634 unchecked items, none removed). Add a new live check there. Sections:
@@ -69,6 +69,13 @@ All live checks are kept whole in [docs/live-checks.md](live-checks.md) (634 unc
 - Activity log (closed Task 18, PR pending)
 - Next.js 16.4.6 patch (closed security upgrade)
 - Fresh-account deploy and setup script (last live check)
+
+### Task 45. Fix failing int specs on main (found 8 Dec 2026 by the access control audit, PR 899)
+`tests/int/shop-review-fixes.int.spec.ts` fails on main with 2 of 20 tests (confirmed 8 Dec 2026), not caused by PR 899.
+- [ ] 45a `5 coupons` test: `couponUsesBy(engine, code, email)` returns 0, expected 2 (paid use plus recent pending checkout by the same normalised gmail address). Line 265. Find whether the code or the test is wrong, then fix.
+- [ ] 45b `12 reviews` test: `isVerifiedOwner(engine, 'paid<tag>+z@gmail.com', ...)` returns false, expected true (a completed order from `p.aid<tag>@gmail.com` must match after email normalisation). Line 279. Check `normalizeEmail` against `isVerifiedOwner` in `src/features/ecommerce/reviewEndpoint.ts`.
+- [ ] 45c Recheck `preferences-access` (failed on main in one run, unconfirmed) and `cloudflare-worker` (needs a build first); fix or drop.
+- [ ] Add a live check if behaviour changes.
 
 ### Task 3. Manual review of every admin page, element by element
 Matt: before the live checks, go through every admin page by hand and review each element on it (not an automated crawl) to find issues. Example he gave: the left sidebar does not work the way he wants. Walk the pages in the sidebar order, in light and dark, at desktop, tablet and phone widths, as an admin and as a restricted role.
