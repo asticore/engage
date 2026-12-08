@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { authorizeMedia, parseId } from '@/features/media/access'
+import { deniedMediaIds } from '@/features/media/folderGuard'
 import { inspectUpload } from '@/features/media/fileTypes'
 import { resolveImagesBinding } from '@/features/media/imagesBinding'
 import { isCompatibleReplacement, replaceStoredMedia } from '@/features/media/library'
@@ -32,6 +33,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const engine = auth.context.engine as unknown as MediaEngine
   const doc = await loadMedia(engine, id)
   if (!doc) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  if ((await deniedMediaIds((await rawD1()) as never, auth.context.user, auth.context.isAdmin === true, [id])).length > 0) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   if (!doc.filename || !doc.mimeType) {
     return NextResponse.json({ error: 'This picture has no stored file to replace.' }, { status: 409 })
   }

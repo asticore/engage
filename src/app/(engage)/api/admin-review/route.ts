@@ -3,6 +3,7 @@ import { getAdminContext } from '@/admin/auth'
 import { handleReviewGet, handleReviewPost } from '@/features/approval/handlers'
 import { viewerFromContext } from '@/features/approval/viewer'
 import { claimDocumentWrite } from '@/features/approval/claim'
+import { assertDocAccess, docAccessDenied } from '@/features/roles/docAccess'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,6 +23,13 @@ export async function GET(request: Request): Promise<Response> {
     if (!viewer) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
     const url = new URL(request.url)
+    // A reviewer limited to their own documents may not read or review other people's.
+    const askedId = Number(url.searchParams.get('id'))
+    const askedCollection = url.searchParams.get('collection')
+    if (askedCollection && Number.isInteger(askedId) && askedId > 0) {
+      const access = await assertDocAccess(context, askedCollection, askedId, 'read')
+      if (!access.ok) return docAccessDenied(access)
+    }
     const result = await handleReviewGet({
       engine: context.engine as never,
       viewer,
@@ -42,6 +50,12 @@ export async function POST(request: Request): Promise<Response> {
     if (!viewer) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
     const body: unknown = await request.json().catch((): null => null)
+    const target = (body ?? {}) as { collection?: unknown; id?: unknown }
+    const targetId = Number(target.id)
+    if (typeof target.collection === 'string' && Number.isInteger(targetId) && targetId > 0) {
+      const access = await assertDocAccess(context, target.collection, targetId, 'read')
+      if (!access.ok) return docAccessDenied(access)
+    }
     const result = await handleReviewPost({
       engine: context.engine as never,
       viewer,

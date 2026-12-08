@@ -112,7 +112,7 @@ export async function POST(request: Request): Promise<Response> {
   for (const key of ['cf-turnstile-response', 'g-recaptcha-response']) if (typeof body[key] === 'string') form.set(key, body[key] as string)
   const challenge = await authCaptchaRefusal(engine as never, form, request.headers.get('cf-connecting-ip') ?? undefined, 'comments')
   if (challenge) return json({ error: challenge }, 400)
-  const auth = (await engine.auth({ headers: request.headers }).catch(() => ({ user: null as unknown }))) as { user: { id?: number | string; email?: string; name?: string } | null }
+  const auth = (await engine.auth({ headers: request.headers }).catch(() => ({ user: null as unknown }))) as { user: { id?: number | string; email?: string; name?: string; emailVerifiedAt?: string | null } | null }
   const user = auth.user
   const checked = validateComment({ name: user?.name ?? body.name, email: user?.email ?? body.email, content: body.content })
   if (checked.ok === false) return json({ error: checked.error }, 400)
@@ -130,7 +130,7 @@ export async function POST(request: Request): Promise<Response> {
   if (await store.isDuplicate(d1, type, id, email, content)) return json({ error: 'You already said that.' }, 409)
   const status = hitsBlockedWord(`${name} ${content}`, settings.blockedWords)
     ? 'spam'
-    : decideStatus(settings, { content, signedIn: Boolean(user), hasApprovedBefore: await store.hasApprovedBefore(d1, email) })
+    : decideStatus(settings, { content, signedIn: Boolean(user) && Boolean(user.emailVerifiedAt), hasApprovedBefore: await store.hasApprovedBefore(d1, email) })
   // The site-wide spam rules (Settings > Forms: blocked words, link limit, blocked senders) also apply to comments.
   const siteRules = status === 'spam' ? { spam: false } : checkSpamRules({ name, email, content }, await getFormSettings(engine as never).catch(() => DEFAULT_FORM_SETTINGS))
   const finalStatus = siteRules.spam ? 'spam' : status

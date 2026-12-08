@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { drizzle } from 'drizzle-orm/d1'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
-import { getAdminContext } from '@/admin/auth'
+import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { assertDocAccess, docAccessDenied } from '@/features/roles/docAccess'
 import { getSchedule, listSchedulesInRange, setSchedule } from '@/cms/db/scheduledPublishes'
 import { listReleases, relDb } from '@/features/releases/store'
@@ -52,7 +52,7 @@ async function siteZone(engine: { findGlobal: (a: never) => Promise<unknown> }):
 export async function GET(request: Request): Promise<Response> {
   try {
     const context = await getAdminContext()
-    if (!context.user) return json({ error: 'unauthorised' }, 401)
+    if (!context.user || !hasAdminPanelAccess(context.user)) return json({ error: 'unauthorised' }, 401)
     const url = new URL(request.url)
     const timeZone = await siteZone(context.engine as never)
     const { year, month } = parseMonth(url.searchParams.get('month'), new Date().toISOString(), timeZone)

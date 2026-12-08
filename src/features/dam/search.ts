@@ -80,6 +80,8 @@ export const isEmpty = (f: SearchFilters): boolean => JSON.stringify({ ...f, sor
 const likeEscape = (s: string): string => s.replace(/[\\%_]/g, (c) => `\\${c}`)
 
 export type SearchContext = {
+  /** Restricted folders this viewer may not use: files in them (and below) never match. */
+  excludeFolders?: string[]
   todayIso: string
   /** Licence expiry warning window end (today plus warn days), YYYY-MM-DD. */
   warnUntilIso: string
@@ -112,6 +114,7 @@ export function buildSearch(f: SearchFilters, ctx: SearchContext, page: number, 
     if (f.type === 'document') where.push(`(m.mime_type IS NULL OR (m.mime_type NOT LIKE 'image/%' AND m.mime_type NOT LIKE 'video/%' AND m.mime_type NOT LIKE 'audio/%'))`)
     else where.push(`m.mime_type LIKE ${bind(`${f.type}/%`)}`)
   }
+  for (const path of ctx.excludeFolders ?? []) where.push(`NOT (COALESCE(m.folder,'') = ${bind(path)} OR COALESCE(m.folder,'') LIKE ${bind(`${likeEscape(path)}/%`)} ESCAPE '\\')`)
   if (f.folder) where.push(`(m.folder = ${bind(f.folder)} OR m.folder LIKE ${bind(`${likeEscape(f.folder)}/%`)} ESCAPE '\\')`)
   if (f.collectionId && !ctx.light) where.push(`m.id IN (SELECT media_id FROM eg_media_collection_items WHERE collection_id = ${bind(f.collectionId)})`)
   if (f.tagId && ctx.tagIds && ctx.tagIds.length > 0) where.push(`m.id IN (SELECT media_id FROM eg_media_tag_links WHERE tag_id IN (${ctx.tagIds.map((id) => bind(id)).join(',')}))`)

@@ -153,7 +153,11 @@ export function resetRateLimiter(): void {
  * unidentifiable should not be an advantage.
  */
 export function clientKey(request: Request): string {
-  const headers = request.headers
+  return clientAddress(request.headers)
+}
+
+/** The same client identifier, from a bare Headers object (server components and handlers that do not hold a Request). */
+export function clientAddress(headers: Headers): string {
   // The other headers are client-controlled, so they only count outside production.
   const dev = process.env.NODE_ENV !== 'production'
   const ip =

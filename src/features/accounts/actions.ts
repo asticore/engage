@@ -266,6 +266,9 @@ async function forgotPasswordActionImpl(
 
   const guard = await guardAttempt(context.engine, 'reset', await requestAddress())
   if (!guard.allowed) return failed(tooManyAttempts(guard.retryAfterSeconds ?? 60))
+  // A second bucket per address, so spreading requests over many IPs cannot flood one mailbox.
+  const byEmail = await guardAttempt(context.engine, 'reset', `email:${text(form, 'email').trim().toLowerCase()}`)
+  if (!byEmail.allowed) return failed(tooManyAttempts(byEmail.retryAfterSeconds ?? 60))
   {
     const { authCaptchaRefusal } = await import('@/features/security/authCaptcha')
     const refused = await authCaptchaRefusal(context.engine as never, form, await requestAddress(), 'reset')
@@ -341,6 +344,8 @@ async function resendVerificationActionImpl(
 
   const guard = await guardAttempt(context.engine, 'verify', await requestAddress())
   if (!guard.allowed) return failed(tooManyAttempts(guard.retryAfterSeconds ?? 60))
+  const byEmail = await guardAttempt(context.engine, 'verify', `email:${text(form, 'email').trim().toLowerCase()}`)
+  if (!byEmail.allowed) return failed(tooManyAttempts(byEmail.retryAfterSeconds ?? 60))
 
   const origin = await siteOrigin()
   await resendVerification(
@@ -495,6 +500,9 @@ async function changeEmailActionImpl(_state: ActionState, form: FormData): Promi
   if (!result.ok) return failed(result.message ?? 'That did not work.')
 
   if (result.token) await setSessionCookie(result.token ?? '')
+  // Confirm the new address (a no-op when the site does not ask for confirmation).
+  const origin = await siteOrigin()
+  await resendVerification(context.engine, text(form, 'email'), (token) => `${origin}/account/verify-email?token=${encodeURIComponent(token)}`).catch((): void => undefined)
   revalidatePath('/account/profile')
   return succeeded(result.message)
 }

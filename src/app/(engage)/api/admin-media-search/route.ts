@@ -4,6 +4,7 @@ import { filtersFromParams } from '@/features/dam/search'
 import * as store from '@/features/dam/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { authorizeMedia } from '@/features/media/access'
+import { deniedFolders } from '@/features/media/folderGuard'
 import { pathOf } from '@/features/mediaTags/logic'
 import * as tagStore from '@/features/mediaTags/store'
 import { getFeatureFlags } from '@/utilities/features'
@@ -31,6 +32,6 @@ export async function GET(request: Request): Promise<Response> {
   const page = Math.max(1, Number(url.searchParams.get('page')) || 1)
   const pageSize = Math.min(200, Math.max(1, Number(url.searchParams.get('pageSize')) || 48))
   const today = new Date().toISOString().slice(0, 10)
-  const ctx = { todayIso: today, warnUntilIso: today, light: true, tagIds: filters.tagId && flags.mediatags ? await store.tagWithChildren(d1, filters.tagId) : undefined }
+  const ctx = { todayIso: today, warnUntilIso: today, light: true, excludeFolders: await deniedFolders(d1 as never, auth.context.user, auth.context.isAdmin === true), tagIds: filters.tagId && flags.mediatags ? await store.tagWithChildren(d1, filters.tagId) : undefined }
   return json(await store.runSearch(d1, filters, ctx, page, pageSize))
 }

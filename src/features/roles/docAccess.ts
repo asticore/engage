@@ -39,6 +39,8 @@ export async function assertDocAccess(
   if (context.isAdmin) return { ok: true }
   const user = context.user as { id?: number } | null | undefined
   const level = resolveAccess(user as never, collection as Resource, action)
+  // No grant at all on this content collection: refuse, so a feature permission alone (schedule, lock, visibility) cannot reach other people's documents.
+  if (level === false) return { ok: false, status: 403 }
   if (level !== 'own') return { ok: true }
 
   const userId = user?.id

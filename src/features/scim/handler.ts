@@ -93,7 +93,10 @@ async function usersRoute(deps: ScimDeps, orgId: string, base: string, method: s
     if (existing && isStaff(existing.roles)) return scimError(409, 'That address belongs to a staff account, which cannot be managed here.', 'uniqueness')
     const alreadyMember = existing ? await deps.org.getMember(orgId, existing.id) : null
     if (alreadyMember) return scimError(409, 'That user already exists.', 'uniqueness')
-    const id = existing ? existing.id : await deps.createCustomer(data.email, data.givenName, data.familyName)
+    // An account that already exists was not created by this organisation, and nothing proves the organisation owns the address.
+    // Linking it would add a stranger to the organisation and let the feed end their sessions, so it is refused.
+    if (existing) return scimError(409, 'An account with that address already exists. Ask the person to accept an invitation instead.', 'uniqueness')
+    const id = await deps.createCustomer(data.email, data.givenName, data.familyName)
     const active = data.active ?? true
     if (active) await provision(deps, orgId, id)
     await deps.links.upsert(orgId, id, data.externalId, active, deps.now())

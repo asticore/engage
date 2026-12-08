@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { outputMime, isRenderable, renditionFileName } from '@/features/dam/renditions'
 import * as store from '@/features/dam/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
+import { deniedMediaIds } from '@/features/media/folderGuard'
 import { authorizeMedia } from '@/features/media/access'
 import { resolveImagesBinding } from '@/features/media/imagesBinding'
 import { applySafeServingHeaders, dispositionFileName, readMediaObject } from '@/localapi/storage'
@@ -26,6 +27,7 @@ export async function GET(request: Request): Promise<Response> {
   const d1 = (await rawD1()) as never as store.D1
   const preset = (await store.listRenditions(d1)).find((r) => r.id === presetId)
   const [row] = await store.mediaRows(d1, [id])
+  if (row && (await deniedMediaIds(d1 as never, auth.context.user, auth.context.isAdmin === true, [id])).length > 0) return NextResponse.json({ error: 'File or preset not found.' }, { status: 404 })
   if (!preset || !row) return NextResponse.json({ error: 'File or preset not found.' }, { status: 404 })
   if (!isRenderable(row.mimeType)) return NextResponse.json({ error: 'Presets work on JPEG, PNG, WebP and GIF pictures.' }, { status: 415 })
   const binding = await resolveImagesBinding()

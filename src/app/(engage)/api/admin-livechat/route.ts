@@ -20,6 +20,8 @@ async function guard(request: Request, write: boolean) {
   }
   const ctx = await getAdminContext()
   if (!hasAdminPanelAccess(ctx.user)) return { response: json({ error: 'Please sign in again.' }, 401) }
+  // The built-in viewer role is read-only: replying, noting, assigning and closing chats are writes.
+  if (write && !ctx.isAdmin && !(ctx.user as { roles?: string[] } | null)?.roles?.includes('editor')) return { response: json({ error: 'Your role cannot change chats.' }, 403) }
   if (!(await getFeatureFlags()).livechat) return { response: json({ error: 'Switch Live chat on in Site Settings first.' }, 409) }
   const user = ctx.user as { id: number | string; email?: string; displayName?: string }
   return { ctx, me: { id: Number(user.id), isAdmin: ctx.isAdmin, label: user.displayName || user.email || 'Support' } }

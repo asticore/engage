@@ -111,6 +111,15 @@ export const changeEmail = async (
     return { ok: false, message: 'That email address cannot be used.' }
   }
 
+  // The new address has not been proved. Keeping the old confirmation would let a verified account claim anyone's
+  // address (and the bookings matched to it), so the flag and any pending token are cleared.
+  await engine.update({
+    collection: USERS_SLUG,
+    id: user.id,
+    data: { emailVerifiedAt: null, emailVerifyTokenHash: null, emailVerifyExpiresAt: null },
+    overrideAccess: true,
+  })
+
   const session = await signIn(engine, email, currentPassword, client)
   return {
     ok: true,

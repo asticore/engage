@@ -272,7 +272,7 @@ export const sendOwnConfirmation = async (
 }
 
 /** Customers who have not confirmed their address are held back, when the setting asks for it. */
-const verificationBlock = async (engine: Engine, userId: number | string): Promise<SignInResult | null> => {
+export const verificationBlock = async (engine: Engine, userId: number | string): Promise<SignInResult | null> => {
   if (!(await verificationRequired(engine))) return null
   const user = (await engine.findByID({
     collection: USERS_SLUG,

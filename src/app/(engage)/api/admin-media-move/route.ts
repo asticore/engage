@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 
 import { authorizeMedia } from '@/features/media/access'
 import { rawD1 } from '@/features/ecommerce/server/db'
+import { deniedMediaIds } from '@/features/media/folderGuard'
 import { userMayUse, type D1 } from '@/features/media/folderRecordsStore'
 import { sanitizeFolder } from '@/features/media/folders'
 import { mediaUpdater, parseIdList, readJsonBody, type MediaEngine } from '@/features/media/store'
@@ -25,6 +26,11 @@ export async function POST(request: Request): Promise<Response> {
 
   if (!(await userMayUse((await rawD1()) as never as D1, auth.context.user, auth.context.isAdmin, folder))) {
     return NextResponse.json({ error: 'You do not have access to that folder.' }, { status: 403 })
+  }
+
+  // A file inside a folder this person may not use cannot be moved out of it.
+  if ((await deniedMediaIds((await rawD1()) as never as D1, auth.context.user, auth.context.isAdmin, ids)).length > 0) {
+    return NextResponse.json({ error: 'You do not have access to one of those pictures.' }, { status: 403 })
   }
 
   const update = mediaUpdater(auth.context.engine as unknown as MediaEngine)

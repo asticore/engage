@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-import { getAdminContext } from '@/admin/auth'
+import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { deleteCustomElement, getCustomElement, listCustomElements, newElementId, saveCustomElement } from '@/features/customElements/store'
 import { adminRequestRefusal } from '@/features/forms/origin'
 import { audit, auditContext } from '@/features/security/auditLog'
@@ -29,7 +29,10 @@ export async function GET(request: Request): Promise<Response> {
   // The picker on a page element lists names only, for anyone who can edit pages; the code itself is administrator only.
   const g = await guard(request, false, !url.searchParams.get('options'))
   if (!g.context) return g.response
-  if (url.searchParams.get('options')) return json({ options: (await listCustomElements()).map((e) => ({ label: e.name, value: e.id })) })
+  if (url.searchParams.get('options')) {
+    if (!hasAdminPanelAccess(g.context.user)) return json({ error: 'Only staff can list custom element names.' }, 403)
+    return json({ options: (await listCustomElements()).map((e) => ({ label: e.name, value: e.id })) })
+  }
   const exportId = url.searchParams.get('export')
   if (exportId) {
     const el = await getCustomElement(exportId)

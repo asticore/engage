@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
+import { getAdminContext } from '@/admin/auth'
 import { readProductClicks } from '@/features/ecommerce/outbound'
 
 export const dynamic = 'force-dynamic'
@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 /** GET /api/admin-outbound-clicks?product=<id>&days=30 - clicks per source for one external product. Admin only. */
 export async function GET(request: Request): Promise<Response> {
   const context = await getAdminContext()
-  if (!hasAdminPanelAccess(context.user)) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  if (!context.isAdmin) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const params = new URL(request.url).searchParams
   const product = Number(params.get('product'))
   const days = Math.min(365, Math.max(1, Number(params.get('days')) || 30))

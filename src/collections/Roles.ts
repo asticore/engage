@@ -16,7 +16,7 @@ export const Roles: CollectionConfig = {
   },
   access: {
     create: ({ req }) => Boolean(req.user?.roles?.includes('admin')),
-    read: ({ req }) => Boolean(req.user && req.user.roles?.length),
+    read: ({ req }) => Boolean(req.user?.roles?.some((role) => ['admin', 'editor', 'viewer'].includes(role))),
     update: ({ req }) => Boolean(req.user?.roles?.includes('admin')),
     delete: ({ req }) => Boolean(req.user?.roles?.includes('admin')),
   },

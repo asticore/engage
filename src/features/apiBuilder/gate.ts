@@ -17,7 +17,7 @@ import { createD1EndpointStore, type EndpointStore } from './store'
  */
 
 export type Gate =
-  | { ok: true; userId: number; email: string; store: EndpointStore; settings: SecuritySettings; deps: ApiKeyDeps; owner: LiveOwner; engine: unknown }
+  | { ok: true; userId: number; email: string; isAdmin: boolean; store: EndpointStore; settings: SecuritySettings; deps: ApiKeyDeps; owner: LiveOwner; engine: unknown }
   | { ok: false; error: string }
 
 const ACTION_TO_PERMISSION: Record<'read' | 'create' | 'update' | 'delete', Action> = { read: 'read', create: 'create', update: 'update', delete: 'delete' }
@@ -57,6 +57,6 @@ export async function gate(action: keyof typeof ACTION_TO_PERMISSION): Promise<G
   }
   const store = createD1EndpointStore(async () => (await resolveD1Binding()) as unknown as D1Like)
   const owner: LiveOwner = { id: user.id, email: String(user.email ?? ''), roles: user.roles ?? [], locked: false, user }
-  return { ok: true, userId: user.id, email: String(user.email ?? ''), store, settings, deps, owner, engine: context.engine }
+  return { ok: true, userId: user.id, email: String(user.email ?? ''), isAdmin: Boolean(context.isAdmin), store, settings, deps, owner, engine: context.engine }
 }
 
