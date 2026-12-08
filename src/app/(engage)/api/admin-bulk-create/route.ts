@@ -78,7 +78,7 @@ export async function POST(request: Request): Promise<Response> {
     }
     const parsed = parseBulkInput(typeof body.text === 'string' ? body.text : '')
     const d = body.defaults ?? {}
-    const status = d.status === 'published' && (context.isAdmin || can('pages', 'publish')) ? 'published' : 'draft'
+    const status = d.status === 'published' && (context.isAdmin || can(collection, 'publish')) ? 'published' : 'draft'
     if (collection === 'pages') parsed.rows = applyBulkDefaults(parsed.rows, { parent: str(d.parent), template: str(d.template) })
     if (parsed.rows.length === 0) return json({ error: parsed.errors[0] ?? 'Nothing to create.' }, 400)
     if (body.action === 'create') {

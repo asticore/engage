@@ -30,17 +30,13 @@ describe('assertDocAccess', () => {
 
 describe('media folder guard', () => {
   const restricted = { ...blankRecord('secret'), allowedRoles: ['admin'] }
-  const rows: Record<string, unknown[]> = {
-    'SELECT * FROM eg_media_folders': [],
-  }
-  void rows
-  const d1 = (records: unknown[], media: Array<{ id: number; folder: string }>) =>
+  const d1 = (records: unknown[], media: Array<{ id: number; folder: string }>): never =>
     ({
       prepare: (sql: string) => ({
         bind: (..._args: unknown[]) => ({
           all: async () => ({ results: sql.includes('eg_media_folders') ? records : media }),
           run: async () => ({}),
-          first: async () => null,
+          first: async (): Promise<null> => null,
         }),
       }),
     }) as never

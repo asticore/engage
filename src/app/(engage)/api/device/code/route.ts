@@ -2,7 +2,7 @@ import { cleanClientName, cleanScope, MAX_PENDING, newDeviceCode, newUserCode, h
 import { countPending, deviceDb, insertDevice } from '@/features/agentAccess/deviceStore'
 import { publicOrigin } from '@/features/google/origin'
 import { adminHref } from '@/features/security/adminPath'
-import { hit } from '@/features/security/rateLimit'
+import { clientAddress, hit } from '@/features/security/rateLimit'
 import { getAdminRoot } from '@/features/security/settings'
 import { getFeatureFlags } from '@/utilities/features'
 
@@ -13,7 +13,7 @@ const headers = { 'Cache-Control': 'no-store' }
 /** POST /api/device/code { client_name, scope }: starts a device authorisation (RFC 8628). Off unless AI agent access is on. */
 export async function POST(request: Request): Promise<Response> {
   if (!(await getFeatureFlags()).agents) return new Response('Not found', { status: 404 })
-  const address = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+  const address = clientAddress(request.headers)
   if (hit(`device-code:${address}`, 10).limited) return Response.json({ error: 'slow_down' }, { status: 429, headers })
   const body = (await request.json().catch((): null => null)) as Record<string, unknown> | null
   const d1 = await deviceDb()

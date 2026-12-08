@@ -5,6 +5,7 @@ import { getEngine } from '@/lib/engine'
 import { TRUSTED_DEVICE_COOKIE, trustedTokenFromCookieHeader } from '@/features/security/trustedDevices'
 import { PENDING_BINDING_COOKIE, PENDING_BINDING_MAX_AGE_S, pendingBindingFromCookieHeader } from '@/features/security/pendingBinding'
 import { getFeatureFlags } from '@/utilities/features'
+import { clientAddress } from '@/features/security/rateLimit'
 import type { FeatureFlags } from '@/features/registry'
 import { SESSION_COOKIE, loginProtectionAuth } from '@/features/security'
 import { headersForCustomerView } from '@/features/impersonation/policy'
@@ -123,15 +124,7 @@ export const clearSessionCookie = async (): Promise<void> => {
  * fallbacks for local development. Anything unidentifiable shares one bucket,
  * because being unidentifiable should not buy a bigger allowance.
  */
-export const requestAddress = async (): Promise<string> => {
-  const incoming = await headers()
-  return (
-    incoming.get('cf-connecting-ip') ||
-    incoming.get('x-real-ip') ||
-    incoming.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    'unknown'
-  )
-}
+export const requestAddress = async (): Promise<string> => clientAddress(await headers())
 
 /** Where the site lives, for links inside emails. */
 export const siteOrigin = async (): Promise<string> => {

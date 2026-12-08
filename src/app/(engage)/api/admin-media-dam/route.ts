@@ -221,6 +221,11 @@ export async function POST(request: Request): Promise<Response> {
       const status = String(body.status) as AssetStatus
       if (!ids || !STATUSES.includes(status)) return json({ error: 'Choose files and a status.' }, 400)
       if (status === 'approved' && !isAdmin) return json({ error: 'Only an admin can approve files.' }, 403)
+      for (const mediaId of ids) {
+        const current = (await store.getAssets(d1, [mediaId])).get(mediaId) ?? store.defaultAsset(mediaId)
+        const move = canMoveStatus(current.rights.status, status, isAdmin)
+        if (move.ok === false) return json({ error: move.error }, 403)
+      }
       await store.setStatus(d1, ids, status, now)
       for (const mediaId of ids) await store.logActivity(d1, mediaId, 'status', status, userId, now)
       return json({ ok: true })

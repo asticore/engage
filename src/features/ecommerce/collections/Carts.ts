@@ -93,8 +93,33 @@ export const Carts: CollectionConfig = {
       access: { create: () => false, read: ({ req }) => !req.user, update: () => false },
       admin: { hidden: true, position: 'sidebar', readOnly: true },
     },
-    { name: 'customer', type: 'relationship', relationTo: 'users', admin: { position: 'sidebar' } },
-    { name: 'purchasedAt', type: 'date', admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } } },
+    {
+      name: 'customer',
+      type: 'relationship',
+      relationTo: 'users',
+      // Only an admin may assign a cart to a customer. A signed-in customer may set it to their own id, or leave it unchanged.
+      access: {
+        create: ({ req }) => Boolean(req.user?.roles?.includes('admin')),
+        update: ({ req, data, doc }) => {
+          if (req.user?.roles?.includes('admin')) return true
+          const next = (data as { customer?: unknown } | undefined)?.customer
+          if (next === undefined) return true
+          const relationId = (value: unknown): number | null => (typeof value === 'number' ? value : value && typeof value === 'object' && 'id' in value ? Number((value as { id: unknown }).id) : null)
+          const nextId = relationId(next)
+          return Boolean(req.user && nextId !== null && (nextId === req.user.id || nextId === relationId((doc as { customer?: unknown } | undefined)?.customer)))
+        },
+      },
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'purchasedAt',
+      type: 'date',
+      access: {
+        create: ({ req }) => Boolean(req.user?.roles?.includes('admin')),
+        update: ({ req }) => Boolean(req.user?.roles?.includes('admin')),
+      },
+      admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
+    },
     {
       name: 'status',
       type: 'select',

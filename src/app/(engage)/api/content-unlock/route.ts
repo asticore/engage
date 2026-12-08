@@ -15,14 +15,22 @@ const BRUTE_FORCE_DELAY = 400 // ms
 const GROUP_UNLOCKS_PER_MINUTE = 8
 const MAX_FAILURES = 10
 const FAILURE_WINDOW_MS = 10 * 60 * 1000
+// Per group, not per IP: a group password guessed from many addresses still hits this ceiling.
+const MAX_GROUP_FAILURES = 60
+const GROUP_FAILURE_WINDOW_MS = 60 * 60 * 1000
 
 // Counted in D1 (fixed window, shared by every isolate) with an in-memory fallback;
 // see security/rateLimit.ts hitShared.
 const WINDOW = { windowMs: FAILURE_WINDOW_MS }
+const GROUP_WINDOW = { windowMs: GROUP_FAILURE_WINDOW_MS }
 
 function failureKey(request: Request, collection: string, id: number): string {
   const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-real-ip') || 'unknown'
   return `content-unlock:${ip}|${collection}|${id}`
+}
+
+function groupFailureKey(groupId: number): string {
+  return `unlock-group:${groupId}`
 }
 
 async function isBlocked(key: string): Promise<boolean> {
@@ -31,6 +39,14 @@ async function isBlocked(key: string): Promise<boolean> {
 
 async function noteFailure(key: string): Promise<void> {
   await hitShared(key, MAX_FAILURES, WINDOW)
+}
+
+async function isGroupBlocked(groupId: number): Promise<boolean> {
+  return (await peekShared(groupFailureKey(groupId), GROUP_WINDOW)) >= MAX_GROUP_FAILURES
+}
+
+async function noteGroupFailure(groupId: number): Promise<void> {
+  await hitShared(groupFailureKey(groupId), MAX_GROUP_FAILURES, GROUP_WINDOW)
 }
 
 
@@ -74,6 +90,11 @@ async function unlockWithGroup(args: {
     return back('wrong')
   }
 
+  if (await isGroupBlocked(groupId)) {
+    await record('password-group.refused', `group rate limited (${ref})`)
+    return back('wrong')
+  }
+
   const group = await getGroup(db, groupId)
   if (!group || !groupIsUsable(group)) {
     await record('password-group.refused', `${group ? 'expired' : 'missing'} group (${ref})`)
@@ -82,6 +103,7 @@ async function unlockWithGroup(args: {
 
   if (!(await verifyPassword(password, group.hash))) {
     await noteFailure(key)
+    await noteGroupFailure(groupId)
     await record('password-group.unlock-failed', `wrong password for "${group.name}" (${ref})`)
     await new Promise((resolve) => setTimeout(resolve, BRUTE_FORCE_DELAY))
     return back('wrong')

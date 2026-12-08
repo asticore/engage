@@ -708,6 +708,8 @@ function findDeniedInWhere(where: unknown, denied: Set<string>): string | null {
 async function assertQueryableFields(entry: ReadRegistry['collections'][string], req: LocalReq, where: Where | undefined, sort: Sort | undefined): Promise<void> {
   if (!where && !sort) return
   const denied = await deniedFieldPaths(entry.config.fields as ReadFieldConfig[] | undefined, req)
+  // The implicit auth columns are not in `fields`, so they are denied here too (this runs only for a non-overrideAccess caller).
+  if (entry.config.auth) for (const key of SENSITIVE_AUTH_COLUMNS) denied.add(key)
   if (denied.size === 0) return
   const hit = findDeniedInWhere(where, denied)
   if (hit) throw new ValidationError([{ path: hit, message: 'You cannot filter by this field.' }])

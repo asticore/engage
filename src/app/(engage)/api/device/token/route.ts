@@ -1,6 +1,6 @@
 import { deviceCodeShape, GRANT_TYPE, hashDeviceCode, pollDecision } from '@/features/agentAccess/device'
 import { deviceDb, findByHash, notePoll, takeToken } from '@/features/agentAccess/deviceStore'
-import { hit } from '@/features/security/rateLimit'
+import { clientAddress, hit } from '@/features/security/rateLimit'
 import { getFeatureFlags } from '@/utilities/features'
 
 export const dynamic = 'force-dynamic'
@@ -11,7 +11,7 @@ const err = (error: string, status = 400, extra: Record<string, unknown> = {}): 
 /** POST /api/device/token { grant_type, device_code }: the polling step of device authorisation. Answers like RFC 8628. */
 export async function POST(request: Request): Promise<Response> {
   if (!(await getFeatureFlags()).agents) return new Response('Not found', { status: 404 })
-  const address = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+  const address = clientAddress(request.headers)
   if (hit(`device-token:${address}`, 120).limited) return err('slow_down', 429)
   const type = request.headers.get('content-type') ?? ''
   const raw = type.includes('application/json') ? ((await request.json().catch((): null => null)) as Record<string, unknown> | null) : Object.fromEntries(new URLSearchParams(await request.text().catch((): string => '')))

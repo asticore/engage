@@ -6,7 +6,7 @@ import { revokeQuietly } from '@/features/security/userSessions'
 import { tokenShape, scimError } from '@/features/scim/core'
 import { handleScim, type ScimDeps } from '@/features/scim/handler'
 import * as store from '@/features/scim/store'
-import { hit } from '@/features/security/rateLimit'
+import { clientAddress, hit } from '@/features/security/rateLimit'
 import { getEngine } from '@/lib/engine'
 import { getFeatureFlags } from '@/utilities/features'
 
@@ -28,7 +28,7 @@ async function handle(request: Request, ctx: { params: Promise<{ path?: string[]
   if (!(await getFeatureFlags()).sso) return reply(404, scimError(404, 'Not found.').body)
   const header = request.headers.get('authorization') ?? ''
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : ''
-  const address = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+  const address = clientAddress(request.headers)
   if (hit(`scim:${token ? token.slice(0, 12) : address}`, 300).limited) return reply(429, scimError(429, 'Too many requests.').body)
   if (!tokenShape(token)) return reply(401, scimError(401, 'A valid bearer token is required.').body)
   const orgId = await store.orgForToken(token).catch((): null => null)

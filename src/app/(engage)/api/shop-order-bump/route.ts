@@ -45,7 +45,7 @@ export async function POST(request: Request): Promise<Response> {
   const { docs: cartDocs } = await engine
     .find({ collection: 'products', where: { id: { in: productIds } }, limit: MAX_CART_PRODUCTS, depth: 0, overrideAccess: true })
     .catch((): { docs: Doc[] } => ({ docs: [] }))
-  const sources = cartDocs.filter((doc) => doc._status === 'published' && idOf(doc.orderBumpProduct) !== null)
+  const sources = (await excludeProtected('products', cartDocs)).filter((doc) => doc._status === 'published' && idOf(doc.orderBumpProduct) !== null)
   for (const source of sources) {
     const targetId = idOf(source.orderBumpProduct) as number
     if (productIds.includes(targetId) && targetId !== bumpId) continue

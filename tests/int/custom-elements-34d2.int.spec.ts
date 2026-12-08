@@ -11,7 +11,10 @@ import { resolveProductTemplate, type ProductTemplate } from '@/features/product
 
 let isAdmin = false
 let signedIn = true
-vi.mock('@/admin/auth', () => ({ getAdminContext: async () => ({ user: signedIn ? { id: 7 } : null, isAdmin }) }))
+vi.mock('@/admin/auth', () => ({
+  getAdminContext: async () => ({ user: signedIn ? { id: 7, roles: [isAdmin ? 'admin' : 'editor'] } : null, isAdmin }),
+  hasAdminPanelAccess: (user: { roles?: string[] } | null) => Boolean(user?.roles?.some((role) => ['admin', 'editor', 'viewer'].includes(role))),
+}))
 vi.mock('@/features/forms/origin', () => ({ adminRequestRefusal: (): null => null }))
 vi.mock('@/features/security/settings', () => ({ readSecuritySettingsFromD1: async (): Promise<object> => ({}) }))
 vi.mock('@/features/security/auditLog', () => ({ audit: async (): Promise<void> => undefined, auditContext: (): object => ({}) }))
