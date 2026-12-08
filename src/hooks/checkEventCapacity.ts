@@ -1,5 +1,6 @@
 import type { CollectionAfterChangeHook, CollectionBeforeChangeHook } from '@/engine'
 
+import { ValidationError } from '../localapi/operations'
 import { perPersonRefusal } from '../features/events/perPersonLimit'
 import { activeRsvps } from '../features/editScreens/rsvpStatus'
 import { guestsByTier } from '../features/editScreens/tierSales'
@@ -57,7 +58,8 @@ export const checkEventCapacity: CollectionBeforeChangeHook = async ({ data, req
 
   const { requestText } = await import('../features/uiStrings/requestText')
   const personRefusal = perPersonRefusal(event.maxPerPerson, activeRsvps(existing.docs as RsvpRow[]) as { email?: unknown; guestCount?: unknown }[], data.email, typeof data.guestCount === 'number' ? data.guestCount : 1, await requestText())
-  if (personRefusal) throw new Error(personRefusal)
+  // A refusal the visitor can act on is a 400 with the reason, not a masked 500.
+  if (personRefusal) throw new ValidationError([{ path: 'guestCount', message: personRefusal }])
   if (!hasCapacity) return data
 
   const guestsSoFar = activeRsvps(existing.docs as RsvpRow[]).reduce(
@@ -67,9 +69,9 @@ export const checkEventCapacity: CollectionBeforeChangeHook = async ({ data, req
   const incomingGuests = typeof data.guestCount === 'number' ? data.guestCount : 1
 
   if (guestsSoFar + incomingGuests > (event.capacity as number)) {
-    throw new Error(
-      `Sorry, this event is at capacity. Only ${Math.max((event.capacity as number) - guestsSoFar, 0)} spot(s) remaining.`,
-    )
+    throw new ValidationError([
+      { path: 'guestCount', message: `Sorry, this event is at capacity. Only ${Math.max((event.capacity as number) - guestsSoFar, 0)} spot(s) remaining.` },
+    ])
   }
 
   return data

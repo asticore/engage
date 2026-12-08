@@ -46,7 +46,7 @@ export function RequestForm({ kind = 'quote', productId, productTitle }: { kind?
       <label className="field">{t('store.quote.quantity')}<input className="input" type="number" min={1} value={values.quantity} onChange={set('quantity')} /></label>
       <label className="field">{kind === 'bid' ? t('store.quote.notes') : t('store.quote.details')}<textarea className="input" rows={4} required={kind !== 'bid'} value={values.details} onChange={set('details')} /></label>
       <label className="field">{t('store.quote.deadline')}<input className="input" type="date" value={values.deadline} onChange={set('deadline')} /></label>
-      <label className="field">{t('store.quote.files')}<input className="input" type="file" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 5))} /></label>
+      <label className="field">{t('store.quote.files')}<input className="input" type="file" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} /></label>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} value={values.website} onChange={set('website')} />
       {state.error ? <p role="alert" className="badge">{state.error}</p> : null}
       <button type="submit" className="btn" disabled={state.busy}>{state.busy ? t('store.quote.sending') : label}</button>
