@@ -52,9 +52,10 @@ describe('web push', () => {
   })
   it('accepts a good subscription and refuses bad ones', async () => {
     const sub = await subscriber()
-    expect(validSubscription({ endpoint: 'https://push.example.com/x', keys: sub.keys })).not.toBeNull()
+    expect(validSubscription({ endpoint: 'https://fcm.googleapis.com/fcm/send/x', keys: sub.keys })).not.toBeNull()
+    expect(validSubscription({ endpoint: 'https://push.example.com/x', keys: sub.keys })).toBeNull()
     expect(validSubscription({ endpoint: 'http://push.example.com/x', keys: sub.keys })).toBeNull()
-    expect(validSubscription({ endpoint: 'https://push.example.com/x', keys: { p256dh: 'abc', auth: sub.keys.auth } })).toBeNull()
+    expect(validSubscription({ endpoint: 'https://fcm.googleapis.com/fcm/send/x', keys: { p256dh: 'abc', auth: sub.keys.auth } })).toBeNull()
     expect(validSubscription(null)).toBeNull()
   })
   it('sends to each subscription and reports the gone ones', async () => {

@@ -91,6 +91,9 @@ export function resolveDestination(settings: BackupSettings): ResolvedDestinatio
   if (destination.provider === 'r2') {
     const accountId = (destination.accountId ?? '').trim()
     if (!accountId) missing.push('account ID')
+    else if (!/^[a-f0-9]{32}$/.test(accountId)) {
+      return { ok: false, unsupported: false, error: 'The R2 account ID must be 32 lowercase hexadecimal characters.' }
+    }
     // R2 has one region for signing purposes; the bucket's real location is not
     // part of the endpoint, so there is nothing for the operator to get wrong.
     region = 'auto'
@@ -99,6 +102,9 @@ export function resolveDestination(settings: BackupSettings): ResolvedDestinatio
   } else {
     region = (destination.region ?? '').trim()
     if (!region) missing.push('region')
+    else if (!/^[a-z0-9-]+$/.test(region) && !(destination.endpoint ?? '').trim()) {
+      return { ok: false, unsupported: false, error: 'The S3 region may only contain lowercase letters, digits and hyphens.' }
+    }
     const custom = normaliseEndpoint(destination.endpoint)
     if (custom === null) {
       return {

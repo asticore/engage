@@ -963,6 +963,37 @@ Cloudflare review of gracengatsby.com (read-only, plus minimum TLS raised from 1
 
 **Where to find it:** No UI (backend only): `src/middleware.ts`, `src/features/security/`, `src/features/backups/export/protect.ts`; CSP builder at /admin/settings/security
 
+<a id="sec-062"></a>
+#### SEC-062 · Cryptography and secrets audit fixes (7 Dec 2026)
+
+_Date: 7 Dec 2026_
+
+**White-box audit of cryptography and secrets (report: `engage/audit-5-crypto-secrets.md` in the project files; 0 Critical, 0 High, 6 Medium, 14 Low, 4 Info). The SEC-058 fixes were re-checked and hold.**
+
+Fixed in code:
+- **SES bounce webhook** (`/api/email-events/ses`): the SNS signature only proves the message came from AWS, and every AWS account shares the certificates, so anyone could post bounces for any address. The topic is now pinned: set `SES_SNS_TOPIC_ARN` to the topic's ARN or every post is refused. The certificate URL must also end in `.pem`.
+- **Installer** (`installer/scripts/install.mjs`): a missing signature file only counts as unsigned on a plain 404 (any other download error stops the install); once `RELEASE_PUBLIC_KEY` is pinned an unsigned release is refused by default (`ENGAGE_REQUIRE_SIGNED=0` opts out); both checksums are always required, so a manifest with them stripped can no longer skip the file checks.
+- **Release workflow** (`.github/workflows/release.yml`): refuses to publish an unsigned release unless the repo variable `ALLOW_UNSIGNED_RELEASE` is `1`; installs with `--frozen-lockfile`. `pnpm-lock.yaml` is now committed and no longer ignored (after changing dependencies run `pnpm install --lockfile-only` and commit it). CI keeps `--no-frozen-lockfile` so open branches do not break.
+- **Unset `ENGAGE_SECRET`**: sessions were signed with the public hash of an empty string. The auth audit round (SEC-059) now makes sign-in fail closed with an empty secret (`signJWT` and `verifyJWT` refuse it); nothing more was needed here.
+- **Retired start password** (`src/localapi/auth.ts`): `example@example.com` with password `admin` can never sign in, even on a site seeded before that password was retired. Use `scripts/reset-admin.mjs` or Forgot password.
+- **Content-password gates** (`src/features/visibility/password.ts`): new hashes use 600,000 PBKDF2 rounds; hashes with 100,000 to 2,000,000 rounds still verify using their stored count; `needsRehash` exported.
+- **Settings export** (`src/features/settingsTransfer/crypto.ts`): 600,000 rounds, the count stored in the file (`i`); older files (210,000) still open.
+- **Maintenance bypass cookie** compared in constant time.
+- **Backup destinations**: R2 account id and S3 region validated before use in a host name; the S3 canonical query uses the RFC 3986 encoder.
+- **Inbound webhooks**: the 64 KB cap now applies to the streamed body, not only `Content-Length`.
+- **Web push**: subscription endpoints must be on a known push service host.
+- **Agent access**: if today's usage cannot be counted the request is refused (was counted as zero).
+- `usingLegacyKey` renamed `internalRoutesDisabled`; `.env.example` comment corrected.
+- Tests: `tests/int/crypto-audit-5.int.spec.ts` and updates to the SES, password, internal route specs.
+
+Accepted or left open, each with its reason (open ones are in `docs/remaining-work.md`):
+- 2FA backup codes stay unsalted SHA-256: a keyed hash would stop working after `ENGAGE_SECRET` rotates, and backup codes are the way back in then; a slow hash per code costs too much Worker CPU. Needs a database copy to exploit.
+- Single `ENGAGE_SECRET` root with no key separation and no strength check: needs a versioned format (`enc:v2:`) and session migration, left open.
+- Device-code approval screen, passkey challenge reuse and counter race, placeholder passwords for social accounts, SAML transform allow-list, outbound webhook DNS rebinding, PayPal webhook age limit, GitHub Actions pinned by commit SHA: left open.
+- A retired `INTERNAL_ROUTE_KEY` value is in git history (history is not rewritten). Matt must rotate `INTERNAL_ROUTE_KEY` on every live site (live check).
+
+**Where to find it:** No UI (backend only): `src/features/email/providerSignatures.ts`, `installer/scripts/install.mjs`, `.github/workflows/release.yml`, `src/localapi/engine.ts`
+
 <a id="sec-061"></a>
 #### SEC-061 · Audit 4 API and business logic fixes (7 Dec 2026)
 
@@ -970,9 +1001,10 @@ _Date: 7 Dec 2026_
 
 **Audit 4 (API and business logic) fixes.** Found by a white-box review of REST, checkout, payments, refunds, bookings, quotes and webhooks; the report is `engage/audit-4-api-business-logic.md` in the project files. Fixed: (1) cart item routes in `src/localapi/rest.ts` (add, remove, update, clear, merge) read the cart with access checks on, and the not-found answer no longer carries the cart, so a stranger can no longer read a guest cart's secret and email by id; (2) `releaseExpiredHolds` now uses `releaseHold`, which only cancels a booking still waiting for payment, so a payment that lands first is never cancelled; (3) `/api/admin-order-refund/:id` needs `order-refunds.create`, and refunds to store credit also need `store-credits.update`, on top of `orders.update`; (4) order money fields (`amount`, `subtotal`, `discountTotal`, `shippingTotal`, `taxTotal`, `refundedTotal`, `giftCardTotal`, `storeCreditTotal`, `lineItems`, `couponLines`, `taxLines`, `shippingMethod`, `paidAt`) can only be written by an admin through the REST API, and a non-admin cannot set an unpaid order straight to processing or completed (use Mark paid); (5) the SES webhook checks the SNS topic when `SES_SNS_TOPIC_ARN` is set; (6) a bid with no product is refused; (7) REST list calls from visitors and customers are capped at 100 rows and `limit=0` or `pagination=false` no longer return the whole table; (8) `/api/users/unlock` is admin only. Tests: `localapi-rest` (cart read, unlock, limit cap) and `paid-bookings` updated; tsc clean. Left open (listed in Open now): bookings status changes and cancel race, chatbot captcha fail-open, shared rate limits on shop-quote, polls and comments, CSRF guard outside `/api/admin-*`, separate cron key, and the Low items in the report.
 
-**Setup note:** set `SES_SNS_TOPIC_ARN` (the full topic ARN) in the Worker environment to switch the topic check on; without it SES works as before.
+**Setup note:** set `SES_SNS_TOPIC_ARN` (the full topic ARN) in the Worker environment (the topic check is now always on, see SEC-062: without it every SES post is refused).
 
 **Where to find it:** No UI (backend only): `src/localapi/rest.ts`, `src/features/bookings/payment.ts`, `src/features/ecommerce/collections/Orders.ts`, `src/app/(engage)/api/admin-order-refund/[id]/route.ts`, `src/app/(engage)/api/email-events/ses/route.ts`
+<a id="sec-059"></a>
 #### SEC-059 · Auth and sessions audit fixes (8 Dec 2026)
 
 _Date: 8 Dec 2026_
@@ -4344,6 +4376,7 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 
 ### 7 Dec 2026
 
+- [SEC-062](#sec-062) Cryptography and secrets audit fixes
 - [SEC-060](#sec-060) AI and LLM audit fixes
 - [SEC-061](#sec-061) Audit 4 API and business logic fixes (cart read, booking hold race, refund permissions, order money fields, SES topic, REST limit, unlock)
 - [SEC-058](#sec-058) Task 1 closed: whole-app security audit, six rounds

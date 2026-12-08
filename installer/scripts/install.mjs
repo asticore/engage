@@ -33,7 +33,7 @@ export function sha256(buf) {
 
 // Ed25519 public key (base64 SPKI DER) that release manifests are signed with. Empty until the owner runs
 // `node scripts/release-keygen.mjs` and commits the printed key; while empty, signatures are not checked.
-// Override with ENGAGE_RELEASE_KEY (same format). ENGAGE_REQUIRE_SIGNED=1 refuses unsigned releases.
+// Override with ENGAGE_RELEASE_KEY (same format). ENGAGE_REQUIRE_SIGNED=1 refuses unsigned releases; once a key is pinned that is the default (set it to 0 to opt out).
 export const RELEASE_PUBLIC_KEY = ''
 
 /** True if sigB64 is a valid Ed25519 signature of the manifest bytes under the base64 SPKI public key. */
@@ -95,19 +95,27 @@ async function main() {
   const pinned = manifest.version
   // Sign check: the manifest carries the checksums, so signing it covers worker.js and the assets archive.
   // Fetch the signature from the pinned version so "latest" cannot mix two releases.
-  const sig = await download(repo, pinned, 'manifest.json.sig', token).catch(() => null)
+  // Only a plain "not found" means the release is unsigned. Any other failure (network, rate limit) stops the install,
+  // so an attacker who can break the download cannot strip the signature.
+  let sig = null
+  try {
+    sig = await download(repo, pinned, 'manifest.json.sig', token)
+  } catch (error) {
+    if (!/HTTP 404/.test(String(error?.message))) throw error
+  }
+  const publicKey = (process.env.ENGAGE_RELEASE_KEY || RELEASE_PUBLIC_KEY).trim()
   const signature = checkManifestSignature(manifestBytes, sig, {
-    publicKey: (process.env.ENGAGE_RELEASE_KEY || RELEASE_PUBLIC_KEY).trim(),
-    requireSigned: process.env.ENGAGE_REQUIRE_SIGNED === '1',
+    publicKey,
+    // With a key pinned, an unsigned release is refused unless the owner sets ENGAGE_REQUIRE_SIGNED=0.
+    requireSigned: process.env.ENGAGE_REQUIRE_SIGNED === '1' || (Boolean(publicKey) && process.env.ENGAGE_REQUIRE_SIGNED !== '0'),
   })
   if (signature === 'unsigned') console.warn('Warning: this release has no signature. Only checksums from the same release were checked.')
   if (signature === 'verified') console.log('Release signature verified.')
   const worker = await download(repo, pinned, manifest.assets.worker, token)
   const assets = await download(repo, pinned, manifest.assets.assetsArchive, token)
-  // A signed release must carry both checksums, otherwise stripping them would skip the file checks.
-  const mustHash = signature === 'verified'
-  if ((mustHash || manifest.assets.workerSha256) && sha256(worker) !== manifest.assets.workerSha256) throw new Error('worker.js failed its checksum.')
-  if ((mustHash || manifest.assets.assetsSha256) && sha256(assets) !== manifest.assets.assetsSha256) throw new Error('assets archive failed its checksum.')
+  // Both checksums are always required: a manifest with them stripped must not skip the file checks.
+  if (!manifest.assets.workerSha256 || sha256(worker) !== manifest.assets.workerSha256) throw new Error('worker.js failed its checksum.')
+  if (!manifest.assets.assetsSha256 || sha256(assets) !== manifest.assets.assetsSha256) throw new Error('assets archive failed its checksum.')
 
   fs.rmSync(OUT, { recursive: true, force: true })
   fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true })

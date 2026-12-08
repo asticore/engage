@@ -143,9 +143,12 @@ describe('provider signatures', () => {
     expect(isSnsUrl('https://sns.eu-west-1.amazonaws.com/SimpleNotificationService.pem')).toBe(true)
     expect(isSnsUrl('https://sns.example.com/cert.pem')).toBe(false)
     expect(isSnsUrl('http://sns.eu-west-1.amazonaws.com/x.pem')).toBe(false)
-    expect(await verifySnsMessage({ Type: 'Notification', SigningCertURL: 'https://evil.example.com/c.pem', Signature: 'x', SignatureVersion: '2' })).toBe(false)
-    expect(await verifySnsMessage({ Type: 'Notification', SigningCertURL: 'https://sns.eu-west-1.amazonaws.com/c.pem', Signature: 'x', SignatureVersion: '9' })).toBe(false)
-    expect(await verifySnsMessage({ Type: 'Other', SigningCertURL: 'https://sns.eu-west-1.amazonaws.com/c.pem', Signature: 'x', SignatureVersion: '2' })).toBe(false)
+    expect(await verifySnsMessage({ Type: 'Notification', TopicArn: 'arn:aws:sns:eu-west-1:111111111111:engage', SigningCertURL: 'https://evil.example.com/c.pem', Signature: 'x', SignatureVersion: '2' }, 'arn:aws:sns:eu-west-1:111111111111:engage')).toBe(false)
+    expect(await verifySnsMessage({ Type: 'Notification', SigningCertURL: 'https://sns.eu-west-1.amazonaws.com/c.pem', Signature: 'x', SignatureVersion: '9', TopicArn: 'arn:aws:sns:eu-west-1:111111111111:engage' }, 'arn:aws:sns:eu-west-1:111111111111:engage')).toBe(false)
+    // A well-formed message from another AWS account's topic is refused, and so is a missing pin.
+    expect(await verifySnsMessage({ Type: 'Notification', TopicArn: 'arn:aws:sns:us-east-1:222222222222:attacker', SigningCertURL: 'https://sns.eu-west-1.amazonaws.com/c.pem', Signature: 'x', SignatureVersion: '2' }, 'arn:aws:sns:eu-west-1:111111111111:engage')).toBe(false)
+    expect(await verifySnsMessage({ Type: 'Notification', TopicArn: 'arn:aws:sns:eu-west-1:111111111111:engage', SigningCertURL: 'https://sns.eu-west-1.amazonaws.com/c.pem', Signature: 'x', SignatureVersion: '2' }, '')).toBe(false)
+    expect(await verifySnsMessage({ Type: 'Other', TopicArn: 'arn:aws:sns:eu-west-1:111111111111:engage', SigningCertURL: 'https://sns.eu-west-1.amazonaws.com/c.pem', Signature: 'x', SignatureVersion: '2' }, 'arn:aws:sns:eu-west-1:111111111111:engage')).toBe(false)
   })
 })
 
