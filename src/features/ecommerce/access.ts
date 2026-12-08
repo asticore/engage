@@ -1,6 +1,6 @@
 import type { Access, FieldAccess } from '@/engine'
 
-import { can, resolveAccess, type Action } from '@/features/roles/permissions'
+import { resolveAccess, type Action } from '@/features/roles/permissions'
 
 type U = { id?: number | string; roles?: string[] } | null | undefined
 
@@ -35,5 +35,5 @@ export const shopAccess =
   ({ req }) => {
     const user = req.user as U
     if (isAdminUser(user)) return true
-    return Boolean(user) && can(user as never, resource, action, {})
+    return Boolean(user) && resolveAccess(user as never, resource, action, {}) === 'all'
   }

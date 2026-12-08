@@ -1,13 +1,13 @@
 import type { CollectionConfig } from '@/engine'
 
 import { roleAccess } from '@/access/ecommerceAccess'
-import { can } from '@/features/roles/permissions'
+import { resolveAccess } from '@/features/roles/permissions'
 
 import { reviewEndpoint } from '../reviewEndpoint'
 import { refreshRatingSummary } from '../reviewSummary'
 
-type StaffUser = Parameters<typeof can>[0]
-const isStaff = (user: unknown, action: 'read' | 'update'): boolean => can(user as StaffUser, 'product-reviews', action, {})
+type StaffUser = Parameters<typeof resolveAccess>[0]
+const isStaff = (user: unknown, action: 'read' | 'update'): boolean => resolveAccess(user as StaffUser, 'product-reviews', action, {}) === 'all'
 
 /**
  * Customer reviews. Created only through POST /api/product-reviews/submit (rate limited, honeypot,

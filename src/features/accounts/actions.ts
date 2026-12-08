@@ -495,6 +495,9 @@ async function changeEmailActionImpl(_state: ActionState, form: FormData): Promi
   if (!result.ok) return failed(result.message ?? 'That did not work.')
 
   if (result.token) await setSessionCookie(result.token ?? '')
+  // Confirm the new address (a no-op when the site does not ask for confirmation).
+  const origin = await siteOrigin()
+  await resendVerification(context.engine, text(form, 'email'), (token) => `${origin}/account/verify-email?token=${encodeURIComponent(token)}`).catch((): void => undefined)
   revalidatePath('/account/profile')
   return succeeded(result.message)
 }

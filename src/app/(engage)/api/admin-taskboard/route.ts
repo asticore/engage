@@ -45,7 +45,8 @@ export async function GET(request: Request): Promise<Response> {
   if (board) {
     Object.assign(out, await store.boardData(d1, board.id), { board, assignable: assignablePeople(board, people) })
     const cardId = Number(url.searchParams.get('card'))
-    if (Number.isInteger(cardId) && cardId > 0) out.comments = await store.listComments(d1, cardId)
+    const card = Number.isInteger(cardId) && cardId > 0 ? await store.getCard(d1, cardId) : null
+    if (card && card.boardId === board.id) out.comments = await store.listComments(d1, cardId)
   }
   return json(out)
 }

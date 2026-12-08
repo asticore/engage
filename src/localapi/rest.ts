@@ -647,7 +647,7 @@ async function handleBulkUpdate(engine: Engine, collection: string, request: Req
   for (const match of matched.docs) {
     const id = (match as { id: unknown }).id
     try {
-      const doc = await engine.update({ collection, id: id as number, data, user })
+      const doc = await engine.update({ collection, id: id as number, data, user, req: secretReq(request) as never })
       docs.push(doc)
     } catch (err) {
       errors.push({ id, message: err instanceof Error ? err.message : String(err) })
@@ -1566,6 +1566,19 @@ function withoutToken<T extends Record<string, unknown>>(body: T, request: Reque
  * admin-panel login attempt was broken by this from the moment Stage 7's
  * flip made this handler the live one, until this fix.
  */
+/**
+ * A customer who has not confirmed their address must not get a session from the generic REST sign-in either,
+ * when the site asks for confirmation (the same rule features/accounts/auth.ts applies at the storefront form).
+ * Staff and accounts with more than the customer role are never held back. Returns a 403 response, or null.
+ */
+async function verifyFirstRefusal(engine: Engine, collection: string, userId: unknown): Promise<Response | null> {
+  if (collection !== 'users' || userId === undefined || userId === null) return null
+  const { verificationBlock } = await import('@/features/accounts/auth')
+  const blocked = await verificationBlock(engine as never, userId as number | string)
+  if (!blocked) return null
+  return Response.json({ errors: [{ name: 'AuthenticationError', message: 'Verify your email first' }], needsVerification: true }, { status: 403, headers: { 'Cache-Control': 'private, no-store' } })
+}
+
 async function handleLogin(engine: Engine, collection: string, request: Request): Promise<Response> {
   const { data } = await readRequestBody(request)
   const address = stringField(data, 'email').trim().toLowerCase() || null
@@ -1610,6 +1623,8 @@ async function handleLogin(engine: Engine, collection: string, request: Request)
     if (result.pendingBinding) pendingHeaders.append('Set-Cookie', buildPendingBindingCookie(result.pendingBinding))
     return Response.json({ message: 'A two-step code is required.', twoFactorRequired: true, pendingToken: result.pendingToken }, { status: 200, headers: pendingHeaders })
   }
+  const unverified = await verifyFirstRefusal(engine, collection, result.user?.id)
+  if (unverified) return unverified
   await recordAuthEvent(engine, { action: 'login.success', collectionSlug: collection, actorId: result.user?.id ?? null, actorEmail: address }, auditContext(request))
   const headers = new Headers()
   if (result.token) headers.set('Set-Cookie', buildAuthCookie(result.token, 7200))
@@ -1670,6 +1685,8 @@ async function handleLoginSecondFactor(engine: Engine, collection: string, reque
     const method = asked === 'email' ? 'email' : asked === 'sms' ? 'sms' : 'app'
     const client = { ...sessionClient(request), trustDevice: (data as Record<string, unknown>).trustDevice === true }
     const result = await engine.loginSecondFactor({ collection, data: { pendingToken: stringField(data, 'pendingToken'), code: stringField(data, 'code'), method }, client })
+    const unverified = await verifyFirstRefusal(engine, collection, result.user.id)
+    if (unverified) return unverified
     await audit({ action: 'two-factor.verified', actorId: result.user.id, actorEmail: result.user.email, collectionSlug: collection, ...context }, settings).catch((): void => undefined)
     await recordAuthEvent(engine, { action: 'login.success', collectionSlug: collection, actorId: result.user.id, actorEmail: result.user.email, detail: 'two-step' }, context)
     const headers = new Headers()

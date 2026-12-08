@@ -24,6 +24,14 @@ export async function GET(request: Request): Promise<Response> {
     const key = new URL(request.url).searchParams.get('key') || ''
     if (!key.startsWith(UPLOAD_PREFIX) || key.includes('..') || key.includes('\0') || key.length > 300) return text('Not found', 404)
 
+    if (!context.isAdmin) {
+      // Object-level: the file must belong to an entry this user may read. Exact string match on the JSON-quoted key.
+      const { docs } = await context.engine.find({ collection: 'form-submissions', depth: 0, limit: 200, sort: '-submittedAt', user: context.user, overrideAccess: false })
+      const quoted = JSON.stringify(key)
+      const linked = (docs as Array<{ values?: unknown }>).some((doc) => JSON.stringify(doc.values ?? null).includes(quoted))
+      if (!linked) return text('Not found', 404)
+    }
+
     const bucket = await getUploadBucket()
     const object = (await bucket.get(key)) as {
       body?: ReadableStream

@@ -29,7 +29,7 @@ const fakeDb = () => ({
 
 const contextFor = (opts: { isAdmin?: boolean; can?: boolean; update?: boolean; doc?: Record<string, unknown> | null; user?: unknown } = {}) => ({
   isAdmin: opts.isAdmin ?? false,
-  user: 'user' in opts ? opts.user : { id: 1 },
+  user: 'user' in opts ? opts.user : { id: 1, roles: ['editor'] },
   can: vi.fn(() => opts.can ?? true),
   permissions: { collections: { posts: { read: true, update: opts.update ?? true }, pages: { read: true, update: true } } },
   engine: {

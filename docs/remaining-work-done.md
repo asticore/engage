@@ -972,6 +972,15 @@ _Date: 8 Dec 2026_
 
 **Where to find it:** No UI (backend only): `src/localapi/auth.ts`, `src/localapi/rest.ts`, `src/localapi/engine.ts`, `src/features/orgSso/`, `src/features/passkeys/`, `src/features/security/passwordStore.ts`
 
+<a id="sec-060"></a>
+#### SEC-060 · Access control and IDOR audit fixes (8 Dec 2026)
+
+_Date: 8 Dec 2026_
+
+**Access control and IDOR white-box audit, High and Medium fixed.** Report: `audit-2-access-control.md` in project files. Fixed: a customer can no longer write `emailVerifiedAt` or the verification token fields on their own account (they were open to `PATCH /api/users/<id>`, which unlocked other people's RSVPs and appointments); the generic REST sign-in now holds an unconfirmed customer back like the storefront form, also after the two-step code; changing the email address clears the confirmation and sends a new one; media folder limits now apply to search, zip, version download, rendition, replace, details and move-out (`src/features/media/folderGuard.ts`) and a folder rename or delete that would merge into a restricted folder is refused; SCIM no longer links an account that already exists; `assertDocAccess` refuses a user with no grant on the content collection (schedule, lock, co-edit, visibility, version delete, page tree); shop collections (coupons, gift cards, store credit, refunds, tax, shipping, reviews) need an all-documents grant, not an own-only one; bulk PATCH keeps the step-up check for granting admin; task board card comments only show for cards on the open board; form uploads need a readable submission; live chat writes need editor or admin; review actions respect own-only document access; calendar and SEO page need panel access; the content import follows redirects by hand and resolves every hop; Try it key revoke and the key list are limited to the caller unless admin. Organisation sign-in already refused unconfirmed accounts on main. Left as Low: see the report (Roles read, Media list metadata, requestAddress headers, and the rest).
+
+**Where to find it:** No UI (backend only): `src/collections/Users.ts`, `src/localapi/rest.ts`, `src/features/media/folderGuard.ts`, `src/features/roles/docAccess.ts`, `src/features/scim/handler.ts`
+
 <a id="cat-int"></a>
 ### INT: Integrations, API and webhooks
 
@@ -4322,6 +4331,7 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 
 ### 8 Dec 2026
 
+- [SEC-060](#sec-060) Access control and IDOR audit: five High and eleven Medium findings fixed
 - [SEC-059](#sec-059) Auth and sessions audit: four High and four Medium findings fixed
 
 ### 7 Dec 2026

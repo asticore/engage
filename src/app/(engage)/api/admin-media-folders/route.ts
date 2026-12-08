@@ -4,7 +4,7 @@ import { rawD1 } from '@/features/ecommerce/server/db'
 import { authorizeMedia } from '@/features/media/access'
 import { checkFolderMove, droppedPath, parentOf } from '@/features/media/folderTree'
 import { forgetPrivateCache } from '@/features/dam/access'
-import { mayUseFolder, newFolderPath, parseFolderFields } from '@/features/media/folderRecords'
+import { isLimited, mayUseFolder, movedPath, newFolderPath, parseFolderFields } from '@/features/media/folderRecords'
 import * as records from '@/features/media/folderRecordsStore'
 import { MAX_FOLDER_LENGTH, sanitizeFolder } from '@/features/media/folders'
 import { adminRequestRefusal } from '@/features/forms/origin'
@@ -100,6 +100,14 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   if (!mayUseFolder(recs, from, viewer) || !mayUseFolder(recs, to, viewer)) return NextResponse.json({ error: NO_ACCESS }, { status: 403 })
+  // Restricted folders under `from`, and under each record the move clashes with (remapRecords drops the moved one): the caller must be able to use them too.
+  const inTree = (path: string, root: string): boolean => path === root || path.startsWith(`${root}/`)
+  const clashes = recs
+    .filter((r) => inTree(r.path, from))
+    .map((r) => movedPath(r.path, from, to))
+    .filter((next): next is string => next !== null && recs.some((r) => r.path === next))
+  const touched = recs.filter((r) => isLimited(r) && (inTree(r.path, from) || clashes.some((c) => inTree(r.path, c))))
+  if (touched.some((r) => !mayUseFolder(recs, r.path, viewer))) return NextResponse.json({ error: NO_ACCESS }, { status: 403 })
   const len = from.length
   const room = MAX_FOLDER_LENGTH
   // Longest resulting path must still fit the folder limit.

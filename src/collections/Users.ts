@@ -158,18 +158,21 @@ export const Users: CollectionConfig = {
     {
       name: 'emailVerifiedAt',
       type: 'date',
+      // Written only by the server (verification, social sign-in, passwordless) with overrideAccess. A customer must never set it.
+      access: { create: () => false, update: () => false },
       admin: { description: 'When the customer confirmed their email address. Empty means not confirmed.' },
     },
     {
       // SHA-256 of the emailed token; the token itself is never stored.
       name: 'emailVerifyTokenHash',
       type: 'text',
-      access: { read: () => false },
+      access: { read: () => false, create: () => false, update: () => false },
       admin: { hidden: true, readOnly: true },
     },
     {
       name: 'emailVerifyExpiresAt',
       type: 'date',
+      access: { create: () => false, update: () => false },
       admin: { hidden: true, readOnly: true },
     },
     {

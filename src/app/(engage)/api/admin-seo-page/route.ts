@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { drizzle } from 'drizzle-orm/d1'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
 
-import { getAdminContext } from '@/admin/auth'
+import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { assertDocAccess, docAccessDenied } from '@/features/roles/docAccess'
 import { resolveDocTarget } from '@/features/pagespeed/service'
 import { isPageSpeedCollection, type PageSpeedCollection } from '@/features/pagespeed/types'
@@ -53,7 +53,7 @@ async function loadPage(url: string): Promise<{ html: string; status: number; ms
 export async function GET(request: Request): Promise<Response> {
   try {
     const context = await getAdminContext()
-    if (!context.user) return json({ error: 'unauthorised' }, 401)
+    if (!context.user || !hasAdminPanelAccess(context.user)) return json({ error: 'unauthorised' }, 401)
     const params = new URL(request.url).searchParams
     const collection = params.get('collection')
     const id = parseId(params.get('id'))
@@ -98,7 +98,7 @@ export async function GET(request: Request): Promise<Response> {
 export async function POST(request: Request): Promise<Response> {
   try {
     const context = await getAdminContext()
-    if (!context.user) return json({ error: 'unauthorised' }, 401)
+    if (!context.user || !hasAdminPanelAccess(context.user)) return json({ error: 'unauthorised' }, 401)
     const body = (await request.json().catch((): null => null)) as { collection?: unknown; id?: unknown; types?: unknown } | null
     const id = parseId(body?.id)
     if (!isPageSpeedCollection(body?.collection)) return json({ error: 'Invalid collection' }, 400)

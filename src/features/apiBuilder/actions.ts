@@ -69,12 +69,15 @@ const toKeyView = (row: ApiKeyRow, owners: Map<number, string>, now: number): Ap
   active: isActive(row, now),
 })
 
-async function keyViews(g: { deps: ApiKeyDeps }): Promise<{ keys: ApiKeyView[]; keyIds: Set<number> }> {
-  const rows = await listApiKeys(g.deps.store, 'all')
+async function keyViews(g: { deps: ApiKeyDeps; userId: number; isAdmin: boolean }): Promise<{ keys: ApiKeyView[]; keyIds: Set<number> }> {
+  const all = await listApiKeys(g.deps.store, 'all')
+  const rows = g.isAdmin ? all : all.filter((r) => r.userId === g.userId)
   const owners = new Map<number, string>()
-  for (const id of new Set(rows.map((r) => r.userId))) {
-    const owner = await g.deps.loadOwner(id)
-    if (owner) owners.set(id, owner.email)
+  if (g.isAdmin) {
+    for (const id of new Set(rows.map((r) => r.userId))) {
+      const owner = await g.deps.loadOwner(id)
+      if (owner) owners.set(id, owner.email)
+    }
   }
   const now = g.deps.now()
   const keys = rows.map((row) => toKeyView(row, owners, now))
@@ -163,7 +166,7 @@ export async function createTryItKeyAction(endpointId: number): Promise<BuilderR
 export async function revokeTryItKeyAction(keyId: number): Promise<BuilderResult> {
   const g = await gate('read')
   if (g.ok === false) return g
-  const result = await revokeApiKey(g.deps, { id: g.userId, email: g.email, isAdmin: true }, keyId)
+  const result = await revokeApiKey(g.deps, { id: g.userId, email: g.email, isAdmin: g.isAdmin }, keyId)
   return result.ok === false ? { ok: false, error: result.error } : { ok: true }
 }
 

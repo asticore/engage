@@ -7,6 +7,7 @@ import { canMoveStatus, checkRights, parseRights, STATUSES, type AssetStatus } f
 import * as store from '@/features/dam/store'
 import { adminRequestRefusal } from '@/features/forms/origin'
 import { authorizeMedia } from '@/features/media/access'
+import { deniedFolders, deniedMediaIds } from '@/features/media/folderGuard'
 import { loadMedia, parseIdList, readJsonBody, type MediaEngine } from '@/features/media/store'
 import { applySafeServingHeaders, readMediaObject, putMediaObject } from '@/localapi/storage'
 import { filtersFromParams, parseFilters, type SearchContext } from '@/features/dam/search'
@@ -41,8 +42,8 @@ async function guard(request: Request, write: boolean) {
 }
 
 /** Dates and tag ids the search builder needs, resolved once per request. */
-async function searchContext(d1: store.D1, now: Date, warnDays: number, tagId: number): Promise<SearchContext> {
-  const ctx: SearchContext = { todayIso: now.toISOString().slice(0, 10), warnUntilIso: new Date(now.getTime() + warnDays * 86_400_000).toISOString().slice(0, 10) }
+async function searchContext(d1: store.D1, now: Date, warnDays: number, tagId: number, viewer: { user: unknown; isAdmin: boolean }): Promise<SearchContext> {
+  const ctx: SearchContext = { excludeFolders: await deniedFolders(d1 as never, viewer.user, viewer.isAdmin), todayIso: now.toISOString().slice(0, 10), warnUntilIso: new Date(now.getTime() + warnDays * 86_400_000).toISOString().slice(0, 10) }
   if (tagId && (await getFeatureFlags()).mediatags) ctx.tagIds = await store.tagWithChildren(d1, tagId)
   return ctx
 }
@@ -63,12 +64,16 @@ export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url)
   const id = positive(url.searchParams.get('id'))
   const now = new Date()
+  const viewerIsAdmin = denied.context.isAdmin === true
+  const closed = async (ids: number[]): Promise<boolean> => (await deniedMediaIds(d1 as never, denied.context.user, viewerIsAdmin, ids)).length > 0
+  if (id && (await closed([id]))) return json({ error: 'File not found.' }, 404)
   const sharesFor = url.searchParams.get('shares')
   if ((sharesFor === 'file' || sharesFor === 'collection') && id) return json({ shares: await store.listShares(d1, sharesFor, id) })
   const zipIds = url.searchParams.get('zipIds')
   if (zipIds) {
     const ids = parseIdList(zipIds.split(',').map((v) => Number(v)))
     if (!ids) return json({ error: 'Choose up to 100 files.' }, 400)
+    if (await closed(ids)) return json({ error: 'None of those files could be read.' }, 404)
     const rows = await store.mediaRows(d1, ids)
     if (rows.reduce((n, r) => n + r.filesize, 0) > 100 * 1024 * 1024) return json({ error: 'A zip holds up to 100 MB. Choose fewer files.' }, 413)
     const entries: Array<{ name: string; data: Uint8Array }> = []
@@ -94,7 +99,7 @@ export async function GET(request: Request): Promise<Response> {
     const filters = filtersFromParams(url.searchParams)
     const page = Math.max(1, Number(url.searchParams.get('page')) || 1)
     const pageSize = Math.min(200, Math.max(1, Number(url.searchParams.get('pageSize')) || 48))
-    return json(await store.runSearch(d1, filters, await searchContext(d1, now, settings.expiryWarnDays, filters.tagId), page, pageSize))
+    return json(await store.runSearch(d1, filters, await searchContext(d1, now, settings.expiryWarnDays, filters.tagId, { user: denied.context.user, isAdmin: denied.context.isAdmin === true }), page, pageSize))
   }
   // A kept version's bytes, for the compare view. Served with the same safe headers as public files.
   const versionFile = positive(url.searchParams.get('versionFile'))
@@ -157,6 +162,7 @@ export async function POST(request: Request): Promise<Response> {
   const userId = positive((context.user as { id?: unknown } | null)?.id)
   const id = positive(body.id)
   const isAdmin = context.isAdmin === true
+  if (id && (await deniedMediaIds(d1 as never, context.user, isAdmin, [id])).length > 0) return json({ error: 'File not found.' }, 404)
   switch (body.action) {
     case 'saveRights': {
       if (!id) return json({ error: 'Pick a file.' }, 400)
