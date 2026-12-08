@@ -21,7 +21,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!(await verifySnsMessage(message, process.env.SES_SNS_TOPIC_ARN ?? ''))) return new Response('Signature not valid.', { status: 403 })
 
   if (message.Type === 'SubscriptionConfirmation' && isSnsUrl(message.SubscribeURL)) {
-    await fetch(message.SubscribeURL, { redirect: 'error' }).catch((): null => null)
+    await fetch(message.SubscribeURL, { redirect: 'manual' }).catch((): null => null)
     return Response.json({ ok: true, confirmed: true })
   }
   if (message.Type !== 'Notification' || typeof message.Message !== 'string') return Response.json({ ok: true, recorded: 0 })

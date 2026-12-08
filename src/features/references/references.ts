@@ -60,7 +60,7 @@ export function referenceById(id: string): ReferenceSource | null {
 
 export type ReferenceUpdate = { id: string; name: string; current: string | null; latest: string | null; outdated: boolean; error: string | null }
 
-type FetchLike = (url: string, init: { signal: AbortSignal; headers: Record<string, string>; redirect: 'error' }) => Promise<{ ok: boolean; json: () => Promise<unknown> }>
+type FetchLike = (url: string, init: { signal: AbortSignal; headers: Record<string, string>; redirect: 'manual' }) => Promise<{ ok: boolean; json: () => Promise<unknown> }>
 
 /**
  * Asks GitHub for the newest commit of each source. Fails safe: a source GitHub cannot answer for is reported with an
@@ -82,7 +82,7 @@ export async function checkReferenceUpdates(
         const res = await fetchImpl(`https://api.github.com/repos/${m[1]}/${m[2]}/commits/${encodeURIComponent(source.branch)}`, {
           signal: controller.signal,
           headers: { accept: 'application/vnd.github+json', 'user-agent': 'engage-references' },
-          redirect: 'error',
+          redirect: 'manual',
         })
         if (!res.ok) return { ...base, latest: null, outdated: false, error: 'GitHub could not be reached.' }
         const body = (await res.json()) as { sha?: unknown }

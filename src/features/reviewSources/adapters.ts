@@ -103,7 +103,7 @@ export async function fetchReviews(account: ReviewAccount, placeId: string, fetc
   const ctl = new AbortController()
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS)
   try {
-    const res = await fetchImpl(req.url, { method: 'GET', signal: ctl.signal, redirect: 'error', headers: { Accept: 'application/json', 'User-Agent': 'SiteReviews/1.0', ...req.headers } })
+    const res = await fetchImpl(req.url, { method: 'GET', signal: ctl.signal, redirect: 'manual', headers: { Accept: 'application/json', 'User-Agent': 'SiteReviews/1.0', ...req.headers } })
     if (!res.ok) throw new Error(`The provider answered with status ${res.status}`)
     const body = (await res.text()).slice(0, MAX_BYTES)
     return adapter.parse(body, SOURCE_LABEL[account.provider]).filter((r) => r.text || r.rating !== null).slice(0, 25)

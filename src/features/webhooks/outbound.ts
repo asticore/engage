@@ -87,7 +87,7 @@ export async function resolveWithDoh(
         const response = await fetcher(url, {
           headers: { accept: 'application/dns-json' },
           signal: controller.signal,
-          redirect: 'error',
+          redirect: 'manual',
         })
         if (!response.ok) throw new Error(`DNS lookup answered ${response.status}`)
         const body = (await response.json()) as {

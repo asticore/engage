@@ -163,7 +163,7 @@ export async function verifySnsMessage(message: Record<string, unknown>, expecte
     const stringToSign = names.filter((name) => message[name] !== undefined).map((name) => `${name}\n${String(message[name])}\n`).join('')
     const hash = message.SignatureVersion === '2' ? 'SHA-256' : message.SignatureVersion === '1' ? 'SHA-1' : null
     if (!hash) return false
-    const certificate = await fetch(message.SigningCertURL, { redirect: 'error' })
+    const certificate = await fetch(message.SigningCertURL, { redirect: 'manual' })
     if (!certificate.ok) return false
     const pem = await certificate.text()
     const body = pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')

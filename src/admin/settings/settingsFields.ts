@@ -35,19 +35,19 @@ const childPath = (base: string, name: string | undefined): string => (name ? (b
 /** Leaf fields only (groups, rows, tabs and collapsibles are containers). Arrays and blocks count as leaves, as in `flattenDoc`. */
 export function settingFields(fields: Field[], basePath = ''): SettingField[] {
   const out: SettingField[] = []
-  const walk = (list: Field[], base: string) => {
+  const walk = (list: Field[], base: string, parentHidden = false) => {
     for (const raw of list) {
       const field = raw as unknown as Loose
       switch (field.type) {
         case 'row':
         case 'collapsible':
-          walk(field.fields ?? [], base)
+          walk(field.fields ?? [], base, parentHidden || Boolean(field.admin?.hidden))
           continue
         case 'group':
-          walk(field.fields ?? [], childPath(base, typeof field.name === 'string' ? field.name : undefined))
+          walk(field.fields ?? [], childPath(base, typeof field.name === 'string' ? field.name : undefined), parentHidden || Boolean(field.admin?.hidden))
           continue
         case 'tabs':
-          for (const tab of field.tabs ?? []) walk(tab.fields, childPath(base, typeof tab.name === 'string' ? tab.name : undefined))
+          for (const tab of field.tabs ?? []) walk(tab.fields, childPath(base, typeof tab.name === 'string' ? tab.name : undefined), parentHidden)
           continue
         case 'ui':
           continue
@@ -61,7 +61,7 @@ export function settingFields(fields: Field[], basePath = ''): SettingField[] {
         label: typeof label === 'string' ? label : humanizeName(field.name),
         description: typeof field.admin?.description === 'string' ? field.admin.description : null,
         type: String(field.type),
-        hidden: Boolean(field.admin?.hidden),
+        hidden: parentHidden || Boolean(field.admin?.hidden),
         readOnly: Boolean(field.admin?.readOnly),
         defaultValue: hasDefault ? field.defaultValue : undefined,
         hasDefault,

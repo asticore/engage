@@ -31,7 +31,7 @@ export async function pushToAll(
           TTL: '86400',
         },
         body: body as BodyInit,
-        redirect: 'error',
+        redirect: 'manual',
       })
       if (res.ok) result.sent += 1
       else if (res.status === 404 || res.status === 410) result.removed.push(sub.endpoint)

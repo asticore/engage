@@ -254,7 +254,7 @@ export async function searchStock(
   const request = buildSearchRequest(provider, query, page, keys)
   let response: Response
   try {
-    response = await fetchImpl(request.url, { headers: request.headers, redirect: 'error' })
+    response = await fetchImpl(request.url, { headers: request.headers, redirect: 'manual' })
   } catch {
     throw new StockError('The photo library could not be reached. Try again shortly.', 502)
   }
@@ -455,7 +455,7 @@ export async function resolveImportUrl(
     case 'openverse': {
       const response = await fetchImpl(`https://api.openverse.org/v1/images/${encodeURIComponent(request.id)}/`, {
         headers: { accept: 'application/json' },
-        redirect: 'error',
+        redirect: 'manual',
       }).catch((): null => null)
       const body = response?.ok ? ((await response.json().catch((): null => null)) as { url?: unknown } | null) : null
       const url = safeHttpsUrl(body?.url)
@@ -469,7 +469,7 @@ export async function resolveImportUrl(
       if (!location) throw new StockError('Unsplash needs its download address before a picture can be imported.', 400)
       const response = await fetchImpl(location.href, {
         headers: { accept: 'application/json', authorization: `Client-ID ${key}` },
-        redirect: 'error',
+        redirect: 'manual',
       }).catch((): null => null)
       const body = response?.ok ? ((await response.json().catch((): null => null)) as { url?: unknown } | null) : null
       return validateImportUrl(safeHttpsUrl(body?.url), PROVIDER_IMAGE_HOSTS.unsplash)

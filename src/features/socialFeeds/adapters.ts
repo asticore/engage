@@ -317,7 +317,7 @@ export async function fetchPosts(account: SocialAccount, limit: number, fetchImp
   const ctl = new AbortController()
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS)
   try {
-    const res = await fetchImpl(req.url, { ...req.init, signal: ctl.signal, redirect: 'error', headers: { Accept: '*/*', 'User-Agent': 'SiteSocialFeed/1.0', ...(req.init.headers || {}) } })
+    const res = await fetchImpl(req.url, { ...req.init, signal: ctl.signal, redirect: 'manual', headers: { Accept: '*/*', 'User-Agent': 'SiteSocialFeed/1.0', ...(req.init.headers || {}) } })
     if (!res.ok) throw new Error(`The provider answered with status ${res.status}`)
     const body = (await res.text()).slice(0, MAX_BYTES)
     return adapter

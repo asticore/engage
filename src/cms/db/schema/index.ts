@@ -288,8 +288,13 @@ export const pagesVersionsRelsTargetColumns = pagesVersionsRelsGenerated.targetC
 export const postsGenerated = generateTable(Posts)
 export const posts = postsGenerated.table
 
-const [postsCategoriesField] = postsGenerated.arrayFields
-export const postsCategories = generateArrayTable(Posts.slug, postsGenerated.tableName, postsCategoriesField).table
+const postsArrayField = (name: string) => {
+  const found = postsGenerated.arrayFields.find((f) => f.name === name)
+  if (!found) throw new Error(`Posts array field ${name} not found`)
+  return found
+}
+export const postsCategories = generateArrayTable(Posts.slug, postsGenerated.tableName, postsArrayField('categories')).table
+export const postsTags = generateArrayTable(Posts.slug, postsGenerated.tableName, postsArrayField('tags')).table
 
 const [postsBlocksField] = postsGenerated.blocksFields
 const postsBlockDefs = generateBlockTables(Posts.slug, postsGenerated.tableName, postsBlocksField)
@@ -310,8 +315,13 @@ export const postsRelsTargetColumns = postsRelsGenerated.targetColumns
 export const postsVersionsGenerated = generateVersionsTable(Posts, postsGenerated.tableName)
 export const postsVersions = postsVersionsGenerated.table
 
-const [postsVersionsCategoriesField] = postsVersionsGenerated.arrayFields
-export const postsVersionsCategories = generateArrayTable(Posts.slug, postsVersionsGenerated.tableName, postsVersionsCategoriesField, true, true).table
+const postsVersionsArrayField = (name: string) => {
+  const found = postsVersionsGenerated.arrayFields.find((f) => f.name === name)
+  if (!found) throw new Error(`Posts versions array field ${name} not found`)
+  return found
+}
+export const postsVersionsCategories = generateArrayTable(Posts.slug, postsVersionsGenerated.tableName, postsVersionsArrayField('categories'), true, true).table
+export const postsVersionsTags = generateArrayTable(Posts.slug, postsVersionsGenerated.tableName, postsVersionsArrayField('tags'), true, true).table
 
 const [postsVersionsBlocksField] = postsVersionsGenerated.blocksFields
 const postsVersionsBlockDefs = generateBlockTables(Posts.slug, postsVersionsGenerated.tableName, postsVersionsBlocksField, true, true)
