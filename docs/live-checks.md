@@ -249,6 +249,8 @@ _Batch 1 (8 Dec 2026, Claude): all 4 need Matt (Cloudflare, GitHub, local clone,
 
 #### 4. Visual editor, walkthrough and setup (PR #226, 8 Nov 2026)
 
+_Batch 3 (8 Dec 2026, Claude, test page, deleted after): 4.1 passed in Chrome only (Divider drag onto canvas works); Safari still to test. 4.4 partial: Ctrl+S, Ctrl+E and Ctrl+Shift+H work; Ctrl+I and Ctrl+Shift+M not run. 4.6 partial: History lists "Added Divider"; jump-back not verified. 4.7 to 4.14 not reached (Haiku agent hit tool limits), still open.
+
 _Batch 2 (8 Dec 2026, Claude): all 14 are editor interaction or writes, none done. Dashboard opens normally with no setup prompt on the existing site._
 - [ ] Drag a card from the Elements bar onto the canvas (Chrome and Safari): it lands where the blue line shows. Templates drag too.
 - [ ] Walkthrough: a new admin account sees it once on first sign-in; Skip, then sign in on another browser: it does not show again. Sidebar Help replays it.
@@ -267,15 +269,14 @@ _Batch 2 (8 Dec 2026, Claude): all 14 are editor interaction or writes, none don
 
 #### 5. Webhooks (PR #214): needs a live site, a receiver you control and the admin
 
+_Batch 3 (8 Dec 2026, Claude, test data on gracengatsby, removed after): 5.1, 5.3 and 5.8 passed and were removed. Failed, fix needed (see `docs/live-check-fixes.md`): same Idempotency-Key returns 200 duplicate but the request log has no Duplicate row; an outgoing webhook to https://httpbin.org/post stayed "Waiting" for 8 minutes; its Test says "The address could not be checked". 5.5 to 5.7 need Matt (real booking emails, password-field form, log retention).
+
 _Batch 2 (8 Dec 2026, Claude): 5.10 passed and was removed (migration 20270304_100000_webhook_redaction_inbound is applied; newer ones sit above it). No inbound endpoints or outgoing webhooks exist yet (0 rows), so 5.1 to 5.9 need Matt to create them._
-- [ ] Inbound page: Admin > Webhooks > Inbound webhooks > New inbound endpoint. Name "Test inbound", what it does "Create a page or post", kind Page, title field `title`, status Draft, window 5 minutes, enabled. Save and copy the signing secret shown once. Send a POST with a JSON body `{"title":"Live inbound check"}`, header `Content-Type: application/json`, header `Idempotency-Key: check-1`, and header `X-Engage-Signature: t=<unix seconds>,v1=<HMAC-SHA256 hex of "<t>.<body>" with the secret>`. Pass = answer 200 `{"status":"created"}`, a draft page titled "Live inbound check" under Pages, and the request log shows Created.
 - [ ] Duplicate: send the same request again with the same Idempotency-Key. Pass = 200 `duplicate`, no second page, the log shows Duplicate.
-- [ ] Refusal: send with a wrong secret. Pass = 401, and the log shows Refused with "The signature does not match."
 - [ ] Event endpoint: make an inbound endpoint that sends the event "Content published". Subscribe an outgoing webhook to that event pointing at a receiver you control, then send a signed request. Pass = the receiver gets the event with only the fields that event allows, and the log shows Event sent.
 - [ ] Booking made: subscribe an outgoing webhook to "Booking made". Book an event RSVP on the live site, then book a form appointment slot. Pass = two deliveries arrive with event `booking.made` (source `event-rsvp`, then `appointment`), and the delivery log shows OK.
 - [ ] Redaction: subscribe a webhook to "Form submitted" and submit a form with a password-style field. Pass = the receiver got the real value, the delivery log shows `[redacted]` in its place, and Replay reports that the body was redacted and cannot be sent again.
 - [ ] Retention: choose 7 days, Save retention, then "Remove old entries now" and confirm. Pass = the confirmation shows, and deliveries older than 7 days are gone from the logs.
-- [ ] Rotate an inbound secret: rotate, then send with the old secret. Pass = 401.
 - [ ] DNS guard on real receivers: press Test on an ordinary public webhook. Pass = OK, which shows the DNS-over-HTTPS lookup works from the live Worker. Optional: point a webhook at a host name you control that resolves to 127.0.0.1. Pass = Test reports that it resolves to a private or internal network.
 
 #### 6. Accounts, sign-in and security (site: magic link, email code and passkeys ON since 25 Oct; "test 2" is "Visible to signed-in accounts"; anonymous visitors see the sign-in gate, verified 25 Oct)
@@ -360,6 +361,8 @@ _Batch 2 (8 Dec 2026, Claude): all need Matt. D1: migration `20270306_100000_for
 - [ ] Form block on a page (#204): after deploy:migrate, add a Form block to a page, pick a form, save and reload. Pass = it saves with no "no such column: form_id" error.
 
 #### 12. Templates and pages (#153, #159, #169, #179)
+
+_Batch 3 (8 Dec 2026, Claude): FAIL: Template libraries shows "Could not reach GitHub. Try again." for Engage templates (see `docs/live-check-fixes.md`). Publishing a test post failed with "content: This field is required" and Move to trash on a post did nothing (see fixes). Blog and shop still empty, so loops, pagination and add to cart still need a test post and product.
 
 _Batch 2 (8 Dec 2026, Claude): 12.4 passed and was removed. Rest need Matt. Template libraries shows "Could not reach GitHub. Try again." for "Engage templates". Blog and shop are empty so loops, pagination and add to cart cannot be tested. `/fr` shows English header labels (check if a French header is expected)._
 - [ ] Blog builder slice 2a (feat/task-2ab, d7510dc), needs a real AI key: saved prompts and brand voice save and apply; sources list appears at the end of a post and [n] citations match it; featured image match offers gallery items before upload; per-post AI limit blocks at its count.

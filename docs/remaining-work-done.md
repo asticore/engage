@@ -4388,7 +4388,7 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 
 ### 8 Dec 2026
 
-- Live checks passed on live D1 (Claude, SELECT only): `20270201_100000_error_alert_settings` (section 8), `20270128` blog builder settings (section 12), `20270304_100000_webhook_redaction_inbound` (section 5). Items removed from `docs/live-checks.md`; no code change.
+- Live checks 5.1, 5.3 and 5.8 passed on gracengatsby (inbound webhook signed POST creates a page, wrong secret refused with 401, rotated secret works; Claude, 8 Dec 2026, test data removed). Also passed on live D1 (Claude, SELECT only): `20270201_100000_error_alert_settings` (section 8), `20270128` blog builder settings (section 12), `20270304_100000_webhook_redaction_inbound` (section 5). Items removed from `docs/live-checks.md`; no code change.
 - [SEC-063](#sec-063) Access control and IDOR audit: High, Medium and most Low findings fixed
 - [SEC-059](#sec-059) Auth and sessions audit: four High and four Medium findings fixed
 

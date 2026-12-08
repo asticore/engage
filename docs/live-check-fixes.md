@@ -11,3 +11,17 @@ Seen on gracengatsby `/admin/settings/security` (50 checkboxes, most affected: "
 
 ## 2. Checkbox as button (option, needs Matt's pick)
 For long yes/no lists make each checkbox a toggle button: a pill with the label, pressed state filled with the primary tone, `role="switch"` or `aria-pressed`, whole pill clickable, wraps as a flex row of pills. Options: (a) pill button per checkbox, (b) the existing Shine `.switch` toggle at the row end (already in `shine.css`), (c) keep checkbox, only fix item 1. Recommend (b) for settings pages (clear on/off), (a) for tag-style pick lists.
+
+## 3. "Is Homepage" checkbox overlaps "Featured Image" (page create form)
+Seen on `/admin/content/pages/create` and the visual editor Page Settings (`/admin/visual-editor/collection/pages/<id>`): the "Is Homepage" label wraps to two lines and overlaps the "Featured Image" label. Same cause as item 1 (wrapper shrinks to 18 px); the fix in item 1 should cover it. Re-check after.
+
+## 4. Webhook problems (live checks 5.2, 5.4, 5.9, 8 Dec 2026)
+- 5.2: re-sending the same `Idempotency-Key` returns `200 {"status":"duplicate"}` and makes no second page, but the request log shows no Duplicate row, only the Created one. Decide: log it, or update the check text.
+- 5.4 and 5.9: an outgoing webhook to `https://httpbin.org/post` stayed "Waiting" about 8 minutes, and Test says "Test not delivered: The address could not be checked. It will be tried again." Look at the address safety check (DNS-over-HTTPS lookup from the Worker?) and the job that sends queued deliveries.
+
+## 5. Template libraries cannot reach GitHub (live check 12.2)
+Settings > Template libraries (`/admin/settings/template-libraries`) shows "Could not reach GitHub. Try again." for "Engage templates" (`github.com/asticore/engage-templates`). Reference sources shows "GitHub could not be reached" for Shine and Spark and uses fallback text. Check whether the repository is private (needs a token) or the Worker fetch is blocked, then fix or document.
+
+## 6. Blog post: publish error and trash (found during live check 12)
+- Publishing a new blog post with no body fails with "content: This field is required" even though the editor does not mark the field as required. Decide: pre-fill or mark required.
+- "Move to trash" on a draft blog post did nothing (3 tries, confirm accepted, post still listed). Pages trash works. Look at the posts bulk or row delete action.
