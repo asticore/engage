@@ -385,7 +385,8 @@ export const VisualEditorView: React.FC = () => {
           setStatus(surface.formMode ? (doc.formStatus === 'draft' ? 'draft' : 'published') : (doc._status as string) || null)
           setLocks(parseLocks(doc.locks))
           setTemplateKind(surface.slug === 'site-templates' ? doc.kind : null)
-          if (surface.kind === 'collection' && !surface.formMode) {
+          // Page settings (title, slug, SEO) belong to documents that have them. A site template has a name only, so it must not be held to a page title.
+          if (surface.kind === 'collection' && !surface.formMode && ('title' in doc || 'slug' in doc)) {
             const loaded = readPageSettings(doc)
             setPageSettings(loaded)
             setPageInitial(loaded)
