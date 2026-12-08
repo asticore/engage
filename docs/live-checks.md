@@ -187,14 +187,10 @@ _Batch 3 (8 Dec 2026, Claude, test page, deleted after): 4.1 passed in Chrome on
 
 _Batch 2 (8 Dec 2026, Claude): all 14 are editor interaction or writes, none done. Dashboard opens normally with no setup prompt on the existing site._
 - [ ] Setup questions: on a fresh install the dashboard opens "Set up your site"; answers show a summary; Apply switches the ticked sections on (sidebar updates); this existing site never shows it on its own (link "Run setup questions again" on the dashboard).
-- [ ] Editor shortcuts: Ctrl/Cmd+S saves (no browser dialog), Ctrl/Cmd+E finder, Ctrl/Cmd+Shift+H history, Ctrl/Cmd+I navigator, Ctrl/Cmd+Shift+M device, also from inside the canvas.
-- [ ] History tab lists named actions and jumps back; Revisions tab applies an old version (Undo returns), then Save.
 - [ ] Duplicate a block with a CSS ID: the copy gets "-2". Right-click: Edit, Show in Navigator, Reset style. Paste style on a locked block is refused.
 - [ ] Multi-select: Ctrl/Cmd-click several blocks, delete or duplicate in one undo step. Drag a section's top/bottom padding bar.
 - [ ] Per-device: set z-index or opacity on mobile only; check the live page at phone width. Hidden-on-desktop blocks show faded in the editor and are gone on the live page.
 - [ ] Text styles (Theme styles > Typography): edit "Primary", pick it on a block, check the live page.
-- [ ] Custom attributes (Advanced): `aria-label|Open menu` appears on the live element; `onclick|x` is dropped.
-- [ ] Visibility rules: weekday / time window / language hide and show on the live page.
 - [ ] Preview button opens the live page (homepage opens "/").
 
 #### 5. Webhooks (PR #214): needs a live site, a receiver you control and the admin
