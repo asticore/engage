@@ -33,7 +33,7 @@ Full text: [docs/future-ideas.md](future-ideas.md). Rule: ask Matt before buildi
 3 open. Finished tasks live in `remaining-work-done.md`.
 
 ### Task 2. Live checks (Matt, with his own accounts)
-All live checks are kept whole in [docs/live-checks.md](live-checks.md) (633 unchecked items; 11 passed 8 Dec 2026 and moved to the done file). Add a new live check there. Sections:
+All live checks are kept whole in [docs/live-checks.md](live-checks.md) (627 unchecked items; 17 passed 8 Dec 2026 and moved to the done file). Add a new live check there. Who does what: [docs/live-check-groups.md](live-check-groups.md). Sections:
 Numbered sections (same numbers as the headers in `docs/live-checks.md`; run in batches by number):
 - 1. Open task checks (newest first)
 - 2. Shine, reference file, tickets, pricing, badges and categories (9 Nov 2026 PR)
@@ -72,6 +72,9 @@ Numbered sections (same numbers as the headers in `docs/live-checks.md`; run in 
 - 35. Activity log (closed Task 18, PR pending)
 - 36. Next.js 16.4.6 patch (closed security upgrade)
 - 37. Fresh-account deploy and setup script (last live check)
+
+### Task 2c. Live checks that need an API or key (Matt, later)
+Matt (8 Dec 2026): set these up when ready, then Claude runs the checks that depend on them. Full list with check numbers: [docs/live-check-groups.md](live-check-groups.md) section A. Needs: an email provider; an AI key (Claude, OpenAI or Gemini); Stripe test keys and a test clock; PayPal sandbox keys; Turnstile or reCAPTCHA keys; an Akismet key; Google OAuth (Search Console, Business Profile, Places, Calendar); Meta, TikTok, Pinterest, X, LinkedIn, Slack and an OIDC test provider; Twilio; maps, weather and PageSpeed keys; carrier accounts (Sendle, Australia Post, DHL, UPS, FedEx); a GitHub token, a Cloudflare token and R2 or B2 keys; a webhook receiver URL.
 
 ### Task 2b. Live check page fixes
 Fixes the live checks showed are needed (checkbox wrapping one word per line, checkbox-as-button option): [docs/live-check-fixes.md](live-check-fixes.md). Not built yet.
