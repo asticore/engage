@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { splitCsv } from './logic'
+import { confirmInPage } from '@/admin/ui/inPageDialog'
 
 type Tag = { id: number; name: string; parentId: number | null; color: string }
 type Node = Tag & { count: number; total: number; children: Node[] }
@@ -66,7 +67,7 @@ export function MediaTagsPanel() {
         <strong>{n.name}</strong>
         <span className="text-muted">{n.count} file{n.count === 1 ? '' : 's'}{n.children.length ? `, ${n.total} with sub-tags` : ''}</span>
         <button type="button" className="btn" onClick={() => setForm({ id: n.id, name: n.name, parentId: n.parentId ?? 0, color: n.color })}>Edit</button>
-        <button type="button" className="btn" onClick={() => { if (window.confirm(`Delete tag ${n.name}? Its sub-tags move up one level and files keep existing.`)) void post({ action: 'deleteTag', id: n.id }, 'Tag deleted.') }}>Delete</button>
+        <button type="button" className="btn" onClick={() => { void confirmInPage(`Delete tag ${n.name}? Its sub-tags move up one level and files keep existing.`, { confirmLabel: 'Delete' }).then((ok) => { if (ok) void post({ action: 'deleteTag', id: n.id }, 'Tag deleted.') }) }}>Delete</button>
       </div>
       {n.children.length ? <ul className="stack" style={{ margin: 0, padding: 0 }}>{n.children.map((c) => row(c, depth + 1))}</ul> : null}
     </li>
@@ -82,14 +83,14 @@ export function MediaTagsPanel() {
         <div className="card-body stack">
           <strong>{form.id ? 'Edit tag' : 'Add a tag'}</strong>
           <div className="cluster">
-            <label className="field">Name<input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-            <label className="field">Inside
+            <label className="field"><span className="label">Name</span><input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+            <label className="field"><span className="label">Inside</span>
               <select className="input" value={form.parentId} onChange={(e) => setForm({ ...form, parentId: Number(e.target.value) })}>
                 <option value={0}>Top level</option>
                 {tags.filter((t) => t.id !== form.id).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
             </label>
-            <label className="field">Colour<input type="color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} /></label>
+            <label className="field"><span className="label">Colour</span><input type="color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} /></label>
           </div>
           <div className="cluster">
             <button type="button" className="btn" onClick={() => void post({ action: 'saveTag', ...form, id: form.id || undefined, parentId: form.parentId || null }, 'Saved.').then((r) => { if (r) setForm(blank) })}>{form.id ? 'Save changes' : 'Add tag'}</button>

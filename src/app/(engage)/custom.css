@@ -491,6 +491,14 @@ button {
   margin-left: 2px;
 }
 
+/* Shine's .checkbox rule (fixed 18px box) also matches this wrapper div; keep it full width so labels do not wrap per word. */
+.field-type.checkbox {
+  width: auto;
+  height: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .field-type.checkbox label {
   font-size: calc(var(--base) * 0.85);
   color: var(--theme-elevation-800);
