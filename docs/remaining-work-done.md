@@ -4388,6 +4388,7 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 
 ### 8 Dec 2026
 
+- Template live checks on gracengatsby (8 Dec 2026, Claude): preview as on a sample post works in the template editor; site template save, form delete and saving a page with a duplicated block pass after the fixes; loops open in the builder and show date and category on the blog archive. Remaining findings are in Task 2b.
 - Form live checks passed on gracengatsby (8 Dec 2026, Claude): "Where each form is used" lists the page using a form, and a Form block saves with a chosen form (no "no such column: form_id" error). Findings are in Task 2b.
 - Visual editor live checks passed on gracengatsby (8 Dec 2026, Claude): editor keyboard shortcuts, history and revisions, and custom attributes with onclick dropped; mobile-only styles, device visibility and display rules (language, time window, weekday) checked live. Findings are in Task 2b.
 - Live check fixes: Loop element no longer crashes the visual editor (tree walkers iterated the numeric `columns` setting as a column list); a refused save in the visual editor now shows the server reason (for example a Form element with no form); carton quantity rounds on blur; affiliate visit is re-sent when the UTM values change in the same tab (the per tab guard hid UTM on repeat visits). Booking admin is `/admin/bookings`; event trash is a soft trash (`trashedAt`), so the row staying in D1 is by design (PR 909, Claude, 8 Dec 2026).

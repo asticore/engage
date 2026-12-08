@@ -253,7 +253,6 @@ _Batch 2 (8 Dec 2026, Claude): 12.4 passed and was removed. Rest need Matt. Temp
 - [ ] Import a template JSON: draft off, opens in the visual builder. Export of a site template works.
 - [ ] Blog post in a Loop shows date, author and category (#153).
 - [ ] Every template kind opens in the visual builder (header, footer, page templates, sections, loops).
-- [ ] Preview-as on a sample post, product or event in the template editor.
 - [ ] Old breadcrumbs (#179): a saved template built with the old breadcrumbs renders auto breadcrumbs (prod has one header draft).
 - [ ] Single-product template: add to cart works (#185 render test passes; click it on a live product page).
 - [ ] Template part picker (#185): the Template field lists enabled site templates; a part saved before the change still draws.
