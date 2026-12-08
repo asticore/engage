@@ -101,6 +101,9 @@ Fixes the live checks showed are needed. Not built yet. Checkbox decision pendin
 - **New site template will not save (blocks section 12 live checks).** Settings > Templates > New site template (Right sidebar, Starter Blank, Create and open in visual builder) opens the builder, but after adding a heading Publish, Save draft and Ctrl+S all show "Save failed - retry" and no PATCH or POST is sent (only `/api/admin-co-edit` calls). The template name typed in the create form is ignored (named "Right sidebar (draft)"). The "Preview as" and "Audience" fields overlap the title in the template builder.
 - **Deleting a form does nothing.** `/admin/content/forms/<id>` Delete then "Yes, delete this form" leaves the form; `DELETE /api/forms/<id>` returns 405 (pages delete fine).
 - **Forms "Where each form is used" shows a draft page as "(published)".** A page that is only a draft and returns 404 live is labelled published.
+- **Quote request upload limit.** Attaching 6 PDFs on `/request-quote` succeeds and silently keeps 5; it should refuse with a message.
+- **Event RSVP over the per-person limit gives a 500.** `POST /api/event-rsvps` returns 500 "Something went wrong." when Most places per person is exceeded (same email with a +tag); it should show a clear message.
+- **Site template builder still will not save (checked after the 8 Dec deploy).** New site template, Right sidebar, Blank: Ctrl+S shows "Save failed - retry"; one server action POST returns 200 and `/api/admin-co-edit` calls succeed, nothing is saved. Blocks the section 12 live checks.
 
 ### Task 45. Fix failing int specs on main (found 8 Dec 2026 by the access control audit, PR 899)
 `tests/int/shop-review-fixes.int.spec.ts` fails on main with 2 of 20 tests (confirmed 8 Dec 2026), not caused by PR 899.
