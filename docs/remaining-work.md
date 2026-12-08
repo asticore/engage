@@ -98,6 +98,16 @@ Fixes the live checks showed are needed. Not built yet. Checkbox decision pendin
 - **Shop address change leaves `/shop` itself at 200 (live check 14.169).** With the shop address set to "store", `/shop/<slug>` redirects to `/store/<slug>` but the `/shop` index still returns 200. Check if intended.
 - **Confirm dialogs and prompts that block automation.** Deleting an affiliate, a media tag or a product, and creating a taskboard ("New board") use native browser confirm or prompt dialogs. The test agents could not answer them. Use the in-page confirm.
 - **Booking admin lives at `/admin/bookings`.** Correction to item 11: `/admin/settings/bookings` does not exist; the Bookings admin is at `/admin/bookings`, and `/book/haircut` is Not found only because no booking type exists yet. Booking and other features were already on (only Real-time co-editing was off; it is now on).
+- **Editor crash on Loop element.** Adding a Loop element to a page crashed the visual editor ("number 3 is not iterable") on gracengatsby, 8 Dec 2026. Not isolated whether Loop alone causes it.
+- **Form element with no form chosen.** Publish fails with "Save failed - retry" (400 `blocks.0.form: This field is required`) and the editor says nothing about why. Show the reason.
+- **Wave 68 and 70 elements render empty on the live page.** World clock, progress tracker, dark mode toggle, chat button (WhatsApp, Telegram) and age gate leave an empty `data-eg-block` div, also after hydration. Server elements (sitemap, table, chart, categories) work. Check whether the live deploy is older than the repo or the client elements are not mounted.
+- **Post tags not saved.** POST and PATCH on `/api/posts` with `tags:[{name}]` store null and `/blog/tag/<slug>` returns 404. Categories save fine.
+- **Shop switch checks were run against the wrong settings.** The gift wrap, stock hold, cart action, recommendations and wholesale columns exist on production D1 table `eg_shop_extra_settings` (checked 8 Dec 2026, nothing to migrate). The first run posted to `/api/globals/shop-settings` and saw them dropped. Re-run those shop switch checks using the shop extra settings global.
+- **Free shipping bar missing.** A zone with a free-over-500 method showed Shipping $0.00 on a $150 cart for country AU with no bar or message. Expected the flat 9 method.
+- **Carton box does not round on blur.** Typing 5 with 12 per carton only rounds when added to the cart.
+- **Forms admin has no External embeds tab.** `/admin/content/forms?tab=embeds` shows the same list. `eg_form_embeds` rows (Newsletter signup, Login) have empty allowed sites, so check whether legacy snippet sites were lost in the carry over.
+- **No sending address set.** Every email is logged as skipped ("No sending address is set. Add one under Settings > Email."). Email checks need an email provider (see Task 2c).
+- **Event "Move to trash" leaves the row.** Trashing an event in the admin left the row in D1.
 
 ### Task 45. Fix failing int specs on main (found 8 Dec 2026 by the access control audit, PR 899)
 `tests/int/shop-review-fixes.int.spec.ts` fails on main with 2 of 20 tests (confirmed 8 Dec 2026), not caused by PR 899.
