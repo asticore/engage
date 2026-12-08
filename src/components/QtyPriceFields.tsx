@@ -10,6 +10,7 @@ export type BuyerPriceConfig = { suggested: number | null; minimum: number | nul
 export function QtyPriceFields({
   qty,
   onQty,
+  onQtyBlur,
   min,
   max,
   step = 1,
@@ -19,6 +20,8 @@ export function QtyPriceFields({
 }: {
   qty: number
   onQty: (qty: number) => void
+  /** Called when the box loses focus, so the parent can round a typed amount to a full carton. */
+  onQtyBlur?: () => void
   min: number
   max: number | null
   /** Carton or pallet size: the box moves by this many units. */
@@ -41,6 +44,7 @@ export function QtyPriceFields({
             value={qty}
             aria-label="Quantity"
             onChange={(event) => onQty(Number(event.target.value))}
+            onBlur={onQtyBlur}
             className="w-20 border border-[var(--color-line)] p-2"
           />
         </label>

@@ -66,7 +66,7 @@ export function effectiveLock(blocks: SectionNode[], path: NodePath, locks: Lock
         unlockRoles: entry.unlockRoles,
       })
     }
-    if (i + 1 < path.length) list = node.columns?.[path[i + 1]]?.blocks ?? []
+    if (i + 1 < path.length) list = (Array.isArray(node.columns) ? node.columns[path[i + 1]]?.blocks : undefined) ?? []
   }
   return combine(found)
 }
@@ -82,7 +82,7 @@ export function lockMapForCanvas(blocks: SectionNode[], locks: Locks, user: Lock
       const path = [...base, index]
       const lock = effectiveLock(blocks, path, locks, user)
       if (lock) out[pathKey(path)] = { mode: lock.mode, blocked: lock.blocked }
-      node.columns?.forEach((column, ci) => walk(column.blocks ?? [], [...path, ci]))
+      if (Array.isArray(node.columns)) node.columns.forEach((column, ci) => walk(column.blocks ?? [], [...path, ci]))
     })
   }
   walk(blocks, [])
