@@ -97,6 +97,9 @@ Fixes the live checks showed are needed. Not built yet. Checkbox decision pendin
 - **Promo badge "Chosen products" has no product picker.** Shop settings > Storefront layout shows a plain textarea "Product Slugs" instead of a picker.
 - **Small editor text issues.** "New formDesign the fields" has no space in the Form block panel; a stale red "400" stays at the top of the canvas after a failed save; Template libraries still describes "Engage Templates (Shine + Effix)" after the Spark rename.
 - **Reference sources cannot reach GitHub.** `/admin/references` shows "GitHub could not be reached" for Shine, Spark and Engage templates, and Template libraries shows the same for the template list. Check whether this is a server egress limit or a bug.
+- **New site template will not save (blocks section 12 live checks).** Settings > Templates > New site template (Right sidebar, Starter Blank, Create and open in visual builder) opens the builder, but after adding a heading Publish, Save draft and Ctrl+S all show "Save failed - retry" and no PATCH or POST is sent (only `/api/admin-co-edit` calls). The template name typed in the create form is ignored (named "Right sidebar (draft)"). The "Preview as" and "Audience" fields overlap the title in the template builder.
+- **Deleting a form does nothing.** `/admin/content/forms/<id>` Delete then "Yes, delete this form" leaves the form; `DELETE /api/forms/<id>` returns 405 (pages delete fine).
+- **Forms "Where each form is used" shows a draft page as "(published)".** A page that is only a draft and returns 404 live is labelled published.
 
 ### Task 45. Fix failing int specs on main (found 8 Dec 2026 by the access control audit, PR 899)
 `tests/int/shop-review-fixes.int.spec.ts` fails on main with 2 of 20 tests (confirmed 8 Dec 2026), not caused by PR 899.
