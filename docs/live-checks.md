@@ -2,6 +2,8 @@
 
 Moved out of `remaining-work.md` on 7 Dec 2026, every line unchanged. These are still open: nothing was closed by the move. Task list: `docs/remaining-work.md`.
 
+#### 1. Open task checks (newest first)
+
 - [ ] Live check `INTERNAL_ROUTE_KEY` (7 Dec 2026): confirm the secret is set as a Worker secret on gracengatsby and `engage-site`. Without it `/api/internal-migrate`, `/api/internal-seed`, `/api/internal-backup-*` and `/api/media-reoptimise` now refuse everyone. Then a POST to `/api/internal-migrate` with header `x-seed-key: gracengatsby-seed` must be refused and the real key must work. Also open the visual editor in two tabs as an admin and an editor and confirm edit locks still show.
 - [ ] Live check Setup wizard (PR 857, 5 Dec 2026): run the wizard on a fresh QJBD install (`engage-site`), end to end: start login to account step, connections (AI key; Cloudflare link opens with Zone Cache Purge Edit and Zone Read filled in, paste token, pick the website; GitHub link opens with the name and Contents read and write filled in, paste token, type owner/name), company, images, references, content, style, generate, review and build (draft pages appear, parents first, Home not duplicated), finish and confirm `/admin/setup` then redirects to the dashboard. While the wizard is open, no update popup (tables or code) may show; after it finishes, it may. Also run `?site=<host>` to add a second website (from the link under each domain in Settings > Domains). Also check: the feature questionnaire in the company step, uploads in the images, content and style steps, ticking example pages in the references step, and that a Gemini key alone is enough for the page plan, the builder and alt text. Unverified until this check: the Cloudflare and GitHub pre-filled link parameters (`cache_purge`, `zone`, `contents=write`).
 - [ ] Live check static admin screens (5 Dec 2026; thread "Build static admin from releases"): sign in as admin, open the menu cards for Cache tools, Find and replace, Categories, Email testing and Site health: each opens its `/admin-static/` page (no server-rendered flash), text shows in your own interface language (switch to German or Spanish in My preferences and reload), and signed out the data routes refuse (`/api/admin-shell` returns 401). Site health must refuse an editor. Measure with `x-eg-timing: 1`: shell route about 7 D1 statements, a static screen about 10 fewer than its server page.
@@ -220,7 +222,9 @@ Every built item that still needs a live check is listed here, in groups. Tick a
 
 Only items not yet verified. Tick each, report failures. Grouped by area, each with how to check.
 
-#### Shine, reference file, tickets, pricing, badges and categories (9 Nov 2026 PR)
+#### 2. Shine, reference file, tickets, pricing, badges and categories (9 Nov 2026 PR)
+
+_Batch 2 (8 Dec 2026, Claude): none passed; live D1 has 0 rows for categories, variations, price tiers, badges, events, bookings, so every item needs test data made by Matt. Reference sources shows Shine 1.0.0 and Spark 0.4.0 but status "GitHub could not be reached"._
 - [ ] Task 4 gaps: on a product with a variation tier, the product page lists it with the variation name; a badge set to Chosen products shows the product picker and saves; a nested blog category opens at /blog/category/parent/child and a post card using {{category_path}} shows the trail; a company member sees the company tier price in the cart and at checkout.
 - [ ] Effects picker and Reference sources (Task 2): in the visual editor open a block, Design > Custom, pick an effect (for example Counter), set an option, publish, and confirm the live page runs it and the CSS classes and Custom attributes fields show the `spark-` class and `data-spark-` attribute. Open Settings > Data and System > Reference sources and confirm Shine and Spark show their pinned versions and a status. Check each picker class name actually does something on the live page; fix the catalogue where it does not.
 - [ ] Paid event tickets (Task 1): on a paid event with a ticket product, buy a ticket, confirm a booking row appears (Event RSVPs, with the order number), the booking email names the ticket type, the guest is on the check-in list and the spots count drops; refund the order fully and confirm the booking shows Cancelled and the place is free again. Open a free event in light and dark and a phone width and in another language: ticket types, form and buttons are translated and look right.
@@ -235,13 +239,19 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Events: an event with no places left shows "Sold out" (free and paid).
 - [ ] Run `tests/int/internal-migrate-fresh-install.int.spec.ts` and `tests/int/fresh-install-schema-coverage.int.spec.ts` locally (they hang in the cloud sandbox).
 
-#### Repo rename follow-ups (9 Nov 2026, Matt)
+#### 3. Repo rename follow-ups (9 Nov 2026, Matt)
+
+_Batch 1 (8 Dec 2026, Claude): all 4 need Matt (Cloudflare, GitHub, local clone, Claude settings)._
 - [ ] Cloudflare dashboard > Workers & Pages > the worker > Settings > Builds: reconnect the Git repository to `asticore/engage` if it shows disconnected; confirm build and deploy commands unchanged. Pass = next push to `main` deploys.
 - [ ] GitHub > Settings > Branches: confirm the `main` rule and required `test` check still apply on `engage`.
 - [ ] Local clone: `git remote set-url origin https://github.com/asticore/engage` (folder rename optional).
 - [ ] Claude project repo setting and any webhooks or GitHub App access: point at `asticore/engage`.
 
-#### Visual editor, walkthrough and setup (PR #226, 8 Nov 2026)
+#### 4. Visual editor, walkthrough and setup (PR #226, 8 Nov 2026)
+
+_Batch 3 (8 Dec 2026, Claude, test page, deleted after): 4.1 passed in Chrome only (Divider drag onto canvas works); Safari still to test. 4.4 partial: Ctrl+S, Ctrl+E and Ctrl+Shift+H work; Ctrl+I and Ctrl+Shift+M not run. 4.6 partial: History lists "Added Divider"; jump-back not verified. 4.7 to 4.14 not reached (Haiku agent hit tool limits), still open.
+
+_Batch 2 (8 Dec 2026, Claude): all 14 are editor interaction or writes, none done. Dashboard opens normally with no setup prompt on the existing site._
 - [ ] Drag a card from the Elements bar onto the canvas (Chrome and Safari): it lands where the blue line shows. Templates drag too.
 - [ ] Walkthrough: a new admin account sees it once on first sign-in; Skip, then sign in on another browser: it does not show again. Sidebar Help replays it.
 - [ ] Setup questions: on a fresh install the dashboard opens "Set up your site"; answers show a summary; Apply switches the ticked sections on (sidebar updates); this existing site never shows it on its own (link "Run setup questions again" on the dashboard).
@@ -257,19 +267,21 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Visibility rules: weekday / time window / language hide and show on the live page.
 - [ ] Preview button opens the live page (homepage opens "/").
 
-#### Webhooks (PR #214): needs a live site, a receiver you control and the admin
-- [ ] Inbound page: Admin > Webhooks > Inbound webhooks > New inbound endpoint. Name "Test inbound", what it does "Create a page or post", kind Page, title field `title`, status Draft, window 5 minutes, enabled. Save and copy the signing secret shown once. Send a POST with a JSON body `{"title":"Live inbound check"}`, header `Content-Type: application/json`, header `Idempotency-Key: check-1`, and header `X-Engage-Signature: t=<unix seconds>,v1=<HMAC-SHA256 hex of "<t>.<body>" with the secret>`. Pass = answer 200 `{"status":"created"}`, a draft page titled "Live inbound check" under Pages, and the request log shows Created.
+#### 5. Webhooks (PR #214): needs a live site, a receiver you control and the admin
+
+_Batch 3 (8 Dec 2026, Claude, test data on gracengatsby, removed after): 5.1, 5.3 and 5.8 passed and were removed. Failed, fix needed (see `docs/live-check-fixes.md`): same Idempotency-Key returns 200 duplicate but the request log has no Duplicate row; an outgoing webhook to https://httpbin.org/post stayed "Waiting" for 8 minutes; its Test says "The address could not be checked". 5.5 to 5.7 need Matt (real booking emails, password-field form, log retention).
+
+_Batch 2 (8 Dec 2026, Claude): 5.10 passed and was removed (migration 20270304_100000_webhook_redaction_inbound is applied; newer ones sit above it). No inbound endpoints or outgoing webhooks exist yet (0 rows), so 5.1 to 5.9 need Matt to create them._
 - [ ] Duplicate: send the same request again with the same Idempotency-Key. Pass = 200 `duplicate`, no second page, the log shows Duplicate.
-- [ ] Refusal: send with a wrong secret. Pass = 401, and the log shows Refused with "The signature does not match."
 - [ ] Event endpoint: make an inbound endpoint that sends the event "Content published". Subscribe an outgoing webhook to that event pointing at a receiver you control, then send a signed request. Pass = the receiver gets the event with only the fields that event allows, and the log shows Event sent.
 - [ ] Booking made: subscribe an outgoing webhook to "Booking made". Book an event RSVP on the live site, then book a form appointment slot. Pass = two deliveries arrive with event `booking.made` (source `event-rsvp`, then `appointment`), and the delivery log shows OK.
 - [ ] Redaction: subscribe a webhook to "Form submitted" and submit a form with a password-style field. Pass = the receiver got the real value, the delivery log shows `[redacted]` in its place, and Replay reports that the body was redacted and cannot be sent again.
 - [ ] Retention: choose 7 days, Save retention, then "Remove old entries now" and confirm. Pass = the confirmation shows, and deliveries older than 7 days are gone from the logs.
-- [ ] Rotate an inbound secret: rotate, then send with the old secret. Pass = 401.
 - [ ] DNS guard on real receivers: press Test on an ordinary public webhook. Pass = OK, which shows the DNS-over-HTTPS lookup works from the live Worker. Optional: point a webhook at a host name you control that resolves to 127.0.0.1. Pass = Test reports that it resolves to a private or internal network.
-- [ ] Migration on the live database: `SELECT name FROM eg_migrations ORDER BY id DESC` lists `20270304_100000_webhook_redaction_inbound` at the top.
 
-#### Accounts, sign-in and security (site: magic link, email code and passkeys ON since 25 Oct; "test 2" is "Visible to signed-in accounts"; anonymous visitors see the sign-in gate, verified 25 Oct)
+#### 6. Accounts, sign-in and security (site: magic link, email code and passkeys ON since 25 Oct; "test 2" is "Visible to signed-in accounts"; anonymous visitors see the sign-in gate, verified 25 Oct)
+
+_Batch 4 (8 Dec 2026, Claude): all but two need Matt (inbox, phone, passkey, second account, dashboard secrets). 6.10 header is `camera=(self), microphone=(self), geolocation=(self), payment=(self), usb=(), interest-cohort=()` (blank-field case not checked). 6.30: anonymous `/api/pages` returns Home and `eg_content_passwords` has 0 rows, so nothing protected exists to test; protect a test page, then recheck._
 - [ ] Start admin password (7 Dec 2026, Task 1): on a fresh install, read the Cloudflare build log for the `START LOGIN` line and sign in with it; the old public password `admin` must be refused. Setting `admin` as a new password from the profile screen must also be refused.
 - [ ] Cross-site admin write guard (7 Dec 2026, Task 1): from a page on another origin, POST to an `/api/admin-*` route with the admin session cookie attached (a second tab's console works). Pass = 403, "Cross-site requests are not allowed." A same-site admin save still works as before.
 - [ ] Access control fixes (8 Dec 2026, SEC-063), on a test site with a customer account and an editor account: (a) as the customer, `PATCH /api/users/<own id>` with `{"emailVerifiedAt":"2026-01-01T00:00:00Z"}` (browser console fetch with the session cookie). Pass = the field is ignored, the account stays unconfirmed. (b) With Require email confirmation on, register a test customer, do not click the link, then POST `/api/users/login`. Pass = refused with "Verify your email first", no cookie. After clicking the link it signs in. (c) As a confirmed customer change the email on the profile screen. Pass = the new address needs confirming again and a confirmation email arrives (when confirmation is required). (d) Media: in Asset manager restrict a folder to Admin only, then as an editor try search, zip download, the file details link and Move on a file inside it. Pass = the file never appears and the calls answer 404 or 403; an admin still sees it. (e) Rename or delete a folder so it would merge into a restricted one as an editor. Pass = refused. (f) As a viewer open Live chat and try to reply. Pass = refused; editor and admin can reply. (g) Content import from a site address that redirects to a private address. Pass = refused. (h) Organisation SCIM: provision an address that already has an account. Pass = 409, nobody is added or signed out.
@@ -304,33 +316,42 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Switch back off anything you do not want live (Security settings).
 - [ ] PR #3 (products and events password protection): run the browser check on a protected product and event.
 
-#### Portal review and passkey setting (PR #216)
+#### 7. Portal review and passkey setting (PR #216)
+
+_Batch 1 (8 Dec 2026, Claude): 375 px (iframe test) no sideways scroll on 11 of 19 routes (sign-in, forgot password, sign-in link, account home, orders, addresses, bookings, profile, privacy, store credit, subscriptions); not tested: reset, verify, one order, one address, organisations, invite, drawer, search. Passkey setting shows off (correct). Rest need Matt._
 - [ ] Phone width (375 px) on the 19 account routes: sign-in, register, forgot password, reset password, verify email, sign-in link, account home, orders, one order, addresses, one address, bookings, profile, privacy, store credit, subscriptions, organisations, invite. Pass = no sideways scroll, a 16 px gutter, the menu button opens and closes the drawer, the search box fits. How: browser devtools device mode at 375 px width, each route once.
 - [ ] Passkey two-step setting: Admin > Settings > Security > "A passkey that verified the user skips the authenticator-app code" is off. On an account with an authenticator app and a passkey, sign in with the passkey (PIN or fingerprint): pass = the code step appears. Switch it on and repeat: pass = signed in with no code step, and the Security audit log shows "user verified, two-step code skipped". A passkey that does not ask for the PIN still gets the code step.
 - [ ] Live migration: `SELECT name FROM eg_migrations ORDER BY id DESC` lists `20270308_100000_passkey_skip_two_factor` at the top; `PRAGMA table_info(eg_security_settings)` has `passkeys_skip_two_factor` with default 0.
 - [ ] Own confirmation with verification off: register a new customer address, open Bookings. Pass = the note "Bookings made with your email address appear here once you confirm that address." and a "Send a confirmation link" button. Press it, open the email link, press confirm. Pass = Profile says "Your email address is confirmed." and any bookings made with that address now show.
 - [ ] Remove an address: pass = "Remove this address?" appears, Cancel keeps it, OK removes it.
 
-#### Operations (PR #199)
+#### 8. Operations (PR #199)
+
+_Batch 2 (8 Dec 2026, Claude): 8.7 passed and was removed. FAIL: `main` has no branch protection and no ruleset on `asticore/engage` (API 404 "Branch not protected", no rulesets), so the required `test` check is not enforced; Matt confirm in GitHub Settings > Branches. Error alert settings show Enabled, threshold 10._
 - [ ] Branch protection: GitHub, asticore/engage > Settings > Branches > rule for `main` > "Require status checks to pass before merging" > add the `test` check (the CI job) > save. Pass = a PR whose `test` job fails shows "Merging is blocked".
 - [ ] Uptime: Cloudflare dashboard > Notifications > add a health check on the live home page with an email alert to you. Pass = pausing the site or pointing the check at a wrong path sends you an alert email.
 - [ ] Error alert: after the deploy, Settings > Speed > Error alerts is on with threshold 10. Cause 10 new errors on a test site. Pass = one admin email arrives; a second burst within the hour sends none.
 - [ ] Restore drill (monthly): Settings > Backups > run a backup now; restore that backup onto a copy (a scratch install or a copy of the D1 database) following the Backups screen; compare a page, a product and an order. Pass = the copy shows the same content.
 - [ ] Privacy build: the account menu has Privacy; the JSON download includes store credit, store credit movements, carts and reviews, with no cart secret. On a test account after erase: its carts are gone, its review shows "Former customer" with no email, and its store credit is still there.
 - [ ] Policy notice: the admin dashboard shows "Review your privacy policy and cookie notice"; Dismiss hides it in that browser; it shows again in another browser (known limit of per-browser dismissal).
-- [ ] Migration `20270201_100000_error_alert_settings` ran on live D1 (`SELECT name FROM eg_migrations ORDER BY id DESC`).
 
-#### Privacy (#160, #164)
+#### 9. Privacy (#160, #164)
+
+_Batch 1 (8 Dec 2026, Claude): all need Matt (customer account, erase, DB console)._
 - [ ] Customer `/account/privacy` (URL only): download JSON (no hash, salt, secret or token); request deletion with password; confirmation email; link works once; second request refused. Pass = all true.
 - [ ] Admin Settings > Privacy requests: approve, then Erase. Pass = account gone, devices signed out, orders kept with totals and no name or email, completion email sent; audit log `privacy.*` holds no personal data; blocked while impersonating.
 - [ ] #164: erase a test account with a form entry and a booking. Pass = entries stay (rule decided in closed Task 11, PR #199, Done).
 - [ ] Migration ran once on live D1 (`eg_migrations`).
 
-#### Design (#165, #166, #168, #177)
+#### 10. Design (#165, #166, #168, #177)
+
+_Batch 1 (8 Dec 2026, Claude): home page no overflow at 375 px; rest needs Matt (visual, Style panel)._
 - [ ] Open a page and a template at desktop, tablet and phone widths. Pass = same look at each.
 - [ ] Style panel: applied dot and Reset on border, radius, shadow, spacing and typography.
 
-#### Forms (#167, #170, #175, #176, #213)
+#### 11. Forms (#167, #170, #175, #176, #213)
+
+_Batch 2 (8 Dec 2026, Claude): all need Matt. D1: migration `20270306_100000_form_embeds` applied, `eg_form_embeds` has 2 rows, `eg_form_submissions` and `eg_form_drafts` are empty, `form_id` column exists._
 - [ ] Form element: New form, Design the fields, Choose existing. Pass = works; admin Forms list has no Create button.
 - [ ] Form fields panel on a Form block in the page editor (#175). Pass = fields edit in the editor.
 - [ ] Forms screens: the "Pages using this form" list shows the page (#175).
@@ -341,11 +362,14 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Draft-only page (#213): a page that uses a form only in an unpublished draft is listed on that form's row in Forms with the draft label. Pass = listed as a draft.
 - [ ] Form block on a page (#204): after deploy:migrate, add a Form block to a page, pick a form, save and reload. Pass = it saves with no "no such column: form_id" error.
 
-#### Templates and pages (#153, #159, #169, #179)
+#### 12. Templates and pages (#153, #159, #169, #179)
+
+_Batch 3 (8 Dec 2026, Claude): FAIL: Template libraries shows "Could not reach GitHub. Try again." for Engage templates (see `docs/live-check-fixes.md`). Publishing a test post failed with "content: This field is required" and Move to trash on a post did nothing (see fixes). Blog and shop still empty, so loops, pagination and add to cart still need a test post and product.
+
+_Batch 2 (8 Dec 2026, Claude): 12.4 passed and was removed. Rest need Matt. Template libraries shows "Could not reach GitHub. Try again." for "Engage templates". Blog and shop are empty so loops, pagination and add to cart cannot be tested. `/fr` shows English header labels (check if a French header is expected)._
 - [ ] Blog builder slice 2a (feat/task-2ab, d7510dc), needs a real AI key: saved prompts and brand voice save and apply; sources list appears at the end of a post and [n] citations match it; featured image match offers gallery items before upload; per-post AI limit blocks at its count.
 - [ ] Template libraries hub (feat/task-2ab, d7510dc): Library tab search and filter; add, remove, switch and token test each appear in the audit log without the token; a library pinned to a /tree/<tag> address loads that version.
 - [ ] Blog builder question sets (Task 8, 27b, needs a real AI key and migration 20270322 on live D1): Blog list > Write with AI > Edit questions (admin only). Create a set with a custom question, move a question up, untick Required on Audience, tick Use this set first, Save. Reopen Write with AI: the set is preselected, the custom question shows and its answer appears in the AI text. An editor (not admin) sees the set picker but no Edit button. Reset to the standard questions brings the default back. `SELECT name FROM eg_migrations ORDER BY id DESC` lists 20270322_100000_blog_question_sets.
-- [ ] Migration 20270128 (blog builder settings) applied on live D1: `SELECT name FROM eg_migrations ORDER BY id DESC` lists it.
 - [ ] Private library (#189): in Settings > Template libraries, save a token, press Test token, and check a private library shows its items.
 - [ ] `/admin/templates` (Templates hub, #169): header and footer tab, audience and page picker all work.
 - [ ] Sidebar template (#159): make a sidebar-left or right template; it shows beside page content on desktop (phone stacks); not on maintenance or portal pages. Add a "Template part" element; it draws the template.
@@ -362,7 +386,9 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Tag and author archives and byline, with real published posts (none exist yet).
 - [ ] Visual editor draft recovery (#155): after a real session expiry, the unsaved tree is offered back and never applied automatically.
 
-#### Visual editor, embeds and AI (#154, #155, #158, #178, #182)
+#### 13. Visual editor, embeds and AI (#154, #155, #158, #178, #182)
+
+_Batch 2 (8 Dec 2026, Claude): all need Matt. `ai_builder_usage` has the `estimated` column but 0 rows. `SITE_URL` is a dashboard variable: check it under Cloudflare > Workers > gracengatsby > Settings > Variables._
 - [ ] Short links (#182): a page with a vm.tiktok.com link shows the video; a pin.it pin and an on.soundcloud.com track render; a bad short link stays a link card.
 - [ ] Embeds with real data: embed-code with a real widget; social-feed with a real token; page audio.
 - [ ] Lighthouse on a page with three effects.
@@ -373,7 +399,7 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Blog wizard placeholder (#180): the placeholder reads correctly in the admin.
 - [ ] README deploy checklist (#180): follow it on a clean copy; check each step.
 
-#### Admin text and accessibility (#134, #181)
+#### 14. Admin text and accessibility (#134, #181)
 - [ ] In a non-English admin language open Export and import, Theme styles preview, Import content, Form settings panel and Domains checklist. Pass = no English except sample data.
 - [ ] Screen reader pass on the editor and list screens (icon-only buttons; #181).
 - [ ] Keyboard and screen reader pass on the admin tables (#173, #174).
@@ -549,7 +575,9 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Live check 16i coming soon captcha and staging copy (closed Task 6): (1) turn a Turnstile or reCAPTCHA captcha on for forms in Forms settings, set Screen to Coming soon, open the site signed out and check the email signup is shown with the challenge, a signup with the challenge done is saved as a form entry, and a signup without it is refused. (2) With a spare staging site (a D1 database whose name has "staging" in it, SITE_ENV=staging on its Worker), run `node scripts/copy-live-to-staging.mjs --live-db <live> --staging-db <staging>` and check it prints the plan and changes nothing; add `--confirm`, then open the staging site and check the pages, users and the Staging banner. For the files add `--live-bucket`, `--staging-bucket`, `--rclone-live`, `--rclone-staging` (two rclone remotes set up for R2 with an R2 API token each).
 - [ ] Live check Task 55 site status card (2 Dec 2026): Settings > General, SEO Defaults shows the Site status card (Live). Switch on Hide from search engines and save: `/robots.txt` shows `Disallow: /`, a public page has header `X-Robots-Tag: noindex, nofollow, noarchive` and a robots meta, the admin shows the orange Hidden bar, the SEO audit shows the warning, `/sitemap.xml` lists nothing. Switch off: all return to normal within a minute. On the staging site the card says Staging and has no switch.
 
-#### Languages and tracking (#54, #134, #135 to #145, #151)
+#### 15. Languages and tracking (#54, #134, #135 to #145, #151)
+
+_Batch 4 (8 Dec 2026, Claude): all need Matt. 15.1 partial: `/fr/` has lang=fr and canonical `/fr`, but English title, empty h1 and hreflang lists only en-AU and x-default (no fr); decide if a French page without translated content should list fr._
 - [ ] Languages: Settings > Languages: enable a language, add Google or DeepL key, Test connection. Translations page: one row per page, filters, bulk approve. Builder: language switch and translate mode. `/fr/` loads in French with correct hreflang. Clear inactive works. Admin language picker changes admin text. Email arrives in the customer's language. Storefront override table changes storefront text.
 - [ ] Translated slugs (#54, merged): translate a page slug to fr; `/fr/<translated>` renders and `/fr/<source>` redirects; same for a post and a product; menu, block and rich-text links on fr pages keep `/fr/`; canonical, hreflang and sitemap show translated URLs; a duplicate fr slug is refused on overlapping domains; untranslated sites unchanged.
 - [ ] Tracking (#135): Integrations Meta and TikTok switches. Fresh private window before consent = no fbq, ttq or gtag requests; after accepting marketing the TikTok snippet loads (verify in TikTok Events Manager); a click event fires once and reaches Meta Test Events; PageView goes only to dataLayer; nothing runs under /admin or /preview.
@@ -562,21 +590,27 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] GA4 and GTM consent (#151): private window, accept Analytics only: `googletagmanager.com/gtm.js` and `gtag/js` load, `fbq` and `ttq` do not. Marketing only: GA4 and GTM do not load. Check GTM container Marketing tags (they now run on Analytics-only without Consent Mode).
 - [ ] New admin languages (Task 53, machine written): in My preferences pick each of id tr pl vi th sv uk cs el da fi no ro hu fa ur bn ms zh-Hant ca; the admin (Home, Posts, Settings) and /account render in it with no English leftovers or cut-off labels. Persian and Urdu run right to left (menus, tables and the sidebar mirror, numbers stay readable). Thai, Bengali and Urdu show proper fonts. A browser set to Norwegian Bokmål or Traditional Chinese (Taiwan) picks no and zh-Hant on Automatic. Native speakers flag wrong or awkward wording; send fixes to Claude.
 
-#### Portal search (#152)
+#### 16. Portal search (#152)
+
+_Batch 4 (8 Dec 2026, Claude): all need Matt (your account has no orders or bookings; 16.1 rerun in English locale)._
 - [ ] `/account` signed in, type `ord`: Orders appears. Type a product name: site results link to the product. Switch to French or Japanese: placeholder and labels translate.
 - [ ] (PR #191) `/account` signed in, type `#` and one of your order numbers (for example `#12`): that order appears under "Your orders" and opens its detail page. Type part of a booking's event name: it appears under "Your bookings". Type part of a subscription's product name: it appears under "Your subscriptions".
 - [ ] (PR #191) Type `purchase` in the site search on a public page: a page about orders appears (synonym).
 - [ ] (PR #191) Type `password`: "Password" appears under "Settings" and opens the password section of `/account/profile`. Type `default address`: it appears once, linking to `/account/addresses`. Type `purchase`: Orders appears (synonym).
 - [ ] (PR #191) Switch to Japanese: the new headings ("Your orders", "Settings", "Default address") show in Japanese.
 
-#### Commerce and API (#147 to #150)
+#### 17. Commerce and API (#147 to #150)
+
+_Batch 4 (8 Dec 2026, Claude): all need Matt (API key, receiver, Stripe or PayPal checkout, test order)._
 - [ ] API gaps (#212): (1) Admin > API builder: edit an endpoint on a collection with a custom field, tick Allow DELETE, save. (2) With a key whose owner may delete pages, DELETE a page: 200 with mode "trash", and the page sits in the trash. (3) DELETE a product (or other non-trashable record) with the same key: 200 with mode "deleted", record gone. (4) Same key, owner without delete permission: 403 and nothing changes. (5) Security audit log has one delete line per call with the endpoint path, and no key. (6) GET the endpoint: the custom field shows its value; POST a value outside the field's range: 400 with the field's message. (7) Download the PDF guide and open it; "Email developer" opens a mail draft with the guide and PDF links; "Copy message" pastes the same text.
 - [ ] API builder (#147, #148): (1) Products endpoint (title, price; filter title; sort price; POST on) via Try it = 200 with only exposed fields. (2) Key not on the key list = 403; key without products:read = 403; no key = 401. (3) Over the per-minute limit = 429 with Retry-After. (4) POST to an unexposed field = 403; `passwordHash` in body = 403. (5) Domain-locked customer sees only their domain; a locked POST cannot save unscoped content. (6) Download all 5 formats; import OpenAPI or Postman and run one request. (7) Public link works in a private window; "New link" makes the old one 404; off = 404. (8) Call log shows status, no bodies. (9) Remove the `api` permission from a role: screen and actions refuse.
 - [ ] Webhooks (#149): create a webhook on a test receiver (https only; http, private IP and redirects refused); secret shown once; Test sends a signed payload and verifies with the JS, Python or PHP snippet; edit content and see the delivery; place a real checkout and confirm order.created and order.paid fire; a failing receiver retries with backoff then marks failed; replay works; removing the `webhooks` permission blocks the screen.
 - [ ] Webhook gap-fill (#150): a receiver returning 500 turns the webhook off after 5 failed deliveries and an admin email arrives; re-enable works; editing a tracking event fires `tracking-event.saved`; a real Stripe and PayPal checkout fires `order.created` then `order.paid`, once each.
 - [ ] Shop and checkout: order statuses, refunds, invoices and shipping labels on a test order.
 
-#### Admin hardening and domains (closed Task 1)
+#### 18. Admin hardening and domains (closed Task 1)
+
+_Batch 4 (8 Dec 2026, Claude): need Matt (second domain, Cloudflare token). 18.1 partial: `robots.txt` disallows /admin, /api, /cart, /checkout, /preview and admin pages send `X-Robots-Tag: noindex, nofollow, noarchive`; signed-out 404 for a changed admin URL not checked._
 - [ ] Custom admin URL (Settings > Security; bookmark it first; recovery is env var ENGAGE_ADMIN_PATH). Pass = new URL works, `/admin` 404s when signed out, admin pages send noindex (robots meta or X-Robots-Tag), robots.txt disallows admin and /api.
 - [ ] Domains (Settings > Domains): add a second domain (attach it to the Worker in Cloudflare first, follow the DNS checklist). Pass = site loads on both hosts; canonical and og:url use the host you visit; hreflang lists both; redirect-to-primary works; allow-admin off blocks admin on that host.
 - [ ] Per-domain overrides: set a site name, logo, contact or social on one domain. Pass = header, footer and page title show them only on that host.
@@ -587,16 +621,19 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Settings export and import with relations (PR #211): export pages, posts and products, then import into a second site. Pass = a child page keeps its parent, a post keeps its author and featured picture, a product keeps its images; the import check warns for each name missing on that site.
 - [ ] Options page rules (PR #211): create a field group with rule "Editor role is editor" and another with "Options page is <slug>" plus "Field value (options page) <field> is <value>". Pass = the editor-role group shows on the options page to editors only; the value group shows only while that field holds the value, and it appears and hides as the value is changed on the form, before saving.
 
-#### Fresh install and deploy (Open now item 1)
+#### 19. Fresh install and deploy (Open now item 1)
+
+_Batch 4 (8 Dec 2026, Claude): 19.7 passed (CI green on main) and was removed. Production D1 has 282 migrations, latest `20270410_100000_domain_signup`; the rest need a fresh Cloudflare account._
 - [ ] Fresh install baseline (PR #222): the same new-account deploy as the next line. Pass = it finishes noticeably faster than before, Settings > General > Features shows the same sections, and `SELECT COUNT(*) FROM eg_migrations` in D1 is about 142.
 - [ ] Lazy sections, fresh install (PR #218): deploy to a new Cloudflare account (or a new D1 database). Pass = the site and admin load, the sidebar shows no Shop, Events, Blog or Forms entries, and Settings > Data and System > Unused tables is empty (the tables do not exist yet).
 - [ ] Lazy sections, switching on: Settings > General > Features, tick Events and save. Pass = the save succeeds (it can take several seconds), Events appears in the sidebar, you can create an event and open /events, and an "Events landing" template exists. Repeat with Shop (a "Shop landing" template) and Forms. Fail = a save error mentioning tables, or a "no such table" page.
 - [ ] Lazy sections, existing site (production): after the deploy and migrate, Settings > Features shows the same switches as before and every page, product, post and event is still there. Pass = nothing lost or hidden.
 - [ ] Unused tables (super admin): untick a section that is not needed (for example Ads), save, open Settings > Data and System > Unused tables. Pass = its tables are listed with rows and a size estimate; Download JSON export saves a file; Delete asks you to type the table name, the button stays disabled until it matches, then the row disappears and Audit log shows "database.table-dropped". Order, transaction and refund tables of an off Shop show "Payment record, kept" with no delete. Tick the section again and save: its tables come back.
 - [ ] Deploy on a second Cloudflare account (see Open now). Pass = migrations run, cron trigger present, upload optimisation works or skips with a message.
-- [ ] CI (#162): Actions tab shows the `test` job green on PRs and main.
 
-#### Closed Task 9c settings checks (PR #198)
+#### 20. Closed Task 9c settings checks (PR #198)
+
+_Batch 4 (8 Dec 2026, Claude): all need Matt (real API keys, two tabs, Google and Meta connections)._
 - [ ] Maps key: Integrations, Google group. Save a real browser key and press Check Maps key. Pass = "has the shape Google uses". Type `AIza-bad`, Save, press again. Pass = "does not have the shape Google uses". Put the real key back and Save. (Shape only: a website-restricted key is not called.)
 - [ ] PageSpeed key: save the real PageSpeed Insights key and press Check PageSpeed key. Pass = "PageSpeed Insights key accepted." with no test run. Save a wrong key (starts AIza, 39 characters, not real), press again. Pass = Google's refusal shows. Put the real key back. Also check the PageSpeed Insights API is enabled for the key's project.
 - [ ] reCAPTCHA: save the site key and secret key of this site and press Check reCAPTCHA keys. Pass = the site key line is accepted and "reCAPTCHA secret key accepted." appears. Save `abc` as the secret, press again. Pass = "Google does not recognise this reCAPTCHA secret key." Put the real secret back. Check a form with reCAPTCHA still submits.
@@ -605,7 +642,9 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Stale tab, pixel picker: in tab A change any Integrations field and Save. In tab B (Tracking connections, Meta, a connected account) pick a pixel and Save. Pass = tab B shows the conflict message and the Integrations pixel ID is unchanged. Reload and pick again. Pass = saved.
 - [ ] Stale tab, Google connection: in tab A press Save client (no change needed). In tab B press Disconnect and confirm. Pass = tab B shows the conflict message and the sign-in is kept. Reload and disconnect again. Pass = disconnected.
 
-#### Closed Task 9a settings safety (PR #197)
+#### 21. Closed Task 9a settings safety (PR #197)
+
+_Batch 4 (8 Dec 2026, Claude): all need Matt (settings changes, two admins with inboxes, real keys)._
 - [ ] Stale tab: sign in as admin, open Integrations in two browser tabs. In tab A change a field and Save. In tab B change a different field and Save. Pass = tab B shows "These settings changed in another tab or by another admin..." and nothing is overwritten. Reload, and tab A's value is there.
 - [ ] Custom CSP: Security, Headers, Content-Security-Policy, type `img-src https://example.com` and Save. Pass = saved. Then type `scrpt-src 'self'` and Save. Pass = refused with a message naming "scrpt-src". Clear the field and Save. On a public page, DevTools, Network, the page response headers: the policy still contains `fonts.gstatic.com` and the site still loads its fonts.
 - [ ] Admin notice: needs two admin accounts with real inboxes. Security, change Admin URL (or switch "Two-factor required for admins") and Save. Pass = both admins get "Security change on this site: ..." with the old and new values, and Email log shows the send (Task 12 email first). Change it back afterwards.
@@ -614,7 +653,9 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Check AI keys: Integrations, save the real Claude and OpenAI keys, press Check AI keys. Pass = "Claude key accepted." and "OpenAI key accepted." A wrong key shows "refused this key (HTTP 401)". Nothing is generated and nothing is charged.
 - [ ] Check Cloudflare zone: save the zone ID and API token, press Check Cloudflare zone. Pass = "Connected to the zone <your domain>." The check changes nothing and purges nothing.
 
-#### Closed Task 7 integrations (PR #193, PR #195)
+#### 22. Closed Task 7 integrations (PR #193, PR #195)
+
+_Batch 4 (8 Dec 2026, Claude): 22.9 and 22.15 passed and were removed (SMS switch off, column present; Postmark webhook with no key returns 401). Rest need provider dashboards or test sends._
 - [ ] Resend: Webhooks, Add endpoint `https://<your site host>/api/email-events/resend`. Tick Email bounced and Email complained. Copy the signing secret into a secret named `RESEND_WEBHOOK_SECRET`. Pass = Resend's test send to `bounced@resend.dev` shows that address in `SELECT * FROM eg_email_suppressions` with source `resend:Permanent`.
 - [ ] SendGrid: Settings, Mail Settings, Event Webhook. HTTP POST URL `https://<your site host>/api/email-events/sendgrid`. Tick Bounced and Spam Reports. Turn on Signed Event Webhook Requests and copy the verification key into a secret named `SENDGRID_WEBHOOK_PUBLIC_KEY`. Pass = Test Integration returns 200.
 - [ ] Mailgun: Sending, Webhooks, add `https://<your site host>/api/email-events/mailgun` for Permanent Failure and Complaint. Copy the HTTP webhook signing key (API security page) into `MAILGUN_WEBHOOK_SIGNING_KEY`. Pass = a post with a wrong signature gets 401 and a real test event is recorded.
@@ -623,17 +664,17 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] SES: in SNS create a topic, add an HTTPS subscription to `https://<your site host>/api/email-events/ses`. The route confirms it itself. In SES, the configuration set gets an SNS event destination for Bounce and Complaint on that topic. Pass = subscription Confirmed, and a send to `bounce@simulator.amazonses.com` appears in `eg_email_suppressions` with source `ses:Permanent`.
 - [ ] Cloudflare Email: no bounce feed exists; nothing to set up.
 - [ ] Shipped text: Integrations, Email and text messages, Text messages, switch on "Text the customer when an order ships" (Twilio details filled in). Buy a label for a test order whose phone is in international format, such as +61400000000. Pass = the text arrives with the order number and tracking. With the switch off, no text is sent.
-- [ ] Migration check after deploy: `SELECT communications_sms_shipped_order_text FROM eg_integrations` returns 0. Pass = column present, switch off.
 - [ ] Set the new secret: generate with `openssl rand -hex 24`, then add it as a secret named `EMAIL_EVENTS_KEY` (Cloudflare dashboard: Workers and Pages, the site, Settings, Variables and secrets, Add, Secret; or `wrangler secret put EMAIL_EVENTS_KEY`). Pass = secret listed.
 - [ ] Check `SITE_URL` and `ENGAGE_SECRET` are set on the live site. Pass = reminders are not refused. Without them, event and cart reminders now stop with a message.
 - [ ] Postmark: Server, Settings, Webhooks, Add webhook. URL `https://<your site host>/api/email-events/postmark?key=<EMAIL_EVENTS_KEY>`. Tick Bounce, Spam complaint and Subscription change. Save. Pass = Postmark's "Test" returns 200.
 - [ ] Bounce test: send an event reminder to Postmark's hard-bounce test address (hardbounce@simulator.postmarkapp.com). Pass = that address appears in `SELECT * FROM eg_email_suppressions` and the next reminder to it shows Skipped in the email log.
 - [ ] Unsubscribe: send a reminder to a test address you control. Open the mail's Unsubscribe link in a private window, click Unsubscribe. Pass = "You are unsubscribed" page, the next reminder is Skipped, and the raw source shows `List-Unsubscribe` and `List-Unsubscribe-Post`.
-- [ ] Wrong key: open the webhook URL without `key`. Pass = 401.
 - [ ] Google: Settings, Google connection, Disconnect, then Connect with Google. The consent screen must ask to manage Search Console data. Pass = connected.
 - [ ] Sitemap: on the Search Console card, click Submit sitemap. Pass = success message; Google Search Console, Sitemaps shows `/sitemap.xml` as Success after a few days. Before reconnecting it shows the "reconnect" message.
 
-#### Closed Task 8 shop (PR #194)
+#### 23. Closed Task 8 shop (PR #194)
+
+_Batch 4 (8 Dec 2026, Claude): all need Matt; D1 has 0 products, brands, tags and orders to test with._
 - [ ] Bank transfer: Shop settings, Payments, Offline payment methods. Switch on Bank transfer and add the account details. At checkout with a test cart, choose "Place order to pay by bank transfer". Pass = the order is Pending payment with method Bank transfer, the customer's email has the details, and the order shows the Offline payment box.
 - [ ] Mark paid: on that order press Mark payment received. Pass = status Processing, invoice number set, the processing email is sent, and the notes say "Payment received by Bank transfer".
 - [ ] Review request: Shop settings, Shop switches, switch on "Ask for a review after an order is completed" and save. Complete a test order. Pass = the customer's email has a link per product to /shop/<slug>#reviews. Needs SITE_URL set to the full site address.
@@ -644,12 +685,16 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Shop list filters: on /shop, the Brand and Tag rows show the brands and tags of the products. Pick a brand, then a tag: only matching products show, the links keep both, and paging keeps them. Pass = the counts agree with the product pages.
 - [ ] Search by brand or tag: /search?q=<brand name> and /search?q=<tag name> list the products, each once.
 
-#### Settings UX (PR #196)
+#### 24. Settings UX (PR #196)
+
+_Batch 4 (8 Dec 2026, Claude): 24.1 failed or unclear: search "cookie banner" gives 7 hits; the General one opens `/admin/settings/site#integrations` but no "Banner title" is on that page (cookie consent has its own page). Needs a look (see `docs/live-check-fixes.md`). 24.2 and 24.3 need a settings save and an editor account._
 - [ ] Hub and search: Settings > All settings lists every settings page and screen. Type "cookie banner" in the search: results such as "Banner title" show under General > Integrations (and Tracking > Integrations), and each opens its page and section. Pass = the links land on the field's section.
 - [ ] Last changed: save any setting on General. Reload /settings/site as an admin: the line "Last changed by <your email> on <date> UTC" shows under the description. Sign in as an editor who is not an admin: the line does not show.
 - [ ] Reset this section: on Blog (Content), change a field that has a default (for example Posts Per Page), press Reset this section, then Reset to defaults. Pass = the field returns to its default on screen and the page does not save until Save is pressed. Cancel on the confirm leaves values as they were.
 
-#### Closed Task 10 API (categories, keys and feeds) (PR pending)
+#### 25. Closed Task 10 API (categories, keys and feeds) (PR pending)
+
+_Batch 4 (8 Dec 2026, Claude): all need Matt (D1: 0 API categories and 0 keys)._
 - [ ] Categories: API keys screen as admin, Access categories, New category (name Partner, Read everything, 30 requests a minute, 1 key). Add a customer by email. Sign in as that customer: profile shows "Your access category is Partner" and the API guide lists only endpoints they can call. A customer outside any category sees the "not in an API access category" note and cannot create a key.
 - [ ] Rotate: as that customer create a key, enter the password, press Rotate. Pass = new key shown once, old key returns 401, the audit log has api-key.rotated.
 - [ ] Usage: call the REST API with the key a few times, press Usage on the key. Pass = today's row counts the requests and the refused ones (a 429 or a denied route).
@@ -657,7 +702,9 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Feeds: API builder, drag fields into Exposed fields and reorder them, set format to CSV data feed, save, call the endpoint with a key. Pass = CSV with the fields in that order and an X-Total-Count header; add ?format=json and ?format=xml and check each. Open the CSV in Excel: a cell starting with = shows as text.
 - [ ] Endpoint by category: tick one category on an endpoint. Pass = a key from another category gets 403 and the endpoint is missing from that customer's guide.
 
-#### Closed Task 10 SEO (PR #200)
+#### 26. Closed Task 10 SEO (PR #200)
+
+_Batch 4 (8 Dec 2026, Claude): 26.3 partial: SEO audit lists /test-2 with "No links to this page" (menu link not checked). 26.4: `/sitemap.xml` has 15 URLs and 0 image entries; no posts, products or events with pictures. 26.5: no FAQPage JSON-LD and 0 FAQs. 26.6: existing redirects carry the note "Created when pages were moved in the tree"._
 - [ ] Cornerstone: open a published page, tick Cornerstone content on the SEO card, Save. Pass = the SEO audit row shows "Cornerstone", and the Cornerstone only filter keeps it. Untick and Save. Pass = it drops out.
 - [ ] Bulk SEO edit: SEO audit, change the SEO title of two rows and the meta description of a third, press Save. Pass = "Saved 3 rows." and the new values are on the pages. Then sign in as an editor with no update rights on pages, change one row. Pass = "You cannot edit this." on that row.
 - [ ] Links: SEO audit, Pages with no links to them. Pass = a page nothing links to carries "No links to this page", and a page with related titles lists up to five suggestions. Check one flagged page is linked from the menu (known limit: menus are not counted).
@@ -665,7 +712,9 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Rich results: Google Rich Results Test on a page with an FAQ block and a YouTube video element, and on /faq. Pass = FAQ questions found on each, and Video found on the page with the YouTube element. No errors.
 - [ ] Slug redirect: change the slug of a published post, save. Pass = Redirects lists a 301 from /blog/old-slug to /blog/new-slug with the note "Created when the address changed", and the old address redirects.
 
-#### Known limits sweep (PR #205)
+#### 27. Known limits sweep (PR #205)
+
+_Batch 4 (8 Dec 2026, Claude): all need Matt. 27.10: all three migrations are on live D1. 27.8: `/ads.txt` returns Not found and the AdSense publisher id is empty. 27.3: a made-up URL was logged in `eg_not_found_log` (test row deleted)._
 - [ ] SES List-Unsubscribe: set the email provider to SES, send a test order email to a Gmail account, open it and choose Show original. Pass = a List-Unsubscribe header with the unsubscribe link is present.
 - [ ] Suppression list: Email, Suppression list, remove a test address that was suppressed. Pass = the row goes, and a bulk send to that address is allowed again.
 - [ ] 404 log: open a made-up address on the live site (for example /test-missing-page), then Redirects, 404s. Pass = the path is listed with a hit count. Create redirect to a real page: the old address now redirects. Dismiss removes a row.
@@ -677,7 +726,9 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] VideoObject: in Google's Rich Results Test, run one page with a Vimeo embed and one with an uploaded video. Pass = a VideoObject with a thumbnail and contentUrl (uploaded) or embedUrl (Vimeo) is detected.
 - [ ] Migrations: on the fresh account, confirm the three new migrations ran (20270223_100000_not_found_log, 20270223_110000_coupon_reservations, 20270223_120000_consent_logo) and the 404s tab and banner logo field appear.
 
-#### Known limits sweep: media, import, fonts (PR #207)
+#### 28. Known limits sweep: media, import, fonts (PR #207)
+
+_Batch 4 (8 Dec 2026, Claude): all need Matt (settings flips and uploads). Largest upload is currently 25 MB._
 - [ ] Large upload: Media settings, Largest upload, set 60 MB and save. Upload a file of about 60 MB to the library. Pass = it appears and opens or downloads at the same size.
 - [ ] New file types: upload a .heic, .ico, .json and .ods file. Pass = each is accepted, and the .json downloads instead of opening in the browser tab. On a site saved before 1 Nov, Media settings, Allowed file types, must list ico, heic, bmp, tiff, ods, json, rtf, ogg and m4a.
 - [ ] Self-hosted fonts: Speed, Fonts, tick Host built-in fonts, save, reload a page that uses Cormorant or Inter. Pass = the font files load from /font-files/ in the Network tab and the text shows the font. Untick it to go back to jsDelivr.
@@ -686,7 +737,9 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Settings import with pictures: import a settings file exported from another site (logo or favicon). Pass = the logo shows this site's copy of the picture.
 - [ ] Spreadsheets: the custom fields spreadsheet import and the data view file picker accept a .ods file. Pass = its rows appear.
 
-#### Media formats, video links and admin progress bar (PR #202)
+#### 29. Media formats, video links and admin progress bar (PR #202)
+
+_Batch 4 (8 Dec 2026, Claude): all need Matt (picture output format is not WebP right now)._
 - [ ] Picture format: Media settings, Optimisation, Output format for pictures: WebP, save. Publish a page with an Image block. In DevTools Network the picture URL has `/cdn-cgi/image/` and `format=webp`. Pass = both. (Needs the Images or Image Resizing setup from closed Task 12.)
 - [ ] File override: Media gallery, open a PNG, set Output format to Original, save. Its URL no longer has `format=`. Pass = yes.
 - [ ] Video link: Media gallery, Add video link, paste a YouTube link, give it a title. Open it, set Poster image, save. In the visual editor add a Video element and choose this item under Video from the media library, publish. The poster shows and the video plays after the usual consent. Pass = yes.
@@ -694,44 +747,58 @@ Only items not yet verified. Tick each, report failures. Grouped by area, each w
 - [ ] Admin progress bar: sign in to /admin, follow a few sidebar links and save a page. A thin gold bar shows at the top while each page loads and goes when the page changes. Pass = yes.
 - [ ] Portal weight: after the next deploy, paste the Workers Builds route table (see closed Task 12 below) and check the home and pages list rows; the tag editor and visual editor field panel must not be in the first-load list. Pass = table pasted.
 
-#### Speed (closed Task 12, PR #201)
+#### 30. Speed (closed Task 12, PR #201)
+
+_Batch 4 (8 Dec 2026, Claude): all need Matt (DevTools and build log). The cloud proxy blocks curl to gracengatsby.com._
 - [ ] Bundle size: open the Cloudflare Workers Builds log for the latest deploy, find the route table that `next build` prints (First Load JS per route) and paste it under this heading. Pass = the table is pasted; compare the home, post and product rows with the next deploy.
 - [ ] Compression: run `curl -sI -H 'Accept-Encoding: br' https://YOUR-SITE/` and look for `content-encoding: br` (or gzip). If missing, Cloudflare dashboard, your zone, Speed, Optimization, Content Optimization: turn Brotli on. Pass = header present.
 - [ ] Video poster: visual editor, add a Video element with a .mp4 link, pick a Poster image, publish. In a private window with DevTools Network open, the poster shows and no .mp4 request appears until you press play. Pass = both.
 - [ ] Theme fonts: Design, set heading to Cinzel and body to Montserrat, publish. DevTools Network, filter "font": files come from cdn.jsdelivr.net/npm/@fontsource/ and text uses the chosen faces. Set the theme back afterwards. Pass = both.
 - [ ] Priority: DevTools Network on the home page: the header logo and, on a post with a featured picture, that picture show Priority High. Pass = yes.
 
-#### Editing, approval and locks (PR #206)
+#### 31. Editing, approval and locks (PR #206)
 - Sign in as an editor who cannot publish, open a published page, change the text and save: the live page stays as it was and the change is kept as a draft.
 - With "clear saved copies on publish" on, publish a page from the editor: the public page shows the change within seconds.
 - In a workflow with a document in review, change the workflow steps and save: the offer to move the document to step 1 appears; accept it and check the history row.
 - Edit an approved page as an editor: it goes back to review and the history shows "Edited after approval. Review starts again."
 
-#### Media SVG, Openverse hosts and RSVP guest details (PR #210)
+#### 32. Media SVG, Openverse hosts and RSVP guest details (PR #210)
+
+_Batch 4 (8 Dec 2026, Claude): all need Matt. Allow SVG uploads is currently off._
 - [ ] SVG switch: Media settings > Uploads, tick Allow SVG uploads, save. Upload a plain SVG logo. Pass = it appears in the library and its link shows the picture, with Content-Security-Policy containing sandbox in the Network tab. Upload an SVG containing `<script>alert(1)</script>` and an onload attribute. Pass = it is stored with the script removed and no alert appears when its link opens. Upload an SVG with a DOCTYPE. Pass = refused with a message. Untick the switch and save, then upload an SVG. Pass = refused with 'SVG pictures are not allowed on this site'.
 - [ ] Openverse hosts: Media settings > Stock photo search > Openverse picture hosts: delete the line upload.wikimedia.org, save. Search Openverse for a Wikimedia picture and import it. Pass = refused with 'not served from a library this site can import from'. Put the line back, save, import again. Pass = imported.
 - [ ] Guest details, counts only: Settings > Roles, make a test role with Event RSVPs read and no View guest details, and no Edit on Events. Give it to a test admin-panel user. Open an event with RSVPs as that user, RSVPs tab. Pass = the counts show, the note 'Guest names and emails are hidden' shows, there is no name table and no Export CSV button.
 - [ ] Guest details, granted: tick View guest details on that role and save. Reload the same tab. Pass = names, emails and Export CSV appear. Untick it again.
 - [ ] Editors unchanged: an existing editor account opens an event's RSVPs tab and Check in. Pass = names and emails show as before and the check-in list loads and saves a check-in.
 
-#### Next 16 (closed Task 4, PR #220)
+#### 33. Next 16 (closed Task 4, PR #220)
+
+_Batch 4 (8 Dec 2026, Claude): needs a production deploy; live `/api/health` returns 404 (check expects 200 after deploy)._
 - 4 Nov 2026 incident: after #220 every request failed with Cloudflare Error 1101 (`Unexpected loadManifest(/.next/server/preview-props.json) call!`): OpenNext 1.18.1 and 1.20.x only inline `*-manifest`, `required-server-files` and `prefetch-hints` JSON, Next 16 also loads `preview-props.json`. Fix: PR #223 pnpm patch (`patches/@opennextjs__cloudflare.patch`) adds it to the glob. Remove the patch when OpenNext supports it. Live check after deploy: `/` and `/api/health` return 200.
 - [ ] Production deploy on Next 16 (second account first): `pnpm run deploy:app` (no unsafe flag). Pass = the OpenNext build finishes and the Worker deploys. Then smoke test: public home, a blog page, `/shop`, `/checkout`; log in to the admin (including a non-default Admin URL), open Pages and the Visual editor, save a page and publish one. Pass = page loads, the edge page cache serves it and a publish purges it, host routing and locale prefixes still work, no console errors. If anything fails, roll back to the previous Worker version in the Cloudflare dashboard.
 
-#### Architecture (closed Task 4, PR #215)
+#### 34. Architecture (closed Task 4, PR #215)
+
+_Batch 4 (8 Dec 2026, Claude): 34.3 partial: home title ends with the site name and `/checkout` returns 200; order confirmation title not checked._
 - [ ] Setup script on a fresh account or a fork (never the production account): `pnpm run setup:cloudflare -- --dry-run`, then `pnpm run setup:cloudflare -- --replace --worker <name>`, review the diff of `wrangler.jsonc`, then `pnpm run deploy:full`. Pass = the D1 database and the R2 bucket with that name exist in the account; a second run of the script says "reuse" and writes nothing; the Worker deploys, migrations run and the Home page exists; the header shows "My website" until the name is set in Site Settings.
 - [ ] Bundle size on the live build: `pnpm run build && pnpm run bundle:size -- --require` on the production branch. Pass = per-route sizes print with no missing files. Then set `defaultRouteGzipKB` in `bundle-budget.json` to the largest route's gzip size plus about 10%, commit, and the next run reports "Within budget".
 - [ ] Brand on live: open the home page, `/checkout` and an order confirmation (or the checkout success page). Pass = the browser tab title ends with the site name saved in Site Settings (not "My website") and the header and footer show it.
 
-#### Activity log (closed Task 18, PR pending)
+#### 35. Activity log (closed Task 18, PR pending)
+
+_Batch 4 (8 Dec 2026, Claude): all need Matt (admin actions, destructive clear, privacy erase)._
 - [ ] Settings, Security, Activity log (`/admin/security/activity`): edit and publish a page, delete a post, save a setting, download a list CSV; each shows with your email and the right event (publish, update, delete, settings.update, export). Click a person's name: only their rows remain. Use From and To dates and the Collection filter.
 - [ ] Same screen, Clear activity log: pick "older than 90 days", Count entries, type CLEAR, Clear now; the old rows go and one `activity.cleared` row names you and the count. Cookie consent entries and privacy records stay. The CSV link downloads the current view.
 - [ ] Erase a test customer through the privacy flow; their activity rows keep the event but lose email, address and browser.
 
-#### Next.js 16.4.6 patch (closed security upgrade)
+#### 36. Next.js 16.4.6 patch (closed security upgrade)
+
+_Batch 4 (8 Dec 2026, Claude): needs a production deploy on Next 16.4.6._
 - [ ] Production deploy on Next 16.4.6: run `npm run deploy`. Pass = no "known security vulnerability" notice in the build log, the Worker deploys, and public home, `/admin` login, a blog page and `/checkout` load with no console errors. If it fails, roll back to the previous Worker version in the Cloudflare dashboard.
 
-#### Fresh-account deploy and setup script (last live check)
+#### 37. Fresh-account deploy and setup script (last live check)
+
+_Batch 4 (8 Dec 2026, Claude): 37.1 part (1) confirmed: release v1.2.0 has worker.js, assets.tar.gz and manifest.json; parts (2) onward need Matt. 37.7: no GPTBot line in `robots.txt`, so the setting is off._
 - [ ] Lean installer and updates (built 18 Nov 2026; Matt created release v1.2.0): (1) confirm the Release workflow attached worker.js, assets.tar.gz and manifest.json; (2) click the new Deploy button (README, points at `installer/`) for a test site named gracengatsby, fill in the variables, and check the build downloads the release and the site boots (a fresh database migrates itself). Context: on 18 Nov a local `wrangler dev` of the installed v1.2.0 on an empty database logged "Fresh database detected" then hung inside `runInternalMigrate` before any migration logged (workerd errors also hit real-engine specs on main in the cloud container, so it may be the emulator); if the real deploy hangs or errors on first load, read the Cloudflare logs and fix `src/migrations/ensureInitialised.ts` / `runInternalMigrate.ts`. Also confirm `eg_engage_meta.applied_version` is set after first boot; (3) tag `v1.2.1` and check the test site's popup shows the notes, Update now backs up to R2 and commits the new version to the site's own repo (needs `UPDATE_REPO` and `UPDATE_GITHUB_TOKEN`), Cloudflare rebuilds, and the Run migration bar appears only when the release changed the database; (4) check Roll back restores the previous version.
 - [ ] Fresh-account deploy check and the setup script on a new Cloudflare account (the "Fresh-account deploy check (detail)" section and the Setup script item under "Architecture (closed Task 4, PR #215)"). Runs after Live checks, so it also proves the free-plan size limit on a fresh account.
 - [ ] Task 14 25a SAML and self-service (Single sign-on): with a SAML test app (Okta developer, Entra or Google Workspace custom SAML app), make a SAML 2.0 connection from Admin, Single sign-on (paste the provider metadata XML), give the provider the shown ACS address and entity ID, add and verify your domain, then use the Sign in with single sign-on link on the account sign-in page and check you land signed in. Check the same response cannot be replayed. Then, as an organisation owner (not admin), open the organisation page and check the Single sign-on section sets up a connection for that organisation only, and that a non-owner member sees no such section.
