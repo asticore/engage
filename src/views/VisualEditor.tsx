@@ -1644,7 +1644,12 @@ export const VisualEditorView: React.FC = () => {
     // What this request carries. Edits made while it is in flight keep the dirty flag set.
     const sent = { blocks, locks, formConfig, pageSettings }
     try {
-      if (pageSettings && pageInitial && validatePageSettings(pageSettings, pageAvail).length) throw new Error('Fix the page settings (title or slug) before saving.')
+      if (pageSettings && pageInitial) {
+        // A page built from a template can load with no title. Only a title or slug the person changed blocks the save,
+        // and the message says which one, so a save never fails before any request is sent with no reason shown.
+        const problems = validatePageSettings(pageSettings, pageAvail).filter((message) => (message.startsWith('Title') ? pageSettings.title !== pageInitial.title : pageSettings.slug !== pageInitial.slug))
+        if (problems.length) throw new Error(`Fix the page settings before saving: ${problems.join(' ')}`)
+      }
       const body: Record<string, unknown> = { [surface.blocksField]: stripEditorIds(blocks, lockedKeySet(locks)) }
       if (locksDirty && lockable) body.locks = serializeLocks(locks)
       if (surface.formMode) {

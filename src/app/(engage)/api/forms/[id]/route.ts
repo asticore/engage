@@ -1,3 +1,4 @@
+import * as catchAll from '../../[...slug]/route'
 import { describeForm, authoriseKey } from '@/features/forms/dataApi'
 import { FORMS_SLUG } from '@/features/forms/slugs'
 import type { FormDoc } from '@/features/forms/types'
@@ -21,3 +22,18 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     return Response.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
+
+/**
+ * This folder shadows the catch-all REST route for /api/forms/:id, so any other method would answer 405.
+ * PATCH, POST, DELETE and PUT go to the catch-all handlers, so deleting or saving a form works as for every other collection.
+ */
+type Context = { params: Promise<{ id: string }> }
+const toCatchAll = (handler: (request: Request, args: { params: Promise<{ slug: string[] }> }) => Promise<Response> | Response) =>
+  async (request: Request, context: Context): Promise<Response> => {
+    const { id } = await context.params
+    return handler(request, { params: Promise.resolve({ slug: [FORMS_SLUG, id] }) })
+  }
+export const PATCH = toCatchAll(catchAll.PATCH)
+export const POST = toCatchAll(catchAll.POST)
+export const DELETE = toCatchAll(catchAll.DELETE)
+export const PUT = toCatchAll(catchAll.PUT)
