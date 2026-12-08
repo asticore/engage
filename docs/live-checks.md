@@ -236,9 +236,9 @@ _Batch 1 (8 Dec 2026, Claude): home page no overflow at 375 px; rest needs Matt 
 
 _Batch 2 (8 Dec 2026, Claude): all need Matt. D1: migration `20270306_100000_form_embeds` applied, `eg_form_embeds` has 2 rows, `eg_form_submissions` and `eg_form_drafts` are empty, `form_id` column exists._
 - [ ] Form element: New form, Design the fields, Choose existing. Pass = works; admin Forms list has no Create button.
-- [ ] Form fields panel on a Form block in the page editor (#175). Pass = fields edit in the editor.
+- [ ] Form fields panel on a Form block in the page editor (#175). Pass = fields edit in the editor. _Run 8 Dec 2026 (gracengatsby, Claude): FAIL. Panel shows "The form could not be loaded"; `GET /api/forms/4?depth=0` answers 401 (admin cookie, route needs an API key), then the editor is sent to /admin. See Task 2b._
 - [ ] RSVP: an RSVP with verification on requires a verified email (#170). Settings 404 page shows (#170).
-- [ ] Legacy snippet (#213): a snippet placed before this deploy still shows its form on the other site after deploy:migrate (migration 20270306_100000_form_embeds). Pass = the form shows, and External embeds lists that embed with its old websites.
+- [ ] Legacy snippet (#213): a snippet placed before this deploy still shows its form on the other site after deploy:migrate (migration 20270306_100000_form_embeds). Pass = the form shows, and External embeds lists that embed with its old websites. _Run 8 Dec 2026 (Claude): FAIL on the list part. `/admin/content/forms?tab=embeds` has no External embeds list (same Forms list, 4 rows). Snippet on another site not tested. See Task 2b._
 - [ ] Embed submissions (#213): send the form through an embed, then open its submissions in Forms. Pass = the entry's Source shows the embed's name.
 - [ ] Draft-only page (#213): a page that uses a form only in an unpublished draft is listed on that form's row in Forms with the draft label. Pass = listed as a draft.
 
