@@ -19,6 +19,7 @@ import { publicLocale, storeTexts } from '@/features/uiStrings/storeTextsServer'
 import { translateWith } from '@/features/uiStrings/t'
 import type { UiStringKey } from '@/features/uiStrings/keys'
 import { setBlockContext, setRequestQuery } from '@/lib/blockContext'
+import { safeUrl } from '@/lib/mergeTags'
 import { eventBlockContext } from '@/lib/blockContextFrom'
 import { PasswordGate } from '@/components/PasswordGate'
 import { getPasswordGateState } from '@/features/visibility/gate'
@@ -183,10 +184,10 @@ export default async function EventPage({
 
         <aside className="card card-body self-start">
           {tierViews.length > 0 && <EventTiers tiers={tierViews} paid={isPaid} text={tierText} />}
-          {event.externalRegistrationUrl ? (
+          {safeUrl(event.externalRegistrationUrl) ? (
             <a
               className="btn btn--primary"
-              href={event.externalRegistrationUrl}
+              href={safeUrl(event.externalRegistrationUrl) ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
             >

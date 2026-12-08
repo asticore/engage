@@ -27,7 +27,7 @@ async function loadKeys(url: string, fetchImpl: Fetcher, now: number, force: boo
   const cached = jwksCache.get(url)
   if (cached && !force && now - cached.fetchedAt < JWKS_TTL_MS) return cached.keys
   if (cached && force && now - cached.fetchedAt < JWKS_REFETCH_MIN_MS) return cached.keys
-  const response = await fetchImpl(url, { headers: { Accept: 'application/json' } })
+  const response = await fetchImpl(url, { headers: { Accept: 'application/json' }, redirect: 'error' })
   if (!response.ok) throw new Error('jwks-unavailable')
   const body = (await response.json()) as { keys?: Jwk[] }
   const keys = Array.isArray(body.keys) ? body.keys : []

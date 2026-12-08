@@ -23,7 +23,7 @@ describe('sanitizeColourValue', () => {
     }
   })
   it('rejects hostile values', () => {
-    for (const bad of ['red;}</style><script>', 'url(http://x)', 'expression(alert(1))', 'red', '#12', 'rgb(1,2,3);color:red', '@Bad Id', '@' + 'a'.repeat(33), 'javascript:1', 42, null, {}]) {
+    for (const bad of ['red;}</style><script>', 'url(http://x)', 'expression(alert(1))', 'red', '#12', 'rgb(1,2,3);color:red', '@Bad Id', '@' + 'a'.repeat(33), 'javascript:1', '#000</style><img src=x onerror=alert(1)>', 42, null, {}]) {
       expect(sanitizeColourValue(bad), String(bad)).toBe('')
     }
   })

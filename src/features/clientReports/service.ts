@@ -3,6 +3,7 @@ import { sendEmail } from '@/features/email'
 import { loadShopCurrency } from '@/features/ecommerce/lib/shopCurrency'
 import { loadKpis } from '@/features/shopReports/queries'
 import { resolveRange } from '@/features/shopReports/range'
+import { checkDeliveryTarget } from '@/features/webhooks/outbound'
 import { requestSiteOrigin, configuredSiteOrigin } from '@/utilities/siteOrigin'
 
 import { buildPdf, type PdfLogo } from '@/features/apiBuilder/pdf'
@@ -60,6 +61,36 @@ export async function buildReport(engine: Engine, d1: Counter, spec: ReportSpec,
   return { range: { from: range.from, to: range.to, days: range.days }, currency, sales, forms, content, traffic, search, speed }
 }
 
+/** Reads the body up to `maxBytes`. Null when it is longer (the read stops there). */
+async function readCapped(response: Response, maxBytes: number): Promise<Uint8Array | null> {
+  if (!response.body) return null
+  const declared = Number(response.headers.get('content-length') ?? 0)
+  if (declared > maxBytes) {
+    await response.body.cancel().catch((): void => undefined)
+    return null
+  }
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > maxBytes) {
+      await reader.cancel().catch((): void => undefined)
+      return null
+    }
+    chunks.push(value)
+  }
+  const bytes = new Uint8Array(total)
+  let at = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, at)
+    at += chunk.byteLength
+  }
+  return bytes
+}
+
 /** The logo chosen under Email settings (the brand logo), as an address for the email and, when it is a JPEG or a plain PNG, as a PDF image. */
 export async function loadLogo(engine: Engine): Promise<{ url: string; pdf: PdfLogo | null }> {
   try {
@@ -67,9 +98,13 @@ export async function loadLogo(engine: Engine): Promise<{ url: string; pdf: PdfL
     if (!stored?.url) return { url: '', pdf: null }
     let pdf: PdfLogo | null = null
     try {
-      const res = await fetch(stored.url, { signal: AbortSignal.timeout(5000) })
-      const declared = Number(res.headers.get('content-length') ?? 0)
-      if (res.ok && declared <= MAX_LOGO_BYTES) pdf = parseLogo(new Uint8Array(await res.arrayBuffer()))
+      // The address is admin-set: refuse a name that resolves to a private address, and never follow a redirect.
+      const check = await checkDeliveryTarget(stored.url)
+      if (check.ok) {
+        const res = await fetch(stored.url, { signal: AbortSignal.timeout(5000), redirect: 'manual' })
+        const bytes = res.ok ? await readCapped(res, MAX_LOGO_BYTES) : null
+        if (bytes) pdf = parseLogo(bytes)
+      }
     } catch {
       pdf = null
     }

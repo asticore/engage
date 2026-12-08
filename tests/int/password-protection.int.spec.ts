@@ -12,7 +12,7 @@ describe('password protection', () => {
       const hash = await hashPassword(password)
 
       expect(hash).toBeTruthy()
-      expect(hash).toMatch(/^pbkdf2\$100000\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+$/)
+      expect(hash).toMatch(/^pbkdf2\$600000\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+$/)
     })
 
     it('verifies a correct password', async () => {

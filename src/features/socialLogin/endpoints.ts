@@ -53,7 +53,7 @@ async function discovery(url: string, fetchImpl: Fetcher, now: number): Promise<
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 10_000)
   try {
-    const response = await fetchImpl(url, { headers: { Accept: 'application/json' }, signal: controller.signal })
+    const response = await fetchImpl(url, { headers: { Accept: 'application/json' }, redirect: 'error', signal: controller.signal })
     if (!response.ok) throw new EndpointError('discovery')
     const doc = (await response.json().catch((): null => null)) as Record<string, unknown> | null
     if (!doc || typeof doc !== 'object') throw new EndpointError('discovery')

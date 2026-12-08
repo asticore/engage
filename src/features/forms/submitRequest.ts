@@ -40,6 +40,12 @@ const clientIp = (request: Request): string | undefined =>
 
 type Parsed = { body: Record<string, unknown>; files: Record<string, PendingFile[]> } | { error: Response }
 
+/** Keys that would reach into Object.prototype when assigned or read as a field. Never copied into a body. */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+
+/** A body with no prototype, so a visitor's field names cannot read or replace inherited members. */
+const nullProtoRecord = <T>(): Record<string, T> => Object.create(null) as Record<string, T>
+
 /** Reads whichever body shape was sent. Repeated keys (a checkbox group) collapse into arrays. */
 export async function parseSubmissionBody(request: Request, maxMultipartBytes: number): Promise<Parsed> {
   const contentType = (request.headers.get('content-type') || '').toLowerCase()
@@ -49,13 +55,14 @@ export async function parseSubmissionBody(request: Request, maxMultipartBytes: n
     // 0 means the form has no file field, so a multipart body has no business here.
     if (maxMultipartBytes <= 0) return { error: json({ ok: false, message: 'That request could not be read.' }, 400) }
     const { readLimitedForm } = await import('@/features/media/readBody')
-    const read = await readLimitedForm(request, Math.min(maxMultipartBytes, 90 * 1024 * 1024))
+    const read = await readLimitedForm(request, Math.min(maxMultipartBytes, 25 * 1024 * 1024))
     if ('response' in read) return { error: read.response }
-    const body: Record<string, unknown> = {}
-    const files: Record<string, PendingFile[]> = {}
+    const body = nullProtoRecord<unknown>()
+    const files = nullProtoRecord<PendingFile[]>()
     for (const [key, entry] of read.form.entries()) {
+      if (UNSAFE_KEYS.has(key)) continue
       if (typeof entry === 'string') {
-        if (key in body) body[key] = Array.isArray(body[key]) ? [...(body[key] as unknown[]), entry] : [body[key], entry]
+        if (Object.hasOwn(body, key)) body[key] = Array.isArray(body[key]) ? [...(body[key] as unknown[]), entry] : [body[key], entry]
         else body[key] = entry
         continue
       }
@@ -69,7 +76,11 @@ export async function parseSubmissionBody(request: Request, maxMultipartBytes: n
       try {
         const parsedJson = JSON.parse(body.eg_json)
         delete body.eg_json
-        if (parsedJson && typeof parsedJson === 'object' && !Array.isArray(parsedJson)) Object.assign(body, parsedJson)
+        if (parsedJson && typeof parsedJson === 'object' && !Array.isArray(parsedJson)) {
+          for (const [key, value] of Object.entries(parsedJson)) {
+            if (!UNSAFE_KEYS.has(key)) body[key] = value
+          }
+        }
       } catch {
         return { error: json({ ok: false, message: 'That request could not be read.' }, 400) }
       }
@@ -104,9 +115,10 @@ export async function parseSubmissionBody(request: Request, maxMultipartBytes: n
   }
 
   if (contentType.includes('application/x-www-form-urlencoded')) {
-    const body: Record<string, unknown> = {}
+    const body = nullProtoRecord<unknown>()
     for (const [key, value] of new URLSearchParams(text).entries()) {
-      if (key in body) body[key] = Array.isArray(body[key]) ? [...(body[key] as unknown[]), value] : [body[key], value]
+      if (UNSAFE_KEYS.has(key)) continue
+      if (Object.hasOwn(body, key)) body[key] = Array.isArray(body[key]) ? [...(body[key] as unknown[]), value] : [body[key], value]
       else body[key] = value
     }
     return { body, files: {} }

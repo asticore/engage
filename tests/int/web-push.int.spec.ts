@@ -52,9 +52,16 @@ describe('web push', () => {
   })
   it('accepts a good subscription and refuses bad ones', async () => {
     const sub = await subscriber()
-    expect(validSubscription({ endpoint: 'https://push.example.com/x', keys: sub.keys })).not.toBeNull()
-    expect(validSubscription({ endpoint: 'http://push.example.com/x', keys: sub.keys })).toBeNull()
-    expect(validSubscription({ endpoint: 'https://push.example.com/x', keys: { p256dh: 'abc', auth: sub.keys.auth } })).toBeNull()
+    expect(validSubscription({ endpoint: 'https://fcm.googleapis.com/fcm/send/x', keys: sub.keys })).not.toBeNull()
+    expect(validSubscription({ endpoint: 'https://web.push.apple.com/x', keys: sub.keys })).not.toBeNull()
+    expect(validSubscription({ endpoint: 'https://updates.push.services.mozilla.com/wpush/x', keys: sub.keys })).not.toBeNull()
+    expect(validSubscription({ endpoint: 'https://db5p.notify.windows.com/w/x', keys: sub.keys })).not.toBeNull()
+    expect(validSubscription({ endpoint: 'http://fcm.googleapis.com/x', keys: sub.keys })).toBeNull()
+    expect(validSubscription({ endpoint: 'https://fcm.googleapis.com:8443/x', keys: sub.keys })).toBeNull()
+    expect(validSubscription({ endpoint: 'https://fcm.googleapis.com.evil.example/x', keys: sub.keys })).toBeNull()
+    expect(validSubscription({ endpoint: 'https://push.example.com/x', keys: sub.keys })).toBeNull()
+    expect(validSubscription({ endpoint: 'https://internal-origin.example/x', keys: sub.keys })).toBeNull()
+    expect(validSubscription({ endpoint: 'https://fcm.googleapis.com/x', keys: { p256dh: 'abc', auth: sub.keys.auth } })).toBeNull()
     expect(validSubscription(null)).toBeNull()
   })
   it('sends to each subscription and reports the gone ones', async () => {
@@ -67,13 +74,13 @@ describe('web push', () => {
       return new Response(null, { status: url.includes('gone') ? 410 : 201 })
     }) as unknown as typeof fetch
     const result = await pushToAll(
-      [{ id: 1, endpoint: 'https://push.example.com/ok', ...a.keys }, { id: 2, endpoint: 'https://push.example.com/gone', ...b.keys }],
+      [{ id: 1, endpoint: 'https://fcm.googleapis.com/ok', ...a.keys }, { id: 2, endpoint: 'https://fcm.googleapis.com/gone', ...b.keys }],
       { title: 'T', body: 'B' },
       keys,
       'mailto:a@example.com',
       fetcher,
     )
-    expect(result).toEqual({ sent: 1, removed: ['https://push.example.com/gone'], failed: 0 })
+    expect(result).toEqual({ sent: 1, removed: ['https://fcm.googleapis.com/gone'], failed: 0 })
     expect(calls).toHaveLength(2)
   })
 })

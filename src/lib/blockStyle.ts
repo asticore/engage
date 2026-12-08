@@ -1255,9 +1255,42 @@ export function sanitizeCustomCss(v: unknown): string | undefined {
   return text
 }
 
+/** Splits a rule's selector list on commas that sit outside parentheses, so `:is(a,b)` stays one part. */
+function selectorListParts(prelude: string): string[] {
+  const parts: string[] = []
+  let depth = 0
+  let current = ''
+  for (const ch of prelude) {
+    if (ch === '(') depth += 1
+    else if (ch === ')') depth = Math.max(0, depth - 1)
+    if (ch === ',' && depth === 0) {
+      parts.push(current)
+      current = ''
+    } else {
+      current += ch
+    }
+  }
+  parts.push(current)
+  return parts
+}
+
+/** Every url() in custom CSS must take an argument that isSafeMediaUrl accepts as an image. Anything else rejects the CSS. */
+function customCssUrlsAreSafe(text: string): boolean {
+  const openings = text.match(/url\s*\(/gi)?.length ?? 0
+  let found = 0
+  for (const match of text.matchAll(/url\s*\(([^)]*)\)/gi)) {
+    found += 1
+    const arg = match[1].trim().replace(/^(["'])(.*)\1$/, '$2')
+    if (!isSafeMediaUrl(arg, 'image')) return false
+  }
+  // A url( with no closing parenthesis would be unchecked, so count every opening too.
+  return found === openings
+}
+
 /**
  * Custom CSS must not close the block's own rule or style other parts of the page: braces must
- * balance, and when the text has top-level rules every selector must contain the word `selector`.
+ * balance, and when the text has top-level rules every comma-separated part of every selector list
+ * must start with the word `selector`. url() is allowed only for images isSafeMediaUrl accepts.
  * Plain declarations (no braces) are allowed and wrapped in the block's scope at emit time.
  */
 function customCssStaysInScope(text: string): boolean {
@@ -1278,10 +1311,11 @@ function customCssStaysInScope(text: string): boolean {
     }
   }
   if (depth !== 0) return false
+  if (!customCssUrlsAreSafe(text)) return false
   if (preludes.length === 0) return true
   // Trailing text after the last rule would be a loose declaration outside the scope.
   if (prelude.trim()) return false
-  return preludes.every((p) => /\bselector\b/.test(p))
+  return preludes.every((p) => selectorListParts(p).every((part) => /^selector\b/.test(part.trim())))
 }
 
 const VIDEO_URL = /^(https:\/\/|\/(?!\/))[^\s"'<>()\\]+\.(mp4|webm)(\?[^\s"'<>()\\]*)?$/i

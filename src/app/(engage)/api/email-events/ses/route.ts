@@ -6,8 +6,8 @@ export const dynamic = 'force-dynamic'
 
 /**
  * Amazon SES bounces and complaints, delivered by an SNS topic that the SES configuration set publishes to.
- * SNS signs every message, so there is no secret here: the signature is checked against the AWS certificate
- * in the message. The first post is a SubscriptionConfirmation, which is confirmed by fetching its
+ * SNS signs every message and the signature is checked against the AWS certificate in the message. Every AWS
+ * account shares those certificates, so the topic is pinned too: set SES_SNS_TOPIC_ARN to the topic's ARN, or every post is refused. The first post is a SubscriptionConfirmation, which is confirmed by fetching its
  * SubscribeURL (AWS hosts only). A message with a bad signature gets 403, so SNS does not treat it as delivered.
  */
 export async function POST(request: Request): Promise<Response> {
@@ -18,7 +18,7 @@ export async function POST(request: Request): Promise<Response> {
   } catch {
     return new Response('Not a notification.', { status: 400 })
   }
-  if (!(await verifySnsMessage(message))) return new Response('Signature not valid.', { status: 403 })
+  if (!(await verifySnsMessage(message, process.env.SES_SNS_TOPIC_ARN ?? ''))) return new Response('Signature not valid.', { status: 403 })
 
   if (message.Type === 'SubscriptionConfirmation' && isSnsUrl(message.SubscribeURL)) {
     await fetch(message.SubscribeURL, { redirect: 'error' }).catch((): null => null)

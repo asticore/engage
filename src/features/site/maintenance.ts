@@ -3,6 +3,8 @@
  * The one hook at the bottom (maintenanceTokenBeforeChange) needs only the platform's random source.
  */
 
+import { sameSecret } from '@/features/email/providerEvents'
+
 export const BYPASS_COOKIE = 'maint_bypass'
 /** Seven days, in seconds. */
 export const BYPASS_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -45,7 +47,7 @@ export type MaintenanceInput = {
 /** A visitor is let through by the cookie that matches the current token, or by being a signed-in admin when allowed. */
 export const isBypassed = (input: Pick<MaintenanceInput, 'cookie' | 'token' | 'isAdmin' | 'allowAdmins'>): boolean => {
   if (input.allowAdmins && input.isAdmin) return true
-  return isValidBypassToken(input.token) && input.cookie === input.token
+  return isValidBypassToken(input.token) && typeof input.cookie === 'string' && sameSecret(input.token, input.cookie)
 }
 
 /** Whether this request gets the maintenance screen instead of the page. */

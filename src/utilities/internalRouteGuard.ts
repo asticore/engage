@@ -43,4 +43,4 @@ export const hasInternalRouteKey = (request: Request): boolean => {
 }
 
 /** True when no key is configured, so the internal routes refuse every request. */
-export const usingLegacyKey = (): boolean => !process.env.INTERNAL_ROUTE_KEY
+export const internalRoutesDisabled = (): boolean => !process.env.INTERNAL_ROUTE_KEY

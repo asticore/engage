@@ -48,7 +48,7 @@ const fakeD1 = (rows: Record<string, unknown>[], log: unknown[][]) => ({
       all: async <T>(): Promise<{ results: T[] }> => ({ results: (sql.includes("status = 'pending_payment'") ? rows.filter((r) => r.status === 'pending_payment') : sql.includes('WHERE id = ?1') ? rows.filter((r) => r.id === args[0]) : []) as T[] }),
       run: async (): Promise<{ meta: { changes: number } }> => {
         log.push([sql, ...args])
-        return { meta: { changes: sql.includes("status = 'confirmed'") ? 1 : 0 } }
+        return { meta: { changes: sql.includes("status = 'confirmed'") || sql.includes("AND status = 'pending_payment'") ? 1 : 0 } }
       },
     }),
   }),

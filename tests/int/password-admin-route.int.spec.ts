@@ -176,7 +176,7 @@ describe('POST/GET/DELETE /api/admin-visibility-password', () => {
       expect(collection).toBe('pages')
       expect(id).toBe(123)
       expect(hash).not.toContain('mypassword')
-      expect(hash).toMatch(/^pbkdf2\$100000\$/)
+      expect(hash).toMatch(/^pbkdf2\$600000\$/)
     })
   })
 

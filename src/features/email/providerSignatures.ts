@@ -140,8 +140,14 @@ const SNS_CERT_URL = /^https:\/\/sns\.[a-z0-9-]+\.amazonaws\.com(\.cn)?\//
 export const isSnsUrl = (value: unknown): value is string => typeof value === 'string' && SNS_CERT_URL.test(value)
 
 /** Verifies an SNS message from SES: the string to sign is built from fixed fields in name order, then checked with the certificate's key. */
-export async function verifySnsMessage(message: Record<string, unknown>): Promise<boolean> {
+/**
+ * SNS certificates are shared by every AWS account, so a valid signature only proves the message came from SNS.
+ * The topic must also be the one this site owns, or any AWS user could publish bounces for any address.
+ */
+export async function verifySnsMessage(message: Record<string, unknown>, expectedTopicArn: string): Promise<boolean> {
   try {
+    if (!expectedTopicArn || message.TopicArn !== expectedTopicArn) return false
+    if (!/^https:\/\/sns\.[a-z0-9-]+\.amazonaws\.com(\.cn)?\/[^?#]*\.pem$/.test(String(message.SigningCertURL))) return false
     if (!isSnsUrl(message.SigningCertURL) || typeof message.Signature !== 'string') return false
     const type = message.Type
     const names =

@@ -22,7 +22,7 @@ export type MediaCopyResult = { objects: number; bytes: number; failures: string
 export const MEDIA_PREFIX = 'media'
 
 /** Private files kept in the media bucket (`UPLOAD_PREFIX` in forms/upload.ts, `QUOTE_UPLOAD_PREFIX` in quotes/attachments.ts). */
-const PRIVATE_PREFIXES = ['form-uploads/', 'quote-uploads/']
+export const PRIVATE_PREFIXES = ['form-uploads/', 'quote-uploads/']
 
 export async function copyMedia(
   bucket: R2Bucket,

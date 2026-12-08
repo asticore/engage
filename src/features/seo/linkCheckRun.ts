@@ -1,4 +1,5 @@
 import { isPrivateHostname } from '@/features/media/stock'
+import { checkDeliveryTarget } from '@/features/webhooks/outbound'
 import { judgeStatus, type LinkResult } from './linkCheckSummary'
 
 /** The URL to fetch for a link, or null when it must not be fetched (private or local hosts, credentials, odd ports). */
@@ -26,6 +27,9 @@ const CONCURRENCY = 5
 async function checkOne(href: string, origin: string): Promise<LinkResult> {
   const target = fetchTarget(href, origin)
   if (!target) return { href, status: 0, verdict: 'blocked' }
+  // A name that resolves to a private or local address is refused before any request is made.
+  const check = await checkDeliveryTarget(target)
+  if (!check.ok) return { href, status: 0, verdict: 'permanent' in check && check.permanent ? 'blocked' : 'unknown' }
   const attempt = async (method: 'HEAD' | 'GET') => {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)

@@ -2,11 +2,12 @@ import { NextResponse } from 'next/server'
 
 import { getAdminContext } from '@/admin/auth'
 import { saveImportedFile } from '@/features/dam/importSave'
-import { assertPublicTarget, assertSafe, parseImportAddress } from '@/features/dam/importUrl'
+import { parseImportAddress } from '@/features/dam/importUrl'
 import type * as damStore from '@/features/dam/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { readUploadPolicy, type MediaEngine } from '@/features/media/store'
 import { getFeatureFlags } from '@/utilities/features'
+import { fetchJsonChecked } from '@/features/importContent/fetchJsonChecked'
 import { planRedirects } from '@/features/importContent/redirects'
 import { insertComment, type D1 as CommentD1 } from '@/features/comments/store'
 import { toHeaderRows } from '@/features/importContent/menus'
@@ -62,21 +63,7 @@ export async function POST(request: Request): Promise<Response> {
     const parsed = siteUrl
       ? await readSite(siteUrl, async (address) => {
           const { url } = parseImportAddress(address)
-          // Same guard as the media import: every hop is resolved over DNS and refused when it lands on a private address.
-          let target = url
-          let response: Response | null = null
-          for (let hop = 0; hop < 4; hop += 1) {
-            await assertPublicTarget(target, true)
-            response = await fetch(target, { headers: { Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(15000) })
-            const next = [301, 302, 303, 307, 308].includes(response.status) ? response.headers.get('location') : null
-            if (!next) break
-            target = new URL(next, target)
-            assertSafe(target)
-            response = null
-          }
-          if (!response) throw new Error('Too many redirects')
-          if (!response.ok) throw new Error(`HTTP ${response.status}`)
-          return response.json()
+          return fetchJsonChecked(url, { maxBytes: IMPORT_MAX_BYTES, timeoutMs: 15000 })
         })
       : parseImportText(text, { fileName })
     if (parsed.items.length === 0) return json({ error: parsed.errors[0] ?? 'Nothing to import was found.', errors: parsed.errors, warnings: parsed.warnings }, 400)

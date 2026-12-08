@@ -16,22 +16,24 @@ export async function gateAgentRequest(args: {
   slug: string[]
   now: number
 }): Promise<Response | null> {
+  const deny = (status: number, name: string, message: string): Response => Response.json({ errors: [{ name, message }] }, { status })
   let d1: store.D1
   let grant: Awaited<ReturnType<typeof store.grantForKey>>
   try {
     d1 = await args.getD1()
     grant = await store.grantForKey(d1, args.keyId)
   } catch {
-    return null // the table is not there yet: no agent has ever been created
+    return null // the table is not there yet: no agent has ever been created, so no grant can exist
   }
   if (!grant) return null
-  const deny = (status: number, name: string, message: string): Response => Response.json({ errors: [{ name, message }] }, { status })
   if (grant.revokedAt) return deny(403, 'AgentRevoked', 'This agent token has been revoked.')
   if (!(await args.featureOn())) return deny(403, 'AgentAccessOff', 'AI agent access is switched off on this site.')
 
   const kind = kindOfMethod(args.method)
   const base = { grantId: grant.id, keyId: args.keyId, kind, method: args.method.toUpperCase(), path: logPath(args.slug) }
-  const counted = await store.countedToday(d1, grant.id, args.now).catch((): { reads: number; writes: number } => ({ reads: 0, writes: 0 }))
+  // Fail closed: if today's count cannot be read, the cap cannot be enforced, so the request is refused.
+  const counted = await store.countedToday(d1, grant.id, args.now).catch((): null => null)
+  if (!counted) return deny(403, 'AgentAccessUnavailable', 'Agent usage could not be counted, so this request was refused.')
   const decision = checkCap(grant, kind, counted)
   if (decision.ok === false) {
     await store.logAction(d1, { ...base, outcome: 'capped' }, args.now).catch((): void => undefined)

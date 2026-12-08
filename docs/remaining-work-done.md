@@ -12,7 +12,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 21 |
 | [STY](#cat-sty) | Spark, Shine and fonts | 21 |
-| [SEC](#cat-sec) | Security, sign-in and privacy | 58 |
+| [SEC](#cat-sec) | Security, sign-in and privacy | 61 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
 | [COM](#cat-com) | Commerce and shop | 55 |
@@ -963,6 +963,55 @@ Cloudflare review of gracengatsby.com (read-only, plus minimum TLS raised from 1
 
 **Where to find it:** No UI (backend only): `src/middleware.ts`, `src/features/security/`, `src/features/backups/export/protect.ts`; CSP builder at /admin/settings/security
 
+<a id="sec-063"></a>
+#### SEC-063 · Access control and IDOR audit fixes (8 Dec 2026)
+
+_Date: 8 Dec 2026_
+
+**Access control and IDOR white-box audit, High and Medium fixed.** Report: `audit-2-access-control.md` in project files. Fixed: a customer can no longer write `emailVerifiedAt` or the verification token fields on their own account (they were open to `PATCH /api/users/<id>`, which unlocked other people's RSVPs and appointments); the generic REST sign-in now holds an unconfirmed customer back like the storefront form, also after the two-step code; changing the email address clears the confirmation and sends a new one; media folder limits now apply to search, zip, version download, rendition, replace, details and move-out (`src/features/media/folderGuard.ts`) and a folder rename or delete that would merge into a restricted folder is refused; SCIM no longer links an account that already exists; `assertDocAccess` refuses a user with no grant on the content collection (schedule, lock, co-edit, visibility, version delete, page tree); shop collections (coupons, gift cards, store credit, refunds, tax, shipping, reviews) need an all-documents grant, not an own-only one; bulk PATCH keeps the step-up check for granting admin; task board card comments only show for cards on the open board; form uploads need a readable submission; live chat writes need editor or admin; review actions respect own-only document access; calendar and SEO page need panel access; the content import follows redirects by hand and resolves every hop; Try it key revoke and the key list are limited to the caller unless admin. Organisation sign-in already refused unconfirmed accounts on main. Low findings fixed too: custom role matrices are staff only to read; where and sort on password hash, salt and session columns are refused; a cart's customer and purchasedAt cannot be set by a customer; bulk create checks the publish right of the target collection; outbound click stats are admin only; the custom element picker needs panel access; Asset manager status changes follow the allowed moves; the order bump no longer shows a protected product's headline; client address headers are trusted only off production (one helper in `features/security/rateLimit.ts`, also used by device, SCIM and accounts); forgot password and resend confirmation also count per address; the cart unsubscribe link asks for a confirm click; group password tries are throttled per group; a signed-in comment skips review only when the email is confirmed. Still open as Low or Info (accepted): Media list shows file names of private assets, media route gates fail open on a database fault, booking manage links never expire, tokens in chat query strings, a protected product can still be added to a cart by id (the cart write checks only the password gate).
+
+**Where to find it:** No UI (backend only): `src/collections/Users.ts`, `src/localapi/rest.ts`, `src/features/media/folderGuard.ts`, `src/features/roles/docAccess.ts`, `src/features/scim/handler.ts`, `src/features/security/rateLimit.ts`
+<a id="sec-062"></a>
+#### SEC-062 · Cryptography and secrets audit fixes (7 Dec 2026)
+
+_Date: 7 Dec 2026_
+
+**White-box audit of cryptography and secrets (report: `engage/audit-5-crypto-secrets.md` in the project files; 0 Critical, 0 High, 6 Medium, 14 Low, 4 Info). The SEC-058 fixes were re-checked and hold.**
+
+Fixed in code:
+- **SES bounce webhook** (`/api/email-events/ses`): the SNS signature only proves the message came from AWS, and every AWS account shares the certificates, so anyone could post bounces for any address. The topic is now pinned: set `SES_SNS_TOPIC_ARN` to the topic's ARN or every post is refused. The certificate URL must also end in `.pem`.
+- **Installer** (`installer/scripts/install.mjs`): a missing signature file only counts as unsigned on a plain 404 (any other download error stops the install); once `RELEASE_PUBLIC_KEY` is pinned an unsigned release is refused by default (`ENGAGE_REQUIRE_SIGNED=0` opts out); both checksums are always required, so a manifest with them stripped can no longer skip the file checks.
+- **Release workflow** (`.github/workflows/release.yml`): refuses to publish an unsigned release unless the repo variable `ALLOW_UNSIGNED_RELEASE` is `1`; installs with `--frozen-lockfile`. `pnpm-lock.yaml` is now committed and no longer ignored (after changing dependencies run `pnpm install --lockfile-only` and commit it). CI keeps `--no-frozen-lockfile` so open branches do not break.
+- **Unset `ENGAGE_SECRET`**: sessions were signed with the public hash of an empty string. The auth audit round (SEC-059) now makes sign-in fail closed with an empty secret (`signJWT` and `verifyJWT` refuse it); nothing more was needed here.
+- **Retired start password** (`src/localapi/auth.ts`): `example@example.com` with password `admin` can never sign in, even on a site seeded before that password was retired. Use `scripts/reset-admin.mjs` or Forgot password.
+- **Content-password gates** (`src/features/visibility/password.ts`): new hashes use 600,000 PBKDF2 rounds; hashes with 100,000 to 2,000,000 rounds still verify using their stored count; `needsRehash` exported.
+- **Settings export** (`src/features/settingsTransfer/crypto.ts`): 600,000 rounds, the count stored in the file (`i`); older files (210,000) still open.
+- **Maintenance bypass cookie** compared in constant time.
+- **Backup destinations**: R2 account id and S3 region validated before use in a host name; the S3 canonical query uses the RFC 3986 encoder.
+- **Inbound webhooks**: the 64 KB cap now applies to the streamed body, not only `Content-Length`.
+- **Web push**: subscription endpoints must be on a known push service host.
+- **Agent access**: if today's usage cannot be counted the request is refused (was counted as zero).
+- `usingLegacyKey` renamed `internalRoutesDisabled`; `.env.example` comment corrected.
+- Tests: `tests/int/crypto-audit-5.int.spec.ts` and updates to the SES, password, internal route specs.
+
+Accepted or left open, each with its reason (open ones are in `docs/remaining-work.md`):
+- 2FA backup codes stay unsalted SHA-256: a keyed hash would stop working after `ENGAGE_SECRET` rotates, and backup codes are the way back in then; a slow hash per code costs too much Worker CPU. Needs a database copy to exploit.
+- Single `ENGAGE_SECRET` root with no key separation and no strength check: needs a versioned format (`enc:v2:`) and session migration, left open.
+- Device-code approval screen, passkey challenge reuse and counter race, placeholder passwords for social accounts, SAML transform allow-list, outbound webhook DNS rebinding, PayPal webhook age limit, GitHub Actions pinned by commit SHA: left open.
+- A retired `INTERNAL_ROUTE_KEY` value is in git history (history is not rewritten). Matt must rotate `INTERNAL_ROUTE_KEY` on every live site (live check).
+
+**Where to find it:** No UI (backend only): `src/features/email/providerSignatures.ts`, `installer/scripts/install.mjs`, `.github/workflows/release.yml`, `src/localapi/engine.ts`
+
+<a id="sec-061"></a>
+#### SEC-061 · Audit 4 API and business logic fixes (7 Dec 2026)
+
+_Date: 7 Dec 2026_
+
+**Audit 4 (API and business logic) fixes.** Found by a white-box review of REST, checkout, payments, refunds, bookings, quotes and webhooks; the report is `engage/audit-4-api-business-logic.md` in the project files. Fixed: (1) cart item routes in `src/localapi/rest.ts` (add, remove, update, clear, merge) read the cart with access checks on, and the not-found answer no longer carries the cart, so a stranger can no longer read a guest cart's secret and email by id; (2) `releaseExpiredHolds` now uses `releaseHold`, which only cancels a booking still waiting for payment, so a payment that lands first is never cancelled; (3) `/api/admin-order-refund/:id` needs `order-refunds.create`, and refunds to store credit also need `store-credits.update`, on top of `orders.update`; (4) order money fields (`amount`, `subtotal`, `discountTotal`, `shippingTotal`, `taxTotal`, `refundedTotal`, `giftCardTotal`, `storeCreditTotal`, `lineItems`, `couponLines`, `taxLines`, `shippingMethod`, `paidAt`) can only be written by an admin through the REST API, and a non-admin cannot set an unpaid order straight to processing or completed (use Mark paid); (5) the SES webhook checks the SNS topic when `SES_SNS_TOPIC_ARN` is set; (6) a bid with no product is refused; (7) REST list calls from visitors and customers are capped at 100 rows and `limit=0` or `pagination=false` no longer return the whole table; (8) `/api/users/unlock` is admin only. Tests: `localapi-rest` (cart read, unlock, limit cap) and `paid-bookings` updated; tsc clean. Left open (listed in Open now): bookings status changes and cancel race, chatbot captcha fail-open, shared rate limits on shop-quote, polls and comments, CSRF guard outside `/api/admin-*`, separate cron key, and the Low items in the report.
+
+**Setup note:** set `SES_SNS_TOPIC_ARN` (the full topic ARN) in the Worker environment (the topic check is now always on, see SEC-062: without it every SES post is refused).
+
+**Where to find it:** No UI (backend only): `src/localapi/rest.ts`, `src/features/bookings/payment.ts`, `src/features/ecommerce/collections/Orders.ts`, `src/app/(engage)/api/admin-order-refund/[id]/route.ts`, `src/app/(engage)/api/email-events/ses/route.ts`
 <a id="sec-059"></a>
 #### SEC-059 · Auth and sessions audit fixes (8 Dec 2026)
 
@@ -973,13 +1022,21 @@ _Date: 8 Dec 2026_
 **Where to find it:** No UI (backend only): `src/localapi/auth.ts`, `src/localapi/rest.ts`, `src/localapi/engine.ts`, `src/features/orgSso/`, `src/features/passkeys/`, `src/features/security/passwordStore.ts`
 
 <a id="sec-060"></a>
-#### SEC-060 · Access control and IDOR audit fixes (8 Dec 2026)
+#### SEC-060 · AI and LLM security audit fixes (closed 7 Dec 2026)
 
-_Date: 8 Dec 2026_
+_Date: 7 Dec 2026_
 
-**Access control and IDOR white-box audit, High and Medium fixed.** Report: `audit-2-access-control.md` in project files. Fixed: a customer can no longer write `emailVerifiedAt` or the verification token fields on their own account (they were open to `PATCH /api/users/<id>`, which unlocked other people's RSVPs and appointments); the generic REST sign-in now holds an unconfirmed customer back like the storefront form, also after the two-step code; changing the email address clears the confirmation and sends a new one; media folder limits now apply to search, zip, version download, rendition, replace, details and move-out (`src/features/media/folderGuard.ts`) and a folder rename or delete that would merge into a restricted folder is refused; SCIM no longer links an account that already exists; `assertDocAccess` refuses a user with no grant on the content collection (schedule, lock, co-edit, visibility, version delete, page tree); shop collections (coupons, gift cards, store credit, refunds, tax, shipping, reviews) need an all-documents grant, not an own-only one; bulk PATCH keeps the step-up check for granting admin; task board card comments only show for cards on the open board; form uploads need a readable submission; live chat writes need editor or admin; review actions respect own-only document access; calendar and SEO page need panel access; the content import follows redirects by hand and resolves every hop; Try it key revoke and the key list are limited to the caller unless admin. Organisation sign-in already refused unconfirmed accounts on main. Left as Low: see the report (Roles read, Media list metadata, requestAddress headers, and the rest).
+**AI and LLM audit (domain 7), report in the project files as `audit-7-llm-ai.md`.** Fixed: the public chatbot counts questions in D1 (`hitShared`) per visitor and adds a site-wide ceiling (`sitePerHour`, default 300), its own monthly cap now defaults to 5 US dollars, visitor history keeps only `user` turns, and an AI answer with no valid citation hands off; alt text, media tag and design assistant calls now stop at the monthly AI cap and write usage rows, alt text gets the cross-site guard, the design assistant counts in D1; page and blog builder POSTs get the cross-site guard and 60 requests per hour per user; the design assistant and theme clone fetch resolve the host over DNS-over-HTTPS (`assertPublicTarget`) and read at most the size limit; MCP tool results carry an "untrusted site data" notice. Left open: agent tokens are not forced to drafts or read-only by default (needs a per-collection draft check), the blog per-post call limit is still sent by the browser (the per-user hourly limit and monthly cap cover it), alt text from picture text, `llms-full.txt` shows blocks hidden by display conditions, machine translation output render path not traced.
 
-**Where to find it:** No UI (backend only): `src/collections/Users.ts`, `src/localapi/rest.ts`, `src/features/media/folderGuard.ts`, `src/features/roles/docAccess.ts`, `src/features/scim/handler.ts`
+**Where to find it:** No UI (backend only): `src/features/chatbot/`, `src/features/agentAccess/mcp.ts`, `src/features/themeStyles/readSite.ts`, the `admin-media-alt`, `admin-media-ai-tags`, `admin-design-assist`, `admin-ai-builder` and `admin-blog-builder` routes
+<a id="sec-059"></a>
+#### SEC-059 · Audit 3 injection and input validation fixes (7 Dec 2026)
+
+_Date: 7 Dec 2026_
+
+**Injection and input-validation audit (7 Dec 2026).** A read-only white-box review found no exploitable SQL injection and 0 Critical or High items; 4 Medium and 11 Low findings were all fixed in one pass except the unsigned installer default, which stays Matt's choice (SEC-058: release signing is built and off until he turns it on). Fixed: theme colours in the public layout now go through `sanitizeColourValue` and the three colour fields reject anything it rejects (a closing style tag in a colour was stored XSS); the event `externalRegistrationUrl` accepts only http or https and renders through `safeUrl`; header and footer social links use `safeUrl` and a scheme check; the WordPress site import follows redirects by hand, checks every hop over DNS-over-HTTPS and caps the body at 6 MB (`src/features/importContent/fetchJsonChecked.ts`); OIDC discovery, token, userinfo and JWKS calls and web push sends refuse redirects; push subscriptions must be https on the default port at a known push service host (FCM, Mozilla, Windows, Apple), and a stored subscription at any other host is dropped; the SEO link checker runs `checkDeliveryTarget` first (a DNS failure marks the link unknown); the admin SEO page loader and the client report logo fetch no longer follow redirects off site and cap the body; public multipart form uploads are capped at 25 MB, form bodies are built without a prototype and skip `__proto__`, `constructor` and `prototype`; block custom CSS now needs every comma-separated selector to start with `selector` and only allows safe media `url()` values; backup restore validates table names (`quoteTable`) and refuses media keys with `..`, a backslash, a leading slash or a private upload prefix; rendition downloads reuse the safe Content-Disposition name; a reversed byte range answers 416. Tests added in `tests/int/` for the redirect fetch, push allow-list, form `__proto__`, custom CSS scope and the colour payload. Open follow-ups, not built: stream form uploads straight to R2 instead of buffering; pin the release signing key and default to signed-only; check `SITE_URL` is set in production, whether Media `url` is writable through the API, and the unread files listed in the report. Full report: `engage/audit-3-injection-input.md` in the project files.
+
+**Where to find it:** No UI (backend only): `src/features/importContent/fetchJsonChecked.ts`, `src/features/push/webpush.ts`, `src/features/backups/export/tables.ts`, `src/lib/blockStyle.ts`, `src/features/forms/submitRequest.ts`
 
 <a id="cat-int"></a>
 ### INT: Integrations, API and webhooks
@@ -4331,11 +4388,15 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 
 ### 8 Dec 2026
 
-- [SEC-060](#sec-060) Access control and IDOR audit: five High and eleven Medium findings fixed
+- [SEC-063](#sec-063) Access control and IDOR audit: High, Medium and most Low findings fixed
 - [SEC-059](#sec-059) Auth and sessions audit: four High and four Medium findings fixed
 
 ### 7 Dec 2026
 
+- [SEC-062](#sec-062) Cryptography and secrets audit fixes
+- [SEC-060](#sec-060) AI and LLM audit fixes
+- [SEC-061](#sec-061) Audit 4 API and business logic fixes (cart read, booking hold race, refund permissions, order money fields, SES topic, REST limit, unlock)
+- [SEC-059](#sec-059) Audit 3 injection and input validation fixes (15 findings)
 - [SEC-058](#sec-058) Task 1 closed: whole-app security audit, six rounds
 
 ### 5 Dec 2026

@@ -6,6 +6,7 @@ import React, { useState } from 'react'
 
 import { CurrencySwitcher } from '@/components/CurrencySwitcher'
 import { DEFAULT_SITE_NAME } from '@/features/brand/siteName'
+import { safeUrl } from '@/lib/mergeTags'
 import { useShopPath } from '@/features/seo/ShopBaseContext'
 
 export type NavLink = {
@@ -131,7 +132,7 @@ export const Header: React.FC<{
             {socials?.show && socialLinks.length > 0 && (
               <div className="flex gap-3 text-[0.75rem] uppercase tracking-[0.06em]">
                 {socialLinks.map((link, index) => (
-                  <a key={index} href={link.url || '#'} target="_blank" rel="noopener noreferrer">
+                  <a key={index} href={safeUrl(link.url) ?? '#'} target="_blank" rel="noopener noreferrer">
                     {link.platform}
                   </a>
                 ))}

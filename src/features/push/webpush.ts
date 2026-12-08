@@ -73,12 +73,18 @@ export async function encryptPayload(payload: string, subscription: PushSubscrip
   return concat(header, cipher)
 }
 
-/** Whether a stored subscription is usable: an https endpoint and both keys at the right length. */
+/** The push services a browser subscription may point at (exact host, or a subdomain of one). */
+const PUSH_SERVICE_HOSTS = ['fcm.googleapis.com', 'googleapis.com', 'push.services.mozilla.com', 'push.apple.com', 'notify.windows.com', 'push.microsoft.com']
+
+/** Whether a stored subscription is usable: an https endpoint on a known push service and both keys at the right length. */
 export function validSubscription(input: unknown): { endpoint: string; p256dh: string; auth: string } | null {
   const s = (input && typeof input === 'object' ? input : {}) as { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } }
   if (typeof s.endpoint !== 'string' || s.endpoint.length > 1000) return null
   try {
-    if (new URL(s.endpoint).protocol !== 'https:') return null
+    const url = new URL(s.endpoint)
+    if (url.protocol !== 'https:' || url.username || url.password || url.port !== '') return null
+    const host = url.hostname.toLowerCase()
+    if (!PUSH_SERVICE_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`))) return null
   } catch {
     return null
   }

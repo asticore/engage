@@ -205,8 +205,7 @@ export async function releaseExpiredHolds(d1: store.D1, now: Date): Promise<numb
     const holds = new Map((await store.listTypes(d1)).map((t) => [t.id, t.holdMinutes]))
     for (const booking of await store.pendingPayment(d1)) {
       if (booking.createdAtMs > 0 && holdActive(booking.createdAtMs, now, holds.get(booking.typeId))) continue
-      await store.setBookingStatus(d1, booking.id, 'cancelled', now.toISOString())
-      released += 1
+      if (await store.releaseHold(d1, booking.id, now.toISOString())) released += 1
     }
   } catch {
     // Bookings not set up yet.

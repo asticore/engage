@@ -63,16 +63,10 @@ const hmac = async (key: ArrayBuffer | Uint8Array, value: string): Promise<Array
  * slashes - and it wants the stricter RFC 3986 set, which `encodeURIComponent`
  * leaves four characters short of.
  */
-const encodeKey = (key: string): string =>
-  key
-    .split('/')
-    .map((segment) =>
-      encodeURIComponent(segment).replace(
-        /[!'()*]/g,
-        (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
-      ),
-    )
-    .join('/')
+const rfc3986 = (value: string): string =>
+  encodeURIComponent(value).replace(/[!'()*]/g, (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`)
+
+const encodeKey = (key: string): string => key.split('/').map(rfc3986).join('/')
 
 type SignedRequest = {
   method: string
@@ -99,7 +93,7 @@ async function signedFetch(target: S3Target, request: SignedRequest): Promise<Re
   const query = request.query ?? {}
   const canonicalQuery = Object.keys(query)
     .sort()
-    .map((name) => `${encodeURIComponent(name)}=${encodeURIComponent(query[name])}`)
+    .map((name) => `${rfc3986(name)}=${rfc3986(query[name])}`)
     .join('&')
 
   const now = new Date()

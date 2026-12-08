@@ -49,6 +49,22 @@ describe('forms hardening', () => {
     expect('error' in refused && refused.error.status).toBe(400)
   })
 
+  it('keeps __proto__ from eg_json out of the multipart body', async () => {
+    const part = '{"__proto__":{"injected":"yes"},"constructor":"x","name":"ada"}'
+    const multi = `--b\r\nContent-Disposition: form-data; name="eg_json"\r\n\r\n${part}\r\n--b--\r\n`
+    const headers = { 'content-type': 'multipart/form-data; boundary=b', 'content-length': String(new TextEncoder().encode(multi).byteLength) }
+    const req = new Request('http://x/', { method: 'POST', headers, body: multi })
+    const res = await parseSubmissionBody(req, 1_000_000)
+    expect('body' in res).toBe(true)
+    if (!('body' in res)) return
+    expect(Object.getPrototypeOf(res.body)).toBeNull()
+    expect(res.body.name).toBe('ada')
+    expect(res.body.injected).toBeUndefined()
+    expect(Object.hasOwn(res.body, '__proto__')).toBe(false)
+    expect(Object.hasOwn(res.body, 'constructor')).toBe(false)
+    expect(({} as Record<string, unknown>).injected).toBeUndefined()
+  })
+
   it('guards admin posts', () => {
     const mk = (headers: Record<string, string>) => new Request('https://site.test/api/x', { method: 'POST', headers })
     expect(adminRequestRefusal(mk({ 'content-type': 'text/plain' }))).toBeTruthy()
