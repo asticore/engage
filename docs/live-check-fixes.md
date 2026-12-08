@@ -34,3 +34,15 @@ Searching "cookie banner" in Settings > All settings lists 7 hits. The General h
 
 ## 9. `/api/health` returns 404 on production (live check 33.1)
 The check expects 200 after the Next 16 deploy. Confirm whether the route exists in the build; if not, add it or drop it from the check.
+
+## 10. Media page lacks tree and advanced search (live checks 14.52 and 14.60)
+On gracengatsby `/admin/content/media` with Asset manager and Media tags on there is no folder tree, no "All files" or "New folder", and no "Advanced search" link (only Create new, Search, Filter, Columns). Check whether the deployed build is behind the docs, or whether these show only when a folder exists or a different setting is on.
+
+## 11. Bookings absent on the deployed site (live checks 14.26 to 14.34)
+`/book/haircut` and `/admin/settings/bookings` return Not found, while the booking tables exist in D1. Check whether the booking feature is switched off by default in Settings > Features (then the checks only need it switched on) or not deployed.
+
+## 12. Admin tag delete uses a browser confirm
+Deleting a media tag at `/admin/media-tags` raises a browser confirm dialog that automation cannot answer. Consider the in-page confirm used elsewhere ("Remove this address?" pattern) so it can be tested.
+
+## 13. Add-tag form has no visible labels (`/admin/media-tags`)
+The "Inside" select and Name field are stacked without visible labels.
