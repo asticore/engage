@@ -8,6 +8,7 @@ import type { UiStringKey } from '@/features/uiStrings'
 
 import { PRIORITIES, isOverdue, myTasks, type Board, type Card, type Person } from './logic'
 import type { Activity, Column, Comment } from './store'
+import { confirmInPage, promptInPage } from '@/admin/ui/inPageDialog'
 
 type Data = { boards: Board[]; me: { id: number; isAdmin: boolean }; people: Person[]; board?: Board; columns?: Column[]; cards?: Card[]; activity?: Activity[]; assignable?: Person[]; comments?: Comment[]; scopeChoices?: { organizations: { id: string; name: string }[]; teams: { id: string; organizationId: string; name: string }[] } }
 type Draft = { cardId?: number; columnId: number; title: string; description: string; assigneeId: string; dueDate: string; labels: string; priority: string }
@@ -110,7 +111,7 @@ export function TaskboardPanel() {
         <label className="cluster"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> {t('tb.myTasks')}</label>
         {data.me.isAdmin ? (
           <>
-            <button type="button" className="btn" onClick={() => { const name = window.prompt(t('tb.boardNamePrompt')); if (name) void post({ action: 'create-board', boardId: undefined, name }).then((b) => b && setBoardId(Number(b.id))) }}>{t('tb.newBoard')}</button>
+            <button type="button" className="btn" onClick={() => { void promptInPage(t('tb.boardNamePrompt')).then((name) => { if (name) void post({ action: 'create-board', boardId: undefined, name }).then((b) => b && setBoardId(Number(b.id))) }) }}>{t('tb.newBoard')}</button>
             {data.board ? <button type="button" className="btn" onClick={() => setSettings({ name: data.board!.name, memberIds: data.board!.memberIds, organizationId: data.board!.organizationId ?? '', teamId: data.board!.teamId ?? '', columns: columns.map((c) => ({ id: c.id, name: c.name })) })}>{t('tb.boardSettings')}</button> : null}
           </>
         ) : null}
@@ -175,7 +176,7 @@ export function TaskboardPanel() {
               <button type="button" className="btn" onClick={() => void saveCard()}>{t('tb.saveTask')}</button>
               <button type="button" className="btn" onClick={() => setDraft(null)}>{t('tb.close')}</button>
               {draft.cardId ? <button type="button" className="btn" onClick={() => void post({ action: allCards.find((c) => c.id === draft.cardId)?.archived ? 'restore-card' : 'archive-card', cardId: draft.cardId }).then((ok) => ok && setDraft(null))}>{allCards.find((c) => c.id === draft.cardId)?.archived ? t('tb.restore') : t('tb.archive')}</button> : null}
-              {draft.cardId ? <button type="button" className="btn" onClick={() => { if (window.confirm(t('tb.deleteTaskConfirm'))) void post({ action: 'delete-card', cardId: draft.cardId }).then(() => setDraft(null)) }}>{t('tb.delete')}</button> : null}
+              {draft.cardId ? <button type="button" className="btn" onClick={() => { void confirmInPage(t('tb.deleteTaskConfirm')).then((ok) => { if (ok) void post({ action: 'delete-card', cardId: draft.cardId }).then(() => setDraft(null)) }) }}>{t('tb.delete')}</button> : null}
             </div>
             {draft.cardId ? (
               <div className="stack">
@@ -231,7 +232,7 @@ export function TaskboardPanel() {
             <div className="cluster">
               <button type="button" className="btn" onClick={() => void post({ action: 'update-board', name: settings.name, memberIds: settings.memberIds, organizationId: settings.organizationId || null, teamId: settings.teamId || null, columns: settings.columns }).then((ok) => ok && setSettings(null))}>{t('tb.saveBoard')}</button>
               <button type="button" className="btn" onClick={() => setSettings(null)}>{t('tb.close')}</button>
-              <button type="button" className="btn" onClick={() => { if (window.confirm(t('tb.deleteBoardConfirm'))) void post({ action: 'delete-board' }).then(() => { setSettings(null); setBoardId(null) }) }}>{t('tb.deleteBoard')}</button>
+              <button type="button" className="btn" onClick={() => { void confirmInPage(t('tb.deleteBoardConfirm')).then((ok) => { if (ok) void post({ action: 'delete-board' }).then(() => { setSettings(null); setBoardId(null) }) }) }}>{t('tb.deleteBoard')}</button>
             </div>
           </div>
         </div>
