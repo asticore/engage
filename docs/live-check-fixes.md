@@ -25,3 +25,12 @@ Settings > Template libraries (`/admin/settings/template-libraries`) shows "Coul
 ## 6. Blog post: publish error and trash (found during live check 12)
 - Publishing a new blog post with no body fails with "content: This field is required" even though the editor does not mark the field as required. Decide: pre-fill or mark required.
 - "Move to trash" on a draft blog post did nothing (3 tries, confirm accepted, post still listed). Pages trash works. Look at the posts bulk or row delete action.
+
+## 7. Settings search "cookie banner" lands on the wrong page (live check 24.1)
+Searching "cookie banner" in Settings > All settings lists 7 hits. The General hit opens `/admin/settings/site#integrations`, where there is no "Banner title". The banner fields live on the Cookie consent page. Fix the search target or the section anchor.
+
+## 8. `/fr/` page has no translated content (live check 15.1)
+`/fr/` has lang=fr and canonical `/fr` but an English title, an empty h1 and hreflang lists only en-AU and x-default. Decide whether a language with no translated page should serve, list an alternate or redirect to the default.
+
+## 9. `/api/health` returns 404 on production (live check 33.1)
+The check expects 200 after the Next 16 deploy. Confirm whether the route exists in the build; if not, add it or drop it from the check.
