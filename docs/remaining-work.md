@@ -33,7 +33,7 @@ Full text: [docs/future-ideas.md](future-ideas.md). Rule: ask Matt before buildi
 3 open. Finished tasks live in `remaining-work-done.md`.
 
 ### Task 2. Live checks (Matt, with his own accounts)
-All live checks are kept whole in [docs/live-checks.md](live-checks.md) (641 unchecked items; 6 passed 8 Dec 2026 and moved to the done file). Add a new live check there. Sections:
+All live checks are kept whole in [docs/live-checks.md](live-checks.md) (638 unchecked items; 6 passed 8 Dec 2026 and moved to the done file). Add a new live check there. Sections:
 Numbered sections (same numbers as the headers in `docs/live-checks.md`; run in batches by number):
 - 1. Open task checks (newest first)
 - 2. Shine, reference file, tickets, pricing, badges and categories (9 Nov 2026 PR)
