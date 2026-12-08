@@ -46,3 +46,18 @@ Deleting a media tag at `/admin/media-tags` raises a browser confirm dialog that
 
 ## 13. Add-tag form has no visible labels (`/admin/media-tags`)
 The "Inside" select and Name field are stacked without visible labels.
+
+## 14. Admin user edit has no "Last sign-in" card (live check 14.105)
+`/admin/other/users/1` shows no "Last sign-in" card and no "No sign-in recorded" text, although `eg_users.last_login_method` and `last_login_at` are filled. Check the card exists in this build.
+
+## 15. Affiliate UTM columns stay empty (live check 14.136)
+A visit to `/?ref=<code>&utm_source=x&utm_medium=y` is logged under Recent visits but the UTM columns are empty and cookie `eg_ref_utm` reads "||". Check if the UTM capture needs a consent category, or is broken.
+
+## 16. Shop address change leaves `/shop` itself at 200 (live check 14.169)
+With the shop address set to "store", `/shop/<slug>` redirects to `/store/<slug>` but the `/shop` index still returns 200. Check if intended.
+
+## 17. Confirm dialogs and prompts that block automation
+Deleting an affiliate, a media tag or a product, and creating a taskboard ("New board") use native browser confirm or prompt dialogs. The test agents could not answer them. Use the in-page confirm.
+
+## 18. Booking admin lives at `/admin/bookings`
+Correction to item 11: `/admin/settings/bookings` does not exist; the Bookings admin is at `/admin/bookings`, and `/book/haircut` is Not found only because no booking type exists yet. Booking and other features were already on (only Real-time co-editing was off; it is now on).
