@@ -12,7 +12,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 21 |
 | [STY](#cat-sty) | Spark, Shine and fonts | 21 |
-| [SEC](#cat-sec) | Security, sign-in and privacy | 60 |
+| [SEC](#cat-sec) | Security, sign-in and privacy | 61 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
 | [COM](#cat-com) | Commerce and shop | 55 |
@@ -1021,6 +1021,14 @@ _Date: 7 Dec 2026_
 **AI and LLM audit (domain 7), report in the project files as `audit-7-llm-ai.md`.** Fixed: the public chatbot counts questions in D1 (`hitShared`) per visitor and adds a site-wide ceiling (`sitePerHour`, default 300), its own monthly cap now defaults to 5 US dollars, visitor history keeps only `user` turns, and an AI answer with no valid citation hands off; alt text, media tag and design assistant calls now stop at the monthly AI cap and write usage rows, alt text gets the cross-site guard, the design assistant counts in D1; page and blog builder POSTs get the cross-site guard and 60 requests per hour per user; the design assistant and theme clone fetch resolve the host over DNS-over-HTTPS (`assertPublicTarget`) and read at most the size limit; MCP tool results carry an "untrusted site data" notice. Left open: agent tokens are not forced to drafts or read-only by default (needs a per-collection draft check), the blog per-post call limit is still sent by the browser (the per-user hourly limit and monthly cap cover it), alt text from picture text, `llms-full.txt` shows blocks hidden by display conditions, machine translation output render path not traced.
 
 **Where to find it:** No UI (backend only): `src/features/chatbot/`, `src/features/agentAccess/mcp.ts`, `src/features/themeStyles/readSite.ts`, the `admin-media-alt`, `admin-media-ai-tags`, `admin-design-assist`, `admin-ai-builder` and `admin-blog-builder` routes
+<a id="sec-059"></a>
+#### SEC-059 · Audit 3 injection and input validation fixes (7 Dec 2026)
+
+_Date: 7 Dec 2026_
+
+**Injection and input-validation audit (7 Dec 2026).** A read-only white-box review found no exploitable SQL injection and 0 Critical or High items; 4 Medium and 11 Low findings were all fixed in one pass except the unsigned installer default, which stays Matt's choice (SEC-058: release signing is built and off until he turns it on). Fixed: theme colours in the public layout now go through `sanitizeColourValue` and the three colour fields reject anything it rejects (a closing style tag in a colour was stored XSS); the event `externalRegistrationUrl` accepts only http or https and renders through `safeUrl`; header and footer social links use `safeUrl` and a scheme check; the WordPress site import follows redirects by hand, checks every hop over DNS-over-HTTPS and caps the body at 6 MB (`src/features/importContent/fetchJsonChecked.ts`); OIDC discovery, token, userinfo and JWKS calls and web push sends refuse redirects; push subscriptions must be https on the default port at a known push service host (FCM, Mozilla, Windows, Apple), and a stored subscription at any other host is dropped; the SEO link checker runs `checkDeliveryTarget` first (a DNS failure marks the link unknown); the admin SEO page loader and the client report logo fetch no longer follow redirects off site and cap the body; public multipart form uploads are capped at 25 MB, form bodies are built without a prototype and skip `__proto__`, `constructor` and `prototype`; block custom CSS now needs every comma-separated selector to start with `selector` and only allows safe media `url()` values; backup restore validates table names (`quoteTable`) and refuses media keys with `..`, a backslash, a leading slash or a private upload prefix; rendition downloads reuse the safe Content-Disposition name; a reversed byte range answers 416. Tests added in `tests/int/` for the redirect fetch, push allow-list, form `__proto__`, custom CSS scope and the colour payload. Open follow-ups, not built: stream form uploads straight to R2 instead of buffering; pin the release signing key and default to signed-only; check `SITE_URL` is set in production, whether Media `url` is writable through the API, and the unread files listed in the report. Full report: `engage/audit-3-injection-input.md` in the project files.
+
+**Where to find it:** No UI (backend only): `src/features/importContent/fetchJsonChecked.ts`, `src/features/push/webpush.ts`, `src/features/backups/export/tables.ts`, `src/lib/blockStyle.ts`, `src/features/forms/submitRequest.ts`
 
 <a id="cat-int"></a>
 ### INT: Integrations, API and webhooks
@@ -4379,6 +4387,7 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 - [SEC-062](#sec-062) Cryptography and secrets audit fixes
 - [SEC-060](#sec-060) AI and LLM audit fixes
 - [SEC-061](#sec-061) Audit 4 API and business logic fixes (cart read, booking hold race, refund permissions, order money fields, SES topic, REST limit, unlock)
+- [SEC-059](#sec-059) Audit 3 injection and input validation fixes (15 findings)
 - [SEC-058](#sec-058) Task 1 closed: whole-app security audit, six rounds
 
 ### 5 Dec 2026

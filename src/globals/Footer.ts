@@ -107,7 +107,12 @@ export const Footer: GlobalConfig = {
                 { label: 'X', value: 'X' },
               ],
             },
-            { name: 'url', type: 'text' },
+            {
+              name: 'url',
+              type: 'text',
+              validate: (value: unknown) =>
+                !value || /^(https?:\/\/|mailto:|tel:)/i.test(String(value).trim()) || 'Use an http, https, mailto or tel link.',
+            },
           ],
         },
       ],

@@ -47,6 +47,7 @@ import { sanitizeInstalledFonts } from '@/features/fonts/installed'
 import type { InstalledFont } from '@/features/fonts/types'
 import { BODY_FONT_VARS, FONT_FACE_VARS, HEADING_FONT_VARS } from '@/features/fonts/siteFontVars'
 import { buildThemeStylesCss } from '@/features/themeStyles/css'
+import { sanitizeColourValue } from '@/features/themeStyles/sanitize'
 import { loadDomainOverrides } from '@/features/themeStyles/domainStore'
 import { applyThemeOverrides } from '@/features/themeStyles/inherit'
 import { loadThemeStyles } from '@/features/themeStyles/store'
@@ -215,10 +216,14 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const fontPreloads = preloadLinks(fontsInUse, fontsInUse.map((font) => font.family))
   const usesFontsource = builtInFontsCss !== '' || fontsInUse.some((font) => font.source === 'fontsource' && !font.local)
 
+  // Legacy colours go into a <style> tag: only values the sanitiser accepts pass through (anything else is dropped).
+  const inkColour = sanitizeColourValue(theme?.primaryColor)
+  const goldColour = sanitizeColourValue(theme?.accentColor)
+  const creamColour = sanitizeColourValue(theme?.backgroundColor)
   const themeVars = [
-    theme?.primaryColor ? `--color-ink: ${theme.primaryColor};` : '',
-    theme?.accentColor ? `--color-gold: ${theme.accentColor};` : '',
-    theme?.backgroundColor ? `--color-cream: ${theme.backgroundColor};` : '',
+    inkColour ? `--color-ink: ${inkColour};` : '',
+    goldColour ? `--color-gold: ${goldColour};` : '',
+    creamColour ? `--color-cream: ${creamColour};` : '',
     `--font-display: ${heading.stack};`,
     `--font-body: ${body.stack};`,
     `--radius: ${RADIUS_VALUES[theme?.cornerStyle || 'soft']};`,

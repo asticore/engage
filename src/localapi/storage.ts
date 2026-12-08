@@ -155,7 +155,7 @@ export async function readMediaObject(key: string): Promise<{ data: Uint8Array; 
  * than a 416 - no real caller of this app's media route sends multi-range
  * requests (confirmed: nothing in `src/` constructs one).
  */
-function parseRangeHeader(rangeHeader: string | null): R2Range | undefined {
+function parseRangeHeader(rangeHeader: string | null): R2Range | 'reversed' | undefined {
   if (!rangeHeader) return undefined
   const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim())
   if (!match) return undefined
@@ -164,6 +164,8 @@ function parseRangeHeader(rangeHeader: string | null): R2Range | undefined {
   if (startText === '') return { suffix: Number(endText) }
   const offset = Number(startText)
   if (endText === '') return { offset }
+  // A range whose end is before its start can never be satisfied: answered 416, not passed to R2.
+  if (Number(endText) < offset) return 'reversed'
   return { offset, length: Number(endText) - offset + 1 }
 }
 
@@ -193,6 +195,14 @@ export function isServableMediaFilename(filename: string): boolean {
 const INLINE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif'])
 
 /**
+ * A file name safe to put inside a quoted `filename="..."` parameter of Content-Disposition: printable ASCII only,
+ * with quotes and backslashes replaced, so no value can end the parameter or add a header line.
+ */
+export function dispositionFileName(filename: string): string {
+  return filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_')
+}
+
+/**
  * Headers that keep an uploaded file from running as part of this site.
  * Everything is served with `nosniff` so the browser cannot reinterpret the
  * bytes. PDFs are served inline (application/pdf, sandboxed). Anything that is not a plain picture or a PDF is sent as a download
@@ -213,8 +223,7 @@ export function applySafeServingHeaders(headers: Headers, filename: string): voi
     // site's origin, and it may load nothing from outside (no network, no images, no fonts).
     headers.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox")
   } else if (!INLINE_TYPES.has(type)) {
-    const safeName = filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_')
-    headers.set('Content-Disposition', `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(filename)}`)
+    headers.set('Content-Disposition', `attachment; filename="${dispositionFileName(filename)}"; filename*=UTF-8''${encodeURIComponent(filename)}`)
     headers.set('Content-Security-Policy', "default-src 'none'; sandbox")
   }
 }
@@ -223,6 +232,7 @@ export async function getMediaObjectResponse(key: string, request: Request): Pro
   if (!isServableMediaFilename(key)) return null
   const bucket = await getMediaBucket()
   const requestedRange = parseRangeHeader(request.headers.get('Range'))
+  if (requestedRange === 'reversed') return new Response(null, { status: 416 })
   const object = await bucket.get(key, requestedRange ? { range: requestedRange } : undefined)
   if (!object) return null
 
