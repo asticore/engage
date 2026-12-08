@@ -262,6 +262,8 @@ _Batch 2 (8 Dec 2026, Claude): 12.4 passed and was removed. Rest need Matt. Temp
 
 #### 13. Visual editor, embeds and AI (#154, #155, #158, #178, #182)
 
+_Batch 6 (8 Dec 2026, Claude, gracengatsby): short links partly run. `POST /api/admin-embed-resolve` turned two real `vm.tiktok.com` links into canonical `www.tiktok.com/@/video/...` addresses, and an invented `vm.tiktok.com`, `pin.it` or `on.soundcloud.com` link was refused with 422 (nothing stored), so a bad short link stays a link card. Not run: a real `pin.it` pin, a real `on.soundcloud.com` track (none found to test with) and the rendered page. AI usage: still 0 rows in `ai_builder_usage` on D1 `Gracengatsby` (no AI key on the site, so no builder run)._
+
 _Batch 2 (8 Dec 2026, Claude): all need Matt. `ai_builder_usage` has the `estimated` column but 0 rows. `SITE_URL` is a dashboard variable: check it under Cloudflare > Workers > gracengatsby > Settings > Variables._
 - [ ] Short links (#182): a page with a vm.tiktok.com link shows the video; a pin.it pin and an on.soundcloud.com track render; a bad short link stays a link card.
 - [ ] AI usage: `ai_builder_usage.estimated` is populated in D1 after the deploy (column exists; set since 23 Oct).
