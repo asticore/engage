@@ -202,23 +202,14 @@ _Batch 2 (8 Dec 2026, Claude): all 14 are editor interaction or writes, none don
 _Batch 3 (8 Dec 2026, Claude, test data on gracengatsby, removed after): 5.1, 5.3 and 5.8 passed and were removed. Failed, fix needed (see Task 2b in `docs/remaining-work.md`): same Idempotency-Key returns 200 duplicate but the request log has no Duplicate row; an outgoing webhook to https://httpbin.org/post stayed "Waiting" for 8 minutes; its Test says "The address could not be checked". 5.5 to 5.7 need Matt (real booking emails, password-field form, log retention).
 
 _Batch 2 (8 Dec 2026, Claude): 5.10 passed and was removed (migration 20270304_100000_webhook_redaction_inbound is applied; newer ones sit above it). No inbound endpoints or outgoing webhooks exist yet (0 rows), so 5.1 to 5.9 need Matt to create them._
-- [ ] Duplicate: send the same request again with the same Idempotency-Key. Pass = 200 `duplicate`, no second page, the log shows Duplicate.
-- [ ] Booking made: subscribe an outgoing webhook to "Booking made". Book an event RSVP on the live site, then book a form appointment slot. Pass = two deliveries arrive with event `booking.made` (source `event-rsvp`, then `appointment`), and the delivery log shows OK.
-- [ ] Redaction: subscribe a webhook to "Form submitted" and submit a form with a password-style field. Pass = the receiver got the real value, the delivery log shows `[redacted]` in its place, and Replay reports that the body was redacted and cannot be sent again.
 - [ ] Retention: choose 7 days, Save retention, then "Remove old entries now" and confirm. Pass = the confirmation shows, and deliveries older than 7 days are gone from the logs.
 
 #### 6. Accounts, sign-in and security (site: magic link, email code and passkeys ON since 25 Oct; "test 2" is "Visible to signed-in accounts"; anonymous visitors see the sign-in gate, verified 25 Oct)
 
 _Batch 4 (8 Dec 2026, Claude): all but two need Matt (inbox, phone, passkey, second account, dashboard secrets). 6.10 header is `camera=(self), microphone=(self), geolocation=(self), payment=(self), usb=(), interest-cohort=()` (blank-field case not checked). 6.30: anonymous `/api/pages` returns Home and `eg_content_passwords` has 0 rows, so nothing protected exists to test; protect a test page, then recheck._
-- [ ] Start admin password (7 Dec 2026, Task 1): on a fresh install, read the Cloudflare build log for the `START LOGIN` line and sign in with it; the old public password `admin` must be refused. Setting `admin` as a new password from the profile screen must also be refused.
 - [ ] Cross-site admin write guard (7 Dec 2026, Task 1): from a page on another origin, POST to an `/api/admin-*` route with the admin session cookie attached (a second tab's console works). Pass = 403, "Cross-site requests are not allowed." A same-site admin save still works as before.
-- [ ] Test-site run of the auth fixes (8 Dec 2026, auth audit SEC-059): on `engage-site`: (a) password reset: request, click the link, set a new password. Pass = the page says to sign in, and you are not signed in by the reset. (b) Lock an account with wrong passwords, then as an admin Unlock. Pass = only an admin can unlock and a banned account stays banned. (c) Single sign-on: with an organisation SSO connection enforced, a password sign-in for that address is refused and SSO works. (d) Web push: subscribe a browser and send a test notification. Pass = it arrives.
 - [ ] Permissions-Policy header (7 Dec 2026, Task 1): with the Security > Permissions Policy field left blank, load a public page and check the response header `Permissions-Policy` is present (camera, microphone, geolocation and payment limited to `self`). A site with its own value in that field still shows that value unchanged.
-- [ ] Password sign-in: `/account/sign-in` with that customer. Pass = lands on `/account`.
 - [ ] Protected page: signed in, open `/gotcha/test-2` (content shows); private window (gate shows).
-- [ ] API key: Account > API keys, create, copy, call `/api/pages` with it. Pass = authorised; delete it and the call fails.
-- [ ] Social login: admin Security > Social login, guided setup for one provider with your own app credentials (redirect URI shown), switch on, sign in. Pass = signed in; switch off and the button disappears.
-- [ ] Rate limit: 6 or more wrong passwords in a row. Pass = "too many attempts" message.
 - [ ] Trust after password groups: create a shared password group in Security, give a page that group, unlock with the group password. Pass = page opens; remove the group and it is public again.
 - [ ] Protected post and archives: set a password on a blog post; in a private window check the post (gate), `/blog` and its tag, category and author archives (post hidden), `/search` (hidden), `/sitemap.xml` (post missing). Remove the password afterwards.
 - [ ] Anonymous REST: signed out, call `/api/pages` and `/api/posts`. Pass = protected items not in results (an admin session sees them; expected).
@@ -229,26 +220,15 @@ _Batch 4 (8 Dec 2026, Claude): all but two need Matt (inbox, phone, passkey, sec
 #### 7. Portal review and passkey setting (PR #216)
 
 _Batch 1 (8 Dec 2026, Claude): 375 px (iframe test) no sideways scroll on 11 of 19 routes (sign-in, forgot password, sign-in link, account home, orders, addresses, bookings, profile, privacy, store credit, subscriptions); not tested: reset, verify, one order, one address, organisations, invite, drawer, search. Passkey setting shows off (correct). Rest need Matt._
-- [ ] Passkey two-step setting: Admin > Settings > Security > "A passkey that verified the user skips the authenticator-app code" is off. On an account with an authenticator app and a passkey, sign in with the passkey (PIN or fingerprint): pass = the code step appears. Switch it on and repeat: pass = signed in with no code step, and the Security audit log shows "user verified, two-step code skipped". A passkey that does not ask for the PIN still gets the code step.
-- [ ] Live migration: `SELECT name FROM eg_migrations ORDER BY id DESC` lists `20270308_100000_passkey_skip_two_factor` at the top; `PRAGMA table_info(eg_security_settings)` has `passkeys_skip_two_factor` with default 0.
-- [ ] Own confirmation with verification off: register a new customer address, open Bookings. Pass = the note "Bookings made with your email address appear here once you confirm that address." and a "Send a confirmation link" button. Press it, open the email link, press confirm. Pass = Profile says "Your email address is confirmed." and any bookings made with that address now show.
-- [ ] Remove an address: pass = "Remove this address?" appears, Cancel keeps it, OK removes it.
 
 #### 8. Operations (PR #199)
 
 _Batch 2 (8 Dec 2026, Claude): 8.7 passed and was removed. FAIL: `main` has no branch protection and no ruleset on `asticore/engage` (API 404 "Branch not protected", no rulesets), so the required `test` check is not enforced; Matt confirm in GitHub Settings > Branches. Error alert settings show Enabled, threshold 10._
-- [ ] Error alert: after the deploy, Settings > Speed > Error alerts is on with threshold 10. Cause 10 new errors on a test site. Pass = one admin email arrives; a second burst within the hour sends none.
-- [ ] Restore drill (monthly): Settings > Backups > run a backup now; restore that backup onto a copy (a scratch install or a copy of the D1 database) following the Backups screen; compare a page, a product and an order. Pass = the copy shows the same content.
-- [ ] Privacy build: the account menu has Privacy; the JSON download includes store credit, store credit movements, carts and reviews, with no cart secret. On a test account after erase: its carts are gone, its review shows "Former customer" with no email, and its store credit is still there.
 - [ ] Policy notice: the admin dashboard shows "Review your privacy policy and cookie notice"; Dismiss hides it in that browser; it shows again in another browser (known limit of per-browser dismissal).
 
 #### 9. Privacy (#160, #164)
 
 _Batch 1 (8 Dec 2026, Claude): all need Matt (customer account, erase, DB console)._
-- [ ] Customer `/account/privacy` (URL only): download JSON (no hash, salt, secret or token); request deletion with password; confirmation email; link works once; second request refused. Pass = all true.
-- [ ] Admin Settings > Privacy requests: approve, then Erase. Pass = account gone, devices signed out, orders kept with totals and no name or email, completion email sent; audit log `privacy.*` holds no personal data; blocked while impersonating.
-- [ ] #164: erase a test account with a form entry and a booking. Pass = entries stay (rule decided in closed Task 11, PR #199, Done).
-- [ ] Migration ran once on live D1 (`eg_migrations`).
 
 #### 10. Design (#165, #166, #168, #177)
 
@@ -263,7 +243,6 @@ _Batch 2 (8 Dec 2026, Claude): all need Matt. D1: migration `20270306_100000_for
 - [ ] Form fields panel on a Form block in the page editor (#175). Pass = fields edit in the editor.
 - [ ] Forms screens: the "Pages using this form" list shows the page (#175).
 - [ ] RSVP: an RSVP with verification on requires a verified email (#170). Settings 404 page shows (#170).
-- [ ] External embeds (#176, #213): Forms > External embeds, create an embed and pick a colour, a font and corners. Open its hosted address: the form shows those picks. Put its script snippet on a test page on another site: the form appears, and a website not in its list cannot show it. Pass = both.
 - [ ] Legacy snippet (#213): a snippet placed before this deploy still shows its form on the other site after deploy:migrate (migration 20270306_100000_form_embeds). Pass = the form shows, and External embeds lists that embed with its old websites.
 - [ ] Embed submissions (#213): send the form through an embed, then open its submissions in Forms. Pass = the entry's Source shows the embed's name.
 - [ ] Draft-only page (#213): a page that uses a form only in an unpublished draft is listed on that form's row in Forms with the draft label. Pass = listed as a draft.
@@ -274,8 +253,6 @@ _Batch 2 (8 Dec 2026, Claude): all need Matt. D1: migration `20270306_100000_for
 _Batch 3 (8 Dec 2026, Claude): FAIL: Template libraries shows "Could not reach GitHub. Try again." for Engage templates (see Task 2b in `docs/remaining-work.md`). Publishing a test post failed with "content: This field is required" and Move to trash on a post did nothing (see fixes). Blog and shop still empty, so loops, pagination and add to cart still need a test post and product.
 
 _Batch 2 (8 Dec 2026, Claude): 12.4 passed and was removed. Rest need Matt. Template libraries shows "Could not reach GitHub. Try again." for "Engage templates". Blog and shop are empty so loops, pagination and add to cart cannot be tested. `/fr` shows English header labels (check if a French header is expected)._
-- [ ] Template libraries hub (feat/task-2ab, d7510dc): Library tab search and filter; add, remove, switch and token test each appear in the audit log without the token; a library pinned to a /tree/<tag> address loads that version.
-- [ ] Private library (#189): in Settings > Template libraries, save a token, press Test token, and check a private library shows its items.
 - [ ] `/admin/templates` (Templates hub, #169): header and footer tab, audience and page picker all work.
 - [ ] Sidebar template (#159): make a sidebar-left or right template; it shows beside page content on desktop (phone stacks); not on maintenance or portal pages. Add a "Template part" element; it draws the template.
 - [ ] Header and footer conditions on the live site, including a `/fr/` page (#153).
@@ -289,16 +266,12 @@ _Batch 2 (8 Dec 2026, Claude): 12.4 passed and was removed. Rest need Matt. Temp
 - [ ] Preview as on a blog, shop, category, tag, author or sidebar template (#185): picks a sample item, and the Audience choice (guest or member) is kept. The canvas does not change for the audience yet (it rides in the preview only).
 - [ ] `?page=` pagination on `/blog`, `/shop` and the archives.
 - [ ] Tag and author archives and byline, with real published posts (none exist yet).
-- [ ] Visual editor draft recovery (#155): after a real session expiry, the unsaved tree is offered back and never applied automatically.
 
 #### 13. Visual editor, embeds and AI (#154, #155, #158, #178, #182)
 
 _Batch 2 (8 Dec 2026, Claude): all need Matt. `ai_builder_usage` has the `estimated` column but 0 rows. `SITE_URL` is a dashboard variable: check it under Cloudflare > Workers > gracengatsby > Settings > Variables._
 - [ ] Short links (#182): a page with a vm.tiktok.com link shows the video; a pin.it pin and an on.soundcloud.com track render; a bad short link stays a link card.
-- [ ] Embeds with real data: embed-code with a real widget; social-feed with a real token; page audio.
-- [ ] Lighthouse on a page with three effects.
 - [ ] AI usage: `ai_builder_usage.estimated` is populated in D1 after the deploy (column exists; set since 23 Oct).
-- [ ] README deploy checklist (#180): follow it on a clean copy; check each step.
 
 #### 14. Admin text and accessibility (#134, #181)
 
@@ -729,6 +702,16 @@ _Moved here 8 Dec 2026. Needs: email provider; AI key (Claude, OpenAI or Gemini)
 - [ ] (was 23.7) Brand and tags: on a product with a brand and tags, the product page shows "Brand: ..." and "Tags: ..." under the short description, in the storefront language.
 - [ ] (was 23.8) Shop list filters: on /shop, the Brand and Tag rows show the brands and tags of the products. Pick a brand, then a tag: only matching products show, the links keep both, and paging keeps them. Pass = the counts agree with the product pages.
 - [ ] (was 23.9) Search by brand or tag: /search?q=<brand name> and /search?q=<tag name> list the products, each once.
+- [ ] (was 5.1) Duplicate: send the same request again with the same Idempotency-Key. Pass = 200 `duplicate`, no second page, the log shows Duplicate.
+- [ ] (was 5.2) Booking made: subscribe an outgoing webhook to "Booking made". Book an event RSVP on the live site, then book a form appointment slot. Pass = two deliveries arrive with event `booking.made` (source `event-rsvp`, then `appointment`), and the delivery log shows OK.
+- [ ] (was 5.3) Redaction: subscribe a webhook to "Form submitted" and submit a form with a password-style field. Pass = the receiver got the real value, the delivery log shows `[redacted]` in its place, and Replay reports that the body was redacted and cannot be sent again.
+- [ ] (was 6.7) API key: Account > API keys, create, copy, call `/api/pages` with it. Pass = authorised; delete it and the call fails.
+- [ ] (was 6.8) Social login: admin Security > Social login, guided setup for one provider with your own app credentials (redirect URI shown), switch on, sign in. Pass = signed in; switch off and the button disappears.
+- [ ] (was 8.1) Error alert: after the deploy, Settings > Speed > Error alerts is on with threshold 10. Cause 10 new errors on a test site. Pass = one admin email arrives; a second burst within the hour sends none.
+- [ ] (was 11.5) External embeds (#176, #213): Forms > External embeds, create an embed and pick a colour, a font and corners. Open its hosted address: the form shows those picks. Put its script snippet on a test page on another site: the form appears, and a website not in its list cannot show it. Pass = both.
+- [ ] (was 12.1) Template libraries hub (feat/task-2ab, d7510dc): Library tab search and filter; add, remove, switch and token test each appear in the audit log without the token; a library pinned to a /tree/<tag> address loads that version.
+- [ ] (was 12.2) Private library (#189): in Settings > Template libraries, save a token, press Test token, and check a private library shows its items.
+- [ ] (was 13.2) Embeds with real data: embed-code with a real widget; social-feed with a real token; page audio.
 
 #### 39. Only Matt can do these (inbox click, phone, passkey, second account, other browser or device, Safari, visual or screen reader review, Cloudflare or GitHub dashboard, second domain)
 _Moved here 8 Dec 2026. "(was H.I)" is the item number before the move._
@@ -825,3 +808,18 @@ _Moved here 8 Dec 2026. "(was H.I)" is the item number before the move._
 - [ ] (was 34.1) Setup script on a fresh account or a fork (never the production account): `pnpm run setup:cloudflare -- --dry-run`, then `pnpm run setup:cloudflare -- --replace --worker <name>`, review the diff of `wrangler.jsonc`, then `pnpm run deploy:full`. Pass = the D1 database and the R2 bucket with that name exist in the account; a second run of the script says "reuse" and writes nothing; the Worker deploys, migrations run and the Home page exists; the header shows "My website" until the name is set in Site Settings.
 - [ ] (was 34.2) Bundle size on the live build: `pnpm run build && pnpm run bundle:size -- --require` on the production branch. Pass = per-route sizes print with no missing files. Then set `defaultRouteGzipKB` in `bundle-budget.json` to the largest route's gzip size plus about 10%, commit, and the next run reports "Within budget".
 - [ ] (was 36.1) Production deploy on Next 16.4.6: run `npm run deploy`. Pass = no "known security vulnerability" notice in the build log, the Worker deploys, and public home, `/admin` login, a blog page and `/checkout` load with no console errors. If it fails, roll back to the previous Worker version in the Cloudflare dashboard.
+- [ ] (was 6.1) Start admin password (7 Dec 2026, Task 1): on a fresh install, read the Cloudflare build log for the `START LOGIN` line and sign in with it; the old public password `admin` must be refused. Setting `admin` as a new password from the profile screen must also be refused.
+- [ ] (was 6.3) Test-site run of the auth fixes (8 Dec 2026, auth audit SEC-059): on `engage-site`: (a) password reset: request, click the link, set a new password. Pass = the page says to sign in, and you are not signed in by the reset. (b) Lock an account with wrong passwords, then as an admin Unlock. Pass = only an admin can unlock and a banned account stays banned. (c) Single sign-on: with an organisation SSO connection enforced, a password sign-in for that address is refused and SSO works. (d) Web push: subscribe a browser and send a test notification. Pass = it arrives.
+- [ ] (was 6.5) Password sign-in: `/account/sign-in` with that customer. Pass = lands on `/account`.
+- [ ] (was 6.9) Rate limit: 6 or more wrong passwords in a row. Pass = "too many attempts" message.
+- [ ] (was 7.1) Passkey two-step setting: Admin > Settings > Security > "A passkey that verified the user skips the authenticator-app code" is off. On an account with an authenticator app and a passkey, sign in with the passkey (PIN or fingerprint): pass = the code step appears. Switch it on and repeat: pass = signed in with no code step, and the Security audit log shows "user verified, two-step code skipped". A passkey that does not ask for the PIN still gets the code step.
+- [ ] (was 7.3) Own confirmation with verification off: register a new customer address, open Bookings. Pass = the note "Bookings made with your email address appear here once you confirm that address." and a "Send a confirmation link" button. Press it, open the email link, press confirm. Pass = Profile says "Your email address is confirmed." and any bookings made with that address now show.
+- [ ] (was 7.4) Remove an address: pass = "Remove this address?" appears, Cancel keeps it, OK removes it.
+- [ ] (was 8.2) Restore drill (monthly): Settings > Backups > run a backup now; restore that backup onto a copy (a scratch install or a copy of the D1 database) following the Backups screen; compare a page, a product and an order. Pass = the copy shows the same content.
+- [ ] (was 8.3) Privacy build: the account menu has Privacy; the JSON download includes store credit, store credit movements, carts and reviews, with no cart secret. On a test account after erase: its carts are gone, its review shows "Former customer" with no email, and its store credit is still there.
+- [ ] (was 9.1) Customer `/account/privacy` (URL only): download JSON (no hash, salt, secret or token); request deletion with password; confirmation email; link works once; second request refused. Pass = all true.
+- [ ] (was 9.2) Admin Settings > Privacy requests: approve, then Erase. Pass = account gone, devices signed out, orders kept with totals and no name or email, completion email sent; audit log `privacy.*` holds no personal data; blocked while impersonating.
+- [ ] (was 9.3) #164: erase a test account with a form entry and a booking. Pass = entries stay (rule decided in closed Task 11, PR #199, Done).
+- [ ] (was 12.16) Visual editor draft recovery (#155): after a real session expiry, the unsaved tree is offered back and never applied automatically.
+- [ ] (was 13.3) Lighthouse on a page with three effects.
+- [ ] (was 13.5) README deploy checklist (#180): follow it on a clean copy; check each step.
