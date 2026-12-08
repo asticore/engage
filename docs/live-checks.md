@@ -223,6 +223,8 @@ Every built item that still needs a live check is listed here, in groups. Tick a
 Only items not yet verified. Tick each, report failures. Grouped by area, each with how to check.
 
 #### 2. Shine, reference file, tickets, pricing, badges and categories (9 Nov 2026 PR)
+
+_Batch 2 (8 Dec 2026, Claude): none passed; live D1 has 0 rows for categories, variations, price tiers, badges, events, bookings, so every item needs test data made by Matt. Reference sources shows Shine 1.0.0 and Spark 0.4.0 but status "GitHub could not be reached"._
 - [ ] Task 4 gaps: on a product with a variation tier, the product page lists it with the variation name; a badge set to Chosen products shows the product picker and saves; a nested blog category opens at /blog/category/parent/child and a post card using {{category_path}} shows the trail; a company member sees the company tier price in the cart and at checkout.
 - [ ] Effects picker and Reference sources (Task 2): in the visual editor open a block, Design > Custom, pick an effect (for example Counter), set an option, publish, and confirm the live page runs it and the CSS classes and Custom attributes fields show the `spark-` class and `data-spark-` attribute. Open Settings > Data and System > Reference sources and confirm Shine and Spark show their pinned versions and a status. Check each picker class name actually does something on the live page; fix the catalogue where it does not.
 - [ ] Paid event tickets (Task 1): on a paid event with a ticket product, buy a ticket, confirm a booking row appears (Event RSVPs, with the order number), the booking email names the ticket type, the guest is on the check-in list and the spots count drops; refund the order fully and confirm the booking shows Cancelled and the place is free again. Open a free event in light and dark and a phone width and in another language: ticket types, form and buttons are translated and look right.
@@ -246,6 +248,8 @@ _Batch 1 (8 Dec 2026, Claude): all 4 need Matt (Cloudflare, GitHub, local clone,
 - [ ] Claude project repo setting and any webhooks or GitHub App access: point at `asticore/engage`.
 
 #### 4. Visual editor, walkthrough and setup (PR #226, 8 Nov 2026)
+
+_Batch 2 (8 Dec 2026, Claude): all 14 are editor interaction or writes, none done. Dashboard opens normally with no setup prompt on the existing site._
 - [ ] Drag a card from the Elements bar onto the canvas (Chrome and Safari): it lands where the blue line shows. Templates drag too.
 - [ ] Walkthrough: a new admin account sees it once on first sign-in; Skip, then sign in on another browser: it does not show again. Sidebar Help replays it.
 - [ ] Setup questions: on a fresh install the dashboard opens "Set up your site"; answers show a summary; Apply switches the ticked sections on (sidebar updates); this existing site never shows it on its own (link "Run setup questions again" on the dashboard).
@@ -262,6 +266,8 @@ _Batch 1 (8 Dec 2026, Claude): all 4 need Matt (Cloudflare, GitHub, local clone,
 - [ ] Preview button opens the live page (homepage opens "/").
 
 #### 5. Webhooks (PR #214): needs a live site, a receiver you control and the admin
+
+_Batch 2 (8 Dec 2026, Claude): 5.10 passed and was removed (migration 20270304_100000_webhook_redaction_inbound is applied; newer ones sit above it). No inbound endpoints or outgoing webhooks exist yet (0 rows), so 5.1 to 5.9 need Matt to create them._
 - [ ] Inbound page: Admin > Webhooks > Inbound webhooks > New inbound endpoint. Name "Test inbound", what it does "Create a page or post", kind Page, title field `title`, status Draft, window 5 minutes, enabled. Save and copy the signing secret shown once. Send a POST with a JSON body `{"title":"Live inbound check"}`, header `Content-Type: application/json`, header `Idempotency-Key: check-1`, and header `X-Engage-Signature: t=<unix seconds>,v1=<HMAC-SHA256 hex of "<t>.<body>" with the secret>`. Pass = answer 200 `{"status":"created"}`, a draft page titled "Live inbound check" under Pages, and the request log shows Created.
 - [ ] Duplicate: send the same request again with the same Idempotency-Key. Pass = 200 `duplicate`, no second page, the log shows Duplicate.
 - [ ] Refusal: send with a wrong secret. Pass = 401, and the log shows Refused with "The signature does not match."
@@ -271,7 +277,6 @@ _Batch 1 (8 Dec 2026, Claude): all 4 need Matt (Cloudflare, GitHub, local clone,
 - [ ] Retention: choose 7 days, Save retention, then "Remove old entries now" and confirm. Pass = the confirmation shows, and deliveries older than 7 days are gone from the logs.
 - [ ] Rotate an inbound secret: rotate, then send with the old secret. Pass = 401.
 - [ ] DNS guard on real receivers: press Test on an ordinary public webhook. Pass = OK, which shows the DNS-over-HTTPS lookup works from the live Worker. Optional: point a webhook at a host name you control that resolves to 127.0.0.1. Pass = Test reports that it resolves to a private or internal network.
-- [ ] Migration on the live database: `SELECT name FROM eg_migrations ORDER BY id DESC` lists `20270304_100000_webhook_redaction_inbound` at the top.
 
 #### 6. Accounts, sign-in and security (site: magic link, email code and passkeys ON since 25 Oct; "test 2" is "Visible to signed-in accounts"; anonymous visitors see the sign-in gate, verified 25 Oct)
 - [ ] Start admin password (7 Dec 2026, Task 1): on a fresh install, read the Cloudflare build log for the `START LOGIN` line and sign in with it; the old public password `admin` must be refused. Setting `admin` as a new password from the profile screen must also be refused.
@@ -318,13 +323,14 @@ _Batch 1 (8 Dec 2026, Claude): 375 px (iframe test) no sideways scroll on 11 of 
 - [ ] Remove an address: pass = "Remove this address?" appears, Cancel keeps it, OK removes it.
 
 #### 8. Operations (PR #199)
+
+_Batch 2 (8 Dec 2026, Claude): 8.7 passed and was removed. FAIL: `main` has no branch protection and no ruleset on `asticore/engage` (API 404 "Branch not protected", no rulesets), so the required `test` check is not enforced; Matt confirm in GitHub Settings > Branches. Error alert settings show Enabled, threshold 10._
 - [ ] Branch protection: GitHub, asticore/engage > Settings > Branches > rule for `main` > "Require status checks to pass before merging" > add the `test` check (the CI job) > save. Pass = a PR whose `test` job fails shows "Merging is blocked".
 - [ ] Uptime: Cloudflare dashboard > Notifications > add a health check on the live home page with an email alert to you. Pass = pausing the site or pointing the check at a wrong path sends you an alert email.
 - [ ] Error alert: after the deploy, Settings > Speed > Error alerts is on with threshold 10. Cause 10 new errors on a test site. Pass = one admin email arrives; a second burst within the hour sends none.
 - [ ] Restore drill (monthly): Settings > Backups > run a backup now; restore that backup onto a copy (a scratch install or a copy of the D1 database) following the Backups screen; compare a page, a product and an order. Pass = the copy shows the same content.
 - [ ] Privacy build: the account menu has Privacy; the JSON download includes store credit, store credit movements, carts and reviews, with no cart secret. On a test account after erase: its carts are gone, its review shows "Former customer" with no email, and its store credit is still there.
 - [ ] Policy notice: the admin dashboard shows "Review your privacy policy and cookie notice"; Dismiss hides it in that browser; it shows again in another browser (known limit of per-browser dismissal).
-- [ ] Migration `20270201_100000_error_alert_settings` ran on live D1 (`SELECT name FROM eg_migrations ORDER BY id DESC`).
 
 #### 9. Privacy (#160, #164)
 
@@ -341,6 +347,8 @@ _Batch 1 (8 Dec 2026, Claude): home page no overflow at 375 px; rest needs Matt 
 - [ ] Style panel: applied dot and Reset on border, radius, shadow, spacing and typography.
 
 #### 11. Forms (#167, #170, #175, #176, #213)
+
+_Batch 2 (8 Dec 2026, Claude): all need Matt. D1: migration `20270306_100000_form_embeds` applied, `eg_form_embeds` has 2 rows, `eg_form_submissions` and `eg_form_drafts` are empty, `form_id` column exists._
 - [ ] Form element: New form, Design the fields, Choose existing. Pass = works; admin Forms list has no Create button.
 - [ ] Form fields panel on a Form block in the page editor (#175). Pass = fields edit in the editor.
 - [ ] Forms screens: the "Pages using this form" list shows the page (#175).
@@ -352,10 +360,11 @@ _Batch 1 (8 Dec 2026, Claude): home page no overflow at 375 px; rest needs Matt 
 - [ ] Form block on a page (#204): after deploy:migrate, add a Form block to a page, pick a form, save and reload. Pass = it saves with no "no such column: form_id" error.
 
 #### 12. Templates and pages (#153, #159, #169, #179)
+
+_Batch 2 (8 Dec 2026, Claude): 12.4 passed and was removed. Rest need Matt. Template libraries shows "Could not reach GitHub. Try again." for "Engage templates". Blog and shop are empty so loops, pagination and add to cart cannot be tested. `/fr` shows English header labels (check if a French header is expected)._
 - [ ] Blog builder slice 2a (feat/task-2ab, d7510dc), needs a real AI key: saved prompts and brand voice save and apply; sources list appears at the end of a post and [n] citations match it; featured image match offers gallery items before upload; per-post AI limit blocks at its count.
 - [ ] Template libraries hub (feat/task-2ab, d7510dc): Library tab search and filter; add, remove, switch and token test each appear in the audit log without the token; a library pinned to a /tree/<tag> address loads that version.
 - [ ] Blog builder question sets (Task 8, 27b, needs a real AI key and migration 20270322 on live D1): Blog list > Write with AI > Edit questions (admin only). Create a set with a custom question, move a question up, untick Required on Audience, tick Use this set first, Save. Reopen Write with AI: the set is preselected, the custom question shows and its answer appears in the AI text. An editor (not admin) sees the set picker but no Edit button. Reset to the standard questions brings the default back. `SELECT name FROM eg_migrations ORDER BY id DESC` lists 20270322_100000_blog_question_sets.
-- [ ] Migration 20270128 (blog builder settings) applied on live D1: `SELECT name FROM eg_migrations ORDER BY id DESC` lists it.
 - [ ] Private library (#189): in Settings > Template libraries, save a token, press Test token, and check a private library shows its items.
 - [ ] `/admin/templates` (Templates hub, #169): header and footer tab, audience and page picker all work.
 - [ ] Sidebar template (#159): make a sidebar-left or right template; it shows beside page content on desktop (phone stacks); not on maintenance or portal pages. Add a "Template part" element; it draws the template.
@@ -373,6 +382,8 @@ _Batch 1 (8 Dec 2026, Claude): home page no overflow at 375 px; rest needs Matt 
 - [ ] Visual editor draft recovery (#155): after a real session expiry, the unsaved tree is offered back and never applied automatically.
 
 #### 13. Visual editor, embeds and AI (#154, #155, #158, #178, #182)
+
+_Batch 2 (8 Dec 2026, Claude): all need Matt. `ai_builder_usage` has the `estimated` column but 0 rows. `SITE_URL` is a dashboard variable: check it under Cloudflare > Workers > gracengatsby > Settings > Variables._
 - [ ] Short links (#182): a page with a vm.tiktok.com link shows the video; a pin.it pin and an on.soundcloud.com track render; a bad short link stays a link card.
 - [ ] Embeds with real data: embed-code with a real widget; social-feed with a real token; page audio.
 - [ ] Lighthouse on a page with three effects.
