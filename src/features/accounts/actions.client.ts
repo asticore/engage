@@ -10,6 +10,7 @@ export const forgotPasswordAction: typeof import('./actions').forgotPasswordActi
 export const resetPasswordAction: typeof import('./actions').resetPasswordAction = rpc('features/accounts/actions', 'resetPasswordAction') as never
 export const verifyEmailAction: typeof import('./actions').verifyEmailAction = rpc('features/accounts/actions', 'verifyEmailAction') as never
 export const resendVerificationAction: typeof import('./actions').resendVerificationAction = rpc('features/accounts/actions', 'resendVerificationAction') as never
+export const submitEventAction: typeof import('./actions').submitEventAction = rpc('features/accounts/actions', 'submitEventAction') as never
 export const saveAddressAction: typeof import('./actions').saveAddressAction = rpc('features/accounts/actions', 'saveAddressAction') as never
 export const deleteAddressAction: typeof import('./actions').deleteAddressAction = rpc('features/accounts/actions', 'deleteAddressAction') as never
 export const setDefaultAddressAction: typeof import('./actions').setDefaultAddressAction = rpc('features/accounts/actions', 'setDefaultAddressAction') as never

@@ -32,6 +32,18 @@ export const MemberSettings: GlobalConfig = {
     update: isAdmin,
   },
   fields: [
+    // Member event portal. Column account_events_only, see src/migrations/20270411_100000_member_event_portal.ts.
+    // Lives here because the Security table is out of columns.
+    {
+      name: 'accountEventsOnly',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Account area shows events only',
+      admin: {
+        description:
+          'On: signed-in members see only the Events page (submit an event, a calendar and their own submitted events). Orders, addresses, bookings, profile and the other account pages are turned off and send members to Events. Off by default.',
+      },
+    },
     // The member sign-in URL (src/features/security/signInPath.ts, Task 19l). Column sign_in_path, see
     // src/migrations/20270317_280000_sign_in_paths.ts. Lives here because the Security table is out of columns.
     {

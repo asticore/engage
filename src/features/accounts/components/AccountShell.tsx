@@ -5,6 +5,7 @@ import type { PortalStringKey } from '@/features/multilingual/portalStrings'
 
 import { accountTexts } from '../portalCopy'
 import { SCREEN_KEYWORDS, SETTINGS_FIELDS } from '../portalSearch'
+import { accountEventsOnly } from '../memberEvents'
 import { AccountNav } from './AccountNav'
 import { AccountSwitcher } from './AccountSwitcher'
 import { PortalSearch } from './PortalSearch'
@@ -57,12 +58,15 @@ export const AccountShell = async ({
   children: React.ReactNode
 }) => {
   const tx = await accountTexts()
-  const entries = (await organizationsOn())
+  const onlyEvents = await accountEventsOnly()
+  const entries: { href: string; key: PortalStringKey | null }[] = onlyEvents
+    ? [{ href: '/account/events', key: null }]
+    : (await organizationsOn())
     ? [...LINKS.slice(0, -1), { href: '/account/organizations', key: 'nav.organizations' as const }, LINKS[LINKS.length - 1]]
     : LINKS
-  const links = entries.map((entry) => ({ href: entry.href, label: tx(entry.key) }))
+  const links = entries.map((entry) => ({ href: entry.href, label: entry.key ? tx(entry.key) : 'Events' }))
   const searchScreens = links.map((link) => ({ ...link, keywords: SCREEN_KEYWORDS[link.href] }))
-  const searchSettings = SETTINGS_FIELDS.map((field) => ({ href: field.href, label: tx(field.key), keywords: field.keywords }))
+  const searchSettings = (onlyEvents ? [] : SETTINGS_FIELDS).map((field) => ({ href: field.href, label: tx(field.key), keywords: field.keywords }))
   return (
     <PortalTextProvider strings={tx.dictionary}>
       <div className="page-shell">

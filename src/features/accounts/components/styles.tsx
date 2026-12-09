@@ -65,6 +65,20 @@ export const AccountStyles: React.FC = () => (
     .account-card { border: 1px solid color-mix(in srgb, var(--eg-c-text) 12%, transparent); border-radius: 8px; padding: 1rem 1.25rem; margin: 0 0 1rem; }
     .account-card h3 { margin: 0 0 .35rem; font-size: 1rem; }
     .account-card p { margin: 0 0 .25rem; }
+    .account-form__check { flex-direction: row; align-items: center; gap: .5rem; }
+    .member-cal__bar { display: flex; align-items: center; justify-content: space-between; margin: 0 0 .5rem; }
+    .member-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid color-mix(in srgb, var(--eg-c-text) 12%, transparent); border-radius: 8px; overflow: hidden; }
+    .member-cal__dow { padding: .35rem; font-size: .75rem; text-align: center; background: color-mix(in srgb, var(--eg-c-text) 6%, transparent); }
+    .member-cal__day { min-height: 5.5rem; padding: .25rem; border-top: 1px solid color-mix(in srgb, var(--eg-c-text) 10%, transparent); border-left: 1px solid color-mix(in srgb, var(--eg-c-text) 10%, transparent); display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+    .member-cal__day:nth-child(7n + 1) { border-left: 0; }
+    .member-cal__day--out { opacity: .45; }
+    .member-cal__day--today .member-cal__num { font-weight: 700; text-decoration: underline; }
+    .member-cal__num { font-size: .8rem; }
+    .member-cal__ev { font-size: .72rem; line-height: 1.2; padding: .1rem .3rem; border-radius: 4px; background: color-mix(in srgb, var(--eg-c-text) 10%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+    .member-cal__ev--pending { border: 1px dashed currentColor; background: transparent; }
+    .member-cal__more { font-size: .7rem; opacity: .7; }
+    .member-status { font-size: .72rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; background: color-mix(in srgb, var(--eg-c-text) 10%, transparent); vertical-align: middle; }
+    @media (max-width: 520px) { .member-cal__day { min-height: 3.5rem; } .member-cal__ev { font-size: .65rem; } }
     .account-card__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
     .account-card__actions button, .account-card__actions a { font-size: .85rem; }
     .account-badge { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; border: 1px solid currentColor; border-radius: 999px; padding: .1rem .5rem; opacity: .8; }

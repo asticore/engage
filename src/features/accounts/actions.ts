@@ -27,6 +27,7 @@ import {
   setDefaultAddress,
   updateAddress,
 } from './addresses'
+import { createMemberEvent, sanitiseMemberEvent } from './memberEvents'
 import { changeEmail, changeName, changePassword, changeUsername } from './profile'
 import { emailForUsername, looksLikeUsername } from './username'
 import { emailedMethodBlocked, passwordOpenFor, placeFromForm } from './placeMethods'
@@ -382,6 +383,22 @@ async function saveAddressActionImpl(_state: ActionState, form: FormData): Promi
   redirect('/account/addresses')
 }
 
+// --- Member events ----------------------------------------------------------
+
+async function submitEventActionImpl(_state: ActionState, form: FormData): Promise<ActionState> {
+  const context = await openContext()
+  if (!context) return FEATURE_OFF
+  if (!context.user) return SIGNED_OUT
+
+  const { loadSiteDetails } = await import('@/features/site/details')
+  const timeZone = (await loadSiteDetails().catch((): null => null))?.timezone ?? 'UTC'
+  const result = await createMemberEvent(context.engine, context.user, sanitiseMemberEvent(form), timeZone)
+  if (result.ok === false) return failed(result.message)
+
+  revalidatePath('/account/events')
+  return succeeded('Thanks. Your event was sent for review. It shows below as pending until it is approved.')
+}
+
 async function deleteAddressActionImpl(
   _state: ActionState,
   form: FormData,
@@ -729,6 +746,10 @@ export async function verifyEmailAction(state: ActionState, form: FormData): Pro
 
 export async function resendVerificationAction(state: ActionState, form: FormData): Promise<ActionState> {
   return localisedState(await resendVerificationActionImpl(state, form))
+}
+
+export async function submitEventAction(state: ActionState, form: FormData): Promise<ActionState> {
+  return localisedState(await submitEventActionImpl(state, form))
 }
 
 export async function saveAddressAction(state: ActionState, form: FormData): Promise<ActionState> {

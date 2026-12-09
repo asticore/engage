@@ -117,7 +117,7 @@ export function eventExtraFor(doc: Raw, url: string, organizerName: string, curr
     url,
     isOnline: location.isOnline === true,
     venueName: trimmed(location.venueName),
-    address: trimmed(location.address),
+    address: doc.publicDetail === 'limited' ? undefined : trimmed(location.address),
     organizerName,
     tiers: parseTiers(doc.ticketTiers),
     ticketPrice,
