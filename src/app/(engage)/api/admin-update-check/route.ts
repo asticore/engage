@@ -4,11 +4,11 @@ import { NextResponse } from 'next/server'
 import pkg from '../../../../../package.json'
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { checkForUpdate, type UpdateCheck } from '@/features/updates/check'
-import { readConnection } from '@/features/updates/connection'
+import { connectionGaps, readConnection } from '@/features/updates/connection'
 import { isLeanInstall } from '@/features/updates/oneClick'
 import { upstreamRepo } from '@/features/updates/versions'
 
-type Answer = UpdateCheck & { oneClick: boolean; lean: boolean }
+type Answer = UpdateCheck & { oneClick: boolean; lean: boolean; missing?: ('repo' | 'token')[]; repo?: string | null }
 /**
  * A site deployed straight from the upstream repository (not a lean install, not a fork) gets every release on its next deploy,
  * so there is nothing for its admin to do and the Worker-update popup must never show. Its own version number lags the tags, which
@@ -19,6 +19,12 @@ const selfUpdating = (links: { sameRepo: boolean }): boolean => !isLeanInstall(p
 const oneClickOn = async (): Promise<boolean> => {
   const { env } = await getCloudflareContext({ async: true })
   return Boolean(await readConnection(env.D1, process.env.UPDATE_REPO, process.env.UPDATE_GITHUB_TOKEN))
+}
+
+/** What the popup still needs for one click updates (the repository and/or the token). */
+const gaps = async (): Promise<Pick<Answer, 'missing' | 'repo'>> => {
+  const { env } = await getCloudflareContext({ async: true })
+  return connectionGaps(env.D1, process.env.UPDATE_REPO, process.env.UPDATE_GITHUB_TOKEN)
 }
 
 export const dynamic = 'force-dynamic'
@@ -36,9 +42,9 @@ export async function GET(request: Request): Promise<Response> {
   if (!hasAdminPanelAccess(ctx.user)) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   if (!ctx.isAdmin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   const refresh = new URL(request.url).searchParams.get('refresh') === '1'
-  if (!refresh && cached && Date.now() - cached.at < TTL_MS) return NextResponse.json({ ...cached.value, oneClick: await oneClickOn() }, { headers: { 'Cache-Control': 'no-store' } })
+  if (!refresh && cached && Date.now() - cached.at < TTL_MS) return NextResponse.json({ ...cached.value, oneClick: await oneClickOn(), ...(await gaps()) }, { headers: { 'Cache-Control': 'no-store' } })
   const value = await checkForUpdate(pkg.version, process.env.UPDATE_REPO, fetch, new Date(), upstreamRepo(process.env.UPDATE_SOURCE))
-  const answer: Answer = { ...value, oneClick: await oneClickOn(), lean: isLeanInstall(process.env.ENGAGE_INSTALL) }
+  const answer: Answer = { ...value, oneClick: await oneClickOn(), lean: isLeanInstall(process.env.ENGAGE_INSTALL), ...(await gaps()) }
   if (selfUpdating(value.links)) answer.updateAvailable = false
   if (!value.error) cached = { at: Date.now(), value: answer }
   return NextResponse.json(answer, { headers: { 'Cache-Control': 'no-store' } })

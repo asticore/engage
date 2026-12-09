@@ -51,7 +51,7 @@ const utf8ToB64 = (s: string): string => btoa(String.fromCharCode(...new TextEnc
 const b64ToUtf8 = (s: string): string => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), (c) => c.charCodeAt(0)))
 
 export async function pinInstallVersion(config: { repo: string; token: string } | null, version: string, fetcher: Fetcher = fetch, branch = 'main'): Promise<ApplyResult & { previous?: string | null }> {
-  if (!config) return { ok: false, status: 'not-configured', message: 'One click update needs UPDATE_REPO (this install\'s repository) and UPDATE_GITHUB_TOKEN set on this site. Otherwise retry the latest build in the Cloudflare dashboard.' }
+  if (!config) return { ok: false, status: 'not-configured', message: 'One click update is not set up yet: open the update popup (Settings, Integrations, Site updates) and paste a GitHub token with Contents read and write. Otherwise retry the latest build in the Cloudflare dashboard.' }
   const url = `https://api.github.com/repos/${config.repo}/contents/${CONFIG_PATH}`
   const headers = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${config.token}`, 'Content-Type': 'application/json', 'User-Agent': 'engage-update', 'X-GitHub-Api-Version': '2022-11-28' }
   try {
@@ -65,7 +65,8 @@ export async function pinInstallVersion(config: { repo: string; token: string } 
     parsed.version = version
     const put = await fetcher(url, { method: 'PUT', headers, body: JSON.stringify({ message: `Update Engage to ${version}`, content: utf8ToB64(`${JSON.stringify(parsed, null, 2)}\n`), sha: file.sha, branch }) })
     if (put.status === 409) return { ok: false, status: 'conflict', message: 'The install repository changed while updating. Try again.' }
-    if (!put.ok) return { ok: false, status: 'failed', message: 'GitHub could not save the new version.' }
+    if (put.status === 401 || put.status === 403 || put.status === 404) return { ok: false, status: 'refused', message: `GitHub would not save the new version: the token can read ${config.repo} but not write to it. On GitHub edit the token and set Repository permissions, Contents, to Read and write.` }
+    if (!put.ok) return { ok: false, status: 'failed', message: `GitHub could not save the new version (HTTP ${put.status}).` }
     return { ok: true, status: 'updated', message: `Update to ${version} started. Cloudflare is rebuilding; reload in a few minutes.`, previous }
   } catch {
     return { ok: false, status: 'failed', message: 'Could not reach GitHub.' }

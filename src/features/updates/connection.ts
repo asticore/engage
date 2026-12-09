@@ -14,14 +14,28 @@ const REPO_KEY = 'update_repo'
 const TOKEN_KEY = 'update_github_token'
 
 export async function readConnection(db: D1Database | undefined, envRepo: unknown, envToken: unknown): Promise<UpdateConnection | null> {
-  const repoFromEnv = repoSlug(envRepo)
-  const tokenFromEnv = typeof envToken === 'string' ? envToken.trim() : ''
-  if (repoFromEnv && tokenFromEnv) return { repo: repoFromEnv, token: tokenFromEnv }
-  if (!db) return null
-  const repo = repoSlug(await getMeta(db, REPO_KEY).catch((): null => null))
-  const stored = await getMeta(db, TOKEN_KEY).catch((): null => null)
-  const token = typeof stored === 'string' ? String(decryptSecret(stored)).trim() : ''
+  const { repo, token } = await readParts(db, envRepo, envToken)
   return repo && token ? { repo, token } : null
+}
+
+/** Each piece comes from the Worker settings first, then the site's own database, so a repository set at install and a token pasted in the popup combine. */
+async function readParts(db: D1Database | undefined, envRepo: unknown, envToken: unknown): Promise<{ repo: string | null; token: string }> {
+  let repo = repoSlug(envRepo)
+  let token = typeof envToken === 'string' ? envToken.trim() : ''
+  if (db && (!repo || !token)) {
+    if (!repo) repo = repoSlug(await getMeta(db, REPO_KEY).catch((): null => null))
+    if (!token) {
+      const stored = await getMeta(db, TOKEN_KEY).catch((): null => null)
+      token = typeof stored === 'string' && stored ? String(decryptSecret(stored)).trim() : ''
+    }
+  }
+  return { repo, token }
+}
+
+/** What is still missing for one click updates, so the popup can say exactly what to add. */
+export async function connectionGaps(db: D1Database | undefined, envRepo: unknown, envToken: unknown): Promise<{ repo: string | null; missing: ('repo' | 'token')[] }> {
+  const { repo, token } = await readParts(db, envRepo, envToken)
+  return { repo, missing: [...(repo ? [] : (['repo'] as const)), ...(token ? [] : (['token'] as const))] }
 }
 
 export async function saveConnection(db: D1Database, connection: UpdateConnection): Promise<void> {
@@ -56,6 +70,10 @@ export async function verifyConnection(repoInput: unknown, token: string, fetche
     const res = await fetcher(`https://api.github.com/repos/${repo}/contents/engage.config.json`, { headers: headers(secret) })
     if (res.status === 404) return { ok: false, message: `${repo} has no engage.config.json, so it is not an Engage install repository.` }
     if (!res.ok) return { ok: false, message: 'GitHub refused the token for that repository. It needs Contents read and write.' }
+    // A fine-grained token with Contents read only passes the read above but fails on save. GitHub reports what it may do.
+    const info = await fetcher(`https://api.github.com/repos/${repo}`, { headers: headers(secret) })
+    const perms = info.ok ? ((await info.json().catch((): null => null)) as { permissions?: { push?: boolean } } | null)?.permissions : undefined
+    if (perms && perms.push === false) return { ok: false, message: `The token can only read ${repo}. Edit it on GitHub and set Repository permissions, Contents, to Read and write.` }
     return { ok: true, repo }
   } catch {
     return { ok: false, message: 'Could not reach GitHub.' }
