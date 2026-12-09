@@ -112,6 +112,12 @@ describe('verifyConnection', () => {
     expect((await verifyConnection('me/site', 'tok', ok({}, 403))).ok).toBe(false)
     expect((await verifyConnection('me/site', ' ', ok({}))).ok).toBe(false)
   })
+  it('refuses a read-only token and says to set Contents read and write', async () => {
+    const fetcher = async (url: string) => (url.endsWith('/repos/me/site') ? new Response(JSON.stringify({ permissions: { push: false } })) : new Response('{}'))
+    const r = await verifyConnection('me/site', 'tok', fetcher)
+    expect(r.ok).toBe(false)
+    expect('message' in r && r.message).toMatch(/Read and write/)
+  })
   it('asks for the repository when the token reaches several', async () => {
     const r = await verifyConnection('', 'tok', ok([{ full_name: 'a/b' }, { full_name: 'c/d' }]))
     expect(r.ok).toBe(false)

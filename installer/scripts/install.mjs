@@ -67,6 +67,27 @@ export function withSourceVar(text, repo) {
   return text.replace(/("ENGAGE_INSTALL"\s*:\s*"lean")/, `$1,\n    ${line}`)
 }
 
+/** Works out this install's own repository (owner/name) from the build environment or the git remote. Best effort: returns null when unknown. */
+export function detectInstallRepo(env = process.env, gitRemote = () => {
+  try {
+    return execFileSync('git', ['config', '--get', 'remote.origin.url'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch {
+    return ''
+  }
+}) {
+  for (const value of [env.UPDATE_REPO, env.GITHUB_REPOSITORY, env.WORKERS_CI_REPO, gitRemote()]) {
+    const m = /^(?:(?:https?:\/\/|git@)(?:[^@/]+@)?github\.com[/:])?([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(String(value ?? '').trim())
+    if (m) return `${m[1]}/${m[2]}`
+  }
+  return null
+}
+
+/** Adds UPDATE_REPO (this install's repository) to a wrangler.jsonc text unless one is already there. */
+export function withInstallRepoVar(text, repo) {
+  if (!repo || /"UPDATE_REPO"\s*:/.test(text)) return text
+  return text.replace(/("ENGAGE_INSTALL"\s*:\s*"lean")/, `$1,\n    "UPDATE_REPO": "${repo}"`)
+}
+
 async function download(repo, version, file, token) {
   if (!token) {
     const res = await fetch(releaseUrl(repo, version, file), { redirect: 'follow' })
@@ -126,7 +147,9 @@ async function main() {
   fs.writeFileSync(path.join(OUT, 'installed.json'), JSON.stringify({ source: repo, version: pinned, workerGzipKiB: manifest.workerGzipKiB }, null, 2))
 
   const wrangler = path.join(ROOT, 'wrangler.jsonc')
-  fs.writeFileSync(wrangler, withSourceVar(fs.readFileSync(wrangler, 'utf8'), repo))
+  const installRepo = process.env.UPDATE_REPO ? null : detectInstallRepo()
+  fs.writeFileSync(wrangler, withInstallRepoVar(withSourceVar(fs.readFileSync(wrangler, 'utf8'), repo), installRepo))
+  if (installRepo) console.log(`One click updates: UPDATE_REPO set to ${installRepo}. Add the UPDATE_GITHUB_TOKEN secret (Contents read and write) in the admin popup.`)
   console.log(`Installed ${pinned} (worker ${manifest.workerGzipKiB} KiB gzip).`)
 }
 

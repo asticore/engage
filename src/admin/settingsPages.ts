@@ -68,6 +68,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
       { kind: 'global', slug: 'site-details' },
       { kind: 'global', slug: 'integrations' },
       { kind: 'link', label: 'Cookie consent', href: '/cookie-consent', description: 'Banner text, colours, preview and consent log', type: 'view' },
+      { kind: 'link', label: 'Site updates', href: '/settings/site?engage-update=1', description: 'Open the update window to connect GitHub (one time) and update this site with one click.', type: 'view' },
       { kind: 'link', label: 'Google connection', href: '/google-connection', description: 'Connect Google Analytics, Search Console, Tag Manager and AdSense with your own Google Cloud client.', type: 'view' },
       { kind: 'link', label: 'Tracking connections', href: '/tracking-connections', description: 'Sign in with Facebook or TikTok to pick your pixel, so the ID fills in here without typing it.', type: 'view' },
       { kind: 'link', label: 'Maps and weather', href: '/maps-weather', description: 'Choose the map provider (OpenStreetMap by default) and the weather provider (Open-Meteo by default), add keys, and test. Admin only.', type: 'view' },

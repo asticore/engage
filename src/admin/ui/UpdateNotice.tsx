@@ -7,6 +7,8 @@ type Check = {
   latest: string | null
   updateAvailable: boolean
   oneClick?: boolean
+  missing?: ('repo' | 'token')[]
+  repo?: string | null
   lean?: boolean
   manifest?: { notes: string; requiresMigration: boolean; requiresWorkerUpdate?: boolean; destructive: boolean }
 }
@@ -37,6 +39,7 @@ export function UpdateNotice() {
   const [token, setToken] = useState('')
   const [repo, setRepo] = useState('')
   const [connected, setConnected] = useState(false)
+  const [forced, setForced] = useState(false)
 
   useEffect(() => {
     let live = true
@@ -56,13 +59,19 @@ export function UpdateNotice() {
     fetch('/api/admin-update-check', { cache: 'no-store' })
       .then((res) => (res.ok ? (res.json() as Promise<Check>) : null))
       .then(async (body) => {
-        if (!live || !body || !needsWorker(body)) return
+        // Opened on purpose from Settings (Site updates): show it even when no release is waiting or Later was pressed.
+        const asked = new URLSearchParams(window.location.search).get('engage-update') === '1'
+        if (!live || !body || (!asked && !needsWorker(body))) return
         if (await setupOpen) return
-        try {
-          if (window.localStorage.getItem(SEEN_KEY) === String(body.latest)) return
-        } catch {
-          // Storage can be blocked; the popup then shows each visit.
+        if (!asked) {
+          try {
+            if (window.localStorage.getItem(SEEN_KEY) === String(body.latest)) return
+          } catch {
+            // Storage can be blocked; the popup then shows each visit.
+          }
         }
+        setForced(asked)
+        if (asked && body.repo) setRepo(body.repo)
         if (!live) return
         setCheck(body)
         setConnected(Boolean(body.oneClick))
@@ -146,8 +155,8 @@ export function UpdateNotice() {
         ) : null}
         {check ? (
           <div className="stack" data-testid="update-code">
-            <strong>Engage {check.latest} is ready for this site</strong>
-            <span className="text-muted">This site runs {check.current}. Updating changes the code of this site; tables are updated separately.</span>
+            <strong>{needsWorker(check) ? `Engage ${check.latest} is ready for this site` : 'Site updates'}</strong>
+            <span className="text-muted">{needsWorker(check) || !forced ? `This site runs ${check.current}. Updating changes the code of this site; tables are updated separately.` : `This site runs ${check.current}, the latest version. Connect GitHub now and later updates take one click.`}</span>
             {check.manifest?.notes ? <span className="text-muted" data-testid="update-notice-notes" style={{ whiteSpace: 'pre-wrap' }}>{check.manifest.notes.slice(0, 400)}</span> : null}
             {destructive ? (
               <label className="cluster" data-testid="update-notice-destructive">
@@ -157,7 +166,7 @@ export function UpdateNotice() {
             ) : null}
             {!connected ? (
               <div className="stack" data-testid="update-connect">
-                <span className="text-muted">One time setup: paste a GitHub token for your install repository (fine-grained, this repository only, Contents read and write). It is stored encrypted on this site.</span>
+                <span className="text-muted">One time setup, two things. {check.missing?.includes('repo') === false && check.repo ? <>Your install repository is already set: <strong>{check.repo}</strong>. </> : 'Your install repository (owner/name) is not set yet; type it below or limit the token to that one repository. '}Now paste a GitHub token: fine-grained, this repository only, <strong>Contents: Read and write</strong> (read only will not work). It is stored encrypted on this site.</span>
                 <details data-testid="update-token-help">
                   <summary>How to create the token</summary>
                   <ol className="stack text-muted" style={{ paddingLeft: 18, margin: '8px 0 0' }}>
@@ -171,14 +180,15 @@ export function UpdateNotice() {
                   </ol>
                 </details>
                 <input className="input" type="password" autoComplete="off" placeholder="GitHub token" value={token} onChange={(e) => setToken(e.target.value)} />
-                <input className="input" type="text" autoComplete="off" placeholder="Repository (owner/name), optional" value={repo} onChange={(e) => setRepo(e.target.value)} />
+                <input className="input" type="text" autoComplete="off" placeholder={check.missing?.includes('repo') === false ? 'Repository (already set)' : 'Repository (owner/name), optional'} value={repo} onChange={(e) => setRepo(e.target.value)} />
+                <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Open GitHub: new fine-grained token</a>
                 <div className="cluster">
                   <button type="button" className="btn" disabled={applying || !token.trim()} onClick={() => void connect()}>{applying ? 'Checking…' : 'Connect'}</button>
                 </div>
               </div>
             ) : (
               <div className="cluster">
-                <button type="button" className="btn" disabled={applying || (destructive && !confirmDestructive)} onClick={() => void updateCode(codeMsg?.ok === false && /without one/.test(codeMsg.text))}>{applying ? 'Updating…' : 'Update site code'}</button>
+                <button type="button" className="btn" disabled={applying || !needsWorker(check) || (destructive && !confirmDestructive)} onClick={() => void updateCode(codeMsg?.ok === false && /without one/.test(codeMsg.text))}>{applying ? 'Updating…' : 'Update site code'}</button>
               </div>
             )}
             {codeMsg ? <span role="status" className={codeMsg.ok ? 'text-muted' : 'badge'}>{codeMsg.text}</span> : null}
