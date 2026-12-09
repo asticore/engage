@@ -78,7 +78,7 @@ export const resolveProvider = (provider: EmailProviderKey, settings: EmailSetti
       const apiToken = text(settings.cloudflare?.apiToken)
       const accountId = text(settings.cloudflare?.accountId)
       const missing = [...(apiToken ? [] : ['API token']), ...(accountId ? [] : ['account ID'])]
-      if (missing.length > 0) return { send: null, missing: missing.map((item) => `Cloudflare ${item}`) }
+      if (missing.length > 0) return { send: null, missing: missing.map((item) => `Cloudflare Email ${item}`) }
       return { send: (message) => sendViaCloudflare(message, { apiToken, accountId }), missing: [] }
     }
 
