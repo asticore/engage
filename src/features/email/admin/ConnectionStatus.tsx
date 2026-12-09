@@ -52,6 +52,7 @@ export const ConnectionStatus: React.FC = () => {
           <li key={provider.key}>
             <strong>{provider.label}</strong>:{' '}
             {provider.connected ? 'Connected' : 'Not connected'}
+            {!provider.connected && (provider.isDefault || provider.isFallback) && provider.missing.length > 0 ? ` - still blank: ${provider.missing.join(', ')}` : ''}
             {provider.isDefault ? ' (default)' : ''}
             {provider.isFallback ? ' (fallback)' : ''}
           </li>

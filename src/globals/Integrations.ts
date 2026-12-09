@@ -1,6 +1,7 @@
 import type { GlobalConfig } from '@/engine'
 
 import { adminOnlyFieldAccess, isAdmin } from '../access/ecommerceAccess'
+import { refuseIncompleteProvider } from '../features/email/validateConnections'
 import { decryptSecretHook, encryptSecretHook } from '../utilities/secretField'
 
 export const Integrations: GlobalConfig = {
@@ -17,6 +18,10 @@ export const Integrations: GlobalConfig = {
     // call to /api/globals/integrations gets nothing back - not just this field.
     read: isAdmin,
     update: isAdmin,
+  },
+  hooks: {
+    // Server-side: an email provider cannot be chosen until its own fields are filled in.
+    beforeChange: [refuseIncompleteProvider],
   },
   fields: [
     {
@@ -392,19 +397,19 @@ export const Integrations: GlobalConfig = {
     {
       type: 'group',
       name: 'cloudflare',
-      label: 'Cloudflare (cache purge)',
-      admin: { description: 'Lets the site clear Cloudflare\'s cache when you publish.' },
+      label: 'Cloudflare cache purge (NOT for email)',
+      admin: { description: 'Only for clearing Cloudflare\'s cache when you publish. Email through Cloudflare has its own section named "Cloudflare Email" under Email and text messages below.' },
       fields: [
         {
           name: 'zoneId',
           type: 'text',
-          label: 'Zone ID',
+          label: 'Cache purge: Zone ID',
           admin: { description: 'Found in Cloudflare > Account > Websites > Zone ID.' },
         },
         {
           name: 'accountId',
           type: 'text',
-          label: 'Account ID',
+          label: 'Cache purge: Account ID',
           admin: {
             description:
               'Optional. Needed only for Settings > Domains > Connect domain, which attaches a domain to the Worker through the Cloudflare API. Found on the Cloudflare dashboard home page.',
@@ -413,7 +418,7 @@ export const Integrations: GlobalConfig = {
         {
           name: 'workerName',
           type: 'text',
-          label: 'Worker name',
+          label: 'Cache purge: Worker name',
           admin: {
             description: 'Optional. The name of this site\'s Worker in Cloudflare (Workers & Pages). Used by Connect domain.',
           },
@@ -421,7 +426,7 @@ export const Integrations: GlobalConfig = {
         {
           name: 'apiToken',
           type: 'text',
-          label: 'API token',
+          label: 'Cache purge: API token',
           access: {
             read: adminOnlyFieldAccess,
             update: adminOnlyFieldAccess,
@@ -918,7 +923,7 @@ export const Integrations: GlobalConfig = {
                 {
                   name: 'apiToken',
                   type: 'text',
-                  label: 'API token',
+                  label: 'Cloudflare Email: API token',
                   access: {
                     read: adminOnlyFieldAccess,
                     update: adminOnlyFieldAccess,
@@ -927,13 +932,13 @@ export const Integrations: GlobalConfig = {
                     beforeChange: [encryptSecretHook],
                     afterRead: [decryptSecretHook],
                   },
-                  admin: { width: '50%', description: 'A Cloudflare API token with email sending permission. Stored encrypted at rest.' },
+                  admin: { width: '50%', description: 'Required. Cloudflare dashboard > My Profile > API Tokens > Create Token, with Account > Email Sending permission. Not the cache purge token. Stored encrypted at rest.' },
                 },
                 {
                   name: 'accountId',
                   type: 'text',
-                  label: 'Account ID',
-                  admin: { width: '50%', description: 'The account ID shown in your Cloudflare dashboard.' },
+                  label: 'Cloudflare Email: Account ID',
+                  admin: { width: '50%', description: 'Required. Cloudflare dashboard home > the account name menu > Copy account ID (32 letters and numbers). Separate from the cache purge Account ID above.' },
                 },
               ],
             },
