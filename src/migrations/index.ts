@@ -287,6 +287,7 @@ import * as migration_20270408_100000_seo_disallow_ai_training from './20270408_
 import * as migration_20270408_110000_coedit_feature from './20270408_110000_coedit_feature';
 import * as migration_20270410_100000_domain_signup from './20270410_100000_domain_signup';
 import * as migration_20270411_100000_member_event_portal from './20270411_100000_member_event_portal';
+import * as migration_20270412_100000_member_portal_documents from './20270412_100000_member_portal_documents';
 
 export const migrations = [
   {
@@ -1728,5 +1729,10 @@ export const migrations = [
     up: migration_20270411_100000_member_event_portal.up,
     down: migration_20270411_100000_member_event_portal.down,
     name: '20270411_100000_member_event_portal',
+  },
+  {
+    up: migration_20270412_100000_member_portal_documents.up,
+    down: migration_20270412_100000_member_portal_documents.down,
+    name: '20270412_100000_member_portal_documents',
   },
 ];

@@ -342,6 +342,7 @@ export interface Event {
   submissionStatus?: ('pending' | 'approved' | 'declined') | null;
   showInAccount?: boolean | null;
   publicDetail?: ('full' | 'limited') | null;
+  memberDetail?: ('full' | 'limited') | null;
   submittedById?: number | null;
   submitterName?: string | null;
   contactEmail?: string | null;

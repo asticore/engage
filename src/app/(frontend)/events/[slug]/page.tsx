@@ -24,6 +24,7 @@ import { eventBlockContext } from '@/lib/blockContextFrom'
 import { PasswordGate } from '@/components/PasswordGate'
 import { getPasswordGateState } from '@/features/visibility/gate'
 import { getEngine } from '@/lib/engine'
+import { memberViewer } from '@/features/accounts/memberEvents'
 import { getFeatureFlags } from '@/utilities/features'
 import { currentRequestLocale, applyTranslations, applyTranslationsToDocs } from '@/features/multilingual/applyTranslations'
 import { buildMetadata } from '@/utilities/seo'
@@ -102,6 +103,8 @@ export default async function EventPage({
     return <PasswordGate collection="events" currentPath={`/events/${slug}`} id={event.id} wrongPassword={sp.pw === 'wrong'} />
   }
   const engine = await getEngine()
+  const signedIn = Boolean((await memberViewer()).user)
+  const detail = signedIn ? event.memberDetail : event.publicDetail
   const storeDict = await storeTexts()
   const tx = (key: UiStringKey, vars?: Record<string, string | number>) => translateWith(storeDict, key, vars)
   const leftText = (count: number) => tx('events.left', { count })
@@ -172,9 +175,9 @@ export default async function EventPage({
           </span>
           <h1 className="text-4xl">{event.title}</h1>
           {event.location?.venueName && <p className="font-medium">{event.location.venueName}</p>}
-          {event.location?.address && event.publicDetail !== 'limited' && <p className="text-muted">{event.location.address}</p>}
+          {event.location?.address && detail !== 'limited' && <p className="text-muted">{event.location.address}</p>}
 
-          {event.description && event.publicDetail !== 'limited' && (
+          {event.description && detail !== 'limited' && (
             <div className="mt-6">
               <RichText data={event.description} />
             </div>
@@ -182,7 +185,7 @@ export default async function EventPage({
           <EventSeries event={event} />
         </div>
 
-        <aside className="card card-body self-start">
+        <aside id="register" className="card card-body self-start">
           {tierViews.length > 0 && <EventTiers tiers={tierViews} paid={isPaid} text={tierText} />}
           {safeUrl(event.externalRegistrationUrl) ? (
             <a
