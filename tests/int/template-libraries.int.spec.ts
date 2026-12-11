@@ -154,7 +154,7 @@ describe('saved library rows', () => {
       ['a', true, true],
       ['b', false, true],
       ['c', true, false],
-      ['engage-templates', true, true],
+      ['engage-examples', true, true],
     ])
     expect(state.rows[1].error).toMatch(/github.com/)
     expect(state.imports).toEqual([{ sha256: 'a'.repeat(64), mediaId: 7, sourceUrl: 'u' }])
@@ -365,16 +365,22 @@ describe('routes refuse people who should not see or change libraries', () => {
   })
 })
 
-describe('default library (engage-templates)', () => {
+describe('default library (engage-examples)', () => {
   it('is listed on an empty install, enabled and built in', () => {
     const state = normaliseLibraryState(null)
     expect(state.rows).toHaveLength(1)
-    expect(state.rows[0]).toMatchObject({ id: 'engage-templates', url: 'https://github.com/asticore/engage-templates', enabled: true, builtIn: true })
+    expect(state.rows[0]).toMatchObject({ id: 'engage-examples', url: 'https://github.com/asticore/engage-examples', enabled: true, builtIn: true })
   })
 
   it('keeps a saved switch-off and never adds a second copy', () => {
-    const state = normaliseLibraryState({ libraries: [{ id: 'engage-templates', label: 'x', url: 'https://github.com/asticore/engage-templates', enabled: false }] })
+    const state = normaliseLibraryState({ libraries: [{ id: 'engage-examples', label: 'x', url: 'https://github.com/asticore/engage-examples', enabled: false }] })
     expect(state.rows).toHaveLength(1)
     expect(state.rows[0]).toMatchObject({ enabled: false, builtIn: true })
+  })
+
+  it('moves a row saved before the rename to the new id and URL, keeping the switch-off', () => {
+    const state = normaliseLibraryState({ libraries: [{ id: 'engage-templates', label: 'x', url: 'https://github.com/asticore/engage-templates', enabled: false }] })
+    expect(state.rows).toHaveLength(1)
+    expect(state.rows[0]).toMatchObject({ id: 'engage-examples', url: 'https://github.com/asticore/engage-examples', enabled: false, builtIn: true })
   })
 })

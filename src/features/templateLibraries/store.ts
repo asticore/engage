@@ -1,6 +1,6 @@
 import { TEMPLATE_LIBRARIES_SLUG } from './settings'
 import { parseLibraryUrl } from './url'
-import { DEFAULT_LIBRARY_ID, DEFAULT_LIBRARY_LABEL, DEFAULT_LIBRARY_URL, LIBRARY_LIMITS, type LibraryRow } from './types'
+import { DEFAULT_LIBRARY_ID, LEGACY_LIBRARY_ID, LEGACY_LIBRARY_URL, DEFAULT_LIBRARY_LABEL, DEFAULT_LIBRARY_URL, LIBRARY_LIMITS, type LibraryRow } from './types'
 
 /**
  * Reads and writes the `template-libraries` global. Server side only. The engine is passed in, so the
@@ -39,9 +39,15 @@ export function normaliseLibraryState(raw: unknown): LibraryState {
   })
   // Every install lists the Engage templates library with no setup. It is a normal row once saved (so a switch-off
   // sticks), but it can never be removed: a missing row is added back enabled.
-  const defaultIndex = rows.findIndex((row) => row.id === DEFAULT_LIBRARY_ID || row.url.toLowerCase() === DEFAULT_LIBRARY_URL)
+  const defaultIndex = rows.findIndex((row) => row.id === DEFAULT_LIBRARY_ID || row.id === LEGACY_LIBRARY_ID || row.url.toLowerCase() === DEFAULT_LIBRARY_URL || row.url.toLowerCase() === LEGACY_LIBRARY_URL)
   if (defaultIndex >= 0) {
-    rows[defaultIndex] = { ...rows[defaultIndex], builtIn: true }
+    // A row saved before the repo rename (engage-templates) moves to the new id and URL, keeping its on/off switch.
+    const old = rows[defaultIndex]
+    const legacy = old.id === LEGACY_LIBRARY_ID || old.url.toLowerCase() === LEGACY_LIBRARY_URL
+    const parsed = legacy ? parseLibraryUrl(DEFAULT_LIBRARY_URL, DEFAULT_LIBRARY_LABEL) : null
+    rows[defaultIndex] = parsed && parsed.ok
+      ? { ...old, id: DEFAULT_LIBRARY_ID, label: DEFAULT_LIBRARY_LABEL, url: parsed.value.url, config: parsed.value.config, error: null, builtIn: true }
+      : { ...old, builtIn: true }
   } else {
     const parsed = parseLibraryUrl(DEFAULT_LIBRARY_URL, DEFAULT_LIBRARY_LABEL)
     if (parsed.ok) {

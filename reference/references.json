@@ -30,10 +30,10 @@
       "vendored": "public/vendor/spark/spark.auto.min.js"
     },
     {
-      "id": "engage-templates",
+      "id": "engage-examples",
       "name": "Engage templates",
       "type": "template-library",
-      "url": "https://github.com/asticore/engage-templates",
+      "url": "https://github.com/asticore/engage-examples",
       "branch": "main",
       "usedFor": "Default template library, listed in Templates next to the built-in starters. Can be switched off in Settings > Template libraries.",
       "license": "MIT"
