@@ -143,9 +143,10 @@ export function icsFromEvent(doc: IcsEventSource, origin: string): string | null
   const base = origin.replace(/\/+$/, '')
   const host = new URL(base).hostname
 
-  const venue = [doc.location?.venueName, doc.location?.address].filter(Boolean).join(', ')
+  const limited = (doc as { publicDetail?: string | null }).publicDetail === 'limited'
+  const venue = [doc.location?.venueName, limited ? '' : doc.location?.address].filter(Boolean).join(', ')
   const location = venue || (doc.location?.isOnline ? 'Online' : '')
-  const description = plainText(doc.description) || (doc.summary ?? '').trim()
+  const description = (limited ? '' : plainText(doc.description)) || (doc.summary ?? '').trim()
 
   return buildEventIcs({
     uid: `event-${doc.id}@${host}`,

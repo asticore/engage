@@ -9,7 +9,7 @@ import { indexNowAfterChange, indexNowAfterDelete } from '@/features/seo/indexNo
 
 import { richTextEditor } from '@/engine/editor'
 
-import { roleAccess, roleOrPublished } from '../access/ecommerceAccess'
+import { adminOnlyFieldAccess, roleAccess, roleOrPublished } from '../access/ecommerceAccess'
 import { seoFields } from '../fields/seo'
 import { schemaTypeField } from '../fields/schemaType'
 import { authorshipFields, authorshipBeforeChange } from '../fields/authorship'
@@ -26,12 +26,19 @@ import { seoEditGuard, trashGuard } from '@/features/editScreens/guards'
 import { EVENT_TIME_ZONE_LIST } from '@/features/editScreens/timeZone'
 import { EVENT_CATEGORIES } from '@/features/calendar/model'
 
+/** Publishing a member's pending submission marks it Approved. */
+const approveOnPublish: NonNullable<NonNullable<CollectionConfig['hooks']>['beforeChange']>[number] = ({ data }) => {
+  const d = data as { _status?: string; submissionStatus?: string | null }
+  if (d?._status === 'published' && d.submissionStatus === 'pending') d.submissionStatus = 'approved'
+  return data
+}
+
 export const Events: CollectionConfig = {
   slug: 'events',
   dbName: 'eg_events',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'startDate', 'eventType', '_status'],
+    defaultColumns: ['title', 'startDate', 'submissionStatus', 'eventType', '_status'],
     group: 'Content',
     // List/calendar toggle - see the component for why this needs its own
     // direct engine.find() for calendar mode rather than reusing the list
@@ -235,6 +242,54 @@ export const Events: CollectionConfig = {
         defaultColumns: ['name', 'email', 'guestCount', 'createdAt'],
       },
     },
+    // Member submissions (src/features/accounts/memberEvents.ts). A signed-in member sends an event from their account;
+    // it arrives here as a draft with submissionStatus "pending". Publish it to show it on the public site and calendar
+    // (only the limited details unless "Public detail" is Full), keep it as a draft with "Show in the member's account"
+    // on to show it only to the member, or do both. Columns: src/migrations/20270411_100000_member_event_portal.ts.
+    {
+      name: 'submissionStatus',
+      type: 'select',
+      label: 'Member submission',
+      options: [
+        { label: 'Pending review', value: 'pending' },
+        { label: 'Approved', value: 'approved' },
+        { label: 'Declined', value: 'declined' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description: 'Only set on events a member submitted from their account. Empty for events you create. Publishing a pending event marks it Approved.',
+      },
+    },
+    {
+      name: 'showInAccount',
+      type: 'checkbox',
+      defaultValue: true,
+      label: "Show in the member's account",
+      admin: {
+        position: 'sidebar',
+        condition: (data) => Boolean(data?.submittedById),
+        description: 'On: the member sees this event, its status and the calendar entry in their account. Publish it as well to show the limited version publicly.',
+      },
+    },
+    {
+      name: 'publicDetail',
+      type: 'select',
+      defaultValue: 'full',
+      label: 'Public detail',
+      options: [
+        { label: 'Full: venue, address and description', value: 'full' },
+        { label: 'Limited: title, date, venue name and summary only', value: 'limited' },
+      ],
+      admin: {
+        position: 'sidebar',
+        condition: (data) => Boolean(data?.submittedById),
+        description: 'What the public site and calendar show once published. The member always sees everything they sent, and contact details are never public.',
+      },
+    },
+    { name: 'submittedById', type: 'number', admin: { position: 'sidebar', readOnly: true, condition: (data) => Boolean(data?.submittedById), description: 'The account that submitted this event.' }, access: { read: adminOnlyFieldAccess } },
+    { name: 'submitterName', type: 'text', admin: { position: 'sidebar', readOnly: true, condition: (data) => Boolean(data?.submittedById) }, access: { read: adminOnlyFieldAccess } },
+    { name: 'contactEmail', type: 'text', admin: { position: 'sidebar', condition: (data) => Boolean(data?.submittedById), description: 'Private. Never shown publicly.' }, access: { read: adminOnlyFieldAccess } },
+    { name: 'contactPhone', type: 'text', admin: { position: 'sidebar', condition: (data) => Boolean(data?.submittedById), description: 'Private. Never shown publicly.' }, access: { read: adminOnlyFieldAccess } },
     customFieldsField,
     seoFields,
     ...authorshipFields,
@@ -244,7 +299,7 @@ export const Events: CollectionConfig = {
     trashedAtField,
   ],
   hooks: {
-    beforeChange: [authorshipBeforeChange, trashGuard, seoEditGuard, publishGuard, pageSpeedBeforeChange, tierIdsBeforeChange],
+    beforeChange: [approveOnPublish, authorshipBeforeChange, trashGuard, seoEditGuard, publishGuard, pageSpeedBeforeChange, tierIdsBeforeChange],
     afterChange: [publishAfterChange('events'), slugRedirectAfterChange('events'), pageSpeedAfterChange('events'), indexNowAfterChange('events'), machineAutoDraftAfterChange('events'), outdatedAfterChange('events'), webhookContentAfterChange('events')],
     afterDelete: [indexNowAfterDelete('events')],
   },

@@ -11,6 +11,7 @@ import {
   saveAddressAction,
   saveLanguageAction,
   saveNameAction,
+  submitEventAction,
   saveUsernameAction,
   sendOwnConfirmationAction,
   setDefaultAddressAction,
@@ -271,6 +272,63 @@ export const PasswordForm: React.FC<{ rules: PasswordRules }> = ({ rules }) => {
       </label>
       <Note state={state} />
       <SubmitButton>{tx('profile.changePassword')}</SubmitButton>
+    </form>
+  )
+}
+
+/** The member event portal's submit form. The member is the session's; contact details stay private to the site team. */
+export const MemberEventForm: React.FC = () => {
+  const [state, action] = useActionState<ActionState, FormData>(submitEventAction, IDLE)
+  const formRef = React.useRef<HTMLFormElement>(null)
+  React.useEffect(() => {
+    if (state.status === 'success') formRef.current?.reset()
+  }, [state])
+  return (
+    <form action={action} ref={formRef} className="account-form">
+      <label>
+        Event title
+        <input name="title" maxLength={200} required />
+      </label>
+      <div className="account-form__row">
+        <label>
+          Starts
+          <input name="startDate" type="datetime-local" required />
+        </label>
+        <label>
+          Ends (optional)
+          <input name="endDate" type="datetime-local" />
+        </label>
+      </div>
+      <div className="account-form__row">
+        <label>
+          Venue name
+          <input name="venueName" maxLength={200} />
+        </label>
+        <label>
+          Address
+          <input name="address" maxLength={300} autoComplete="street-address" />
+        </label>
+      </div>
+      <label className="account-form__check">
+        <input name="isOnline" type="checkbox" /> This is an online event
+      </label>
+      <label>
+        Details
+        <textarea name="summary" rows={5} maxLength={2000} />
+      </label>
+      <div className="account-form__row">
+        <label>
+          Contact email
+          <input name="contactEmail" type="email" autoComplete="email" />
+        </label>
+        <label>
+          Contact phone
+          <input name="contactPhone" type="tel" autoComplete="tel" />
+        </label>
+      </div>
+      <p className="account-note">Contact details are only seen by the site team. Approved events may appear on the public calendar with limited details.</p>
+      <Note state={state} />
+      <SubmitButton>Send event for review</SubmitButton>
     </form>
   )
 }

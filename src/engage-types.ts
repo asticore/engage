@@ -339,6 +339,13 @@ export interface Event {
    * Optional. If set, the "Register" button on the event page links straight to this URL (e.g. an external Eventbrite page or form) instead of the built-in RSVP/ticket flow.
    */
   externalRegistrationUrl?: string | null;
+  submissionStatus?: ('pending' | 'approved' | 'declined') | null;
+  showInAccount?: boolean | null;
+  publicDetail?: ('full' | 'limited') | null;
+  submittedById?: number | null;
+  submitterName?: string | null;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
   rsvps?: {
     docs?: (number | EventRsvp)[];
     hasNextPage?: boolean;

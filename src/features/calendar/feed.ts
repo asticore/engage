@@ -22,6 +22,7 @@ type Doc = {
   category?: string | null
   tags?: Array<{ name?: string | null }> | null
   timeZone?: string | null
+  publicDetail?: string | null
 }
 
 export const CALENDAR_MAX_EVENTS = 300
@@ -51,7 +52,7 @@ export async function loadCalendarEvents(opts: { from: string; to: string; rules
         start: d.startDate,
         end: d.endDate && d.endDate >= d.startDate ? d.endDate : d.startDate,
         summary,
-        venue: [d.location?.venueName, d.location?.address].filter(Boolean).join(', '),
+        venue: [d.location?.venueName, d.publicDetail === 'limited' ? '' : d.location?.address].filter(Boolean).join(', '),
         online: !!d.location?.isOnline,
         image: img,
         paid: d.eventType === 'paid',

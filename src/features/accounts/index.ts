@@ -25,6 +25,8 @@ export {
   ProfileScreen,
 } from './components/AccountScreens'
 
+export { EventsScreen } from './components/EventsScreen'
+
 export {
   ForgotPasswordScreen,
   RegisterScreen,

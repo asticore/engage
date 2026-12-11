@@ -39,7 +39,7 @@ async function getEvent(slug: string) {
   const engine = await getEngine()
   const { docs } = (await engine.find({
     collection: 'events',
-    where: { slug: { equals: slug } },
+    where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
     depth: 2,
     limit: 1,
   })) as unknown as { docs: Event[] }
@@ -172,9 +172,9 @@ export default async function EventPage({
           </span>
           <h1 className="text-4xl">{event.title}</h1>
           {event.location?.venueName && <p className="font-medium">{event.location.venueName}</p>}
-          {event.location?.address && <p className="text-muted">{event.location.address}</p>}
+          {event.location?.address && event.publicDetail !== 'limited' && <p className="text-muted">{event.location.address}</p>}
 
-          {event.description && (
+          {event.description && event.publicDetail !== 'limited' && (
             <div className="mt-6">
               <RichText data={event.description} />
             </div>
