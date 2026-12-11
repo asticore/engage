@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest'
 import { checkReferenceUpdates, loadReferences, parseReferences, referenceById } from '@/features/references/references'
 
 describe('reference file', () => {
-  it('ships shine, spark and engage-templates, all valid', () => {
+  it('ships shine, spark and engage-examples, all valid', () => {
     const ids = loadReferences().sources.map((s) => s.id)
-    expect(ids).toEqual(['shine', 'spark', 'engage-templates'])
+    expect(ids).toEqual(['shine', 'spark', 'engage-examples'])
   })
 
   it('has the vendored shine copy in the repo', () => {
@@ -35,6 +35,6 @@ describe('reference file', () => {
     const latest = 'a'.repeat(40)
     const out = await checkReferenceUpdates(loadReferences(), async () => ({ ok: true, json: async () => ({ sha: latest }) }))
     expect(out.find((r) => r.id === 'shine')?.outdated).toBe(true)
-    expect(out.find((r) => r.id === 'engage-templates')?.outdated).toBe(false)
+    expect(out.find((r) => r.id === 'engage-examples')?.outdated).toBe(false)
   })
 })

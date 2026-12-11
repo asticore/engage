@@ -52,7 +52,7 @@ Recommended to build, if any: 4 (small, visible), 7 (helps WordPress switchers),
 | Plugin registry and marketplace | Browse, install, verify, update | Missing (templates hub and template repos exist for designs only) | large | `src/features/templatesHub`, `templateRepos` |
 | Plugin CLI | init, build, dev, publish | Missing | medium | n/a |
 | First-party plugins: forms, AI moderation, audit log, webhooks, embeds | Optional plugins | Have (forms, spam, `audit_log`, `webhooks`, embeds) | n/a | n/a |
-| Starter templates (blog, marketing, portfolio) | Three templates | Have (site templates, template libraries, `engage-templates`) | n/a | n/a |
+| Starter templates (blog, marketing, portfolio) | Three templates | Have (site templates, template libraries, `engage-examples`) | n/a | n/a |
 | Per-entry SEO panel, JSON-LD, hreflang, sitemaps, RSS | Core SEO | Have (`seo`, `utilities/seo.ts`, `blog/rss.ts`, hreflang) | n/a | n/a |
 | Redirect rules, loop detection, 404 log | Redirect manager | Have (`redirects`, not-found log); loop detection not confirmed | small | `src/features/redirects` |
 | Multi-locale content, fallback, translation groups | Per-locale entries | Have (`multilingual`) | n/a | n/a |

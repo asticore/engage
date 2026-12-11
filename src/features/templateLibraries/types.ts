@@ -68,9 +68,12 @@ export type LibraryItemRow = {
   siteKind: string
 }
 
-/** The library every install lists by default (reference/references.json, id `engage-templates`). */
-export const DEFAULT_LIBRARY_ID = 'engage-templates'
-export const DEFAULT_LIBRARY_URL = 'https://github.com/asticore/engage-templates'
+/** The library every install lists by default (reference/references.json, id `engage-examples`). */
+export const DEFAULT_LIBRARY_ID = 'engage-examples'
+export const DEFAULT_LIBRARY_URL = 'https://github.com/asticore/engage-examples'
+/** The default library's id and URL before the repo was renamed to engage-examples; saved rows with these move over. */
+export const LEGACY_LIBRARY_ID = 'engage-templates'
+export const LEGACY_LIBRARY_URL = 'https://github.com/asticore/engage-templates'
 export const DEFAULT_LIBRARY_LABEL = 'Engage templates'
 
 export const LIBRARY_LIMITS = {
