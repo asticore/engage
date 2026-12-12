@@ -40,6 +40,8 @@ export type VisRules = {
   ca?: 'full' | 'empty'
   /** Orders: "yes" (the signed-in customer has ordered before) or "no". Unknown or signed out fails closed. */
   o?: 'yes' | 'no'
+  /** Membership levels (slugs, or `none` for a signed-in account with no level). Signed out or unknown fails closed. */
+  t?: string[]
 }
 
 export type VisDevice = 'mobile' | 'tablet' | 'desktop'
@@ -68,6 +70,8 @@ export type VisContext = {
   cartCount?: number
   /** True when the signed-in customer has at least one order; null/absent = unknown. */
   hasOrdered?: boolean | null
+  /** Slug of the signed-in account's membership level, `none` when it has none; null/absent = unknown. */
+  tier?: string | null
 }
 
 export const VIS_MAX_ROLES = 10
@@ -210,6 +214,7 @@ type VisKeys = {
   showCountry?: unknown
   showCart?: unknown
   showOrdered?: unknown
+  showTiers?: unknown
 }
 
 /** Builds the compact rule set from (already sanitised) style keys; null when no rule is set. */
@@ -240,14 +245,16 @@ export function rulesFromStyle(style: VisKeys): VisRules | null {
   if (c.length > 0) r.c = c
   if (style.showCart === 'full' || style.showCart === 'empty') r.ca = style.showCart
   if (style.showOrdered === 'yes' || style.showOrdered === 'no') r.o = style.showOrdered
+  const tiers = cleanRoles(style.showTiers)
+  if (tiers.length > 0) r.t = tiers
   return Object.keys(r).length > 0 ? r : null
 }
 
 /** True when the rules need the visitor (login, role, URL): those start hidden until the script decides. */
-export const needsClientGate = (r: VisRules): boolean => Boolean(r.a || (r.r && r.r.length > 0) || r.q || (r.d && r.d.length > 0) || r.tf || r.tu || (r.l && r.l.length > 0) || (r.v && r.v.length > 0) || r.p || r.k || (r.c && r.c.length > 0) || r.ca || r.o)
+export const needsClientGate = (r: VisRules): boolean => Boolean(r.a || (r.r && r.r.length > 0) || r.q || (r.d && r.d.length > 0) || r.tf || r.tu || (r.l && r.l.length > 0) || (r.v && r.v.length > 0) || r.p || r.k || (r.c && r.c.length > 0) || r.ca || r.o || (r.t && r.t.length > 0))
 
 /** True when the rules need to know who is signed in. */
-export const needsAuthState = (r: VisRules): boolean => Boolean(r.a || (r.r && r.r.length > 0) || (r.c && r.c.length > 0) || r.o)
+export const needsAuthState = (r: VisRules): boolean => Boolean(r.a || (r.r && r.r.length > 0) || (r.c && r.c.length > 0) || r.o || (r.t && r.t.length > 0))
 
 /** Parses a data-eg-cond value back into rules; null for anything malformed. */
 export function parseRules(json: string | null | undefined): VisRules | null {
@@ -283,6 +290,10 @@ export function parseRules(json: string | null | undefined): VisRules | null {
     if (c.length > 0) r.c = c
     if (raw.ca === 'full' || raw.ca === 'empty') r.ca = raw.ca
     if (raw.o === 'yes' || raw.o === 'no') r.o = raw.o
+    if (Array.isArray(raw.t)) {
+      const tiers = cleanRoles(raw.t.filter((x) => typeof x === 'string').join(','))
+      if (tiers.length > 0) r.t = tiers
+    }
     return Object.keys(r).length > 0 ? r : null
   } catch {
     return null
@@ -340,6 +351,9 @@ export function evaluateRules(rules: VisRules, ctx: VisContext): boolean {
   if (rules.ca === 'empty' && (ctx.cartCount ?? 0) > 0) return false
   if (rules.o === 'yes' && ctx.hasOrdered !== true) return false
   if (rules.o === 'no' && ctx.hasOrdered !== false) return false
+  if (rules.t && rules.t.length > 0) {
+    if (ctx.loggedIn !== true || typeof ctx.tier !== 'string' || !rules.t.includes(ctx.tier.toLowerCase())) return false
+  }
   return true
 }
 

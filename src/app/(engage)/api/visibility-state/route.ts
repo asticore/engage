@@ -31,7 +31,22 @@ export async function GET(request: Request): Promise<Response> {
         if (found) ordered = ((found as { docs?: unknown[] }).docs ?? []).length > 0
       }
     }
-    return NextResponse.json({ loggedIn: true, roles: roles.map((r) => r.toLowerCase()).filter((r) => SLUG.test(r)), country, ordered }, { headers: HEADERS })
+    // One small lookup, only when a block on the page has a "Membership levels" condition.
+    let tier: string | null = null
+    if (new URL(request.url).searchParams.get('tiers') === '1') {
+      const id = (user as { id?: unknown }).id
+      if (typeof id === 'number' || typeof id === 'string') {
+        try {
+          const { resolveEntitlement } = await import('@/features/members/entitlement')
+          const entitlement = await resolveEntitlement(engine as never, id as never)
+          const slug = entitlement.tier?.slug
+          tier = entitlement.rank > 0 && typeof slug === 'string' && SLUG.test(slug.toLowerCase()) ? slug.toLowerCase() : 'none'
+        } catch {
+          tier = null
+        }
+      }
+    }
+    return NextResponse.json({ loggedIn: true, tier, roles: roles.map((r) => r.toLowerCase()).filter((r) => SLUG.test(r)), country, ordered }, { headers: HEADERS })
   } catch {
     return NextResponse.json({ error: 'unavailable' }, { status: 503, headers: HEADERS })
   }

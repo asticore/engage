@@ -67,6 +67,28 @@ export const MemberSettings: GlobalConfig = {
           'On: signed-in members see only the Events page (submit an event, a calendar and their own submitted events). Orders, addresses, bookings, profile and the other account pages are turned off and send members to Events. Off by default.',
       },
     },
+    // Sign-in screen options. Columns allow_registration and allow_password_reset, see
+    // src/migrations/20270413_100000_member_auth_options.ts. Both on by default.
+    {
+      name: 'allowRegistration',
+      type: 'checkbox',
+      defaultValue: true,
+      label: 'Allow registration',
+      admin: {
+        description:
+          'On: visitors can create an account (the Create account link, the register screen and the Registration form element). Off: those are removed, /account/register answers not found and sign-up is refused. Members you add or import can still sign in. Leave it on for the default behaviour.',
+      },
+    },
+    {
+      name: 'allowPasswordReset',
+      type: 'checkbox',
+      defaultValue: true,
+      label: 'Allow password reset',
+      admin: {
+        description:
+          'On: the sign-in screen shows Forgot password and members can email themselves a reset link. Off: the link, the forgot-password and reset screens are removed and the request is refused. Turn it off only if you reset passwords for members yourself.',
+      },
+    },
     // The member sign-in URL (src/features/security/signInPath.ts, Task 19l). Column sign_in_path, see
     // src/migrations/20270317_280000_sign_in_paths.ts. Lives here because the Security table is out of columns.
     {

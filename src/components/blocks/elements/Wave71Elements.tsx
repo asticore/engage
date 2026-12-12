@@ -32,17 +32,35 @@ export function LoginFormElement(props: P): React.ReactElement {
   }, [])
   return (
     <div className="w71-form">
-      <SignInForm next={next} passwordless={opts?.passwordless} phoneSignIn={opts?.smsCode} passkey={opts?.passkey} usernameSignIn={opts?.usernameSignIn} passwordOpen={opts?.passwordOpen ?? true} />
+      <SignInForm next={next} passwordless={opts?.passwordless} phoneSignIn={opts?.smsCode} passkey={opts?.passkey} usernameSignIn={opts?.usernameSignIn} passwordOpen={opts?.passwordOpen ?? true} hideRegister={opts?.register === false} hideReset={opts?.passwordReset === false} />
       {opts && <SocialButtons providers={opts.providers} next={next} area="account" />}
     </div>
   )
 }
 
-export function RegistrationFormElement(): React.ReactElement {
+/** The Members settings "Allow registration" / "Allow password reset", read from the small no-store endpoint. Null until loaded. */
+function useAccess(): { register: boolean; passwordReset: boolean } | null {
+  const [access, setAccess] = React.useState<{ register: boolean; passwordReset: boolean } | null>(null)
+  React.useEffect(() => {
+    let live = true
+    fetch('/api/auth-options?place=account', { cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<AuthOptions>) : null))
+      .then((v) => { if (live && v) setAccess({ register: v.register !== false, passwordReset: v.passwordReset !== false }) })
+      .catch((): undefined => undefined)
+    return (): void => { live = false }
+  }, [])
+  return access
+}
+
+export function RegistrationFormElement(): React.ReactElement | null {
+  const access = useAccess()
+  if (access && !access.register) return null
   return <div className="w71-form"><RegisterForm rules={{ minLength: 8, hint: '' }} /></div>
 }
 
-export function PasswordResetFormElement(): React.ReactElement {
+export function PasswordResetFormElement(): React.ReactElement | null {
+  const access = useAccess()
+  if (access && !access.passwordReset) return null
   return <div className="w71-form"><ForgotPasswordForm /></div>
 }
 

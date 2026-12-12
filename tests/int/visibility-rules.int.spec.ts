@@ -142,6 +142,15 @@ describe('visibility rules: device, parameter, cookie and country', () => {
     expect(evaluateRules({ o: 'no' }, ctx({}))).toBe(false)
     expect(parseRules(JSON.stringify(rulesFromStyle({ showCart: 'full', showOrdered: 'no' })))).toEqual({ ca: 'full', o: 'no' })
   })
+  it('membership level rule: signed in, level on the list, fails closed when unknown', () => {
+    expect(evaluateRules({ t: ['gold'] }, ctx({ loggedIn: true, tier: 'gold' }))).toBe(true)
+    expect(evaluateRules({ t: ['gold', 'silver'] }, ctx({ loggedIn: true, tier: 'silver' }))).toBe(true)
+    expect(evaluateRules({ t: ['gold'] }, ctx({ loggedIn: true, tier: 'silver' }))).toBe(false)
+    expect(evaluateRules({ t: ['none'] }, ctx({ loggedIn: true, tier: 'none' }))).toBe(true)
+    expect(evaluateRules({ t: ['gold'] }, ctx({ loggedIn: false, tier: 'gold' }))).toBe(false)
+    expect(evaluateRules({ t: ['gold'] }, ctx({ loggedIn: true, tier: null }))).toBe(false)
+    expect(parseRules(JSON.stringify(rulesFromStyle({ showTiers: 'Gold, silver' })))).toEqual({ t: ['gold', 'silver'] })
+  })
   it('round trips through the compact rules', () => {
     const r = rulesFromStyle({ showDevices: 'mobile', showParam: 'a=b', showCookie: 'c', showCountry: 'AU' })
     expect(parseRules(JSON.stringify(r))).toEqual({ v: ['mobile'], p: 'a=b', k: 'c', c: ['AU'] })

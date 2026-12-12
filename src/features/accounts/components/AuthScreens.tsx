@@ -1,4 +1,7 @@
 import React from 'react'
+import { notFound } from 'next/navigation'
+
+import { accountAccessOptions } from '../accessOptions'
 import { cookies } from 'next/headers'
 import Link from 'next/link'
 
@@ -67,6 +70,7 @@ export const SignInScreen: React.FC<{
   const safeNext = next && next.startsWith('/account') && !next.startsWith('//') ? next : '/account'
   const engine = await getEngine()
   const providers = await publicProviders(engine, place)
+  const access = await accountAccessOptions()
   const oneTap = await oneTapAvailable(engine)
   // A social sign-in that still needs its two-step code parks the pending token in an HttpOnly cookie.
   const pending = social === '2fa' ? ((await cookies()).get(PENDING_COOKIE)?.value ?? '') : ''
@@ -89,7 +93,7 @@ export const SignInScreen: React.FC<{
         </p>
       )}
       <LastUsedBadge>
-        <SignInForm next={safeNext} justReset={justReset} initialPendingToken={pending} passwordless={passwordless} phoneSignIn={phoneSignIn} passkey={passkey} usernameSignIn={usernameSignIn} place={place} passwordOpen={passwordOpen} captcha={<PlaceCaptcha place="signIn" />} />
+        <SignInForm next={safeNext} justReset={justReset} initialPendingToken={pending} passwordless={passwordless} phoneSignIn={phoneSignIn} passkey={passkey} usernameSignIn={usernameSignIn} place={place} passwordOpen={passwordOpen} captcha={<PlaceCaptcha place="signIn" />} hideRegister={!access.register} hideReset={!access.passwordReset} />
         {!pending && oneTap && place === 'account' ? <GoogleOneTap next={safeNext} /> : null}
         {!pending && (
           <SocialButtons
@@ -114,6 +118,7 @@ export const SignInScreen: React.FC<{
 
 export const RegisterScreen: React.FC = async () => {
   await redirectIfSignedIn()
+  if (!(await accountAccessOptions()).register) notFound()
 
   const engine = await getEngine()
   const providers = await registerProviders(engine)
@@ -130,6 +135,7 @@ export const RegisterScreen: React.FC = async () => {
 
 export const ForgotPasswordScreen: React.FC = async () => {
   await requireFeature()
+  if (!(await accountAccessOptions()).passwordReset) notFound()
   const tx = await accountTexts()
 
   return (
@@ -147,6 +153,7 @@ export const ForgotPasswordScreen: React.FC = async () => {
  */
 export const ResetPasswordScreen: React.FC<{ token?: string }> = async ({ token }) => {
   const { engine } = await requireFeature()
+  if (!(await accountAccessOptions()).passwordReset) notFound()
   const tx = await accountTexts()
 
   if (!token) {
