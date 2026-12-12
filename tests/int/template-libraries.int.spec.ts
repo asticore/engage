@@ -131,7 +131,7 @@ describe('library manifest', () => {
     ]
     for (const data of bad) expect(validateLibraryManifest(data).ok, JSON.stringify(data).slice(0, 120)).toBe(false)
     expect(errorOf(parseLibraryText('not json'))).toMatch(/not valid JSON/)
-    expect(errorOf(parseLibraryText('x'.repeat(600 * 1024)))).toMatch(/too large/)
+    expect(errorOf(parseLibraryText('x'.repeat(4 * 1024 * 1024)))).toMatch(/too large/)
   })
 
   it('caps the number of items', () => {
