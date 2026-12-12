@@ -34,7 +34,7 @@ export function sha256(buf) {
 // Ed25519 public key (base64 SPKI DER) that release manifests are signed with. Empty until the owner runs
 // `node scripts/release-keygen.mjs` and commits the printed key; while empty, signatures are not checked.
 // Override with ENGAGE_RELEASE_KEY (same format). ENGAGE_REQUIRE_SIGNED=1 refuses unsigned releases; once a key is pinned that is the default (set it to 0 to opt out).
-export const RELEASE_PUBLIC_KEY = ''
+export const RELEASE_PUBLIC_KEY = 'MCowBQYDK2VwAyEAtG4wXCxz0uJzhExRfu2LRQb64tF6qfZy85a044umDwI='
 
 /** True if sigB64 is a valid Ed25519 signature of the manifest bytes under the base64 SPKI public key. */
 export function verifyManifest(manifestBytes, sigB64, publicKeyB64) {
