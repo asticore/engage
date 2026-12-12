@@ -7,7 +7,7 @@ import { accountTexts } from '../portalCopy'
 
 /**
  * The account switcher (23h): who is signed in here, the other accounts this browser holds, and a
- * way to add another. Email addresses only. Renders nothing when accounts are off, or when there is
+ * way to switch. Email addresses only. Renders nothing when accounts are off, or when there is
  * no one signed in and nothing parked. Any failure hides it rather than breaking the page.
  */
 export const AccountSwitcher = async (): Promise<React.ReactElement | null> => {
@@ -16,7 +16,8 @@ export const AccountSwitcher = async (): Promise<React.ReactElement | null> => {
     if (!context.flags.accounts) return null
     const user = context.user as { id?: number | string; email?: string } | null
     const others = await listOtherAccounts(context.engine, user?.id !== undefined ? String(user.id) : null)
-    if (!user && others.length === 0) return null
+    // Only worth showing when there is another account to switch to; signing out is in the menu.
+    if (others.length === 0) return null
 
     const tx = await accountTexts()
     return (
@@ -40,11 +41,6 @@ export const AccountSwitcher = async (): Promise<React.ReactElement | null> => {
               </li>
             ))}
           </ul>
-        ) : null}
-        {user ? (
-          <RpcForm rpcModule="features/accounts/switcherActions" rpcFn="addAccountAction">
-            <button type="submit">{tx('switcher.add')}</button>
-          </RpcForm>
         ) : null}
       </section>
     )
