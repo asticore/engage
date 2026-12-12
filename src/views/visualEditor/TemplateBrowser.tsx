@@ -20,7 +20,7 @@ export const TEMPLATES_CHANGED_EVENT = 've-templates-changed'
 /** Where an inserted template goes: the chosen spot, the end of the page, or over the selected section. */
 export type TemplateInsertMode = 'here' | 'end' | 'replace'
 
-type Filter = 'all' | 'page' | 'section' | 'mine'
+type Filter = 'all' | 'page' | 'section' | 'mine' | 'suggested'
 type Origin = 'starter' | 'mine' | 'repo'
 
 type PageTemplateDoc = {
@@ -49,6 +49,8 @@ type RepoItem = {
   style?: string
   theme?: 'light' | 'dark' | 'both'
   previewDarkUrl?: string
+  /** Site template items: the template type they are made for (header, cart, 404...). */
+  siteKind?: string
 }
 
 type Card = {
@@ -69,6 +71,8 @@ type Card = {
   meta?: { type: string; industry: string; style: string; theme: 'light' | 'dark' | 'both'; imageDark: string }
   repo?: { libraryId: string; slug: string }
   disabled?: boolean
+  /** A library item made for the template type being designed. */
+  suggested?: boolean
 }
 
 const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(TEMPLATE_CATEGORY_OPTIONS.map((o) => [o.value, o.label]))
@@ -125,7 +129,7 @@ const TYPE_LABELS: Record<string, string> = {
   popup: 'Popup',
 }
 
-export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[], locks?: Locks, mode?: TemplateInsertMode) => void }> = ({ onPickTemplate }) => {
+export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[], locks?: Locks, mode?: TemplateInsertMode) => void; suggestKind?: string }> = ({ onPickTemplate, suggestKind }) => {
   const rootRef = useRef<HTMLDivElement>(null)
   const [palette, setPalette] = useState<Partial<ThumbnailPalette>>({})
   const [filter, setFilter] = useState<Filter>('all')
@@ -196,6 +200,11 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
     }
   }, [])
 
+  // Library items made for the template being designed: open on them as soon as the list has loaded.
+  useEffect(() => {
+    if (suggestKind && repoItems.some((i) => i.siteKind === suggestKind || (suggestKind === 'loop' && i.type === 'loop'))) setFilter((f) => (f === 'all' ? 'suggested' : f))
+  }, [repoItems, suggestKind])
+
   useEffect(() => {
     if (!toast) return
     const timer = setTimeout(() => setToast(null), 5000)
@@ -250,16 +259,19 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         image: item.previewUrl || undefined,
         meta: { type: item.type || item.kind, industry: item.industry || '', style: item.style || '', theme: item.theme || 'both', imageDark: item.previewDarkUrl || '' },
         repo: { libraryId: item.libraryId, slug: item.slug },
+        ...(suggestKind && (item.siteKind === suggestKind || (suggestKind === 'loop' && item.type === 'loop')) ? { suggested: true } : {}),
       })
     }
-    return list
-  }, [docs, repoItems, palette])
+    // Items made for the template being designed come first.
+    return suggestKind ? [...list.filter((c) => c.suggested), ...list.filter((c) => !c.suggested)] : list
+  }, [docs, repoItems, palette, suggestKind])
 
   // Cards that pass the top filter and the search box; the category dropdown counts come from these.
   const byFilter = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return cards.filter((card) => {
       if (filter === 'mine' && card.origin !== 'mine') return false
+      if (filter === 'suggested' && !card.suggested) return false
       if (typeFilter && card.meta?.type !== typeFilter) return false
       if (industryFilter && card.meta?.industry !== industryFilter) return false
       if (styleFilter && card.meta?.style !== styleFilter) return false
@@ -349,7 +361,9 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
     if (card.blocks) onPickTemplate(card.blocks(), card.locks, insertMode)
   }
 
+  const hasSuggested = cards.some((c) => c.suggested)
   const FILTERS: Array<{ key: Filter; label: string }> = [
+    ...(hasSuggested ? [{ key: 'suggested' as Filter, label: 'Suggested' }] : []),
     { key: 'all', label: 'All' },
     { key: 'page', label: 'Page' },
     { key: 'section', label: 'Section' },
@@ -484,7 +498,8 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
                 <span className="ve-tpl__name">{card.name}</span>
                 <span className="ve-tpl__chips">
                   <span className="ve-tpl__chip">{card.categoryLabel}</span>
-                  {card.origin === 'repo' && <span className="ve-tpl__chip ve-tpl__chip--repo">Example</span>}
+                  {card.suggested && <span className="ve-tpl__chip ve-tpl__chip--repo">Suggested</span>}
+                  {card.origin === 'repo' && !card.suggested && <span className="ve-tpl__chip ve-tpl__chip--repo">Example</span>}
                   {card.origin === 'mine' && <span className="ve-tpl__chip ve-tpl__chip--mine">{card.kind === 'section' ? 'Section' : 'Page'}</span>}
                 </span>
               </div></Tooltip>

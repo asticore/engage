@@ -4,6 +4,7 @@ import type { UiStringKey } from '@/features/uiStrings/keys'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
+import { renderWithTemplate } from '@/features/siteTemplates/render'
 import { WishlistList } from '@/components/WishlistList'
 import { wishlistEnabled } from '@/features/ecommerce/lib/wishlist'
 import { getEngine } from '@/lib/engine'
@@ -26,7 +27,7 @@ export default async function WishlistPage() {
   const settings = await engine.findGlobal({ slug: 'shop-settings' }).catch((): null => null)
   if (!wishlistEnabled(settings)) notFound()
 
-  return (
+  const body = (
     <div className="page-shell">
       <header className="page-header">
         <h1>{t('store.savedForLater')}</h1>
@@ -35,4 +36,6 @@ export default async function WishlistPage() {
       <WishlistList />
     </div>
   )
+  // A Saved for later page template wraps this page; it exists only through its template (see siteTemplates/screenGate.ts).
+  return renderWithTemplate({ kind: 'wishlist', ctx: { path: '/wishlist' }, content: body, screen: 'gate' })
 }

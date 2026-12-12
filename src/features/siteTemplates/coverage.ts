@@ -2,7 +2,7 @@ import type { LocationGroups, LocationRule } from '@/fields/customFields/types'
 
 import { sanitizeConditions, specificityOf } from './conditions'
 import { summariseConditions } from './conditionsSummary'
-import { KIND_LABELS, OPTIONAL_KINDS, SITE_TEMPLATE_KINDS, type SiteTemplateKind } from './kinds'
+import { KIND_FEATURE, KIND_LABELS, OPTIONAL_KINDS, SUGGEST_WHEN_ON, SITE_TEMPLATE_KINDS, type SiteTemplateKind } from './kinds'
 
 /** The part of a site-templates row the coverage check reads. Matches the resolver's rules for "in use". */
 export type CoverageTemplate = {
@@ -42,6 +42,9 @@ export const MISSING_MESSAGES: Record<SiteTemplateKind, string> = {
   'archive-event': 'No events archive template: /events shows the default events page',
   account: 'No member account template: signed-in account screens show the built-in layout',
   'account-auth': 'No sign-in template: the sign-in and register screens show the built-in layout',
+  cart: 'No cart template: the cart page shows the built-in layout',
+  checkout: 'No checkout template: the checkout page shows the built-in layout',
+  wishlist: 'No saved for later template: the saved for later page shows the built-in layout',
   // Loop item templates are drawn by a Loop grid, and sidebars are optional, so a missing one is not a coverage gap.
   loop: 'No loop item template',
   'sidebar-left': 'No left sidebar: pages have no left sidebar',
@@ -136,20 +139,27 @@ const appliesWhen = (t: CoverageTemplate): string => {
  * Warnings for the Templates dashboard, in kind order. Pure: no I/O, never throws on odd input (invalid rows
  * are treated as not in use, exactly as the resolver treats them).
  *
+ * With `features` (the site's feature switches) a kind whose feature is off is not suggested, and the optional kinds in
+ * SUGGEST_WHEN_ON are suggested once their feature is on. Without it every required kind is checked, as before.
  * - missing: no template of a kind is in use, so the site shows its default there (or says why none is used)
  * - partial: a header or footer is in use but its conditions do not cover the whole site
  * - overlap: two or more templates of one kind are in use with equal conditions; the highest priority wins
  */
-export function computeTemplateCoverage(templates: CoverageTemplate[]): CoverageWarning[] {
+export function computeTemplateCoverage(templates: CoverageTemplate[], features?: Record<string, boolean | null | undefined>): CoverageWarning[] {
   const warnings: CoverageWarning[] = []
   for (const kind of SITE_TEMPLATE_KINDS) {
     if (kind === 'loop') continue
+    // Given the site's features: a kind whose feature is switched off is not needed, and an optional kind whose feature is on is suggested.
+    const feature = KIND_FEATURE[kind]
+    const featureOff = Boolean(features && feature && features[feature] === false)
+    const featureOn = Boolean(features && feature && features[feature] === true)
     const ofKind = templates.filter((t) => t.kind === kind)
     const inUse = ofKind.filter(isInUse)
 
     if (inUse.length === 0) {
       // Sidebars are optional: no template means no sidebar, which is not a gap. Overlaps are still reported below.
-      if (OPTIONAL_KINDS.includes(kind)) continue
+      if (featureOff) continue
+      if (OPTIONAL_KINDS.includes(kind) && !(featureOn && SUGGEST_WHEN_ON.includes(kind))) continue
       const note = ofKind.length > 0 ? ` A ${KIND_LABELS[kind].toLowerCase()} template exists but is switched off, empty or has invalid conditions, so it is not used.` : ''
       warnings.push({ code: 'missing', kind, templateIds: ofKind.map((t) => t.id), message: `${MISSING_MESSAGES[kind]}.${note}` })
       continue

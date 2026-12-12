@@ -1,5 +1,6 @@
 import React, { Suspense } from 'react'
 
+import { renderWithTemplate } from '@/features/siteTemplates/render'
 import { CheckoutForm } from '@/components/CheckoutForm'
 import { CheckoutCurrencyNote } from '@/components/CheckoutCurrencyNote'
 import { siteNameOf } from '@/features/brand/siteName'
@@ -11,8 +12,8 @@ export async function generateMetadata() {
   return { title: `Checkout | ${siteName}` }
 }
 
-export default function CheckoutPage() {
-  return (
+export default async function CheckoutPage() {
+  const body = (
     <div className="page-shell checkout-page">
       <h1>Checkout</h1>
       <CheckoutCurrencyNote />
@@ -21,4 +22,6 @@ export default function CheckoutPage() {
       </Suspense>
     </div>
   )
+  // A Checkout page template wraps the checkout; the checkout exists only through its template (see siteTemplates/screenGate.ts).
+  return renderWithTemplate({ kind: 'checkout', ctx: { path: '/checkout' }, content: body, screen: 'gate' })
 }

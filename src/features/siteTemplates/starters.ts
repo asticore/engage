@@ -119,6 +119,27 @@ export const STARTERS: TemplateStarter[] = [
     blocks: () => [section([el('content-slot')])],
   },
   {
+    id: 'cart-simple',
+    kind: 'cart',
+    label: 'Cart page',
+    description: 'The cart with your own content around it.',
+    blocks: () => [section([el('content-slot')])],
+  },
+  {
+    id: 'checkout-simple',
+    kind: 'checkout',
+    label: 'Checkout page',
+    description: 'The checkout with your own content around it.',
+    blocks: () => [section([el('content-slot')])],
+  },
+  {
+    id: 'wishlist-simple',
+    kind: 'wishlist',
+    label: 'Saved for later page',
+    description: 'The saved for later list with your own content around it.',
+    blocks: () => [section([el('content-slot')])],
+  },
+  {
     id: 'archive-category-simple',
     kind: 'archive-category',
     label: 'Category archive',

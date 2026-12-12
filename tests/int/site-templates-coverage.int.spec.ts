@@ -37,7 +37,7 @@ describe('computeTemplateCoverage: missing kinds', () => {
   it('warns for every kind when there are no templates, in kind order', () => {
     const warnings = computeTemplateCoverage([])
     // Loop item templates are drawn by a Loop grid, and sidebars are optional, and the maintenance, coming soon, events archive and member portal screens have a built-in fallback, so none warns.
-    expect(warnings.map((w) => w.kind)).toEqual(SITE_TEMPLATE_KINDS.filter((k) => k !== 'loop' && k !== 'sidebar-left' && k !== 'sidebar-right' && k !== 'maintenance' && k !== 'coming-soon' && k !== 'archive-event' && k !== 'account' && k !== 'account-auth'))
+    expect(warnings.map((w) => w.kind)).toEqual(SITE_TEMPLATE_KINDS.filter((k) => k !== 'loop' && k !== 'sidebar-left' && k !== 'sidebar-right' && k !== 'maintenance' && k !== 'coming-soon' && k !== 'archive-event' && k !== 'account' && k !== 'account-auth' && k !== 'cart' && k !== 'checkout' && k !== 'wishlist'))
     expect(warnings.every((w) => w.code === 'missing')).toBe(true)
   })
 
@@ -284,5 +284,26 @@ describe('admin kinds and tabs', () => {
 
   it('no longer mounts a list-screen panel: the Templates hub replaces the old dashboard', () => {
     expect(SiteTemplates.admin?.components?.beforeList).toBeUndefined()
+  })
+})
+
+describe('suggestions follow the site features', () => {
+  const kindsOf = (features?: Record<string, boolean>) => computeTemplateCoverage([], features).map((w) => w.kind)
+
+  it('skips kinds whose feature is switched off', () => {
+    const kinds = kindsOf({ blog: false, ecommerce: false, events: false, accounts: false })
+    for (const kind of ['single-post', 'archive-blog', 'single-product', 'archive-shop', 'cart', 'checkout']) expect(kinds).not.toContain(kind)
+    expect(kinds).toContain('header')
+  })
+
+  it('suggests the optional screens once their feature is on', () => {
+    const kinds = kindsOf({ ecommerce: true, events: true, accounts: true })
+    for (const kind of ['cart', 'checkout', 'archive-event', 'account', 'account-auth']) expect(kinds).toContain(kind)
+    expect(kinds).not.toContain('sidebar-left')
+  })
+
+  it('without features the optional screens stay unsuggested', () => {
+    const kinds = kindsOf()
+    for (const kind of ['cart', 'checkout', 'account']) expect(kinds).not.toContain(kind)
   })
 })
