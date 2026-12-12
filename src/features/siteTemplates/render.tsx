@@ -1,9 +1,11 @@
 import React from 'react'
+import { notFound } from 'next/navigation'
 
 import { BlockRenderer } from '@/components/blocks/BlockRenderer'
 import { parseColumns, walkNodes, type SectionNode } from '@/lib/sectionTree'
 
 import { prepareTemplateBlocks, resolveSiteTemplate } from './resolve'
+import { ensureScreenTemplate } from './screenGate'
 import { setTemplateSlot } from './slot'
 import type { SiteTemplateKind, TemplateContext } from './types'
 
@@ -37,26 +39,40 @@ export const renderTemplateBlocks = (blocks: unknown[]): React.ReactNode =>
  * Wraps a page body in the best matching site template. With no matching template, or on any error,
  * `content` comes back untouched.
  */
-export async function renderWithTemplate(args: { kind: SiteTemplateKind; ctx?: TemplateContext; content: React.ReactNode; /** Changes the template's blocks before they draw (the screen templates fill the launch date). */ transformBlocks?: (blocks: unknown[]) => unknown[]; /** With no content slot, draw only the template (the screen templates replace the built-in screen). */ replaceContent?: boolean }): Promise<React.ReactNode> {
+export async function renderWithTemplate(args: { kind: SiteTemplateKind; ctx?: TemplateContext; content: React.ReactNode; /** Changes the template's blocks before they draw (the screen templates fill the launch date). */ transformBlocks?: (blocks: unknown[]) => unknown[]; /** With no content slot, draw only the template (the screen templates replace the built-in screen). */ replaceContent?: boolean; /** `gate`: a screen that exists only through its template (templates of this kind but none matching means not found). `seed`: only create the editable starter when the site has none. See screenGate.ts. */ screen?: 'gate' | 'seed' }): Promise<React.ReactNode> {
   const { content } = args
-  try {
-    const { kind, ctx = {} } = args
-    const template = await resolveSiteTemplate(kind, ctx)
-    if (!template) return content
-    const prepared = await prepareTemplateBlocks(template)
-    const blocks = args.transformBlocks ? args.transformBlocks(prepared) : prepared
-    if (blocks.length === 0) return content
-    setTemplateSlot(content)
-    const rendered = renderTemplateBlocks(blocks)
-    if (hasContentSlot(blocks)) return <div className="site-template" data-template-kind={kind}>{rendered}</div>
-    if (args.replaceContent) return <div className="site-template" data-template-kind={kind}>{rendered}</div>
-    return (
-      <div className="site-template" data-template-kind={kind}>
-        {rendered}
-        {content}
-      </div>
-    )
-  } catch {
-    return content
-  }
+  let blocked = false
+  const drawn = await (async (): Promise<React.ReactNode> => {
+    try {
+      const { kind, ctx = {} } = args
+      let template = await resolveSiteTemplate(kind, ctx)
+      if (!template && args.screen) {
+        const screen = await ensureScreenTemplate(kind)
+        if (screen.state === 'seeded') template = screen.template
+        else if (screen.state === 'exists' && args.screen === 'gate') {
+          blocked = true
+          return content
+        }
+      }
+      if (!template) return content
+      const prepared = await prepareTemplateBlocks(template)
+      const blocks = args.transformBlocks ? args.transformBlocks(prepared) : prepared
+      if (blocks.length === 0) return content
+      setTemplateSlot(content)
+      const rendered = renderTemplateBlocks(blocks)
+      if (hasContentSlot(blocks)) return <div className="site-template" data-template-kind={kind}>{rendered}</div>
+      if (args.replaceContent) return <div className="site-template" data-template-kind={kind}>{rendered}</div>
+      return (
+        <div className="site-template" data-template-kind={kind}>
+          {rendered}
+          {content}
+        </div>
+      )
+    } catch {
+      return content
+    }
+  })()
+  // Thrown outside the try above, which would swallow it.
+  if (blocked) notFound()
+  return drawn
 }

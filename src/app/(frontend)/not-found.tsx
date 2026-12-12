@@ -65,5 +65,5 @@ export default async function NotFound() {
     </section>
   )
   // A matching 404 template replaces the built-in message; the 404 page picked in Site pages still wins above.
-  return renderWithTemplate({ kind: 'not-found', ctx: {}, content: message })
+  return renderWithTemplate({ kind: 'not-found', ctx: {}, content: message, screen: 'seed' })
 }
