@@ -116,7 +116,7 @@ export type TemplateListResult = {
 }
 
 export const LIMITS = {
-  manifestBytes: 500 * 1024,
+  manifestBytes: 3 * 1024 * 1024,
   templateBytes: 1024 * 1024,
   previewBytes: 2 * 1024 * 1024,
   maxTemplates: 500,

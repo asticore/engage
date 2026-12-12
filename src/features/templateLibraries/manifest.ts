@@ -84,7 +84,9 @@ export function validateLibraryManifest(data: unknown): Result<LibraryManifest> 
       extra[key] = clean
     }
     if (entry.siteKind !== undefined || newKind === 'site-template') {
-      if (typeof entry.siteKind !== 'string' || !(SITE_TEMPLATE_KINDS as readonly string[]).includes(entry.siteKind)) return fail(`The siteKind of "${slug}" must be one of: ${SITE_TEMPLATE_KINDS.join(', ')}.`)
+      if (typeof entry.siteKind !== 'string') return fail(`The siteKind of "${slug}" must be text.`)
+      // A newer library may use kinds this site does not know yet: skip those items, keep the rest.
+      if (!(SITE_TEMPLATE_KINDS as readonly string[]).includes(entry.siteKind)) continue
       extra.siteKind = entry.siteKind
     } else if (newKind === 'loop') {
       extra.siteKind = 'loop'
@@ -94,8 +96,10 @@ export function validateLibraryManifest(data: unknown): Result<LibraryManifest> 
       extra.pairWith = entry.pairWith
     }
     if (entry.theme !== undefined) {
-      if (entry.theme !== 'light' && entry.theme !== 'dark' && entry.theme !== 'both') return fail(`The theme of "${slug}" must be "light", "dark" or "both".`)
-      extra.theme = entry.theme
+      // "mixed" is what the examples library calls a design that suits both.
+      const theme = entry.theme === 'mixed' ? 'both' : entry.theme
+      if (theme !== 'light' && theme !== 'dark' && theme !== 'both') return fail(`The theme of "${slug}" must be "light", "dark" or "both".`)
+      extra.theme = theme
     }
     if (entry.previewDark !== undefined) {
       const dark = cleanRelativePath(entry.previewDark, { strict: true })

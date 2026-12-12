@@ -78,7 +78,7 @@ export const DEFAULT_LIBRARY_LABEL = 'Engage templates'
 
 export const LIBRARY_LIMITS = {
   maxLibraries: 20,
-  maxItems: 500,
+  maxItems: 5000,
   maxImports: 2000,
   urlMaxLength: 300,
   labelMaxLength: 80,

@@ -79,8 +79,12 @@ describe('library item kinds from the templates repo draft (33c)', () => {
     ])
   })
 
-  it('refuses an unknown siteKind and a pairWith that is not in the library', () => {
-    expect(validateLibraryManifest(make([{ ...base, kind: 'site-template', siteKind: 'sidebar-top' }])).ok).toBe(false)
+  it('reads theme "mixed" as both', () => {
+    expect(validateLibraryManifest(make([{ ...base, kind: 'section', theme: 'mixed' }])).value?.items[0].theme).toBe('both')
+  })
+
+  it('skips an unknown siteKind and refuses a pairWith that is not in the library', () => {
+    expect((validateLibraryManifest(make([{ ...base, kind: 'site-template', siteKind: 'sidebar-top' }, { ...base, slug: 'z', kind: 'section' }]))).value?.items.map((i) => i.slug)).toEqual(['z'])
     expect(validateLibraryManifest(make([{ ...base, kind: 'section', pairWith: 'other' }])).ok).toBe(false)
     expect(validateLibraryManifest(make([{ ...base, kind: 'section', pairWith: 'y' }, { ...base, slug: 'y', kind: 'section', pairWith: 'x' }])).ok).toBe(true)
   })
