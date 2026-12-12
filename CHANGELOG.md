@@ -2,6 +2,15 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.17
+
+- **Member event portal.** Signed-in members can submit an event from their account, see a month calendar and the upcoming events they may view, and track their own submissions. Submissions arrive in the Events list in admin as pending drafts. Publish one to show it publicly with limited details, keep it visible only to the member, or both. Contact details are never public.
+- **Events page.** The calendar now shows under the header, cards link to registration, and each event's visibility (everyone, signed-in accounts or chosen membership levels) applies to the person looking. Events have separate Public detail and Signed-in member detail settings. Draft events are no longer reachable by their address.
+- **Member area.** An optional "Account area shows events only" setting in Members settings shows members just the Events page. A Key documents list in Members settings adds a Key documents page.
+- **Templates.** New template kinds for the Events archive, Member account screens and Sign-in and register screens, so the member portal can be designed in Templates.
+- **Bulk members.** A Bulk members admin page filters and sorts memberships, sets tier or status on many at once, and imports members from a CSV after showing a plan.
+- **Updates.** Update setup is easier in the portal, Cloudflare Email fields are clearer and name what is missing on save, and the default library is renamed engage-examples.
+
 ## 1.5.16
 
 - **Speed.** A scheduled-task run with nothing to do is now recorded straight from the Worker entry, with one database write, and never wakes the site. Runs with work and the hourly run work as before. This replaces 1.5.15, whose build failed.
