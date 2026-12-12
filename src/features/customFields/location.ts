@@ -28,6 +28,8 @@ export type LocationContext = {
   language?: string | null
   /** Site template audience: `members` for a signed-in customer, `guests` otherwise. Undefined = not known here. */
   audience?: 'members' | 'guests' | null
+  /** Site template membership scoping: the slug of the signed-in member's current membership level, `none` for a guest or a member without one. Undefined = not known here. */
+  membershipTier?: string | null
   /** Site template page scoping: the id of the published page the request is for, as a string. Undefined = not known here. */
   pageId?: string | null
   /** Options pages: the page's values (a field value rule reads one by name). Undefined = not an options page context. */
@@ -140,6 +142,13 @@ function ruleMatches(rule: LocationRule, ctx: LocationContext, options: MatchOpt
       if (ctx.audience === undefined) return false
       hit = rule.value === 'everyone' || ctx.audience === rule.value
       break
+    case 'membershipTier': {
+      if (ctx.membershipTier === undefined) return false
+      // The value is a comma separated list of level slugs (or `none`): any of them matches.
+      const slugs = rule.value.split(',').map((v) => v.trim().toLowerCase()).filter(Boolean)
+      hit = ctx.membershipTier !== null && slugs.includes(ctx.membershipTier.toLowerCase())
+      break
+    }
     case 'page': {
       if (ctx.pageId === undefined) return false
       // The value is a comma separated list of page ids (picked from the page list): any of them matches.

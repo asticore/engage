@@ -137,3 +137,20 @@ describe('normalisePagePath', () => {
     expect(normalisePagePath('/fr/about', [])).toBe('/fr/about')
   })
 })
+
+describe('membership level condition', () => {
+  const gold = [[rule('membershipTier', 'gold,silver')]]
+  it('is a valid template condition', () => {
+    expect(sanitizeConditions(gold).valid).toBe(true)
+  })
+
+  it('matches the level slug, `none` for no level, and never when unknown', () => {
+    expect(matchesLocation(gold, { membershipTier: 'gold' })).toBe(true)
+    expect(matchesLocation(gold, { membershipTier: 'Silver' })).toBe(true)
+    expect(matchesLocation(gold, { membershipTier: 'bronze' })).toBe(false)
+    expect(matchesLocation(gold, { membershipTier: 'none' })).toBe(false)
+    expect(matchesLocation([[rule('membershipTier', 'none')]], { membershipTier: 'none' })).toBe(true)
+    expect(matchesLocation(gold, {})).toBe(false)
+    expect(matchesLocation([[rule('membershipTier', 'gold', 'notEquals')]], { membershipTier: 'bronze' })).toBe(true)
+  })
+})

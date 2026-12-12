@@ -6,6 +6,7 @@ import { passwordlessOptions } from './passwordlessWiring'
 import { phoneSignInAvailable } from './phoneSignInWiring'
 import { getSecuritySettings, DEFAULT_SECURITY_SETTINGS } from '@/features/security/settings'
 import { publicProviders } from '@/features/socialLogin/public'
+import { accountAccessOptions } from './accessOptions'
 import type { PublicProvider } from '@/features/socialLogin/settings'
 
 /** Which sign-in methods are on for one public place. Booleans and button labels only, no secrets. */
@@ -18,6 +19,10 @@ export type AuthOptions = {
   /** A texted sign-in code is on for this place. */
   smsCode: boolean
   providers: PublicProvider[]
+  /** Members setting "Allow registration": the Create account links and screen are on. */
+  register: boolean
+  /** Members setting "Allow password reset": the Forgot password links and screen are on. */
+  passwordReset: boolean
 }
 
 /** Same values the sign-in screen reads on the server; the Login form element fetches them in the browser. */
@@ -29,4 +34,5 @@ export const readAuthOptions = async (engine: Engine, place: SignInPlace): Promi
   passkey: await passkeySignInAvailable(engine, place).catch((): boolean => false),
   smsCode: await phoneSignInAvailable(place),
   providers: await publicProviders(engine, place),
+  ...(await accountAccessOptions()),
 })

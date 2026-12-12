@@ -221,6 +221,7 @@ export async function signOutAction(): Promise<void> {
 async function registerActionImpl(_state: ActionState, form: FormData): Promise<ActionState> {
   const context = await openContext()
   if (!context) return FEATURE_OFF
+  if (!(await (await import('./accessOptions')).accountAccessOptions()).register) return FEATURE_OFF
 
   const guard = await guardAttempt(context.engine, 'register', await requestAddress())
   if (!guard.allowed) return failed(tooManyAttempts(guard.retryAfterSeconds ?? 60))
@@ -264,6 +265,7 @@ async function forgotPasswordActionImpl(
 ): Promise<ActionState> {
   const context = await openContext()
   if (!context) return FEATURE_OFF
+  if (!(await (await import('./accessOptions')).accountAccessOptions()).passwordReset) return FEATURE_OFF
 
   const guard = await guardAttempt(context.engine, 'reset', await requestAddress())
   if (!guard.allowed) return failed(tooManyAttempts(guard.retryAfterSeconds ?? 60))

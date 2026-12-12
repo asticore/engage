@@ -10,7 +10,7 @@ const TTL_MS = 5 * 60 * 1000
 export const CART_COUNT_KEY = 'gracengatsby-cart-count'
 export const CART_COUNT_EVENT = 'engage:cart-count'
 
-type AuthState = { loggedIn: boolean | null; roles: string[]; country?: string | null; ordered?: boolean | null }
+type AuthState = { loggedIn: boolean | null; roles: string[]; country?: string | null; ordered?: boolean | null; tier?: string | null }
 
 let inflight: Promise<AuthState> | null = null
 
@@ -35,15 +35,15 @@ function writeCache(s: AuthState): void {
 }
 
 /** Who is signed in. Cached in sessionStorage; one in-flight request shared by every block. */
-function loadAuth(needOrders = false): Promise<AuthState> {
-  const cached = needOrders ? null : readCache()
+function loadAuth(needOrders = false, needTier = false): Promise<AuthState> {
+  const cached = needOrders || needTier ? null : readCache()
   if (cached) return Promise.resolve(cached)
   if (!inflight) {
-    inflight = fetch(needOrders ? '/api/visibility-state?orders=1' : '/api/visibility-state', { credentials: 'same-origin', cache: 'no-store' })
+    inflight = fetch(needOrders || needTier ? `/api/visibility-state?${[needOrders ? 'orders=1' : '', needTier ? 'tiers=1' : ''].filter(Boolean).join('&')}` : '/api/visibility-state', { credentials: 'same-origin', cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j: { loggedIn?: unknown; roles?: unknown; country?: unknown; ordered?: unknown } | null): AuthState => {
+      .then((j: { loggedIn?: unknown; roles?: unknown; country?: unknown; ordered?: unknown; tier?: unknown } | null): AuthState => {
         if (!j || typeof j.loggedIn !== 'boolean') return { loggedIn: null, roles: [] }
-        const state: AuthState = { loggedIn: j.loggedIn, roles: Array.isArray(j.roles) ? j.roles.filter((x): x is string => typeof x === 'string') : [], country: typeof j.country === 'string' ? j.country : null, ordered: typeof j.ordered === 'boolean' ? j.ordered : null }
+        const state: AuthState = { loggedIn: j.loggedIn, roles: Array.isArray(j.roles) ? j.roles.filter((x): x is string => typeof x === 'string') : [], country: typeof j.country === 'string' ? j.country : null, ordered: typeof j.ordered === 'boolean' ? j.ordered : null, tier: typeof j.tier === 'string' ? j.tier : null }
         writeCache(state)
         return state
       })
@@ -91,6 +91,7 @@ function apply(): void {
       country: auth.country ?? null,
       cartCount: readCartCount(),
       hasOrdered: auth.ordered ?? null,
+      tier: auth.tier ?? null,
     }
     for (const { el, rules } of items) {
       if (evaluateRules(rules, ctx)) {
@@ -102,7 +103,7 @@ function apply(): void {
       }
     }
   }
-  if (items.some((i) => needsAuthState(i.rules))) void loadAuth(items.some((i) => Boolean(i.rules.o))).then(finish)
+  if (items.some((i) => needsAuthState(i.rules))) void loadAuth(items.some((i) => Boolean(i.rules.o)), items.some((i) => Boolean(i.rules.t?.length))).then(finish)
   else finish({ loggedIn: null, roles: [] })
 }
 

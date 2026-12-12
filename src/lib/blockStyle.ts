@@ -473,6 +473,8 @@ export type BlockStyle = {
   /** Display conditions: cart state (full or empty) and whether the signed-in customer has ordered (yes or no). */
   showCart?: 'full' | 'empty'
   showOrdered?: 'yes' | 'no'
+  /** Display conditions: show only to signed-in accounts on one of these membership levels (comma list of level slugs; `none` = signed in with no level). */
+  showTiers?: string
 
   // Visibility
   hideOnMobile?: boolean
@@ -750,7 +752,7 @@ export function cornerRadiusValue(s: BlockStyle): string | undefined {
   return RADIUS_CORNER_KEYS.map((k) => `${isNum(s[k]) ? s[k] : base}${u}`).join(' ')
 }
 
-const VIS_KEYS = ['showFrom', 'showUntil', 'showAuth', 'showRoles', 'showUrl', 'showDays', 'showFromTime', 'showUntilTime', 'showLang', 'showDevices', 'showParam', 'showCookie', 'showCountry', 'showCart', 'showOrdered'] as const
+const VIS_KEYS = ['showFrom', 'showUntil', 'showAuth', 'showRoles', 'showUrl', 'showDays', 'showFromTime', 'showUntilTime', 'showLang', 'showDevices', 'showParam', 'showCookie', 'showCountry', 'showCart', 'showOrdered', 'showTiers'] as const
 
 /** Validates the Display conditions keys: ISO dates, in/out, slug-shaped roles, short clean URL text. */
 function sanitizeVisibility(style: BlockStyle): BlockStyle {
@@ -783,6 +785,8 @@ function sanitizeVisibility(style: BlockStyle): BlockStyle {
   if (countries.length > 0) out.showCountry = countries.join(',')
   if (raw.showCart === 'full' || raw.showCart === 'empty') out.showCart = raw.showCart
   if (raw.showOrdered === 'yes' || raw.showOrdered === 'no') out.showOrdered = raw.showOrdered
+  const tiers = cleanRoles(raw.showTiers)
+  if (tiers.length > 0) out.showTiers = tiers.join(',')
   return out as BlockStyle
 }
 

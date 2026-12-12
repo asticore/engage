@@ -3,7 +3,7 @@ import { cache } from 'react'
 import { resolveDocumentContent } from '@/features/customFields/server'
 import { getEngine } from '@/lib/engine'
 
-import { currentAudience, pageIdForPath } from './audience'
+import { currentAudience, currentMembershipTier, pageIdForPath } from './audience'
 import { pickSiteTemplate } from './pick'
 import { upgradeLegacyElements } from './nodes'
 import type { SiteTemplate, SiteTemplateKind, TemplateContext } from './types'
@@ -18,10 +18,12 @@ const mentions = (template: SiteTemplate, param: string): boolean => JSON.string
 async function withRequestFacts(ofKind: SiteTemplate[], ctx: TemplateContext): Promise<TemplateContext> {
   const needsAudience = ctx.audience === undefined && ofKind.some((t) => mentions(t, 'audience'))
   const needsPage = ctx.pageId === undefined && typeof ctx.path === 'string' && ofKind.some((t) => mentions(t, 'page'))
-  if (!needsAudience && !needsPage) return ctx
+  const needsTier = ctx.membershipTier === undefined && ofKind.some((t) => mentions(t, 'membershipTier'))
+  if (!needsAudience && !needsPage && !needsTier) return ctx
   return {
     ...ctx,
     ...(needsAudience ? { audience: await currentAudience() } : {}),
+    ...(needsTier ? { membershipTier: await currentMembershipTier() } : {}),
     ...(needsPage ? { pageId: await pageIdForPath(ctx.path as string) } : {}),
   }
 }
