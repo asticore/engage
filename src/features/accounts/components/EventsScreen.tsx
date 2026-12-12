@@ -10,6 +10,7 @@ import { excludeProtected } from '@/features/visibility/excludeProtected'
 import { eventsForMember, memberViewer, type MemberEvent } from '../memberEvents'
 import { requireCustomer } from '../guards'
 import { MemberEventForm } from './AccountForms'
+import { SubmitEventDialog } from './SubmitEventDialog'
 import { AccountShell } from './AccountShell'
 
 /**
@@ -163,10 +164,9 @@ export const EventsScreen: React.FC<{ month?: string }> = async ({ month }) => {
       </section>
 
       <section className="account-section">
-        <h2>Submit an event</h2>
-        <div className="account-card">
+        <SubmitEventDialog>
           <MemberEventForm />
-        </div>
+        </SubmitEventDialog>
       </section>
 
       <section className="account-section">

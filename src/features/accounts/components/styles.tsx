@@ -15,12 +15,22 @@ export const AccountStyles: React.FC = () => (
     .account-switcher__active { margin: 0; overflow-wrap: anywhere; }
     .account-switcher__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
     .account-switcher button { padding: .5rem .8rem; border: 1px solid color-mix(in srgb, var(--eg-c-text) 25%, transparent); border-radius: 6px; background: var(--eg-c-surface); font: inherit; cursor: pointer; text-align: start; overflow-wrap: anywhere; }
-    .account { display: grid; gap: 2rem; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); align-items: start; }
-    @media (max-width: 720px) { .account { grid-template-columns: 1fr; } }
-    .account-nav { list-style: none; margin: 0; padding: 0; border: 1px solid color-mix(in srgb, var(--eg-c-text) 12%, transparent); border-radius: 8px; overflow: hidden; }
-    .account-nav li + li { border-top: 1px solid color-mix(in srgb, var(--eg-c-text) 10%, transparent); }
-    .account-nav a { display: block; padding: .7rem 1rem; text-decoration: none; color: inherit; }
-    .account-nav a[aria-current='page'] { font-weight: 600; background: color-mix(in srgb, var(--eg-c-text) 4%, transparent); }
+    .account { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+    /* Tabs across the top on wide screens; the drawer below takes over on phones. */
+    .account-nav { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem; }
+    .account-nav a { display: block; padding: .6rem 1.1rem; border-radius: 999px; text-decoration: none; color: inherit; border: 1px solid transparent; }
+    .account-nav a:hover { background: color-mix(in srgb, var(--eg-c-text) 6%, transparent); }
+    .account-nav a[aria-current='page'] { font-weight: 600; background: color-mix(in srgb, var(--eg-c-primary, var(--eg-c-text)) 14%, transparent); border-color: color-mix(in srgb, var(--eg-c-primary, var(--eg-c-text)) 40%, transparent); }
+    @media (min-width: 721px) {
+      .account-nav-drawer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-bottom: .75rem; border-bottom: 1px solid color-mix(in srgb, var(--eg-c-text) 12%, transparent); }
+      .account-nav-drawer .account-link-row { margin: 0; }
+    }
+    @media (max-width: 720px) { .account-nav { display: block; border: 1px solid color-mix(in srgb, var(--eg-c-text) 12%, transparent); border-radius: 8px; overflow: hidden; } .account-nav a { border-radius: 0; } }
+    .member-dialog { width: min(36rem, 94vw); max-height: 90vh; overflow-y: auto; padding: 1.25rem 1.5rem; border: 0; border-radius: 12px; background: var(--eg-c-surface); color: var(--eg-c-text); box-shadow: 0 20px 60px color-mix(in srgb, var(--eg-c-text) 30%, transparent); }
+    .member-dialog::backdrop { background: color-mix(in srgb, var(--eg-c-text) 55%, transparent); }
+    .member-dialog__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+    .member-dialog__head h2 { margin: 0; font-size: 1.2rem; }
+    .member-dialog__close { border: 0; background: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: inherit; }
     .account-panel { min-width: 0; }
     /* Off-canvas drawer, mobile only (added 2026-09-26 - see AccountNav.tsx's
        header comment). Desktop keeps the plain always-visible sidebar this
