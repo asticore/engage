@@ -5,6 +5,8 @@ import { STEP_UP_COOKIE, STEP_UP_MAX_AGE_S, issueStepUp } from './stepUp'
 import { pendingBindingFromCookieHeader } from './pendingBinding'
 
 import { getEngine } from '@/lib/engine'
+import { siteNameOf } from '@/features/brand/siteName'
+import { getSiteSnapshot } from '@/features/speed/siteSnapshot'
 
 import { audit, auditContext, type AuditAction } from './auditLog'
 import { clientKey, hit } from './rateLimit'
@@ -111,7 +113,7 @@ export async function beginTwoFactorAction(): Promise<TwoFactorActionResult> {  
   const { user } = await currentUser()
   if (!user) return SIGNED_OUT
 
-  const result = await startEnrolment(store, user)
+  const result = await startEnrolment(store, user, siteNameOf((await getSiteSnapshot()).settings))
   if (!result.ok || !result.otpauthUri) return { ok: false, message: result.message }
   return { ok: true, secret: result.secret, qrSvg: renderQrSvg(result.otpauthUri) }
 }
