@@ -27,7 +27,7 @@ describe('site-templates collection config', () => {
   it('offers every kind, including the sidebars, default single-post', () => {
     expect([...SITE_TEMPLATE_KINDS]).toEqual([
       'header', 'footer', 'single-post', 'single-product', 'single-event', 'archive-blog', 'archive-shop', 'not-found',
-      'maintenance', 'coming-soon', 'search-results', 'archive-category', 'archive-tag', 'archive-author', 'archive-event', 'account', 'account-auth', 'loop', 'sidebar-left', 'sidebar-right',
+      'maintenance', 'coming-soon', 'search-results', 'archive-category', 'archive-tag', 'archive-author', 'archive-event', 'account', 'account-auth', 'cart', 'checkout', 'wishlist', 'loop', 'sidebar-left', 'sidebar-right',
     ])
     const kind = field('kind')
     expect(kind.type).toBe('select')

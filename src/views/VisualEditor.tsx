@@ -2104,6 +2104,7 @@ export const VisualEditorView: React.FC = () => {
       <FormEditorContext.Provider value={{ fields: formFieldChoices }}>
       <div className="ve-body">
         <EditorDock
+          suggestKind={surface?.slug === 'site-templates' && typeof templateKind === 'string' ? templateKind : undefined}
           collapsed={dockCollapsed}
           tab={dockTab}
           translatePanel={

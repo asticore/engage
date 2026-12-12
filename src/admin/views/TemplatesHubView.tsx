@@ -16,6 +16,7 @@ import { computeTemplateCoverage, type CoverageTemplate } from '@/features/siteT
 import { StatusSwitch } from '@/features/templatesHub/admin/StatusSwitch'
 import { TemplateLibraryPanel } from '@/features/templateLibraries/admin/TemplateLibraryPanel'
 import { TemplatesHubTabs } from '@/features/templateLibraries/admin/TemplatesHubTabs'
+import { getFeatureFlags } from '@/utilities/features'
 import { SuggestedTemplates, type SuggestionWarning } from '@/features/templatesHub/admin/SuggestedTemplates'
 import {
   HUB_COLUMNS,
@@ -122,7 +123,7 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
   const paged = pageHubRows(matching, state.page, state.limit)
 
   const warnings: SuggestionWarning[] = siteDocs
-    ? computeTemplateCoverage(siteDocs as unknown as CoverageTemplate[]).map((w) => ({ code: w.code, kind: w.kind, message: w.message }))
+    ? computeTemplateCoverage(siteDocs as unknown as CoverageTemplate[], await getFeatureFlags()).map((w) => ({ code: w.code, kind: w.kind, message: w.message }))
     : []
 
   const canCreate = (slug: HubCollection) => Boolean(context.permissions.collections?.[slug]?.create)

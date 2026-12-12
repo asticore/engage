@@ -27,8 +27,8 @@ beforeEach(() => {
 })
 
 describe('screen gate', () => {
-  it('lists the account, sign-in and search screens', () => {
-    expect([...SCREEN_KINDS].sort()).toEqual(['account', 'account-auth', 'search-results'])
+  it('lists the screens that exist only through a template', () => {
+    expect([...SCREEN_KINDS].sort()).toEqual(['account', 'account-auth', 'cart', 'checkout', 'search-results', 'wishlist'])
   })
 
   it('creates an enabled starter when the site has no template of the kind', async () => {

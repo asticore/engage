@@ -20,6 +20,9 @@ export const SITE_TEMPLATE_KINDS = [
   'archive-event',
   'account',
   'account-auth',
+  'cart',
+  'checkout',
+  'wishlist',
   'loop',
   'sidebar-left',
   'sidebar-right',
@@ -45,6 +48,9 @@ export const KIND_LABELS: Record<SiteTemplateKind, string> = {
   'archive-event': 'Events archive',
   account: 'Member account screens',
   'account-auth': 'Sign-in and register screens',
+  cart: 'Cart page',
+  checkout: 'Checkout page',
+  wishlist: 'Saved for later page',
   loop: 'Loop item',
   'sidebar-left': 'Left sidebar',
   'sidebar-right': 'Right sidebar',
@@ -57,6 +63,7 @@ export const TEMPLATE_TYPE_TABS: ReadonlyArray<{ id: string; label: string; kind
   { id: 'single', label: 'Single', kinds: ['single-post', 'single-product', 'single-event'] },
   { id: 'archive', label: 'Archive', kinds: ['archive-blog', 'archive-shop', 'archive-category', 'archive-tag', 'archive-author', 'archive-event'] },
   { id: 'account', label: 'Member portal', kinds: ['account', 'account-auth'] },
+  { id: 'shop-screens', label: 'Cart and checkout', kinds: ['cart', 'checkout', 'wishlist'] },
   { id: 'search', label: 'Search', kinds: ['search-results'] },
   { id: 'not-found', label: '404', kinds: ['not-found'] },
   { id: 'screens', label: 'Maintenance and coming soon', kinds: ['maintenance', 'coming-soon'] },
@@ -68,7 +75,31 @@ export const TEMPLATE_TYPE_TABS: ReadonlyArray<{ id: string; label: string; kind
  * Kinds drawn beside the page (not required): the site has no sidebar unless a template of the kind applies,
  * so a missing one is not a coverage gap. Loop item templates are drawn by a Loop grid. The maintenance and coming soon screens use the built-in screen until a template exists.
  */
-export const OPTIONAL_KINDS: readonly SiteTemplateKind[] = ['archive-event', 'account', 'account-auth', 'loop', 'sidebar-left', 'sidebar-right', 'maintenance', 'coming-soon']
+export const OPTIONAL_KINDS: readonly SiteTemplateKind[] = ['archive-event', 'account', 'account-auth', 'cart', 'checkout', 'wishlist', 'loop', 'sidebar-left', 'sidebar-right', 'maintenance', 'coming-soon']
+
+/**
+ * The site feature (Settings, Features) a kind belongs to. With the feature switched off the Templates screen does not
+ * suggest the kind; with it on, the kinds in SUGGEST_WHEN_ON are suggested even though they are optional.
+ */
+export const KIND_FEATURE: Partial<Record<SiteTemplateKind, string>> = {
+  'single-post': 'blog',
+  'archive-blog': 'blog',
+  'archive-category': 'blog',
+  'archive-tag': 'blog',
+  'archive-author': 'blog',
+  'single-product': 'ecommerce',
+  'archive-shop': 'ecommerce',
+  cart: 'ecommerce',
+  checkout: 'ecommerce',
+  wishlist: 'ecommerce',
+  'single-event': 'events',
+  'archive-event': 'events',
+  account: 'accounts',
+  'account-auth': 'accounts',
+}
+
+/** Optional kinds that are suggested once their feature is switched on. */
+export const SUGGEST_WHEN_ON: readonly SiteTemplateKind[] = ['archive-event', 'account', 'account-auth', 'cart', 'checkout']
 
 /**
  * Where a kind can be previewed on the public site, or null when there is no public page for it.
@@ -82,6 +113,8 @@ export const PUBLIC_PREVIEW_PATH: Partial<Record<SiteTemplateKind, string>> = {
   'search-results': '/search',
   'archive-event': '/events',
   'account-auth': '/account/sign-in',
+  cart: '/cart',
+  checkout: '/checkout',
   'not-found': '/template-preview-not-found',
   'sidebar-left': '/',
   'sidebar-right': '/',

@@ -161,6 +161,8 @@ const ChecksList: React.FC<{ warnings: DesignWarning[]; onSelect: (nodeId: strin
  * clicking any "+".
  */
 export const EditorDock: React.FC<{
+  /** Site template being designed: its type (header, cart, 404...). The Examples tab suggests library items made for it. */
+  suggestKind?: string
   collapsed: boolean
   tab: DockTab
   onTabChange: (tab: DockTab) => void
@@ -229,6 +231,7 @@ export const EditorDock: React.FC<{
   userPermissions,
   lockUi,
   formPanel,
+  suggestKind,
   pagePanel,
   translatePanel,
   device,
@@ -398,7 +401,7 @@ export const EditorDock: React.FC<{
                 ) : null}
               </div>
             )}
-            <ElementLibrary targetLabel={targetLabel} onPickBlock={onPickBlock} onPickTemplate={onPickTemplate} formMode={Boolean(formPanel)} />
+            <ElementLibrary targetLabel={targetLabel} onPickBlock={onPickBlock} onPickTemplate={onPickTemplate} formMode={Boolean(formPanel)} suggestKind={suggestKind} />
           </>
         ) : multiPanel ? (
           multiPanel

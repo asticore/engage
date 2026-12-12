@@ -10,7 +10,7 @@ import type { SiteTemplate, SiteTemplateKind } from './types'
  * A site that has never had a template of the kind gets an editable starter created the first time the screen is
  * opened, so nothing disappears on update.
  */
-export const SCREEN_KINDS: readonly SiteTemplateKind[] = ['account', 'account-auth', 'search-results']
+export const SCREEN_KINDS: readonly SiteTemplateKind[] = ['account', 'account-auth', 'search-results', 'cart', 'checkout', 'wishlist']
 
 /** Kinds that also get a starter created when missing but never hide anything (the 404 page). */
 const SEED_ONLY: readonly SiteTemplateKind[] = ['not-found']

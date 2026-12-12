@@ -113,7 +113,9 @@ export const ElementLibrary: React.FC<{
   onPickTemplate: (blocks: SectionNode[], locks?: Locks, mode?: TemplateInsertMode) => void
   /** Form builder: only layout and form fields are offered, and page templates are hidden. */
   formMode?: boolean
-}> = ({ targetLabel, onPickBlock, onPickTemplate, formMode }) => {
+  /** The site template type being designed; the Examples tab suggests library items for it. */
+  suggestKind?: string
+}> = ({ targetLabel, onPickBlock, onPickTemplate, formMode, suggestKind }) => {
   const t = useAdminT()
   const [source, setSource] = useState<Source>('blocks')
   const [query, setQuery] = useState('')
@@ -464,7 +466,7 @@ export const ElementLibrary: React.FC<{
               })}
           </>
         ) : (
-          <TemplateBrowser onPickTemplate={onPickTemplate} />
+          <TemplateBrowser onPickTemplate={onPickTemplate} suggestKind={suggestKind} />
         )}
       </div>
     </div>
