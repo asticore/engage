@@ -4,6 +4,7 @@ import React from 'react'
 
 import { CalendarElement } from '@/components/blocks/elements/CalendarServer'
 import { memberViewer } from '@/features/accounts/memberEvents'
+import { renderWithTemplate } from '@/features/siteTemplates/render'
 import { EventCard } from '@/components/EventCard'
 import { excludeProtected } from '@/features/visibility/excludeProtected'
 import { getEngine } from '@/lib/engine'
@@ -70,7 +71,7 @@ export default async function EventsPage() {
       })
     : null
 
-  return (
+  const body = (
     <div className="page-shell events-page">
       {jsonLd && (
         <script
@@ -112,4 +113,5 @@ export default async function EventsPage() {
       )}
     </div>
   )
+  return renderWithTemplate({ kind: 'archive-event', ctx: { path: '/events' }, content: body })
 }

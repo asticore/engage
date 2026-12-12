@@ -17,6 +17,9 @@ export const SITE_TEMPLATE_KINDS = [
   'archive-category',
   'archive-tag',
   'archive-author',
+  'archive-event',
+  'account',
+  'account-auth',
   'loop',
   'sidebar-left',
   'sidebar-right',
@@ -39,6 +42,9 @@ export const KIND_LABELS: Record<SiteTemplateKind, string> = {
   'archive-category': 'Category archive',
   'archive-tag': 'Tag archive',
   'archive-author': 'Author archive',
+  'archive-event': 'Events archive',
+  account: 'Member account screens',
+  'account-auth': 'Sign-in and register screens',
   loop: 'Loop item',
   'sidebar-left': 'Left sidebar',
   'sidebar-right': 'Right sidebar',
@@ -49,7 +55,8 @@ export const TEMPLATE_TYPE_TABS: ReadonlyArray<{ id: string; label: string; kind
   { id: 'header', label: 'Header', kinds: ['header'] },
   { id: 'footer', label: 'Footer', kinds: ['footer'] },
   { id: 'single', label: 'Single', kinds: ['single-post', 'single-product', 'single-event'] },
-  { id: 'archive', label: 'Archive', kinds: ['archive-blog', 'archive-shop', 'archive-category', 'archive-tag', 'archive-author'] },
+  { id: 'archive', label: 'Archive', kinds: ['archive-blog', 'archive-shop', 'archive-category', 'archive-tag', 'archive-author', 'archive-event'] },
+  { id: 'account', label: 'Member portal', kinds: ['account', 'account-auth'] },
   { id: 'search', label: 'Search', kinds: ['search-results'] },
   { id: 'not-found', label: '404', kinds: ['not-found'] },
   { id: 'screens', label: 'Maintenance and coming soon', kinds: ['maintenance', 'coming-soon'] },
@@ -61,7 +68,7 @@ export const TEMPLATE_TYPE_TABS: ReadonlyArray<{ id: string; label: string; kind
  * Kinds drawn beside the page (not required): the site has no sidebar unless a template of the kind applies,
  * so a missing one is not a coverage gap. Loop item templates are drawn by a Loop grid. The maintenance and coming soon screens use the built-in screen until a template exists.
  */
-export const OPTIONAL_KINDS: readonly SiteTemplateKind[] = ['loop', 'sidebar-left', 'sidebar-right', 'maintenance', 'coming-soon']
+export const OPTIONAL_KINDS: readonly SiteTemplateKind[] = ['archive-event', 'account', 'account-auth', 'loop', 'sidebar-left', 'sidebar-right', 'maintenance', 'coming-soon']
 
 /**
  * Where a kind can be previewed on the public site, or null when there is no public page for it.
@@ -73,6 +80,8 @@ export const PUBLIC_PREVIEW_PATH: Partial<Record<SiteTemplateKind, string>> = {
   'archive-blog': '/blog',
   'archive-shop': '/shop',
   'search-results': '/search',
+  'archive-event': '/events',
+  'account-auth': '/account/sign-in',
   'not-found': '/template-preview-not-found',
   'sidebar-left': '/',
   'sidebar-right': '/',

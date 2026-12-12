@@ -39,6 +39,9 @@ export const MISSING_MESSAGES: Record<SiteTemplateKind, string> = {
   'archive-category': 'No category archive template: category pages show the default layout',
   'archive-tag': 'No tag archive template: tag pages show the default layout',
   'archive-author': 'No author archive template: author pages show the default layout',
+  'archive-event': 'No events archive template: /events shows the default events page',
+  account: 'No member account template: signed-in account screens show the built-in layout',
+  'account-auth': 'No sign-in template: the sign-in and register screens show the built-in layout',
   // Loop item templates are drawn by a Loop grid, and sidebars are optional, so a missing one is not a coverage gap.
   loop: 'No loop item template',
   'sidebar-left': 'No left sidebar: pages have no left sidebar',
