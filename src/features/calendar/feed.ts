@@ -23,12 +23,13 @@ type Doc = {
   tags?: Array<{ name?: string | null }> | null
   timeZone?: string | null
   publicDetail?: string | null
+  memberDetail?: string | null
 }
 
 export const CALENDAR_MAX_EVENTS = 300
 
 /** Published, unprotected events between `from` and `to` as plain calendar events. Never throws. */
-export async function loadCalendarEvents(opts: { from: string; to: string; rules: CategoryRule[]; fallback: { category: string; color: string }; bookings?: boolean }): Promise<CalEvent[]> {
+export async function loadCalendarEvents(opts: { from: string; to: string; rules: CategoryRule[]; fallback: { category: string; color: string }; bookings?: boolean; viewer?: Parameters<typeof excludeProtected>[2] }): Promise<CalEvent[]> {
   try {
     const engine = await getEngine()
     const { docs } = (await engine.find({
@@ -38,7 +39,7 @@ export async function loadCalendarEvents(opts: { from: string; to: string; rules
       limit: CALENDAR_MAX_EVENTS,
       depth: 1,
     })) as unknown as { docs: Doc[] }
-    const visible = await excludeProtected('events', docs.filter((d) => !d.trashedAt) as never) as unknown as Doc[]
+    const visible = await excludeProtected('events', docs.filter((d) => !d.trashedAt) as never, opts.viewer) as unknown as Doc[]
     const out: CalEvent[] = []
     for (const d of visible) {
       if (!d.slug || !d.title || !d.startDate) continue
@@ -52,7 +53,7 @@ export async function loadCalendarEvents(opts: { from: string; to: string; rules
         start: d.startDate,
         end: d.endDate && d.endDate >= d.startDate ? d.endDate : d.startDate,
         summary,
-        venue: [d.location?.venueName, d.publicDetail === 'limited' ? '' : d.location?.address].filter(Boolean).join(', '),
+        venue: [d.location?.venueName, (opts.viewer?.user ? d.memberDetail : d.publicDetail) === 'limited' ? '' : d.location?.address].filter(Boolean).join(', '),
         online: !!d.location?.isOnline,
         image: img,
         paid: d.eventType === 'paid',

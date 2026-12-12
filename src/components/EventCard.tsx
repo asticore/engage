@@ -44,6 +44,9 @@ export const EventCard = async ({ event }: { event: Event }) => {
         </span>
         <h3>{event.title}</h3>
         {event.location?.venueName && <p>{event.location.venueName}</p>}
+        <span className="mt-2 inline-block text-[0.8rem] font-medium underline">
+          {event.eventType === 'paid' ? 'Get tickets' : 'Register'}
+        </span>
         {(event as Event & { seriesOf?: unknown }).seriesOf ? (
           <p className="text-[0.8rem] text-[rgba(20,17,15,0.6)]">Part of a series</p>
         ) : null}

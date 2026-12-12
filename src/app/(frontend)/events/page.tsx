@@ -2,6 +2,9 @@ import { notFound } from 'next/navigation'
 import { filterAvailableHere } from '@/features/domains/request'
 import React from 'react'
 
+import { CalendarElement } from '@/components/blocks/elements/CalendarServer'
+import { memberViewer } from '@/features/accounts/memberEvents'
+import { renderWithTemplate } from '@/features/siteTemplates/render'
 import { EventCard } from '@/components/EventCard'
 import { excludeProtected } from '@/features/visibility/excludeProtected'
 import { getEngine } from '@/lib/engine'
@@ -25,6 +28,7 @@ export default async function EventsPage() {
   if (!flags.events) notFound()
 
   const engine = await getEngine()
+  const viewer = await memberViewer()
   const context = await getSeoContext()
 
   const now = new Date().toISOString()
@@ -50,8 +54,8 @@ export default async function EventsPage() {
   upcomingAll.splice(0, upcomingAll.length, ...(await filterAvailableHere(upcomingAll)))
   pastAll.splice(0, pastAll.length, ...(await filterAvailableHere(pastAll)))
   const locale = await currentRequestLocale()
-  const upcoming = await applyTranslationsToDocs(await excludeProtected('events', upcomingAll), 'events', locale)
-  const past = await applyTranslationsToDocs(await excludeProtected('events', pastAll), 'events', locale)
+  const upcoming = await applyTranslationsToDocs(await excludeProtected('events', upcomingAll, viewer), 'events', locale)
+  const past = await applyTranslationsToDocs(await excludeProtected('events', pastAll, viewer), 'events', locale)
 
   const jsonLd = context.enabled
     ? buildPageJsonLd({
@@ -67,7 +71,7 @@ export default async function EventsPage() {
       })
     : null
 
-  return (
+  const body = (
     <div className="page-shell events-page">
       {jsonLd && (
         <script
@@ -80,6 +84,11 @@ export default async function EventsPage() {
         <p>Trunk shows, styling nights, and gatherings worth putting on the calendar.</p>
       </header>
 
+      <section className="events-calendar" aria-label="Events calendar">
+        {await CalendarElement({}, viewer)}
+      </section>
+
+      <h2 className="section-subheading">Upcoming events</h2>
       {upcoming.length === 0 ? (
         <p className="empty-state">
           No events on the calendar right now - check back soon, or add one from the admin panel.
@@ -104,4 +113,5 @@ export default async function EventsPage() {
       )}
     </div>
   )
+  return renderWithTemplate({ kind: 'archive-event', ctx: { path: '/events' }, content: body })
 }

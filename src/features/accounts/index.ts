@@ -25,6 +25,7 @@ export {
   ProfileScreen,
 } from './components/AccountScreens'
 
+export { DocumentsScreen } from './components/DocumentsScreen'
 export { EventsScreen } from './components/EventsScreen'
 
 export {

@@ -5,7 +5,8 @@ import type { PortalStringKey } from '@/features/multilingual/portalStrings'
 
 import { accountTexts } from '../portalCopy'
 import { SCREEN_KEYWORDS, SETTINGS_FIELDS } from '../portalSearch'
-import { accountEventsOnly } from '../memberEvents'
+import { portalSettings } from '../memberEvents'
+import { renderWithTemplate } from '@/features/siteTemplates/render'
 import { AccountNav } from './AccountNav'
 import { AccountSwitcher } from './AccountSwitcher'
 import { PortalSearch } from './PortalSearch'
@@ -58,16 +59,18 @@ export const AccountShell = async ({
   children: React.ReactNode
 }) => {
   const tx = await accountTexts()
-  const onlyEvents = await accountEventsOnly()
+  const portal = await portalSettings()
+  const onlyEvents = portal.eventsOnly
   const entries: { href: string; key: PortalStringKey | null }[] = onlyEvents
     ? [{ href: '/account/events', key: null }]
     : (await organizationsOn())
     ? [...LINKS.slice(0, -1), { href: '/account/organizations', key: 'nav.organizations' as const }, LINKS[LINKS.length - 1]]
     : LINKS
   const links = entries.map((entry) => ({ href: entry.href, label: entry.key ? tx(entry.key) : 'Events' }))
+  if (portal.documents.length > 0) links.push({ href: '/account/documents', label: 'Key documents' })
   const searchScreens = links.map((link) => ({ ...link, keywords: SCREEN_KEYWORDS[link.href] }))
   const searchSettings = (onlyEvents ? [] : SETTINGS_FIELDS).map((field) => ({ href: field.href, label: tx(field.key), keywords: field.keywords }))
-  return (
+  const body = (
     <PortalTextProvider strings={tx.dictionary}>
       <div className="page-shell">
         <AccountStyles />
@@ -84,6 +87,8 @@ export const AccountShell = async ({
       </div>
     </PortalTextProvider>
   )
+  // A Member account screens template (Templates) wraps every signed-in account screen; without one the built-in frame shows.
+  return renderWithTemplate({ kind: 'account', ctx: { path: '/account' }, content: body })
 }
 
 /** Sign in, register, forgotten password, reset - no navigation to show yet. */
@@ -93,7 +98,7 @@ export const AuthShell: React.FC<{ title: string; intro?: string; children: Reac
   children,
 }) => {
   const tx = await accountTexts()
-  return (
+  const body = (
     <PortalTextProvider strings={tx.dictionary}>
       <div className="page-shell">
         <AccountStyles />
@@ -104,4 +109,5 @@ export const AuthShell: React.FC<{ title: string; intro?: string; children: Reac
       </div>
     </PortalTextProvider>
   )
+  return renderWithTemplate({ kind: 'account-auth', ctx: { path: '/account/sign-in' }, content: body })
 }

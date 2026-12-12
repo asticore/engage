@@ -5,7 +5,9 @@ import { loadCalendarEvents } from '@/features/calendar/feed'
 import { loadSiteDetails } from '@/features/site/details'
 import { formatDateTime } from '@/features/site/format'
 
-import { eventsForMember, type MemberEvent } from '../memberEvents'
+import { excludeProtected } from '@/features/visibility/excludeProtected'
+
+import { eventsForMember, memberViewer, type MemberEvent } from '../memberEvents'
 import { requireCustomer } from '../guards'
 import { MemberEventForm } from './AccountForms'
 import { AccountShell } from './AccountShell'
@@ -33,6 +35,38 @@ const parseMonth = (value: string | undefined, fallback: string): { year: number
   return { year, month }
 }
 
+type Upcoming = { id: number | string; title: string; slug: string; startDate: string; summary: string; venue: string; external: string; limited: boolean }
+
+/** Published upcoming events this member may see (the visibility rules apply: everyone, signed-in accounts, or their membership levels). */
+const upcomingForMember = async (engine: Awaited<ReturnType<typeof requireCustomer>>['engine'], viewer: Awaited<ReturnType<typeof memberViewer>>): Promise<Upcoming[]> => {
+  try {
+    const { docs } = (await engine.find({
+      collection: 'events',
+      where: { and: [{ _status: { equals: 'published' } }, { startDate: { greater_than_equal: new Date().toISOString() } }] },
+      sort: 'startDate',
+      limit: 30,
+      depth: 0,
+      overrideAccess: true,
+    })) as unknown as { docs: Array<{ id: number | string; title?: string; slug?: string; startDate?: string; summary?: string; trashedAt?: string | null; memberDetail?: string | null; externalRegistrationUrl?: string | null; location?: { venueName?: string | null; address?: string | null } }> }
+    const visible = await excludeProtected('events', docs.filter((d) => !d.trashedAt && d.slug && d.title && d.startDate) as never, viewer as never) as unknown as typeof docs
+    return visible.map((d) => {
+      const limited = d.memberDetail === 'limited'
+      return {
+        id: d.id,
+        title: d.title ?? '',
+        slug: d.slug ?? '',
+        startDate: d.startDate ?? '',
+        summary: d.summary ?? '',
+        venue: [d.location?.venueName, limited ? '' : d.location?.address].filter(Boolean).join(', '),
+        external: d.externalRegistrationUrl ?? '',
+        limited,
+      }
+    })
+  } catch {
+    return []
+  }
+}
+
 type Cell = { id: string; title: string; href: string | null; pending: boolean }
 
 export const EventsScreen: React.FC<{ month?: string }> = async ({ month }) => {
@@ -50,9 +84,11 @@ export const EventsScreen: React.FC<{ month?: string }> = async ({ month }) => {
   const from = new Date(gridStart.getTime() - 86_400_000).toISOString()
   const to = new Date(gridEnd.getTime() + 86_400_000).toISOString()
 
-  const [publicEvents, mine] = await Promise.all([
-    loadCalendarEvents({ from, to, rules: [], fallback: { category: 'Event', color: '' } }),
+  const viewer = await memberViewer()
+  const [publicEvents, mine, upcoming] = await Promise.all([
+    loadCalendarEvents({ from, to, rules: [], fallback: { category: 'Event', color: '' }, viewer }),
     eventsForMember(engine, user),
+    upcomingForMember(engine, viewer),
   ])
 
   const byDay = new Map<string, Cell[]>()
@@ -105,6 +141,25 @@ export const EventsScreen: React.FC<{ month?: string }> = async ({ month }) => {
             )
           })}
         </div>
+      </section>
+
+      <section className="account-section">
+        <h2>Upcoming events</h2>
+        {upcoming.length === 0 ? (
+          <p className="account-empty">No upcoming events right now.</p>
+        ) : (
+          upcoming.map((e) => (
+            <article className="account-card" key={e.id}>
+              <h3>{e.title}</h3>
+              <p>{formatDateTime(e.startDate, details)}</p>
+              {e.venue ? <p>{e.venue}</p> : null}
+              {e.summary ? <p>{e.summary}</p> : null}
+              <div className="account-card__actions">
+                <Link className="btn btn--ghost" href={`/events/${e.slug}#register`}>Details and register</Link>
+              </div>
+            </article>
+          ))
+        )}
       </section>
 
       <section className="account-section">

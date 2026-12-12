@@ -286,6 +286,20 @@ export const Events: CollectionConfig = {
         description: 'What the public site and calendar show once published. The member always sees everything they sent, and contact details are never public.',
       },
     },
+    {
+      name: 'memberDetail',
+      type: 'select',
+      defaultValue: 'full',
+      label: 'Signed-in member detail',
+      options: [
+        { label: 'Full: venue, address and description', value: 'full' },
+        { label: 'Limited: title, date, venue name and summary only', value: 'limited' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description: 'What signed-in members see of this event on the site and in their account. Who may see it at all is set under Visibility (everyone, signed-in accounts, or chosen membership levels).',
+      },
+    },
     { name: 'submittedById', type: 'number', admin: { position: 'sidebar', readOnly: true, condition: (data) => Boolean(data?.submittedById), description: 'The account that submitted this event.' }, access: { read: adminOnlyFieldAccess } },
     { name: 'submitterName', type: 'text', admin: { position: 'sidebar', readOnly: true, condition: (data) => Boolean(data?.submittedById) }, access: { read: adminOnlyFieldAccess } },
     { name: 'contactEmail', type: 'text', admin: { position: 'sidebar', condition: (data) => Boolean(data?.submittedById), description: 'Private. Never shown publicly.' }, access: { read: adminOnlyFieldAccess } },

@@ -98,6 +98,27 @@ export const STARTERS: TemplateStarter[] = [
     blocks: () => [section([heading('Search')]), section([el('content-slot')])],
   },
   {
+    id: 'archive-event-simple',
+    kind: 'archive-event',
+    label: 'Events archive',
+    description: 'A heading above the events calendar and list.',
+    blocks: () => [section([heading('Events')]), section([el('content-slot')])],
+  },
+  {
+    id: 'account-simple',
+    kind: 'account',
+    label: 'Member account screens',
+    description: 'The account screens with your own content above them.',
+    blocks: () => [section([el('content-slot')])],
+  },
+  {
+    id: 'account-auth-simple',
+    kind: 'account-auth',
+    label: 'Sign-in and register screens',
+    description: 'The sign-in and register screens with your own content above them.',
+    blocks: () => [section([el('content-slot')])],
+  },
+  {
     id: 'archive-category-simple',
     kind: 'archive-category',
     label: 'Category archive',

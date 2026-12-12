@@ -95,6 +95,7 @@ const SitePlannerView = lazyView(() => import('@/admin/views/SitePlannerView').t
 const MediaTagsView = lazyView(() => import('@/admin/views/MediaTagsView').then((mod) => mod.MediaTagsView))
 const MediaSearchView = lazyView(() => import('@/admin/views/MediaSearchView').then((mod) => mod.MediaSearchView))
 const AssetManagerView = lazyView(() => import('@/admin/views/AssetManagerView').then((mod) => mod.AssetManagerView))
+const MemberBulkView = lazyView(() => import('@/admin/views/MemberBulkView').then((mod) => mod.MemberBulkView))
 const PastDueMembersView = lazyView(() => import('@/admin/views/PastDueMembersView').then((mod) => mod.PastDueMembersView))
 const PricingPreviewView = lazyView(() => import('@/admin/views/PricingPreviewView').then((mod) => mod.PricingPreviewView))
 const ProductFeedsView = lazyView(() => import('@/admin/views/ProductFeedsView').then((mod) => mod.ProductFeedsView))
@@ -309,6 +310,7 @@ export const CUSTOM_ADMIN_VIEWS = [
   { key: 'media-tags', Component: MediaTagsView, path: '/media-tags', meta: { title: 'Media tags', description: 'Parent and child tags with colours for media files.' } },
   { key: 'asset-manager', Component: AssetManagerView, path: '/asset-manager', meta: { title: 'Asset manager', description: 'Collections, custom details, licences and rules for media files.' } },
   { key: 'media-search', Component: MediaSearchView, path: '/media-search', meta: { title: 'Media search', description: 'Search media by words, type, folder, tag, collection, size, date, status, licence and custom details.' } },
+  { key: 'member-bulk', Component: MemberBulkView, path: '/member-bulk', meta: { title: 'Bulk members', description: 'Filter and sort memberships, bulk set tier or status, and import members from a CSV.' } },
   { key: 'past-due-members', Component: PastDueMembersView, path: '/past-due-members', meta: { title: 'Past due members', description: 'Members whose renewal payment failed, with retry and end controls.' } },
   { key: 'pricingPreview', Component: PricingPreviewView, path: '/pricing-preview', meta: { title: 'Pricing preview', description: 'What a customer would pay for a cart, using the real checkout calculation.' } },
   { key: 'wholesale', Component: WholesaleView, path: '/wholesale', meta: { title: 'Wholesale', description: 'Approve wholesale applications and tag customers.' } },

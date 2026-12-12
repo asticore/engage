@@ -13,14 +13,46 @@ import type { AccountUser } from './session'
 
 export const EVENTS_SLUG = 'events'
 
-/** The Members setting "Account area shows events only". Off on any read failure, so a fault never hides the full account area. */
-export const accountEventsOnly = async (): Promise<boolean> => {
+export type KeyDocument = { id: string; title: string; description: string; href: string; fileName: string }
+
+export type PortalSettings = { eventsOnly: boolean; documents: KeyDocument[] }
+
+const NONE: PortalSettings = { eventsOnly: false, documents: [] }
+
+/**
+ * The Members settings the account area reads: "Account area shows events only" and the Key documents list. Any read
+ * failure gives the defaults (full account area, no documents) so a fault never hides pages.
+ */
+export const portalSettings = async (): Promise<PortalSettings> => {
   try {
     const { getEngine } = await import('@/lib/engine')
-    const doc = (await (await getEngine()).findGlobal({ slug: 'member-settings', depth: 0, overrideAccess: true })) as { accountEventsOnly?: boolean | null } | null
-    return doc?.accountEventsOnly === true
+    const doc = (await (await getEngine()).findGlobal({ slug: 'member-settings', depth: 1, overrideAccess: true })) as {
+      accountEventsOnly?: boolean | null
+      keyDocuments?: Array<{ id?: string; title?: string | null; description?: string | null; url?: string | null; file?: { url?: string | null; filename?: string | null } | number | null }> | null
+    } | null
+    const documents: KeyDocument[] = []
+    for (const [i, row] of (doc?.keyDocuments ?? []).entries()) {
+      const file = row.file && typeof row.file === 'object' ? row.file : null
+      const href = (file?.url ?? '') || (row.url ?? '')
+      if (!row.title || !/^(https?:\/\/|\/)/i.test(href)) continue
+      documents.push({ id: row.id ?? String(i), title: row.title, description: row.description ?? '', href, fileName: file?.filename ?? '' })
+    }
+    return { eventsOnly: doc?.accountEventsOnly === true, documents }
   } catch {
-    return false
+    return NONE
+  }
+}
+
+/** The Members setting "Account area shows events only". */
+export const accountEventsOnly = async (): Promise<boolean> => (await portalSettings()).eventsOnly
+
+/** Who is looking, for the visibility rules (signed-in accounts, roles, membership levels). Null viewer user means signed out. */
+export const memberViewer = async (): Promise<{ user: AccountUser | null; getEngine: () => Promise<never> }> => {
+  const { accountContext } = await import('./session')
+  const context = await accountContext().catch((): null => null)
+  return {
+    user: context?.user ?? null,
+    getEngine: async () => (await (await import('@/lib/engine')).getEngine()) as never,
   }
 }
 

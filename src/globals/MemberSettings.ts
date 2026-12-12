@@ -32,6 +32,29 @@ export const MemberSettings: GlobalConfig = {
     update: isAdmin,
   },
   fields: [
+    // Key documents page in the account area (/account/documents). Table eg_member_settings_key_documents, see
+    // src/migrations/20270412_100000_member_portal_documents.ts.
+    {
+      name: 'keyDocuments',
+      type: 'array',
+      labels: { singular: 'Document', plural: 'Key documents' },
+      admin: {
+        description: 'Shown to signed-in members on the Key documents page of their account. Upload a file or paste a link. Leave the list empty to hide the page.',
+        initCollapsed: false,
+      },
+      fields: [
+        { name: 'title', type: 'text', required: true },
+        { name: 'description', type: 'textarea' },
+        { name: 'file', type: 'upload', relationTo: 'media', admin: { description: 'Upload a PDF or other file.' } },
+        {
+          name: 'url',
+          type: 'text',
+          label: 'Or a link',
+          validate: (value: unknown) => !value || /^https?:\/\//i.test(String(value).trim()) || 'Use an http or https address.',
+          admin: { description: 'Used when no file is uploaded.' },
+        },
+      ],
+    },
     // Member event portal. Column account_events_only, see src/migrations/20270411_100000_member_event_portal.ts.
     // Lives here because the Security table is out of columns.
     {
