@@ -991,6 +991,13 @@ const ConditionControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSty
         options={[{ label: 'Any', value: 'any' }, { label: 'Has items', value: 'full' }, { label: 'Is empty', value: 'empty' }]}
         applied={value.showCart !== undefined} onReset={() => set({ showCart: undefined })} onChange={(v) => set({ showCart: v === 'full' || v === 'empty' ? v : undefined })}
       />
+      <TextRow
+        label="Membership levels"
+        value={value.showTiers}
+        placeholder="gold, silver"
+        help="Comma list of membership level slugs. Shown only to signed-in members on one of them; use none for a signed-in account with no level. Read in the browser, so the page source still holds the content: use page Visibility for content that must stay private."
+        onChange={(v) => set({ showTiers: v ? v.slice(0, 120) : undefined })}
+      />
       <SelectRow
         label="Customer orders"
         value={value.showOrdered || 'any'}

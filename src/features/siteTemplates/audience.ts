@@ -18,6 +18,24 @@ export const currentAudience = cache(async (): Promise<'members' | 'guests'> => 
   }
 })
 
+/**
+ * The slug of the signed-in member's current membership level, `none` for a guest or a member without one. Read once
+ * per request, and only when a template condition names a level. Fails closed to `none`.
+ */
+export const currentMembershipTier = cache(async (): Promise<string> => {
+  try {
+    const { accountContext } = await import('@/features/accounts/session')
+    const { user } = await accountContext()
+    if (!user || user.id === undefined || user.id === null) return 'none'
+    const [{ resolveEntitlement }, { getEngine }] = await Promise.all([import('@/features/members/entitlement'), import('@/lib/engine')])
+    const entitlement = await resolveEntitlement((await getEngine()) as never, user.id as never)
+    const slug = entitlement.tier?.slug
+    return entitlement.rank > 0 && typeof slug === 'string' && slug ? slug : 'none'
+  } catch {
+    return 'none'
+  }
+})
+
 /** The address a page answers at (`/` for the homepage), as the public layout builds it. */
 const addressOf = (entry: { page: { isHomepage?: boolean | null }; path: string[] }): string => (entry.page.isHomepage ? '/' : `/${entry.path.join('/')}`)
 

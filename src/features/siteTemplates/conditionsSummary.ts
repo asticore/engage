@@ -7,6 +7,7 @@ export const CONDITION_KINDS = [
   { param: 'path', label: 'Page path', hint: 'eg /about' },
   { param: 'page', label: 'Pages', hint: 'pick from the page list' },
   { param: 'audience', label: 'Audience', hint: 'members, guests or everyone' },
+  { param: 'membershipTier', label: 'Membership level', hint: 'level slug, eg gold; several with commas; none = not a member' },
   { param: 'productCategory', label: 'Product category', hint: 'category name' },
   { param: 'productType', label: 'Product type', hint: 'eg simple' },
   { param: 'eventType', label: 'Event type', hint: 'eg paid' },

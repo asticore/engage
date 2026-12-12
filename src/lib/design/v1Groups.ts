@@ -258,6 +258,7 @@ export const V1_GROUP_OF = {
   showCountry: 'visibility',
   showCart: 'visibility',
   showOrdered: 'visibility',
+  showTiers: 'visibility',
   hideOnMobile: 'visibility',
   hideOnDesktop: 'visibility',
   customClass: 'meta',

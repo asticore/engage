@@ -51,7 +51,11 @@ export const SignInForm: React.FC<{
   usernameSignIn?: boolean
   /** The spam challenge, when Form settings require it on sign-in. */
   captcha?: React.ReactNode
-}> = ({ next, justReset, initialPendingToken, passwordless, phoneSignIn, passkey, usernameSignIn, place = 'account', passwordOpen = true, captcha }) => {
+  /** Members setting "Allow registration" is off: no Create account link. */
+  hideRegister?: boolean
+  /** Members setting "Allow password reset" is off: no Forgot password link. */
+  hideReset?: boolean
+}> = ({ next, justReset, initialPendingToken, passwordless, phoneSignIn, passkey, usernameSignIn, place = 'account', passwordOpen = true, captcha, hideRegister = false, hideReset = false }) => {
   const [state, action] = useActionState<ActionState, FormData>(signInAction, IDLE)
   const [passkeyPending, setPasskeyPending] = React.useState('')
   const tx = usePortalText()
@@ -92,18 +96,22 @@ export const SignInForm: React.FC<{
           <PasskeySignInButton next={next} onTwoFactor={setPasskeyPending} />
         </>
       )}
-      <div className="account-link-row">
-        <Link href="/account/register">{tx('auth.createAccount')}</Link>
-        <Link href="/account/forgot-password">{tx('auth.forgotPasswordLink')}</Link>
-      </div>
+      {(!hideRegister || !hideReset) && (
+        <div className="account-link-row">
+          {!hideRegister && <Link href="/account/register">{tx('auth.createAccount')}</Link>}
+          {!hideReset && <Link href="/account/forgot-password">{tx('auth.forgotPasswordLink')}</Link>}
+        </div>
+      )}
     </form>
     )}
     {!passwordOpen && passkey && (
       <>
         <PasskeySignInButton next={next} onTwoFactor={setPasskeyPending} />
-        <div className="account-link-row">
-          <Link href="/account/register">{tx('auth.createAccount')}</Link>
-        </div>
+        {!hideRegister && (
+          <div className="account-link-row">
+            <Link href="/account/register">{tx('auth.createAccount')}</Link>
+          </div>
+        )}
       </>
     )}
     {state.status === 'error' && state.code === 'verify-first' && <ResendVerificationForm />}
