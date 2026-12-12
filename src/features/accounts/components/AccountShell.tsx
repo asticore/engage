@@ -88,7 +88,7 @@ export const AccountShell = async ({
     </PortalTextProvider>
   )
   // A Member account screens template (Templates) wraps every signed-in account screen; without one the built-in frame shows.
-  return renderWithTemplate({ kind: 'account', ctx: { path: '/account' }, content: body })
+  return renderWithTemplate({ kind: 'account', ctx: { path: '/account' }, content: body, screen: 'gate' })
 }
 
 /** Sign in, register, forgotten password, reset - no navigation to show yet. */
@@ -109,5 +109,5 @@ export const AuthShell: React.FC<{ title: string; intro?: string; children: Reac
       </div>
     </PortalTextProvider>
   )
-  return renderWithTemplate({ kind: 'account-auth', ctx: { path: '/account/sign-in' }, content: body })
+  return renderWithTemplate({ kind: 'account-auth', ctx: { path: '/account/sign-in' }, content: body, screen: 'gate' })
 }

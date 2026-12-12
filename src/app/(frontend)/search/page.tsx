@@ -290,5 +290,5 @@ export default async function SearchPage({
       )}
     </div>
   )
-  return renderWithTemplate({ kind: 'search-results', ctx: { path: '/search' }, content: body })
+  return renderWithTemplate({ kind: 'search-results', ctx: { path: '/search' }, content: body, screen: 'gate' })
 }
