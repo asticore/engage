@@ -6,7 +6,7 @@ import { DocumentsScreen, accountMetadata } from '@/features/accounts'
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  return accountMetadata('Key documents')
+  return accountMetadata('Helpful documents')
 }
 
 export default async function AccountDocumentsRoute() {

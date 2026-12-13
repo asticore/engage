@@ -13,31 +13,54 @@ import type { AccountUser } from './session'
 
 export const EVENTS_SLUG = 'events'
 
-export type KeyDocument = { id: string; title: string; description: string; href: string; fileName: string }
+export type KeyDocument = { id: string; title: string; description: string; href: string; fileName: string; category: string }
+export type Newsletter = { id: string; title: string; issue: string; description: string; href: string; fileName: string }
+export type CommunityBusiness = { id: string; name: string; category: string; description: string; website: string; phone: string; email: string; address: string }
 
-export type PortalSettings = { eventsOnly: boolean; documents: KeyDocument[] }
+export type PortalSettings = { eventsOnly: boolean; documents: KeyDocument[]; newsletters: Newsletter[]; businesses: CommunityBusiness[] }
 
-const NONE: PortalSettings = { eventsOnly: false, documents: [] }
+const NONE: PortalSettings = { eventsOnly: false, documents: [], newsletters: [], businesses: [] }
+
+type FileRef = { url?: string | null; filename?: string | null } | number | null | undefined
+const fileOf = (file: FileRef): { url?: string | null; filename?: string | null } | null => (file && typeof file === 'object' ? file : null)
+const linkOf = (file: FileRef, url: string | null | undefined): string => (fileOf(file)?.url ?? '') || (url ?? '')
+const isLink = (href: string): boolean => /^(https?:\/\/|\/)/i.test(href)
+const web = (value: string | null | undefined): string => (value && /^https?:\/\//i.test(value.trim()) ? value.trim() : '')
 
 /**
- * The Members settings the account area reads: "Account area shows events only" and the Key documents list. Any read
- * failure gives the defaults (full account area, no documents) so a fault never hides pages.
+ * The Members settings the account area reads: "Account area shows events only" and the Helpful documents, Old newsletters
+ * and Community businesses lists. Any read failure gives the defaults (full account area, no lists) so a fault never hides pages.
  */
 export const portalSettings = async (): Promise<PortalSettings> => {
   try {
     const { getEngine } = await import('@/lib/engine')
     const doc = (await (await getEngine()).findGlobal({ slug: 'member-settings', depth: 1, overrideAccess: true })) as {
       accountEventsOnly?: boolean | null
-      keyDocuments?: Array<{ id?: string; title?: string | null; description?: string | null; url?: string | null; file?: { url?: string | null; filename?: string | null } | number | null }> | null
+      keyDocuments?: Array<{ id?: string; title?: string | null; category?: string | null; description?: string | null; url?: string | null; file?: FileRef }> | null
+      newsletters?: Array<{ id?: string; title?: string | null; issueDate?: string | null; description?: string | null; url?: string | null; file?: FileRef }> | null
+      businesses?: Array<{ id?: string; name?: string | null; category?: string | null; description?: string | null; website?: string | null; phone?: string | null; email?: string | null; address?: string | null }> | null
     } | null
     const documents: KeyDocument[] = []
     for (const [i, row] of (doc?.keyDocuments ?? []).entries()) {
-      const file = row.file && typeof row.file === 'object' ? row.file : null
-      const href = (file?.url ?? '') || (row.url ?? '')
-      if (!row.title || !/^(https?:\/\/|\/)/i.test(href)) continue
-      documents.push({ id: row.id ?? String(i), title: row.title, description: row.description ?? '', href, fileName: file?.filename ?? '' })
+      const href = linkOf(row.file, row.url)
+      if (!row.title || !isLink(href)) continue
+      documents.push({ id: row.id ?? String(i), title: row.title, description: row.description ?? '', href, fileName: fileOf(row.file)?.filename ?? '', category: row.category?.trim() ?? '' })
     }
-    return { eventsOnly: doc?.accountEventsOnly === true, documents }
+    const newsletters: Newsletter[] = []
+    for (const [i, row] of (doc?.newsletters ?? []).entries()) {
+      const href = linkOf(row.file, row.url)
+      if (!row.title || !isLink(href)) continue
+      newsletters.push({ id: row.id ?? String(i), title: row.title, issue: row.issueDate?.trim() ?? '', description: row.description ?? '', href, fileName: fileOf(row.file)?.filename ?? '' })
+    }
+    const businesses: CommunityBusiness[] = []
+    for (const [i, row] of (doc?.businesses ?? []).entries()) {
+      if (!row.name) continue
+      businesses.push({
+        id: row.id ?? String(i), name: row.name, category: row.category?.trim() ?? '', description: row.description ?? '',
+        website: web(row.website), phone: row.phone?.trim() ?? '', email: row.email?.trim() ?? '', address: row.address?.trim() ?? '',
+      })
+    }
+    return { eventsOnly: doc?.accountEventsOnly === true, documents, newsletters, businesses }
   } catch {
     return NONE
   }

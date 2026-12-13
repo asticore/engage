@@ -33,16 +33,16 @@ export type ProvisionOptions = {
 }
 
 /**
- * Events keep a foreign key to products (the ticket product), so the event tables cannot be written while the product tables
- * do not exist: every create fails with "no such table: main.eg_products". The shop tables are created with the events tables
- * (tables only; the Shop section stays off).
+ * Events (the ticket product) and Forms (the paid-form product) keep a foreign key to products, so their tables cannot be
+ * written while the product tables do not exist: every create fails with "no such table: main.eg_products". The shop tables
+ * are created with them (tables only; the Shop section stays off).
  */
-export const FEATURE_TABLE_DEPENDENCIES: Partial<Record<FeatureKey, FeatureKey[]>> = { events: ['ecommerce'] }
+export const FEATURE_TABLE_DEPENDENCIES: Partial<Record<FeatureKey, FeatureKey[]>> = { events: ['ecommerce'], forms: ['ecommerce'] }
 
-/** True when Events tables exist but the product tables they point at were never created. */
+/** True when Events or Forms tables exist but the product tables they point at were never created. */
 export async function eventsMissingProductTables(db: D1Database): Promise<boolean> {
   const states = await readFeatureTableStates(db)
-  return states.events !== 'deferred' && states.ecommerce === 'deferred'
+  return (states.events !== 'deferred' || states.forms !== 'deferred') && states.ecommerce === 'deferred'
 }
 
 /** Creates the product tables for a site whose Events tables were made without them. */

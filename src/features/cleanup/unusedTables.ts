@@ -39,8 +39,8 @@ export type UnusedTablesReport = {
   sizeNote: string
 }
 
-/** Events keep a foreign key to products, so while Events is on the product tables count as in use too. */
-const effectiveFlags = (flags: FeatureFlags): FeatureFlags => (flags.events ? { ...flags, ecommerce: true } : flags)
+/** Events and Forms keep a foreign key to products, so while either is on the product tables count as in use too. */
+const effectiveFlags = (flags: FeatureFlags): FeatureFlags => (flags.events || flags.forms ? { ...flags, ecommerce: true } : flags)
 
 /** Why a table cannot be touched, or null when it can. Never throws. */
 export function refusalFor(table: string, existing: string[], rawFlags: FeatureFlags): string | null {

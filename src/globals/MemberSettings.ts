@@ -37,13 +37,14 @@ export const MemberSettings: GlobalConfig = {
     {
       name: 'keyDocuments',
       type: 'array',
-      labels: { singular: 'Document', plural: 'Key documents' },
+      labels: { singular: 'Document', plural: 'Helpful documents' },
       admin: {
-        description: 'Shown to signed-in members on the Key documents page of their account. Upload a file or paste a link. Leave the list empty to hide the page.',
+        description: 'Shown to signed-in members on the Helpful documents page of their account (legislation, presentations, the constitution and similar). Upload a file or paste a link. Documents with the same group are listed together. Leave the list empty to hide the page.',
         initCollapsed: false,
       },
       fields: [
         { name: 'title', type: 'text', required: true },
+        { name: 'category', type: 'text', label: 'Group', admin: { description: 'For example Legislation, Presentations or Constitution. Documents with the same group are listed together.' } },
         { name: 'description', type: 'textarea' },
         { name: 'file', type: 'upload', relationTo: 'media', admin: { description: 'Upload a PDF or other file.' } },
         {
@@ -53,6 +54,52 @@ export const MemberSettings: GlobalConfig = {
           validate: (value: unknown) => !value || /^https?:\/\//i.test(String(value).trim()) || 'Use an http or https address.',
           admin: { description: 'Used when no file is uploaded.' },
         },
+      ],
+    },
+    // Newsletter archive page (/account/newsletters) and Community businesses page (/account/businesses). Tables
+    // eg_member_settings_newsletters and eg_member_settings_businesses, see src/migrations/20270414_100000_member_portal_archive_pages.ts.
+    {
+      name: 'newsletters',
+      type: 'array',
+      labels: { singular: 'Newsletter', plural: 'Old newsletters' },
+      admin: {
+        description: 'Shown to signed-in members on the Newsletters page of their account, in the order listed (put the newest first). Upload a file or paste a link. Leave the list empty to hide the page.',
+        initCollapsed: true,
+      },
+      fields: [
+        { name: 'title', type: 'text', required: true },
+        { name: 'issueDate', type: 'text', label: 'Issue', admin: { description: 'For example March 2026 or Spring 2025.' } },
+        { name: 'description', type: 'textarea' },
+        { name: 'file', type: 'upload', relationTo: 'media', admin: { description: 'Upload a PDF or other file.' } },
+        {
+          name: 'url',
+          type: 'text',
+          label: 'Or a link',
+          validate: (value: unknown) => !value || /^https?:\/\//i.test(String(value).trim()) || 'Use an http or https address.',
+          admin: { description: 'Used when no file is uploaded.' },
+        },
+      ],
+    },
+    {
+      name: 'businesses',
+      type: 'array',
+      labels: { singular: 'Business', plural: 'Community businesses' },
+      admin: {
+        description: 'Shown to signed-in members on the Community businesses page of their account. Leave the list empty to hide the page.',
+        initCollapsed: true,
+      },
+      fields: [
+        { name: 'name', type: 'text', required: true },
+        { name: 'category', type: 'text', admin: { description: 'For example Food, Legal or Building. Businesses with the same category are listed together.' } },
+        { name: 'description', type: 'textarea' },
+        {
+          name: 'website',
+          type: 'text',
+          validate: (value: unknown) => !value || /^https?:\/\//i.test(String(value).trim()) || 'Use an http or https address.',
+        },
+        { name: 'phone', type: 'text' },
+        { name: 'email', type: 'text' },
+        { name: 'address', type: 'text' },
       ],
     },
     // Member event portal. Column account_events_only, see src/migrations/20270411_100000_member_event_portal.ts.

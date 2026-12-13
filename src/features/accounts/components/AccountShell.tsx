@@ -86,7 +86,9 @@ export const AccountShell = async ({
     ? [...LINKS.slice(0, -1), { href: '/account/organizations', key: 'nav.organizations' as const }, LINKS[LINKS.length - 1]]
     : LINKS
   const links = entries.map((entry) => ({ href: entry.href, label: entry.key ? tx(entry.key) : 'Events' }))
-  if (portal.documents.length > 0) links.push({ href: '/account/documents', label: 'Key documents' })
+  if (portal.documents.length > 0) links.push({ href: '/account/documents', label: 'Helpful documents' })
+  if (portal.newsletters.length > 0) links.push({ href: '/account/newsletters', label: 'Newsletters' })
+  if (portal.businesses.length > 0) links.push({ href: '/account/businesses', label: 'Community businesses' })
   const { hasTemplate, hasMenu } = await accountTemplateState()
   const searchScreens = links.map((link) => ({ ...link, keywords: SCREEN_KEYWORDS[link.href] }))
   const searchSettings = (onlyEvents ? [] : SETTINGS_FIELDS).map((field) => ({ href: field.href, label: tx(field.key), keywords: field.keywords }))

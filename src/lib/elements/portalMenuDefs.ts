@@ -43,7 +43,9 @@ export const PORTAL_MENU_ELEMENTS: ElementDef[] = [
       items: [
         { label: 'Overview', href: '/account' },
         { label: 'Events', href: '/account/events' },
-        { label: 'Key documents', href: '/account/documents' },
+        { label: 'Helpful documents', href: '/account/documents' },
+        { label: 'Newsletters', href: '/account/newsletters' },
+        { label: 'Community businesses', href: '/account/businesses' },
         { label: 'Profile', href: '/account/profile' },
       ],
     }),
