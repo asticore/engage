@@ -1,0 +1,117 @@
+{
+  "name": "asticore-engage",
+  "version": "1.5.20",
+  "description": "Asticore Engage - the Grace & Gatsby website and content portal, running on Next.js and Cloudflare Workers with D1 and R2.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "bundle:size": "node scripts/bundle-size.mjs",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "deploy:full": "pnpm run deploy:database && pnpm run deploy:app && pnpm run deploy:secrets && pnpm run deploy:migrate && pnpm run deploy:seed",
+    "deploy:app": "opennextjs-cloudflare build --env=$CLOUDFLARE_ENV && opennextjs-cloudflare deploy --env=$CLOUDFLARE_ENV",
+    "deploy:secrets": "if [ -n \"$INTERNAL_ROUTE_KEY\" ]; then printf %s \"$INTERNAL_ROUTE_KEY\" | wrangler secret put INTERNAL_ROUTE_KEY --env=$CLOUDFLARE_ENV || echo 'Could not copy INTERNAL_ROUTE_KEY to the Worker (non-fatal) - add it under Variables and Secrets.'; else echo 'INTERNAL_ROUTE_KEY not set for this build, skipping.'; fi",
+    "deploy:migrate": "curl -sf -X POST ${SITE_URL:-https://gracengatsby.com}/api/internal-migrate -H \"x-seed-key: ${INTERNAL_ROUTE_KEY}\" || echo 'Schema call failed (non-fatal) - check /api/internal-migrate manually.'",
+    "deploy:seed": "curl -sf -X POST ${SITE_URL:-https://gracengatsby.com}/api/internal-seed -H \"x-seed-key: ${INTERNAL_ROUTE_KEY}\" || echo 'Seed call failed (non-fatal) - check /api/internal-seed manually.'",
+    "deploy:database": "wrangler d1 execute D1 --command 'PRAGMA optimize' --env=$CLOUDFLARE_ENV --remote",
+    "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev --webpack",
+    "devsafe": "rm -rf .next && rm -rf .open-next && cross-env NODE_OPTIONS=--no-deprecation next dev --webpack",
+    "generate:types": "pnpm run generate:types:cloudflare",
+    "generate:types:cloudflare": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "ii": "pnpm install --ignore-workspace",
+    "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview --env=$CLOUDFLARE_ENV",
+    "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
+    "test": "pnpm run test:int && pnpm run test:e2e",
+    "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
+    "pretest:int": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/checkDevD1.mts",
+    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
+    "check:dev-d1": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/checkDevD1.mts",
+    "setup:cloudflare": "node scripts/setup-cloudflare.mjs",
+    "prepare:engine-tables": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/prepareEngineTables.mts",
+    "db:local": "pnpm run prepare:engine-tables && pnpm run migrate:standalone",
+    "migrate:standalone": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/runMigrationsStandalone.mts"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@opennextjs/cloudflare": "~1.20.20",
+    "@stripe/react-stripe-js": "^6.9.0",
+    "@stripe/stripe-js": "^9.15.0",
+    "@xmldom/xmldom": "^0.9.12",
+    "cross-env": "10.1.0",
+    "drizzle-orm": "0.45.2",
+    "fflate": "^0.8.3",
+    "graphql": "^16.8.1",
+    "next": "16.4.6",
+    "qrcode-generator": "1.4.4",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "stripe": "^22.6.1",
+    "to-snake-case": "1.0.0",
+    "xml-crypto": "^6.4.0",
+    "xpath": "^0.0.36"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.12.3",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "@types/to-snake-case": "1.0.0",
+    "@vitejs/plugin-react": "4.5.2",
+    "axe-core": "4.14.0",
+    "dotenv": "16.4.7",
+    "eslint": "^9.16.0",
+    "eslint-config-next": "16.2.7",
+    "jsdom": "28.0.0",
+    "prettier": "^3.4.2",
+    "tsx": "4.23.13",
+    "typescript": "6.0.3",
+    "vite-tsconfig-paths": "6.1.1",
+    "vitest": "4.1.12",
+    "wrangler": "4.171.0"
+  },
+  "engines": {
+    "node": ">=24.15.0",
+    "pnpm": "^9 || ^10 || ^11"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "sharp",
+      "esbuild",
+      "unrs-resolver"
+    ]
+  },
+  "cloudflare": {
+    "bindings": {
+      "ENGAGE_SECRET": {
+        "description": "Signs sessions and encrypts secret settings fields. Generate a random string using `openssl rand -hex 32`."
+      },
+      "INTERNAL_ROUTE_KEY": {
+        "description": "Guards the internal maintenance routes (migrate/seed/backup). Generate with `openssl rand -hex 32`."
+      },
+      "SITE_URL": {
+        "description": "Public site URL, e.g. https://your-domain.example. Used for sitemap.xml, robots.txt and canonical/OG URLs."
+      },
+      "STRIPE_SECRET_KEY": {
+        "description": "Stripe secret key. Leave unset to deploy with the Shop feature off."
+      },
+      "STRIPE_PUBLISHABLE_KEY": {
+        "description": "Stripe publishable key. Leave unset to deploy with the Shop feature off."
+      },
+      "STRIPE_WEBHOOK_SECRET": {
+        "description": "Stripe webhook signing secret. Leave unset to deploy with the Shop feature off."
+      },
+      "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY": {
+        "description": "Same value as STRIPE_PUBLISHABLE_KEY, exposed to the browser. Leave unset to deploy with the Shop feature off."
+      },
+      "ENGAGE_LOG_LEVEL": {
+        "description": "Optional: debug | info | warn | error. Defaults to info in production."
+      }
+    }
+  }
+}
