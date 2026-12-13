@@ -2,6 +2,10 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.20
+
+- **Homepage fix.** After an admin saved the homepage, the front page could stop loading (Cloudflare error 1101). A record that pointed at itself, such as an editor recorded as their own last editor, made the page wait on itself. Related records are now followed only to the depth asked for, so it finishes.
+
 ## 1.5.19
 
 - **Examples library.** The built-in engage-examples library now loads on every site. It had grown past the size limits and showed nothing, so the visual editor's Suggested examples were empty. Items made for template types a site does not know yet are skipped instead of failing the library.
