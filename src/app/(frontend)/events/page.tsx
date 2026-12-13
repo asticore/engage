@@ -113,5 +113,5 @@ export default async function EventsPage() {
       )}
     </div>
   )
-  return renderWithTemplate({ kind: 'archive-event', ctx: { path: '/events' }, content: body })
+  return renderWithTemplate({ kind: 'archive-event', ctx: { path: '/events' }, content: body, replaceContent: true })
 }

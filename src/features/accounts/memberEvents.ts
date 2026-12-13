@@ -43,6 +43,27 @@ export const portalSettings = async (): Promise<PortalSettings> => {
   }
 }
 
+/**
+ * Whether this member may submit events. Members settings "Tiers that can submit events" empty: every signed-in member.
+ * Otherwise admins and members on one of the listed tiers. Any read failure keeps the default (everyone), so a fault never locks
+ * the form for people who were allowed to use it.
+ */
+export const canSubmitEvents = async (engine: Engine, user: AccountUser): Promise<boolean> => {
+  try {
+    const doc = (await engine.findGlobal({ slug: 'member-settings', depth: 0, overrideAccess: true })) as { submitEventsTiers?: string | null } | null
+    const tiers = (doc?.submitEventsTiers ?? '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)
+    if (tiers.length === 0) return true
+    const roles = Array.isArray((user as { roles?: unknown }).roles) ? ((user as { roles?: string[] }).roles ?? []) : []
+    if (roles.includes('admin')) return true
+    const { resolveEntitlement } = await import('@/features/members/entitlement')
+    const entitlement = await resolveEntitlement(engine as never, user.id)
+    const slug = entitlement.tier?.slug
+    return entitlement.rank > 0 && typeof slug === 'string' && tiers.includes(slug.toLowerCase())
+  } catch {
+    return true
+  }
+}
+
 /** The Members setting "Account area shows events only". */
 export const accountEventsOnly = async (): Promise<boolean> => (await portalSettings()).eventsOnly
 
@@ -142,6 +163,7 @@ const slugOf = (title: string): string => {
 }
 
 export const createMemberEvent = async (engine: Engine, user: AccountUser, input: MemberEventInput, timeZone = 'UTC'): Promise<MemberEventOutcome> => {
+  if (!(await canSubmitEvents(engine, user))) return { ok: false, message: 'Submitting events is limited to community leaders. Contact the QJBD if you should have access.' }
   const problem = memberEventProblem(input, timeZone)
   if (problem) return { ok: false, message: problem }
   const pending = await engine

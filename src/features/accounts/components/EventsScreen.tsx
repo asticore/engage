@@ -7,7 +7,7 @@ import { formatDateTime } from '@/features/site/format'
 
 import { excludeProtected } from '@/features/visibility/excludeProtected'
 
-import { eventsForMember, memberViewer, type MemberEvent } from '../memberEvents'
+import { canSubmitEvents, eventsForMember, memberViewer, type MemberEvent } from '../memberEvents'
 import { requireCustomer } from '../guards'
 import { MemberEventForm } from './AccountForms'
 import { SubmitEventDialog } from './SubmitEventDialog'
@@ -72,6 +72,7 @@ type Cell = { id: string; title: string; href: string | null; pending: boolean }
 
 export const EventsScreen: React.FC<{ month?: string }> = async ({ month }) => {
   const { engine, user } = await requireCustomer('/account/events')
+  const maySubmit = await canSubmitEvents(engine, user)
   const details = await loadSiteDetails()
   const timeZone = details.timezone
   const today = dayKey(new Date().toISOString(), timeZone)
@@ -163,11 +164,13 @@ export const EventsScreen: React.FC<{ month?: string }> = async ({ month }) => {
         )}
       </section>
 
-      <section className="account-section">
-        <SubmitEventDialog>
-          <MemberEventForm />
-        </SubmitEventDialog>
-      </section>
+      {maySubmit ? (
+        <section className="account-section">
+          <SubmitEventDialog>
+            <MemberEventForm />
+          </SubmitEventDialog>
+        </section>
+      ) : null}
 
       <section className="account-section">
         <h2>Your submitted events</h2>
