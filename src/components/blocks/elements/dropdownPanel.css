@@ -16,3 +16,7 @@
 .eg-dd__close { position: absolute; top: .6rem; right: .8rem; border: 0; background: none; font-size: 1.8rem; line-height: 1; cursor: pointer; color: inherit; }
 .eg-dd__panel a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .eg-dd__panel { transition: none; } }
+
+.eg-dd__panel--modal { position: fixed; top: 50%; left: 50%; z-index: 81; max-height: 90vh; overflow-y: auto; border-radius: 12px; padding-top: 3rem; transform: translate(-50%, -46%); opacity: 0; transition: transform .2s ease, opacity .2s ease; }
+.eg-dd--open .eg-dd__panel--modal { transform: translate(-50%, -50%); opacity: 1; }
+.eg-dd__panel[aria-hidden='true'].eg-dd__panel--modal { visibility: hidden; }

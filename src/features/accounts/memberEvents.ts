@@ -15,9 +15,20 @@ export const EVENTS_SLUG = 'events'
 
 export type KeyDocument = { id: string; title: string; description: string; href: string; fileName: string }
 
-export type PortalSettings = { eventsOnly: boolean; documents: KeyDocument[] }
+export type ExtraLink = { href: string; label: string }
 
-const NONE: PortalSettings = { eventsOnly: false, documents: [] }
+export type PortalSettings = { eventsOnly: boolean; documents: KeyDocument[]; extraLinks: ExtraLink[] }
+
+const NONE: PortalSettings = { eventsOnly: false, documents: [], extraLinks: [] }
+
+/** "Label | /path" lines to tabs. Only same-site paths count; anything else is skipped. */
+export const parseMenuLinks = (text: string | null | undefined): ExtraLink[] =>
+  (text ?? '')
+    .split(/\r?\n/)
+    .map((line) => line.split('|').map((part) => part.trim()))
+    .filter(([label, href]) => Boolean(label) && Boolean(href) && href.startsWith('/') && !href.startsWith('//') && !/[\s\\]/.test(href))
+    .slice(0, 12)
+    .map(([label, href]) => ({ label, href }))
 
 /**
  * The Members settings the account area reads: "Account area shows events only" and the Key documents list. Any read
@@ -28,6 +39,7 @@ export const portalSettings = async (): Promise<PortalSettings> => {
     const { getEngine } = await import('@/lib/engine')
     const doc = (await (await getEngine()).findGlobal({ slug: 'member-settings', depth: 1, overrideAccess: true })) as {
       accountEventsOnly?: boolean | null
+      accountMenuLinks?: string | null
       keyDocuments?: Array<{ id?: string; title?: string | null; description?: string | null; url?: string | null; file?: { url?: string | null; filename?: string | null } | number | null }> | null
     } | null
     const documents: KeyDocument[] = []
@@ -37,9 +49,30 @@ export const portalSettings = async (): Promise<PortalSettings> => {
       if (!row.title || !/^(https?:\/\/|\/)/i.test(href)) continue
       documents.push({ id: row.id ?? String(i), title: row.title, description: row.description ?? '', href, fileName: file?.filename ?? '' })
     }
-    return { eventsOnly: doc?.accountEventsOnly === true, documents }
+    return { eventsOnly: doc?.accountEventsOnly === true, documents, extraLinks: parseMenuLinks(doc?.accountMenuLinks) }
   } catch {
     return NONE
+  }
+}
+
+/**
+ * Whether this member may submit events. Members settings "Tiers that can submit events" empty: every signed-in member.
+ * Otherwise admins and members on one of the listed tiers. Any read failure keeps the default (everyone), so a fault never locks
+ * the form for people who were allowed to use it.
+ */
+export const canSubmitEvents = async (engine: Engine, user: AccountUser): Promise<boolean> => {
+  try {
+    const doc = (await engine.findGlobal({ slug: 'member-settings', depth: 0, overrideAccess: true })) as { submitEventsTiers?: string | null } | null
+    const tiers = (doc?.submitEventsTiers ?? '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean)
+    if (tiers.length === 0) return true
+    const roles = Array.isArray((user as { roles?: unknown }).roles) ? ((user as { roles?: string[] }).roles ?? []) : []
+    if (roles.includes('admin')) return true
+    const { resolveEntitlement } = await import('@/features/members/entitlement')
+    const entitlement = await resolveEntitlement(engine as never, user.id)
+    const slug = entitlement.tier?.slug
+    return entitlement.rank > 0 && typeof slug === 'string' && tiers.includes(slug.toLowerCase())
+  } catch {
+    return true
   }
 }
 
@@ -142,6 +175,7 @@ const slugOf = (title: string): string => {
 }
 
 export const createMemberEvent = async (engine: Engine, user: AccountUser, input: MemberEventInput, timeZone = 'UTC'): Promise<MemberEventOutcome> => {
+  if (!(await canSubmitEvents(engine, user))) return { ok: false, message: 'Submitting events is limited to community leaders. Contact the QJBD if you should have access.' }
   const problem = memberEventProblem(input, timeZone)
   if (problem) return { ok: false, message: problem }
   const pending = await engine

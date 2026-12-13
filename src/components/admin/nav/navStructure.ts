@@ -96,6 +96,7 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
     entities: [
       { slug: 'membership-tiers', type: 'collections' },
       { slug: 'memberships', type: 'collections' },
+      { slug: 'member-bulk', type: 'view', href: '/member-bulk', label: 'Bulk members' },
     ],
   },
   {

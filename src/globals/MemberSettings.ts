@@ -67,6 +67,27 @@ export const MemberSettings: GlobalConfig = {
           'On: signed-in members see only the Events page (submit an event, a calendar and their own submitted events). Orders, addresses, bookings, profile and the other account pages are turned off and send members to Events. Off by default.',
       },
     },
+    // Who can submit events from the account area. Column submit_events_tiers, see
+    // src/migrations/20270415_100000_submit_events_tiers.ts. Empty means every signed-in member.
+    {
+      name: 'submitEventsTiers',
+      type: 'text',
+      label: 'Tiers that can submit events',
+      admin: {
+        description:
+          'Tier slugs, separated by commas (for example community-leaders). Only members on one of these tiers, and admins, see Submit an event and can submit one. Leave empty to let every signed-in member submit.',
+      },
+    },
+    // Extra tabs in the account menu. Column account_menu_links, see src/migrations/20270415_100000_submit_events_tiers.ts.
+    {
+      name: 'accountMenuLinks',
+      type: 'textarea',
+      label: 'Extra account menu links',
+      admin: {
+        description:
+          'One link per line as Label | /page-address, for example Helpful documents | /member-documents. They are added as tabs after the built-in ones, so members reach pages you built (set those pages to Visible to signed-in accounts under Visibility).',
+      },
+    },
     // Sign-in screen options. Columns allow_registration and allow_password_reset, see
     // src/migrations/20270413_100000_member_auth_options.ts. Both on by default.
     {

@@ -87,6 +87,7 @@ export const AccountShell = async ({
     : LINKS
   const links = entries.map((entry) => ({ href: entry.href, label: entry.key ? tx(entry.key) : 'Events' }))
   if (portal.documents.length > 0) links.push({ href: '/account/documents', label: 'Key documents' })
+  for (const extra of portal.extraLinks) links.push({ href: extra.href, label: extra.label })
   const { hasTemplate, hasMenu } = await accountTemplateState()
   const searchScreens = links.map((link) => ({ ...link, keywords: SCREEN_KEYWORDS[link.href] }))
   const searchSettings = (onlyEvents ? [] : SETTINGS_FIELDS).map((field) => ({ href: field.href, label: tx(field.key), keywords: field.keywords }))
