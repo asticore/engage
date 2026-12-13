@@ -33,6 +33,8 @@ import { REQUEST_BUTTON_ELEMENTS } from './requestButtonDefs'
 import { BOOKING_ELEMENTS } from './bookingDefs'
 import { CUSTOM_ELEMENT_ELEMENTS } from './customElementDefs'
 import { EMBED_CODE_ELEMENTS } from './embedCodeDefs'
+import { DROPDOWN_PANEL_ELEMENTS } from './dropdownPanelDefs'
+import { PORTAL_MENU_ELEMENTS } from './portalMenuDefs'
 import { TEMPLATE_PART_ELEMENTS } from './templatePartDefs'
 import { COMING_SOON_ELEMENTS } from './comingSoonDefs'
 import { LEGACY_REPLACEMENT_ELEMENTS } from './legacyReplacementDefs'
@@ -257,6 +259,8 @@ ELEMENTS.push(...BOOKING_ELEMENTS)
 ELEMENTS.push(...EMBED_CODE_ELEMENTS)
 ELEMENTS.push(...CUSTOM_ELEMENT_ELEMENTS)
 ELEMENTS.push(...TEMPLATE_PART_ELEMENTS)
+ELEMENTS.push(...DROPDOWN_PANEL_ELEMENTS)
+ELEMENTS.push(...PORTAL_MENU_ELEMENTS)
 ELEMENTS.push(...UTILITY_ELEMENTS)
 ELEMENTS.push(...THREE_D_ELEMENTS)
 ELEMENTS.push(...COMING_SOON_ELEMENTS)

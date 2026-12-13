@@ -28,6 +28,7 @@ import { REQUEST_BUTTON_COMPONENTS } from './RequestButtonServer'
 import { BOOKING_WIDGET_COMPONENTS } from './BookingWidgetServer'
 import { CUSTOM_ELEMENT_COMPONENTS } from './CustomElementServer'
 import { EMBED_CODE_COMPONENTS } from './EmbedCodeServer'
+import { DROPDOWN_PANEL_COMPONENTS } from './DropdownPanelServer'
 import { TEMPLATE_PART_COMPONENTS } from './TemplatePartServer'
 import { COMING_SOON_COMPONENTS } from './ComingSoonServer'
 import { LEGACY_REPLACEMENT_COMPONENTS } from './LegacyReplacementServer'
@@ -431,6 +432,7 @@ const SITE_RENDERERS: Record<string, React.ComponentType<P>> = {
   ...EMBED_CODE_COMPONENTS,
   ...CUSTOM_ELEMENT_COMPONENTS,
   ...TEMPLATE_PART_COMPONENTS,
+  ...DROPDOWN_PANEL_COMPONENTS,
   ...COMING_SOON_COMPONENTS,
   ...LEGACY_REPLACEMENT_COMPONENTS,
 }
