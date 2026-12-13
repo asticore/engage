@@ -8,6 +8,7 @@ import {
   isStatus,
   parseMemberCsv,
   planImport,
+  planTierMove,
   SORT_KEYS,
   type ExistingMembership,
   type ListRow,
@@ -108,16 +109,26 @@ export async function POST(request: Request): Promise<Response> {
     if (ids.length === 0) return json({ error: 'Choose at least one membership.' }, 400)
     if (ids.length > MAX_BULK_MEMBERSHIPS) return json({ error: `Choose at most ${MAX_BULK_MEMBERSHIPS} at a time.` }, 400)
     let data: Record<string, unknown>
+    let skippedMoves: Array<{ id: number; reason: string }> = []
     if (body.action === 'setTier') {
       const tiers = await loadTiers(engine)
       const tier = tiers.find((t) => t.id === Number(body.tier))
       if (!tier) return json({ error: 'Choose a tier.' }, 400)
       data = { tier: tier.id }
+      const all: ExistingMembership[] = (await loadMemberships(engine)).map((m) => ({
+        id: num(m.id),
+        userId: num((m.user && typeof m.user === 'object' ? (m.user as { id?: unknown }).id : m.user) ?? 0),
+        tierId: num((m.tier && typeof m.tier === 'object' ? (m.tier as { id?: unknown }).id : m.tier) ?? 0),
+      }))
+      const moved = planTierMove(ids, all, tier.id)
+      ids.length = 0
+      ids.push(...moved.move)
+      skippedMoves = moved.skipped
     } else {
       if (!isStatus(body.status)) return json({ error: 'Choose a status.' }, 400)
       data = { status: body.status }
     }
-    const results: Array<{ id: number; ok: boolean; error?: string }> = []
+    const results: Array<{ id: number; ok: boolean; error?: string }> = skippedMoves.map((s) => ({ id: s.id, ok: false, error: s.reason }))
     for (const id of ids) {
       try {
         await engine.update({ collection: MEMBERSHIPS_SLUG, id, data, overrideAccess: true })

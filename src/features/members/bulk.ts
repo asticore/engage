@@ -160,3 +160,49 @@ export function filterSortMembers(rows: ListRow[], query: ListQuery): ListRow[] 
     return String(x).localeCompare(String(y), undefined, { sensitivity: 'base' }) * sign
   })
 }
+
+/** Quotes one CSV cell when it holds a comma, quote or line break. */
+export const csvCell = (value: unknown): string => {
+  const text = value == null ? '' : String(value)
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+}
+
+export const toCsv = (rows: unknown[][]): string => rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'
+
+/** The template members download: header plus one example row per tier (or a generic one). */
+export function memberTemplateCsv(tiers: TierLite[]): string {
+  const header = ['email', 'tier', 'status', 'started', 'renews']
+  const examples = (tiers.length ? tiers.slice(0, 3) : [{ id: 0, slug: 'gold', name: 'Gold' }]).map((t, i) => [`member${i + 1}@example.com`, t.slug, 'active', '2026-01-01', '2027-01-01'])
+  return toCsv([header, ...examples])
+}
+
+/** Counts of each plan action, for the summary above the plan. */
+export function summarizePlan(plan: Array<{ action: 'create' | 'update' | 'skip' }>): { create: number; update: number; skip: number } {
+  const out = { create: 0, update: 0, skip: 0 }
+  for (const p of plan) out[p.action]++
+  return out
+}
+
+/**
+ * From the chosen memberships, keeps those that can move to `tierId`. A member who already holds that tier on another
+ * membership is skipped (moving would make a duplicate); one already on it is skipped as unchanged.
+ */
+export function planTierMove(
+  ids: number[],
+  memberships: ExistingMembership[],
+  tierId: number,
+): { move: number[]; skipped: Array<{ id: number; reason: string }> } {
+  const byId = new Map(memberships.map((m) => [m.id, m]))
+  const held = new Set(memberships.filter((m) => m.tierId === tierId).map((m) => m.userId))
+  const move: number[] = []
+  const skipped: Array<{ id: number; reason: string }> = []
+  const claimed = new Set<number>()
+  for (const id of ids) {
+    const m = byId.get(id)
+    if (!m) skipped.push({ id, reason: 'Membership not found.' })
+    else if (m.tierId === tierId) skipped.push({ id, reason: 'Already on this tier.' })
+    else if (held.has(m.userId) || claimed.has(m.userId)) skipped.push({ id, reason: 'This member already has that tier.' })
+    else { claimed.add(m.userId); move.push(id) }
+  }
+  return { move, skipped }
+}
