@@ -42,6 +42,7 @@ export const DROPDOWN_PANEL_ELEMENTS: ElementDef[] = [
           { label: 'Dropdown under the button', value: 'dropdown' },
           { label: 'Off-canvas panel from the right', value: 'offcanvas-right' },
           { label: 'Off-canvas panel from the left', value: 'offcanvas-left' },
+          { label: 'Popup in the middle of the screen', value: 'modal' },
         ],
       },
       {

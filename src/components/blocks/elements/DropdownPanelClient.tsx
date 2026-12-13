@@ -44,7 +44,7 @@ export function DropdownPanelClient(props: {
   const root = useRef<HTMLDivElement | null>(null)
   const button = useRef<HTMLButtonElement | null>(null)
   const id = useId()
-  const canvas = props.mode === 'offcanvas-right' || props.mode === 'offcanvas-left'
+  const canvas = props.mode === 'offcanvas-right' || props.mode === 'offcanvas-left' || props.mode === 'modal'
 
   useEffect(() => {
     if (!open) return
