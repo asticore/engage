@@ -15,9 +15,20 @@ export const EVENTS_SLUG = 'events'
 
 export type KeyDocument = { id: string; title: string; description: string; href: string; fileName: string }
 
-export type PortalSettings = { eventsOnly: boolean; documents: KeyDocument[] }
+export type ExtraLink = { href: string; label: string }
 
-const NONE: PortalSettings = { eventsOnly: false, documents: [] }
+export type PortalSettings = { eventsOnly: boolean; documents: KeyDocument[]; extraLinks: ExtraLink[] }
+
+const NONE: PortalSettings = { eventsOnly: false, documents: [], extraLinks: [] }
+
+/** "Label | /path" lines to tabs. Only same-site paths count; anything else is skipped. */
+export const parseMenuLinks = (text: string | null | undefined): ExtraLink[] =>
+  (text ?? '')
+    .split(/\r?\n/)
+    .map((line) => line.split('|').map((part) => part.trim()))
+    .filter(([label, href]) => Boolean(label) && Boolean(href) && href.startsWith('/') && !href.startsWith('//') && !/[\s\\]/.test(href))
+    .slice(0, 12)
+    .map(([label, href]) => ({ label, href }))
 
 /**
  * The Members settings the account area reads: "Account area shows events only" and the Key documents list. Any read
@@ -28,6 +39,7 @@ export const portalSettings = async (): Promise<PortalSettings> => {
     const { getEngine } = await import('@/lib/engine')
     const doc = (await (await getEngine()).findGlobal({ slug: 'member-settings', depth: 1, overrideAccess: true })) as {
       accountEventsOnly?: boolean | null
+      accountMenuLinks?: string | null
       keyDocuments?: Array<{ id?: string; title?: string | null; description?: string | null; url?: string | null; file?: { url?: string | null; filename?: string | null } | number | null }> | null
     } | null
     const documents: KeyDocument[] = []
@@ -37,7 +49,7 @@ export const portalSettings = async (): Promise<PortalSettings> => {
       if (!row.title || !/^(https?:\/\/|\/)/i.test(href)) continue
       documents.push({ id: row.id ?? String(i), title: row.title, description: row.description ?? '', href, fileName: file?.filename ?? '' })
     }
-    return { eventsOnly: doc?.accountEventsOnly === true, documents }
+    return { eventsOnly: doc?.accountEventsOnly === true, documents, extraLinks: parseMenuLinks(doc?.accountMenuLinks) }
   } catch {
     return NONE
   }
