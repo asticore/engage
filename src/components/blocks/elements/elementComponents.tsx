@@ -19,6 +19,7 @@ import { WAVE68_COMPONENTS } from './Wave68Elements'
 import { UTILITY_COMPONENTS } from './UtilityElements'
 import { THREE_D_COMPONENTS } from './ThreeDElements'
 import { WAVE70_COMPONENTS } from './Wave70Elements'
+import { PORTAL_MENU_COMPONENTS } from './PortalMenuElement'
 import { WAVE71_COMPONENTS } from './Wave71Elements'
 import { WAVE72_COMPONENTS } from './Wave72Elements'
 import { WAVE73_COMPONENTS } from './Wave73Elements'
@@ -85,6 +86,7 @@ export const ELEMENT_COMPONENTS: Record<string, React.ComponentType<Record<strin
   ...WAVE68_COMPONENTS,
   ...WAVE70_COMPONENTS,
   ...WAVE71_COMPONENTS,
+  ...PORTAL_MENU_COMPONENTS,
   ...WAVE72_COMPONENTS,
   ...WAVE73_COMPONENTS,
   ...WAVE74_COMPONENTS,

@@ -13,6 +13,7 @@ import { REQUEST_BUTTON_ELEMENTS } from './requestButtonDefs'
 import { BOOKING_ELEMENTS } from './bookingDefs'
 import { CUSTOM_ELEMENT_ELEMENTS } from './customElementDefs'
 import { EMBED_CODE_ELEMENTS } from './embedCodeDefs'
+import { DROPDOWN_PANEL_ELEMENTS } from './dropdownPanelDefs'
 import { TEMPLATE_PART_ELEMENTS } from './templatePartDefs'
 import { COMING_SOON_ELEMENTS } from './comingSoonDefs'
 import { LEGACY_REPLACEMENT_ELEMENTS } from './legacyReplacementDefs'
@@ -120,4 +121,4 @@ export const WAVE38_ELEMENTS: ElementDef[] = [
 ]
 
 /** Element types that read live site data on the server. The editor canvas shows a placeholder for these. */
-export const SITE_ELEMENT_TYPES: ReadonlySet<string> = new Set([...WAVE38_ELEMENTS.map((e) => e.type), 'loop', 'dynamic-text', ...WAVE63_ELEMENTS.map((e) => e.type), ...LOOP_GRID_ELEMENTS.map((e) => e.type), ...WAVE65_SERVER_TYPES, ...WAVE66_ELEMENTS.map((e) => e.type), ...WAVE69_ELEMENTS.map((e) => e.type), ...WAVE70_SITEMAP_ELEMENTS.map((e) => e.type), ...WAVE70_TITLE_ELEMENTS.map((e) => e.type), ...WAVE70_WEATHER_ELEMENTS.map((e) => e.type), ...WAVE67_ELEMENTS.map((e) => e.type), ...CALENDAR_ELEMENTS.map((e) => e.type), ...AFFILIATE_ELEMENTS.map((e) => e.type), ...REQUEST_BUTTON_ELEMENTS.map((e) => e.type), ...BOOKING_ELEMENTS.map((e) => e.type), ...EMBED_CODE_ELEMENTS.map((e) => e.type), ...CUSTOM_ELEMENT_ELEMENTS.map((e) => e.type), ...TEMPLATE_PART_ELEMENTS.map((e) => e.type), ...COMING_SOON_ELEMENTS.map((e) => e.type), ...LEGACY_REPLACEMENT_ELEMENTS.map((e) => e.type), ...SECTION_PARAM_ELEMENTS.map((e) => e.type)])
+export const SITE_ELEMENT_TYPES: ReadonlySet<string> = new Set([...WAVE38_ELEMENTS.map((e) => e.type), 'loop', 'dynamic-text', ...WAVE63_ELEMENTS.map((e) => e.type), ...LOOP_GRID_ELEMENTS.map((e) => e.type), ...WAVE65_SERVER_TYPES, ...WAVE66_ELEMENTS.map((e) => e.type), ...WAVE69_ELEMENTS.map((e) => e.type), ...WAVE70_SITEMAP_ELEMENTS.map((e) => e.type), ...WAVE70_TITLE_ELEMENTS.map((e) => e.type), ...WAVE70_WEATHER_ELEMENTS.map((e) => e.type), ...WAVE67_ELEMENTS.map((e) => e.type), ...CALENDAR_ELEMENTS.map((e) => e.type), ...AFFILIATE_ELEMENTS.map((e) => e.type), ...REQUEST_BUTTON_ELEMENTS.map((e) => e.type), ...BOOKING_ELEMENTS.map((e) => e.type), ...EMBED_CODE_ELEMENTS.map((e) => e.type), ...CUSTOM_ELEMENT_ELEMENTS.map((e) => e.type), ...TEMPLATE_PART_ELEMENTS.map((e) => e.type), ...DROPDOWN_PANEL_ELEMENTS.map((e) => e.type), ...COMING_SOON_ELEMENTS.map((e) => e.type), ...LEGACY_REPLACEMENT_ELEMENTS.map((e) => e.type), ...SECTION_PARAM_ELEMENTS.map((e) => e.type)])

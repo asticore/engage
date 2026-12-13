@@ -8,6 +8,8 @@ import { parseColumns, type SectionNode } from '@/lib/sectionTree'
 export const isContentSlotNode = (node: SectionNode): boolean => node.blockType === 'element' && node.elementType === 'content-slot'
 
 /** A "Template part" element: a whole site template placed inside another template or a page. */
+/** A dropdown panel inside a part or panel is dropped too, so a panel cannot hold itself. */
+export const isDropdownPanelNode = (node: SectionNode): boolean => node.blockType === 'element' && node.elementType === 'dropdown-panel'
 export const isTemplatePartNode = (node: SectionNode): boolean => node.blockType === 'element' && node.elementType === 'template-part'
 
 /** Removes every node the predicate matches, at the top level and inside sections (any depth). */
@@ -42,7 +44,7 @@ export const stripContentSlots = (blocks: unknown[]): unknown[] => dropNodes(blo
  * A template part is drawn inside another template or page. It cannot hold another part (that could loop), and
  * it has no page content to place, so both are removed from the part's blocks.
  */
-export const stripPartNesting = (blocks: unknown[]): unknown[] => dropNodes(blocks, (n) => isContentSlotNode(n) || isTemplatePartNode(n))
+export const stripPartNesting = (blocks: unknown[]): unknown[] => dropNodes(blocks, (n) => isContentSlotNode(n) || isTemplatePartNode(n) || isDropdownPanelNode(n))
 
 /** Every template id a block tree places with a "Template part" element, in order, duplicates kept. */
 export function templatePartIdsIn(blocks: unknown[]): string[] {
