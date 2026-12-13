@@ -2,6 +2,13 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.19
+
+- **Examples library.** The built-in engage-examples library now loads on every site. It had grown past the size limits and showed nothing, so the visual editor's Suggested examples were empty. Items made for template types a site does not know yet are skipped instead of failing the library.
+- **Member portal.** The account menu is a row of tabs across the top on wide screens, Submit an event opens in a popup, and the Add another account button is gone (the switcher only shows when another account is signed in).
+- **Dropdown or off-canvas panel.** A new visual builder element: a button or link with an icon and an optional live cart count or total that opens a dropdown or a slide-in panel holding any template. Use it for account menus with a sign out button, a mini cart, language or currency pickers and similar.
+- **Member menu.** A new visual builder element: tabs, a side list or a dropdown of member area links. Add the account screens and any page you build, with an optional sign out button.
+
 ## 1.5.18
 
 - **Sign-in options.** Members settings has Allow registration and Allow password reset, both on by default. Turned off, the Create account and Forgot password links, the register, forgot-password and reset screens, the Registration and Password reset form elements and the sign-up and reset requests are removed or refused.
