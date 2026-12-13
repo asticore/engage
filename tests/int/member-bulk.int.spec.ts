@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { filterSortMembers, parseMemberCsv, planImport, splitCsv, type ListRow } from '@/features/members/bulk'
+import { csvCell, filterSortMembers, memberTemplateCsv, parseMemberCsv, planImport, planTierMove, splitCsv, summarizePlan, toCsv, type ListRow } from '@/features/members/bulk'
 
 const tiers = [{ id: 1, slug: 'gold', name: 'Gold' }, { id: 2, slug: 'silver', name: 'Silver Plus' }]
 
@@ -55,5 +55,23 @@ describe('filterSortMembers', () => {
   it('sorts with blanks last either way', () => {
     expect(filterSortMembers(list, { sort: 'renewsAt', dir: 'asc' }).map((r) => r.id)).toEqual([3, 1, 2])
     expect(filterSortMembers(list, { sort: 'renewsAt', dir: 'desc' }).map((r) => r.id)).toEqual([1, 3, 2])
+  })
+})
+
+describe('bulk helpers', () => {
+  it('quotes csv cells and the template parses back', () => {
+    expect(csvCell('a,"b"')).toBe('"a,""b"""')
+    expect(toCsv([['x', 'y z'], ['1,2', '']])).toBe('x,y z\r\n"1,2",\r\n')
+    const t = parseMemberCsv(memberTemplateCsv(tiers))
+    expect(t.ok && t.rows.map((r) => r.tier)).toEqual(['gold', 'silver'])
+  })
+  it('summarizes a plan', () => {
+    expect(summarizePlan([{ action: 'create' }, { action: 'skip' }, { action: 'skip' }])).toEqual({ create: 1, update: 0, skip: 2 })
+  })
+  it('skips tier moves that would duplicate or change nothing', () => {
+    const ms = [{ id: 1, userId: 10, tierId: 1 }, { id: 2, userId: 10, tierId: 2 }, { id: 3, userId: 11, tierId: 2 }, { id: 4, userId: 12, tierId: 1 }]
+    const r = planTierMove([1, 2, 3, 4, 9], ms, 2)
+    expect(r.move).toEqual([4])
+    expect(r.skipped.map((s) => s.id)).toEqual([1, 2, 3, 9])
   })
 })
