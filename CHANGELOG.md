@@ -2,6 +2,12 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.21
+
+- **Events and forms could not be saved.** On a site where Shop was never switched on, saving an event or a form failed because both point at products and the product tables did not exist. Switching Events or Forms on now creates the product tables too (tables only; Shop stays off), and the Update tables button in admin offers to add them on sites already in that state. The Unused tables screen no longer offers them for deletion while Events or Forms is on.
+- **Member portal.** When a Member account screens template exists it owns the page title and search box, so the built-in ones are not drawn on top of it. A Member menu in that template replaces the built-in tabs.
+- **Members bulk actions.** Bulk upload has a CSV template, a plan summary and a results CSV. Bulk tier or status changes ask for confirmation, run in chunks and skip a member who is already on the chosen tier.
+
 ## 1.5.20
 
 - **Homepage fix.** After an admin saved the homepage, the front page could stop loading (Cloudflare error 1101). A record that pointed at itself, such as an editor recorded as their own last editor, made the page wait on itself. Related records are now followed only to the depth asked for, so it finishes.
