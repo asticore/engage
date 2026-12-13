@@ -496,7 +496,8 @@ async function populateOne(targetSlug: string, idOrDoc: unknown, ctx: TraverseCt
   const entry = ctx.registry.collections[targetSlug]
   if (!entry) return idOrDoc
 
-  const cacheKey = `${targetSlug}:${id}`
+  // The depth is part of the key: a document that points at itself (updatedBy = itself) would otherwise wait on its own pending fetch and hang the request.
+  const cacheKey = `${targetSlug}:${id}:${ctx.currentDepth}`
   let populated = ctx.populateCache.get(cacheKey)
   if (!populated) {
     populated = findByIDInternal(entry, id, {

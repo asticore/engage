@@ -405,6 +405,23 @@ describe('localapi/read-operations - depth population', () => {
     // related author does have an always-false one. Population must not throw.
     expect(doc?.author).toBe(10)
   })
+
+  it('a document that points at itself (updatedBy = itself) finishes at depth 2 instead of waiting on its own fetch forever', async () => {
+    const userRows: Doc[] = [{ id: 1, name: 'Admin', updatedBy: 1 }]
+    const selfRegistry: ReadRegistry = {
+      collections: {
+        users: makeCollectionEntry(userRows, { config: { slug: 'users', fields: [{ name: 'name', type: 'text' }, { name: 'updatedBy', type: 'relationship', relationTo: 'users' }] } }),
+      },
+      globals: {},
+    }
+    const result = await Promise.race([
+      findByID(selfRegistry, 'users', 1, { req: { user: admin }, depth: 2 }),
+      new Promise<'hung'>((resolve) => setTimeout(() => resolve('hung'), 2000)),
+    ])
+    expect(result).not.toBe('hung')
+    expect((result as Doc).name).toBe('Admin')
+    expect(((result as Doc).updatedBy as Doc).name).toBe('Admin')
+  })
 })
 
 /* -------------------------------------------------------------------------- */
