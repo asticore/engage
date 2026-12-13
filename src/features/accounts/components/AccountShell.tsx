@@ -50,15 +50,23 @@ const organizationsOn = async (): Promise<boolean> => {
   }
 }
 
-/** True when the Member account screens template already holds a Member menu, so the built-in tabs would repeat it. Any problem means false. */
-export const templateHasMenu = async (): Promise<boolean> => {
+/**
+ * What the Member account screens template (if any) already supplies. With a template the page title and the search box
+ * belong to it (add a heading or search element there), so the built-in ones are not rendered. A Member menu in the
+ * template also replaces the built-in tabs. Any problem means no template.
+ */
+export const accountTemplateState = async (): Promise<{ hasTemplate: boolean; hasMenu: boolean }> => {
   try {
     const template = await resolveSiteTemplate('account', { path: '/account' })
-    return template ? JSON.stringify(template.blocks ?? []).includes('"elementType":"portal-menu"') : false
+    if (!template) return { hasTemplate: false, hasMenu: false }
+    return { hasTemplate: true, hasMenu: JSON.stringify(template.blocks ?? []).includes('"elementType":"portal-menu"') }
   } catch {
-    return false
+    return { hasTemplate: false, hasMenu: false }
   }
 }
+
+/** True when the Member account screens template already holds a Member menu. */
+export const templateHasMenu = async (): Promise<boolean> => (await accountTemplateState()).hasMenu
 
 export const AccountShell = async ({
   title,
@@ -79,16 +87,16 @@ export const AccountShell = async ({
     : LINKS
   const links = entries.map((entry) => ({ href: entry.href, label: entry.key ? tx(entry.key) : 'Events' }))
   if (portal.documents.length > 0) links.push({ href: '/account/documents', label: 'Key documents' })
-  const hasMenu = await templateHasMenu()
+  const { hasTemplate, hasMenu } = await accountTemplateState()
   const searchScreens = links.map((link) => ({ ...link, keywords: SCREEN_KEYWORDS[link.href] }))
   const searchSettings = (onlyEvents ? [] : SETTINGS_FIELDS).map((field) => ({ href: field.href, label: tx(field.key), keywords: field.keywords }))
   const body = (
     <PortalTextProvider strings={tx.dictionary}>
       <div className="page-shell">
         <AccountStyles />
-        <h1>{title}</h1>
+        {hasTemplate ? null : <h1>{title}</h1>}
         <AccountSwitcher />
-        <PortalSearch links={searchScreens} settings={searchSettings} account />
+        {hasTemplate ? null : <PortalSearch links={searchScreens} settings={searchSettings} account />}
         <div className="account">
           {hasMenu ? null : <AccountNav links={links} current={current} />}
           <div className="account-panel">

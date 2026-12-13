@@ -32,8 +32,32 @@ export type ProvisionOptions = {
   replayOnly?: boolean
 }
 
+/**
+ * Events keep a foreign key to products (the ticket product), so the event tables cannot be written while the product tables
+ * do not exist: every create fails with "no such table: main.eg_products". The shop tables are created with the events tables
+ * (tables only; the Shop section stays off).
+ */
+export const FEATURE_TABLE_DEPENDENCIES: Partial<Record<FeatureKey, FeatureKey[]>> = { events: ['ecommerce'] }
+
+/** True when Events tables exist but the product tables they point at were never created. */
+export async function eventsMissingProductTables(db: D1Database): Promise<boolean> {
+  const states = await readFeatureTableStates(db)
+  return states.events !== 'deferred' && states.ecommerce === 'deferred'
+}
+
+/** Creates the product tables for a site whose Events tables were made without them. */
+export async function healEventProductTables(db: D1Database, logger: EngineLogger): Promise<ProvisionResult> {
+  if (!(await eventsMissingProductTables(db))) return { ok: true, alreadyProvisioned: true, errors: [] }
+  return provisionFeature(db, logger, 'ecommerce')
+}
+
 export async function provisionFeature(db: D1Database, logger: EngineLogger, key: FeatureKey, options: ProvisionOptions = {}): Promise<ProvisionResult> {
   if (!(await isFeatureDeferred(db, key))) return { ok: true, alreadyProvisioned: true, errors: [] }
+
+  for (const dependency of FEATURE_TABLE_DEPENDENCIES[key] ?? []) {
+    const result = await provisionFeature(db, logger, dependency, options)
+    if (!result.ok) return result
+  }
 
   let fromBaseline = false
   try {

@@ -39,8 +39,12 @@ export type UnusedTablesReport = {
   sizeNote: string
 }
 
+/** Events keep a foreign key to products, so while Events is on the product tables count as in use too. */
+const effectiveFlags = (flags: FeatureFlags): FeatureFlags => (flags.events ? { ...flags, ecommerce: true } : flags)
+
 /** Why a table cannot be touched, or null when it can. Never throws. */
-export function refusalFor(table: string, existing: string[], flags: FeatureFlags): string | null {
+export function refusalFor(table: string, existing: string[], rawFlags: FeatureFlags): string | null {
+  const flags = effectiveFlags(rawFlags)
   if (!existing.includes(table)) return 'unknown'
   if (isBookkeepingTable(table) || isCoreTable(table)) return 'core'
   const owner = ownerOfTable(table)
@@ -50,7 +54,8 @@ export function refusalFor(table: string, existing: string[], flags: FeatureFlag
   return null
 }
 
-export async function listUnusedTables(db: CleanupDb, flags: FeatureFlags): Promise<UnusedTablesReport> {
+export async function listUnusedTables(db: CleanupDb, rawFlags: FeatureFlags): Promise<UnusedTablesReport> {
+  const flags = effectiveFlags(rawFlags)
   const existing = await db.listTables()
   const candidates = existing.filter((table) => {
     if (isBookkeepingTable(table) || isCoreTable(table)) return false

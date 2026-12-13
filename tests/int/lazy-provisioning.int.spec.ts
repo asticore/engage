@@ -96,7 +96,8 @@ describe('lazy sections', () => {
     const now = await names()
     for (const table of ['eg_events', 'eg_event_rsvps', '_eg_events_v']) expect(now, table).toContain(table)
     expect(now).not.toContain('events')
-    expect(now).not.toContain('eg_products')
+    // Events keep a foreign key to products, so the product tables are created with them (the Shop section itself stays off).
+    expect(now).toContain('eg_products')
     expect(await isFeatureDeferred(d1, 'events')).toBe(false)
     expect(await provisionFeature(d1, consoleLogger, 'events')).toMatchObject({ ok: true, alreadyProvisioned: true })
     // The event columns the later migrations added are there too.
@@ -109,7 +110,7 @@ describe('lazy sections', () => {
     expect(await isFeatureDeferred(d1, 'faq')).toBe(true)
     await provisionFeaturesBeforeChange({ data: { features: { faq: true, events: true, ecommerce: false } } })
     expect(await isFeatureDeferred(d1, 'faq')).toBe(false)
-    expect(await isFeatureDeferred(d1, 'ecommerce')).toBe(true)
+    expect(await isFeatureDeferred(d1, 'ecommerce')).toBe(false)
     expect(await names()).toContain('eg_faqs')
     expect(created.map((entry) => entry.data.name)).toContain('FAQ page')
   }, 120_000)
@@ -125,11 +126,12 @@ describe('lazy sections', () => {
       expect(listed).not.toContain('eg_pages')
       expect(listed).not.toContain('eg_site_settings')
       expect(listed).not.toContain('eg_tracking_events')
-      expect(listed).not.toContain('eg_products')
+      expect(listed).toContain('eg_products')
       const events = report.tables.find((entry) => entry.table === 'eg_events')
       expect(events).toMatchObject({ rows: 0, featureLabel: 'Events', paymentRecord: false })
       const onReport = await listUnusedTables(db, { ...flagsOff, events: true })
       expect(onReport.tables.map((entry) => entry.table)).not.toContain('eg_events')
+      expect(onReport.tables.map((entry) => entry.table)).not.toContain('eg_products')
     })
 
     it('refuses core tables, a section that is on, unknown tables and payment records', async () => {
