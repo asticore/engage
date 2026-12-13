@@ -2,6 +2,15 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.22
+
+- **Events page.** An Events archive template with no content slot now replaces the built-in events page, so a site can drop the Upcoming events list and avoid a second calendar under its own.
+- **Who can submit events.** Members settings has Tiers that can submit events. Leave it empty to let every signed-in member submit; list tier slugs to limit submitting to those tiers and admins.
+- **Member portal tabs.** Members settings has Extra account menu links (one `Label | /page` per line), added as tabs after the built-in ones, so pages a site builds can sit in the portal.
+- **Popup panel.** The dropdown or off-canvas panel element can now open as a popup in the middle of the screen, holding any template (for example a subscribe form).
+- **Bulk members.** The Members admin menu links to Bulk members.
+- **Update tables.** Adds two columns to the Members settings table. Press Update tables after updating.
+
 ## 1.5.21
 
 - **Events and forms could not be saved.** On a site where Shop was never switched on, saving an event or a form failed because both point at products and the product tables did not exist. Switching Events or Forms on now creates the product tables too (tables only; Shop stays off), and the Update tables button in admin offers to add them on sites already in that state. The Unused tables screen no longer offers them for deletion while Events or Forms is on.
