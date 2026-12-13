@@ -25,9 +25,7 @@ export {
   ProfileScreen,
 } from './components/AccountScreens'
 
-export { BusinessesScreen } from './components/BusinessesScreen'
 export { DocumentsScreen } from './components/DocumentsScreen'
-export { NewslettersScreen } from './components/NewslettersScreen'
 export { EventsScreen } from './components/EventsScreen'
 
 export {
