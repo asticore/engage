@@ -12,6 +12,7 @@ describe('navStructure', () => {
       'Courses',
       'Ads',
       'SEO',
+      'Tools',
       'Settings',
     ]
 
@@ -233,5 +234,18 @@ describe('navStructure', () => {
     expect(slugs((r) => r === 'ad-units')).toEqual(['ads-overview'])
     expect(slugs((r) => r === 'ad-reports')).toEqual(['ads-report'])
     expect(slugs(() => true).sort()).toEqual(['ads-overview', 'ads-report'])
+  })
+
+  it('Tools group lists feature screens, each tied to a feature key that exists', async () => {
+    const { FEATURES } = await import('@/features/registry')
+    const keys = new Set(FEATURES.map((f) => f.key as string))
+    const tools = NAV_STRUCTURE.find((g) => g.label === 'Tools')
+    expect(tools).toBeDefined()
+    expect(tools!.entities.length).toBeGreaterThan(0)
+    for (const entity of tools!.entities) {
+      expect(entity.type).toBe('view')
+      expect(entity.href).toBeDefined()
+      expect(keys.has(entity.feature ?? ''), entity.slug).toBe(true)
+    }
   })
 })

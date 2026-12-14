@@ -94,7 +94,7 @@ describe('Settings Pages Configuration', () => {
     })
 
     it('System page tabs and sections', () => {
-      expect(keys('system')).toEqual(['speed', 'advanced', 'backups', 'health', 'tools'])
+      expect(keys('system')).toEqual(['speed', 'advanced', 'backups', 'health'])
       expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'speed-settings' })
       expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'backup-settings' })
       expect(linkLabels('system')).toEqual(expect.arrayContaining(['Database', 'Error log', 'Site health']))

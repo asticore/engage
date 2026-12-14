@@ -31,6 +31,8 @@ export type NavEntityRef = {
   hidden?: boolean
   /** Required for type 'view': the path under /admin. */
   href?: string
+  /** Type 'view' only: the screen is listed only while this feature is switched on (a key of FEATURES in `@/features/registry`). */
+  feature?: string
   /** Required for type 'view': there is no config entity to read a label from. */
   label?: string
 }
@@ -125,6 +127,27 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
       { slug: 'google-dashboard', type: 'view', href: '/google-dashboard', label: 'Google dashboard' },
       { slug: 'seo-settings', type: 'globals' },
       { slug: 'redirects', type: 'collections' },
+    ],
+  },
+  {
+    label: 'Tools',
+    entities: [
+      { slug: 'bookings', type: 'view', href: '/bookings', label: 'Bookings', feature: 'bookings' },
+      { slug: 'quotes', type: 'view', href: '/quotes', label: 'Quotes and requests', feature: 'quotes' },
+      { slug: 'purchase-limits', type: 'view', href: '/purchase-limits', label: 'Purchase limits', feature: 'limits' },
+      { slug: 'affiliates', type: 'view', href: '/affiliates', label: 'Affiliates', feature: 'affiliates' },
+      { slug: 'comments', type: 'view', href: '/comments', label: 'Comments', feature: 'comments' },
+      { slug: 'livechat', type: 'view', href: '/livechat', label: 'Live chat', feature: 'livechat' },
+      { slug: 'chatbot', type: 'view', href: '/chatbot', label: 'Chatbot', feature: 'chatbot' },
+      { slug: 'demos', type: 'view', href: '/demos', label: 'Agency demos', feature: 'demos' },
+      { slug: 'client-reports', type: 'view', href: '/client-reports', label: 'Client reports', feature: 'clientreports' },
+      { slug: 'franchising', type: 'view', href: '/franchising', label: 'Franchising', feature: 'franchising' },
+      { slug: 'site-planner', type: 'view', href: '/site-planner', label: 'Site planner', feature: 'siteplanner' },
+      { slug: 'media-tags', type: 'view', href: '/media-tags', label: 'Media tags', feature: 'mediatags' },
+      { slug: 'asset-manager', type: 'view', href: '/asset-manager', label: 'Asset manager', feature: 'dam' },
+      { slug: 'media-search', type: 'view', href: '/media-search', label: 'Media search', feature: 'mediatags' },
+      { slug: 'taskboard', type: 'view', href: '/taskboard', label: 'Taskboard', feature: 'taskboard' },
+      { slug: 'my-tasks', type: 'view', href: '/my-tasks', label: 'My tasks', feature: 'taskboard' },
     ],
   },
   {

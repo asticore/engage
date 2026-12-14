@@ -192,6 +192,9 @@ export function resolveEntityGroups(args: ResolveArgs): ResolvedGroup[] {
       if (ref.type === 'view') {
         if (!ref.href) continue
 
+        // A screen that belongs to an optional feature is listed only while that feature is on.
+        if (ref.feature && flags[ref.feature as keyof typeof flags] === false) continue
+
         // The Ads screens only exist while the Ads feature is on.
         if (ref.slug.startsWith('ads-') && !flags.ads) continue
 
