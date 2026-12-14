@@ -3,15 +3,12 @@
  * Keyed by settings slug.
  */
 export const SETTINGS_DESCRIPTIONS: Record<string, string> = {
-  'settings-site': 'Site name, logo, colours, fonts and languages.',
-  'settings-content': 'Blog, FAQ, form and media settings.',
-  'settings-commerce': 'Shop, payments and membership settings.',
-  'settings-communication': 'Email sending and templates.',
-  'settings-speed': 'Caching and performance.',
-  'settings-tracking': 'Connect ad and analytics platforms, and choose which actions send events.',
-  'settings-marketing-seo': 'Search engine optimisation and redirects.',
-  'settings-security': 'Security hardening and logs.',
-  'settings-data-system': 'Backups, database tools, users and audit log.',
+  'settings-site': 'Name, logo, pages, domains, languages and business details.',
+  'settings-design': 'Theme, email look, cookie banner and design locks.',
+  'settings-content-commerce': 'Blog, FAQ, forms, media, shop, payments, shipping, pricing and members.',
+  'settings-marketing': 'SEO, tracking, ads, email and text, and delivery.',
+  'settings-security': 'Sign-in, people and roles, protection, API access and privacy.',
+  'settings-system': 'Speed, advanced tools, backups, health and feature screens.',
   'site-settings': 'Site name, logo, colours, fonts and basic brand settings.',
   'site-pages': 'Special pages (404, privacy policy, terms) and maintenance mode.',
   'site-details': 'Business details, time zone and how dates and times are shown.',

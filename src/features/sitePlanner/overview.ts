@@ -35,10 +35,10 @@ export function dedupeQuestions(ai: string[], baseLabels: string[]): string[] {
 
 /** Connections the plan can use. `href` is the existing admin screen (the planner opens it, it never stores keys). */
 export const CONNECTIONS: Array<{ id: 'ai' | 'analytics' | 'searchConsole' | 'email' | 'payments' | 'maps'; href: string }> = [
-  { id: 'ai', href: '/settings/site#integrations' },
+  { id: 'ai', href: '/settings/marketing#tracking/integrations' },
   { id: 'analytics', href: '/google-connection' },
   { id: 'searchConsole', href: '/google-connection' },
-  { id: 'email', href: '/settings/site#integrations' },
+  { id: 'email', href: '/settings/marketing#tracking/integrations' },
   { id: 'payments', href: '/shop-settings' },
   { id: 'maps', href: '/maps-weather' },
 ]

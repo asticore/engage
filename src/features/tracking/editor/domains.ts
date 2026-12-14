@@ -34,7 +34,7 @@ export function normaliseAdminRoot(root: string | null | undefined): string {
 
 /** Where the tag editor opens on another domain: its own admin, Settings > Tracking, with the editor already open. */
 export function domainEditorUrl(domain: Pick<TrackingDomainInfo, 'host'>, adminRoot: string, protocol: string): string {
-  return `${protocol.replace(/:?$/, ':')}//${domain.host}${normaliseAdminRoot(adminRoot)}/settings/tracking?tags=open`
+  return `${protocol.replace(/:?$/, ':')}//${domain.host}${normaliseAdminRoot(adminRoot)}/settings/marketing?tags=open#tracking`
 }
 
 /** What the Settings > Tracking page passes the editor: the domains, the host this admin is on, and the admin root. */

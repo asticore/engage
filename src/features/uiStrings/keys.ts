@@ -356,22 +356,6 @@ export const UI_STRING_SOURCE = {
 
   // --- admin chrome batch 3 ---
   // Settings hub page titles and descriptions (keyed by page key in settingsPages.ts)
-  'settings.page.site.title': 'General',
-  'settings.page.site.description': 'Site name, logo, colors, fonts and basic brand settings.',
-  'settings.page.marketing-seo.title': 'Marketing and SEO',
-  'settings.page.marketing-seo.description': 'Search engine optimization and redirects.',
-  'settings.page.content.title': 'Content',
-  'settings.page.content.description': 'Blog, FAQ, forms and media library settings.',
-  'settings.page.commerce.title': 'Commerce',
-  'settings.page.commerce.description': 'Shop, payments and membership settings.',
-  'settings.page.communication.title': 'Communication',
-  'settings.page.communication.description': 'Email provider and notification settings.',
-  'settings.page.speed.title': 'Speed',
-  'settings.page.speed.description': 'Caching and performance optimization settings.',
-  'settings.page.security.title': 'Security',
-  'settings.page.security.description': 'Password policies, 2FA and security options.',
-  'settings.page.data-system.title': 'Data and System',
-  'settings.page.data-system.description': 'Backups, database management and audit log.',
 
   // Bulk actions bar
   'bulk.selectItems': 'Select {nouns} with the boxes',
@@ -3134,8 +3118,6 @@ export const UI_STRING_SOURCE = {
   "tracking.tags.option.phone": "Phone click",
   "tracking.tags.option.email": "Email click",
   "tracking.tags.option.custom": "Custom",
-  "settings.page.tracking.title": "Tracking",
-  "settings.page.tracking.description": "Connect ad and analytics platforms, and choose which actions send events. A tag loads only after the visitor accepts its cookie category.",
   "settings.link.tracking-events.label": "Tracking events",
   "settings.link.tracking-events.description": "Clicks, form submits, page views, scroll depth and time on page that send events to your platforms.",
   // --- tag editor follow-up: events table links, multi-domain, Integrations labels (add-tags follow-up) ---

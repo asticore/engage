@@ -6,7 +6,7 @@ import { getAdminContext, getGlobalConfig, hasAdminPanelAccess } from '@/admin/a
 import { readFeatureFlags } from '@/components/admin/shared/resolveEntities'
 import { isGlobalEnabled } from '@/features/registry'
 import { sanitizeFieldsForClient } from '@/admin/fields/shared'
-import { SETTINGS_PAGES, type GlobalSection } from '@/admin/settingsPages'
+import { SETTINGS_PAGES, pageSections, type GlobalSection } from '@/admin/settingsPages'
 import { HUB_SCREENS } from '@/admin/settingsHub'
 import { settingFields, settingsFieldsWithHelp } from '@/admin/settings/settingsFields'
 import { SETTINGS_DESCRIPTIONS } from '@/components/admin/nav/settingsDescriptions'
@@ -28,7 +28,8 @@ export async function SettingsHubView() {
   const items: HubItem[] = []
 
   for (const page of SETTINGS_PAGES) {
-    const globals = page.sections.filter((s): s is GlobalSection => s.kind === 'global')
+    const all = pageSections(page)
+    const globals = all.filter((s): s is GlobalSection => s.kind === 'global')
     const readable = globals.filter((s) => canRead(s.slug) && getGlobalConfig(context.engine, s.slug))
     if (globals.length > 0 && readable.length === 0) continue
 
@@ -36,25 +37,28 @@ export async function SettingsHubView() {
     pages.push({ key: page.key, title: page.title, href: page.path, description })
     items.push({ label: page.title, description, context: 'Settings page', href: page.path })
 
-    for (const section of page.sections) {
-      if (section.kind === 'link') {
-        if (section.type === 'external') continue
-        items.push({ label: section.label, description: section.description, context: page.title, href: section.href })
-        continue
-      }
-      if (!readable.some((s) => s.slug === section.slug)) continue
-      const config = getGlobalConfig(context.engine, section.slug)
-      if (!config) continue
-      const sectionLabel = typeof config.label === 'string' ? config.label : section.slug
-      const fields = settingsFieldsWithHelp(section.slug, sanitizeFieldsForClient(config.fields))
-      for (const field of settingFields(fields)) {
-        if (field.hidden) continue
-        items.push({
-          label: field.label,
-          description: field.description ?? '',
-          context: `${page.title} > ${sectionLabel}`,
-          href: `${page.path}#${section.slug}`,
-        })
+    for (const tab of page.tabs) {
+      items.push({ label: tab.label, description: tab.description, context: page.title, href: `${page.path}#${tab.key}` })
+      for (const section of tab.sections) {
+        if (section.kind === 'link') {
+          if (section.type === 'external') continue
+          items.push({ label: section.label, description: section.description, context: `${page.title} > ${tab.label}`, href: section.href })
+          continue
+        }
+        if (!readable.some((s) => s.slug === section.slug)) continue
+        const config = getGlobalConfig(context.engine, section.slug)
+        if (!config) continue
+        const sectionLabel = typeof config.label === 'string' ? config.label : section.slug
+        const fields = settingsFieldsWithHelp(section.slug, sanitizeFieldsForClient(config.fields))
+        for (const field of settingFields(fields)) {
+          if (field.hidden) continue
+          items.push({
+            label: field.label,
+            description: field.description ?? '',
+            context: `${page.title} > ${tab.label} > ${sectionLabel}`,
+            href: `${page.path}#${tab.key}/${section.slug}`,
+          })
+        }
       }
     }
   }

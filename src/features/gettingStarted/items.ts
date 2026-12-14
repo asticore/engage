@@ -56,7 +56,7 @@ export const GETTING_STARTED_ITEMS: GettingStartedItem[] = [
     category: 'Content',
     title: 'SEO basics',
     help: 'Add page titles and descriptions in the SEO tab when editing pages.',
-    href: '/settings/marketing-seo',
+    href: '/settings/marketing#seo',
   },
 
   // Connect services
@@ -65,7 +65,7 @@ export const GETTING_STARTED_ITEMS: GettingStartedItem[] = [
     category: 'Connect services',
     title: 'Connect Google',
     help: 'Add GA4, GTM, or Search Console codes in Marketing & SEO settings.',
-    href: '/settings/marketing-seo',
+    href: '/settings/marketing#seo',
   },
 
   {
@@ -82,7 +82,7 @@ export const GETTING_STARTED_ITEMS: GettingStartedItem[] = [
     category: 'Communication',
     title: 'Email provider',
     help: 'Configure your email service for forms and notifications.',
-    href: '/settings/communication',
+    href: '/settings/marketing#email-text',
   },
 
   // Shop
@@ -91,7 +91,7 @@ export const GETTING_STARTED_ITEMS: GettingStartedItem[] = [
     category: 'Shop',
     title: 'Payments',
     help: 'Set up Stripe or PayPal in Commerce settings.',
-    href: '/settings/commerce',
+    href: '/settings/content-commerce#payments',
   },
 
   // Security
@@ -107,7 +107,7 @@ export const GETTING_STARTED_ITEMS: GettingStartedItem[] = [
     category: 'Security',
     title: 'Backups enabled',
     help: 'Enable automatic backups in Data & System settings.',
-    href: '/settings/data-system',
+    href: '/settings/system#backups',
   },
 
   // Go live
@@ -123,6 +123,6 @@ export const GETTING_STARTED_ITEMS: GettingStartedItem[] = [
     category: 'Go live',
     title: 'Redirects set up',
     help: 'Create redirects for old URLs in Content settings.',
-    href: '/settings/content',
+    href: '/settings/site#pages-urls/redirects',
   },
 ]

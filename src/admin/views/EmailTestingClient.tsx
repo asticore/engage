@@ -30,7 +30,7 @@ export function EmailTestingClient({ summary, smsConnected, smsLabel, fromEmail,
           set up. Tests only go to your own address or the test recipient.
         </p>
         <p className="et-muted">
-          <AdminLink path="/settings/communication">{t('emailTesting.back')}</AdminLink>
+          <AdminLink path="/settings/marketing#delivery">{t('emailTesting.back')}</AdminLink>
         </p>
       </header>
       <EmailConnectionCard summary={summary} />
