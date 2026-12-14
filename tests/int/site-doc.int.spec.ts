@@ -50,13 +50,14 @@ describe('named data documents', () => {
 describe('cachedDataDoc', () => {
   beforeEach(() => store.clear())
 
-  it('runs the load for signed-in requests and never stores it', async () => {
+  it('shares the stored copy with signed-in requests too', async () => {
     vi.doMock('@/features/speed/renderMemo', () => ({ isAnonymousRequest: async (): Promise<boolean> => false }))
     vi.resetModules()
     const { cachedDataDoc } = await import('@/features/speed/siteDoc')
     const load = vi.fn(async () => ({ a: 1 }))
     expect(await cachedDataDoc('_eg-page-snapshots/data/x.json', () => true, load)).toEqual({ a: 1 })
-    expect(store.size).toBe(0)
+    expect(await cachedDataDoc('_eg-page-snapshots/data/x.json', () => true, load)).toEqual({ a: 1 })
+    expect(load).toHaveBeenCalledTimes(1)
   })
 
   it('stores for anonymous visitors, reads the stored copy next time, and skips invalid results', async () => {
