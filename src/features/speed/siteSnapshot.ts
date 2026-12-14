@@ -1,7 +1,7 @@
 import { cache } from 'react'
 
 import { getEngine } from '@/lib/engine'
-import { isAnonymousRequest, memoByEpoch } from './renderMemo'
+import { memoByEpoch } from './renderMemo'
 import { readSiteDoc, writeSiteDoc } from './siteDoc'
 import type { Footer as FooterGlobal, Header as HeaderGlobal, SiteSetting } from '@/engage-types'
 
@@ -44,13 +44,14 @@ const loadSiteSnapshot = async (): Promise<SiteSnapshot> => {
 export const getSiteSnapshot = cache(async (): Promise<SiteSnapshot> => {
   // A failed read gives null settings: throw so memoByEpoch keeps nothing, then read directly.
   const loadChecked = async (): Promise<SiteSnapshot> => {
-    // One R2 read for anonymous visitors, else the four reads (then stored for the next visitor).
-    const anonymous = await isAnonymousRequest()
-    const stored = anonymous ? await readSiteDoc() : null
+    // One R2 read for every visitor, else the four reads (then stored for the next visitor). The site settings, header
+    // and footer are the same for everyone, and a save of any of them drops the copy (siteDoc.ts), so signed-in members
+    // and admins share it too instead of paying four database reads on every portal page.
+    const stored = await readSiteDoc()
     if (stored) return stored
     const snap = await loadSiteSnapshot()
     if (!snap.settings) throw new Error('site settings unavailable')
-    if (anonymous) await writeSiteDoc(snap)
+    await writeSiteDoc(snap)
     return snap
   }
   try {

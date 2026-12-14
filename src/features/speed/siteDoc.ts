@@ -71,9 +71,7 @@ export const writeSiteDoc = (doc: SiteSnapshot, now?: number): Promise<void> => 
  * anonymous result is stored for the next visitor. Never throws on a bucket problem.
  */
 export async function cachedDataDoc<T>(key: string, valid: (doc: T) => boolean, load: () => Promise<T>): Promise<T> {
-  const { isAnonymousRequest } = await import('./renderMemo')
-  const anonymous = await isAnonymousRequest()
-  if (!anonymous) return load()
+  // Shared with signed-in visitors too: these documents hold site-wide data that is the same for everyone, and a save drops them.
   const stored = await readDataDoc<T>(key, valid)
   if (stored) return stored
   const value = await load()
