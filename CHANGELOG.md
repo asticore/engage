@@ -2,6 +2,11 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.23
+
+- **Pages inside the member portal.** A site page can open inside the portal frame (title bar, tabs, sign out) at /account/<page slug>, for signed-in members. Add it to Extra account menu links as `Label | /account/<page slug>` to give it a tab.
+- **Deleting pages.** Permanently deleting a page failed with "no such table: main.eg_faqs" on a site where FAQs were never switched on. Update tables now creates the FAQ table, and Unused tables no longer offers it for deletion.
+
 ## 1.5.22
 
 - **Events page.** An Events archive template with no content slot now replaces the built-in events page, so a site can drop the Upcoming events list and avoid a second calendar under its own.
