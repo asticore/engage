@@ -39,16 +39,34 @@ export type ProvisionOptions = {
  */
 export const FEATURE_TABLE_DEPENDENCIES: Partial<Record<FeatureKey, FeatureKey[]>> = { events: ['ecommerce'], forms: ['ecommerce'] }
 
-/** True when Events or Forms tables exist but the product tables they point at were never created. */
-export async function eventsMissingProductTables(db: D1Database): Promise<boolean> {
+/**
+ * Features whose tables other always-on tables point at. Page versions keep a foreign key to FAQs, so on a site where FAQs were
+ * never switched on, permanently deleting a page fails with "no such table: main.eg_faqs".
+ */
+const ALWAYS_NEEDED: FeatureKey[] = ['faq']
+
+/** Features whose tables are needed by tables that already exist but were never created. */
+export async function missingDependencyFeatures(db: D1Database): Promise<FeatureKey[]> {
   const states = await readFeatureTableStates(db)
-  return (states.events !== 'deferred' || states.forms !== 'deferred') && states.ecommerce === 'deferred'
+  const missing: FeatureKey[] = ALWAYS_NEEDED.filter((key) => states[key] === 'deferred')
+  if ((states.events !== 'deferred' || states.forms !== 'deferred') && states.ecommerce === 'deferred') missing.push('ecommerce')
+  return missing
 }
 
-/** Creates the product tables for a site whose Events tables were made without them. */
+/** True when Events or Forms tables exist but the product tables they point at were never created (or pages lack the FAQ table). */
+export async function eventsMissingProductTables(db: D1Database): Promise<boolean> {
+  return (await missingDependencyFeatures(db)).length > 0
+}
+
+/** Creates the tables that existing tables point at but that were never created. */
 export async function healEventProductTables(db: D1Database, logger: EngineLogger): Promise<ProvisionResult> {
-  if (!(await eventsMissingProductTables(db))) return { ok: true, alreadyProvisioned: true, errors: [] }
-  return provisionFeature(db, logger, 'ecommerce')
+  const missing = await missingDependencyFeatures(db)
+  if (missing.length === 0) return { ok: true, alreadyProvisioned: true, errors: [] }
+  for (const key of missing) {
+    const result = await provisionFeature(db, logger, key)
+    if (!result.ok) return result
+  }
+  return { ok: true, alreadyProvisioned: false, errors: [] }
 }
 
 export async function provisionFeature(db: D1Database, logger: EngineLogger, key: FeatureKey, options: ProvisionOptions = {}): Promise<ProvisionResult> {
