@@ -14,10 +14,10 @@ describe('AdminNavClient with flat rendering', () => {
     }
   })
 
-  it('should have exactly 7 top-level groups', () => {
-    expect(NAV_STRUCTURE.length).toBe(7)
+  it('should have exactly 8 top-level groups', () => {
+    expect(NAV_STRUCTURE.length).toBe(8)
     const labels = NAV_STRUCTURE.map((g) => g.label)
-    expect(labels).toEqual(['Content', 'Shop', 'Members', 'Courses', 'Ads', 'SEO', 'Settings'])
+    expect(labels).toEqual(['Content', 'Shop', 'Members', 'Courses', 'Ads', 'SEO', 'Tools', 'Settings'])
   })
 
   it('Settings group should be rendered as a regular NavGroup like others', () => {
@@ -86,7 +86,7 @@ describe('AdminNavClient with flat rendering', () => {
   it('should have no nested accordion structure', () => {
     // All groups are at the root level
     const topLevelCount = NAV_STRUCTURE.length
-    expect(topLevelCount).toBe(7)
+    expect(topLevelCount).toBe(8)
 
     // No group has children that are themselves groups
     for (const group of NAV_STRUCTURE) {
