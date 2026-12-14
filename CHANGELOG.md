@@ -2,6 +2,10 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.26
+
+- **Faster signed-in pages, part 3.** Site globals read without a user (header, footer, site settings and the like) are now kept between requests for signed-in visitors too, not only public ones. Before, every signed-in page re-read the header, which loads each page it links to with all its blocks.
+
 ## 1.5.25
 
 - **Faster signed-in pages, part 2.** Signed-in members and admins now read the site settings, header, footer, theme styles and site pages from the same cached copy as public visitors, instead of the database on every visit. A save or publish still drops the copy.
