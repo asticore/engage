@@ -24,7 +24,6 @@ import { passwordChangeIsDue } from '@/features/security/passwordCheck'
 
 /** The member event portal screen. */
 export const EVENTS_PATH = '/account/events'
-export const INFO_PATH = '/account/info/'
 export const DOCUMENTS_PATH = '/account/documents'
 
 export type SignedIn = { engine: Engine; flags: FeatureFlags; user: AccountUser }
@@ -35,13 +34,13 @@ export const requireFeature = async () => {
   return context
 }
 
-export const requireCustomer = async (returnTo: string): Promise<SignedIn> => {
+export const requireCustomer = async (returnTo: string, options: { portalPage?: boolean } = {}): Promise<SignedIn> => {
   const context = await requireFeature()
   if (!context.user) redirect(`/account/sign-in?next=${encodeURIComponent(returnTo)}`)
 
   // Member event portal: with "Account area shows events only" on, every account page except Events (and the profile
   // page when two-step or a password change is required) sends the member to Events.
-  if (!returnTo.startsWith(EVENTS_PATH) && !returnTo.startsWith(INFO_PATH) && returnTo !== DOCUMENTS_PATH && returnTo !== MEMBER_ENROL_PATH) {
+  if (!returnTo.startsWith(EVENTS_PATH) && !options.portalPage && returnTo !== DOCUMENTS_PATH && returnTo !== MEMBER_ENROL_PATH) {
     if (await accountEventsOnly()) redirect(EVENTS_PATH)
   }
 

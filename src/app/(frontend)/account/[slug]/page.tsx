@@ -12,7 +12,7 @@ import { setBlockContext } from '@/lib/blockContext'
 export const dynamic = 'force-dynamic'
 
 /**
- * A site page shown inside the member portal: /account/info/<page slug>. The portal frame (title bar, tabs, sign out) stays
+ * A site page shown inside the member portal: /account/<page slug> (the built-in screens such as /account/orders win over a page with the same slug). The portal frame (title bar, tabs, sign out) stays
  * around it, so pages such as Helpful documents or Newsletters look like the rest of the portal. Signed-in members only.
  */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function AccountInfoRoute({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const path = `/account/info/${slug}`
-  await requireCustomer(path)
+  const path = `/account/${slug}`
+  await requireCustomer(path, { portalPage: true })
   const resolved = await findPageByPath([slug])
   if (!resolved) notFound()
   const page = resolved.page
