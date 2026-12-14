@@ -20,7 +20,7 @@ export const ConnectionNotice: React.FC = () => (
   <div style={{ margin: '0 0 24px', padding: '12px 14px', borderLeft: '3px solid #2563eb', fontSize: 13, lineHeight: 1.5 }}>
     <p style={{ margin: '0 0 8px' }}>
       Email and text providers are connected on the Integrations page.{' '}
-      <AdminLink path="/settings/site#integrations">Connect a provider on the Integrations page</AdminLink>
+      <AdminLink path="/settings/marketing#tracking/integrations">Connect a provider on the Integrations page</AdminLink>
     </p>
     <ConnectionStatus />
   </div>

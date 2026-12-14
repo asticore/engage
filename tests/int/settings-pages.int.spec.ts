@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { SETTINGS_PAGES } from '@/admin/settingsPages'
+import { SETTINGS_PAGES, LEGACY_SETTINGS_PATHS, pageSections } from '@/admin/settingsPages'
 import { CUSTOM_ADMIN_VIEWS } from '@/admin/adminViewRegistry'
 
 describe('Settings Pages Configuration', () => {
   describe('SETTINGS_PAGES structure', () => {
-    it('exports exactly 10 pages', () => {
-      expect(SETTINGS_PAGES).toHaveLength(10)
+    it('exports exactly 6 pages', () => {
+      expect(SETTINGS_PAGES).toHaveLength(6)
     })
 
     it('has unique keys for each page', () => {
@@ -35,73 +35,77 @@ describe('Settings Pages Configuration', () => {
   })
 
   describe('Page structure', () => {
-    it('Site page has correct sections', () => {
-      const site = SETTINGS_PAGES.find((p) => p.key === 'site')
-      expect(site).toBeTruthy()
-      expect(site?.sections).toContainEqual({ kind: 'global', slug: 'site-settings' })
-      expect(site?.sections).toContainEqual({ kind: 'global', slug: 'language-settings' })
-      expect(site?.sections.some((s) => s.kind === 'link' && s.label === 'Translations')).toBe(true)
+    const keys = (key: string) => SETTINGS_PAGES.find((p) => p.key === key)!.tabs.map((t) => t.key)
+    const sectionsOf = (key: string) => pageSections(SETTINGS_PAGES.find((p) => p.key === key)!)
+    const linkLabels = (key: string) => sectionsOf(key).filter((s) => s.kind === 'link').map((s) => (s as { label: string }).label)
+
+    it('has the six pages in order', () => {
+      expect(SETTINGS_PAGES.map((p) => p.key)).toEqual(['site', 'design', 'content-commerce', 'marketing', 'security', 'system'])
     })
 
-    it('Marketing and SEO page has correct sections', () => {
-      const markedting = SETTINGS_PAGES.find((p) => p.key === 'marketing-seo')
-      expect(markedting).toBeTruthy()
-      expect(markedting?.sections).toContainEqual({ kind: 'global', slug: 'seo-settings' })
-      expect(markedting?.sections).not.toContainEqual({ kind: 'global', slug: 'integrations' })
-      const site = SETTINGS_PAGES.find((p) => p.key === 'site')
-      expect(site?.sections).toContainEqual({ kind: 'global', slug: 'integrations' })
-      expect(markedting?.sections.some((s) => s.kind === 'link' && s.label === 'Redirects')).toBe(true)
+    it('every page has tabs with unique keys, a label and a description', () => {
+      for (const page of SETTINGS_PAGES) {
+        expect(page.tabs.length).toBeGreaterThan(0)
+        expect(new Set(page.tabs.map((t) => t.key)).size).toBe(page.tabs.length)
+        for (const tab of page.tabs) {
+          expect(tab.label).toBeTruthy()
+          expect(tab.description).toBeTruthy()
+          expect(tab.sections.length).toBeGreaterThan(0)
+        }
+      }
     })
 
-    it('Content page has correct sections', () => {
-      const content = SETTINGS_PAGES.find((p) => p.key === 'content')
-      expect(content).toBeTruthy()
-      expect(content?.sections).toContainEqual({ kind: 'global', slug: 'blog-settings' })
-      expect(content?.sections).toContainEqual({ kind: 'global', slug: 'faq-settings' })
-      expect(content?.sections).toContainEqual({ kind: 'global', slug: 'form-settings' })
-      expect(content?.sections).toContainEqual({ kind: 'global', slug: 'media-settings' })
+    it('Site page tabs and sections', () => {
+      expect(keys('site')).toEqual(['identity', 'pages-urls', 'languages'])
+      expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'site-settings' })
+      expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'domain-settings' })
+      expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'language-settings' })
+      expect(linkLabels('site')).toEqual(expect.arrayContaining(['Translations', 'Redirects']))
     })
 
-    it('Commerce page has correct sections', () => {
-      const commerce = SETTINGS_PAGES.find((p) => p.key === 'commerce')
-      expect(commerce).toBeTruthy()
-      expect(commerce?.sections).toContainEqual({ kind: 'global', slug: 'shop-settings' })
-      expect(commerce?.sections).toContainEqual({ kind: 'global', slug: 'payment-settings' })
-      expect(commerce?.sections).toContainEqual({ kind: 'global', slug: 'member-settings' })
+    it('Design page holds the theme, email look, cookie banner and design locks', () => {
+      expect(keys('design')).toEqual(['theme', 'email-look', 'cookie-banner', 'design-locks'])
+      expect(sectionsOf('design')).toContainEqual({ kind: 'global', slug: 'email-brand' })
     })
 
-    it('Communication page has correct sections', () => {
-      const communication = SETTINGS_PAGES.find((p) => p.key === 'communication')
-      expect(communication).toBeTruthy()
-      expect(communication?.sections).toContainEqual({ kind: 'global', slug: 'email-settings' })
-      expect(communication?.sections).toContainEqual({ kind: 'global', slug: 'email-schedule' })
-      expect(communication?.sections).toContainEqual({ kind: 'global', slug: 'email-brand' })
-      const linkHrefs = (communication?.sections ?? []).filter((s) => s.kind === 'link').map((s) => (s as { href: string }).href)
-      expect(linkHrefs).toContain('/settings/site#integrations')
-      expect(linkHrefs).toContain('/email-designer')
-      expect(linkHrefs).toContain('/email-testing')
-      expect(linkHrefs).toContain('/other/email-log')
+    it('Content and commerce page tabs and sections', () => {
+      expect(keys('content-commerce')).toEqual(['content', 'shop', 'payments', 'shipping', 'pricing', 'members'])
+      for (const slug of ['blog-settings', 'faq-settings', 'form-settings', 'media-settings', 'shop-settings', 'payment-settings', 'shipping-settings', 'member-settings']) {
+        expect(sectionsOf('content-commerce')).toContainEqual({ kind: 'global', slug })
+      }
     })
 
-    it('Speed page has correct sections', () => {
-      const speed = SETTINGS_PAGES.find((p) => p.key === 'speed')
-      expect(speed).toBeTruthy()
-      expect(speed?.sections).toContainEqual({ kind: 'global', slug: 'speed-settings' })
+    it('Marketing page tabs, sections and links', () => {
+      expect(keys('marketing')).toEqual(['seo', 'tracking', 'ads', 'email-text', 'delivery'])
+      for (const slug of ['seo-settings', 'integrations', 'email-settings', 'email-templates', 'email-schedule']) {
+        expect(sectionsOf('marketing')).toContainEqual({ kind: 'global', slug })
+      }
+      const hrefs = sectionsOf('marketing').filter((s) => s.kind === 'link').map((s) => (s as { href: string }).href)
+      expect(hrefs).toContain('/settings/marketing#tracking/integrations')
+      expect(hrefs).toContain('/email-testing')
+      expect(hrefs).toContain('/other/email-log')
+      expect(SETTINGS_PAGES.find((p) => p.key === 'marketing')!.tabs.find((t) => t.key === 'tracking')?.topCard).toBe('tracking-tags')
     })
 
-    it('Security page has correct sections', () => {
-      const security = SETTINGS_PAGES.find((p) => p.key === 'security')
-      expect(security).toBeTruthy()
-      expect(security?.sections).toContainEqual({ kind: 'global', slug: 'security-settings' })
+    it('Security page tabs and sections', () => {
+      expect(keys('security')).toEqual(['sign-in', 'people-roles', 'protection', 'api-integrations', 'privacy-logs'])
+      expect(sectionsOf('security')).toContainEqual({ kind: 'global', slug: 'security-settings' })
+      expect(linkLabels('security')).toEqual(expect.arrayContaining(['Roles', 'IP lists', 'API keys', 'Audit log']))
     })
 
-    it('Data and System page has correct sections', () => {
-      const dataSystem = SETTINGS_PAGES.find((p) => p.key === 'data-system')
-      expect(dataSystem).toBeTruthy()
-      expect(dataSystem?.sections).toContainEqual({ kind: 'global', slug: 'backup-settings' })
-      expect(dataSystem?.sections.some((s) => s.kind === 'link' && s.label === 'Database')).toBe(true)
-      expect(dataSystem?.sections.some((s) => s.kind === 'link' && s.label === 'Users')).toBe(true)
-      expect(dataSystem?.sections.some((s) => s.kind === 'link' && s.label === 'Audit log')).toBe(true)
+    it('System page tabs and sections', () => {
+      expect(keys('system')).toEqual(['speed', 'advanced', 'backups', 'health', 'tools'])
+      expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'speed-settings' })
+      expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'backup-settings' })
+      expect(linkLabels('system')).toEqual(expect.arrayContaining(['Database', 'Error log', 'Site health']))
+      expect(SETTINGS_PAGES.find((p) => p.key === 'system')!.tabs[0].topCard).toBe('pagespeed-worst')
+    })
+
+    it('no link card appears twice on the same page', () => {
+      for (const page of SETTINGS_PAGES) {
+        const labels = pageSections(page).filter((s) => s.kind === 'link').map((s) => (s as { label: string }).label)
+        expect(new Set(labels).size, page.key).toBe(labels.length)
+      }
     })
   })
 
@@ -134,7 +138,7 @@ describe('Settings Pages Configuration', () => {
     it('covers all old setting slugs exactly once (excluding header/footer)', () => {
       const covered = new Set<string>()
       SETTINGS_PAGES.forEach((page) => {
-        page.sections.forEach((section) => {
+        pageSections(page).forEach((section) => {
           if (section.kind === 'global') {
             covered.add(section.slug)
           }
@@ -149,9 +153,10 @@ describe('Settings Pages Configuration', () => {
   })
 
   describe('Admin view registry', () => {
-    it('registers all 10 settings pages', () => {
-      const settingsViews = CUSTOM_ADMIN_VIEWS.filter((v) => v.key.startsWith('settings-'))
-      expect(settingsViews).toHaveLength(10)
+    it('registers all 6 settings pages, plus a redirect for each old page path', () => {
+      const settingsViews = CUSTOM_ADMIN_VIEWS.filter((v) => v.key.startsWith('settings-') && !v.key.startsWith('settings-legacy-'))
+      expect(settingsViews).toHaveLength(6)
+      expect(CUSTOM_ADMIN_VIEWS.filter((v) => v.key.startsWith('settings-legacy-'))).toHaveLength(Object.keys(LEGACY_SETTINGS_PATHS).length)
     })
 
     it('settings views have correct paths', () => {

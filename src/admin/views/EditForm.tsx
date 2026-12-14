@@ -186,7 +186,7 @@ const SaveButton: React.FC<SaveTarget> = (target) => {
   const { busy, error, redirectPrompt, save } = useDocumentSave(target)
   const { draftsEnabled } = target
   return (
-    <div style={{ alignItems: 'center', display: 'flex', gap: 12, marginTop: 24 }}>
+    <div className="edit-form__save-bar" style={{ alignItems: 'center', display: 'flex', gap: 12, marginTop: 24 }}>
       {draftsEnabled && (
         <button className="btn" disabled={busy !== null} onClick={() => save('draft')} type="button">
           {busy === 'draft' ? t('common.saving') : t('edit.saveDraft')}

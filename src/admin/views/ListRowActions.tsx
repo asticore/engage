@@ -169,7 +169,7 @@ export function ListRowActions({
           <SignInAsCustomerButton email={String(doc.email)} maxMinutes={signInAs.maxMinutes} />
         )}
         {collectionSlug === TRACKING_EVENTS_SLUG && (
-          <AdminLink path={`/settings/tracking?tags=open&event=${String(doc.id)}`} className="list-row-action-btn">
+          <AdminLink path={`/settings/marketing?tags=open&event=${String(doc.id)}#tracking`} className="list-row-action-btn">
             {t('tracking.tags.openInEditor')}
           </AdminLink>
         )}

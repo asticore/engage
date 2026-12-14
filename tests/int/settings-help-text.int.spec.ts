@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { SETTINGS_PAGES } from '@/admin/settingsPages'
+import { SETTINGS_PAGES, pageSections } from '@/admin/settingsPages'
 import { settingFields } from '@/admin/settings/settingsFields'
 import { globalConfigs } from '@/localapi/registry'
 import { settingFieldHelp } from '@/components/admin/nav/settingsDescriptions'
@@ -14,7 +14,7 @@ describe('settings field help text', () => {
   it('every visible settings field has a description', () => {
     const missing: string[] = []
     for (const page of SETTINGS_PAGES) {
-      for (const section of page.sections) {
+      for (const section of pageSections(page)) {
         if (section.kind !== 'global') continue
         const config = globalConfigs.find((g) => g.slug === section.slug)
         expect(config, `global ${section.slug} on ${page.path}`).toBeDefined()
