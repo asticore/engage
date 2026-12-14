@@ -16,7 +16,7 @@ export type SystemTypeId = (typeof SYSTEM_TYPE_IDS)[number]
 export const SYSTEM_BUTTON_IDS = ['primary', 'secondary'] as const
 
 export const LIMITS = {
-  presets: 12,
+  presets: 40,
   typePresets: 12,
   classes: 40,
   classDeclarations: 30,

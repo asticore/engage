@@ -8,11 +8,12 @@ import { rememberSuggestedEffect } from '@/features/effects/suggested'
 import { formatReasons, generateTheme, STYLE_CARDS, type FontChoice } from '@/features/themeStyles/styleCards'
 import { LIMITS, type ThemePreset, type ThemeStyles } from '@/features/themeStyles/types'
 
-import { addPreset, applyPresetData, deletePreset, renamePreset, resolveColour, uniqueSlug } from './editorLogic'
+import { addPreset, applyPresetData, snapshotData, deletePreset, renamePreset, resolveColour, uniqueSlug } from './editorLogic'
 import { StyleThumb } from './StyleThumb'
+import { ThemeThumb } from './ThemeThumb'
 import { TextField } from './fields'
 
-type Props = { styles: ThemeStyles; onChange: (next: ThemeStyles) => void; onNotice: (text: string) => void }
+type Props = { styles: ThemeStyles; /** The theme as last saved (the live one). */ live?: ThemeStyles; onChange: (next: ThemeStyles) => void; onNotice: (text: string) => void }
 
 const STRIP_IDS = ['primary', 'secondary', 'accent', 'background', 'surface', 'text'] as const
 
@@ -28,7 +29,9 @@ function ColourStrip({ preset }: { preset: ThemePreset }) {
 }
 
 /** Presets tab: starter presets plus the admin's saved snapshots. Applying only changes the editor until Save. */
-export function PresetControls({ styles, onChange, onNotice }: Props) {
+export function PresetControls({ styles, live, onChange, onNotice }: Props) {
+  const [pair, setPair] = useState<string[]>([])
+  const liveJson = live ? JSON.stringify(snapshotData(live)) : ''
   const tt = useAdminT()
   const [name, setName] = useState('')
   const [renamingId, setRenamingId] = useState<string | null>(null)
@@ -153,9 +156,12 @@ export function PresetControls({ styles, onChange, onNotice }: Props) {
                 ) : (
                   <h4 className="ts-item__title">{preset.name}</h4>
                 )}
-                <ColourStrip preset={preset} />
+                <ThemeThumb data={preset.data} label={preset.name} />
+                {liveJson && JSON.stringify(preset.data) === liveJson ? <span className="ts-badge ts-badge--pass">Live on the site</span> : null}
                 <div className="ts-inline">
                   <button type="button" className="ts-btn" aria-label={tt('aria.apply', { name: preset.name })} onClick={() => apply(preset)}>{tt('ps.lit.apply')}</button>
+                  <button type="button" className="ts-btn" onClick={() => { const copy = addPreset({ ...styles, ...applyPresetData(styles, preset.data) }, `${preset.name} copy`); onChange({ ...styles, presets: copy.presets }) }} disabled={atLimit}>Duplicate</button>
+                  <label className="ts-radio"><input type="checkbox" checked={pair.includes(preset.id)} onChange={(e) => setPair(e.target.checked ? [...pair, preset.id].slice(-2) : pair.filter((x) => x !== preset.id))} /> Compare</label>
                   <button type="button" className="ts-btn" aria-label={tt('aria.rename', { name: preset.name })} onClick={() => { setRenamingId(preset.id); setDraft(preset.name) }}>{tt('ps.lit.rename')}</button>
                   <button
                     type="button"
@@ -170,6 +176,14 @@ export function PresetControls({ styles, onChange, onNotice }: Props) {
             ))}
           </div>
         )}
+        {pair.length === 2 ? (
+          <div className="ts-compare" aria-label="Compare themes">
+            {pair.map((id) => {
+              const p = saved.find((x) => x.id === id)
+              return p ? <div key={id}><h4 className="ts-item__title">{p.name}</h4><ThemeThumb data={p.data} label={p.name} /></div> : null
+            })}
+          </div>
+        ) : saved.length > 1 ? <p className="ts-help">Tick Compare on two themes to see them side by side.</p> : null}
       </section>
     </div>
   )

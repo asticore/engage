@@ -95,3 +95,18 @@
 @keyframes ts-flash { 0%, 40% { box-shadow: 0 0 0 3px #1a73e8; } 100% { box-shadow: 0 0 0 3px transparent; } }
 [data-theme='dark'] .ts-btn[aria-pressed='true'] { background: #8ab4f8; border-color: #8ab4f8; color: #14151c; }
 [data-theme='dark'] .ts-pv__stage { background: #2a2c30; }
+
+/* Theme thumbnails, quick start, history bar */
+.ts-thumb { border: 1px solid; padding: 8px; display: grid; gap: 6px; font: 12px/1.3 system-ui, sans-serif; min-width: 0; }
+.ts-thumb__strip { display: flex; height: 14px; border-radius: 4px; overflow: hidden; }
+.ts-thumb__strip > span { flex: 1; }
+.ts-thumb__h { font-size: 14px; }
+.ts-thumb__row { display: flex; gap: 10px; align-items: center; }
+.ts-thumb__btn { padding: 3px 10px; font-size: 11px; font-weight: 600; }
+.ts-thumb__card { border: 1px solid; padding: 5px 8px; }
+.ts-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.ts-contrast { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ts-contrast th, .ts-contrast td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--lit-e3e5e4, #e3e5e4); }
+[data-theme='dark'] .ts-contrast th, [data-theme='dark'] .ts-contrast td { border-color: #3c4043; }
+.ts-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ts-compare .ts-preview { height: calc(100vh - 290px); }
