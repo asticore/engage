@@ -7,7 +7,16 @@ import { getAdminUi } from '@/admin/i18n/serverUi'
 import { resolvePermittedNavGroups } from '@/components/admin/nav/resolveNavGroups'
 import { applyNavLayout } from '@/features/adminNav/navLayout'
 import { readNavLayout } from '@/features/adminNav/store'
+import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { MyPreferencesClient } from '@/admin/ui/MyPreferencesClient'
+
+/** Personal security screens: they act on the signed-in person's own account, so they live here and not in site settings. */
+const MY_SECURITY_LINKS = [
+  { label: 'Two-step sign-in', href: '/security/two-factor', description: 'Set up an authenticator app and backup codes for your own account.' },
+  { label: 'Signed-in devices', href: '/security/sessions', description: 'See where your account is signed in and sign out a device.' },
+  { label: 'Passkeys', href: '/security/passkeys', description: 'Register a passkey on your own account.' },
+  { label: 'Connected accounts', href: '/security/social', description: 'Connect or disconnect Google, GitHub and other sign-in providers on your own account.' },
+]
 
 /**
  * Settings > My preferences: personal settings for whoever is signed in (interface language,
@@ -48,6 +57,17 @@ export async function MyPreferencesView() {
       </div>
       <p>{ui.t('profile.description')}</p>
       <MyPreferencesClient adminLanguage={user?.adminLanguage} displayName={user?.displayName} photoUrl={photoUrl} sidebar={sidebar} userId={user?.id} />
+      <section className="settings-page__links" aria-label="Your sign-in and security">
+        {MY_SECURITY_LINKS.map((link) => (
+          <AdminLink key={link.href} path={link.href} className="settings-page__link-card">
+            <div className="settings-page__link-card-content">
+              <h3 className="settings-page__link-card-title">{link.label}</h3>
+              <p className="settings-page__link-card-description">{link.description}</p>
+            </div>
+            <div className="settings-page__link-card-icon">→</div>
+          </AdminLink>
+        ))}
+      </section>
     </div>
   )
 }

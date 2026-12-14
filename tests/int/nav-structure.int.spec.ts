@@ -31,15 +31,12 @@ describe('navStructure', () => {
 
     const expectedSlugs = [
       'all-settings',
-      'settings-tracking',
       'settings-site',
-      'settings-domains',
-      'settings-content',
-      'settings-commerce',
-      'settings-communication',
-      'settings-speed',
+      'settings-design',
+      'settings-content-commerce',
+      'settings-marketing',
       'settings-security',
-      'settings-data-system',
+      'settings-system',
       'theme-styles',
       'roles',
       'interface-languages',
@@ -66,16 +63,13 @@ describe('navStructure', () => {
 
     const expectedMapping: Record<string, { href: string; label: string }> = {
       'all-settings': { href: '/settings', label: 'All settings' },
-      'settings-tracking': { href: '/settings/tracking', label: 'Tracking' },
       'interface-languages': { href: '/interface-languages', label: 'Interface languages' },
-      'settings-site': { href: '/settings/site', label: 'General' },
-      'settings-domains': { href: '/settings/domains', label: 'Domains' },
-      'settings-content': { href: '/settings/content', label: 'Content' },
-      'settings-commerce': { href: '/settings/commerce', label: 'Commerce' },
-      'settings-communication': { href: '/settings/communication', label: 'Communication' },
-      'settings-speed': { href: '/settings/speed', label: 'Speed' },
-      'settings-security': { href: '/settings/security', label: 'Security' },
-      'settings-data-system': { href: '/settings/data-system', label: 'Data and System' },
+      'settings-site': { href: '/settings/site', label: 'Site' },
+      'settings-design': { href: '/settings/design', label: 'Design' },
+      'settings-content-commerce': { href: '/settings/content-commerce', label: 'Content and commerce' },
+      'settings-marketing': { href: '/settings/marketing', label: 'Marketing and messages' },
+      'settings-security': { href: '/settings/security', label: 'Security and access' },
+      'settings-system': { href: '/settings/system', label: 'System' },
       'theme-styles': { href: '/theme-styles', label: 'Theming' },
       roles: { href: '/roles', label: 'Roles' },
     }
@@ -161,13 +155,11 @@ describe('navStructure', () => {
   it('should have new settings page descriptions', () => {
     const newDescriptions = [
       'settings-site',
-      'settings-marketing-seo',
-      'settings-content',
-      'settings-commerce',
-      'settings-communication',
-      'settings-speed',
+      'settings-design',
+      'settings-content-commerce',
+      'settings-marketing',
       'settings-security',
-      'settings-data-system',
+      'settings-system',
     ]
 
     for (const slug of newDescriptions) {

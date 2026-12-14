@@ -28,8 +28,8 @@ describe('tag editor multi-domain rules', () => {
   })
 
   it('builds the editor URL on another domain under its admin root', () => {
-    expect(domainEditorUrl({ host: 'shop.example.com' }, '/engage', 'https:')).toBe('https://shop.example.com/engage/settings/tracking?tags=open')
-    expect(domainEditorUrl({ host: 'shop.example.com' }, '', 'https')).toBe('https://shop.example.com/admin/settings/tracking?tags=open')
+    expect(domainEditorUrl({ host: 'shop.example.com' }, '/engage', 'https:')).toBe('https://shop.example.com/engage/settings/marketing?tags=open#tracking')
+    expect(domainEditorUrl({ host: 'shop.example.com' }, '', 'https')).toBe('https://shop.example.com/admin/settings/marketing?tags=open#tracking')
   })
 })
 

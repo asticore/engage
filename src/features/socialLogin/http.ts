@@ -81,7 +81,7 @@ const isAdminUser = (user: SessionUser | null): boolean => Boolean(user && user.
 const testPath = (id: ProviderId, outcome: 'ok' | 'fail', detail: string): string =>
   isExtraProviderId(id)
     ? `/admin/security/sign-in-providers?social_test=${id}:${outcome}:${detail}#provider-${id}`
-    : `/admin/settings/security?social_test=${id}:${outcome}:${detail}#social-login`
+    : `/admin/settings/security?social_test=${id}:${outcome}:${detail}#sign-in`
 
 /** Where a failure is shown, per flow. */
 function failurePath(state: Pick<FlowState, 'mode' | 'area' | 'p'>, code: string): string {

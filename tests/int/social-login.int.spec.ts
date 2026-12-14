@@ -862,7 +862,7 @@ describe('Test sign-in (admin)', () => {
     const boss = world.addUser('boss@example.com', ['admin'])
     world.setSession({ id: boss.id, email: boss.email, roles: ['admin'] })
     const { res } = await googleLogin(world, { email: 'fresh@example.com', email_verified: true }, '?mode=test')
-    expect(res.headers.get('location')).toBe(`${ORIGIN}/admin/settings/security?social_test=google:ok:email-verified#social-login`)
+    expect(res.headers.get('location')).toBe(`${ORIGIN}/admin/settings/security?social_test=google:ok:email-verified#sign-in`)
     expect(world.rows).toHaveLength(2)
     expect(world.links).toHaveLength(0)
     expect(res.headers.getSetCookie().some((c) => c.startsWith('engage-token='))).toBe(false)
@@ -875,7 +875,7 @@ describe('Test sign-in (admin)', () => {
     const started = await begin(world, 'google', '?mode=test')
     world.net.tokenStatus = 400
     const res = await handleCallback(callbackReq('google', { code: 'c', state: started.params.get('state')! }, started.cookie), 'google', world.rt)
-    expect(res.headers.get('location')).toBe(`${ORIGIN}/admin/settings/security?social_test=google:fail:exchange#social-login`)
+    expect(res.headers.get('location')).toBe(`${ORIGIN}/admin/settings/security?social_test=google:fail:exchange#sign-in`)
     expect(socialTestSummary('?social_test=google:fail:exchange', 'google')).toContain('test failed')
     expect(socialTestSummary('?social_test=google:ok:email-unverified', 'google')).toContain('worked')
     expect(socialTestSummary('?social_test=google:ok', 'github')).toBeNull()

@@ -17,7 +17,7 @@ import { AdminNav } from '@/components/admin/nav/AdminNav'
 import { ExtensionDomSafetyProvider } from '@/components/admin/ExtensionDomSafety'
 import { AsticoreIcon } from '@/components/branding/AsticoreIcon'
 import { AsticoreLogo } from '@/components/branding/AsticoreLogo'
-import { SETTINGS_PAGE_VIEWS } from '@/admin/views/SettingsPageView'
+import { SETTINGS_PAGE_VIEWS, LEGACY_SETTINGS_VIEWS } from '@/admin/views/SettingsPageView'
 
 /**
  * Each screen is loaded when its route is opened, so the admin page's first-load JavaScript holds the
@@ -137,6 +137,7 @@ export { AdminNav, ExtensionDomSafetyProvider, AsticoreIcon, AsticoreLogo }
 
 export const CUSTOM_ADMIN_VIEWS = [
   ...SETTINGS_PAGE_VIEWS,
+  ...LEGACY_SETTINGS_VIEWS,
   {
     key: 'settingsHub',
     Component: SettingsHubView,

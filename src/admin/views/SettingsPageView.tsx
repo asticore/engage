@@ -6,8 +6,8 @@ import { getAdminContext, hasAdminPanelAccess, getGlobalConfig, isAdminUser } fr
 import { readFeatureFlags } from '@/components/admin/shared/resolveEntities'
 import { isGlobalEnabled } from '@/features/registry'
 import { sanitizeFieldsForClient } from '@/admin/fields/shared'
-import { SETTINGS_PAGES, type SettingsPage, type GlobalSection, type LinkSection } from '@/admin/settingsPages'
-import { SettingsPageClient, type SettingsPageSection } from './SettingsPageClient'
+import { SETTINGS_PAGES, LEGACY_SETTINGS_PATHS, pageSections, type SettingsPage, type GlobalSection, type LinkSection } from '@/admin/settingsPages'
+import { SettingsPageClient, type SettingsPageSection, type SettingsPageTab } from './SettingsPageClient'
 import { trackingDomainContext } from '@/features/tracking/editor/domainContext'
 import { latestSettingsChanges, type SettingsChange } from '@/features/security/auditStore'
 import { settingsFieldsWithHelp } from '@/admin/settings/settingsFields'
@@ -18,9 +18,7 @@ import { settingsFieldsWithHelp } from '@/admin/settings/settingsFields'
  *
  * Renders:
  * - Page title and description
- * - Tabs (one per global section) when 2+ global sections, else one titled section
- * - Global sections as tab panels with EditForms
- * - Link sections as a grid of link cards
+ * - Page tabs, each with collapsible sections (a global's EditForm) and link cards
  * - "No access" message if all sections are hidden by permissions
  */
 
@@ -37,9 +35,9 @@ export async function SettingsPageView({ pageKey }: { pageKey: string }) {
   const collectionExists = (slug: string) =>
     Boolean(context.permissions.collections?.[slug]?.read)
 
-  // Load all globals in parallel
+  // Load all globals of every tab in parallel
   const loadedGlobals = await Promise.all(
-    page.sections
+    pageSections(page)
       .filter((s): s is GlobalSection => s.kind === 'global')
       .map(async (section) => {
         if (!canRead(section.slug)) return null
@@ -65,50 +63,48 @@ export async function SettingsPageView({ pageKey }: { pageKey: string }) {
     loadedGlobals.filter((g) => g !== null).map((g) => [g.slug, g])
   )
 
-  // Build visible sections (globals and links)
-  const visibleSections: SettingsPageSection[] = []
+  // Build the visible tabs. A tab with nothing the user can open is left out.
+  const visibleTabs: SettingsPageTab[] = []
   let hasAccessToAnyGlobal = false
 
-  for (const section of page.sections) {
-    if (section.kind === 'global') {
-      const global = globalsBySlug.get(section.slug)
-      if (global) {
-        visibleSections.push({
-          kind: 'global',
-          slug: global.slug,
-          label: global.label,
-          fields: global.fields,
-          doc: global.doc,
-        })
-        hasAccessToAnyGlobal = true
+  for (const tab of page.tabs) {
+    const sections: SettingsPageSection[] = []
+    for (const section of tab.sections) {
+      if (section.kind === 'global') {
+        const global = globalsBySlug.get(section.slug)
+        if (global) {
+          sections.push({ kind: 'global', slug: global.slug, label: global.label, fields: global.fields, doc: global.doc })
+          hasAccessToAnyGlobal = true
+        }
+      } else {
+        const link = section as LinkSection
+        if (link.type === 'collection') {
+          const slug = link.href.split('/').pop() ?? ''
+          if (!collectionExists(slug)) continue
+        }
+        sections.push(link)
       }
-    } else {
-      const link = section as LinkSection
-      if (link.type === 'collection') {
-        const slug = link.href.split('/').pop() ?? ''
-        if (!collectionExists(slug)) continue
-      }
-      visibleSections.push(link)
     }
+    if (sections.length > 0) visibleTabs.push({ key: tab.key, label: tab.label, description: tab.description, topCard: tab.topCard, sections })
   }
 
-  // If no globals are visible, show "no access" message
-  const hasGlobals = page.sections.some((s) => s.kind === 'global')
-  if (hasGlobals && !hasAccessToAnyGlobal) {
+  // If the page has globals but none are visible and no link is either, show a "no access" message
+  const hasGlobals = pageSections(page).some((s) => s.kind === 'global')
+  if (visibleTabs.length === 0 || (hasGlobals && !hasAccessToAnyGlobal && visibleTabs.every((t) => t.sections.every((s) => s.kind === 'global')))) {
     return <p>You do not have access to these settings.</p>
   }
 
-  const trackingContext = page.topCard === 'tracking-tags' ? await trackingDomainContext() : undefined
+  const trackingContext = page.tabs.some((t) => t.topCard === 'tracking-tags') ? await trackingDomainContext() : undefined
 
   // The audit log is admin-only (its rows name who signed in and changed what), so the line shows to admins only.
   const lastChange = isAdminUser(context.user) ? await lastChangeFor(page) : null
 
-  return <SettingsPageClient page={page} sections={visibleSections} trackingContext={trackingContext} lastChange={lastChange} />
+  return <SettingsPageClient page={{ key: page.key, path: page.path, title: page.title, description: page.description }} tabs={visibleTabs} trackingContext={trackingContext} lastChange={lastChange} />
 }
 
 /** The newest save across this page's globals, formatted for the page header. Never throws: a log that cannot be read just means no line. */
 async function lastChangeFor(page: SettingsPage): Promise<{ by: string | null; at: string } | null> {
-  const slugs = page.sections.filter((s): s is GlobalSection => s.kind === 'global').map((s) => s.slug)
+  const slugs = pageSections(page).filter((s): s is GlobalSection => s.kind === 'global').map((s) => s.slug)
   const changes: Map<string, SettingsChange> = await latestSettingsChanges(slugs).catch((): Map<string, SettingsChange> => new Map())
   let newest: SettingsChange | null = null
   for (const change of changes.values()) if (!newest || change.at > newest.at) newest = change
@@ -124,4 +120,12 @@ export const SETTINGS_PAGE_VIEWS = SETTINGS_PAGES.map((page) => ({
   Component: () => SettingsPageView({ pageKey: page.key }),
   path: page.path,
   meta: { title: page.title, description: page.description },
+}))
+
+/** Old settings page paths (before the 6-page layout). Each redirects to the page and tab that now holds the settings. */
+export const LEGACY_SETTINGS_VIEWS = Object.entries(LEGACY_SETTINGS_PATHS).map(([path, target]) => ({
+  key: `settings-legacy-${path.slice('/settings/'.length)}`,
+  Component: async () => redirect(adminHref(target, await getAdminRoot())),
+  path,
+  meta: { title: 'Settings', description: 'This settings page moved.' },
 }))

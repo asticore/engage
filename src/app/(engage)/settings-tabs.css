@@ -91,3 +91,196 @@
     padding: 16px;
   }
 }
+
+/* Tab intro: a plain-English line, with the expand and collapse buttons on the right. */
+.settings-tab__intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.settings-tab__description {
+  margin: 0;
+  font-size: 14px;
+  color: var(--settings-tabs-text);
+}
+
+.settings-tab__expand {
+  display: flex;
+  gap: 8px;
+}
+
+/* Collapsible section card: one per settings form. Colours come from admin theme tokens. */
+.settings-card {
+  border: 1px solid var(--settings-tabs-line);
+  border-radius: var(--style-radius-m);
+  background: var(--ac-surface);
+  margin-bottom: 12px;
+  scroll-margin-top: 80px;
+}
+
+.settings-card--open {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.settings-card__heading {
+  margin: 0;
+  font-size: inherit;
+}
+
+.settings-card__toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--style-radius-m);
+  text-align: left;
+  color: var(--settings-tabs-text-active);
+  cursor: pointer;
+}
+
+.settings-card__toggle:hover {
+  background: var(--theme-elevation-50);
+}
+
+.settings-card__toggle:focus-visible {
+  outline: 2px solid var(--settings-tabs-accent);
+  outline-offset: -2px;
+}
+
+.settings-card__chevron {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+.settings-card--open > .settings-card__heading .settings-card__chevron {
+  transform: rotate(45deg);
+}
+
+.settings-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-card__title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.settings-card__description {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--settings-tabs-text);
+}
+
+.settings-card__body {
+  padding: 4px 16px 16px;
+  border-top: 1px solid var(--settings-tabs-line);
+}
+
+.settings-card__body[hidden] {
+  display: none;
+}
+
+/* Link cards sit under the sections inside a tab, so less top space than on a bare page. */
+.settings-tabs__panel .settings-page__links {
+  margin-top: 24px;
+}
+
+/* Unsaved-changes dot on a tab */
+.settings-tabs__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--settings-tabs-accent);
+}
+
+/* Settings search in the page header */
+.settings-search {
+  position: relative;
+  max-width: 480px;
+  margin-top: 16px;
+}
+
+.settings-search__input {
+  width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  border: 1px solid var(--settings-tabs-line, var(--theme-elevation-150));
+  border-radius: var(--style-radius-m);
+  background: var(--ac-surface);
+  color: var(--theme-elevation-900);
+}
+
+.settings-search__results {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-m);
+  background: var(--ac-surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.settings-search__hit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--style-radius-s, 4px);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: var(--theme-elevation-900);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.settings-search__hit:hover,
+.settings-search__hit:focus-visible {
+  background: var(--theme-elevation-50);
+}
+
+.settings-search__where,
+.settings-search__empty {
+  font-size: 12px;
+  color: var(--theme-elevation-600);
+}
+
+.settings-search__empty {
+  padding: 8px 10px;
+}
+
+/* Save bar follows the scroll inside an open section, so Save is always in reach. */
+.settings-card__body .edit-form__save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-top: 16px !important;
+  padding: 12px 0;
+  background: var(--ac-surface);
+  border-top: 1px solid var(--settings-tabs-line);
+}
