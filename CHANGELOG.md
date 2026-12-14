@@ -2,6 +2,10 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.25
+
+- **Faster signed-in pages, part 2.** Signed-in members and admins now read the site settings, header, footer, theme styles and site pages from the same cached copy as public visitors, instead of the database on every visit. A save or publish still drops the copy.
+
 ## 1.5.24
 
 - **Faster signed-in pages.** Signed-in members and admins now read the published pages list from the same cached copy as public visitors, instead of rebuilding every page from about 100 database reads on each visit. Portal pages built from site pages load much faster. Who may open a page is still decided by the visibility gate. If a site is slow, check that the Speed feature is on.
