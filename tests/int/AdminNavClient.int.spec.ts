@@ -35,18 +35,15 @@ describe('AdminNavClient with flat rendering', () => {
     expect(settingsGroup?.entities.at(-2)).toEqual({ slug: 'roles', type: 'view', href: '/roles', label: 'Roles' })
     expect(settingsGroup?.entities.at(-1)).toEqual({ slug: 'interface-languages', type: 'view', href: '/interface-languages', label: 'Interface languages' })
 
-    // The settings hub (#196) lists All settings, Tracking and Domains as well as the sections.
+    // The settings hub (#196) lists All settings and the six settings pages.
     const expectedLabels = [
       'All settings',
-      'Tracking',
-      'General',
-      'Domains',
-      'Content',
-      'Commerce',
-      'Communication',
-      'Speed',
-      'Security',
-      'Data and System',
+      'Site',
+      'Design',
+      'Content and commerce',
+      'Marketing and messages',
+      'Security and access',
+      'System',
       'Theming',
       'Roles',
       'Interface languages',

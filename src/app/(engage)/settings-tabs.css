@@ -199,3 +199,88 @@
 .settings-tabs__panel .settings-page__links {
   margin-top: 24px;
 }
+
+/* Unsaved-changes dot on a tab */
+.settings-tabs__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--settings-tabs-accent);
+}
+
+/* Settings search in the page header */
+.settings-search {
+  position: relative;
+  max-width: 480px;
+  margin-top: 16px;
+}
+
+.settings-search__input {
+  width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  border: 1px solid var(--settings-tabs-line, var(--theme-elevation-150));
+  border-radius: var(--style-radius-m);
+  background: var(--ac-surface);
+  color: var(--theme-elevation-900);
+}
+
+.settings-search__results {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-m);
+  background: var(--ac-surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.settings-search__hit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--style-radius-s, 4px);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: var(--theme-elevation-900);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.settings-search__hit:hover,
+.settings-search__hit:focus-visible {
+  background: var(--theme-elevation-50);
+}
+
+.settings-search__where,
+.settings-search__empty {
+  font-size: 12px;
+  color: var(--theme-elevation-600);
+}
+
+.settings-search__empty {
+  padding: 8px 10px;
+}
+
+/* Save bar follows the scroll inside an open section, so Save is always in reach. */
+.settings-card__body .edit-form__save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-top: 16px !important;
+  padding: 12px 0;
+  background: var(--ac-surface);
+  border-top: 1px solid var(--settings-tabs-line);
+}

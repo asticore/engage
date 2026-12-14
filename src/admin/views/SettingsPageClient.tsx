@@ -11,6 +11,7 @@ import { TagEditorButton } from '@/features/tracking/editor/TagEditorButton'
 import { TrackingDestinations } from '@/features/tracking/editor/TrackingDestinations'
 import type { TrackingPageContext } from '@/features/tracking/editor/domains'
 import { locateSettingsGlobal, parseSettingsHash, type SettingsTab, type LinkSection } from '@/admin/settingsPages'
+import { settingFields } from '@/admin/settings/settingsFields'
 import { SETTINGS_DESCRIPTIONS } from '@/components/admin/nav/settingsDescriptions'
 import '@/admin/components/edit-collapse.css'
 import '@/app/(engage)/settings-tabs.css'
@@ -66,6 +67,10 @@ const sectionId = (tab: string, slug: string) => `settings-section-${tab}-${slug
  * - Per tab: a one-line description, then collapsible section cards (one per global's form) and link cards
  * Panels stay mounted and are hidden, so unsaved edits survive a tab switch or a collapse.
  */
+function pageTitleOf(page: { title: string }): string {
+  return page.title
+}
+
 export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, tabs, trackingContext, lastChange }) => {
   const t = useAdminT()
   const labelFor = useAdminLabel()
@@ -142,6 +147,44 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
     return () => window.clearTimeout(timer)
   }, [linkedId])
 
+  // Search: one box over this page's tabs, sections, link cards and field labels. A hit jumps to its tab and section.
+  const [query, setQuery] = useState('')
+  const index = useMemo(() => {
+    const items: { label: string; where: string; text: string; tab: string; section: string; href?: string }[] = []
+    for (const tab of tabs) {
+      items.push({ label: tab.label, where: pageTitleOf(page), text: `${tab.label} ${tab.description}`.toLowerCase(), tab: tab.key, section: '' })
+      for (const section of tab.sections) {
+        if (section.kind === 'link') {
+          items.push({ label: section.label, where: tab.label, text: `${section.label} ${section.description}`.toLowerCase(), tab: tab.key, section: '', href: section.type === 'external' ? undefined : section.href })
+          continue
+        }
+        items.push({ label: section.label, where: tab.label, text: `${section.label} ${SETTINGS_DESCRIPTIONS[section.slug] ?? ''}`.toLowerCase(), tab: tab.key, section: section.slug })
+        for (const field of settingFields(section.fields)) {
+          if (field.hidden) continue
+          items.push({ label: field.label, where: `${tab.label} > ${section.label}`, text: `${field.label} ${field.description ?? ''}`.toLowerCase(), tab: tab.key, section: section.slug })
+        }
+      }
+    }
+    return items
+  }, [tabs, page])
+  const needle = query.trim().toLowerCase()
+  const results = needle.length < 2 ? [] : index.filter((item) => needle.split(/\s+/).every((word) => item.text.includes(word))).slice(0, 12)
+  const goTo = (item: { tab: string; section: string; href?: string }) => {
+    setQuery('')
+    window.history.replaceState(null, '', `#${item.tab}${item.section ? `/${item.section}` : ''}`)
+    window.dispatchEvent(new Event(TAB_SELECT_EVENT))
+  }
+
+  // Unsaved dot: a tab is marked when something inside it is edited, and cleared when saved data comes back from the server.
+  const [dirtyTabs, setDirtyTabs] = useState<Set<string>>(new Set())
+  const savedStamp = tabs.flatMap((tab) => tab.sections.map((s) => (s.kind === 'global' ? String(s.doc?.updatedAt ?? '') : ''))).join('|')
+  const [seenStamp, setSeenStamp] = useState(savedStamp)
+  if (savedStamp !== seenStamp) {
+    setSeenStamp(savedStamp)
+    setDirtyTabs(new Set())
+  }
+  const markDirty = (tabKey: string) => setDirtyTabs((current) => (current.has(tabKey) ? current : new Set(current).add(tabKey)))
+
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   const selectTab = (key: string) => {
@@ -187,6 +230,36 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
             {lastChange.by ? `Last changed by ${lastChange.by} on ${lastChange.at}` : `Last changed on ${lastChange.at}`}
           </p>
         )}
+        <div className="settings-search" role="search">
+          <input
+            type="search"
+            className="settings-search__input"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search these settings"
+            aria-label="Search these settings"
+          />
+          {needle.length >= 2 && (
+            <ul className="settings-search__results">
+              {results.length === 0 && <li className="settings-search__empty">Nothing found on this page. Try the all settings search.</li>}
+              {results.map((item, i) => (
+                <li key={`${item.tab}-${item.section}-${item.label}-${i}`}>
+                  {item.href ? (
+                    <AdminLink path={item.href} className="settings-search__hit">
+                      <span>{item.label}</span>
+                      <span className="settings-search__where">{item.where}</span>
+                    </AdminLink>
+                  ) : (
+                    <button type="button" className="settings-search__hit" onClick={() => goTo(item)}>
+                      <span>{item.label}</span>
+                      <span className="settings-search__where">{item.where}</span>
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
 
       <div className="settings-page__sections">
@@ -212,6 +285,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                     onKeyDown={(event) => handleTabKeyDown(event, index)}
                   >
                     {tab.label}
+                    {dirtyTabs.has(tab.key) && <span className="settings-tabs__dot" role="img" aria-label="Unsaved changes" />}
                   </button>
                 )
               })}
@@ -231,6 +305,8 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                 hidden={!selected}
                 tabIndex={showTabs ? 0 : undefined}
                 className="settings-tabs__panel"
+                onInput={() => markDirty(tab.key)}
+                onChange={() => markDirty(tab.key)}
               >
                 <div className="settings-tab__intro">
                   <p className="settings-tab__description">{tab.description}</p>
