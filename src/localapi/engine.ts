@@ -386,9 +386,11 @@ export function createEngine(): Engine {
       const load = () => readFindGlobal(readRegistry, slug, { req: toLocalReq(engine, { user, req }), depth, overrideAccess, disableErrors })
       // Shared within one page render only (see requestGlobalMemo.ts); reads that carry a user or request are never shared.
       const key = user === undefined && req === undefined ? `${slug}|${depth ?? ''}|${overrideAccess ?? ''}|${disableErrors ?? ''}` : null
+      // Reads made with no user or request context are the same for every visitor, so signed-in requests share them too
+      // (the header global read at depth 1 pulls in every linked page, about 100 database reads per portal page otherwise).
       // Anonymous visitors also share the read across requests on a warm Worker until the next publish or global save
       // (renderMemo.ts; updateGlobal below bumps the cache epoch). Failed reads reject, so nothing bad is kept.
-      return memoGlobalRead(key, key === null ? load : () => memoByEpoch(`global|${key}`, load))
+      return memoGlobalRead(key, key === null ? load : () => memoByEpoch(`global|${key}`, load, { anyVisitor: true }))
     },
 
     create: async (args) => {

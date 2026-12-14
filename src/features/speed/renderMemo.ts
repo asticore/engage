@@ -29,9 +29,10 @@ export async function isAnonymousRequest(): Promise<boolean> {
   }
 }
 
-export async function memoByEpoch<T>(key: string, load: () => Promise<T>): Promise<T> {
+/** `anyVisitor`: data that is the same for every visitor (site globals read with no user), so signed-in requests share the copy too. */
+export async function memoByEpoch<T>(key: string, load: () => Promise<T>, options: { anyVisitor?: boolean } = {}): Promise<T> {
   const epoch = currentEpoch()
-  if (epoch === undefined || !(await isAnonymousRequest())) return load()
+  if (epoch === undefined || (!options.anyVisitor && !(await isAnonymousRequest()))) return load()
   const hit = store.get(key)
   if (hit && hit.epoch === epoch) return structuredClone(hit.value) as T
   const value = await load()
