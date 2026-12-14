@@ -367,6 +367,7 @@
   .text-inherit{color:inherit}
   .text-ink{color:var(--theme-elevation-900)}
   .text-red-700{color:#b91c1c}
+  .text-surface{color:var(--ac-surface)}
   .top-16{top:calc(var(--sh-space) * 16)}
   .top-3{top:calc(var(--sh-space) * 3)}
   .top-\[6px\]{top:6px}
