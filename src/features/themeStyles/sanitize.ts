@@ -344,6 +344,9 @@ export function sanitizeGlobals(input: unknown, colourIds?: ReadonlySet<string>)
   const sc = asRecord(root.scales)
   const ch = asRecord(root.charts)
   const ef = asRecord(root.effects)
+  const cal = asRecord(root.calendar)
+  const ctl = asRecord(root.controls)
+  const cmp = asRecord(root.components)
   const mp = asRecord(root.maps)
   const rawSeries = Array.isArray(ch.series) ? ch.series : []
   const bp = asRecord(root.breakpoints)
@@ -392,6 +395,28 @@ export function sanitizeGlobals(input: unknown, colourIds?: ReadonlySet<string>)
       tooltipBg: ref(ch.tooltipBg, ids, ''),
       tooltipText: ref(ch.tooltipText, ids, ''),
       radius: Math.round(sanitizeNumber(ch.radius, 0, 24, d.charts.radius)),
+    },
+    calendar: {
+      accent: ref(cal.accent, ids, ''),
+      text: ref(cal.text, ids, ''),
+      background: ref(cal.background, ids, ''),
+      todayBg: ref(cal.todayBg, ids, ''),
+      chipBg: ref(cal.chipBg, ids, ''),
+      borderColour: ref(cal.borderColour, ids, ''),
+      radius: Math.round(sanitizeNumber(cal.radius, -1, 40, d.calendar.radius)),
+    },
+    controls: {
+      accent: ref(ctl.accent, ids, ''),
+      size: Math.round(sanitizeNumber(ctl.size, 0, 32, d.controls.size)),
+    },
+    components: {
+      tabAccent: ref(cmp.tabAccent, ids, ''),
+      badgeRadius: Math.round(sanitizeNumber(cmp.badgeRadius, -1, 999, d.components.badgeRadius)),
+      alertRadius: Math.round(sanitizeNumber(cmp.alertRadius, -1, 999, d.components.alertRadius)),
+      cardRadius: Math.round(sanitizeNumber(cmp.cardRadius, -1, 999, d.components.cardRadius)),
+      cardShadow: pick(cmp.cardShadow, ['', 'none', 'soft', 'medium', 'strong'] as const, d.components.cardShadow),
+      paginationBg: ref(cmp.paginationBg, ids, ''),
+      paginationText: ref(cmp.paginationText, ids, ''),
     },
     maps: {
       markerColour: ref(mp.markerColour, ids, ''),

@@ -13,7 +13,7 @@ export const Theming: GlobalConfig = {
   label: 'Theming',
   admin: {
     group: 'Settings',
-    description: 'Global color tokens used throughout the site.',
+    description: 'Older colour token list. The theme builder (Theming at /admin/theme-styles) is the single source for site colours; use that instead.',
   },
   access: {
     read: () => true,

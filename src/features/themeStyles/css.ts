@@ -223,6 +223,62 @@ function tableRules(t: TableStyle, tables: string[], mobileBp: number): string {
 
 const SPACE_STEPS = [1, 2, 3, 4, 6, 8, 12, 16]
 
+/**
+ * Calendar, choice controls and the other building blocks (tabs, badges, alerts, cards, pagination).
+ * Only values the admin set are emitted, so an untouched theme adds nothing. The calendar and block
+ * stylesheets read these variables with their old look as the fallback.
+ */
+function buildComponents(g: ThemeGlobals): string {
+  const out: string[] = []
+  const cal = g.calendar
+  const calVars = [
+    decl('--eg-cal-accent', col(cal.accent)),
+    decl('--eg-cal-text', col(cal.text)),
+    decl('--eg-cal-bg', col(cal.background)),
+    decl('--eg-cal-today', col(cal.todayBg)),
+    decl('--eg-cal-chip', col(cal.chipBg)),
+    decl('--eg-cal-line', col(cal.borderColour)),
+    cal.radius >= 0 ? decl('--eg-cal-radius', px(cal.radius)) : '',
+  ].join('')
+  const cmp = g.components
+  const cmpVars = [
+    decl('--eg-tab-accent', col(cmp.tabAccent)),
+    decl('--eg-page-bg', col(cmp.paginationBg)),
+    decl('--eg-page-text', col(cmp.paginationText)),
+  ].join('')
+  if (calVars || cmpVars) out.push(`:root{${calVars}${cmpVars}}`)
+  const ctl = g.controls
+  const accent = col(ctl.accent) || col(g.forms.focusBorder)
+  const size = ctl.size > 0 ? `width:${px(ctl.size)};height:${px(ctl.size)};` : ''
+  if (col(ctl.accent) || size) {
+    out.push(`:where(input[type=checkbox], input[type=radio], input[type=range], progress, meter){${decl('accent-color', accent)}}`)
+    if (size) out.push(`:where(input[type=checkbox], input[type=radio]){${size}}`)
+  }
+  if (cmp.badgeRadius >= 0) out.push(`.badge{border-radius:${px(cmp.badgeRadius)}}`)
+  if (cmp.alertRadius >= 0) out.push(`.alert{border-radius:${px(cmp.alertRadius)}}`)
+  const card = [cmp.cardRadius >= 0 ? decl('border-radius', px(cmp.cardRadius)) : '', cmp.cardShadow ? decl('box-shadow', SHADOWS[cmp.cardShadow]) : ''].join('')
+  if (card) out.push(`.card{${card}}`)
+  if (col(cmp.paginationBg) || col(cmp.paginationText)) out.push(`.pagination [aria-current="page"]{${decl('background', col(cmp.paginationBg))}${decl('color', col(cmp.paginationText))}}`)
+  return out.join('\n')
+}
+
+/** Maps Shine's own tokens to the theme colours, so Shine badges, alerts, cards and pagination follow Theming. */
+const SHINE_MAP: ReadonlyArray<[string, string]> = [
+  ['--sh-primary', 'var(--eg-c-primary)'],
+  ['--sh-secondary', 'var(--eg-c-secondary)'],
+  ['--sh-accent', 'var(--eg-c-accent)'],
+  ['--sh-success', 'var(--eg-c-success)'],
+  ['--sh-warning', 'var(--eg-c-warning)'],
+  ['--sh-danger', 'var(--eg-c-error)'],
+  ['--sh-bg', 'var(--eg-c-background)'],
+  ['--sh-surface', 'var(--eg-c-surface)'],
+  ['--sh-text', 'var(--eg-c-text)'],
+  ['--sh-text-muted', 'var(--eg-c-secondary)'],
+  ['--sh-border', 'var(--eg-c-border)'],
+  ['--sh-on-primary', 'var(--eg-c-background)'],
+  ['--sh-radius', 'var(--eg-radius-md)'],
+]
+
 function buildGlobals(g: ThemeGlobals, saved: boolean): string {
   const out: string[] = []
   const { tablet, mobile } = g.breakpoints
@@ -239,15 +295,20 @@ function buildGlobals(g: ThemeGlobals, saved: boolean): string {
   const effectVars = (g.effects.speed !== 100 ? `--eg-effect-speed:${g.effects.speed / 100};--eg-effect-duration-scale:${+(100 / g.effects.speed).toFixed(3)};` : '')
   if (chartVars || chartLook || effectVars || mapVars) out.push(`:root{${chartVars}${chartLook}${mapVars}${effectVars}}`)
   if (g.effects.reducedMotion === 'always') out.push('*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}')
+  const components = buildComponents(g)
+  if (components) out.push(components)
   if (saved) {
+    out.push(`:root{${SHINE_MAP.map(([k, v]) => `${k}:${v};`).join('')}}`)
     out.push(`:root{--max-width:${px(c.maxWidth)};--eg-gap:${px(c.gapDesktop)};--eg-section-pad:${px(c.sectionPaddingDesktop)};}`)
     out.push(`@media (max-width: ${tablet}px){:root{--eg-gap:${px(c.gapTablet)};--eg-section-pad:${px(c.sectionPaddingTablet)};}}`)
     out.push(`@media (max-width: ${mobile}px){:root{--eg-gap:${px(c.gapMobile)};--eg-section-pad:${px(c.sectionPaddingMobile)};}}`)
 
     const f = g.forms
     const border = f.fieldBorderWidth > 0 && col(f.fieldBorder) ? `${px(f.fieldBorderWidth)} solid ${col(f.fieldBorder)}` : f.fieldBorderWidth > 0 ? `${px(f.fieldBorderWidth)} solid transparent` : '0'
-    const fields =
-      ':where(.engage-form, form) :where(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]), select, textarea)'
+    const inputs = 'input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button])'
+    const fieldSels = [`:where(.engage-form, form) :where(${inputs}, select, textarea)`, ':where(input.input, select.input, textarea.input, .be-el-search__input, .w66-qty)']
+    const fields = fieldSels.join(',')
+    const onField = (suffix: string) => fieldSels.map((x) => x + suffix).join(',')
     const focusColour = col(f.focusBorder)
     out.push(
       `.engage-form{${[decl('--eg-field-bg', col(f.fieldBg)), decl('--eg-ink', col(f.fieldText)), decl('--eg-radius', px(f.fieldRadius)), decl('--eg-line', col(f.fieldBorder)), decl('--eg-accent', focusColour), decl('--eg-site-label', col(f.labelColour)), decl('--eg-site-focus', focusColour)].join('')}}`,
@@ -263,9 +324,9 @@ function buildGlobals(g: ThemeGlobals, saved: boolean): string {
       ].join('')}}`,
     )
     if (focusColour) {
-      out.push(`${fields}:focus{border-color:${focusColour};outline:none;box-shadow:0 0 0 3px color-mix(in srgb, ${focusColour} 25%, transparent);}`)
+      out.push(`${onField(':focus')}{border-color:${focusColour};outline:none;box-shadow:0 0 0 3px color-mix(in srgb, ${focusColour} 25%, transparent);}`)
     }
-    if (col(f.placeholderColour)) out.push(`${fields}::placeholder{color:${col(f.placeholderColour)}}`)
+    if (col(f.placeholderColour)) out.push(`${onField('::placeholder')}{color:${col(f.placeholderColour)}}`)
     out.push(`:where(label, .form-label){${[decl('color', col(f.labelColour)), decl('font-size', px(f.labelSize)), decl('font-weight', f.labelWeight)].join('')}}`)
     if (col(f.errorColour)) out.push(`:where(.form-error){color:${col(f.errorColour)}}`)
 

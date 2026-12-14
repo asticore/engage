@@ -34,7 +34,7 @@ export function LayoutControls({ styles, onChange }: Props) {
 
   return (
     <div className="ts-list">
-      <section className="ts-item" aria-label={t('aria.layout.forms')}>
+      <section id="ts-sec-forms" className="ts-item" aria-label={t('aria.layout.forms')}>
         <h3 className="ts-item__title">Forms</h3>
         <div className="ts-grid">
           <ColourRefInput label={t('ly.lit.field_background')} value={g.forms.fieldBg} colours={colours} allowTransparent onChange={(v) => set('forms.fieldBg', v)} />
@@ -54,7 +54,7 @@ export function LayoutControls({ styles, onChange }: Props) {
         </div>
       </section>
 
-      <section className="ts-item" aria-label={t('aria.layout.links')}>
+      <section id="ts-sec-links" className="ts-item" aria-label={t('aria.layout.links')}>
         <h3 className="ts-item__title">Links</h3>
         <div className="ts-grid">
           <ColourRefInput label={t('ly.lit.hover_colour')} value={g.links.hoverColour} colours={colours} onChange={(v) => set('links.hoverColour', v)} />
@@ -77,7 +77,7 @@ export function LayoutControls({ styles, onChange }: Props) {
         </div>
       </section>
 
-      <section className="ts-item" aria-label={t('ly.ce.title')}>
+      <section id="ts-sec-charts" className="ts-item" aria-label={t('ly.ce.title')}>
         <h3 className="ts-item__title">{t('ly.ce.title')}</h3>
         <p className="ts-help">{t('ly.ce.help')}</p>
         <h4 className="ts-section">{t('ly.ce.series')}</h4>
@@ -123,6 +123,43 @@ export function LayoutControls({ styles, onChange }: Props) {
         <div className="ts-grid">
           <NumberField label={t('ly.ce.speed')} value={g.effects.speed} min={50} max={200} step={10} onChange={(v) => set('effects.speed', v)} help={t('ly.ce.speedHelp')} />
           <SelectField<'auto' | 'always'> label={t('ly.ce.motion')} value={g.effects.reducedMotion} options={[{ value: 'auto', label: t('ly.ce.motionAuto') }, { value: 'always', label: t('ly.ce.motionAlways') }]} onChange={(v) => set('effects.reducedMotion', v)} />
+        </div>
+      </section>
+
+      <section id="ts-sec-calendar" className="ts-item" aria-label="Calendar">
+        <h3 className="ts-item__title">Calendar</h3>
+        <p className="ts-help">Leave a colour empty to follow the theme colours. A calendar block can still set its own colours.</p>
+        <div className="ts-grid">
+          <ColourRefInput label="Accent (selected view, links)" value={g.calendar.accent} colours={colours} allowEmpty onChange={(v) => set('calendar.accent', v)} />
+          <ColourRefInput label="Text" value={g.calendar.text} colours={colours} allowEmpty onChange={(v) => set('calendar.text', v)} />
+          <ColourRefInput label="Background" value={g.calendar.background} colours={colours} allowEmpty allowTransparent onChange={(v) => set('calendar.background', v)} />
+          <ColourRefInput label="Today highlight" value={g.calendar.todayBg} colours={colours} allowEmpty onChange={(v) => set('calendar.todayBg', v)} />
+          <ColourRefInput label="Event chip background" value={g.calendar.chipBg} colours={colours} allowEmpty onChange={(v) => set('calendar.chipBg', v)} />
+          <ColourRefInput label="Grid lines" value={g.calendar.borderColour} colours={colours} allowEmpty onChange={(v) => set('calendar.borderColour', v)} />
+          <NumberField label="Corner radius (px, -1 = built-in)" value={g.calendar.radius} min={-1} max={40} onChange={(v) => set('calendar.radius', v)} />
+        </div>
+      </section>
+
+      <section id="ts-sec-choice" className="ts-item" aria-label="Choice controls">
+        <h3 className="ts-item__title">Choice controls</h3>
+        <p className="ts-help">Checkboxes, radio buttons, sliders and progress bars.</p>
+        <div className="ts-grid">
+          <ColourRefInput label="Accent (empty = form focus colour)" value={g.controls.accent} colours={colours} allowEmpty onChange={(v) => set('controls.accent', v)} />
+          <NumberField label="Checkbox and radio size (px, 0 = browser size)" value={g.controls.size} min={0} max={32} onChange={(v) => set('controls.size', v)} />
+        </div>
+      </section>
+
+      <section id="ts-sec-components" className="ts-item" aria-label="Components">
+        <h3 className="ts-item__title">Components</h3>
+        <p className="ts-help">Tabs and accordion, badges, alerts, cards and pagination. Empty colour or -1 keeps the built-in look.</p>
+        <div className="ts-grid">
+          <ColourRefInput label="Tabs and accordion accent" value={g.components.tabAccent} colours={colours} allowEmpty onChange={(v) => set('components.tabAccent', v)} />
+          <ColourRefInput label="Pagination current page background" value={g.components.paginationBg} colours={colours} allowEmpty onChange={(v) => set('components.paginationBg', v)} />
+          <ColourRefInput label="Pagination current page text" value={g.components.paginationText} colours={colours} allowEmpty onChange={(v) => set('components.paginationText', v)} />
+          <NumberField label="Badge corner radius (px, -1 = built-in)" value={g.components.badgeRadius} min={-1} max={999} onChange={(v) => set('components.badgeRadius', v)} />
+          <NumberField label="Alert corner radius (px, -1 = built-in)" value={g.components.alertRadius} min={-1} max={999} onChange={(v) => set('components.alertRadius', v)} />
+          <NumberField label="Card corner radius (px, -1 = built-in)" value={g.components.cardRadius} min={-1} max={999} onChange={(v) => set('components.cardRadius', v)} />
+          <SelectField<'' | ShadowLevel> label="Card shadow" value={g.components.cardShadow} options={[{ value: '', label: 'Built-in' }, ...SHADOW_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))]} onChange={(v) => set('components.cardShadow', v)} />
         </div>
       </section>
 

@@ -351,7 +351,7 @@
 }
 
 .be-el-chart__axis {
-  stroke: var(--color-line);
+  stroke: var(--eg-chart-grid, var(--color-line));
   stroke-width: 1;
 }
 

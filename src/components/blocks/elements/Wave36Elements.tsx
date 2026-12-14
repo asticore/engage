@@ -348,7 +348,8 @@ export const CircleProgressElement: React.FC<P> = (p) => {
 /* ---------- charts ---------- */
 
 type Point = { label: string; value: number }
-const PALETTE = ['#2e3192', '#00a9ff', '#f5a623', '#2ecc71', '#e74c3c', '#8e44ad']
+/** Default series follow the theme chart colours (--eg-chart-1..6, set under Theming > Charts); the hex is the fallback. */
+const PALETTE = ['#2e3192', '#00a9ff', '#f5a623', '#2ecc71', '#e74c3c', '#8e44ad'].map((hex, i) => `var(--eg-chart-${i + 1}, ${hex})`)
 
 /** "label | value" rows. Non-numeric values are dropped, negatives count as zero, at most 12 rows. */
 function dataPoints(v: unknown): Point[] {
@@ -399,7 +400,7 @@ export const BarChartElement: React.FC<P> = (p) => {
           const cx = x + barW / 2
           return (
             <g key={i}>
-              <rect x={x} y={y} width={barW} height={h} rx={3} fill={colors[i % colors.length]} />
+              <rect x={x} y={y} width={barW} height={h} rx={3} style={{ fill: colors[i % colors.length] }} />
               {showValues && (
                 <text x={cx} y={y - 6} textAnchor="middle" className="be-el-chart__value">
                   {fmt(d.value)}
@@ -466,9 +467,9 @@ export const PieChartElement: React.FC<P> = (p) => {
         <svg className="be-el-pie__svg" viewBox="0 0 200 200" role="img" aria-label={title || 'Pie chart'}>
           {slices.map((s, i) =>
             s.frac >= 0.9999 ? (
-              <circle key={i} cx={C} cy={C} r={R} fill={s.color} />
+              <circle key={i} cx={C} cy={C} r={R} style={{ fill: s.color }} />
             ) : (
-              <path key={i} d={arcPath(C, C, R, s.a0, s.a1)} fill={s.color} />
+              <path key={i} d={arcPath(C, C, R, s.a0, s.a1)} style={{ fill: s.color }} />
             ),
           )}
         </svg>
