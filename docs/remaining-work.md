@@ -31,7 +31,7 @@ Full text: [docs/future-ideas.md](future-ideas.md). Rule: ask Matt before buildi
 - **Remove or shrink the cold Next start on Workers Free (idea, Matt 7 Dec 2026).**
 
 ## Tasks
-3 open. Finished tasks live in `remaining-work-done.md`.
+5 open. Finished tasks live in `remaining-work-done.md`.
 
 ### Task 2. Live checks (Matt, with his own accounts)
 All live checks are kept whole in [docs/live-checks.md](live-checks.md) (625 unchecked items; 19 passed 8 Dec 2026 and moved to the done file). Add a new live check there. Sections:
@@ -125,6 +125,82 @@ Matt: before the live checks, go through every admin page by hand and review eac
 - [ ] 44d Record every issue found with page, element, what is wrong and a severity; fix the quick ones in the same pass and turn the rest into tasks here. Keep the finished review list in the done file.
 - [ ] Add a live check when done.
 
+
+### Task 60. Theme builder coverage: calendar, form fields, charts and other components (found 13 Dec 2026)
+Matt (13 Dec 2026): check whether Theming (`/admin/theme-styles`) lets admins style the calendar, form text boxes, charts and other components, and close the gaps. Investigated 13 Dec 2026; nothing built yet. Theme data: `src/features/themeStyles/types.ts`; CSS output: `src/features/themeStyles/css.ts`; editor tabs: Colours, Typography, Buttons, Tables, Layout and forms, Style classes, Presets, Domains, Clone a site.
+
+**Customisable today (and actually used on the site):**
+- Colours (10 system plus custom, light and dark values), text styles (h1 to h6, body, small, caption, link, responsive sizes), buttons (colours, border, radius, shadow, padding, hover), tables (header, rows, stripes, borders, padding, mobile scroll or stack).
+- Form fields under "Layout and forms": field background, text, border colour and width, radius, padding, font size, focus colour, label colour, size and weight, placeholder and error colour. Applied to `.engage-form` and to every input, select and textarea inside any `<form>` (`css.ts` line 250).
+- Links, images (radius, shadow, border), containers and section padding, radius and spacing scales, breakpoints, custom CSS, style classes.
+- Charts: 6 series colours, grid colour, tooltip colours, radius. Only Tables and charts (data views, `dataViews.css`) read them.
+- Map popup colours (`--eg-map-popup-*`, used in `styles.css`), map style and marker defaults, effect speed and reduced motion.
+
+**Hardcoded or not linked to Theming (gaps):**
+- **Calendar element** (`calendar.css`, `CalendarClient.tsx`): uses only per-block `--cal-*` variables with a hardcoded fallback accent `#2e3192`, `#111`, `#fff` and grey `rgba(127,127,127,…)` lines. No `--eg-*` variable, so it ignores theme colours, fonts, radius and dark mode. Fix: default `--cal-accent`, `--cal-bg`, `--cal-text`, borders and font to theme variables; add a "Calendar" group (header, today, selected day, event chip, border, radius).
+- **Bar and pie chart elements** (`Wave36Elements.tsx` line ~351): hardcoded `PALETTE` (`#2e3192`, `#00a9ff`, …); they never read the theme chart series. `ShopReportsChart`, the admin dashboard charts and PageSpeed cards are admin-only and fine to leave. Fix: fall back to `--eg-chart-1..6`, grid and tooltip variables.
+- **Inputs outside a `<form>`**: search boxes, quantity steppers, coupon fields, filter selects not wrapped in a form miss the field styles. Fix: add the element classes (search, coupon, filters, cart quantity) to the field selector, or give them `.engage-form`.
+- **Checkboxes, radios, toggles, file inputs, date pickers**: excluded from the field selector; no accent, size or shape setting. Add `accent-color` from the focus colour plus a "Choice controls" group.
+- **Interactive blocks with hex colours and no theme variables**: tabs, accordion, carousel, modal and sticky steps (`tabs.css`, 15 hex), collapse and dividers (`effects.css`), elements in `wave43.css`, `wave64.css` (code tokens), `wave65.css`, `wave70.css`, progress and coupon (`wave37.css`), cookie banner (`consent.css`, has its own colour settings), password gate (`password-gate.css`). Fix: swap hex values for `--eg-c-*`, `--eg-radius-*`, `--eg-line` with the current values as fallbacks.
+- **Map marker colour** (`--eg-map-marker`) is emitted but no CSS reads it; check the map scripts read `maps.markerColour` and drop the variable if not.
+- **Badges, alerts and notices, pagination, breadcrumbs, tooltips, cards**: no theme group. Cards only through Style classes.
+- **Duplicates outside Theming**: Settings > General "Customise portal" has its own primary colour, ink colour, fonts, button style, corners and hover (`SiteSettings.ts` lines 86 to 205); the `theming` global (`src/globals/Theming.ts`, "Color tokens") is a second token list; Email brand and Email design hold email colours. Decide one source: portal and email read theme colours by default with an override.
+
+**Builder experience goal (Matt, 13 Dec 2026):** work like the builder in the Shine repo and https://bootstrap.build/app: controls on one side, a large live "kitchen sink" preview on the other, every tweak shown at once, fully customisable (fonts and everything), and a way to start from a website or an uploaded style guide.
+- **Have now:** the editor already shows controls beside a live preview (`ThemeStylesPreview.tsx`). The preview shows h1 and h3 headings, colour swatches, buttons, a table, a form, a link, a card, a product card, an image and a section. "Clone a site" (`cloneSite.ts`, `readSite.ts`) reads a website's CSS and proposes colours, heading and body fonts and a corner radius; each value is confirmed before it applies. Design assist (`/api/admin-design-assist`) can read a site with AI when a key is set.
+- **Missing from the preview:** the full heading scale h1 to h6 with body, small and caption text; every button style with hover, focus and disabled states; charts (bar, line and pie using the series colours); the calendar; checkboxes, radios, toggles, select and date fields with error and focus states; alerts and badges; tabs and accordion; navigation and breadcrumbs; pagination; modal; dark-mode toggle; and desktop, tablet and mobile width switches. Fix: rebuild the preview as a scrolling kitchen-sink page with these sections, and a jump list. Clicking a preview element opens its control group.
+- **Easier tweaks:** a simple mode (brand colour, accent, heading font, body font, roundness, density) that fills in the detailed values, and an advanced mode with today's full tabs. Add a font picker with live samples, sliders with number boxes, undo and redo, before-and-after compare, and contrast warnings (WCAG AA) next to each text-on-colour pair.
+- **Start from a website:** extend Clone a site to also propose the type scale, button shape and padding, link colour, form field look and chart colours. Show the proposal in the preview before applying, with a tick box for each group.
+- **Start from an uploaded style guide:** new. Accept a PDF, image (PNG, JPG) or text or Markdown file. Read colours and fonts from it: with AI when a key is set (vision for images and PDFs), otherwise pull hex codes and font names from the text. Same review screen as Clone a site. Files are size-limited, never stored after reading, and the upload is admin-only and rate limited.
+- **Import and export:** keep JSON import and export; add export as CSS variables and as a Shine or Bootstrap variables file, so the theme can be used outside Engage.
+- **Shine builder reference (https://asticore.github.io/shine/docs/#builder, read 14 Dec 2026), copy this shape:**
+  - Controls panel beside a live preview of a mock app: nav bar with brand and Sign in; a heading with Primary, Secondary, Accent, Outline, Soft and Ghost buttons plus Success, Warning, Danger, Info and Disabled; three stat cards; a "Create project" form (text field, select, email with a validation message, a switch, Create and Cancel); four alerts; an invoices table with Paid, Pending and Overdue status badges; and badges.
+  - Presets at the top: Default, Ocean, Forest, Sunset, Mono, Rounded, Pill, Sharp. Light, dark or auto theme.
+  - Control groups: Brand colours (Primary, Secondary, Accent, Success, Warning, Danger, Info, with "Auto on-colours" that picks black or white text by contrast); Shape and depth (corner level 0 to 5 for Button, Card and Input separately, elevation, density compact, default or comfortable, spacing unit); Typography (font family, base size); Advanced surfaces (Page, Surface, Surface 2, Text, Muted, Border, separately for light and dark); Reset all.
+  - Output: copy the changed tokens only as CSS, download `theme.css`; settings saved in the browser and in the link, so a link can be shared.
+  - Matt (14 Dec 2026): not a copy of Shine. Take the best parts of Shine, bootstrap.build and the current editor.
+- **Two preview views, switchable:** *Example page* (a full mock site or app showing everything together) and *Elements* (one element group at a time, such as buttons with every state, forms, charts or the calendar). Adjustments stay on the left in both views. Clicking an element in either view opens its controls.
+- **Quick theme generator (first screen of the builder):** a short wizard. Its output can then be refined in the full editor.
+  - Start from: blank, a preset, a website address (clone) or an uploaded style guide.
+  - Pick: corner style (square, slightly rounded, rounded, pill); heading and body font (curated pairs, plus any installed font); colour scheme (pick a brand colour and get a matching palette, or a "Generate" button for a random harmonious palette, with a lock on each colour to keep while regenerating); light, dark or both; density (compact, default, comfortable); shadows (flat, soft, bold); button style (solid, outline, soft); font size (small, default, large); mood shortcuts (calm, bold, playful, corporate) that set several options at once.
+  - Shows 3 or 4 variations side by side; pick one, then "Open in full editor".
+  - Contrast check on every generated palette, with auto-fixing to AA.
+- **Saved themes library:** save any number of named themes with a thumbnail; apply, duplicate, rename, delete; compare two side by side; show which theme is live. Builds on today's Presets tab (limit 12, raise it).
+- **Export and import:** a theme as JSON (full Engage theme), CSS variables (`theme.css`), and Shine or Bootstrap variables; import the same JSON back on this or another site, with a preview before applying. Keep the shareable link idea from Shine for drafts.
+  - Engage version: same simple groups as the "simple mode" above, presets as one-click starting points, the Shine preview extended with charts, calendar, tabs and accordion, headings h1 to h6, and the desktop, tablet and mobile switch (Shine's builder has none). Shine has no import; Engage adds website and style guide import as above.
+
+**Plan:** 1) calendar and chart elements on theme variables; 2) new Theming groups for Calendar and Choice controls, plus a Components group (tabs and accordion, badges and alerts, pagination); 3) swap hex in the listed block CSS; 4) merge or retire the duplicate colour settings; 5) kitchen-sink preview and simple mode; 6) richer Clone a site and the style guide upload. Ends with the security and PageSpeed checks.
+
+### Task 61. Settings redesign: few pages, tabs and expandable sections (found 13 Dec 2026)
+Matt (13 Dec 2026): make settings easy to understand, well structured and formatted, modern but still themed, and stop jumping from page to page. Preferred shape: a few settings pages, each with tabs, each tab with expandable sections. Investigated 13 Dec 2026; nothing built yet. Sources: `src/admin/settingsPages.ts`, `src/admin/settingsHub.ts`, `src/admin/views/SettingsPageView.tsx`, `src/components/admin/nav/navStructure.ts`, `src/globals/*`.
+
+**What is wrong today:**
+- 9 settings pages plus an "All settings" hub plus 13 hub-only screens. A page shows its globals as tabs, then a grid of link cards that leave the page. About 90 link cards in total: Data and System has 35, Security 22.
+- Data and System mixes real settings (backups) with feature screens (bookings, quotes, affiliates, live chat, chatbot, taskboard, franchising, site planner), tools (find and replace, bulk create, import) and logs. Most cards say "Switch the feature on in Site Settings", which is another page.
+- The same thing lives in two or three places: Integrations is a tab on General and on Tracking; Tracking connections is a card on General, Tracking and the hub; Cookie consent on General and the hub; Shop settings is both a card (`/shop-settings`) and a global on Commerce; Theming is a card on General, the hub and Customise portal duplicates its colours and fonts; Email design card plus Email brand global.
+- Page names do not match content: General holds integrations, maps, translations, site updates; Speed holds custom elements, product templates and front-end files; Content holds design locks and options pages.
+- Personal items sit in site settings: Two-step sign-in, Signed-in devices, Passkeys, Connected accounts (these belong in My preferences).
+- Payload globals render as one long form; groups are not collapsible; no save bar that follows the scroll; no search across settings.
+
+**Target structure (6 pages, tabs across the top, collapsible sections inside, one sticky Save bar, a settings search box in the page header that jumps to a tab and opens the section):**
+1. **Site** — tabs: *Identity* (name, logo, favicon, site details, site status) · *Pages and URLs* (site pages, domains, redirects) · *Languages* (language settings, interface languages, translations table inline) · *Features* (every feature switch in one list, grouped Shop, Content, People, Tools, with a "Configure" link that opens the right tab).
+2. **Design** — tabs: *Theme* (today's Theming editor with preview) · *Customer portal* (portal look, reading theme values) · *Email look* (email designer plus email brand merged) · *Cookie banner* · *Effects* · *Design locks*. Removes the Customise portal colours from General.
+3. **Content and commerce** — tabs: *Content* (blog, FAQ, forms, media, comments, options pages, categories) · *Shop* (shop settings and shop switches merged into sections: units, checkout, invoices, gift cards, pre-orders and subscriptions, wholesale) · *Payments* · *Shipping* · *Pricing* (display currencies, price tiers, pricing preview, product feeds) · *Members* (member settings, bulk members, past due).
+4. **Marketing and messages** — tabs: *SEO* · *Tracking* (connections, integrations IDs, tracking events, the tags card) · *Ads* · *Email and text* (provider connection, email settings, templates, schedule, abandoned cart, notifications) · *Delivery* (email testing, suppression list, email log).
+5. **Security and access** — tabs: *Sign-in* (authentication overview, social login, more providers, SSO, passkey policy, sign-up by domain) · *People and roles* (users, roles matrix, organizations, banned accounts, impersonation) · *Protection* (rate rules, IP lists, CSP, password groups) · *API and integrations* (API keys, API builder, webhooks, external embeds, AI agent access) · *Privacy and logs* (privacy requests, activity log, security audit, audit log).
+6. **System** — tabs: *Speed* (speed settings, cache tools, front-end files) · *Advanced* (custom elements, product templates, custom CSS link) · *Backups and transfer* (backups, export and import) · *Health* (site health, scheduled tasks, error log, database, unused tables, reference sources, site updates).
+
+**Moved out of settings:** feature work screens (bookings, quotes, affiliates, live chat, chatbot, taskboard, my tasks, franchising, demos, client reports, site planner, media tags, asset manager, media search, legacy blocks, find and replace, bulk create, import) go to their own main-menu groups, shown only when the feature is on. Personal security (two-step, devices, passkeys, connected accounts) goes to My preferences.
+
+**Page layout rules:**
+- Tab in the URL hash (`resolveActiveTab` already exists) and open sections in the URL, so a link lands on the exact setting; old `/settings/*` and `/globals/*` addresses redirect there.
+- Each section: title, one-line plain-English description, a status chip (On, Off, Needs key), collapsed by default except the first; "Expand all".
+- Two-column fields on wide screens, one on mobile; help text under the field, not in long paragraphs; toggles for on and off (Shine `.switch`, matches Task 2b's checkbox decision).
+- Screens that are full tools (roles matrix, theme editor, CSP builder, email designer) open inside the tab panel, not on a new page.
+- Styling from admin theme variables only, so light, dark and site theming keep working; cards with soft radius and borders, sticky page header with search and Save, unsaved-changes dot on the tab.
+- Keep the hub `/settings` as the landing page: six cards, each with its tabs listed as chips.
+
+**Plan:** 1) a shared `SettingsShell` (tabs, collapsible section, sticky save, search index from labels and descriptions); 2) collapsible groups for Payload globals in that shell; 3) move pages one at a time (Site, Design, Content and commerce, Marketing, Security, System) with redirects; 4) nav and command palette updated; 5) remove duplicates found in Task 60. Ends with the security check; PageSpeed skipped (admin-only).
 
 ## Reference
 See [docs/reference/](reference/README.md): design-model, visual-builder-audit, visual-editor, catalogue-principle, regions-languages-domains-audit, notes-audit, authentication-audit, known-limits.
