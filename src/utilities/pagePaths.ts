@@ -2,7 +2,7 @@ import { cache } from 'react'
 
 import type { Page } from '@/engage-types'
 import { getEngine } from '@/lib/engine'
-import { isAnonymousRequest, memoByEpoch } from '@/features/speed/renderMemo'
+import { memoByEpoch } from '@/features/speed/renderMemo'
 import { PAGES_DOC_KEY, cachedDataDoc, hostDocKey, readDataDoc, writeDataDoc } from '@/features/speed/siteDoc'
 import { requestHost } from '@/features/domains/request'
 import { availableOnHost, pickForHost } from '@/features/domains/scope'
@@ -43,9 +43,10 @@ export const getAllResolvedPagesAnyDomain = cache(async (): Promise<ResolvedPage
  */
 const publishedPageRows = cache(async (): Promise<Page[]> =>
   memoByEpoch('published-page-rows', async () => {
-    // One R2 read for anonymous visitors (features/speed/siteDoc.ts), dropped on publish and Clear cache.
-    const anonymous = await isAnonymousRequest()
-    const stored = anonymous ? await readDataDoc<Page[]>(PAGES_DOC_KEY, Array.isArray) : null
+    // One R2 read (features/speed/siteDoc.ts), dropped on publish and Clear cache. Published pages are the same for every
+    // visitor, so signed-in members and admins share it too: otherwise each portal page rebuilt every page from about
+    // 100 block-table reads. Who may open a page is decided elsewhere (visibility gate), never by this list.
+    const stored = await readDataDoc<Page[]>(PAGES_DOC_KEY, Array.isArray)
     if (stored) return stored
     const engine = await getEngine()
     const { docs } = await engine.find({
@@ -54,7 +55,7 @@ const publishedPageRows = cache(async (): Promise<Page[]> =>
       limit: 0,
       depth: 0,
     })
-    if (anonymous) await writeDataDoc(PAGES_DOC_KEY, docs)
+    await writeDataDoc(PAGES_DOC_KEY, docs)
     return docs as unknown as Page[]
   }),
 )
