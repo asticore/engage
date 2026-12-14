@@ -766,16 +766,36 @@ button {
   border: none;
   background: none;
   cursor: pointer;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--theme-elevation-500);
+  color: var(--theme-elevation-800);
+  justify-content: space-between;
   padding: calc(var(--base) * 0.3) calc(var(--base) * 0.3);
+}
+
+.nav-group__arrow {
+  flex: none;
+  transition: transform 0.18s ease;
+}
+
+.nav-group--open > .nav-group__toggle .nav-group__arrow {
+  transform: rotate(90deg);
 }
 
 .nav-group__content {
   display: flex;
   flex-direction: column;
+  margin-left: calc(var(--base) * 0.35);
+  padding-left: calc(var(--base) * 0.2);
+  border-left: 1px solid var(--theme-elevation-150);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-group__arrow {
+    transition: none;
+  }
 }
 
 .nav--collapsed .nav-group {

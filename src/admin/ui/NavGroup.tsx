@@ -51,8 +51,12 @@ export const NavGroup: React.FC<{
   children: React.ReactNode
   isOpen?: boolean
   label: string
-}> = ({ children, isOpen, label }) => {
-  const [open, setOpen] = useState(Boolean(isOpen))
+  /** When given, the parent owns open state (accordion: one group open at a time). */
+  onToggle?: () => void
+}> = ({ children, isOpen, label, onToggle }) => {
+  const [localOpen, setLocalOpen] = useState(Boolean(isOpen))
+  const controlled = typeof onToggle === 'function'
+  const open = controlled ? Boolean(isOpen) : localOpen
   const { collapsed, isMobile } = useNav()
   const rail = collapsed && !isMobile
 
@@ -92,8 +96,16 @@ export const NavGroup: React.FC<{
 
   return (
     <div className={`nav-group${open ? ' nav-group--open' : ''}`}>
-      <button className="nav-group__toggle" onClick={() => setOpen((prev) => !prev)} type="button">
+      <button
+        aria-expanded={open}
+        className="nav-group__toggle"
+        onClick={() => (controlled ? onToggle?.() : setLocalOpen((prev) => !prev))}
+        type="button"
+      >
         <span className="nav-group__label">{label}</span>
+        <svg aria-hidden="true" className="nav-group__arrow" fill="none" height="12" viewBox="0 0 12 12" width="12">
+          <path d="M4 2.5 7.5 6 4 9.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" />
+        </svg>
       </button>
       {open && <div className="nav-group__content">{children}</div>}
     </div>
