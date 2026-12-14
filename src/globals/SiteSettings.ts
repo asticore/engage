@@ -84,6 +84,7 @@ export const SiteSettings: GlobalConfig = {
       type: 'group',
       name: 'theme',
       label: 'Customise portal',
+      admin: { description: 'Used only until a theme is saved under Theming. After that, Theming (Colours, Typography, Buttons) is the single source for the portal and the public site; change colours there.' },
       fields: [
         {
           type: 'row',

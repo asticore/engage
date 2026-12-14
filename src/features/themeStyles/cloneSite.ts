@@ -13,7 +13,15 @@ export type ClonedTheme = {
   bodyFont: string
   radius: number | null
   note: string
+  /** Optional extras read from the CSS. Each is a group the owner can tick on or off. */
+  typeScale?: Partial<Record<'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body', number>>
+  button?: { paddingY: number; paddingX: number }
+  linkColour?: string
+  field?: { borderWidth: number; radius: number | null }
+  charts?: string[]
 }
+
+export type ClonePick = { colours: string[]; radius: boolean; typeScale?: boolean; button?: boolean; links?: boolean; fields?: boolean; charts?: boolean }
 
 const HEX = /#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi
 
@@ -53,6 +61,54 @@ function firstFont(value: string): string {
   return /^[A-Za-z0-9 _-]{2,60}$/.test(first) && !/^(inherit|initial|unset|serif|sans-serif|monospace|system-ui|-apple-system)$/i.test(first) ? first : ''
 }
 
+const HEXC = /#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/i
+
+function hue(hex: string): number {
+  const [r, g, b] = rgb(hex).map((v) => v / 255)
+  const max = Math.max(r, g, b)
+  const d = max - Math.min(r, g, b)
+  if (d === 0) return 0
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return (h * 60 + 360) % 360
+}
+
+/** Type scale, button padding, link colour, field look and chart colours, when the CSS states them plainly. */
+function extractExtras(text: string, counted: Array<{ hex: string; uses: number }>, taken: string[]): Partial<ClonedTheme> {
+  const out: Partial<ClonedTheme> = {}
+  const toPx = (n: string, unit: string) => Math.round(Number(n) * (unit === 'px' ? 1 : 16))
+  const scale: NonNullable<ClonedTheme['typeScale']> = {}
+  for (const level of [1, 2, 3, 4, 5, 6] as const) {
+    const m = new RegExp(`(?:^|[\\s,}])h${level}\\s*(?:,[^{]*)?\\{[^}]*font-size\\s*:\\s*([\\d.]+)(px|rem|em)`, 'i').exec(text)
+    if (m) {
+      const px = toPx(m[1], m[2])
+      if (px >= 12 && px <= 120) scale[`h${level}` as 'h1'] = px
+    }
+  }
+  const body = /\bbody\s*\{[^}]*font-size\s*:\s*([\d.]+)(px|rem|em)/i.exec(text)
+  if (body) {
+    const px = toPx(body[1], body[2])
+    if (px >= 12 && px <= 24) scale.body = px
+  }
+  if (Object.keys(scale).length) out.typeScale = scale
+  const btn = /\.(?:btn|button)[^{]*\{[^}]*padding\s*:\s*(\d{1,2})px\s+(\d{1,3})px/i.exec(text)
+  if (btn) out.button = { paddingY: Number(btn[1]), paddingX: Number(btn[2]) }
+  const link = /(?:^|[\s,}])a\s*(?:,[^{]*)?\{(?:[^}]*[;\s])?color\s*:\s*(#[0-9a-f]{3,6})\b/i.exec(text)?.[1]
+  if (link && HEXC.test(link)) out.linkColour = expand(link)
+  const field = /(?:input|select|textarea)[^{]*\{[^}]*border(?:-width)?\s*:\s*(\d)px[^}]*/i.exec(text)
+  const fieldRadius = /(?:input|select|textarea)[^{]*\{[^}]*border-radius\s*:\s*(\d{1,2})px/i.exec(text)
+  if (field || fieldRadius) out.field = { borderWidth: field ? Number(field[1]) : 1, radius: fieldRadius ? Number(fieldRadius[1]) : null }
+  const series: string[] = []
+  for (const c of counted) {
+    if (saturation(c.hex) < 0.35 || luma(c.hex) < 0.12 || luma(c.hex) > 0.85) continue
+    if (series.some((x) => Math.abs(hue(x) - hue(c.hex)) < 28)) continue
+    series.push(c.hex)
+    if (series.length === 6) break
+  }
+  const merged = [...new Set([...taken.filter((t) => saturation(t) > 0.35 && luma(t) > 0.12 && luma(t) < 0.85), ...series])].slice(0, 6)
+  if (merged.length >= 3) out.charts = merged
+  return out
+}
+
 /** Proposes a theme from page text. `text` is the page's HTML plus its stylesheets, already size limited. */
 export function extractThemeFromText(text: string): ClonedTheme {
   const counted = countColours(text)
@@ -88,12 +144,13 @@ export function extractThemeFromText(text: string): ClonedTheme {
   const radii = [...text.matchAll(/border-radius\s*:\s*(\d{1,2})px/gi)].map((m) => Number(m[1])).filter((n) => n > 0)
   const radius = radii.length ? [...radii].sort((a, b) => a - b)[Math.floor(radii.length / 2)] : null
 
+  const extras = extractExtras(text, counted, [background, ink, primary, accent])
   const note = total === 0 ? 'No colours were found on that page. It may draw its styles with a script.' : `Read ${total} colour values from the page.`
-  return { colours, headingFont, bodyFont, radius, note }
+  return { colours, headingFont, bodyFont, radius, note, ...extras }
 }
 
 /** Applies the chosen proposed colours (by id) and radius to a theme. Colours go through the theme's colour check. */
-export function applyClonedTheme(styles: ThemeStyles, cloned: ClonedTheme, pick: { colours: string[]; radius: boolean }): ThemeStyles {
+export function applyClonedTheme(styles: ThemeStyles, cloned: ClonedTheme, pick: ClonePick): ThemeStyles {
   const next: ThemeStyles = structuredClone(styles)
   for (const proposal of cloned.colours) {
     if (!pick.colours.includes(proposal.id)) continue
@@ -107,6 +164,30 @@ export function applyClonedTheme(styles: ThemeStyles, cloned: ClonedTheme, pick:
   if (pick.radius && cloned.radius !== null) {
     next.buttons = next.buttons.map((button) => ({ ...button, radius: cloned.radius as number }))
     next.globals.forms.fieldRadius = cloned.radius
+  }
+  if (pick.typeScale && cloned.typeScale) {
+    for (const t of next.typography) {
+      const px = cloned.typeScale[t.id as 'h1']
+      if (px) {
+        const ratio = px / t.size
+        t.size = px
+        t.sizeTablet = t.sizeTablet ? Math.max(12, Math.round(t.sizeTablet * ratio)) : 0
+        t.sizeMobile = t.sizeMobile ? Math.max(12, Math.round(t.sizeMobile * ratio)) : 0
+      }
+    }
+  }
+  if (pick.button && cloned.button) next.buttons = next.buttons.map((b) => ({ ...b, paddingY: cloned.button!.paddingY, paddingX: cloned.button!.paddingX }))
+  if (pick.links && cloned.linkColour) {
+    const link = next.typography.find((t) => t.id === 'link')
+    const value = sanitizeColourValue(cloned.linkColour)
+    if (link && value) link.colour = value
+  }
+  if (pick.fields && cloned.field) {
+    next.globals.forms.fieldBorderWidth = Math.min(6, cloned.field.borderWidth)
+    if (cloned.field.radius !== null) next.globals.forms.fieldRadius = Math.min(40, cloned.field.radius)
+  }
+  if (pick.charts && cloned.charts) {
+    next.globals.charts.series = next.globals.charts.series.map((_, i) => sanitizeColourValue(cloned.charts![i] ?? '') || '')
   }
   return next
 }

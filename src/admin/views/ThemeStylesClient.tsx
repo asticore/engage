@@ -38,7 +38,7 @@ const TABS: ReadonlyArray<{ key: TabKey; label: string }> = [
   { key: 'classes', label: 'Style classes' },
   { key: 'presets', label: 'Presets' },
   { key: 'domains', label: 'Domains' },
-  { key: 'clone', label: 'Clone a site' },
+  { key: 'clone', label: 'Site or style guide' },
 ]
 
 /** The Theme styles screen (/admin/theme-styles): editor on the left, live preview on the right. */
@@ -51,6 +51,7 @@ export function ThemeStylesClient({ initialStyles, saved, fonts }: Props) {
   const lastPush = useRef(0)
   const [, bump] = useState(0)
   const [compare, setCompare] = useState(false)
+  const [proposal, setProposal] = useState<ThemeStyles | null>(null)
   const setStyles = useCallback((next: ThemeStyles) => {
     setStylesRaw((cur) => {
       const now = Date.now()
@@ -227,7 +228,7 @@ export function ThemeStylesClient({ initialStyles, saved, fonts }: Props) {
               {tab === 'layout' && <LayoutControls styles={styles} onChange={setStyles} />}
               {tab === 'classes' && <ClassControls classes={styles.classes} onChange={(classes) => setStyles({ ...styles, classes })} />}
               {tab === 'domains' && <DomainThemeControls styles={styles} />}
-              {tab === 'clone' && <CloneThemeControls styles={styles} onChange={setStyles} onNotice={(text) => setNotice({ tone: 'warn', text })} />}
+              {tab === 'clone' && <CloneThemeControls styles={styles} onChange={setStyles} onProposal={setProposal} onNotice={(text) => setNotice({ tone: 'warn', text })} />}
               {tab === 'presets' && <PresetControls styles={styles} live={JSON.parse(baseline) as ThemeStyles} onChange={setStyles} onNotice={(text) => setNotice({ tone: 'warn', text })} />}
             </CollapsibleCard>
           </div>
@@ -240,8 +241,9 @@ export function ThemeStylesClient({ initialStyles, saved, fonts }: Props) {
               <div><h3 className="ts-item__title">Now</h3><ThemeStylesPreview styles={styles} tab={tab} fonts={fonts} onPick={pick} /></div>
             </div>
           ) : (
-            <ThemeStylesPreview styles={styles} tab={tab} fonts={fonts} onPick={pick} />
+            <ThemeStylesPreview styles={proposal ?? styles} tab={tab} fonts={fonts} onPick={pick} />
           )}
+          {proposal ? <p className="ts-notice ts-notice--warn">Previewing the proposal from Start from. Apply it or discard it on the left.</p> : null}
           <p className="ts-help">The preview shows your edits before they are saved. Click anything in it to open its controls.</p>
         </aside>
       </div>

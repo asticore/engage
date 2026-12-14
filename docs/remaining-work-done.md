@@ -11,7 +11,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | Code | Category | Entries |
 |---|---|---|
 | [SPD](#cat-spd) | Speed, builds and updates | 21 |
-| [STY](#cat-sty) | Spark, Shine and fonts | 21 |
+| [STY](#cat-sty) | Spark, Shine and fonts | 22 |
 | [SEC](#cat-sec) | Security, sign-in and privacy | 61 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
@@ -431,6 +431,25 @@ _Date: 1 Dec 2026 · Original group: Task 34 (was Task 15)_
 **Task 34 closed 1 Dec 2026.** The built part is STY-007 and Task 15a above (state contrast tests for admin and Shine). Leftovers closed as not needed now: real picture sampling, one-click apply of the suggested colour, disabled styles in the design panel, dark values of site-specific tokens, and inherited block backgrounds (small gain, large work; reopen as a new task if a real site fails). The full-page contrast crawl moved to Task 47 as a live check.
 
 **Where to find it:** tests/int/state-contrast.int.spec.ts; live check in Task 47 (Task 34 line)
+
+<a id="sty-022"></a>
+#### STY-022 · Task 60 theme builder: coverage, live preview, quick start, import and export
+
+_Date: 14 Dec 2026 · Original group: Task 60_
+
+**Coverage.** Calendar (`calendar.css`), bar and pie chart elements, tabs and accordion, and the block CSS of wave37, 43, 64, 65, 70 and the password gate now read theme variables (`--eg-cal-*`, `--eg-chart-1..6`, `--eg-tab-accent`, `--eg-c-*`) with the old hex as the fallback. New Theming groups (Layout and forms): Calendar, Choice controls (checkbox, radio, slider, progress accent and size), Components (tabs and accordion accent, badge, alert and card radius, card shadow, pagination current page). Data: `globals.calendar`, `globals.controls`, `globals.components`. Field styles also reach `input.input`, the search box and the quantity stepper. Shine `--sh-*` tokens map to theme colours once a theme is saved, so Shine badges, alerts, cards, breadcrumbs and pagination follow Theming. Decorative gradients in `effects.css` and code token colours stay as they were; the consent banner has its own colour settings.
+
+**Preview.** `ThemeStylesPreview.tsx` and `previewKitchen.ts`: Example page (nav, hero, stat cards, alerts and badges, charts, calendar, tabs and accordion, tables, form, choice controls, pagination, links and images, colours) and Elements view (one group, buttons in normal, hover, focus and disabled states). Desktop, tablet and mobile widths; light and dark. Click any section to open its controls and flash them. The preview loads the real CSS through `scripts/generate-theme-preview-css.mjs` (a test fails when the generated file is stale).
+
+**Easier tweaks.** Quick start tab (`QuickControls.tsx`, `quickTheme.ts`): simple mode (brand, accent, heading font, body font, roundness, density), the quick generator (start from blank, my theme or a preset; mood shortcuts; palette with locks and Generate; corners; curated font pairs that apply when installed in Site fonts; light, dark or both; density; shadows; button look; text size) showing four variations, WCAG AA report with Fix all, undo and redo, before and after view.
+
+**Saved themes and export.** Saved themes limit raised to 40 with thumbnails, duplicate, compare two, and a Live badge. Export as Engage JSON, `theme.css` variables, Shine variables and Bootstrap SCSS variables (`themeExport.ts`); JSON import loads into the editor with the preview and undo.
+
+**Start from a site or a style guide.** Clone a site now also proposes type sizes, button padding, link colour, form field look and chart colours, each with a tick box, and the proposal shows in the live preview before Apply. New upload `/api/admin-theme-styleguide` (admin only, rate limited, 4 MB, file type from its bytes, never stored): text, Markdown, CSS, JSON and PDF are read by rules (labelled colours, hex codes, font names); images and, optionally, text and PDF go through an AI key.
+
+**Duplicates.** Settings > General "Customise portal" colours apply only until a theme is saved; Theming is then the single source (descriptions say so). Email brand and Email design colours are still separate (leftover in `remaining-work.md`).
+
+**Where to find it:** /admin/theme-styles; tests `theme-components`, `theme-preview-kitchen`, `theme-quick`, `theme-styleguide`; live check in `live-checks.md` (Task 60 line).
 
 <a id="cat-sec"></a>
 ### SEC: Security, sign-in and privacy
@@ -4385,6 +4404,10 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 **Where to find it:** My preferences > Sidebar; live check in Task 47
 
 ## Part 2: Log by date
+
+### 14 Dec 2026
+
+- [STY-022](#sty-022) Task 60 theme builder: calendar, charts and components themeable, kitchen-sink live preview, quick start, saved themes, export and import, site and style guide import
 
 ### 8 Dec 2026
 
