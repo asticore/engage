@@ -1,7 +1,7 @@
 'use client'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
 import type { ThemeStyles } from '@/features/themeStyles/types'
@@ -18,6 +18,7 @@ import { CloneThemeControls } from './themeStyles/CloneThemeControls'
 import { ThemeTour } from './themeStyles/ThemeTour'
 import { DomainThemeControls } from './themeStyles/DomainThemeControls'
 import { ThemeStylesPreview } from './themeStyles/ThemeStylesPreview'
+import type { PreviewGroup } from './themeStyles/previewKitchen'
 import { TypePresetControls } from './themeStyles/TypePresetControls'
 import { TypographyControls, type InstalledFontOption } from './themeStyles/TypographyControls'
 import { parseImport, resetTab, type TabKey } from './themeStyles/editorLogic'
@@ -43,12 +44,31 @@ export function ThemeStylesClient({ initialStyles, saved, fonts }: Props) {
   const [styles, setStyles] = useState<ThemeStyles>(initialStyles)
   const [baseline, setBaseline] = useState<string>(() => JSON.stringify(initialStyles))
   const [tab, setTab] = useState<TabKey>('colours')
-  const [sample, setSample] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<Notice | null>(saved ? null : { tone: 'warn', text: 'Nothing is saved yet. The site keeps its original look until you save.' })
   const fileRef = useRef<HTMLInputElement>(null)
 
   const dirty = JSON.stringify(styles) !== baseline
+  const [focusSection, setFocusSection] = useState<string | null>(null)
+
+  // Clicking an element in the preview opens its tab, then scrolls to and highlights its controls.
+  const pick = useCallback((group: PreviewGroup) => {
+    setTab(group.tab)
+    setFocusSection(group.section ?? null)
+  }, [])
+  useEffect(() => {
+    if (!focusSection) return
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(focusSection)
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        el.classList.add('ts-flash')
+        window.setTimeout(() => el.classList.remove('ts-flash'), 1600)
+      }
+      setFocusSection(null)
+    }, 60)
+    return () => window.clearTimeout(timer)
+  }, [focusSection, tab])
 
   useEffect(() => {
     if (!dirty) return
@@ -157,11 +177,8 @@ export function ThemeStylesClient({ initialStyles, saved, fonts }: Props) {
         </div>
         <aside className="ts-aside" aria-label={t('aria.theme.livePreview')}>
           <h2 className="ts-aside__title">Live preview</h2>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '0 0 8px', fontSize: 13 }}>
-            <input type="checkbox" checked={sample} onChange={(event) => setSample(event.target.checked)} /> Show a sample homepage
-          </label>
-          <ThemeStylesPreview styles={styles} tab={tab} fonts={fonts} sample={sample} />
-          <p className="ts-help">The preview shows your edits before they are saved.</p>
+          <ThemeStylesPreview styles={styles} tab={tab} fonts={fonts} onPick={pick} />
+          <p className="ts-help">The preview shows your edits before they are saved. Click anything in it to open its controls.</p>
         </aside>
       </div>
     </div>

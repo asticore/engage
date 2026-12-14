@@ -1,11 +1,11 @@
 /* Theme styles screen (/admin/theme-styles). Light defaults; dark overrides use [data-theme='dark'] only. */
 
 .ts-screen { display: grid; gap: 16px; }
-.ts-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 16px; align-items: start; }
+.ts-layout { display: grid; grid-template-columns: minmax(340px, 480px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .ts-main { display: grid; gap: 16px; min-width: 0; }
 .ts-aside { position: sticky; top: 16px; display: grid; gap: 8px; }
 .ts-aside__title { margin: 0; font-size: 14px; font-weight: 600; }
-.ts-preview { width: 100%; height: 560px; border: 1px solid #c4c7c5; border-radius: 8px; background: #ffffff; }
+.ts-preview { width: 100%; height: calc(100vh - 230px); min-height: 480px; max-width: 100%; border: 1px solid #c4c7c5; border-radius: 8px; background: #ffffff; }
 
 .ts-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .ts-toolbar__spacer { flex: 1; }
@@ -79,3 +79,19 @@
 .ts-strip > span { flex: 1; }
 [data-theme='dark'] .ts-help--over { color: #f2b8b5; }
 [data-theme='dark'] .ts-strip { border-color: #5f6368; }
+
+/* Live preview: view, width and mode switches; click-to-open flash on the controls. */
+.ts-pv { display: grid; gap: 8px; min-width: 0; }
+.ts-pv__bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ts-pv__seg { display: inline-flex; gap: 0; }
+.ts-pv__seg .ts-btn { border-radius: 0; margin-left: -1px; }
+.ts-pv__seg .ts-btn:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.ts-pv__seg .ts-btn:last-child { border-radius: 0 6px 6px 0; }
+.ts-btn[aria-pressed='true'] { background: #1a73e8; border-color: #1a73e8; color: #ffffff; }
+.ts-pv__select { width: auto; min-width: 160px; }
+.ts-pv__stage { display: flex; justify-content: center; background: #eceff1; border-radius: 8px; padding: 0; overflow: auto; }
+.ts-pv__stage .ts-preview { border-radius: 8px; }
+.ts-flash { animation: ts-flash 1.6s ease-out; }
+@keyframes ts-flash { 0%, 40% { box-shadow: 0 0 0 3px #1a73e8; } 100% { box-shadow: 0 0 0 3px transparent; } }
+[data-theme='dark'] .ts-btn[aria-pressed='true'] { background: #8ab4f8; border-color: #8ab4f8; color: #14151c; }
+[data-theme='dark'] .ts-pv__stage { background: #2a2c30; }

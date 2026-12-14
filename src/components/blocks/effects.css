@@ -121,14 +121,14 @@
 /* Block text effects (blockStyle textFx): set on the block wrapper, applied to the headings and paragraphs inside it.
    Colours and angle come from --be-tfx-* vars (blockFxVars). Gradient drift is motion, so it sits under no-preference. */
 .be-fx--textfx-gradient :is(h1,h2,h3,h4,h5,h6,p,li){
-  background-image:linear-gradient(var(--be-tfx-a,90deg),var(--be-tfx-c,#2e3192),var(--be-tfx-c2,#00a9ff));
+  background-image:linear-gradient(var(--be-tfx-a,90deg),var(--be-tfx-c,var(--eg-c-accent, #2e3192)),var(--be-tfx-c2,var(--eg-c-accent, #00a9ff)));
   background-size:100% 100%;
   -webkit-background-clip:text;background-clip:text;
   color:transparent;-webkit-text-fill-color:transparent;
 }
 @media (prefers-reduced-motion:no-preference){
   .be-fx--textfx-anim :is(h1,h2,h3,h4,h5,h6,p,li){
-    background-image:linear-gradient(var(--be-tfx-a,90deg),var(--be-tfx-c,#2e3192),var(--be-tfx-c2,#00a9ff),var(--be-tfx-c,#2e3192),var(--be-tfx-c2,#00a9ff),var(--be-tfx-c,#2e3192));
+    background-image:linear-gradient(var(--be-tfx-a,90deg),var(--be-tfx-c,var(--eg-c-accent, #2e3192)),var(--be-tfx-c2,var(--eg-c-accent, #00a9ff)),var(--be-tfx-c,var(--eg-c-accent, #2e3192)),var(--be-tfx-c2,var(--eg-c-accent, #00a9ff)),var(--be-tfx-c,var(--eg-c-accent, #2e3192)));
     background-size:200% 100%;
     animation:be-tfx-shift 6s linear infinite;
   }
@@ -136,10 +136,10 @@
 }
 .be-fx--textfx-outline :is(h1,h2,h3,h4,h5,h6,p,li){
   color:transparent;-webkit-text-fill-color:transparent;
-  -webkit-text-stroke:var(--be-tfx-sw,2px) var(--be-tfx-c,#2e3192);
+  -webkit-text-stroke:var(--be-tfx-sw,2px) var(--be-tfx-c,var(--eg-c-accent, #2e3192));
 }
 .be-fx--textfx-shadow-glow :is(h1,h2,h3,h4,h5,h6,p,li){
-  text-shadow:0 0 .12em var(--be-tfx-c,#00a9ff),0 0 .35em var(--be-tfx-c,#00a9ff);
+  text-shadow:0 0 .12em var(--be-tfx-c,var(--eg-c-accent, #00a9ff)),0 0 .35em var(--be-tfx-c,var(--eg-c-accent, #00a9ff));
 }
 
 /* Wrapper link: a stretched link over the whole block. Content with its own links sits above it. */

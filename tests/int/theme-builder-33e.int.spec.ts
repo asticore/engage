@@ -80,8 +80,8 @@ describe('clone a theme from a site', () => {
 })
 
 describe('sample homepage', () => {
-  it('draws header, hero, cards, shop card, form and footer', () => {
+  it('draws header, hero, calendar, tabs, alerts, table, form and footer', () => {
     const html = sampleHomepage(master)
-    for (const part of ['<header', 'Welcome to your new site', 'Feature one', 'Shop product', '<form', '<footer']) expect(html).toContain(part)
+    for (const part of ['<header', 'Welcome to your new site', 'be-cal', 'be-tabs', 'class="alert', '<table', '<form', '<footer']) expect(html).toContain(part)
   })
 })

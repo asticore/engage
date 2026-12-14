@@ -35,7 +35,7 @@
       left: 0;
       right: 0;
       height: var(--be-el-h, 4px);
-      background: var(--be-el-c, #2e3192);
+      background: var(--be-el-c, var(--eg-c-accent, #2e3192));
       transform-origin: 0 50%;
       transform: scaleX(0);
       animation: be-el-progress-grow linear both;
@@ -103,7 +103,7 @@
 .be-el-switch--pill .be-el-switch__radio--b:checked ~ .be-el-switch__bar .be-el-switch__tab--b {
   background: var(--color-gold);
   border-color: var(--color-gold);
-  color: #fff;
+  color: var(--eg-c-background, #fff);
 }
 
 .be-el-switch--underline .be-el-switch__bar {
@@ -190,17 +190,17 @@
   width: 32px;
   height: 32px;
   padding: 0;
-  border: 2px solid #fff;
+  border: 2px solid var(--eg-c-background, #fff);
   border-radius: 50%;
   background: var(--color-gold);
-  color: #fff;
+  color: var(--eg-c-background, #fff);
   font: 600 14px/1 var(--font-body);
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .be-el-spot__btn:focus-visible {
-  outline: 3px solid #1f2230;
+  outline: 3px solid var(--eg-c-text, #1f2230);
   outline-offset: 3px;
 }
 
@@ -212,8 +212,8 @@
   width: min(240px, 70vw);
   padding: 10px 12px;
   border-radius: 8px;
-  background: #1f2230;
-  color: #fff;
+  background: var(--eg-c-text, #1f2230);
+  color: var(--eg-c-background, #fff);
   font-size: 0.875rem;
   line-height: 1.4;
   text-align: left;
@@ -335,7 +335,7 @@
   padding: 8px 16px;
   border-radius: 999px;
   background: var(--be-el-btn);
-  color: #1f2230;
+  color: var(--eg-c-text, #1f2230);
   font-weight: 600;
   text-decoration: none;
 }

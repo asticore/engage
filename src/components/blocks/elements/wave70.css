@@ -2,15 +2,15 @@
 .w70-sitemap>ul{padding-left:0;list-style:none}
 .w70-sitemap li{margin:.25rem 0}
 .w70-gate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(0,0,0,.85);padding:1rem}
-.w70-gate__box{background:#fff;color:#111;max-width:28rem;width:100%;padding:2rem;border-radius:.75rem;text-align:center}
+.w70-gate__box{background:var(--eg-c-surface, #fff);color:var(--eg-c-text, #111);max-width:28rem;width:100%;padding:2rem;border-radius:.75rem;text-align:center}
 .w70-gate__box h2{margin:0 0 .5rem}
 .w70-gate__btns{display:flex;gap:.75rem;justify-content:center;margin-top:1rem}
-.w70-gate__box button{padding:.6rem 1.25rem;border-radius:.5rem;border:2px solid #2e3192;background:#2e3192;color:#fff;font:inherit;cursor:pointer}
-.w70-gate__btns button:last-child{background:#fff;color:#2e3192}
+.w70-gate__box button{padding:.6rem 1.25rem;border-radius:.5rem;border:2px solid var(--eg-c-accent, #2e3192);background:var(--eg-c-accent, #2e3192);color:var(--eg-c-background, #fff);font:inherit;cursor:pointer}
+.w70-gate__btns button:last-child{background:var(--eg-c-surface, #fff);color:var(--eg-c-accent, #2e3192)}
 .w70-gate__box form{display:grid;gap:.75rem;margin-top:1rem}
 .w70-gate__box input{padding:.5rem;font:inherit}
-.w70-gate__box button:focus-visible{outline:2px solid #111;outline-offset:2px}
-.w70-chat{display:inline-block;padding:.6rem 1.25rem;border-radius:999px;background:#25d366;color:#0b3d1c;font-weight:600;text-decoration:none}
+.w70-gate__box button:focus-visible{outline:2px solid var(--eg-c-text, #111);outline-offset:2px}
+.w70-chat{display:inline-block;padding:.6rem 1.25rem;border-radius:999px;background:var(--eg-c-success, #25d366);color:var(--eg-c-text, #0b3d1c);font-weight:600;text-decoration:none}
 .w70-chat:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .w70-chat--float{position:fixed;right:1rem;bottom:1rem;z-index:900;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .w70-preloader{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;transition:opacity .3s}

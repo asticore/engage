@@ -230,10 +230,30 @@ export type MapGlobals = {
   googleStyle: string
 }
 
+/** Calendar element look. Empty colour = follow the theme colours. Radius -1 = built-in corners. */
+export type CalendarGlobals = { accent: string; text: string; background: string; todayBg: string; chipBg: string; borderColour: string; radius: number }
+
+/** Checkboxes, radios, switches, sliders and progress bars. Empty accent follows the form focus colour. Size 0 = browser size. */
+export type ControlGlobals = { accent: string; size: number }
+
+/** Other building blocks: tabs and accordion, badges, alerts, cards and pagination. Empty colour or -1 radius = built-in look. */
+export type ComponentGlobals = {
+  tabAccent: string
+  badgeRadius: number
+  alertRadius: number
+  cardRadius: number
+  cardShadow: '' | ShadowLevel
+  paginationBg: string
+  paginationText: string
+}
+
 export const CHART_SERIES_SLOTS = 6
 
 export type ThemeGlobals = {
   charts: ChartGlobals
+  calendar: CalendarGlobals
+  controls: ControlGlobals
+  components: ComponentGlobals
   maps: MapGlobals
   effects: EffectGlobals
   forms: FormGlobals
@@ -451,6 +471,9 @@ export const DEFAULT_GLOBALS: ThemeGlobals = {
     sectionPaddingMobile: 40,
   },
   charts: { series: ['', '', '', '', '', ''], gridColour: '', tooltipBg: '', tooltipText: '', radius: 5 },
+  calendar: { accent: '', text: '', background: '', todayBg: '', chipBg: '', borderColour: '', radius: -1 },
+  controls: { accent: '', size: 0 },
+  components: { tabAccent: '', badgeRadius: -1, alertRadius: -1, cardRadius: -1, cardShadow: '', paginationBg: '', paginationText: '' },
   maps: { markerColour: '', style: '', markerSize: 22, markerImage: '', popupBg: '', popupText: '', followDark: false, googleStyle: '' },
   effects: { speed: 100, reducedMotion: 'auto' },
   scales: { radiusSm: 4, radiusMd: 10, radiusLg: 20, spaceBase: 4 },
