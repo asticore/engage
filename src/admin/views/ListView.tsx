@@ -258,6 +258,8 @@ export async function ListView({
           user: context.user,
           depth: 0,
           limit: 1000,
+          // Only title and parent are used here: skip the block table reads for up to 1000 pages.
+          lite: true,
         })
         for (const page of parentPages.docs || []) {
           const p = page as { id: number | string; title?: string; parent?: number | string | null }
