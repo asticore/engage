@@ -109,10 +109,10 @@ export async function ListView({
     if (!activeSection.allowed) {
       panel = <p className="lst-denied" role="status">{activeSection.deniedReason}</p>
     } else if (collectionSlug === 'forms') {
-      const forms = await context.engine.find({ collection: 'forms', depth: 0, limit: 200, sort: 'title', user: context.user }).catch(() => ({ docs: [] as unknown[] }))
+      const forms = await context.engine.find({ collection: 'forms', depth: 0, limit: 200, sort: 'title', lite: true, user: context.user }).catch(() => ({ docs: [] as unknown[] }))
       panel = <AllSubmissionsTab forms={forms.docs.map((doc) => ({ id: (doc as { id: number }).id, title: String((doc as { title?: unknown }).title ?? `Form #${(doc as { id: number }).id}`) }))} />
     } else if (collectionSlug === 'events') {
-      const events = await context.engine.find({ collection: 'events', depth: 0, limit: 200, sort: '-startDate', user: context.user }).catch(() => ({ docs: [] as unknown[] }))
+      const events = await context.engine.find({ collection: 'events', depth: 0, limit: 200, sort: '-startDate', lite: true, user: context.user }).catch(() => ({ docs: [] as unknown[] }))
       panel = <AllRsvpsTab events={events.docs.map((doc) => ({ id: (doc as { id: number }).id, title: String((doc as { title?: unknown }).title ?? `Event #${(doc as { id: number }).id}`) }))} />
     } else if (collectionSlug === 'redirects') {
       const canReadPages = context.isAdmin || context.can('pages', 'read')
@@ -183,7 +183,8 @@ export async function ListView({
 
   // Trash (pages, posts, events, products): the list hides trashed items; ?trash=1 shows only them. Orders have no trash.
   const bulkCollection = isBulkCollection(collectionSlug) ? collectionSlug : null
-  const hasTrash = bulkCollection !== null && bulkCollection !== 'orders'
+  // Only collections with a trashedAt field can be trashed; Products has none, so the trash filter made its list fail with a 500.
+  const hasTrash = bulkCollection !== null && bulkCollection !== 'orders' && collection.fields.some((field) => (field as { name?: string }).name === 'trashedAt')
   const trashView = hasTrash && searchParams.trash === '1'
   const trashClause = hasTrash ? { trashedAt: { exists: trashView } } : null
   // Users: a Banned filter (a ban rides on the sign-in lock marker, see features/security/userBans.ts).
@@ -214,10 +215,9 @@ export async function ListView({
   const siteClause = siteHost ? domainScopeWhere([siteHost]) : null
   const scopedWhere = siteClause ? (listWhere ? { and: [listWhere, siteClause] } : siteClause) : listWhere
 
-  // The table shows plain columns, so for the big content lists in table view the extra reads for block, array and
-  // relationship tables (about 40 per page) are skipped. Other views (tree, calendar, gallery) keep the full read.
-  const earlyTabs = VIEW_TABS[collectionSlug as keyof typeof VIEW_TABS] || [{ view: 'list', label: 'List' }]
-  const liteRead = ['pages', 'posts', 'products'].includes(collectionSlug) && resolveActiveTab(earlyTabs, effectiveState.view).view === 'list'
+  // These lists show plain columns, and the tree and calendar views read their own data, so the extra reads for block,
+  // array and relationship tables (about 40 per page) are skipped for them.
+  const liteRead = ['pages', 'posts', 'products', 'forms'].includes(collectionSlug)
 
   // Execute find
   const result = await context.engine.find({
@@ -301,7 +301,7 @@ export async function ListView({
   // Forms: which pages use each form, shown above the list. Every form is listed, with the pages that embed it.
   let formUsageTable: ReactNode = null
   if (collectionSlug === 'forms') {
-    const formDocs = await context.engine.find({ collection: 'forms', depth: 0, limit: 200, sort: 'title', user: context.user }).catch(() => ({ docs: [] as unknown[] }))
+    const formDocs = await context.engine.find({ collection: 'forms', depth: 0, limit: 200, sort: 'title', lite: true, user: context.user }).catch(() => ({ docs: [] as unknown[] }))
     const forms = formDocs.docs.map((doc) => {
       const row = doc as { id: number | string; title?: unknown; embedKey?: unknown }
       return { id: row.id, title: String(row.title ?? `Form #${row.id}`), embedKey: typeof row.embedKey === 'string' ? row.embedKey : null }
