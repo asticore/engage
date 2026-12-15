@@ -12,6 +12,7 @@ import { SettingsPageClient, type SettingsPageSection, type SettingsPageTab } fr
 import { trackingDomainContext } from '@/features/tracking/editor/domainContext'
 import { latestSettingsChanges, type SettingsChange } from '@/features/security/auditStore'
 import { settingsFieldsWithHelp } from '@/admin/settings/settingsFields'
+import { globalStatus, linkStatus, LINK_STATUS_GLOBALS, type SectionStatus } from '@/admin/settings/sectionStatus'
 
 /**
  * Settings page view factory. Creates server components for each page in
@@ -106,12 +107,30 @@ export async function SettingsPageView({ pageKey }: { pageKey: string }) {
     return <p>You do not have access to these settings.</p>
   }
 
+  // Status chips: worked out from the saved values here, so no secret reaches the browser.
+  const statusDocs: Record<string, Record<string, unknown> | null> = {}
+  for (const g of globalsBySlug.values()) statusDocs[g.slug] = g.doc as Record<string, unknown>
+  const wanted = new Set(pageSections(page).filter((s): s is LinkSection => s.kind === 'link').map((s) => LINK_STATUS_GLOBALS[s.label]).filter((slug): slug is string => Boolean(slug) && !(slug in statusDocs)))
+  for (const slug of wanted) {
+    statusDocs[slug] = canRead(slug) && getGlobalConfig(context.engine, slug) ? ((await context.engine.findGlobal({ slug, user: context.user })) as Record<string, unknown>) : null
+  }
+  const statuses: Record<string, SectionStatus> = {}
+  for (const g of globalsBySlug.values()) {
+    const chip = globalStatus(g.slug, g.doc as Record<string, unknown>)
+    if (chip) statuses[`global:${g.slug}`] = chip
+  }
+  for (const section of pageSections(page)) {
+    if (section.kind !== 'link') continue
+    const chip = linkStatus(section.label, statusDocs)
+    if (chip) statuses[`link:${section.label}`] = chip
+  }
+
   const trackingContext = page.tabs.some((t) => t.topCard === 'tracking-tags') ? await trackingDomainContext() : undefined
 
   // The audit log is admin-only (its rows name who signed in and changed what), so the line shows to admins only.
   const lastChange = isAdminUser(context.user) ? await lastChangeFor(page) : null
 
-  return <SettingsPageClient page={{ key: page.key, path: page.path, title: page.title, description: page.description }} tabs={visibleTabs} trackingContext={trackingContext} lastChange={lastChange} />
+  return <SettingsPageClient page={{ key: page.key, path: page.path, title: page.title, description: page.description }} tabs={visibleTabs} statuses={statuses} trackingContext={trackingContext} lastChange={lastChange} />
 }
 
 /** The registered admin screen at `href`, as an element to show inside a tab. Null when no screen has that path. */

@@ -11,6 +11,7 @@ import { TagEditorButton } from '@/features/tracking/editor/TagEditorButton'
 import { TrackingDestinations } from '@/features/tracking/editor/TrackingDestinations'
 import type { TrackingPageContext } from '@/features/tracking/editor/domains'
 import { locateSettingsGlobal, parseSettingsHash, type SettingsTab, type LinkSection } from '@/admin/settingsPages'
+import type { SectionStatus } from '@/admin/settings/sectionStatus'
 import { settingFields } from '@/admin/settings/settingsFields'
 import { SETTINGS_DESCRIPTIONS } from '@/components/admin/nav/settingsDescriptions'
 import '@/admin/components/edit-collapse.css'
@@ -40,6 +41,8 @@ export type SettingsPageTab = Pick<SettingsTab, 'key' | 'label' | 'description' 
 interface SettingsPageClientProps {
   page: { key: string; path: string; title: string; description: string }
   tabs: SettingsPageTab[]
+  /** Status chips by `global:<slug>` or `link:<label>`, worked out on the server. */
+  statuses?: Record<string, SectionStatus>
   /** Domain facts for the tag editor on the Marketing page. */
   trackingContext?: TrackingPageContext
   /** The newest save across this page's globals, from the audit log (admins only; null when none). */
@@ -64,6 +67,8 @@ const readHash = () => window.location.hash
 // Server render and hydration both see no hash, so the first tab is shown until the client reads the URL.
 const readServerHash = () => ''
 
+const Chip = ({ status }: { status?: SectionStatus }) => (status ? <span className={`settings-chip settings-chip--${status.tone}`}>{status.label}</span> : null)
+
 const embedKey = (label: string) => `embed-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`
 const sectionId = (tab: string, slug: string) => `settings-section-${tab}-${slug}`
 
@@ -78,7 +83,7 @@ function pageTitleOf(page: { title: string }): string {
   return page.title
 }
 
-export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, tabs, trackingContext, lastChange }) => {
+export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, tabs, statuses = {}, trackingContext, lastChange }) => {
   const t = useAdminT()
   const labelFor = useAdminLabel()
   // Page title and description come from the reference table, keyed by page key; English text from settingsPages.ts is the fallback.
@@ -356,7 +361,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                           <button type="button" className="settings-card__toggle" aria-expanded={embedOpen} aria-controls={`${embedId}-body`} onClick={() => toggleSection(embedId)}>
                             <span className="settings-card__chevron" aria-hidden="true" />
                             <span className="settings-card__text">
-                              <span className="settings-card__title">{linkText(section.label, 'label', section.label)}</span>
+                              <span className="settings-card__title">{linkText(section.label, 'label', section.label)}<Chip status={statuses[`link:${section.label}`]} /></span>
                               <span className="settings-card__description">{linkText(section.label, 'description', section.description)}</span>
                             </span>
                           </button>
@@ -378,7 +383,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                         <button type="button" className="settings-card__toggle" aria-expanded={open} aria-controls={`${id}-body`} onClick={() => toggleSection(id)}>
                           <span className="settings-card__chevron" aria-hidden="true" />
                           <span className="settings-card__text">
-                            <span className="settings-card__title">{sectionLabel}</span>
+                            <span className="settings-card__title">{sectionLabel}<Chip status={section.onlyGroups || section.excludeGroups ? undefined : statuses[`global:${section.slug}`]} /></span>
                             {description && <span className="settings-card__description">{description}</span>}
                           </span>
                         </button>
@@ -407,7 +412,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                         className="settings-page__link-card"
                       >
                         <div className="settings-page__link-card-content">
-                          <h3 className="settings-page__link-card-title">{linkText(section.label, 'label', section.label)}</h3>
+                          <h3 className="settings-page__link-card-title">{linkText(section.label, 'label', section.label)}<Chip status={statuses[`link:${section.label}`]} /></h3>
                           <p className="settings-page__link-card-description">{linkText(section.label, 'description', section.description)}</p>
                         </div>
                         <div className="settings-page__link-card-icon">→</div>

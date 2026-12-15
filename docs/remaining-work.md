@@ -132,7 +132,7 @@ Matt: before the live checks, go through every admin page by hand and review eac
 
 ### Task 61 leftovers: settings redesign
 Built 14 and 15 Dec 2026 (PRs 952, 958 and the follow-up PR); details in `remaining-work-done.md` (ADM-051). Live checks are in `live-checks.md`.
-- [ ] Status chips (On, Off, Needs key) on section headers. Matt (15 Dec): skip for now.
+- [ ] More status chips: only plain on/off switches have one so far (backups, payments, tracking, email brand, cookie consent); add others as sections get a clear state.
 - [ ] Embed more full tools inside tabs (theme editor, email designer, roles already done; others still open as their own pages).
 - [ ] Live check fixes found in the Task 61 live checks go here.
 

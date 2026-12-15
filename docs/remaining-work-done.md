@@ -4414,7 +4414,8 @@ Matt (13 Dec): make settings easy to understand, well structured, modern but the
 - Two-step sign-in, Signed-in devices, Passkeys and Connected accounts moved to My preferences.
 - Feature work screens (bookings, quotes, live chat, chatbot, taskboard, franchising, site planner, media tags and others) moved to a sidebar Tools group, shown only while their feature is on (`feature` on a nav view entry); Find and replace, Bulk create, Import and Legacy blocks moved to System > Advanced.
 - 15 Dec 2026 follow-up: Features tab on Site (feature switches split out of the Site settings form with `onlyGroups` and `excludeGroups`); Customer portal and Effects tabs on Design (the portal colours leave Site Identity); the Shop tab embeds the full Shop settings screen for admins (payments, shipping, invoices, checkout in one place, no duplicate Payments and Shipping tabs; non-admins keep the plain forms); Cookie consent, Roles, CSP builder, Design locks and Maps and weather open inside their tab (admins only) via `embed` on a link card; page names translated again in all languages.
-- Open: status chips (skipped by Matt), embedding the theme editor and email designer.
+- Status chips (On, Off, "2 tracking on") on section headers and link cards, worked out on the server from plain switches only (`src/admin/settings/sectionStatus.ts`): backups, payments, tracking, email brand, cookie consent. Keys are never read.
+- Open: more chips, embedding the theme editor and email designer.
 
 **Where to find it:** Settings in the sidebar; live checks in `live-checks.md`
 
