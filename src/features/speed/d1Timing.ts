@@ -32,12 +32,20 @@ const wrapStatement = (statement: Record<string, unknown>, timing: D1Timing, sql
     },
   })
 
+/** Short trace label: the statement kind and its table (about 25 characters), so a request with hundreds of reads still fits the header. */
+const traceLabel = (sql: string): string => {
+  const flat = sql.replace(/\s+/g, ' ')
+  const kind = flat.slice(0, 6).trim().toUpperCase()
+  const table = /\b(?:from|into|update|join)\s+[`"]?(\w+)/i.exec(flat)?.[1] ?? ''
+  return `${kind} ${table}`.trim()
+}
+
 export function wrapD1(db: Record<string, unknown>, timing: D1Timing): unknown {
   return new Proxy(db, {
     get(target, prop) {
       const value = target[prop as string]
       if (typeof value !== 'function') return value
-      if (prop === 'prepare') return (sql: string) => wrapStatement((value as AnyFn).call(target, sql) as Record<string, unknown>, timing, sql.replace(/\s+/g, ' ').slice(0, 55))
+      if (prop === 'prepare') return (sql: string) => wrapStatement((value as AnyFn).call(target, sql) as Record<string, unknown>, timing, traceLabel(sql))
       if (prop === 'batch' || prop === 'exec') return (...args: unknown[]) => timed(timing, () => (value as AnyFn).apply(target, args))
       return (value as AnyFn).bind(target)
     },
@@ -90,7 +98,7 @@ export function addTimingHeaders(response: Response, timing: D1Timing): Response
     const headers = new Headers(response.headers)
     headers.set('x-d1-count', String(timing.count))
     headers.set('x-d1-ms', String(timing.ms))
-    if (timing.trace) headers.set('x-d1-trace', timing.trace.join(' | ').replace(/[^\x20-\x7e]/g, '?').slice(0, 7000))
+    if (timing.trace) headers.set('x-d1-trace', timing.trace.join(' | ').replace(/[^\x20-\x7e]/g, '?').slice(0, 15000))
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
   } catch {
     return response
