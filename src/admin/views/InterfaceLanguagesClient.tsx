@@ -1,7 +1,5 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import type { UiStringKey } from '@/features/uiStrings'
 
@@ -27,33 +25,33 @@ export function InterfaceLanguagesClient({
   locales,
   coverage,
   dir,
+  query,
+  missingOnly,
+  page,
+  totalPages,
+  totalMatches,
 }: {
   rows: InterfaceLanguageRow[]
   locales: InterfaceLanguageLocale[]
   coverage: Record<string, number>
   locale: string
   dir: 'ltr' | 'rtl'
+  query: string
+  missingOnly: boolean
+  page: number
+  totalPages: number
+  totalMatches: number
 }) {
   const t = useAdminT()
-  const [query, setQuery] = useState('')
-  const [missingOnly, setMissingOnly] = useState(false)
-
-  const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    return rows.filter((row) => {
-      const hasGap = locales.some((locale) => {
-        const status = row.values[locale.code]?.status
-        return status === 'missing' || status === 'same'
-      })
-      if (missingOnly && !hasGap) return false
-      if (!needle) return true
-      if (row.key.toLowerCase().includes(needle) || row.english.toLowerCase().includes(needle))
-        return true
-      return locales.some((locale) =>
-        (row.values[locale.code]?.text ?? '').toLowerCase().includes(needle),
-      )
-    })
-  }, [rows, locales, query, missingOnly])
+  const visible = rows
+  const pageHref = (target: number): string => {
+    const params = new URLSearchParams()
+    if (query) params.set('q', query)
+    if (missingOnly) params.set('missing', '1')
+    if (target > 1) params.set('page', String(target))
+    const qs = params.toString()
+    return qs ? `?${qs}` : '?'
+  }
 
   return (
     <div className="interface-languages" dir={dir} style={{ display: 'grid', gap: 16 }}>
@@ -62,23 +60,20 @@ export function InterfaceLanguagesClient({
         <p style={{ maxWidth: 720 }}>{t('interfaceLanguages.description')}</p>
       </header>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+      <form method="get" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
         <input
           aria-label={t('interfaceLanguages.search')}
-          onChange={(event) => setQuery(event.target.value)}
+          defaultValue={query}
+          name="q"
           placeholder={t('interfaceLanguages.search')}
           type="search"
-          value={query}
         />
         <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-          <input
-            checked={missingOnly}
-            onChange={(event) => setMissingOnly(event.target.checked)}
-            type="checkbox"
-          />
+          <input defaultChecked={missingOnly} name="missing" type="checkbox" value="1" />
           {t('interfaceLanguages.missingOnly')}
         </label>
-      </div>
+        <button type="submit">{t('interfaceLanguages.search')}</button>
+      </form>
 
       <ul
         style={{
@@ -154,6 +149,15 @@ export function InterfaceLanguagesClient({
         </table>
         {visible.length === 0 ? <p>{t('interfaceLanguages.noMatches')}</p> : null}
       </div>
+      {totalPages > 1 ? (
+        <nav aria-label="Pages" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+          {page > 1 ? <a href={pageHref(page - 1)}>&lt;</a> : null}
+          <span>
+            {page} / {totalPages} ({totalMatches})
+          </span>
+          {page < totalPages ? <a href={pageHref(page + 1)}>&gt;</a> : null}
+        </nav>
+      ) : null}
     </div>
   )
 }
