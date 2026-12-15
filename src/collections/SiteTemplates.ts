@@ -79,6 +79,15 @@ export const SiteTemplates: CollectionConfig = {
     beforeChange: [lockGuard, embedShortLinksFor('blocks')],
     afterChange: [
       async () => {
+        // New cache version: templates are kept between requests (siteTemplates/resolve.ts) until the version changes.
+        try {
+          const { headers } = await import('next/headers')
+          await headers() // throws outside a request (scripts, tests), which has no cache to renew
+          const { purgeCache } = await import('@/features/speed/purge')
+          await purgeCache('/')
+        } catch {
+          // Never block a save over a cache purge.
+        }
         // The public layout is dynamic (read on every request), so this is best-effort: it only clears any edge/route cache in front of it.
         try {
           const { revalidatePath } = await import('next/cache')

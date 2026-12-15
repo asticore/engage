@@ -2,6 +2,7 @@ import { cache } from 'react'
 
 import { resolveDocumentContent } from '@/features/customFields/server'
 import { getEngine } from '@/lib/engine'
+import { memoByEpoch } from '@/features/speed/renderMemo'
 
 import { currentAudience, currentMembershipTier, pageIdForPath } from './audience'
 import { pickSiteTemplate } from './pick'
@@ -35,16 +36,24 @@ async function withRequestFacts(ofKind: SiteTemplate[], ctx: TemplateContext): P
  */
 export const loadSiteTemplateIndex = cache(async (): Promise<SiteTemplate[]> => {
   try {
-    const engine = await getEngine()
-    const result = (await engine.find({
-      collection: 'site-templates',
-      where: { enabled: { equals: true } },
-      limit: 100,
-      depth: 0,
-      pagination: false,
-      overrideAccess: true,
-    })) as unknown as { docs?: SiteTemplate[] }
-    return Array.isArray(result?.docs) ? result.docs : []
+    // Kept between requests for every visitor (renderMemo.ts) until the next publish, template save or Clear cache: a failed
+    // read throws here so nothing wrong is kept.
+    return await memoByEpoch(
+      'site-template-index',
+      async () => {
+        const engine = await getEngine()
+        const result = (await engine.find({
+          collection: 'site-templates',
+          where: { enabled: { equals: true } },
+          limit: 100,
+          depth: 0,
+          pagination: false,
+          overrideAccess: true,
+        })) as unknown as { docs?: SiteTemplate[] }
+        return Array.isArray(result?.docs) ? result.docs : []
+      },
+      { anyVisitor: true },
+    )
   } catch {
     return []
   }
@@ -53,9 +62,17 @@ export const loadSiteTemplateIndex = cache(async (): Promise<SiteTemplate[]> => 
 /** One template with relations populated like pages (depth 2). Cached per request and id; null on any problem. */
 export const loadSiteTemplate = cache(async (id: number | string): Promise<SiteTemplate | null> => {
   try {
-    const engine = await getEngine()
-    const doc = (await engine.findByID({ collection: 'site-templates', id: id as number, depth: 2, overrideAccess: true })) as unknown as SiteTemplate | null
-    return doc && Array.isArray(doc.blocks) && doc.blocks.length > 0 ? doc : null
+    // Depth 2 loads every page a template links to with all its blocks (about 250 reads on a busy template), so the result is
+    // kept between requests for every visitor until the next publish, template save or Clear cache (renderMemo.ts).
+    return await memoByEpoch(
+      `site-template|${id}`,
+      async () => {
+        const engine = await getEngine()
+        const doc = (await engine.findByID({ collection: 'site-templates', id: id as number, depth: 2, overrideAccess: true })) as unknown as SiteTemplate | null
+        return doc && Array.isArray(doc.blocks) && doc.blocks.length > 0 ? doc : null
+      },
+      { anyVisitor: true },
+    )
   } catch {
     return null
   }
