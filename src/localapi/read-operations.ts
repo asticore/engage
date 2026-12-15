@@ -330,7 +330,7 @@ export type PaginatedDocs<T = Doc> = {
  */
 export type CollectionReadEntry = {
   config: ReadEntityConfig
-  findPaginated: (args: { where?: Where; sort?: Sort; limit?: number; page?: number; pagination?: boolean }) => Promise<PaginatedDocs>
+  findPaginated: (args: { where?: Where; sort?: Sort; limit?: number; page?: number; pagination?: boolean; lite?: boolean }) => Promise<PaginatedDocs>
   findByID: (id: number, opts?: { draft?: boolean }) => Promise<Doc | null>
   count: (args?: { where?: Where }) => Promise<number>
 }
@@ -367,6 +367,8 @@ export type FindArgs = ReadOptions & {
   limit?: number
   page?: number
   pagination?: boolean
+  /** Plain columns and groups only: skip the extra reads for block, array, relationship and select fields. For summary lists that show scalar columns. */
+  lite?: boolean
 }
 
 export type FindByIDArgs = ReadOptions & {
@@ -800,7 +802,7 @@ export async function find(registry: ReadRegistry, collection: string, args: Fin
   const entry = registry.collections[collection]
   if (!entry) throw new Error(`find: unknown collection "${collection}" in this call's registry.`)
 
-  const { req, overrideAccess = true, disableErrors = false, depth = DEFAULT_DEPTH, where, sort, limit, page, pagination } = args
+  const { req, overrideAccess = true, disableErrors = false, depth = DEFAULT_DEPTH, where, sort, limit, page, pagination, lite } = args
   const cappedDepth = Math.min(depth, MAX_DEPTH)
 
   let accessResult: AccessResult = true
@@ -829,7 +831,7 @@ export async function find(registry: ReadRegistry, collection: string, args: Fin
 
   const fullWhere = combineQueries(where, accessResult)
   const result = await readOrEmptyWhenFeatureTableMissing(
-    () => entry.findPaginated({ where: fullWhere, sort, limit, page, pagination }),
+    () => entry.findPaginated({ where: fullWhere, sort, limit, page, pagination, lite }),
     (): PaginatedDocs => ({ docs: [], totalDocs: 0, limit: (limit as number) ?? 10, totalPages: 1, page: 1, pagingCounter: 1, hasPrevPage: false, hasNextPage: false, prevPage: null, nextPage: null }),
   )
 

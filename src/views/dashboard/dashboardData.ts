@@ -99,6 +99,7 @@ export async function getRecentActivity(
           depth: 0,
           limit,
           sort: '-updatedAt',
+          lite: true,
           req: req as never,
           overrideAccess: false,
         })
@@ -209,6 +210,7 @@ export async function getDailyCounts(
       depth: 0,
       limit,
       sort: '-createdAt',
+      lite: true,
       req: req as never,
       overrideAccess: false,
     })
