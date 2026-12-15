@@ -5000,6 +5000,18 @@ const pl: UiDictionary = {
   'wholesale.tags.saved': 'Tagi zapisane.',
   'wholesale.title': 'Hurt',
   'wholesale.waiting': 'Wnioski oczekujące',
+  "settings.page.site.title": "Witryna",
+  "settings.page.site.description": "Nazwa, logo, strony, domeny, języki i dane firmy.",
+  "settings.page.design.title": "Projekt",
+  "settings.page.design.description": "Motyw, wygląd e-maili, baner cookies i blokady projektu.",
+  "settings.page.content-commerce.title": "Treści i handel",
+  "settings.page.content-commerce.description": "Blog, FAQ, formularze, media, sklep, płatności, wysyłka, ceny i członkowie.",
+  "settings.page.marketing.title": "Marketing i wiadomości",
+  "settings.page.marketing.description": "SEO, śledzenie, reklamy, e-mail i SMS oraz dostarczanie.",
+  "settings.page.security.title": "Bezpieczeństwo i dostęp",
+  "settings.page.security.description": "Logowanie, osoby i role, ochrona, dostęp do API i prywatność.",
+  "settings.page.system.title": "System",
+  "settings.page.system.description": "Szybkość, zaawansowane narzędzia, kopie zapasowe i stan systemu.",
 }
 
 export default pl

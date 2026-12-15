@@ -5000,6 +5000,18 @@ const el: UiDictionary = {
   'wholesale.tags.saved': 'Οι ετικέτες αποθηκεύτηκαν.',
   'wholesale.title': 'Χονδρική',
   'wholesale.waiting': 'Αιτήσεις σε αναμονή',
+  "settings.page.site.title": "Ιστότοπος",
+  "settings.page.site.description": "Όνομα, λογότυπο, σελίδες, domains, γλώσσες και στοιχεία επιχείρησης.",
+  "settings.page.design.title": "Σχεδίαση",
+  "settings.page.design.description": "Θέμα, εμφάνιση email, banner cookies και κλειδώματα σχεδίασης.",
+  "settings.page.content-commerce.title": "Περιεχόμενο και εμπόριο",
+  "settings.page.content-commerce.description": "Blog, FAQ, φόρμες, πολυμέσα, κατάστημα, πληρωμές, αποστολές, τιμολόγηση και μέλη.",
+  "settings.page.marketing.title": "Marketing και μηνύματα",
+  "settings.page.marketing.description": "SEO, παρακολούθηση, διαφημίσεις, email και SMS, και παράδοση.",
+  "settings.page.security.title": "Ασφάλεια και πρόσβαση",
+  "settings.page.security.description": "Είσοδος, άτομα και ρόλοι, προστασία, πρόσβαση API και απόρρητο.",
+  "settings.page.system.title": "Σύστημα",
+  "settings.page.system.description": "Ταχύτητα, προηγμένα εργαλεία, αντίγραφα ασφαλείας και υγεία συστήματος.",
 }
 
 export default el

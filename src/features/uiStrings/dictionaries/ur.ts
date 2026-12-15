@@ -5000,6 +5000,18 @@ const ur: UiDictionary = {
   'wholesale.tags.saved': 'ٹیگز محفوظ ہو گئے۔',
   'wholesale.title': 'ہول سیل',
   'wholesale.waiting': 'انتظار میں درخواستیں',
+  "settings.page.site.title": "سائٹ",
+  "settings.page.site.description": "نام، لوگو، صفحات، ڈومینز، زبانیں اور کاروباری تفصیلات۔",
+  "settings.page.design.title": "ڈیزائن",
+  "settings.page.design.description": "تھیم، ای میل کا انداز، کوکی بینر اور ڈیزائن لاکس۔",
+  "settings.page.content-commerce.title": "مواد اور تجارت",
+  "settings.page.content-commerce.description": "بلاگ، عمومی سوالات، فارمز، میڈیا، دکان، ادائیگیاں، شپنگ، قیمتیں اور ممبرز۔",
+  "settings.page.marketing.title": "مارکیٹنگ اور پیغامات",
+  "settings.page.marketing.description": "SEO، ٹریکنگ، اشتہارات، ای میل اور ٹیکسٹ، اور ڈیلیوری۔",
+  "settings.page.security.title": "سیکیورٹی اور رسائی",
+  "settings.page.security.description": "سائن ان، افراد اور کردار، تحفظ، API رسائی اور رازداری۔",
+  "settings.page.system.title": "سسٹم",
+  "settings.page.system.description": "رفتار، جدید ٹولز، بیک اپس اور صحت۔",
 }
 
 export default ur

@@ -5000,6 +5000,18 @@ const hu: UiDictionary = {
   'wholesale.tags.saved': 'Címkék mentve.',
   'wholesale.title': 'Nagykereskedelem',
   'wholesale.waiting': 'Várakozó jelentkezések',
+  "settings.page.site.title": "Webhely",
+  "settings.page.site.description": "Név, logó, oldalak, domainek, nyelvek és üzleti adatok.",
+  "settings.page.design.title": "Dizájn",
+  "settings.page.design.description": "Téma, e-mailek megjelenése, sütibanner és dizájnzárak.",
+  "settings.page.content-commerce.title": "Tartalom és kereskedelem",
+  "settings.page.content-commerce.description": "Blog, GYIK, űrlapok, média, bolt, fizetések, szállítás, árazás és tagok.",
+  "settings.page.marketing.title": "Marketing és üzenetek",
+  "settings.page.marketing.description": "SEO, követés, hirdetések, e-mail és SMS, valamint kézbesítés.",
+  "settings.page.security.title": "Biztonság és hozzáférés",
+  "settings.page.security.description": "Bejelentkezés, személyek és szerepkörök, védelem, API-hozzáférés és adatvédelem.",
+  "settings.page.system.title": "Rendszer",
+  "settings.page.system.description": "Sebesség, speciális eszközök, mentések és állapot.",
 }
 
 export default hu

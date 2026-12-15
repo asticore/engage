@@ -5110,6 +5110,18 @@ const ko: UiDictionary = {
   'cal.dragHint': 'Drag a scheduled item to another day to reschedule it. With the keyboard, press Space on an item, move with the arrow keys, then Space again.',
   'cal.releaseItems': '{count} items',
   'cal.timeZone': 'Times are in {zone}.',
+  "settings.page.site.title": "사이트",
+  "settings.page.site.description": "이름, 로고, 페이지, 도메인, 언어 및 사업자 정보.",
+  "settings.page.design.title": "디자인",
+  "settings.page.design.description": "테마, 이메일 디자인, 쿠키 배너 및 디자인 잠금.",
+  "settings.page.content-commerce.title": "콘텐츠 및 커머스",
+  "settings.page.content-commerce.description": "블로그, FAQ, 양식, 미디어, 쇼핑몰, 결제, 배송, 가격 및 회원.",
+  "settings.page.marketing.title": "마케팅 및 메시지",
+  "settings.page.marketing.description": "SEO, 추적, 광고, 이메일 및 문자, 전달.",
+  "settings.page.security.title": "보안 및 액세스",
+  "settings.page.security.description": "로그인, 사용자 및 역할, 보호, API 액세스 및 개인정보.",
+  "settings.page.system.title": "시스템",
+  "settings.page.system.description": "속도, 고급 도구, 백업 및 상태.",
 }
 
 export default ko

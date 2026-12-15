@@ -1,5 +1,6 @@
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
+import type React from 'react'
 import { notFound, redirect } from 'next/navigation'
 import type { Field } from '@/engine'
 import { getAdminContext, hasAdminPanelAccess, getGlobalConfig, isAdminUser } from '@/admin/auth'
@@ -11,6 +12,7 @@ import { SettingsPageClient, type SettingsPageSection, type SettingsPageTab } fr
 import { trackingDomainContext } from '@/features/tracking/editor/domainContext'
 import { latestSettingsChanges, type SettingsChange } from '@/features/security/auditStore'
 import { settingsFieldsWithHelp } from '@/admin/settings/settingsFields'
+import { globalStatus, linkStatus, LINK_STATUS_GLOBALS, type SectionStatus } from '@/admin/settings/sectionStatus'
 
 /**
  * Settings page view factory. Creates server components for each page in
@@ -69,11 +71,15 @@ export async function SettingsPageView({ pageKey }: { pageKey: string }) {
 
   for (const tab of page.tabs) {
     const sections: SettingsPageSection[] = []
+    // An embedded screen (admins only) already covers some globals of its tab, so those are not shown twice.
+    const replaced = new Set<string>()
+    if (context.isAdmin) for (const section of tab.sections) if (section.kind === 'link' && section.embed) for (const slug of section.replaces ?? []) replaced.add(slug)
     for (const section of tab.sections) {
       if (section.kind === 'global') {
+        if (replaced.has(section.slug)) continue
         const global = globalsBySlug.get(section.slug)
         if (global) {
-          sections.push({ kind: 'global', slug: global.slug, label: global.label, fields: global.fields, doc: global.doc })
+          sections.push({ kind: 'global', slug: global.slug, label: section.title ?? global.label, fields: global.fields, doc: global.doc, onlyGroups: section.onlyGroups, excludeGroups: section.excludeGroups, description: section.description, split: Boolean(section.title) })
           hasAccessToAnyGlobal = true
         }
       } else {
@@ -81,6 +87,13 @@ export async function SettingsPageView({ pageKey }: { pageKey: string }) {
         if (link.type === 'collection') {
           const slug = link.href.split('/').pop() ?? ''
           if (!collectionExists(slug)) continue
+        }
+        if (link.embed && context.isAdmin) {
+          const node = await embedNode(link.href)
+          if (node) {
+            sections.push({ ...link, node })
+            continue
+          }
         }
         sections.push(link)
       }
@@ -94,12 +107,40 @@ export async function SettingsPageView({ pageKey }: { pageKey: string }) {
     return <p>You do not have access to these settings.</p>
   }
 
+  // Status chips: worked out from the saved values here, so no secret reaches the browser.
+  const statusDocs: Record<string, Record<string, unknown> | null> = {}
+  for (const g of globalsBySlug.values()) statusDocs[g.slug] = g.doc as Record<string, unknown>
+  const wanted = new Set(pageSections(page).filter((s): s is LinkSection => s.kind === 'link').map((s) => LINK_STATUS_GLOBALS[s.label]).filter((slug): slug is string => Boolean(slug) && !(slug in statusDocs)))
+  for (const slug of wanted) {
+    statusDocs[slug] = canRead(slug) && getGlobalConfig(context.engine, slug) ? ((await context.engine.findGlobal({ slug, user: context.user })) as Record<string, unknown>) : null
+  }
+  const statuses: Record<string, SectionStatus> = {}
+  for (const g of globalsBySlug.values()) {
+    const chip = globalStatus(g.slug, g.doc as Record<string, unknown>)
+    if (chip) statuses[`global:${g.slug}`] = chip
+  }
+  for (const section of pageSections(page)) {
+    if (section.kind !== 'link') continue
+    const chip = linkStatus(section.label, statusDocs)
+    if (chip) statuses[`link:${section.label}`] = chip
+  }
+
   const trackingContext = page.tabs.some((t) => t.topCard === 'tracking-tags') ? await trackingDomainContext() : undefined
 
   // The audit log is admin-only (its rows name who signed in and changed what), so the line shows to admins only.
   const lastChange = isAdminUser(context.user) ? await lastChangeFor(page) : null
 
-  return <SettingsPageClient page={{ key: page.key, path: page.path, title: page.title, description: page.description }} tabs={visibleTabs} trackingContext={trackingContext} lastChange={lastChange} />
+  return <SettingsPageClient page={{ key: page.key, path: page.path, title: page.title, description: page.description }} tabs={visibleTabs} statuses={statuses} trackingContext={trackingContext} lastChange={lastChange} />
+}
+
+/** The registered admin screen at `href`, as an element to show inside a tab. Null when no screen has that path. */
+async function embedNode(href: string): Promise<React.ReactNode | null> {
+  // Imported here, not at the top: the registry imports this file.
+  const { CUSTOM_ADMIN_VIEWS } = await import('@/admin/adminViewRegistry')
+  const view = CUSTOM_ADMIN_VIEWS.find((v) => v.path === href)
+  if (!view) return null
+  const Screen = view.Component as React.ComponentType<Record<string, never>>
+  return <Screen />
 }
 
 /** The newest save across this page's globals, formatted for the page header. Never throws: a log that cannot be read just means no line. */

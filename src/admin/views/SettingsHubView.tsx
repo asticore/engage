@@ -52,6 +52,9 @@ export async function SettingsHubView() {
         const fields = settingsFieldsWithHelp(section.slug, sanitizeFieldsForClient(config.fields))
         for (const field of settingFields(fields)) {
           if (field.hidden) continue
+          const group = field.path.split('.')[0] ?? ''
+          if (section.onlyGroups && !section.onlyGroups.includes(group)) continue
+          if (section.excludeGroups?.includes(group)) continue
           items.push({
             label: field.label,
             description: field.description ?? '',

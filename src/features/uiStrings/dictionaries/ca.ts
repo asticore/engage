@@ -5000,6 +5000,18 @@ const ca: UiDictionary = {
   'wholesale.tags.saved': 'Etiquetes desades.',
   'wholesale.title': 'Engròs',
   'wholesale.waiting': 'Sol·licituds pendents',
+  "settings.page.site.title": "Lloc",
+  "settings.page.site.description": "Nom, logotip, pàgines, dominis, idiomes i dades de l'empresa.",
+  "settings.page.design.title": "Disseny",
+  "settings.page.design.description": "Tema, aspecte del correu, bàner de galetes i bloquejos de disseny.",
+  "settings.page.content-commerce.title": "Contingut i comerç",
+  "settings.page.content-commerce.description": "Blog, preguntes freqüents, formularis, multimèdia, botiga, pagaments, enviaments, preus i membres.",
+  "settings.page.marketing.title": "Màrqueting i missatges",
+  "settings.page.marketing.description": "SEO, seguiment, anuncis, correu i SMS, i lliurament.",
+  "settings.page.security.title": "Seguretat i accés",
+  "settings.page.security.description": "Inici de sessió, persones i rols, protecció, accés a l'API i privadesa.",
+  "settings.page.system.title": "Sistema",
+  "settings.page.system.description": "Velocitat, eines avançades, còpies de seguretat i estat.",
 }
 
 export default ca

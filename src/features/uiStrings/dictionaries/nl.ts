@@ -5110,6 +5110,18 @@ const nl: UiDictionary = {
   'cal.dragHint': 'Drag a scheduled item to another day to reschedule it. With the keyboard, press Space on an item, move with the arrow keys, then Space again.',
   'cal.releaseItems': '{count} items',
   'cal.timeZone': 'Times are in {zone}.',
+  "settings.page.site.title": "Site",
+  "settings.page.site.description": "Naam, logo, pagina's, domeinen, talen en bedrijfsgegevens.",
+  "settings.page.design.title": "Ontwerp",
+  "settings.page.design.description": "Thema, e-mailuitstraling, cookiebanner en ontwerpvergrendelingen.",
+  "settings.page.content-commerce.title": "Inhoud en handel",
+  "settings.page.content-commerce.description": "Blog, FAQ, formulieren, media, winkel, betalingen, verzending, prijzen en leden.",
+  "settings.page.marketing.title": "Marketing en berichten",
+  "settings.page.marketing.description": "SEO, tracking, advertenties, e-mail en sms, en verzending.",
+  "settings.page.security.title": "Beveiliging en toegang",
+  "settings.page.security.description": "Inloggen, personen en rollen, bescherming, API-toegang en privacy.",
+  "settings.page.system.title": "Systeem",
+  "settings.page.system.description": "Snelheid, geavanceerde tools, back-ups en status.",
 }
 
 export default nl

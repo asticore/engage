@@ -5000,6 +5000,18 @@ const no: UiDictionary = {
   'wholesale.tags.saved': 'Taggene er lagret.',
   'wholesale.title': 'Engros',
   'wholesale.waiting': 'Søknader som venter',
+  "settings.page.site.title": "Nettsted",
+  "settings.page.site.description": "Navn, logo, sider, domener, språk og bedriftsopplysninger.",
+  "settings.page.design.title": "Design",
+  "settings.page.design.description": "Tema, e-postutseende, informasjonskapselbanner og designlåser.",
+  "settings.page.content-commerce.title": "Innhold og handel",
+  "settings.page.content-commerce.description": "Blogg, FAQ, skjemaer, medier, butikk, betalinger, frakt, priser og medlemmer.",
+  "settings.page.marketing.title": "Markedsføring og meldinger",
+  "settings.page.marketing.description": "SEO, sporing, annonser, e-post og SMS, og levering.",
+  "settings.page.security.title": "Sikkerhet og tilgang",
+  "settings.page.security.description": "Pålogging, personer og roller, beskyttelse, API-tilgang og personvern.",
+  "settings.page.system.title": "System",
+  "settings.page.system.description": "Hastighet, avanserte verktøy, sikkerhetskopier og helse.",
 }
 
 export default no

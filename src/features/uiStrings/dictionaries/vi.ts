@@ -5000,6 +5000,18 @@ const vi: UiDictionary = {
   'wholesale.tags.saved': 'Đã lưu thẻ.',
   'wholesale.title': 'Bán sỉ',
   'wholesale.waiting': 'Đơn đang chờ',
+  "settings.page.site.title": "Trang web",
+  "settings.page.site.description": "Tên, logo, trang, tên miền, ngôn ngữ và thông tin doanh nghiệp.",
+  "settings.page.design.title": "Thiết kế",
+  "settings.page.design.description": "Giao diện, diện mạo email, banner cookie và khóa thiết kế.",
+  "settings.page.content-commerce.title": "Nội dung và thương mại",
+  "settings.page.content-commerce.description": "Blog, FAQ, biểu mẫu, phương tiện, cửa hàng, thanh toán, vận chuyển, giá và thành viên.",
+  "settings.page.marketing.title": "Tiếp thị và tin nhắn",
+  "settings.page.marketing.description": "SEO, theo dõi, quảng cáo, email và SMS, và gửi tin.",
+  "settings.page.security.title": "Bảo mật và quyền truy cập",
+  "settings.page.security.description": "Đăng nhập, người dùng và vai trò, bảo vệ, truy cập API và quyền riêng tư.",
+  "settings.page.system.title": "Hệ thống",
+  "settings.page.system.description": "Tốc độ, công cụ nâng cao, sao lưu và tình trạng.",
 }
 
 export default vi

@@ -5110,6 +5110,18 @@ const pt: UiDictionary = {
   'cal.dragHint': 'Drag a scheduled item to another day to reschedule it. With the keyboard, press Space on an item, move with the arrow keys, then Space again.',
   'cal.releaseItems': '{count} items',
   'cal.timeZone': 'Times are in {zone}.',
+  "settings.page.site.title": "Site",
+  "settings.page.site.description": "Nome, logotipo, páginas, domínios, idiomas e dados da empresa.",
+  "settings.page.design.title": "Design",
+  "settings.page.design.description": "Tema, aparência dos e-mails, banner de cookies e bloqueios de design.",
+  "settings.page.content-commerce.title": "Conteúdo e comércio",
+  "settings.page.content-commerce.description": "Blog, FAQ, formulários, mídia, loja, pagamentos, envios, preços e membros.",
+  "settings.page.marketing.title": "Marketing e mensagens",
+  "settings.page.marketing.description": "SEO, rastreamento, anúncios, e-mail e SMS, e entrega.",
+  "settings.page.security.title": "Segurança e acesso",
+  "settings.page.security.description": "Login, pessoas e funções, proteção, acesso à API e privacidade.",
+  "settings.page.system.title": "Sistema",
+  "settings.page.system.description": "Velocidade, ferramentas avançadas, backups e saúde.",
 }
 
 export default pt

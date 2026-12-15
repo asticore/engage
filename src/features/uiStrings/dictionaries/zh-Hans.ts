@@ -5109,6 +5109,18 @@ const zhHans: UiDictionary = {
   'cal.dragHint': 'Drag a scheduled item to another day to reschedule it. With the keyboard, press Space on an item, move with the arrow keys, then Space again.',
   'cal.releaseItems': '{count} items',
   'cal.timeZone': 'Times are in {zone}.',
+  "settings.page.site.title": "站点",
+  "settings.page.site.description": "名称、徽标、页面、域名、语言和企业信息。",
+  "settings.page.design.title": "设计",
+  "settings.page.design.description": "主题、邮件外观、Cookie 横幅和设计锁定。",
+  "settings.page.content-commerce.title": "内容与电商",
+  "settings.page.content-commerce.description": "博客、常见问题、表单、媒体、商店、支付、配送、定价和会员。",
+  "settings.page.marketing.title": "营销与消息",
+  "settings.page.marketing.description": "SEO、跟踪、广告、邮件和短信以及投递。",
+  "settings.page.security.title": "安全与访问",
+  "settings.page.security.description": "登录、用户和角色、防护、API 访问和隐私。",
+  "settings.page.system.title": "系统",
+  "settings.page.system.description": "速度、高级工具、备份和健康检查。",
 }
 
 export default zhHans

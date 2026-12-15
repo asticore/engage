@@ -5006,6 +5006,18 @@ const he: UiDictionary = {
   'cal.dragHint': 'Drag a scheduled item to another day to reschedule it. With the keyboard, press Space on an item, move with the arrow keys, then Space again.',
   'cal.releaseItems': '{count} items',
   'cal.timeZone': 'Times are in {zone}.',
+  "settings.page.site.title": "אתר",
+  "settings.page.site.description": "שם, לוגו, דפים, דומיינים, שפות ופרטי עסק.",
+  "settings.page.design.title": "עיצוב",
+  "settings.page.design.description": "ערכת נושא, מראה האימייל, באנר עוגיות ונעילות עיצוב.",
+  "settings.page.content-commerce.title": "תוכן ומסחר",
+  "settings.page.content-commerce.description": "בלוג, שאלות נפוצות, טפסים, מדיה, חנות, תשלומים, משלוחים, תמחור וחברים.",
+  "settings.page.marketing.title": "שיווק והודעות",
+  "settings.page.marketing.description": "SEO, מעקב, פרסום, אימייל והודעות SMS, ומסירה.",
+  "settings.page.security.title": "אבטחה וגישה",
+  "settings.page.security.description": "כניסה, אנשים ותפקידים, הגנה, גישת API ופרטיות.",
+  "settings.page.system.title": "מערכת",
+  "settings.page.system.description": "מהירות, כלים מתקדמים, גיבויים ובריאות המערכת.",
 }
 
 export default he

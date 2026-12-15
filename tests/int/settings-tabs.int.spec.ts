@@ -60,8 +60,8 @@ describe('Legacy settings addresses', () => {
 })
 
 describe('Site page tabs config', () => {
-  it('lists the Identity, Pages and URLs and Languages tabs', () => {
+  it('lists the Identity, Pages and URLs, Languages and Features tabs', () => {
     const site = SETTINGS_PAGES.find((p) => p.key === 'site')!
-    expect(site.tabs.map((t) => t.key)).toEqual(['identity', 'pages-urls', 'languages'])
+    expect(site.tabs.map((t) => t.key)).toEqual(['identity', 'pages-urls', 'languages', 'features'])
   })
 })

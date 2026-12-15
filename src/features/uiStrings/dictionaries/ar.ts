@@ -5110,6 +5110,18 @@ const ar: UiDictionary = {
   'cal.dragHint': 'Drag a scheduled item to another day to reschedule it. With the keyboard, press Space on an item, move with the arrow keys, then Space again.',
   'cal.releaseItems': '{count} items',
   'cal.timeZone': 'Times are in {zone}.',
+  "settings.page.site.title": "الموقع",
+  "settings.page.site.description": "الاسم والشعار والصفحات والنطاقات واللغات وبيانات النشاط التجاري.",
+  "settings.page.design.title": "التصميم",
+  "settings.page.design.description": "السمة ومظهر البريد الإلكتروني وشريط ملفات تعريف الارتباط وأقفال التصميم.",
+  "settings.page.content-commerce.title": "المحتوى والتجارة",
+  "settings.page.content-commerce.description": "المدونة والأسئلة الشائعة والنماذج والوسائط والمتجر والمدفوعات والشحن والأسعار والأعضاء.",
+  "settings.page.marketing.title": "التسويق والرسائل",
+  "settings.page.marketing.description": "تحسين محركات البحث والتتبع والإعلانات والبريد والرسائل النصية والتسليم.",
+  "settings.page.security.title": "الأمان والوصول",
+  "settings.page.security.description": "تسجيل الدخول والأشخاص والأدوار والحماية ووصول API والخصوصية.",
+  "settings.page.system.title": "النظام",
+  "settings.page.system.description": "السرعة والأدوات المتقدمة والنسخ الاحتياطية والحالة.",
 }
 
 export default ar

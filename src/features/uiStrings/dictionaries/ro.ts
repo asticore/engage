@@ -5000,6 +5000,18 @@ const ro: UiDictionary = {
   'wholesale.tags.saved': 'Etichete salvate.',
   'wholesale.title': 'En-gros',
   'wholesale.waiting': 'Cereri în așteptare',
+  "settings.page.site.title": "Site",
+  "settings.page.site.description": "Nume, logo, pagini, domenii, limbi și date despre afacere.",
+  "settings.page.design.title": "Design",
+  "settings.page.design.description": "Temă, aspectul e-mailurilor, banner cookie și blocaje de design.",
+  "settings.page.content-commerce.title": "Conținut și comerț",
+  "settings.page.content-commerce.description": "Blog, FAQ, formulare, media, magazin, plăți, livrare, prețuri și membri.",
+  "settings.page.marketing.title": "Marketing și mesaje",
+  "settings.page.marketing.description": "SEO, urmărire, reclame, e-mail și SMS, precum și livrare.",
+  "settings.page.security.title": "Securitate și acces",
+  "settings.page.security.description": "Autentificare, persoane și roluri, protecție, acces API și confidențialitate.",
+  "settings.page.system.title": "Sistem",
+  "settings.page.system.description": "Viteză, instrumente avansate, backup-uri și stare.",
 }
 
 export default ro

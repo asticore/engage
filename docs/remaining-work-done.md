@@ -4403,7 +4403,27 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 
 **Where to find it:** My preferences > Sidebar; live check in Task 47
 
+<a id="adm-051"></a>
+#### ADM-051 · Task 61 settings redesign: six tabbed pages (built 14 and 15 Dec 2026; leftovers open)
+
+_Date: 15 Dec 2026 · Original group: Task 61_
+
+Matt (13 Dec): make settings easy to understand, well structured, modern but themed, and stop jumping between pages. Built in PR 952 and PR 958.
+- Six pages (Site, Design, Content and commerce, Marketing and messages, Security and access, System), each with tabs; every tab holds collapsible section cards (one per settings form) and link cards. Tab and open section are in the URL (`#tab/section`); old page addresses and old `#slug` hashes redirect. Model and helpers in `src/admin/settingsPages.ts`; page in `SettingsPageClient.tsx` and `SettingsPageView.tsx`.
+- Search box on each page (tabs, sections, link cards, field labels and help), sticky Save bar in open sections, unsaved dot on tabs.
+- Two-step sign-in, Signed-in devices, Passkeys and Connected accounts moved to My preferences.
+- Feature work screens (bookings, quotes, live chat, chatbot, taskboard, franchising, site planner, media tags and others) moved to a sidebar Tools group, shown only while their feature is on (`feature` on a nav view entry); Find and replace, Bulk create, Import and Legacy blocks moved to System > Advanced.
+- 15 Dec 2026 follow-up: Features tab on Site (feature switches split out of the Site settings form with `onlyGroups` and `excludeGroups`); Customer portal and Effects tabs on Design (the portal colours leave Site Identity); the Shop tab embeds the full Shop settings screen for admins (payments, shipping, invoices, checkout in one place, no duplicate Payments and Shipping tabs; non-admins keep the plain forms); Cookie consent, Roles, CSP builder, Design locks and Maps and weather open inside their tab (admins only) via `embed` on a link card; page names translated again in all languages.
+- Status chips (On, Off, "2 tracking on") on section headers and link cards, worked out on the server from plain switches only (`src/admin/settings/sectionStatus.ts`): backups, payments, tracking, email brand, cookie consent. Keys are never read.
+- Open: more chips, embedding the theme editor and email designer.
+
+**Where to find it:** Settings in the sidebar; live checks in `live-checks.md`
+
 ## Part 2: Log by date
+
+### 15 Dec 2026
+
+- [ADM-051](#adm-051) Task 61 settings redesign: six tabbed pages, search, Tools menu group (leftovers open)
 
 ### 14 Dec 2026
 

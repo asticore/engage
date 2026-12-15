@@ -13,6 +13,13 @@ export interface SettingsSection {
 export interface GlobalSection extends SettingsSection {
   kind: 'global'
   slug: string
+  /** Show only these top-level groups of the global (it is split across tabs). */
+  onlyGroups?: string[]
+  /** Hide these top-level groups of the global (they are shown on another tab). */
+  excludeGroups?: string[]
+  /** Section title and one-line description, when this part of a split global needs its own. */
+  title?: string
+  description?: string
 }
 
 export interface LinkSection extends SettingsSection {
@@ -22,6 +29,10 @@ export interface LinkSection extends SettingsSection {
   description: string
   /** `external` opens an https address in a new tab (href must start with https://). */
   type: 'view' | 'collection' | 'external'
+  /** Admin-only: the screen opens inside the tab (a card in the panel) instead of leaving the page. */
+  embed?: boolean
+  /** With `embed`: globals on the same tab that the embedded screen already covers, so they are not shown twice. */
+  replaces?: string[]
 }
 
 export type SettingsItem = GlobalSection | LinkSection
@@ -80,19 +91,19 @@ export function parseSettingsHash(hash: string, tabKeys: readonly string[]): { t
 
 /** Every link card, by label. Tabs below pick from here so a card is described once. */
 const LINKS: Record<string, LinkSection> = {
-  "Cookie consent": { kind: 'link', label: 'Cookie consent', href: '/cookie-consent', description: 'Banner text, colours, preview and consent log', type: 'view' },
+  "Cookie consent": { kind: 'link', label: 'Cookie consent', href: '/cookie-consent', description: 'Banner text, colours, preview and consent log', type: 'view', embed: true },
   "Site updates": { kind: 'link', label: 'Site updates', href: '/settings/system?engage-update=1#health', description: 'Open the update window to connect GitHub (one time) and update this site with one click.', type: 'view' },
   "Google connection": { kind: 'link', label: 'Google connection', href: '/google-connection', description: 'Connect Google Analytics, Search Console, Tag Manager and AdSense with your own Google Cloud client.', type: 'view' },
   "Tracking connections": { kind: 'link', label: 'Tracking connections', href: '/tracking-connections', description: 'Sign in with Facebook or TikTok to pick your pixel, so the ID fills in here without typing it.', type: 'view' },
-  "Maps and weather": { kind: 'link', label: 'Maps and weather', href: '/maps-weather', description: 'Choose the map provider (OpenStreetMap by default) and the weather provider (Open-Meteo by default), add keys, and test. Admin only.', type: 'view' },
+  "Maps and weather": { kind: 'link', label: 'Maps and weather', href: '/maps-weather', description: 'Choose the map provider (OpenStreetMap by default) and the weather provider (Open-Meteo by default), add keys, and test. Admin only.', type: 'view', embed: true },
   "Theming": { kind: 'link', label: 'Theming', href: '/theme-styles', description: 'Colours, text, buttons, tables, forms, layout and presets, set once for the whole site.', type: 'view' },
   "Translations": { kind: 'link', label: 'Translations', href: '/translations', description: 'Manage every translation in one table.', type: 'view' },
   "Redirects": { kind: 'link', label: 'Redirects', href: collectionRoute('redirects'), description: 'Create and manage URL redirects.', type: 'collection' },
   "Google Analytics": { kind: 'link', label: 'Google Analytics', href: 'https://analytics.google.com/', description: 'Open Google Analytics in a new tab to see your reports.', type: 'external' },
   "Tracking events": { kind: 'link', label: 'Tracking events', href: collectionRoute('tracking-events'), description: 'Clicks, form submits, page views, scroll depth and time on page that send events to your platforms.', type: 'collection' },
-  "Design locks": { kind: 'link', label: 'Design locks', href: '/design-locks', description: 'Lock fonts, colours, spacing and other settings in the visual builder and emails so editors cannot change them.', type: 'view' },
+  "Design locks": { kind: 'link', label: 'Design locks', href: '/design-locks', description: 'Lock fonts, colours, spacing and other settings in the visual builder and emails so editors cannot change them.', type: 'view', embed: true },
   "Options pages": { kind: 'link', label: 'Options pages', href: '/options', description: 'Site-wide field values, such as contact details and opening hours.', type: 'view' },
-  "Shop settings": { kind: 'link', label: 'Shop settings', href: '/shop-settings', description: 'Units, payments, shipping, invoices, gift cards, checkout and emails', type: 'view' },
+  "Shop settings": { kind: 'link', label: 'Shop settings', href: '/shop-settings', description: 'Units, payments, shipping, invoices, gift cards, checkout and emails', type: 'view', embed: true, replaces: ['shop-settings', 'payment-settings', 'shipping-settings'] },
   "Categories": { kind: 'link', label: 'Categories', href: '/categories', description: 'Nested categories for the shop and the blog: add, move and reorder.', type: 'view' },
   "Display currencies": { kind: 'link', label: 'Display currencies', href: '/display-currencies', description: 'Show prices in other currencies. Shoppers always pay in the shop currency.', type: 'view' },
   "Wholesale": { kind: 'link', label: 'Wholesale', href: '/wholesale', description: 'Approve wholesale applications and tag customers. Wholesale mode, hidden prices and the minimum order are in Shop switches.', type: 'view' },
@@ -118,7 +129,7 @@ const LINKS: Record<string, LinkSection> = {
   "Rate limit rules": { kind: 'link', label: 'Rate limit rules', href: '/security/rate-rules', description: 'Limit requests per address to one path, such as a form or API route. Admin only.', type: 'view' },
   "Sign-up by email domain": { kind: 'link', label: 'Sign-up by email domain', href: '/security/domain-signup', description: 'People whose confirmed email is on a listed domain get a set role without an invite. Never the admin role. Admin only.', type: 'view' },
   "IP lists": { kind: 'link', label: 'IP lists', href: '/security/ip-lists', description: 'Block an address or range, or allow one that must always get in. Admin only.', type: 'view' },
-  "Content-Security-Policy builder": { kind: 'link', label: 'Content-Security-Policy builder', href: '/security/csp', description: 'Pick which sites may load scripts, styles, fonts, images and frames. Test in report-only mode, see violations and allow a host with one click. Admin only.', type: 'view' },
+  "Content-Security-Policy builder": { kind: 'link', label: 'Content-Security-Policy builder', href: '/security/csp', description: 'Pick which sites may load scripts, styles, fonts, images and frames. Test in report-only mode, see violations and allow a host with one click. Admin only.', type: 'view', embed: true },
   "Banned accounts": { kind: 'link', label: 'Banned accounts', href: '/security/bans', description: 'Stop an account from signing in, with an internal reason and an optional end date. Signs the person out at once. Admin only.', type: 'view' },
   "API keys": { kind: 'link', label: 'API keys', href: '/security/api-keys', description: 'Create and revoke keys for scripts that call the site API. Admins see and revoke every key.', type: 'view' },
   "Sign in as customer": { kind: 'link', label: 'Sign in as customer', href: '/security/impersonation', description: 'Admins: open a customer account for a short time, with a reason. Every start and stop is recorded in the history here.', type: 'view' },
@@ -140,7 +151,7 @@ const LINKS: Record<string, LinkSection> = {
   "Users": { kind: 'link', label: 'Users', href: collectionRoute('users'), description: 'Manage admin user accounts.', type: 'collection' },
   "Audit log": { kind: 'link', label: 'Audit log', href: collectionRoute('audit-log'), description: 'View a record of all admin changes.', type: 'collection' },
   "Error log": { kind: 'link', label: 'Error log', href: collectionRoute('error-log'), description: 'Errors the site ran into, with repeats counted once.', type: 'collection' },
-  "Roles": { kind: 'link', label: 'Roles', href: '/roles', description: 'Manage role permissions with a matrix grid.', type: 'view' },
+  "Roles": { kind: 'link', label: 'Roles', href: '/roles', description: 'Manage role permissions with a matrix grid.', type: 'view', embed: true },
   "Export and import": { kind: 'link', label: 'Export and import', href: '/settings-transfer', description: 'Export settings, content and users, or import them from another site.', type: 'view' },
   "Find and replace": { kind: 'link', label: 'Find and replace', href: '/find-replace', description: 'Change a word or phrase across pages, posts, products and events. Preview first.', type: 'view' },
   "Bulk create": { kind: 'link', label: 'Bulk create', href: '/bulk-create', description: 'Make many draft pages, posts or products at once from a list of titles or a CSV, with a plan, clash check and undo.', type: 'view' },
@@ -150,7 +161,7 @@ const LINKS: Record<string, LinkSection> = {
   "Ads settings": { kind: 'link', label: 'Ads settings', href: '/globals/ad-settings', description: 'Google AdSense, ad placements and the consent that ads wait for.', type: 'view' },
 }
 
-const g = (slug: string): GlobalSection => ({ kind: 'global', slug })
+const g = (slug: string, part?: Omit<GlobalSection, 'kind' | 'slug'>): GlobalSection => ({ kind: 'global', slug, ...part })
 const l = (label: string): LinkSection => {
   const link = LINKS[label]
   if (!link) throw new Error(`Unknown settings link: ${label}`)
@@ -168,7 +179,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         key: 'identity',
         label: "Identity",
         description: "Site name, logo, favicon, business details and maps.",
-        sections: [g('site-settings'), g('site-details'), l("Maps and weather")],
+        sections: [g('site-settings', { excludeGroups: ['features', 'theme', 'pageEffects'] }), g('site-details'), l("Maps and weather")],
       },
       {
         key: 'pages-urls',
@@ -181,7 +192,13 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         label: "Languages",
         description: "Site languages, the admin interface languages and translations.",
         sections: [g('language-settings'), l("Interface languages"), l("Translations")],
+      },      {
+        key: 'features',
+        label: "Features",
+        description: "Switch sections of the site on or off. Turning a feature off hides its menu items and public pages and never deletes data.",
+        sections: [g('site-settings', { onlyGroups: ['features'], title: 'Feature switches', description: 'Shop, events, bookings, members and every other optional section, in one list.' })],
       },
+
     ],
   },
   {
@@ -197,6 +214,12 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         sections: [l("Theming")],
       },
       {
+        key: 'portal',
+        label: "Customer portal",
+        description: "The look of the customer portal, such as its colours and fonts.",
+        sections: [g('site-settings', { onlyGroups: ['theme'], title: 'Customise portal', description: 'Portal colours and fonts. Site-wide colours are set once under Theme.' })],
+      },
+      {
         key: 'email-look',
         label: "Email look",
         description: "Logo, colours, buttons and blocks used in emails.",
@@ -207,6 +230,12 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         label: "Cookie banner",
         description: "Banner text, colours, preview and consent log.",
         sections: [l("Cookie consent")],
+      },
+      {
+        key: 'effects',
+        label: "Effects",
+        description: "Page effects such as animation and motion.",
+        sections: [g('site-settings', { onlyGroups: ['pageEffects'], title: 'Effects', description: 'Page effects and motion for the public site.' })],
       },
       {
         key: 'design-locks',
@@ -231,21 +260,11 @@ export const SETTINGS_PAGES: SettingsPage[] = [
       {
         key: 'shop',
         label: "Shop",
-        description: "Units, checkout, invoices, gift cards and shop switches.",
-        sections: [g('shop-settings'), l("Shop settings"), l("Shop switches")],
+        description: "Units, payments, shipping, checkout, invoices, gift cards and shop switches.",
+        sections: [l("Shop settings"), g('shop-settings'), g('payment-settings'), g('shipping-settings'), l("Shop switches")],
       },
-      {
-        key: 'payments',
-        label: "Payments",
-        description: "How customers pay.",
-        sections: [g('payment-settings')],
-      },
-      {
-        key: 'shipping',
-        label: "Shipping",
-        description: "Ship-from address, package sizes and carriers.",
-        sections: [g('shipping-settings')],
-      },
+
+
       {
         key: 'pricing',
         label: "Pricing",

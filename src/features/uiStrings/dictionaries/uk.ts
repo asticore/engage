@@ -5000,6 +5000,18 @@ const uk: UiDictionary = {
   'wholesale.tags.saved': 'Мітки збережено.',
   'wholesale.title': 'Опт',
   'wholesale.waiting': 'Заявки в очікуванні',
+  "settings.page.site.title": "Сайт",
+  "settings.page.site.description": "Назва, логотип, сторінки, домени, мови та реквізити компанії.",
+  "settings.page.design.title": "Дизайн",
+  "settings.page.design.description": "Тема, вигляд листів, банер cookie та блокування дизайну.",
+  "settings.page.content-commerce.title": "Контент і торгівля",
+  "settings.page.content-commerce.description": "Блог, FAQ, форми, медіа, магазин, платежі, доставка, ціни та учасники.",
+  "settings.page.marketing.title": "Маркетинг і повідомлення",
+  "settings.page.marketing.description": "SEO, відстеження, реклама, email і SMS, а також доставка.",
+  "settings.page.security.title": "Безпека і доступ",
+  "settings.page.security.description": "Вхід, користувачі та ролі, захист, доступ до API та конфіденційність.",
+  "settings.page.system.title": "Система",
+  "settings.page.system.description": "Швидкість, розширені інструменти, резервні копії та стан.",
 }
 
 export default uk

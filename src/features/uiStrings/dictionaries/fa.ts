@@ -5000,6 +5000,18 @@ const fa: UiDictionary = {
   'wholesale.tags.saved': 'برچسب‌ها ذخیره شد.',
   'wholesale.title': 'فروش عمده',
   'wholesale.waiting': 'درخواست‌های در انتظار',
+  "settings.page.site.title": "سایت",
+  "settings.page.site.description": "نام، لوگو، صفحات، دامنه‌ها، زبان‌ها و اطلاعات کسب‌وکار.",
+  "settings.page.design.title": "طراحی",
+  "settings.page.design.description": "قالب، ظاهر ایمیل، بنر کوکی و قفل‌های طراحی.",
+  "settings.page.content-commerce.title": "محتوا و تجارت",
+  "settings.page.content-commerce.description": "وبلاگ، پرسش‌های متداول، فرم‌ها، رسانه، فروشگاه، پرداخت، ارسال، قیمت‌گذاری و اعضا.",
+  "settings.page.marketing.title": "بازاریابی و پیام‌ها",
+  "settings.page.marketing.description": "سئو، ردیابی، تبلیغات، ایمیل و پیامک، و تحویل.",
+  "settings.page.security.title": "امنیت و دسترسی",
+  "settings.page.security.description": "ورود، افراد و نقش‌ها، حفاظت، دسترسی API و حریم خصوصی.",
+  "settings.page.system.title": "سیستم",
+  "settings.page.system.description": "سرعت، ابزارهای پیشرفته، پشتیبان‌گیری و سلامت.",
 }
 
 export default fa

@@ -5110,6 +5110,18 @@ const ja: UiDictionary = {
   'cal.dragHint': 'Drag a scheduled item to another day to reschedule it. With the keyboard, press Space on an item, move with the arrow keys, then Space again.',
   'cal.releaseItems': '{count} items',
   'cal.timeZone': 'Times are in {zone}.',
+  "settings.page.site.title": "サイト",
+  "settings.page.site.description": "名前、ロゴ、ページ、ドメイン、言語、事業者情報。",
+  "settings.page.design.title": "デザイン",
+  "settings.page.design.description": "テーマ、メールの見た目、Cookie バナー、デザインのロック。",
+  "settings.page.content-commerce.title": "コンテンツと EC",
+  "settings.page.content-commerce.description": "ブログ、FAQ、フォーム、メディア、ショップ、決済、配送、料金、会員。",
+  "settings.page.marketing.title": "マーケティングとメッセージ",
+  "settings.page.marketing.description": "SEO、トラッキング、広告、メールと SMS、配信。",
+  "settings.page.security.title": "セキュリティとアクセス",
+  "settings.page.security.description": "サインイン、ユーザーと権限、保護、API アクセス、プライバシー。",
+  "settings.page.system.title": "システム",
+  "settings.page.system.description": "速度、高度なツール、バックアップ、ヘルスチェック。",
 }
 
 export default ja

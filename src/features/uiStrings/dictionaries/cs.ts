@@ -5000,6 +5000,18 @@ const cs: UiDictionary = {
   'wholesale.tags.saved': 'Štítky uloženy.',
   'wholesale.title': 'Velkoobchod',
   'wholesale.waiting': 'Žádosti čekající na vyřízení',
+  "settings.page.site.title": "Web",
+  "settings.page.site.description": "Název, logo, stránky, domény, jazyky a údaje o firmě.",
+  "settings.page.design.title": "Design",
+  "settings.page.design.description": "Motiv, vzhled e-mailů, banner cookies a zámky designu.",
+  "settings.page.content-commerce.title": "Obsah a obchod",
+  "settings.page.content-commerce.description": "Blog, FAQ, formuláře, média, obchod, platby, doprava, ceny a členové.",
+  "settings.page.marketing.title": "Marketing a zprávy",
+  "settings.page.marketing.description": "SEO, sledování, reklamy, e-mail a SMS a doručování.",
+  "settings.page.security.title": "Zabezpečení a přístup",
+  "settings.page.security.description": "Přihlášení, lidé a role, ochrana, přístup k API a soukromí.",
+  "settings.page.system.title": "Systém",
+  "settings.page.system.description": "Rychlost, pokročilé nástroje, zálohy a stav.",
 }
 
 export default cs

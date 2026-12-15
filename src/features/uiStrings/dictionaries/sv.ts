@@ -5000,6 +5000,18 @@ const sv: UiDictionary = {
   'wholesale.tags.saved': 'Taggarna sparades.',
   'wholesale.title': 'Grossist',
   'wholesale.waiting': 'Ansökningar som väntar',
+  "settings.page.site.title": "Webbplats",
+  "settings.page.site.description": "Namn, logotyp, sidor, domäner, språk och företagsuppgifter.",
+  "settings.page.design.title": "Design",
+  "settings.page.design.description": "Tema, e-postutseende, cookiebanner och designlås.",
+  "settings.page.content-commerce.title": "Innehåll och handel",
+  "settings.page.content-commerce.description": "Blogg, FAQ, formulär, media, butik, betalningar, frakt, priser och medlemmar.",
+  "settings.page.marketing.title": "Marknadsföring och meddelanden",
+  "settings.page.marketing.description": "SEO, spårning, annonser, e-post och sms samt leverans.",
+  "settings.page.security.title": "Säkerhet och åtkomst",
+  "settings.page.security.description": "Inloggning, personer och roller, skydd, API-åtkomst och integritet.",
+  "settings.page.system.title": "System",
+  "settings.page.system.description": "Hastighet, avancerade verktyg, säkerhetskopior och hälsa.",
 }
 
 export default sv
