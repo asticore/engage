@@ -214,9 +214,15 @@ export async function ListView({
   const siteClause = siteHost ? domainScopeWhere([siteHost]) : null
   const scopedWhere = siteClause ? (listWhere ? { and: [listWhere, siteClause] } : siteClause) : listWhere
 
+  // The table shows plain columns, so for the big content lists in table view the extra reads for block, array and
+  // relationship tables (about 40 per page) are skipped. Other views (tree, calendar, gallery) keep the full read.
+  const earlyTabs = VIEW_TABS[collectionSlug as keyof typeof VIEW_TABS] || [{ view: 'list', label: 'List' }]
+  const liteRead = ['pages', 'posts', 'products'].includes(collectionSlug) && resolveActiveTab(earlyTabs, effectiveState.view).view === 'list'
+
   // Execute find
   const result = await context.engine.find({
     collection: collectionSlug,
+    lite: liteRead,
     where: scopedWhere as Where,
     sort: findArgs.sort,
     page: findArgs.page,
