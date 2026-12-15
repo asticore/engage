@@ -242,6 +242,17 @@ Shipped: page snapshot documents for anonymous visitors. Publish clears the stor
 ### STY: Spark, Shine and fonts
 
 <a id="sty-001"></a>
+#### SPD-022 · Automatic updates for lean installs (15 Dec 2026)
+
+_Date: 15 Dec 2026 · Original group: updates_
+
+Matt (15 Dec): client installs should update themselves when a release is published, so he does not have to click Update. Lean installs (the Deploy button's small repository) pin a published release, so only published releases are installed (drafts and prereleases are ignored); forks stay manual because their one-click sync copies main, which holds unreleased work.
+- New hourly job `auto-update` (Scheduled tasks screen): reads the newest published release and its manifest, and when the rules say go, takes the safety backup to R2, commits the version to `engage.config.json` (same as the Update button), records the result and emails every admin. Rules and settings are in `src/features/updates/autoUpdate.ts` (pure `decideAutoUpdate`, tested).
+- Settings under Site updates (`/api/admin-update-auto`, `AutoUpdateSettings`): on by default, wait 3 days after the release, only small updates (a new major version waits). Releases that change existing data or database tables, or have no manifest, never install on their own; the admins get one email saying so.
+- A failed backup stops the update; rollback is the existing pin-version rollback. Not on a fork, not without the saved GitHub token.
+
+**Where to find it:** Settings, System, Health, Site updates
+
 #### STY-001 · Design model steps 1 to 3 (#165, #166, #168); step 4 data side (#177)
 
 _Date not recorded_
@@ -4423,6 +4434,7 @@ Matt (13 Dec): make settings easy to understand, well structured, modern but the
 
 ### 15 Dec 2026
 
+- [SPD-022](#spd-022) Automatic updates for lean installs: on by default, waits 3 days, small updates only, emails admins
 - [ADM-051](#adm-051) Task 61 settings redesign: six tabbed pages, search, Tools menu group (leftovers open)
 
 ### 14 Dec 2026
