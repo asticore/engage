@@ -2,6 +2,10 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.27
+
+- **Database timing trace.** The debug trace (request header `x-eg-timing: 2`) now lists the statement kind and table for every read and holds up to 15000 characters, so a request with hundreds of reads shows all of them.
+
 ## 1.5.26
 
 - **Faster signed-in pages, part 3.** Site globals read without a user (header, footer, site settings and the like) are now kept between requests for signed-in visitors too, not only public ones. Before, every signed-in page re-read the header, which loads each page it links to with all its blocks.
