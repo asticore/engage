@@ -44,11 +44,14 @@ function initialOf(label: string): string {
  */
 export const AdminNavClient: React.FC<{
   groups: ResolvedNavGroup[]
-  openGroups: Record<string, boolean>
+  /** Kept for callers; groups now always start closed and only one stays open. */
+  openGroups?: Record<string, boolean>
   /** Count badges by entity slug, e.g. items still needing translation. Zero or missing shows nothing. */
   badges?: Record<string, number>
-}> = ({ groups, openGroups, badges = {} }) => {
+}> = ({ groups, badges = {} }) => {
   const pathname = usePathname()
+  // Accordion: label of the one open group, or null. Starts closed on every load.
+  const [openLabel, setOpenLabel] = React.useState<string | null>(null)
   const t = useAdminT()
   const groupText = (label: string): string => {
     const key = NAV_GROUP_KEYS[label]
@@ -101,7 +104,12 @@ export const AdminNavClient: React.FC<{
   return (
     <React.Fragment>
       {groups.map((group) => (
-        <NavGroup key={group.label} label={groupText(group.label)} isOpen={openGroups[group.label] ?? false}>
+        <NavGroup
+          key={group.label}
+          label={groupText(group.label)}
+          isOpen={openLabel === group.label}
+          onToggle={() => setOpenLabel((prev) => (prev === group.label ? null : group.label))}
+        >
           {group.entities.map((entity) => renderEntity(entity, entity.slug))}
         </NavGroup>
       ))}
