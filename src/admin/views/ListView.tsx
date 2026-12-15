@@ -228,7 +228,8 @@ export async function ListView({
     page: findArgs.page,
     limit: findArgs.limit,
     user: context.user,
-    depth: 1,
+    // Depth 1 loads every related document in full (each with its own block tables). Only needed when a shown column is a relationship or upload.
+    depth: liteRead && !visibleColumns.some((column) => column.type === 'relationship' || column.type === 'upload') ? 0 : 1,
   })
 
   // Snippet types and check counts from the last site audit, only when that column is shown.
