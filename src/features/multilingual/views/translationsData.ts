@@ -197,13 +197,13 @@ export async function loadOverviewData(args: {
   return { items: content.items, documents: content.documents, stored }
 }
 
-const BACKLOG_TTL_MS = 60_000
+const BACKLOG_TTL_MS = 5 * 60_000
 const backlogCache = new Map<number, { at: number; value: number }>()
 
 /**
  * How many items still have a language that is not approved - the number on the
  * admin nav badge. The full load behind it is not free, so the answer is kept for
- * a minute per signed-in user; a badge a minute stale is fine, a page that reads
+ * five minutes per signed-in user; a badge a minute stale is fine, a page that reads
  * every document on every navigation is not.
  */
 export async function countItemsNeedingTranslation(args: {

@@ -28,7 +28,9 @@ import {
  *   same        the locale has an entry identical to English (often a real gap, sometimes a shared word)
  *   missing     the locale has no entry, so English is shown
  */
-export async function InterfaceLanguagesView() {
+export const INTERFACE_LANGUAGES_PAGE_SIZE = 50
+
+export async function InterfaceLanguagesView(props: { searchParams?: Record<string, unknown> } = {}) {
   const context = await getAdminContext()
   if (!hasAdminPanelAccess(context.user)) redirect(adminHref('/login', await getAdminRoot()))
   if (!context.isAdmin) redirect(adminHref('', await getAdminRoot()))
@@ -37,7 +39,12 @@ export async function InterfaceLanguagesView() {
   const raw = await Promise.all(ADMIN_UI_LOCALES.map((code) => loadRawStrings(code)))
   const keys = Object.keys(UI_STRING_SOURCE) as UiStringKey[]
 
-  const rows: InterfaceLanguageRow[] = keys.map((key) => {
+  const sp = props.searchParams ?? {}
+  const query = (typeof sp.q === 'string' ? sp.q : '').trim()
+  const missingOnly = sp.missing === '1'
+  const requestedPage = Math.max(1, Math.floor(Number(typeof sp.page === 'string' ? sp.page : '1')) || 1)
+
+  const allRows: InterfaceLanguageRow[] = keys.map((key) => {
     const english = UI_STRING_SOURCE[key]
     const values: InterfaceLanguageRow['values'] = {}
     ADMIN_UI_LOCALES.forEach((code, index) => {
@@ -50,6 +57,19 @@ export async function InterfaceLanguagesView() {
     return { key, english, values }
   })
 
+  const needle = query.toLowerCase()
+  const matches = allRows.filter((row) => {
+    const hasGap = ADMIN_UI_LOCALES.some((code) => row.values[code]?.status === 'missing' || row.values[code]?.status === 'same')
+    if (missingOnly && !hasGap) return false
+    if (!needle) return true
+    if (row.key.toLowerCase().includes(needle) || row.english.toLowerCase().includes(needle)) return true
+    return ADMIN_UI_LOCALES.some((code) => (row.values[code]?.text ?? '').toLowerCase().includes(needle))
+  })
+  const totalPages = Math.max(1, Math.ceil(matches.length / INTERFACE_LANGUAGES_PAGE_SIZE))
+  const page = Math.min(requestedPage, totalPages)
+  // Only one page of rows goes to the browser: all keys in all languages is several megabytes.
+  const rows = matches.slice((page - 1) * INTERFACE_LANGUAGES_PAGE_SIZE, page * INTERFACE_LANGUAGES_PAGE_SIZE)
+
   const locales: InterfaceLanguageLocale[] = ADMIN_UI_LOCALES.map((code) => ({
     code,
     label: ADMIN_UI_LOCALE_LABELS[code].label,
@@ -58,12 +78,12 @@ export async function InterfaceLanguagesView() {
 
   const coverage: Record<string, number> = {}
   for (const locale of locales) {
-    const translated = rows.filter(
+    const translated = allRows.filter(
       (row) =>
         row.values[locale.code]?.status === 'translated' ||
         row.values[locale.code]?.status === 'source',
     ).length
-    coverage[locale.code] = rows.length === 0 ? 0 : Math.round((translated / rows.length) * 100)
+    coverage[locale.code] = allRows.length === 0 ? 0 : Math.round((translated / allRows.length) * 100)
   }
 
   return (
@@ -71,6 +91,11 @@ export async function InterfaceLanguagesView() {
       rows={rows}
       locales={locales}
       coverage={coverage}
+      query={query}
+      missingOnly={missingOnly}
+      page={page}
+      totalPages={totalPages}
+      totalMatches={matches.length}
       locale={ui.locale}
       dir={ui.dir}
     />

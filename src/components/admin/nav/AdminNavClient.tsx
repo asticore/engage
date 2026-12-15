@@ -46,9 +46,24 @@ export const AdminNavClient: React.FC<{
   groups: ResolvedNavGroup[]
   /** Kept for callers; groups now always start closed and only one stays open. */
   openGroups?: Record<string, boolean>
-  /** Count badges by entity slug, e.g. items still needing translation. Zero or missing shows nothing. */
-  badges?: Record<string, number>
-}> = ({ groups, badges = {} }) => {
+  /** Ask the server, after load, for the Translations badge count. */
+  translationBadge?: boolean
+}> = ({ groups, translationBadge = false }) => {
+  // Count badges by entity slug, e.g. items still needing translation. Zero or missing shows nothing.
+  const [badges, setBadges] = React.useState<Record<string, number>>({})
+  React.useEffect(() => {
+    if (!translationBadge) return
+    let cancelled = false
+    fetch('/api/admin-translation-badge', { credentials: 'include' })
+      .then((res): Promise<{ count?: number } | null> => (res.ok ? res.json() : Promise.resolve(null)))
+      .then((body) => {
+        if (!cancelled && body && typeof body.count === 'number' && body.count > 0) setBadges({ translations: body.count })
+      })
+      .catch((): void => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [translationBadge])
   const pathname = usePathname()
   // Accordion: label of the one open group, or null. Starts closed on every load.
   const [openLabel, setOpenLabel] = React.useState<string | null>(null)

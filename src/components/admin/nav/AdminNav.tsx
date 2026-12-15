@@ -27,8 +27,6 @@ import { readNavLayout } from '@/features/adminNav/store'
 import { CommandPalette, CommandPaletteButton } from '@/components/admin/nav/CommandPalette'
 import { adminCollectionPath } from '@/admin/adminPaths'
 import { SettingsRefresh } from '@/components/admin/shared/SettingsRefresh'
-import { getMultilingualSettings } from '@/features/multilingual/settings'
-import { countItemsNeedingTranslation } from '@/features/multilingual/views/translationsData'
 
 const baseClass = 'nav'
 
@@ -78,15 +76,10 @@ export const AdminNav: React.FC<AdminNavProps> = async (props) => {
     entities: group.entities.map(({ hidden: _hidden, ...entity }) => entity),
   }))
 
-  // The badge count, the site switcher and the photo do not depend on each other, so they load together.
-  const badges: Record<string, number> = {}
-  const [badgeCount, siteState, photoUrl] = await Promise.all([
-    // The Translations badge: how many items still have a language to finish. Only for people who can open the screen.
-    canFn('translations', 'read')
-      ? getMultilingualSettings(engine as never).then((settings) =>
-          countItemsNeedingTranslation({ engine: engine as never, user, settings }),
-        )
-      : Promise.resolve(null),
+  // The site switcher and the photo do not depend on each other, so they load together. The Translations badge count
+  // reads every translatable document, so the menu fetches it after the page has loaded (/api/admin-translation-badge).
+  const showTranslationBadge = canFn('translations', 'read')
+  const [siteState, photoUrl] = await Promise.all([
     // The site switcher lists only the sites this account may use. It is shown when there are two or more.
     user ? resolveAdminSite(engine, user as never) : Promise.resolve(null as Awaited<ReturnType<typeof resolveAdminSite>> | null),
     // Own display name and photo show in the sidebar instead of the email address.
@@ -98,7 +91,6 @@ export const AdminNav: React.FC<AdminNavProps> = async (props) => {
       return (media as { url?: string | null } | null)?.url ?? null
     })(),
   ])
-  if (badgeCount !== null) badges.translations = badgeCount
   const switcherSites = (siteState?.visible.sites ?? []).map((site) => ({ host: site.host, label: site.label }))
 
   return (
@@ -127,7 +119,7 @@ export const AdminNav: React.FC<AdminNavProps> = async (props) => {
           />
         ) : null}
         <AdminNavDashboardLink href={formatAdminURL({ adminRoute, path: '' })} />
-        <AdminNavClient groups={groups} badges={badges} />
+        <AdminNavClient groups={groups} translationBadge={showTranslationBadge} />
         <div className={`${baseClass}__controls`}>
           <MyPreferencesLink name={(user as { displayName?: string | null } | null)?.displayName} photoUrl={photoUrl} />
           <TourHelpButton />
