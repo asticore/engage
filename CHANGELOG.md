@@ -2,6 +2,10 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.28
+
+- **Much faster pages that use templates.** Every request read the winning header, footer and account templates together with every page they link to and all those pages' blocks, about 250 database reads. Templates are now kept between requests until the next publish, template save or Clear cache, for every visitor. Saving a template starts a new cache version.
+
 ## 1.5.27
 
 - **Database timing trace.** The debug trace (request header `x-eg-timing: 2`) now lists the statement kind and table for every read and holds up to 15000 characters, so a request with hundreds of reads shows all of them.
