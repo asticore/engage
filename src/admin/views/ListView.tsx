@@ -109,10 +109,10 @@ export async function ListView({
     if (!activeSection.allowed) {
       panel = <p className="lst-denied" role="status">{activeSection.deniedReason}</p>
     } else if (collectionSlug === 'forms') {
-      const forms = await context.engine.find({ collection: 'forms', depth: 0, limit: 200, sort: 'title', user: context.user }).catch(() => ({ docs: [] as unknown[] }))
+      const forms = await context.engine.find({ collection: 'forms', depth: 0, limit: 200, sort: 'title', lite: true, user: context.user }).catch(() => ({ docs: [] as unknown[] }))
       panel = <AllSubmissionsTab forms={forms.docs.map((doc) => ({ id: (doc as { id: number }).id, title: String((doc as { title?: unknown }).title ?? `Form #${(doc as { id: number }).id}`) }))} />
     } else if (collectionSlug === 'events') {
-      const events = await context.engine.find({ collection: 'events', depth: 0, limit: 200, sort: '-startDate', user: context.user }).catch(() => ({ docs: [] as unknown[] }))
+      const events = await context.engine.find({ collection: 'events', depth: 0, limit: 200, sort: '-startDate', lite: true, user: context.user }).catch(() => ({ docs: [] as unknown[] }))
       panel = <AllRsvpsTab events={events.docs.map((doc) => ({ id: (doc as { id: number }).id, title: String((doc as { title?: unknown }).title ?? `Event #${(doc as { id: number }).id}`) }))} />
     } else if (collectionSlug === 'redirects') {
       const canReadPages = context.isAdmin || context.can('pages', 'read')
@@ -217,7 +217,7 @@ export async function ListView({
 
   // These lists show plain columns, and the tree and calendar views read their own data, so the extra reads for block,
   // array and relationship tables (about 40 per page) are skipped for them.
-  const liteRead = ['pages', 'posts', 'products'].includes(collectionSlug)
+  const liteRead = ['pages', 'posts', 'products', 'forms'].includes(collectionSlug)
 
   // Execute find
   const result = await context.engine.find({
@@ -301,7 +301,7 @@ export async function ListView({
   // Forms: which pages use each form, shown above the list. Every form is listed, with the pages that embed it.
   let formUsageTable: ReactNode = null
   if (collectionSlug === 'forms') {
-    const formDocs = await context.engine.find({ collection: 'forms', depth: 0, limit: 200, sort: 'title', user: context.user }).catch(() => ({ docs: [] as unknown[] }))
+    const formDocs = await context.engine.find({ collection: 'forms', depth: 0, limit: 200, sort: 'title', lite: true, user: context.user }).catch(() => ({ docs: [] as unknown[] }))
     const forms = formDocs.docs.map((doc) => {
       const row = doc as { id: number | string; title?: unknown; embedKey?: unknown }
       return { id: row.id, title: String(row.title ?? `Form #${row.id}`), embedKey: typeof row.embedKey === 'string' ? row.embedKey : null }
