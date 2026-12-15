@@ -31,7 +31,7 @@ export async function checkForUpdate(current: string, fork: string | undefined, 
   }
 }
 
-async function readManifest(source: string, tag: string, fetcher: Fetcher): Promise<ReleaseManifest | undefined> {
+export async function readManifest(source: string, tag: string, fetcher: Fetcher): Promise<ReleaseManifest | undefined> {
   try {
     const res = await fetcher(`https://github.com/${source}/releases/download/${encodeURIComponent(tag)}/manifest.json`, { headers: { 'User-Agent': HEADERS['User-Agent'] }, redirect: 'follow' })
     return res.ok ? parseManifest(await res.json()) : undefined

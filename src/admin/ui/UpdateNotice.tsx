@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 
+import { AutoUpdateSettings } from './AutoUpdateSettings'
+
 type Check = {
   current: string
   latest: string | null
@@ -191,6 +193,7 @@ export function UpdateNotice() {
                 <button type="button" className="btn" disabled={applying || !needsWorker(check) || (destructive && !confirmDestructive)} onClick={() => void updateCode(codeMsg?.ok === false && /without one/.test(codeMsg.text))}>{applying ? 'Updating…' : 'Update site code'}</button>
               </div>
             )}
+            {connected ? <AutoUpdateSettings /> : null}
             {codeMsg ? <span role="status" className={codeMsg.ok ? 'text-muted' : 'badge'}>{codeMsg.text}</span> : null}
           </div>
         ) : null}

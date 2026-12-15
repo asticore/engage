@@ -144,6 +144,42 @@ export const JOB_RUNNERS: Record<string, JobRunner> = {
     const lifetime = normaliseCartLifetime(await (engine as unknown as { findGlobal: (a: unknown) => Promise<unknown> }).findGlobal({ slug: 'shop-extra-settings', depth: 0, overrideAccess: true }).catch((): null => null))
     await sweepGuestCarts(engine as never, new Date(), 200, lifetime).catch((): number => 0)
   },
+  'auto-update': async ({ env, engine, now }) => {
+    const { isLeanInstall, pinInstallVersion } = await import('@/features/updates/oneClick')
+    if (!isLeanInstall(process.env.ENGAGE_INSTALL) || !env.D1) return null
+    const [{ runAutoUpdate }, { readConnection }, { upstreamRepo }, { runBackup }, { adminEmails }, { sendEmail }, pkg] = await Promise.all([
+      import('@/features/updates/autoUpdate'),
+      import('@/features/updates/connection'),
+      import('@/features/updates/versions'),
+      import('@/features/backups/run'),
+      import('@/features/security/sensitiveChanges'),
+      import('@/features/email'),
+      import('../../../package.json'),
+    ])
+    const config = await readConnection(env.D1, process.env.UPDATE_REPO, process.env.UPDATE_GITHUB_TOKEN)
+    // Without the GitHub token there is nothing to commit with, so a person updates by hand.
+    if (!config) return null
+    const run = await runAutoUpdate({
+      db: env.D1,
+      lean: true,
+      current: pkg.default.version,
+      source: upstreamRepo(process.env.UPDATE_SOURCE),
+      now,
+      backup: async () => {
+        const bucket = (env as { R2?: R2Bucket }).R2
+        if (!bucket) return 'No bucket for a safety backup.'
+        const backup = await runBackup({ db: env.D1, bucket, trigger: 'manual', budgetMs: 60_000 })
+        return backup.ok ? null : (backup.error ?? 'The backup did not finish.')
+      },
+      pin: (version) => pinInstallVersion(config, version),
+      notify: async (subject, text) => {
+        const to = await adminEmails(engine)
+        if (to.length > 0) await sendEmail({ to, subject, text, template: 'site.auto-update' })
+      },
+    })
+    if (run.result?.status === 'failed') throw new Error(run.result.message)
+    return run.decision
+  },
   'error-alert': async ({ engine, now }) => {
     const { runErrorSpikeAlert } = await import('@/features/errors/spikeAlert')
     const report = await runErrorSpikeAlert(engine as never, now)
