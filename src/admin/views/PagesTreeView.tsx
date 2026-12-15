@@ -50,6 +50,8 @@ export async function PagesTreeView(props: PagesTreeViewProps) {
         collection: 'pages',
         limit: 0,
         depth: 0,
+        // Every field the tree uses is a plain column: skip the block table reads for all pages.
+        lite: true,
         overrideAccess: false,
       })
 
