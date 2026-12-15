@@ -170,7 +170,7 @@ export type Engine = {
   db: {
     migrate: (args?: { migrations?: MigrationEntry[] }) => Promise<RunMigrationsResult>
   }
-  find: (args: CommonOpts & { collection: string; where?: Where; sort?: Sort; limit?: number; page?: number; pagination?: boolean; depth?: number; disableErrors?: boolean }) => Promise<PaginatedDocs>
+  find: (args: CommonOpts & { collection: string; where?: Where; sort?: Sort; limit?: number; page?: number; pagination?: boolean; lite?: boolean; depth?: number; disableErrors?: boolean }) => Promise<PaginatedDocs>
   findByID: (args: CommonOpts & { collection: string; id: number; depth?: number; disableErrors?: boolean; draft?: boolean }) => Promise<Doc | null>
   count: (args: CommonOpts & { collection: string; where?: Where }) => Promise<{ totalDocs: number }>
   findGlobal: (args: CommonOpts & { slug: string; depth?: number; disableErrors?: boolean }) => Promise<Doc | null>
@@ -370,8 +370,8 @@ export function createEngine(): Engine {
     },
 
     find: async (args) => {
-      const { collection, where, sort, limit, page, pagination, depth, overrideAccess, disableErrors, user, req } = args
-      return readFind(readRegistry, collection, { req: toLocalReq(engine, { user, req }), where, sort, limit, page, pagination, depth, overrideAccess, disableErrors })
+      const { collection, where, sort, limit, page, pagination, lite, depth, overrideAccess, disableErrors, user, req } = args
+      return readFind(readRegistry, collection, { req: toLocalReq(engine, { user, req }), where, sort, limit, page, pagination, lite, depth, overrideAccess, disableErrors })
     },
     findByID: async (args) => {
       const { collection, id, depth, overrideAccess, disableErrors, draft, user, req } = args

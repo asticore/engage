@@ -1142,7 +1142,7 @@ export function createCollectionOps(
    * undefined }`). `pagination: false` does the same regardless of `limit`.
    */
   async function findPaginated(
-    args: { where?: Where; sort?: Sort; limit?: number; page?: number; pagination?: boolean } = {},
+    args: { where?: Where; sort?: Sort; limit?: number; page?: number; pagination?: boolean; lite?: boolean } = {},
   ): Promise<{
     docs: Doc[]
     totalDocs: number
@@ -1173,7 +1173,8 @@ export function createCollectionOps(
         : sortedQuery,
       count({ where: args.where }),
     ])
-    const docs = await mapInChunks(rows as Doc[], attachExtras)
+    // `lite` skips the per-row reads of block, array, relationship, join and select tables (a page alone has about 40).
+    const docs = await mapInChunks(rows as Doc[], args.lite ? async (doc: Doc) => nestGroups(doc, groupFields) as Doc : attachExtras)
 
     if (!paginationEnabled) {
       return { docs, totalDocs, limit: 0, totalPages: 1, page: 1, pagingCounter: totalDocs === 0 ? 0 : 1, hasPrevPage: false, hasNextPage: false, prevPage: null, nextPage: null }
