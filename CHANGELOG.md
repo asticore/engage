@@ -2,6 +2,14 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.29
+
+- **Settings redesign.** Settings is now six pages (Site, Design, Content and commerce, Marketing and messages, Security and access, System), each with tabs, and each tab holds collapsible section cards. The page and open section are in the address, so links can point straight at a section. Every page has a search box, a Save bar that stays in view, and a dot on tabs with unsaved changes. Old settings addresses still work and redirect.
+- **Tools menu.** Screens for features you have switched on (bookings, quotes, live chat, chatbot, task board and others) now sit in a Tools group in the sidebar instead of Settings.
+- **Tools inside Settings.** Shop settings, Cookie consent, Roles, the Content-Security-Policy builder, Design locks and Maps and weather open inside their tab for admins. Section headers show On or Off chips for backups, payments, tracking, email brand and cookie consent.
+- **Automatic updates for Deploy-button installs.** On by default: the site installs a new published release by itself after a backup, waits 3 days after the release and skips major version jumps (both changeable under Settings, System, Health, Site updates), and emails the admins. Releases that change existing data or database tables always wait for you. Forks still update by hand.
+- **Faster admin.** Dashboard, content lists, the Pages tree, Forms and Products lists skip block table reads, the admin menu loads lighter and the Translations badge loads after the page. Fixed a 500 on the Products list.
+
 ## 1.5.28
 
 - **Much faster pages that use templates.** Every request read the winning header, footer and account templates together with every page they link to and all those pages' blocks, about 250 database reads. Templates are now kept between requests until the next publish, template save or Clear cache, for every visitor. Saving a template starts a new cache version.
