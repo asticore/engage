@@ -5000,6 +5000,18 @@ const ms: UiDictionary = {
   'wholesale.tags.saved': 'Tag disimpan.',
   'wholesale.title': 'Borong',
   'wholesale.waiting': 'Permohonan menunggu',
+  "settings.page.site.title": "Tapak",
+  "settings.page.site.description": "Nama, logo, halaman, domain, bahasa dan butiran perniagaan.",
+  "settings.page.design.title": "Reka bentuk",
+  "settings.page.design.description": "Tema, rupa e-mel, sepanduk kuki dan kunci reka bentuk.",
+  "settings.page.content-commerce.title": "Kandungan dan perdagangan",
+  "settings.page.content-commerce.description": "Blog, FAQ, borang, media, kedai, pembayaran, penghantaran, harga dan ahli.",
+  "settings.page.marketing.title": "Pemasaran dan mesej",
+  "settings.page.marketing.description": "SEO, penjejakan, iklan, e-mel dan SMS, serta penghantaran.",
+  "settings.page.security.title": "Keselamatan dan akses",
+  "settings.page.security.description": "Log masuk, orang dan peranan, perlindungan, akses API dan privasi.",
+  "settings.page.system.title": "Sistem",
+  "settings.page.system.description": "Kelajuan, alat lanjutan, sandaran dan kesihatan.",
 }
 
 export default ms

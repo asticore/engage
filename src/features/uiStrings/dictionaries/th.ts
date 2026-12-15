@@ -5000,6 +5000,18 @@ const th: UiDictionary = {
   'wholesale.tags.saved': 'บันทึกแท็กแล้ว',
   'wholesale.title': 'ขายส่ง',
   'wholesale.waiting': 'ใบสมัครที่รอ',
+  "settings.page.site.title": "ไซต์",
+  "settings.page.site.description": "ชื่อ โลโก้ หน้า โดเมน ภาษา และข้อมูลธุรกิจ",
+  "settings.page.design.title": "การออกแบบ",
+  "settings.page.design.description": "ธีม รูปแบบอีเมล แบนเนอร์คุกกี้ และการล็อกการออกแบบ",
+  "settings.page.content-commerce.title": "เนื้อหาและการค้า",
+  "settings.page.content-commerce.description": "บล็อก FAQ แบบฟอร์ม สื่อ ร้านค้า การชำระเงิน การจัดส่ง ราคา และสมาชิก",
+  "settings.page.marketing.title": "การตลาดและข้อความ",
+  "settings.page.marketing.description": "SEO การติดตาม โฆษณา อีเมลและ SMS และการส่งมอบ",
+  "settings.page.security.title": "ความปลอดภัยและการเข้าถึง",
+  "settings.page.security.description": "การลงชื่อเข้าใช้ บุคคลและบทบาท การป้องกัน การเข้าถึง API และความเป็นส่วนตัว",
+  "settings.page.system.title": "ระบบ",
+  "settings.page.system.description": "ความเร็ว เครื่องมือขั้นสูง การสำรองข้อมูล และสถานะระบบ",
 }
 
 export default th

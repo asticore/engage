@@ -5110,6 +5110,18 @@ const ru: UiDictionary = {
   'cal.dragHint': 'Drag a scheduled item to another day to reschedule it. With the keyboard, press Space on an item, move with the arrow keys, then Space again.',
   'cal.releaseItems': '{count} items',
   'cal.timeZone': 'Times are in {zone}.',
+  "settings.page.site.title": "Сайт",
+  "settings.page.site.description": "Название, логотип, страницы, домены, языки и реквизиты компании.",
+  "settings.page.design.title": "Дизайн",
+  "settings.page.design.description": "Тема, оформление писем, баннер cookie и блокировки дизайна.",
+  "settings.page.content-commerce.title": "Контент и торговля",
+  "settings.page.content-commerce.description": "Блог, FAQ, формы, медиа, магазин, платежи, доставка, цены и участники.",
+  "settings.page.marketing.title": "Маркетинг и сообщения",
+  "settings.page.marketing.description": "SEO, отслеживание, реклама, email и SMS, а также доставка.",
+  "settings.page.security.title": "Безопасность и доступ",
+  "settings.page.security.description": "Вход, люди и роли, защита, доступ к API и конфиденциальность.",
+  "settings.page.system.title": "Система",
+  "settings.page.system.description": "Скорость, дополнительные инструменты, резервные копии и состояние.",
 }
 
 export default ru

@@ -23,8 +23,14 @@ export type SettingsPageSection =
       label: string
       fields: Field[]
       doc: Record<string, unknown>
+      onlyGroups?: string[]
+      excludeGroups?: string[]
+      /** Description for this section when it is one part of a global split across tabs. */
+      description?: string
+      /** True when the global is split across tabs: its forms remount after a save so each one holds the saved values. */
+      split?: boolean
     }
-  | LinkSection
+  | (LinkSection & { node?: React.ReactNode })
 
 /** A tab the signed-in user can see: its sections already filtered by permission and feature flags. */
 export type SettingsPageTab = Pick<SettingsTab, 'key' | 'label' | 'description' | 'topCard'> & {
@@ -58,6 +64,7 @@ const readHash = () => window.location.hash
 // Server render and hydration both see no hash, so the first tab is shown until the client reads the URL.
 const readServerHash = () => ''
 
+const embedKey = (label: string) => `embed-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`
 const sectionId = (tab: string, slug: string) => `settings-section-${tab}-${slug}`
 
 /**
@@ -74,13 +81,18 @@ function pageTitleOf(page: { title: string }): string {
 export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, tabs, trackingContext, lastChange }) => {
   const t = useAdminT()
   const labelFor = useAdminLabel()
-  const pageTitle = page.title
-  const pageDescription = page.description
+  // Page title and description come from the reference table, keyed by page key; English text from settingsPages.ts is the fallback.
+  const titleKey = `settings.page.${page.key}.title` as UiStringKey
+  const descriptionKey = `settings.page.${page.key}.description` as UiStringKey
+  const pageTitle = titleKey in UI_STRING_SOURCE ? t(titleKey) : page.title
+  const pageDescription = descriptionKey in UI_STRING_SOURCE ? t(descriptionKey) : page.description
   // Link card text comes from the reference table, keyed by the card label; English text is kept when no key exists.
   const linkText = (cardLabel: string, field: 'label' | 'description', english: string): string => {
     const key = `settings.link.${cardLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}.${field}` as UiStringKey
     return key in UI_STRING_SOURCE ? t(key) : english
   }
+  // A global shown in more than one place (split across tabs) remounts after each save, so no part keeps stale values.
+  const splitSlugs = useMemo(() => new Set(tabs.flatMap((tab) => tab.sections).filter((s) => s.kind === 'global' && s.split).map((s) => (s as { slug: string }).slug)), [tabs])
   const tabKeys = useMemo(() => tabs.map((tab) => tab.key), [tabs])
   const showTabs = tabs.length >= 2
 
@@ -108,8 +120,8 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
   const [openSections, setOpenSections] = useState<Set<string>>(() => {
     const open = new Set<string>()
     for (const tab of tabs) {
-      const first = tab.sections.find((s) => s.kind === 'global')
-      if (first && first.kind === 'global') open.add(sectionId(tab.key, first.slug))
+      const first = tab.sections.find((s) => s.kind === 'global' || ('node' in s && s.node))
+      if (first) open.add(sectionId(tab.key, first.kind === 'global' ? first.slug : embedKey(first.label)))
     }
     return open
   })
@@ -125,8 +137,9 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
     setOpenSections((current) => {
       const next = new Set(current)
       for (const section of activeTab?.sections ?? []) {
-        if (section.kind !== 'global') continue
-        const id = sectionId(activeTab.key, section.slug)
+        const isEmbed = section.kind === 'link' && 'node' in section && section.node
+        if (section.kind !== 'global' && !isEmbed) continue
+        const id = sectionId(activeTab.key, section.kind === 'global' ? section.slug : embedKey(section.label))
         if (open) next.add(id)
         else next.delete(id)
       }
@@ -161,6 +174,9 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
         items.push({ label: section.label, where: tab.label, text: `${section.label} ${SETTINGS_DESCRIPTIONS[section.slug] ?? ''}`.toLowerCase(), tab: tab.key, section: section.slug })
         for (const field of settingFields(section.fields)) {
           if (field.hidden) continue
+          const group = field.path.split('.')[0] ?? ''
+          if (section.onlyGroups && !section.onlyGroups.includes(group)) continue
+          if (section.excludeGroups?.includes(group)) continue
           items.push({ label: field.label, where: `${tab.label} > ${section.label}`, text: `${field.label} ${field.description ?? ''}`.toLowerCase(), tab: tab.key, section: section.slug })
         }
       }
@@ -217,7 +233,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
     tabRefs.current[next]?.focus()
   }
 
-  const hasGlobalsInActive = (activeTab?.sections ?? []).some((s) => s.kind === 'global')
+  const hasGlobalsInActive = (activeTab?.sections ?? []).some((s) => s.kind === 'global' || ('node' in s && s.node))
 
   return (
     <div className="settings-page">
@@ -295,7 +311,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
           {/* Panels stay mounted and are hidden, so unsaved edits survive a tab switch. */}
           {tabs.map((tab) => {
             const selected = tab.key === activeTab?.key
-            const linkSections = tab.sections.filter((s): s is LinkSection => s.kind === 'link')
+            const linkSections = tab.sections.filter((s): s is LinkSection => s.kind === 'link' && !('node' in s && s.node))
             return (
               <div
                 key={tab.key}
@@ -331,11 +347,31 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                 {tab.topCard === 'tracking-tags' && <TrackingDestinations destinations={trackingContext?.destinations ?? []} />}
 
                 {tab.sections.map((section) => {
+                  if (section.kind === 'link' && 'node' in section && section.node) {
+                    const embedId = sectionId(tab.key, embedKey(section.label))
+                    const embedOpen = openSections.has(embedId)
+                    return (
+                      <section key={embedId} id={embedId} className={`settings-card${embedOpen ? ' settings-card--open' : ''}`}>
+                        <h2 className="settings-card__heading">
+                          <button type="button" className="settings-card__toggle" aria-expanded={embedOpen} aria-controls={`${embedId}-body`} onClick={() => toggleSection(embedId)}>
+                            <span className="settings-card__chevron" aria-hidden="true" />
+                            <span className="settings-card__text">
+                              <span className="settings-card__title">{linkText(section.label, 'label', section.label)}</span>
+                              <span className="settings-card__description">{linkText(section.label, 'description', section.description)}</span>
+                            </span>
+                          </button>
+                        </h2>
+                        <div id={`${embedId}-body`} hidden={!embedOpen} className="settings-card__body settings-embed">
+                          {section.node}
+                        </div>
+                      </section>
+                    )
+                  }
                   if (section.kind !== 'global') return null
                   const id = sectionId(tab.key, section.slug)
                   const open = openSections.has(id)
-                  const sectionLabel = labelFor('global', section.slug, section.label)
-                  const description = SETTINGS_DESCRIPTIONS[section.slug]
+                  const sectionLabel = section.split ? section.label : labelFor('global', section.slug, section.label)
+                  const description = section.description ?? SETTINGS_DESCRIPTIONS[section.slug]
                   return (
                     <section key={section.slug} id={id} className={`settings-card${open ? ' settings-card--open' : ''}`}>
                       <h2 className="settings-card__heading">
@@ -348,7 +384,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                         </button>
                       </h2>
                       <div id={`${id}-body`} hidden={!open} className="settings-card__body">
-                        <EditForm doc={section.doc} fields={section.fields} globalSlug={section.slug} hideCollapseBar resetSectionTitle={sectionLabel} />
+                        <EditForm key={splitSlugs.has(section.slug) ? `${section.slug}:${String(section.doc?.updatedAt ?? '')}` : section.slug} doc={section.doc} fields={section.fields} globalSlug={section.slug} onlyGroups={section.onlyGroups} excludeGroups={section.excludeGroups} hideCollapseBar resetSectionTitle={sectionLabel} />
                       </div>
                     </section>
                   )

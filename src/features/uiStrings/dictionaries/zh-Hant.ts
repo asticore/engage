@@ -5000,6 +5000,18 @@ const zhHant: UiDictionary = {
   'wholesale.tags.saved': '已儲存標籤。',
   'wholesale.title': '批發',
   'wholesale.waiting': '待處理的申請',
+  "settings.page.site.title": "網站",
+  "settings.page.site.description": "名稱、標誌、頁面、網域、語言和企業資訊。",
+  "settings.page.design.title": "設計",
+  "settings.page.design.description": "主題、電子郵件外觀、Cookie 橫幅和設計鎖定。",
+  "settings.page.content-commerce.title": "內容與電商",
+  "settings.page.content-commerce.description": "部落格、常見問題、表單、媒體、商店、付款、配送、定價和會員。",
+  "settings.page.marketing.title": "行銷與訊息",
+  "settings.page.marketing.description": "SEO、追蹤、廣告、電子郵件和簡訊，以及傳遞。",
+  "settings.page.security.title": "安全與存取",
+  "settings.page.security.description": "登入、人員和角色、防護、API 存取和隱私。",
+  "settings.page.system.title": "系統",
+  "settings.page.system.description": "速度、進階工具、備份和健康狀態。",
 }
 
 export default zhHant

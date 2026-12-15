@@ -1,5 +1,6 @@
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
+import type React from 'react'
 import { notFound, redirect } from 'next/navigation'
 import type { Field } from '@/engine'
 import { getAdminContext, hasAdminPanelAccess, getGlobalConfig, isAdminUser } from '@/admin/auth'
@@ -69,11 +70,15 @@ export async function SettingsPageView({ pageKey }: { pageKey: string }) {
 
   for (const tab of page.tabs) {
     const sections: SettingsPageSection[] = []
+    // An embedded screen (admins only) already covers some globals of its tab, so those are not shown twice.
+    const replaced = new Set<string>()
+    if (context.isAdmin) for (const section of tab.sections) if (section.kind === 'link' && section.embed) for (const slug of section.replaces ?? []) replaced.add(slug)
     for (const section of tab.sections) {
       if (section.kind === 'global') {
+        if (replaced.has(section.slug)) continue
         const global = globalsBySlug.get(section.slug)
         if (global) {
-          sections.push({ kind: 'global', slug: global.slug, label: global.label, fields: global.fields, doc: global.doc })
+          sections.push({ kind: 'global', slug: global.slug, label: section.title ?? global.label, fields: global.fields, doc: global.doc, onlyGroups: section.onlyGroups, excludeGroups: section.excludeGroups, description: section.description, split: Boolean(section.title) })
           hasAccessToAnyGlobal = true
         }
       } else {
@@ -81,6 +86,13 @@ export async function SettingsPageView({ pageKey }: { pageKey: string }) {
         if (link.type === 'collection') {
           const slug = link.href.split('/').pop() ?? ''
           if (!collectionExists(slug)) continue
+        }
+        if (link.embed && context.isAdmin) {
+          const node = await embedNode(link.href)
+          if (node) {
+            sections.push({ ...link, node })
+            continue
+          }
         }
         sections.push(link)
       }
@@ -100,6 +112,16 @@ export async function SettingsPageView({ pageKey }: { pageKey: string }) {
   const lastChange = isAdminUser(context.user) ? await lastChangeFor(page) : null
 
   return <SettingsPageClient page={{ key: page.key, path: page.path, title: page.title, description: page.description }} tabs={visibleTabs} trackingContext={trackingContext} lastChange={lastChange} />
+}
+
+/** The registered admin screen at `href`, as an element to show inside a tab. Null when no screen has that path. */
+async function embedNode(href: string): Promise<React.ReactNode | null> {
+  // Imported here, not at the top: the registry imports this file.
+  const { CUSTOM_ADMIN_VIEWS } = await import('@/admin/adminViewRegistry')
+  const view = CUSTOM_ADMIN_VIEWS.find((v) => v.path === href)
+  if (!view) return null
+  const Screen = view.Component as React.ComponentType<Record<string, never>>
+  return <Screen />
 }
 
 /** The newest save across this page's globals, formatted for the page header. Never throws: a log that cannot be read just means no line. */

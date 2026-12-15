@@ -5000,6 +5000,18 @@ const id: UiDictionary = {
   'wholesale.tags.saved': 'Tag disimpan.',
   'wholesale.title': 'Grosir',
   'wholesale.waiting': 'Pengajuan menunggu',
+  "settings.page.site.title": "Situs",
+  "settings.page.site.description": "Nama, logo, halaman, domain, bahasa, dan detail bisnis.",
+  "settings.page.design.title": "Desain",
+  "settings.page.design.description": "Tema, tampilan email, banner cookie, dan kunci desain.",
+  "settings.page.content-commerce.title": "Konten dan perdagangan",
+  "settings.page.content-commerce.description": "Blog, FAQ, formulir, media, toko, pembayaran, pengiriman, harga, dan anggota.",
+  "settings.page.marketing.title": "Pemasaran dan pesan",
+  "settings.page.marketing.description": "SEO, pelacakan, iklan, email dan SMS, serta pengiriman.",
+  "settings.page.security.title": "Keamanan dan akses",
+  "settings.page.security.description": "Masuk, pengguna dan peran, perlindungan, akses API, dan privasi.",
+  "settings.page.system.title": "Sistem",
+  "settings.page.system.description": "Kecepatan, alat lanjutan, cadangan, dan kondisi sistem.",
 }
 
 export default id

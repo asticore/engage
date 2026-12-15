@@ -56,20 +56,20 @@ describe('Settings Pages Configuration', () => {
     })
 
     it('Site page tabs and sections', () => {
-      expect(keys('site')).toEqual(['identity', 'pages-urls', 'languages'])
-      expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'site-settings' })
+      expect(keys('site')).toEqual(['identity', 'pages-urls', 'languages', 'features'])
+      expect(sectionsOf('site')).toContainEqual(expect.objectContaining({ kind: 'global', slug: 'site-settings' }))
       expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'domain-settings' })
       expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'language-settings' })
       expect(linkLabels('site')).toEqual(expect.arrayContaining(['Translations', 'Redirects']))
     })
 
     it('Design page holds the theme, email look, cookie banner and design locks', () => {
-      expect(keys('design')).toEqual(['theme', 'email-look', 'cookie-banner', 'design-locks'])
+      expect(keys('design')).toEqual(['theme', 'portal', 'email-look', 'cookie-banner', 'effects', 'design-locks'])
       expect(sectionsOf('design')).toContainEqual({ kind: 'global', slug: 'email-brand' })
     })
 
     it('Content and commerce page tabs and sections', () => {
-      expect(keys('content-commerce')).toEqual(['content', 'shop', 'payments', 'shipping', 'pricing', 'members'])
+      expect(keys('content-commerce')).toEqual(['content', 'shop', 'pricing', 'members'])
       for (const slug of ['blog-settings', 'faq-settings', 'form-settings', 'media-settings', 'shop-settings', 'payment-settings', 'shipping-settings', 'member-settings']) {
         expect(sectionsOf('content-commerce')).toContainEqual({ kind: 'global', slug })
       }

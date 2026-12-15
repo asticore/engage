@@ -5000,6 +5000,18 @@ const fi: UiDictionary = {
   'wholesale.tags.saved': 'Tunnisteet tallennettu.',
   'wholesale.title': 'Tukkumyynti',
   'wholesale.waiting': 'Odottavat hakemukset',
+  "settings.page.site.title": "Sivusto",
+  "settings.page.site.description": "Nimi, logo, sivut, verkkotunnukset, kielet ja yritystiedot.",
+  "settings.page.design.title": "Ulkoasu",
+  "settings.page.design.description": "Teema, sähköpostin ulkoasu, evästebanneri ja ulkoasun lukitukset.",
+  "settings.page.content-commerce.title": "Sisältö ja kauppa",
+  "settings.page.content-commerce.description": "Blogi, UKK, lomakkeet, media, kauppa, maksut, toimitus, hinnoittelu ja jäsenet.",
+  "settings.page.marketing.title": "Markkinointi ja viestit",
+  "settings.page.marketing.description": "SEO, seuranta, mainokset, sähköposti ja tekstiviestit sekä toimitus.",
+  "settings.page.security.title": "Turvallisuus ja käyttöoikeudet",
+  "settings.page.security.description": "Kirjautuminen, henkilöt ja roolit, suojaus, API-käyttö ja tietosuoja.",
+  "settings.page.system.title": "Järjestelmä",
+  "settings.page.system.description": "Nopeus, edistyneet työkalut, varmuuskopiot ja terveys.",
 }
 
 export default fi

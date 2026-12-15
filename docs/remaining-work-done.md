@@ -4413,7 +4413,8 @@ Matt (13 Dec): make settings easy to understand, well structured, modern but the
 - Search box on each page (tabs, sections, link cards, field labels and help), sticky Save bar in open sections, unsaved dot on tabs.
 - Two-step sign-in, Signed-in devices, Passkeys and Connected accounts moved to My preferences.
 - Feature work screens (bookings, quotes, live chat, chatbot, taskboard, franchising, site planner, media tags and others) moved to a sidebar Tools group, shown only while their feature is on (`feature` on a nav view entry); Find and replace, Bulk create, Import and Legacy blocks moved to System > Advanced.
-- Open: status chips, full tools inside the tab panel, Shop settings merge and portal colours, Features tab on Site, translated page names (Task 61 leftovers).
+- 15 Dec 2026 follow-up: Features tab on Site (feature switches split out of the Site settings form with `onlyGroups` and `excludeGroups`); Customer portal and Effects tabs on Design (the portal colours leave Site Identity); the Shop tab embeds the full Shop settings screen for admins (payments, shipping, invoices, checkout in one place, no duplicate Payments and Shipping tabs; non-admins keep the plain forms); Cookie consent, Roles, CSP builder, Design locks and Maps and weather open inside their tab (admins only) via `embed` on a link card; page names translated again in all languages.
+- Open: status chips (skipped by Matt), embedding the theme editor and email designer.
 
 **Where to find it:** Settings in the sidebar; live checks in `live-checks.md`
 

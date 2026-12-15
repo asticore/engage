@@ -5000,6 +5000,18 @@ const tr: UiDictionary = {
   'wholesale.tags.saved': 'Etiketler kaydedildi.',
   'wholesale.title': 'Toptan',
   'wholesale.waiting': 'Bekleyen başvurular',
+  "settings.page.site.title": "Site",
+  "settings.page.site.description": "Ad, logo, sayfalar, alan adları, diller ve işletme bilgileri.",
+  "settings.page.design.title": "Tasarım",
+  "settings.page.design.description": "Tema, e-posta görünümü, çerez afişi ve tasarım kilitleri.",
+  "settings.page.content-commerce.title": "İçerik ve ticaret",
+  "settings.page.content-commerce.description": "Blog, SSS, formlar, medya, mağaza, ödemeler, kargo, fiyatlandırma ve üyeler.",
+  "settings.page.marketing.title": "Pazarlama ve mesajlar",
+  "settings.page.marketing.description": "SEO, izleme, reklamlar, e-posta ve SMS ile teslimat.",
+  "settings.page.security.title": "Güvenlik ve erişim",
+  "settings.page.security.description": "Oturum açma, kişiler ve roller, koruma, API erişimi ve gizlilik.",
+  "settings.page.system.title": "Sistem",
+  "settings.page.system.description": "Hız, gelişmiş araçlar, yedeklemeler ve sistem durumu.",
 }
 
 export default tr

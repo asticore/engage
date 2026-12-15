@@ -5000,6 +5000,18 @@ const bn: UiDictionary = {
   'wholesale.tags.saved': 'ট্যাগ সংরক্ষিত হয়েছে।',
   'wholesale.title': 'পাইকারি',
   'wholesale.waiting': 'অপেক্ষারত আবেদন',
+  "settings.page.site.title": "সাইট",
+  "settings.page.site.description": "নাম, লোগো, পৃষ্ঠা, ডোমেইন, ভাষা এবং ব্যবসায়িক তথ্য।",
+  "settings.page.design.title": "ডিজাইন",
+  "settings.page.design.description": "থিম, ইমেইলের চেহারা, কুকি ব্যানার এবং ডিজাইন লক।",
+  "settings.page.content-commerce.title": "কনটেন্ট ও বাণিজ্য",
+  "settings.page.content-commerce.description": "ব্লগ, FAQ, ফর্ম, মিডিয়া, শপ, পেমেন্ট, শিপিং, মূল্য নির্ধারণ এবং সদস্যরা।",
+  "settings.page.marketing.title": "মার্কেটিং ও বার্তা",
+  "settings.page.marketing.description": "SEO, ট্র্যাকিং, বিজ্ঞাপন, ইমেইল ও এসএমএস, এবং ডেলিভারি।",
+  "settings.page.security.title": "নিরাপত্তা ও অ্যাক্সেস",
+  "settings.page.security.description": "সাইন-ইন, ব্যক্তি ও ভূমিকা, সুরক্ষা, API অ্যাক্সেস এবং গোপনীয়তা।",
+  "settings.page.system.title": "সিস্টেম",
+  "settings.page.system.description": "গতি, উন্নত টুল, ব্যাকআপ ও স্বাস্থ্য।",
 }
 
 export default bn
