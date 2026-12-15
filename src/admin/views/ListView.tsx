@@ -183,7 +183,8 @@ export async function ListView({
 
   // Trash (pages, posts, events, products): the list hides trashed items; ?trash=1 shows only them. Orders have no trash.
   const bulkCollection = isBulkCollection(collectionSlug) ? collectionSlug : null
-  const hasTrash = bulkCollection !== null && bulkCollection !== 'orders'
+  // Only collections with a trashedAt field can be trashed; Products has none, so the trash filter made its list fail with a 500.
+  const hasTrash = bulkCollection !== null && bulkCollection !== 'orders' && collection.fields.some((field) => (field as { name?: string }).name === 'trashedAt')
   const trashView = hasTrash && searchParams.trash === '1'
   const trashClause = hasTrash ? { trashedAt: { exists: trashView } } : null
   // Users: a Banned filter (a ban rides on the sign-in lock marker, see features/security/userBans.ts).
