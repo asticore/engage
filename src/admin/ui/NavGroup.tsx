@@ -21,10 +21,10 @@
  * https://wordpress.org/playground's own collapsed-admin-menu behavior.
  *
  * `position: fixed` (not `absolute`) is required here, not a style choice:
- * `.nav__scroll` (this component's actual DOM parent) has `overflow-y: auto`,
- * which per the CSS Overflow spec forces `overflow-x` to compute as `auto`
- * too even though it's never set explicitly - an `absolute` flyout would get
- * silently clipped at the rail's right edge. `fixed` escapes that clipping
+ * `.nav__scroll` (this component's actual DOM parent) has `overflow-y: auto`
+ * on mobile, which per the CSS Overflow spec forces `overflow-x` to compute as
+ * `auto` too even though it's never set explicitly - an `absolute` flyout would
+ * get silently clipped at the rail's right edge. `fixed` escapes that clipping
  * entirely (its containing block is the viewport, not `.nav__scroll`) - safe
  * here because the rail only renders on desktop (`min-width: 769px`), where
  * `.nav` itself has no `transform` that would otherwise re-contain it (the

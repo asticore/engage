@@ -108,7 +108,6 @@ export const AdminNav: React.FC<AdminNavProps> = async (props) => {
       <nav className={`${baseClass}__wrap`} id="admin-nav">
         <div className={`${baseClass}__brand`}>
           <span className={`${baseClass}__brand-name`}>{siteName}</span>
-          <CommandPaletteButton />
           <NavToggler />
         </div>
         {siteState && switcherSites.length > 1 ? (
@@ -119,6 +118,7 @@ export const AdminNav: React.FC<AdminNavProps> = async (props) => {
           />
         ) : null}
         <AdminNavDashboardLink href={formatAdminURL({ adminRoute, path: '' })} />
+        <CommandPaletteButton />
         <AdminNavClient groups={groups} translationBadge={showTranslationBadge} />
         <div className={`${baseClass}__controls`}>
           <MyPreferencesLink name={(user as { displayName?: string | null } | null)?.displayName} photoUrl={photoUrl} />

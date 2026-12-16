@@ -180,6 +180,25 @@ export const AdminNavShell: React.FC<{ children: React.ReactNode }> = ({ childre
     .filter(Boolean)
     .join(' ')
 
+  // Desktop: the sidebar is as tall as the page and its content sticks while the page scrolls, so the
+  // page has the only scrollbar. A menu taller than the window sticks by its bottom edge once scrolled
+  // to it (negative top), a shorter one sticks at the top. The CSS reads --nav-stick-top.
+  React.useEffect(() => {
+    const el = navRef.current
+    if (!el) return
+    const update = (): void => {
+      el.style.setProperty('--nav-stick-top', `${Math.min(0, window.innerHeight - el.offsetHeight)}px`)
+    }
+    update()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
+    observer?.observe(el)
+    window.addEventListener('resize', update)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', update)
+    }
+  }, [navRef])
+
   return (
     // navOpen's initial value comes from a client-only viewport check (see
     // NavContext's getInitialNavOpen) that the server render can't perform,

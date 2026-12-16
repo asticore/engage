@@ -249,7 +249,7 @@ export const CommandPalette: React.FC<Props> = ({ groups, create, sites }) => {
 export const CommandPaletteButton: React.FC = () => (
   <button
     aria-label="Search (Ctrl+K)"
-    className="nav__log-out"
+    className="ac-nav-dashboard ac-nav-search"
     onClick={() => window.dispatchEvent(new Event('admin-palette:open'))}
     title="Search (Ctrl+K)"
     type="button"
