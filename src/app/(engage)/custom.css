@@ -705,7 +705,7 @@ button {
 }
 
 .nav__controls {
-  margin-top: auto;
+  margin-top: calc(var(--base) * 0.75);
   padding-top: calc(var(--base) * 0.75);
   border-top: 1px solid var(--theme-elevation-150);
 }
@@ -1199,6 +1199,16 @@ button {
 
 .nav-group__flyout--open {
   display: block;
+}
+
+/* Invisible bridge over the gap between the rail and the panel, so the pointer keeps the hover. */
+.nav-group__flyout::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -14px;
+  width: 14px;
 }
 
 .nav-group__flyout-label {
