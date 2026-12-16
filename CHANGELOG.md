@@ -2,6 +2,13 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.31
+
+- **Admin sidebar scrolls with the page.** On desktop the menu no longer has its own scrollbar: a short menu stays in place, a tall one scrolls with the page and then stays in view.
+- **Search on its own line.** Search sits under the Home button instead of beside the site name.
+- **Account links follow the menu.** Your name, Help, Feedback and Log out sit right under the last menu item instead of at the very bottom.
+- **Collapsed menu panels are easier to use.** Hovering a group no longer drops its panel in the gap. A click keeps the panel open until you click it again, open another group, click elsewhere or choose a page.
+
 ## 1.5.30
 
 - **Force update.** Settings, System, Health, Site updates has a Force update button that reinstalls the current version and rebuilds the site even when it is already up to date.
