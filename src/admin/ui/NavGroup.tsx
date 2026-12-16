@@ -43,7 +43,7 @@
  * re-track. Not worth the extra scroll-listener plumbing for that edge case.
  */
 
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useNav } from '@/admin/context'
 import { NavGroupIcon } from './navGroupIcons'
 
@@ -61,26 +61,87 @@ export const NavGroup: React.FC<{
   const rail = collapsed && !isMobile
 
   const wrapRef = useRef<HTMLDivElement>(null)
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [flyoutOpen, setFlyoutOpen] = useState(false)
+  // Pinned: opened by a click, stays open until clicked again, another group is opened, or a page is chosen.
+  const [pinned, setPinned] = useState(false)
   const [flyoutPos, setFlyoutPos] = useState({ left: 0, top: 0 })
 
+  const clearHideTimer = useCallback(() => {
+    if (hideTimer.current) clearTimeout(hideTimer.current)
+    hideTimer.current = null
+  }, [])
+
   const showFlyout = useCallback(() => {
+    clearHideTimer()
     const rect = wrapRef.current?.getBoundingClientRect()
-    if (rect) setFlyoutPos({ left: rect.right + 6, top: rect.top })
+    if (rect) setFlyoutPos({ left: rect.right, top: rect.top })
     setFlyoutOpen(true)
-  }, [])
+  }, [clearHideTimer])
 
-  const hideFlyout = useCallback(() => setFlyoutOpen(false), [])
-
-  const handleBlur = useCallback((e: React.FocusEvent<HTMLDivElement>) => {
-    if (wrapRef.current && e.relatedTarget instanceof Node && wrapRef.current.contains(e.relatedTarget)) return
+  const closeFlyout = useCallback(() => {
+    clearHideTimer()
+    setPinned(false)
     setFlyoutOpen(false)
-  }, [])
+  }, [clearHideTimer])
+
+  // A short delay on hover-out, so the pointer can cross to the panel without it vanishing.
+  const hideFlyout = useCallback(() => {
+    if (pinned) return
+    clearHideTimer()
+    hideTimer.current = setTimeout(() => setFlyoutOpen(false), 250)
+  }, [pinned, clearHideTimer])
+
+  const handleBlur = useCallback(
+    (e: React.FocusEvent<HTMLDivElement>) => {
+      if (pinned) return
+      if (wrapRef.current && e.relatedTarget instanceof Node && wrapRef.current.contains(e.relatedTarget)) return
+      setFlyoutOpen(false)
+    },
+    [pinned],
+  )
+
+  const togglePinned = useCallback(() => {
+    if (pinned) {
+      closeFlyout()
+      return
+    }
+    showFlyout()
+    setPinned(true)
+    // Opening one group closes the pinned flyout of any other.
+    window.dispatchEvent(new CustomEvent('nav-flyout:pin', { detail: wrapRef.current }))
+  }, [pinned, closeFlyout, showFlyout])
+
+  useEffect(() => {
+    if (!pinned) return
+    const onOtherPin = (e: Event): void => {
+      if ((e as CustomEvent).detail !== wrapRef.current) closeFlyout()
+    }
+    const onDown = (e: MouseEvent): void => {
+      if (e.target instanceof Node && wrapRef.current?.contains(e.target)) return
+      closeFlyout()
+    }
+    window.addEventListener('nav-flyout:pin', onOtherPin)
+    document.addEventListener('mousedown', onDown)
+    return () => {
+      window.removeEventListener('nav-flyout:pin', onOtherPin)
+      document.removeEventListener('mousedown', onDown)
+    }
+  }, [pinned, closeFlyout])
+
+  useEffect(() => clearHideTimer, [clearHideTimer])
 
   if (rail) {
     return (
       <div className="nav-group nav-group--rail" onBlur={handleBlur} onMouseEnter={showFlyout} onMouseLeave={hideFlyout} ref={wrapRef}>
-        <button aria-label={label} className="nav-group__rail-trigger" onFocus={showFlyout} type="button">
+        <button
+          aria-expanded={flyoutOpen}
+          aria-label={label}
+          className="nav-group__rail-trigger"
+          onClick={togglePinned}
+          onFocus={showFlyout}
+          type="button"
+        >
           <NavGroupIcon label={label} />
         </button>
         <div
@@ -88,7 +149,15 @@ export const NavGroup: React.FC<{
           style={{ left: flyoutPos.left, top: flyoutPos.top }}
         >
           <div className="nav-group__flyout-label">{label}</div>
-          <div className="nav-group__flyout-content">{children}</div>
+          <div
+            className="nav-group__flyout-content"
+            onClick={(e) => {
+              // Choosing a page closes the panel.
+              if (e.target instanceof Element && e.target.closest('a')) closeFlyout()
+            }}
+          >
+            {children}
+          </div>
         </div>
       </div>
     )
