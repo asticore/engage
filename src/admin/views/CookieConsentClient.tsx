@@ -76,10 +76,16 @@ export const CookieConsentClient: React.FC<Props> = ({ doc, fields, config }) =>
   const t = useAdminT()
   const [draft, setDraft] = useState<ConsentConfig>(config)
   const hash = useSyncExternalStore(subscribeToHash, readHash, readServerHash)
-  const active = resolveActiveTab(hash, TAB_SLUGS)
+  // Inside a settings page tab the URL hash belongs to the page's own tabs, so the choice is kept here instead.
+  const [localTab, setLocalTab] = useState<string | null>(null)
+  const active = localTab ?? resolveActiveTab(hash, TAB_SLUGS)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   const select = (slug: string) => {
+    if (tabRefs.current[0]?.closest('.settings-embed')) {
+      setLocalTab(slug)
+      return
+    }
     window.history.replaceState(null, '', `#${slug}`)
     window.dispatchEvent(new Event(TAB_SELECT_EVENT))
   }
