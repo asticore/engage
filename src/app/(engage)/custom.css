@@ -651,18 +651,16 @@ button {
 }
 
 @media (min-width: 769px) {
-  /* Desktop: the sidebar is a flex item of .admin-shell that stays pinned to the
-     viewport (sticky, exactly viewport height). Its link list (.nav__scroll)
-     scrolls inside it, and the controls at the bottom (language, help, log out)
-     are sticky to the bottom of that scroll area, so they stay visible. */
+  /* Desktop: the sidebar is a flex item of .admin-shell as tall as the page, so the page has the
+     only scrollbar. Its content (.nav__scroll) sticks while the page scrolls: at the top when the
+     menu fits the window, by its bottom edge (negative --nav-stick-top, set in AdminNavShell) when
+     the menu is taller. The controls (language, help, log out) end the menu. */
   .nav {
-    position: sticky;
-    top: 0;
+    position: relative;
     inset: auto;
     flex-shrink: 0;
-    align-self: flex-start;
-    height: 100vh;
-    height: 100dvh;
+    align-self: stretch;
+    height: auto;
     width: var(--nav-width);
     transform: none;
   }
@@ -672,22 +670,20 @@ button {
   }
 
   .nav__scroll {
-    overflow-y: auto;
-    overflow-x: hidden;
-    min-height: 0;
+    position: sticky;
+    top: var(--nav-stick-top, 0px);
+    flex: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
   }
 
-  /* Full content height, so the sticky controls below have room to stick in. */
   .nav__scroll > .nav__wrap {
-    flex: none;
+    flex: 1;
   }
 
   .nav__controls {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
     padding-bottom: calc(var(--base) * 0.4);
-    background-color: var(--ac-ground);
   }
 }
 
@@ -935,6 +931,14 @@ button {
   border-color: var(--ac-gold);
   color: var(--theme-elevation-1000);
   text-decoration: none;
+}
+
+/* Search sits on its own line under the dashboard link. */
+.ac-nav-search {
+  width: 100%;
+  margin-top: calc(var(--base) * -0.3);
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .ac-nav-dashboard--active {
