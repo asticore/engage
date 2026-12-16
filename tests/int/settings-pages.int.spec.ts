@@ -191,3 +191,14 @@ describe('Settings Pages Configuration', () => {
     })
   })
 })
+
+describe('Embedded settings screens', () => {
+  it('every embed:true link resolves to a registered admin screen', () => {
+    const paths = new Set(CUSTOM_ADMIN_VIEWS.map((v) => v.path))
+    for (const page of SETTINGS_PAGES) {
+      for (const s of pageSections(page)) {
+        if (s.kind === 'link' && s.embed) expect(paths.has(s.href), `${page.key}: ${s.href}`).toBe(true)
+      }
+    }
+  })
+})

@@ -303,3 +303,11 @@
   border-color: var(--theme-success-500, #2f7d4f);
   color: var(--theme-success-500, #2f7d4f);
 }
+
+/* An embedded screen sits under its own card header, so its page title is not repeated. */
+.settings-embed .settings-page__header,
+.settings-embed .list-header h1,
+.settings-embed > h1,
+.settings-embed > div > h1:first-child {
+  display: none;
+}

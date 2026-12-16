@@ -31,6 +31,8 @@ export interface LinkSection extends SettingsSection {
   type: 'view' | 'collection' | 'external'
   /** Admin-only: the screen opens inside the tab (a card in the panel) instead of leaving the page. */
   embed?: boolean
+  /** The screen sends non-admins back to the dashboard, so the card is left out for them. */
+  adminOnly?: boolean
   /** With `embed`: globals on the same tab that the embedded screen already covers, so they are not shown twice. */
   replaces?: string[]
 }
@@ -93,10 +95,10 @@ export function parseSettingsHash(hash: string, tabKeys: readonly string[]): { t
 const LINKS: Record<string, LinkSection> = {
   "Cookie consent": { kind: 'link', label: 'Cookie consent', href: '/cookie-consent', description: 'Banner text, colours, preview and consent log', type: 'view', embed: true },
   "Site updates": { kind: 'link', label: 'Site updates', href: '/settings/system?engage-update=1#health', description: 'Open the update window to connect GitHub (one time) and update this site with one click.', type: 'view' },
-  "Google connection": { kind: 'link', label: 'Google connection', href: '/google-connection', description: 'Connect Google Analytics, Search Console, Tag Manager and AdSense with your own Google Cloud client.', type: 'view', embed: true },
-  "Tracking connections": { kind: 'link', label: 'Tracking connections', href: '/tracking-connections', description: 'Sign in with Facebook or TikTok to pick your pixel, so the ID fills in here without typing it.', type: 'view', embed: true },
+  "Google connection": { kind: 'link', label: 'Google connection', href: '/google-connection', description: 'Connect Google Analytics, Search Console, Tag Manager and AdSense with your own Google Cloud client.', type: 'view' },
+  "Tracking connections": { kind: 'link', label: 'Tracking connections', href: '/tracking-connections', description: 'Sign in with Facebook or TikTok to pick your pixel, so the ID fills in here without typing it.', type: 'view', embed: true, adminOnly: true },
   "Maps and weather": { kind: 'link', label: 'Maps and weather', href: '/maps-weather', description: 'Choose the map provider (OpenStreetMap by default) and the weather provider (Open-Meteo by default), add keys, and test. Admin only.', type: 'view', embed: true },
-  "Theming": { kind: 'link', label: 'Theming', href: '/theme-styles', description: 'Colours, text, buttons, tables, forms, layout and presets, set once for the whole site.', type: 'view', embed: true },
+  "Theming": { kind: 'link', label: 'Theming', href: '/theme-styles', description: 'Colours, text, buttons, tables, forms, layout and presets, set once for the whole site.', type: 'view', embed: true, adminOnly: true },
   "Translations": { kind: 'link', label: 'Translations', href: '/translations', description: 'Manage every translation in one table.', type: 'view' },
   "Redirects": { kind: 'link', label: 'Redirects', href: collectionRoute('redirects'), description: 'Create and manage URL redirects.', type: 'collection' },
   "Google Analytics": { kind: 'link', label: 'Google Analytics', href: 'https://analytics.google.com/', description: 'Open Google Analytics in a new tab to see your reports.', type: 'external' },
@@ -104,7 +106,7 @@ const LINKS: Record<string, LinkSection> = {
   "Design locks": { kind: 'link', label: 'Design locks', href: '/design-locks', description: 'Lock fonts, colours, spacing and other settings in the visual builder and emails so editors cannot change them.', type: 'view', embed: true },
   "Options pages": { kind: 'link', label: 'Options pages', href: '/options', description: 'Site-wide field values, such as contact details and opening hours.', type: 'view' },
   "Shop settings": { kind: 'link', label: 'Shop settings', href: '/shop-settings', description: 'Units, payments, shipping, invoices, gift cards, checkout and emails', type: 'view', embed: true, replaces: ['shop-settings', 'payment-settings', 'shipping-settings'] },
-  "Categories": { kind: 'link', label: 'Categories', href: '/categories', description: 'Nested categories for the shop and the blog: add, move and reorder.', type: 'view', embed: true },
+  "Categories": { kind: 'link', label: 'Categories', href: '/categories', description: 'Nested categories for the shop and the blog: add, move and reorder.', type: 'view', embed: true, adminOnly: true },
   "Display currencies": { kind: 'link', label: 'Display currencies', href: '/display-currencies', description: 'Show prices in other currencies. Shoppers always pay in the shop currency.', type: 'view', embed: true },
   "Wholesale": { kind: 'link', label: 'Wholesale', href: '/wholesale', description: 'Approve wholesale applications and tag customers. Wholesale mode, hidden prices and the minimum order are in Shop switches.', type: 'view', embed: true },
   "Price tiers": { kind: 'link', label: 'Price tiers', href: '/price-tiers', description: 'Wholesale prices and quantity breaks. Shoppers always pay in the shop currency.', type: 'view', embed: true },
@@ -114,8 +116,8 @@ const LINKS: Record<string, LinkSection> = {
   "Email design": { kind: 'link', label: 'Email design', href: '/email-designer', description: 'Lay out the look of emails: logo, colours, buttons and content blocks.', type: 'view', },
   "Abandoned cart emails": { kind: 'link', label: 'Abandoned cart emails', href: '/shop-settings', description: 'Sent to shoppers who leave items in their cart. Their delays are set under Shop settings > Emails.', type: 'view', },
   "Notifications": { kind: 'link', label: 'Notifications', href: '/notifications', description: 'Send an email or push when an order is paid, a form is sent, a booking is made and more.', type: 'view' },
-  "Email testing": { kind: 'link', label: 'Email testing', href: '/email-testing', description: 'Check the email connection, send test copies of each email and check the sending domain.', type: 'view', embed: true },
-  "Suppression list": { kind: 'link', label: 'Suppression list', href: '/email-suppressions', description: 'Addresses that get no bulk or reminder email. Search the list and remove an address.', type: 'view', embed: true },
+  "Email testing": { kind: 'link', label: 'Email testing', href: '/email-testing', description: 'Check the email connection, send test copies of each email and check the sending domain.', type: 'view', embed: true, adminOnly: true },
+  "Suppression list": { kind: 'link', label: 'Suppression list', href: '/email-suppressions', description: 'Addresses that get no bulk or reminder email. Search the list and remove an address.', type: 'view' },
   "Email log": { kind: 'link', label: 'Email log', href: collectionRoute('email-log'), description: 'Every email the site has sent, with a resend button.', type: 'collection' },
   "Cache tools": { kind: 'link', label: 'Cache tools', href: '/cache-tools', description: 'Clear saved page copies now, and switch Cloudflare development mode on or off.', type: 'view' },
   "Custom elements": { kind: 'link', label: 'Custom elements', href: '/custom-elements', description: 'Build your own elements from HTML, CSS and JavaScript. They run in an isolated frame, on published pages only. Admin only.', type: 'view' },
@@ -156,10 +158,10 @@ const LINKS: Record<string, LinkSection> = {
   "Find and replace": { kind: 'link', label: 'Find and replace', href: '/find-replace', description: 'Change a word or phrase across pages, posts, products and events. Preview first.', type: 'view' },
   "Bulk create": { kind: 'link', label: 'Bulk create', href: '/bulk-create', description: 'Make many draft pages, posts or products at once from a list of titles or a CSV, with a plan, clash check and undo.', type: 'view' },
   "Import pages and posts": { kind: 'link', label: 'Import pages and posts', href: '/import-content', description: 'Bring content in from a WordPress export or a CSV file. Imported items are saved as drafts.', type: 'view' },
-  "Interface languages": { kind: 'link', label: 'Interface languages', href: '/interface-languages', description: 'The languages the admin screens can be shown in.', type: 'view', embed: true },
+  "Interface languages": { kind: 'link', label: 'Interface languages', href: '/interface-languages', description: 'The languages the admin screens can be shown in.', type: 'view' },
   "Shop switches": { kind: 'link', label: 'Shop switches', href: '/globals/shop-extra-settings', description: 'Switches for shop features such as pre-orders and subscriptions.', type: 'view' },
   "Ads settings": { kind: 'link', label: 'Ads settings', href: '/globals/ad-settings', description: 'Google AdSense, ad placements and the consent that ads wait for.', type: 'view' },
-  "Template libraries": { kind: 'link', label: 'Template libraries', href: '/settings/template-libraries', description: 'Libraries of ready-made templates, with test token and install.', type: 'view', embed: true },
+  "Template libraries": { kind: 'link', label: 'Template libraries', href: '/settings/template-libraries', description: 'Libraries of ready-made templates, with test token and install.', type: 'view', embed: true, adminOnly: true },
 }
 
 const g = (slug: string, part?: Omit<GlobalSection, 'kind' | 'slug'>): GlobalSection => ({ kind: 'global', slug, ...part })

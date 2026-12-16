@@ -326,8 +326,8 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                 hidden={!selected}
                 tabIndex={showTabs ? 0 : undefined}
                 className="settings-tabs__panel"
-                onInput={() => markDirty(tab.key)}
-                onChange={() => markDirty(tab.key)}
+                onInput={(e) => { if (!(e.target as HTMLElement).closest?.('.settings-embed')) markDirty(tab.key) }}
+                onChange={(e) => { if (!(e.target as HTMLElement).closest?.('.settings-embed')) markDirty(tab.key) }}
               >
                 <div className="settings-tab__intro">
                   <p className="settings-tab__description">{tab.description}</p>
