@@ -2,7 +2,9 @@ import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { NextResponse } from 'next/server'
 
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
+import { resolveDestination } from '@/features/backups/destinations'
 import { runBackup } from '@/features/backups/run'
+import { readBackupSettings } from '@/features/backups/settings'
 import { adminRequestRefusal } from '@/features/forms/origin'
 import { checkForUpdate } from '@/features/updates/check'
 import { readConnection } from '@/features/updates/connection'
@@ -44,11 +46,19 @@ export async function POST(request: Request): Promise<Response> {
     if (info.manifest?.destructive) return NextResponse.json({ ok: false, message: 'This release changes existing data. Confirm it in the popup first.' }, { status: 409 })
   }
 
-  if (body.rollback !== true && body.skipBackup !== true) {
+  // No usable backup destination (feature off, or the destination form is blank or half filled): there is nothing to back up to, so
+  // the update goes ahead without a safety backup instead of asking the admin to press twice.
+  let noBackupTarget = false
+  if (body.rollback !== true && body.skipBackup !== true && env.D1) {
+    const settings = await readBackupSettings(env.D1)
+    noBackupTarget = !settings.featureEnabled || !resolveDestination(settings).ok
+  }
+  if (body.rollback !== true && body.skipBackup !== true && !noBackupTarget) {
     if (!env.D1 || !env.R2) return NextResponse.json({ ok: false, needsBackupChoice: true, message: 'No bucket for a safety backup.' }, { status: 409 })
     const backup = await runBackup({ db: env.D1, bucket: env.R2, trigger: 'manual', budgetMs: 60_000 })
     if (!backup.ok) return NextResponse.json({ ok: false, needsBackupChoice: true, message: backup.error ?? 'The safety backup did not finish.' }, { status: 409 })
   }
   const result = await pinInstallVersion(config, version, fetch, 'main', body.force === true)
+  if (noBackupTarget && result.ok && result.status === 'updated') result.message += ' No backup destination is set up, so no safety backup was taken.'
   return NextResponse.json(result, { status: result.ok ? 200 : result.status === 'not-configured' ? 409 : 502, headers: { 'Cache-Control': 'no-store' } })
 }
