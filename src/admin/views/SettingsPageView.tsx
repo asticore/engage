@@ -8,6 +8,7 @@ import { readFeatureFlags } from '@/components/admin/shared/resolveEntities'
 import { isGlobalEnabled } from '@/features/registry'
 import { sanitizeFieldsForClient } from '@/admin/fields/shared'
 import { SETTINGS_PAGES, LEGACY_SETTINGS_PATHS, pageSections, type SettingsPage, type GlobalSection, type LinkSection } from '@/admin/settingsPages'
+import { SettingsEmbedBoundary, SettingsEmbedPending } from './SettingsEmbedBoundary'
 import { SettingsPageClient, type SettingsPageSection, type SettingsPageTab } from './SettingsPageClient'
 import { trackingDomainContext } from '@/features/tracking/editor/domainContext'
 import { latestSettingsChanges, type SettingsChange } from '@/features/security/auditStore'
@@ -24,12 +25,18 @@ import { globalStatus, linkStatus, LINK_STATUS_GLOBALS, type SectionStatus } fro
  * - "No access" message if all sections are hidden by permissions
  */
 
-export async function SettingsPageView({ pageKey }: { pageKey: string }) {
+export async function SettingsPageView({ pageKey, searchParams }: { pageKey: string; searchParams?: Record<string, string | string[] | undefined> }) {
+  // Embedded screens load one tab at a time: the client asks for a tab with `?tabs=a,b` when it is opened.
+  const rawTabs = searchParams?.tabs
+  const loadedTabs = new Set((Array.isArray(rawTabs) ? rawTabs.join(',') : rawTabs ?? '').split(',').filter(Boolean))
   const context = await getAdminContext()
   if (!hasAdminPanelAccess(context.user)) redirect(adminHref('/login', await getAdminRoot()))
 
   const page = SETTINGS_PAGES.find((p) => p.key === pageKey)
   if (!page) notFound()
+  // The first tab is what opens with no hash, so it loads at once.
+  const firstTab = page.tabs[0]?.key
+  if (firstTab) loadedTabs.add(firstTab)
 
   const flags = await readFeatureFlags(context.engine)
   const canRead = (slug: string) =>
@@ -72,6 +79,7 @@ export async function SettingsPageView({ pageKey }: { pageKey: string }) {
   for (const tab of page.tabs) {
     const sections: SettingsPageSection[] = []
     // An embedded screen (admins only) already covers some globals of its tab, so those are not shown twice.
+    let lazy = false
     const replaced = new Set<string>()
     if (context.isAdmin) for (const section of tab.sections) if (section.kind === 'link' && section.embed) for (const slug of section.replaces ?? []) replaced.add(slug)
     for (const section of tab.sections) {
@@ -84,21 +92,30 @@ export async function SettingsPageView({ pageKey }: { pageKey: string }) {
         }
       } else {
         const link = section as LinkSection
+        if (link.adminOnly && !context.isAdmin) continue
         if (link.type === 'collection') {
           const slug = link.href.split('/').pop() ?? ''
           if (!collectionExists(slug)) continue
         }
         if (link.embed && context.isAdmin) {
-          const node = await embedNode(link.href)
-          if (node) {
-            sections.push({ ...link, node })
-            continue
+          if (!loadedTabs.has(tab.key)) {
+            if (await embedExists(link.href)) {
+              lazy = true
+              sections.push({ ...link, node: <SettingsEmbedPending /> })
+              continue
+            }
+          } else {
+            const node = await embedNode(link.href)
+            if (node) {
+              sections.push({ ...link, node: <SettingsEmbedBoundary href={link.href}>{node}</SettingsEmbedBoundary> })
+              continue
+            }
           }
         }
         sections.push(link)
       }
     }
-    if (sections.length > 0) visibleTabs.push({ key: tab.key, label: tab.label, description: tab.description, topCard: tab.topCard, sections })
+    if (sections.length > 0) visibleTabs.push({ key: tab.key, label: tab.label, description: tab.description, topCard: tab.topCard, lazy, sections })
   }
 
   // If the page has globals but none are visible and no link is either, show a "no access" message
@@ -133,6 +150,12 @@ export async function SettingsPageView({ pageKey }: { pageKey: string }) {
   return <SettingsPageClient page={{ key: page.key, path: page.path, title: page.title, description: page.description }} tabs={visibleTabs} statuses={statuses} trackingContext={trackingContext} lastChange={lastChange} />
 }
 
+/** True when a registered admin screen has this path. */
+async function embedExists(href: string): Promise<boolean> {
+  const { CUSTOM_ADMIN_VIEWS } = await import('@/admin/adminViewRegistry')
+  return CUSTOM_ADMIN_VIEWS.some((v) => v.path === href)
+}
+
 /** The registered admin screen at `href`, as an element to show inside a tab. Null when no screen has that path. */
 async function embedNode(href: string): Promise<React.ReactNode | null> {
   // Imported here, not at the top: the registry imports this file.
@@ -158,7 +181,7 @@ export default SettingsPageView
 
 export const SETTINGS_PAGE_VIEWS = SETTINGS_PAGES.map((page) => ({
   key: `settings-${page.key}`,
-  Component: () => SettingsPageView({ pageKey: page.key }),
+  Component: (props: { searchParams?: Record<string, string | string[] | undefined> }) => SettingsPageView({ pageKey: page.key, searchParams: props?.searchParams }),
   path: page.path,
   meta: { title: page.title, description: page.description },
 }))

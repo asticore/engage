@@ -137,3 +137,4 @@ Built 14 and 15 Dec 2026 (PRs 952, 958 and the follow-up PR); details in `remain
 - [ ] Embed more full tools inside tabs (theme editor, email designer, roles already done; others still open as their own pages).
 - [ ] Live check fixes found in the Task 61 live checks go here.
 
+- [ ] Settings embed follow-ups (16 Dec 2026 review): put Settings screens (Theming, Roles, Interface languages) back into the Ctrl+K palette from SETTINGS_PAGES, make Interface languages and Suppression list search work when embedded (they are links for now), drop the duplicate Google connect UI, fix `replaceState('#slug')` in the cookie consent and shop settings embeds, decide Design > Portal look vs Theme overlap (customFonts).

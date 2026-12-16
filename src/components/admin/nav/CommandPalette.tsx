@@ -1,5 +1,6 @@
 'use client'
 
+import { SETTINGS_PAGES } from '@/admin/settingsPages'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 
@@ -136,6 +137,10 @@ export const CommandPalette: React.FC<Props> = ({ groups, create, sites }) => {
     for (const group of groups)
       for (const entity of group.entities)
         out.push({ id: `s:${entity.href}`, group: 'screens', label: entity.label, hint: SETTINGS_DESCRIPTIONS[entity.slug] ?? group.label, keywords: `${group.label} ${entity.slug}`, href: entity.href })
+    // Settings tabs (Theme, Roles, Interface languages and the rest now live on tabs, not in the sidebar).
+    for (const page of SETTINGS_PAGES)
+      for (const tab of page.tabs)
+        out.push({ id: `t:${page.key}:${tab.key}`, group: 'screens', label: `${page.title}: ${tab.label}`, hint: tab.description, keywords: `settings ${tab.key}`, href: adminHref(`${page.path}#${tab.key}`) })
     return [...out, ...docs]
   }, [create, sites, theme, adminHref, recent, groups, docs])
 

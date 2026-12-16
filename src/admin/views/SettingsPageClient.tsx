@@ -1,6 +1,7 @@
 'use client'
 
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
+import { usePathname, useRouter } from 'next/navigation'
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { Field } from '@/engine'
 import { useAdminLabel, useAdminT } from '@/admin/i18n/AdminUiProvider'
@@ -35,6 +36,8 @@ export type SettingsPageSection =
 
 /** A tab the signed-in user can see: its sections already filtered by permission and feature flags. */
 export type SettingsPageTab = Pick<SettingsTab, 'key' | 'label' | 'description' | 'topCard'> & {
+  /** Some embedded screens of this tab are not loaded yet: opening the tab asks the server for them. */
+  lazy?: boolean
   sections: SettingsPageSection[]
 }
 
@@ -104,6 +107,20 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
   const hash = useSyncExternalStore(subscribeToHash, readHash, readServerHash)
   const { tab: activeKey, section: hashSection } = parseSettingsHash(hash, tabKeys)
   const activeTab = tabs.find((tab) => tab.key === activeKey) ?? tabs[0]
+
+  // Embedded screens load when their tab opens: ask the server for this tab (`?tabs=`), keeping the hash and scroll.
+  const router = useRouter()
+  const pathname = usePathname()
+  const requestedTabs = useRef(new Set<string>())
+  useEffect(() => {
+    if (!activeTab?.lazy || requestedTabs.current.has(activeTab.key)) return
+    requestedTabs.current.add(activeTab.key)
+    const url = new URL(window.location.href)
+    const loaded = new Set((url.searchParams.get('tabs') ?? '').split(',').filter(Boolean))
+    loaded.add(activeTab.key)
+    url.searchParams.set('tabs', [...loaded].join(','))
+    router.replace(`${pathname}${url.search}${url.hash}`, { scroll: false })
+  }, [activeTab, router, pathname])
 
   // Old links used a global's slug as the hash (`#integrations`). Send them to the tab and section that hold it now,
   // on this page or on the page it moved to.
@@ -326,8 +343,8 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                 hidden={!selected}
                 tabIndex={showTabs ? 0 : undefined}
                 className="settings-tabs__panel"
-                onInput={() => markDirty(tab.key)}
-                onChange={() => markDirty(tab.key)}
+                onInput={(e) => { if (!(e.target as HTMLElement).closest?.('.settings-embed')) markDirty(tab.key) }}
+                onChange={(e) => { if (!(e.target as HTMLElement).closest?.('.settings-embed')) markDirty(tab.key) }}
               >
                 <div className="settings-tab__intro">
                   <p className="settings-tab__description">{tab.description}</p>
