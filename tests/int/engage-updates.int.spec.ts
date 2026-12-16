@@ -65,6 +65,20 @@ describe('pinInstallVersion', () => {
     expect(r).toMatchObject({ ok: true, status: 'updated', previous: '1.1.0' })
     expect(JSON.parse(atob(JSON.parse(calls[1]!.body!).content)).version).toBe('1.2.0')
   })
+  it('force reinstalls the same version by recording a timestamp', async () => {
+    const bodies: string[] = []
+    const fetcher = async (_u: string, init?: RequestInit) => {
+      if (init?.method === 'PUT') bodies.push(init.body as string)
+      return init?.method === 'PUT' ? json({}) : json({ content, sha: 'abc' })
+    }
+    expect((await pinInstallVersion({ repo: 'me/site', token: 't' }, '1.1.0', fetcher)).status).toBe('up-to-date')
+    expect(bodies).toHaveLength(0)
+    const r = await pinInstallVersion({ repo: 'me/site', token: 't' }, '1.1.0', fetcher, 'main', true)
+    expect(r.status).toBe('updated')
+    const saved = JSON.parse(atob(JSON.parse(bodies[0]!).content)) as { version: string; forcedAt?: string }
+    expect(saved.version).toBe('1.1.0')
+    expect(saved.forcedAt).toBeTruthy()
+  })
   it('refuses without configuration', async () => {
     expect((await pinInstallVersion(null, '1.2.0')).status).toBe('not-configured')
   })

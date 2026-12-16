@@ -126,11 +126,11 @@ export function UpdateNotice() {
     setApplying(false)
   }
 
-  const updateCode = async (skipBackup = false): Promise<void> => {
+  const updateCode = async (skipBackup = false, force = false): Promise<void> => {
     setApplying(true)
     setCodeMsg(null)
     try {
-      const res = await post('/api/admin-update-apply', { skipBackup, confirmDestructive })
+      const res = await post('/api/admin-update-apply', { skipBackup, confirmDestructive, force })
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; needsBackupChoice?: boolean }
       if (!res.ok && body.needsBackupChoice) setCodeMsg({ ok: false, text: `${body.message ?? 'The safety backup did not finish.'} Press Update again to continue without one.` })
       else setCodeMsg({ ok: res.ok && body.ok === true, text: body.message ?? 'The update did not start.' })
@@ -191,6 +191,7 @@ export function UpdateNotice() {
             ) : (
               <div className="cluster">
                 <button type="button" className="btn" disabled={applying || !needsWorker(check) || (destructive && !confirmDestructive)} onClick={() => void updateCode(codeMsg?.ok === false && /without one/.test(codeMsg.text))}>{applying ? 'Updating…' : 'Update site code'}</button>
+                <button type="button" className="btn" data-testid="force-update" disabled={applying || (destructive && !confirmDestructive)} title="Reinstall this version and rebuild the site, even when it is already up to date." onClick={() => void updateCode(false, true)}>Force update</button>
               </div>
             )}
             {connected ? <AutoUpdateSettings /> : null}
