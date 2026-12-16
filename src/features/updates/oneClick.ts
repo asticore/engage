@@ -61,7 +61,7 @@ export async function pinInstallVersion(config: { repo: string; token: string } 
     const file = (await cur.json()) as { content: string; sha: string }
     const parsed = JSON.parse(b64ToUtf8(file.content)) as { version?: string }
     const previous = parsed.version ?? null
-    if (previous === version && !force) return { ok: true, status: 'up-to-date', message: `Already set to ${version}.`, previous }
+    if (previous === version && !force) return { ok: true, status: 'up-to-date', message: `Already set to ${version}, so nothing new was sent. If this site still runs an older version, Cloudflare has not finished building it: check Builds in the Cloudflare dashboard, or press Force update to rebuild.`, previous }
     parsed.version = version
     // Force update: the file must change or GitHub makes no commit and nothing rebuilds, so a timestamp is recorded.
     if (force) (parsed as Record<string, unknown>).forcedAt = new Date().toISOString()

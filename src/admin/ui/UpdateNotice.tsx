@@ -132,7 +132,7 @@ export function UpdateNotice() {
     try {
       const res = await post('/api/admin-update-apply', { skipBackup, confirmDestructive, force })
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; needsBackupChoice?: boolean }
-      if (!res.ok && body.needsBackupChoice) setCodeMsg({ ok: false, text: `${body.message ?? 'The safety backup did not finish.'} Press Update again to continue without one.` })
+      if (!res.ok && body.needsBackupChoice) setCodeMsg({ ok: false, text: `${body.message ?? 'The safety backup did not finish.'} Fix the backup destination in Settings, or press Update again to continue without one.` })
       else setCodeMsg({ ok: res.ok && body.ok === true, text: body.message ?? 'The update did not start.' })
       if (!res.ok && body.needsBackupChoice) setCodeMsg((m) => (m ? { ...m, ok: false } : m))
     } catch {
@@ -143,7 +143,7 @@ export function UpdateNotice() {
 
   const destructive = Boolean(check?.manifest?.destructive)
   return (
-    <div role="dialog" aria-label="Updates" data-testid="update-notice" style={{ position: 'fixed', right: 16, bottom: 16, zIndex: 1000, maxWidth: 360 }} className="card">
+    <div role="dialog" aria-label="Updates" data-testid="update-notice" style={{ position: 'fixed', right: 16, bottom: 16, zIndex: 1000, width: 'min(360px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', overflowWrap: 'anywhere', boxSizing: 'border-box' }} className="card">
       <div className="card-body stack">
         {migrate ? (
           <div className="stack" data-testid="update-tables">
