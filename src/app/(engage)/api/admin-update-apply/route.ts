@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic'
  *  - Fork: sync the fork with upstream using the site's GitHub token.
  *  - This only updates the code (the Worker). Table changes are a separate step: POST /api/admin-engage-migrate.
  *  - Lean install (ENGAGE_INSTALL=lean): back up to R2, then commit the new release version to the install repository.
- *    Body `{ version }` picks a release (a rollback uses the previous one and skips the backup); `{ skipBackup: true }` continues without a copy.
+ *    Body `{ version }` picks a release (a rollback uses the previous one and skips the backup); `{ skipBackup: true }` continues without a copy. `{ force: true }` reinstalls the current version (a rebuild) even when already on it.
  */
 export async function POST(request: Request): Promise<Response> {
   const refusal = adminRequestRefusal(request)
@@ -32,7 +32,7 @@ export async function POST(request: Request): Promise<Response> {
     return NextResponse.json(result, { status: result.ok ? 200 : result.status === 'not-configured' ? 409 : 502, headers: { 'Cache-Control': 'no-store' } })
   }
 
-  const body = (await request.json().catch((): Record<string, unknown> => ({}))) as { version?: unknown; rollback?: unknown; skipBackup?: unknown; confirmDestructive?: unknown }
+  const body = (await request.json().catch((): Record<string, unknown> => ({}))) as { version?: unknown; rollback?: unknown; skipBackup?: unknown; confirmDestructive?: unknown; force?: unknown }
   let version = parseVersion(body.version)?.join('.') ?? null
   if (!version) {
     const latest = await checkForUpdate('0.0.0', process.env.UPDATE_REPO, fetch, new Date(), upstreamRepo(process.env.UPDATE_SOURCE))
@@ -49,6 +49,6 @@ export async function POST(request: Request): Promise<Response> {
     const backup = await runBackup({ db: env.D1, bucket: env.R2, trigger: 'manual', budgetMs: 60_000 })
     if (!backup.ok) return NextResponse.json({ ok: false, needsBackupChoice: true, message: backup.error ?? 'The safety backup did not finish.' }, { status: 409 })
   }
-  const result = await pinInstallVersion(config, version)
+  const result = await pinInstallVersion(config, version, fetch, 'main', body.force === true)
   return NextResponse.json(result, { status: result.ok ? 200 : result.status === 'not-configured' ? 409 : 502, headers: { 'Cache-Control': 'no-store' } })
 }

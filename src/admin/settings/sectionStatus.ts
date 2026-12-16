@@ -31,6 +31,10 @@ export function globalStatus(slug: string, doc: Doc): SectionStatus | null {
       const any = isOn(record(d.stripe).enabled) || isOn(record(d.paypal).enabled) || isOn(record(d.afterpay).enabled) || isOn(record(d.klarna).enabled) || isOn(offline.bankTransferEnabled) || isOn(offline.chequeEnabled) || isOn(offline.codEnabled)
       return onOff(any)
     }
+    case 'language-settings':
+      return onOff(isOn(record(d.multilingual).enabled))
+    case 'speed-settings':
+      return onOff(isOn(record(d.caching).pageCache))
     case 'integrations': {
       const count = trackingOnCount(doc)
       return count > 0 ? { label: `${count} tracking on`, tone: 'on' } : { label: 'Tracking off', tone: 'off' }

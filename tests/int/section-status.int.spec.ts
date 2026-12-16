@@ -13,6 +13,13 @@ describe('settings section status chips', () => {
     expect(globalStatus('payment-settings', { stripe: { enabled: false } })?.tone).toBe('off')
   })
 
+  it('languages follow the multilingual switch and speed follows page caching', () => {
+    expect(globalStatus('language-settings', { multilingual: { enabled: true } })?.label).toBe('On')
+    expect(globalStatus('language-settings', {})?.tone).toBe('off')
+    expect(globalStatus('speed-settings', { caching: { pageCache: true } })?.tone).toBe('on')
+    expect(globalStatus('speed-settings', { caching: { pageCache: false } })?.label).toBe('Off')
+  })
+
   it('counts the tracking switches that are on', () => {
     expect(trackingOnCount({ google: { ga4Enabled: true, gtmEnabled: true }, metaPixel: { enabled: true } })).toBe(3)
     expect(globalStatus('integrations', { google: { ga4Enabled: true } })?.label).toBe('1 tracking on')
