@@ -160,9 +160,6 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
       { slug: 'settings-marketing', type: 'view', href: '/settings/marketing', label: 'Marketing and messages' },
       { slug: 'settings-security', type: 'view', href: '/settings/security', label: 'Security and access' },
       { slug: 'settings-system', type: 'view', href: '/settings/system', label: 'System' },
-      { slug: 'theme-styles', type: 'view', href: '/theme-styles', label: 'Theming' },
-      { slug: 'roles', type: 'view', href: '/roles', label: 'Roles' },
-      { slug: 'interface-languages', type: 'view', href: '/interface-languages', label: 'Interface languages' },
     ],
   },
 ]

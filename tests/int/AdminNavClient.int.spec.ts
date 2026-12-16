@@ -24,16 +24,14 @@ describe('AdminNavClient with flat rendering', () => {
     const settingsGroup = NAV_STRUCTURE.find((g) => g.label === 'Settings')
     expect(settingsGroup).toBeDefined()
     expect(Object.keys(settingsGroup || {}).includes('section')).toBe(false)
-    expect(settingsGroup?.entities.length).toBe(10)
+    expect(settingsGroup?.entities.length).toBe(7)
   })
 
-  it('Settings group should list the settings hub links, Theming and the Roles view link', () => {
+  it('Settings group should list the settings hub and the six settings pages', () => {
     const settingsGroup = NAV_STRUCTURE.find((g) => g.label === 'Settings')
-    expect(settingsGroup?.entities.length).toBe(10)
+    expect(settingsGroup?.entities.length).toBe(7)
     const viewEntities = settingsGroup?.entities.filter((e) => e.type === 'view') || []
-    expect(viewEntities.length).toBe(10)
-    expect(settingsGroup?.entities.at(-2)).toEqual({ slug: 'roles', type: 'view', href: '/roles', label: 'Roles' })
-    expect(settingsGroup?.entities.at(-1)).toEqual({ slug: 'interface-languages', type: 'view', href: '/interface-languages', label: 'Interface languages' })
+    expect(viewEntities.length).toBe(7)
 
     // The settings hub (#196) lists All settings and the six settings pages.
     const expectedLabels = [
@@ -44,9 +42,6 @@ describe('AdminNavClient with flat rendering', () => {
       'Marketing and messages',
       'Security and access',
       'System',
-      'Theming',
-      'Roles',
-      'Interface languages',
     ]
 
     const actualLabels = viewEntities.map((e) => e.label)

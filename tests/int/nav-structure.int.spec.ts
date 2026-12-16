@@ -26,7 +26,7 @@ describe('navStructure', () => {
     }
   })
 
-  it('Settings group lists the hub, the settings pages, Theming, Roles and Interface languages, in order', () => {
+  it('Settings group lists the hub and the six settings pages, in order', () => {
     const settingsGroup = NAV_STRUCTURE.find((g) => g.label === 'Settings')
     expect(settingsGroup).toBeDefined()
 
@@ -38,17 +38,14 @@ describe('navStructure', () => {
       'settings-marketing',
       'settings-security',
       'settings-system',
-      'theme-styles',
-      'roles',
-      'interface-languages',
     ]
 
     const viewEntities = (settingsGroup?.entities || []).filter((e) => e.type === 'view')
     const actualSlugs = viewEntities.map((e) => e.slug)
     expect(actualSlugs).toEqual(expectedSlugs)
 
-    // Roles is the last Settings entry and opens the /roles screen, not the plain collection list.
-    expect(settingsGroup?.entities.at(-1)).toEqual({ slug: 'interface-languages', type: 'view', href: '/interface-languages', label: 'Interface languages' })
+    // Theming, Roles and Interface languages are tabs on the settings pages, not sidebar entries.
+    expect(settingsGroup?.entities.at(-1)).toEqual({ slug: 'settings-system', type: 'view', href: '/settings/system', label: 'System' })
 
     // All settings views should be type 'view'
     for (const entity of viewEntities) {
@@ -64,15 +61,12 @@ describe('navStructure', () => {
 
     const expectedMapping: Record<string, { href: string; label: string }> = {
       'all-settings': { href: '/settings', label: 'All settings' },
-      'interface-languages': { href: '/interface-languages', label: 'Interface languages' },
       'settings-site': { href: '/settings/site', label: 'Site' },
       'settings-design': { href: '/settings/design', label: 'Design' },
       'settings-content-commerce': { href: '/settings/content-commerce', label: 'Content and commerce' },
       'settings-marketing': { href: '/settings/marketing', label: 'Marketing and messages' },
       'settings-security': { href: '/settings/security', label: 'Security and access' },
       'settings-system': { href: '/settings/system', label: 'System' },
-      'theme-styles': { href: '/theme-styles', label: 'Theming' },
-      roles: { href: '/roles', label: 'Roles' },
     }
 
     for (const entity of entries) {
@@ -108,10 +102,10 @@ describe('navStructure', () => {
     expect(allSlugs).toContain('forms')
   })
 
-  it('the roles collection is hidden from the nav, so the Roles view is its only entry', () => {
+  it('the roles collection is hidden from the nav; Roles is a tab on Security and access', () => {
     expect(HIDDEN_FROM_NAV.has('roles')).toBe(true)
     const rolesEntries = NAV_STRUCTURE.flatMap((g) => g.entities).filter((e) => e.slug === 'roles')
-    expect(rolesEntries).toEqual([{ slug: 'roles', type: 'view', href: '/roles', label: 'Roles' }])
+    expect(rolesEntries).toEqual([])
   })
 
   it('should have no duplicate entries across all groups', () => {
@@ -199,7 +193,7 @@ describe('navStructure', () => {
     }
   })
 
-  it('the sidebar shows the Roles view to admins only, and never as a collection link', () => {
+  it('the sidebar has no Roles entry for anyone (it is a tab on Security and access)', () => {
     const engine = { config: { routes: { admin: '/admin' }, collections: [], globals: [] } } as never
     const base = {
       engine,
@@ -212,8 +206,7 @@ describe('navStructure', () => {
       groups.flatMap((g) => g.entities).filter((e) => e.slug === 'roles')
 
     const adminRoles = rolesIn(resolveEntityGroups({ ...base, isAdmin: true }))
-    expect(adminRoles).toHaveLength(1)
-    expect(adminRoles[0]).toMatchObject({ type: 'collections', href: '/admin/roles', label: 'Roles' })
+    expect(adminRoles).toHaveLength(0)
 
     expect(rolesIn(resolveEntityGroups({ ...base, isAdmin: false }))).toHaveLength(0)
   })

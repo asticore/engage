@@ -64,7 +64,7 @@ describe('Settings Pages Configuration', () => {
     })
 
     it('Design page holds the theme, email look, cookie banner and design locks', () => {
-      expect(keys('design')).toEqual(['theme', 'portal', 'email-look', 'cookie-banner', 'effects', 'design-locks'])
+      expect(keys('design')).toEqual(['theme', 'template-libraries', 'portal', 'email-look', 'cookie-banner', 'effects', 'design-locks'])
       expect(sectionsOf('design')).toContainEqual({ kind: 'global', slug: 'email-brand' })
     })
 
