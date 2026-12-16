@@ -2,7 +2,7 @@
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
-import React, { useRef, useSyncExternalStore } from 'react'
+import React, { useRef, useState, useSyncExternalStore } from 'react'
 import type { Field } from '@/engine'
 import { useFormFields } from '@/admin/context'
 import { resolveActiveTab } from '@/admin/settingsPages'
@@ -115,13 +115,19 @@ const SCOPED = new Set<string>([...SHOP_TABS.general, ...SHOP_TABS.giftCards, ..
 export const ShopSettingsClient: React.FC<Props> = ({ shopDoc, shopFields, paymentDoc, paymentFields, shippingDoc, shippingFields, extraDoc, extraFields }) => {
   const t = useAdminT()
   const hash = useSyncExternalStore(subscribeToHash, readHash, readServerHash)
-  const active = resolveActiveTab(hash, TAB_SLUGS)
+  // Inside a settings page tab the URL hash belongs to the page's own tabs, so the choice is kept here instead.
+  const [localTab, setLocalTab] = useState<string | null>(null)
+  const active = localTab ?? resolveActiveTab(hash, TAB_SLUGS)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const stamp = String(shopDoc.updatedAt ?? 'new')
 
   const layoutNames = shopFields.flatMap((f) => ('name' in f && typeof f.name === 'string' ? [f.name] : (f as { fields?: Field[] }).fields?.flatMap((x) => ('name' in x && typeof x.name === 'string' ? [x.name] : [])) ?? [])).filter((n) => !SCOPED.has(n))
 
   const select = (slug: string) => {
+    if (tabRefs.current[0]?.closest('.settings-embed')) {
+      setLocalTab(slug)
+      return
+    }
     window.history.replaceState(null, '', `#${slug}`)
     window.dispatchEvent(new Event(TAB_SELECT_EVENT))
   }

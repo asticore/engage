@@ -2,6 +2,12 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.32
+
+- **Settings pages hold more.** Theming is now Settings, Design, Theme, with a Template libraries tab beside it. Tracking connections, Email testing, Categories, pricing screens (display currencies, price tiers, wholesale, product feeds, pricing preview) and bulk or past due members open inside their own tabs. The sidebar Settings group is now All settings plus the six pages. Roles and Interface languages are reached from Security and access and Site, Languages. Ctrl+K lists every settings tab.
+- **Settings tabs load faster.** A tab's screens load when you open the tab, and one broken screen no longer stops the whole page.
+- **Update popup.** No cropping, clearer errors, and the backup step is skipped when there is no backup destination.
+
 ## 1.5.31
 
 - **Admin sidebar scrolls with the page.** On desktop the menu no longer has its own scrollbar: a short menu stays in place, a tall one scrolls with the page and then stays in view.
