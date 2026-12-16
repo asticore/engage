@@ -2,6 +2,11 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.30
+
+- **Force update.** Settings, System, Health, Site updates has a Force update button that reinstalls the current version and rebuilds the site even when it is already up to date.
+- **More status chips.** Settings section headers show On or Off for Languages and for page caching.
+
 ## 1.5.29
 
 - **Settings redesign.** Settings is now six pages (Site, Design, Content and commerce, Marketing and messages, Security and access, System), each with tabs, and each tab holds collapsible section cards. The page and open section are in the address, so links can point straight at a section. Every page has a search box, a Save bar that stays in view, and a dot on tabs with unsaved changes. Old settings addresses still work and redirect.
