@@ -669,7 +669,8 @@ button {
     width: var(--nav-width-collapsed);
   }
 
-  .nav__scroll {
+  /* .nav prefix: the base .nav__scroll rule below comes later in the file and would win. */
+  .nav .nav__scroll {
     position: sticky;
     top: var(--nav-stick-top, 0px);
     flex: none;
@@ -678,7 +679,7 @@ button {
     overflow: visible;
   }
 
-  .nav__scroll > .nav__wrap {
+  .nav .nav__scroll > .nav__wrap {
     flex: 1;
   }
 
