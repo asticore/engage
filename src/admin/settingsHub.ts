@@ -13,17 +13,4 @@ export type HubScreen = {
 }
 
 export const HUB_SCREENS: HubScreen[] = [
-  {
-    key: 'translations',
-    label: 'Translations',
-    href: '/translations',
-    description: 'Every translation in one table, across all languages.',
-  },
-  {
-    key: 'email-designer',
-    label: 'Email design',
-    href: '/email-designer',
-    description: 'Lay out the look of emails: logo, colours, buttons and content blocks.',
-  },
-
 ]

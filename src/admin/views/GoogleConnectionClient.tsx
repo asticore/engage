@@ -243,7 +243,7 @@ function GoogleConnectionScreen({ status, redirectUri }: Omit<Props, 'versions'>
           disabled={!connected}
         />
         <p className="google-connection__help">
-          <AdminLink path="/settings/marketing#tracking/integrations">{t('integrations.openLink')}</AdminLink> {t('integrations.seeIds')}
+          <AdminLink path="/settings/system#integrations/integrations">{t('integrations.openLink')}</AdminLink> {t('integrations.seeIds')}
         </p>
       </CollapsibleCard>
 

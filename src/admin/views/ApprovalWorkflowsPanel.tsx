@@ -25,6 +25,7 @@ import {
   type WorkflowDraft,
   type WorkflowRecord,
 } from '@/features/approval/workflowForm'
+import { flowSentence } from '@/features/approval/flowSummary'
 import './roles-workflows.css'
 
 type RoleRow = { id: number; name: string; slug: string; builtIn?: boolean; permissions?: Record<string, Record<string, boolean | string | undefined>> | null }
@@ -553,6 +554,7 @@ export function ApprovalWorkflowsPanel({ workflows: initial, roles, people = [],
         const title = `${workflow.name || `Workflow ${workflow.id}`} - ${COLLECTION_LABELS[draft.collection]}${workflow.active ? '' : ' (off)'}`
         return (
           <CollapsibleCard key={workflow.id} id={`roles-workflow-${workflow.id}`} title={title} className="rw-card">
+            <p className="rw-hint rw-sentence">{flowSentence(draft, choices, people)}</p>
             <WorkflowForm
               draft={draft}
               choices={choices}
