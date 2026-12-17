@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { AUTOMATION_EVENTS, blankAutomation, describeTiming, offsetMinutes, parseAutomation, parseAutomationList, smsLength } from '@/features/emailAutomations/model'
 import { CLIENTS, clientPreviewHtml, clientReport, fillSample, smsPreviewLines } from '@/features/emailAutomations/clients'
 import { renderEmailHtml } from '@/features/email/design'
+import { renderAutoEmail } from '@/features/emailAutomations/blocks'
 import { DEFAULT_EMAIL_BRAND } from '@/features/email/design/brand'
 import { comingSoonState } from '@/features/saas/availability'
 import { flowSentence } from '@/features/approval/flowSummary'
@@ -81,7 +82,7 @@ describe('Text messages', () => {
 })
 
 describe('Mail app compatibility', () => {
-  const html = renderEmailHtml(email().blocks, DEFAULT_EMAIL_BRAND)
+  const html = renderAutoEmail(email().blocks, DEFAULT_EMAIL_BRAND)
   it('lists each app with its width', () => {
     expect(CLIENTS.map((c) => c.id)).toContain('outlook-windows')
     for (const c of CLIENTS) expect(c.width).toBeGreaterThan(300)

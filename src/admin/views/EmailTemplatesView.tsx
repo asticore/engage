@@ -15,7 +15,7 @@ import { EmailAutomationsClient } from './email-automations/EmailAutomationsClie
 export async function EmailTemplatesView() {
   const context = await getAdminContext()
   if (!hasAdminPanelAccess(context.user)) redirect(adminHref('/login', await getAdminRoot()))
-  if (!context.isAdmin) return <p>You do not have access to email templates.</p>
+  if (!context.isAdmin) return <p>You do not have access to automated emails.</p>
 
   const engine = context.engine as unknown as { findGlobal: (args: Record<string, unknown>) => Promise<Record<string, unknown> | null> }
   const brandDoc = (await engine.findGlobal({ slug: 'email-brand', depth: 1, user: context.user }).catch((): null => null)) ?? null

@@ -65,7 +65,7 @@ describe('Settings Pages Configuration', () => {
     })
 
     it('Design page holds the theme, cookie banner and design locks', () => {
-      expect(keys('design')).toEqual(['theme', 'template-libraries', 'portal', 'cookie-banner', 'effects', 'design-locks'])
+      expect(keys('design')).toEqual(['theme', 'portal', 'cookie-banner', 'effects', 'design-locks'])
       expect(sectionsOf('marketing')).toContainEqual({ kind: 'global', slug: 'email-brand' })
     })
 
@@ -99,7 +99,7 @@ describe('Settings Pages Configuration', () => {
       expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'integrations' })
       expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'speed-settings' })
       expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'backup-settings' })
-      expect(linkLabels('system')).toEqual(expect.arrayContaining(['Database', 'Error log', 'Site health', 'API keys', 'Webhooks', 'More sign-in providers', 'Single sign-on']))
+      expect(linkLabels('system')).toEqual(expect.arrayContaining(['Database', 'Error log', 'Site health', 'API keys', 'Webhooks', 'More sign-in providers', 'Single sign-on', 'Template libraries']))
       expect(sectionsOf('system')).toContainEqual(expect.objectContaining({ kind: 'global', slug: 'security-settings', onlyGroups: ['socialLogin'] }))
       expect(SETTINGS_PAGES.find((p) => p.key === 'site')!.tabs.find((t) => t.key === 'speed')?.topCard).toBe('pagespeed-worst')
     })

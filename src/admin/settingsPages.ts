@@ -144,7 +144,7 @@ const LINKS: Record<string, LinkSection> = {
   "Security audit": { kind: 'link', label: 'Security audit', href: '/security/audit', description: 'Every sign-in, failed attempt, lockout and account security change, newest first, filterable by event or account.', type: 'view', embed: true, adminOnly: true },
   "More sign-in providers": { kind: 'link', label: 'More sign-in providers', href: '/security/sign-in-providers', description: 'Admins: set up X, LinkedIn, TikTok, Slack, a free-form OpenID Connect provider and Google One Tap. Google, GitHub, Apple, Facebook, Microsoft and Discord are set up above in Social login.', type: 'view', embed: true, adminOnly: true },
   "Approval flows": { kind: 'link', label: 'Approval flows', href: '/security/approval-flows', description: 'Build flows that ask a person to approve before something happens, such as publishing a page. Pick what starts the flow, who must approve, and what they decide.', type: 'view', embed: true, adminOnly: true },
-  "Email templates": { kind: 'link', label: 'Email templates', href: '/email-templates', description: 'Create an email or text, choose the event that sends it and how long before or after, then design it in the email builder with merge tags and previews.', type: 'view', embed: true, adminOnly: true },
+  "Automated emails": { kind: 'link', label: 'Automated emails', href: '/email-templates', description: 'Create an email or text, choose the event that sends it and how long before or after, then design it in the email builder with merge tags and previews.', type: 'view', embed: true, adminOnly: true },
   "Database": { kind: 'link', label: 'Database', href: '/database', description: 'Per-feature table usage and cleanup.', type: 'view', embed: true },
   "Legacy blocks": { kind: 'link', label: 'Legacy blocks', href: '/legacy-blocks', description: 'Count the first-generation blocks still on pages and convert them to editable sections, with a backup and undo.', type: 'view', embed: true },
   "Single sign-on": { kind: 'link', label: 'Single sign-on', href: '/sso', description: 'Let an organisation sign in with its own OpenID Connect provider, with verified email domains and an option to require it. Switch the feature on in Site Settings.', type: 'view', embed: true },
@@ -228,12 +228,6 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         label: "Theme",
         description: "Colours, text, buttons, tables, forms and layout for the whole site.",
         sections: [l("Theming")],
-      },
-      {
-        key: 'template-libraries',
-        label: "Template libraries",
-        description: "Libraries of ready-made templates and examples.",
-        sections: [l("Template libraries")],
       },
       {
         key: 'portal',
@@ -336,7 +330,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         key: 'email-designer',
         label: "Email designer",
         description: "Design the look of every email, and build emails and texts that send on an event, such as checkout or a booking.",
-        sections: [l("Email templates"), l("Email designer"), g('email-brand')],
+        sections: [l("Automated emails"), l("Email designer"), g('email-brand')],
       },
       {
         key: 'delivery',
@@ -411,8 +405,8 @@ export const SETTINGS_PAGES: SettingsPage[] = [
       {
         key: 'integrations',
         label: "Integrations",
-        description: "Everything that connects the site to other services: third-party keys, social and single sign-on, API keys, webhooks, embeds and AI agents.",
-        sections: [g('integrations'), g('security-settings', { onlyGroups: ['socialLogin'], title: 'Social login', description: 'Sign in with Google, GitHub, Apple, Facebook, Microsoft or Discord. You create your own app with each provider and paste its credentials here.' }), l("More sign-in providers"), l("Single sign-on"), l("API keys"), l("API builder"), l("Webhooks"), l("External embeds"), l("AI agent access")],
+        description: "Everything that connects the site to other services: third-party keys, social and single sign-on, API keys, webhooks, embeds, AI agents and template libraries.",
+        sections: [g('integrations'), g('security-settings', { onlyGroups: ['socialLogin'], title: 'Social login', description: 'Sign in with Google, GitHub, Apple, Facebook, Microsoft or Discord. You create your own app with each provider and paste its credentials here.' }), l("More sign-in providers"), l("Single sign-on"), l("API keys"), l("API builder"), l("Webhooks"), l("External embeds"), l("AI agent access"), l("Template libraries")],
       },
       {
         key: 'advanced',

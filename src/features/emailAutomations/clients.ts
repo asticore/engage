@@ -1,4 +1,4 @@
-import type { EmailBlock } from '@/features/email/design/types'
+import { flatten, type AutoBlock } from './blocks'
 
 /**
  * How an email behaves in each mail app and device. This is the builder's rulebook: each platform lists
@@ -34,23 +34,14 @@ export const clientById = (id: string): Client => CLIENTS.find((client) => clien
 
 export type ClientIssue = { clientId: ClientId; level: 'info' | 'warn'; message: string }
 
-const everyBlock = (blocks: EmailBlock[]): EmailBlock[] => {
-  const list: EmailBlock[] = []
-  for (const block of blocks) {
-    list.push(block)
-    if (block.type === 'columns2') list.push(...(block.left as EmailBlock[]), ...(block.right as EmailBlock[]))
-  }
-  return list
-}
-
 /** The size in KB of the finished HTML. */
 export const htmlKb = (html: string): number => Math.round(new TextEncoder().encode(html).length / 102.4) / 10
 
 /** What each mail app will do to this design. `html` is the rendered email. */
-export function clientReport(blocks: EmailBlock[], html: string): ClientIssue[] {
-  const all = everyBlock(blocks)
+export function clientReport(blocks: AutoBlock[], html: string): ClientIssue[] {
+  const all = flatten(blocks)
   const issues: ClientIssue[] = []
-  const has = (type: EmailBlock['type']) => all.some((block) => block.type === type)
+  const has = (type: AutoBlock['type']) => all.some((block) => block.type === type)
 
   if (htmlKb(html) > 100) issues.push({ clientId: 'gmail', level: 'warn', message: `This email is about ${Math.round(htmlKb(html))} KB. Gmail cuts it off at about 100 KB and hides the end, including the footer and the unsubscribe link.` })
   if (has('button')) issues.push({ clientId: 'outlook-windows', level: 'info', message: 'Buttons show with square corners.' })
@@ -62,6 +53,12 @@ export function clientReport(blocks: EmailBlock[], html: string): ClientIssue[] 
   }
   if (has('social')) issues.push({ clientId: 'outlook-windows', level: 'info', message: 'Social links show as text links.' })
   if (has('spacer')) issues.push({ clientId: 'yahoo', level: 'info', message: 'Very small spaces can collapse. Keep spaces 10 pixels or more.' })
+  if (has('table')) issues.push({ clientId: 'outlook-windows', level: 'info', message: 'Tables show well here. Keep each table under 600 pixels wide.' })
+  if (has('section')) issues.push({ clientId: 'outlook-windows', level: 'info', message: 'A section shows its background colour but not rounded corners.' })
+  if (has('html')) {
+    issues.push({ clientId: 'gmail', level: 'info', message: 'Code blocks are cleaned like Mailchimp and Campaign Monitor do: scripts, forms, classes and unsafe styles are removed. Only inline styles are kept.' })
+    issues.push({ clientId: 'outlook-windows', level: 'warn', message: 'Margins on div and p tags are ignored. Use tables and padding in your code block.' })
+  }
   issues.push({ clientId: 'outlook-web', level: 'info', message: 'In dark mode this app may change your text and background colours. Check the Dark preview.' })
   return issues
 }

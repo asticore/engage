@@ -1,8 +1,9 @@
 'use client'
 
 import React, { useMemo, useRef, useState } from 'react'
-import { lintEmail, renderEmailHtml, type EmailBrand } from '@/features/email/design'
-import { BlockList } from '../email-designer/BlockList'
+import { lintEmail, type EmailBrand } from '@/features/email/design'
+import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
+import { coreBlocks, renderAutoEmail, AUTO_LABELS } from '@/features/emailAutomations/blocks'
 import {
   AUTOMATION_EVENTS,
   MAX_OFFSET,
@@ -40,8 +41,9 @@ const post = async (payload: Record<string, unknown>): Promise<{ error: string |
   }
 }
 
-/** Email templates: a list of emails and texts, each with the event that starts it, when it goes out, and its design. */
+/** Automated emails: a list of emails and texts, each with the event that starts it, when it goes out, and its design. */
 export function EmailAutomationsClient({ initial, brand, smsConnected }: Props) {
+  const adminHref = useAdminHref()
   const [list, setList] = useState<Automation[]>(initial)
   const [editing, setEditing] = useState<Automation | null>(null)
   const [isNew, setIsNew] = useState(false)
@@ -92,9 +94,10 @@ export function EmailAutomationsClient({ initial, brand, smsConnected }: Props) 
         busy={busy}
         notice={notice}
         onCancel={() => { setEditing(null); setNotice(null) }}
-        onSave={async (item) => {
+        onSave={async (item, thenBuilder) => {
           const ok = await send({ kind: 'save', item }, 'Saved.')
-          if (ok) { setEditing(null) }
+          if (ok && thenBuilder) { window.location.assign(adminHref(`/email-builder?id=${encodeURIComponent(item.id)}`)); return }
+          if (ok) setEditing(null)
         }}
       />
     )
@@ -103,8 +106,8 @@ export function EmailAutomationsClient({ initial, brand, smsConnected }: Props) 
   return (
     <div className="ed-page ea-page">
       <header className="ed-header">
-        <h2 className="ed-title">Email templates</h2>
-        <p className="ed-intro">Each template is an email or a text, the event that starts it, and how long before or after that event it goes out. For example: a reminder 2 days before a booking, or a thank you 1 week after checkout.</p>
+        <h2 className="ed-title">Automated emails</h2>
+        <p className="ed-intro">Each automated email is an email or a text, the event that starts it, and how long before or after that event it goes out. For example: a reminder 2 days before a booking, or a thank you 1 week after checkout.</p>
       </header>
       <div className="ed-actions">
         <button type="button" className="ed-button ed-button--primary" onClick={() => start('email')}>New email</button>
@@ -139,7 +142,7 @@ export function EmailAutomationsClient({ initial, brand, smsConnected }: Props) 
   )
 }
 
-type EditorProps = { value: Automation; isNew: boolean; brand: EmailBrand; smsConnected: boolean; busy: boolean; notice: Notice; onCancel: () => void; onSave: (item: Automation) => void | Promise<void> }
+type EditorProps = { value: Automation; isNew: boolean; brand: EmailBrand; smsConnected: boolean; busy: boolean; notice: Notice; onCancel: () => void; onSave: (item: Automation, thenBuilder?: boolean) => void | Promise<void> }
 
 function Editor({ value, isNew, brand, smsConnected, busy, notice, onCancel, onSave }: EditorProps) {
   const [draft, setDraft] = useState<Automation>(value)
@@ -153,9 +156,9 @@ function Editor({ value, isNew, brand, smsConnected, busy, notice, onCancel, onS
   const dirty = !same(draft, saved)
   const tags = event?.tags ?? []
 
-  const html = useMemo(() => (draft.channel === 'email' ? renderEmailHtml(draft.blocks, brand, { preheader: fillSample(draft.subject, SAMPLE_VALUES), title: draft.subject, vars: SAMPLE_VALUES }) : ''), [draft.channel, draft.blocks, draft.subject, brand])
+  const html = useMemo(() => (draft.channel === 'email' ? renderAutoEmail(draft.blocks, brand, { preheader: fillSample(draft.subject, SAMPLE_VALUES), title: draft.subject, vars: SAMPLE_VALUES }) : ''), [draft.channel, draft.blocks, draft.subject, brand])
   const preview = useMemo(() => clientPreviewHtml(html, clientId, dark), [html, clientId, dark])
-  const warnings = useMemo(() => (draft.channel === 'email' ? lintEmail(draft.blocks, { brand }) : []), [draft.channel, draft.blocks, brand])
+  const warnings = useMemo(() => (draft.channel === 'email' ? lintEmail(coreBlocks(draft.blocks), { brand }) : []), [draft.channel, draft.blocks, brand])
   const issues = useMemo(() => (draft.channel === 'email' ? clientReport(draft.blocks, html) : []), [draft.channel, draft.blocks, html])
   const client = clientById(clientId)
   const sms = smsLength(draft.sms)
@@ -254,10 +257,14 @@ function Editor({ value, isNew, brand, smsConnected, busy, notice, onCancel, onS
                   <input className="ed-input" type="text" maxLength={MAX_SUBJECT} value={draft.subject} onChange={(e) => patch({ subject: e.target.value })} />
                 </label>
               </section>
-              <section className="ed-section" aria-label="Email builder">
-                <h3 className="ea-h3">Email builder</h3>
-                <p className="ed-muted">Add blocks and arrange them. The look (logo and colours) comes from the Email designer tab.</p>
-                <BlockList blocks={draft.blocks} onChange={(blocks) => patch({ blocks })} />
+              <section className="ed-section" aria-label="Email design">
+                <h3 className="ea-h3">Email design</h3>
+                <p className="ed-muted">Design the email in the visual builder: drag blocks, sections, tables and your own HTML into place, and see how it looks in each mail app.</p>
+                <p className="ed-muted">{draft.blocks.length === 0 ? 'No design yet.' : `${draft.blocks.length} blocks: ${draft.blocks.slice(0, 6).map((b) => AUTO_LABELS[b.type] ?? b.type).join(', ')}${draft.blocks.length > 6 ? '...' : ''}.`}</p>
+                <div className="ed-actions">
+                  <button type="button" className="ed-button ed-button--primary" disabled={busy || !draft.name.trim() || !draft.subject.trim()} onClick={() => onSave(draft, true)}>Open the email builder</button>
+                  {(!draft.name.trim() || !draft.subject.trim()) && <span className="ed-muted">Add a name and subject line first. It saves, then opens the builder.</span>}
+                </div>
               </section>
               <section className="ed-section" aria-label="Checks">
                 <h3 className="ea-h3">Checks ({warnings.length + issues.filter((i) => i.level === 'warn').length})</h3>
