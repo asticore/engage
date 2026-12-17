@@ -138,3 +138,4 @@ Built 14 and 15 Dec 2026 (PRs 952, 958 and the follow-up PR); details in `remain
 - [ ] Live check fixes found in the Task 61 live checks go here.
 
 - [ ] Settings embed follow-ups (16 Dec 2026 review): put Settings screens (Theming, Roles, Interface languages) back into the Ctrl+K palette from SETTINGS_PAGES, make Interface languages and Suppression list search work when embedded (they are links for now), drop the duplicate Google connect UI, decide Design > Portal look vs Theme overlap (customFonts).
+- [ ] Embed the last settings link screens (17 Dec 2026): make the search and paging screens (Translations, Options pages, Suppression list, Interface languages, Activity log, Security audit, More sign-in providers) keep their query inside a tab, then embed them; embed collection lists (Redirects, Tracking events, Email log, Users, Audit log, Error log) and the Shop switches and Ads settings globals.
