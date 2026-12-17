@@ -5,18 +5,17 @@ import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
 import { lintEmail, type EmailBrand } from '@/features/email/design'
 import type { EmailBlock } from '@/features/email/design/types'
 import {
-  AUTO_LABELS, blankHtml, blankSection, blankTable, coreBlocks, duplicateBlock, getAt, insertBlock, moveBlock, nudgeBlock, removeBlock, renderAutoEmail, renderAutoRows, updateBlock,
-  type AutoBlock, type Path, type SectionBlock, type TableBlock, type HtmlBlock,
+  AUTO_LABELS, COLUMN_PRESETS, blankColumns, blankHtml, blankSection, blankTable, childLists, coreBlocks, duplicateBlock, getAt, insertBlock, moveBlock, nudgeBlock, removeBlock, renderAutoEmail, renderAutoRows, resizeColumns, updateBlock, validateAutoBlocks,
+  type AutoBlock, type ColumnsBlock, type CoreBlock, type HtmlBlock, type Path, type SectionBlock, type Slot, type TableBlock,
 } from '@/features/emailAutomations/blocks'
 import { sanitizeEmailHtml } from '@/features/emailAutomations/sanitize'
-import { ESPS, toEsp, type EspId } from '@/features/emailAutomations/esp'
 import { CLIENTS, SAMPLE_VALUES, clientById, clientPreviewHtml, clientReport, htmlKb, type ClientId } from '@/features/emailAutomations/clients'
 import { eventByKey, tagsInBlocks, type Automation } from '@/features/emailAutomations/model'
 import { BlockFields } from '../email-designer/BlockFields'
-import { ColumnsEditor } from '../email-designer/ColumnsEditor'
 import { ColorField, NumberField } from '../email-designer/fieldControls'
 import { createBlock } from '../email-designer/designerModel'
 import { emptyHistory, recordEdit, redo, undo, type History } from '../email-designer/designerHistory'
+import { MailChrome } from './MailChrome'
 import '../email-designer.css'
 import '../email-automations.css'
 import '../email-builder.css'
@@ -24,26 +23,45 @@ import '../email-builder.css'
 type Props = { item: Automation; brand: EmailBrand }
 type Drag = { kind: 'new'; make: () => AutoBlock } | { kind: 'move'; path: Path } | null
 
+const core = (type: Parameters<typeof createBlock>[0]): AutoBlock => createBlock(type) as CoreBlock
+const TOP: Slot = { owner: null, slot: 0 }
+
 const PALETTE: Array<{ group: string; items: Array<{ label: string; hint: string; make: () => AutoBlock }> }> = [
   { group: 'Content', items: [
-    { label: 'Heading', hint: 'A large title', make: () => createBlock('heading') },
-    { label: 'Paragraph', hint: 'Text with bold and links', make: () => createBlock('text') },
-    { label: 'Button', hint: 'A link as a button', make: () => createBlock('button') },
-    { label: 'Image', hint: 'A picture from a web address', make: () => createBlock('image') },
-    { label: 'Social links', hint: 'Links to your pages', make: () => createBlock('social') },
+    { label: 'Heading', hint: 'A large title', make: () => core('heading') },
+    { label: 'Paragraph', hint: 'Text with bold and links', make: () => core('text') },
+    { label: 'Button', hint: 'A link as a button', make: () => core('button') },
+    { label: 'Image', hint: 'A picture from a web address', make: () => core('image') },
+    { label: 'Social links', hint: 'Links to your pages', make: () => core('social') },
   ] },
   { group: 'Layout', items: [
     { label: 'Section', hint: 'A coloured box that holds other blocks', make: blankSection },
-    { label: 'Two columns', hint: 'Side by side, stacked on phones', make: () => createBlock('columns2') },
+    { label: 'Columns', hint: 'Two to six columns that hold any blocks, stacked on phones', make: () => blankColumns(2) },
     { label: 'Table', hint: 'Rows and columns, such as an order summary', make: blankTable },
-    { label: 'Line', hint: 'A thin divider', make: () => createBlock('divider') },
-    { label: 'Space', hint: 'Empty height', make: () => createBlock('spacer') },
-    { label: 'Small print', hint: 'Grey footer text', make: () => createBlock('footerNote') },
+    { label: 'Line', hint: 'A thin divider', make: () => core('divider') },
+    { label: 'Space', hint: 'Empty height', make: () => core('spacer') },
+    { label: 'Small print', hint: 'Grey footer text', make: () => core('footerNote') },
   ] },
   { group: 'Advanced', items: [{ label: 'Code (HTML)', hint: 'Your own HTML, cleaned for email', make: blankHtml }] },
 ]
 
 const same = (a: Path | null, b: Path): boolean => a !== null && a.length === b.length && a.every((n, i) => n === b[i])
+const pathIn = (where: Slot, index: number): Path => (where.owner ? [...where.owner, where.slot, index] : [index])
+const zoneId = (where: Slot, index: number): string => `${where.owner ? where.owner.join('.') : 'top'}:${where.slot}:${index}`
+const listAt = (blocks: AutoBlock[], where: Slot): AutoBlock[] => {
+  if (!where.owner) return blocks
+  const owner = getAt(blocks, where.owner)
+  return (owner ? childLists(owner)[where.slot] : undefined) ?? []
+}
+
+function download(name: string, text: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  URL.revokeObjectURL(url)
+}
 
 /** A block as it will look, drawn from the same renderer the email uses. */
 function Preview({ block, brand }: { block: AutoBlock; brand: EmailBrand }) {
@@ -61,10 +79,10 @@ export function EmailBuilderClient({ item, brand }: Props) {
   const [mode, setMode] = useState<'design' | 'preview'>('design')
   const [clientId, setClientId] = useState<ClientId>('gmail')
   const [dark, setDark] = useState(false)
-  const [panel, setPanel] = useState<'edit' | 'checks' | 'export'>('edit')
+  const [left, setLeft] = useState<'blocks' | 'checks' | 'html'>('blocks')
+  const [pasted, setPasted] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
-  const [esp, setEsp] = useState<EspId>('mailchimp')
   const drag = useRef<Drag>(null)
   const lastField = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
   const event = eventByKey(item.event)
@@ -83,39 +101,39 @@ export function EmailBuilderClient({ item, brand }: Props) {
     setSelected(null)
   }
 
-  const drop = (container: number | null, index: number) => {
+  const drop = (where: Slot, index: number) => {
     const d = drag.current
     drag.current = null
     setOver(null)
     if (!d) return
     if (d.kind === 'new') {
-      const block = d.make()
-      const next = insertBlock(blocks, container, index, block)
-      if (next === blocks) return setNotice({ tone: 'error', text: 'Sections cannot hold sections or columns.' })
+      const next = insertBlock(blocks, where, index, d.make())
+      if (next === blocks) return setNotice({ tone: 'error', text: 'Blocks can only be nested three levels deep.' })
       edit(next)
-      setSelected(container === null ? [Math.min(index, blocks.length)] : [container, Math.min(index, (blocks[container] as SectionBlock).children.length)])
+      setSelected(pathIn(where, Math.min(index, listAt(blocks, where).length)))
     } else {
-      const next = moveBlock(blocks, d.path, container, index)
-      if (next === blocks) return
+      const next = moveBlock(blocks, d.path, where, index)
+      if (next === blocks) return setNotice({ tone: 'error', text: 'A block cannot go inside itself, or past three levels deep.' })
       edit(next)
       setSelected(null)
     }
   }
   const addEnd = (make: () => AutoBlock) => {
-    const next = insertBlock(blocks, null, blocks.length, make())
+    const next = insertBlock(blocks, TOP, blocks.length, make())
+    if (next === blocks) return
     edit(next)
     setSelected([next.length - 1])
   }
 
-  const zone = (container: number | null, index: number, tall?: boolean) => {
-    const id = `${container ?? 'top'}-${index}`
+  const zone = (where: Slot, index: number, tall?: boolean) => {
+    const id = zoneId(where, index)
     return (
       <div
         key={`zone-${id}`}
         className={`eb-zone${over === id ? ' eb-zone--over' : ''}${tall ? ' eb-zone--tall' : ''}`}
-        onDragOver={(e) => { e.preventDefault(); if (over !== id) setOver(id) }}
+        onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); if (over !== id) setOver(id) }}
         onDragLeave={() => setOver((o) => (o === id ? null : o))}
-        onDrop={(e) => { e.preventDefault(); e.stopPropagation(); drop(container, index) }}
+        onDrop={(e) => { e.preventDefault(); e.stopPropagation(); drop(where, index) }}
         aria-label="Drop a block here"
       >
         {tall && <span>Drag a block here</span>}
@@ -125,21 +143,45 @@ export function EmailBuilderClient({ item, brand }: Props) {
 
   const frame = (block: AutoBlock, path: Path, children?: React.ReactNode) => (
     <div
-      key={path.join('.')}
+      key={`block-${path.join('.')}`}
       className={`eb-block${same(selected, path) ? ' eb-block--on' : ''}`}
       draggable
       onDragStart={(e) => { e.stopPropagation(); drag.current = { kind: 'move', path }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'block') }}
       onDragEnd={() => { drag.current = null; setOver(null) }}
-      onClick={(e) => { e.stopPropagation(); setSelected(path); setPanel('edit') }}
+      onClick={(e) => { e.stopPropagation(); setSelected(path) }}
     >
       <span className="eb-block__tag">{AUTO_LABELS[block.type] ?? block.type}</span>
       {children ?? <Preview block={block} brand={brand} />}
     </div>
   )
 
+  /** One list of blocks with a drop zone before, between and after them. Nested lists call this again. */
+  const list = (items: AutoBlock[], where: Slot): React.ReactNode[] => {
+    const out: React.ReactNode[] = [zone(where, 0, items.length === 0)]
+    items.forEach((block, i) => {
+      const path = pathIn(where, i)
+      let inner: React.ReactNode
+      if (block.type === 'section') {
+        inner = <div className="eb-section" style={{ background: block.background || undefined, padding: block.padding }}>{list(block.children, { owner: path, slot: 0 })}</div>
+      } else if (block.type === 'columns') {
+        inner = (
+          <div className="eb-cols">
+            {block.cells.map((cell, c) => (
+              <div key={c} className="eb-col" style={{ flex: `${block.widths[c] ?? 1} 1 0` }}>{list(cell, { owner: path, slot: c })}</div>
+            ))}
+          </div>
+        )
+      }
+      out.push(frame(block, path, inner))
+      out.push(zone(where, i + 1))
+    })
+    return out
+  }
+
   const html = useMemo(() => renderAutoEmail(blocks, brand, { preheader: item.subject, title: item.subject, vars: SAMPLE_VALUES }), [blocks, brand, item.subject])
   const warnings = useMemo(() => lintEmail(coreBlocks(blocks), { brand }), [blocks, brand])
   const issues = useMemo(() => clientReport(blocks, html), [blocks, html])
+  const warnCount = warnings.length + issues.filter((i) => i.level === 'warn').length
   const tags = event?.tags ?? []
   const unknown = [...new Set(tagsInBlocks(blocks))].filter((t) => !tags.includes(t))
   const client = clientById(clientId)
@@ -168,7 +210,31 @@ export function EmailBuilderClient({ item, brand }: Props) {
     }
   }
 
-  const exported = useMemo(() => toEsp(html, esp), [html, esp])
+  const copy = (text: string, what: string) => navigator.clipboard.writeText(text).then(() => setNotice({ tone: 'ok', text: `${what} copied.` }), () => setNotice({ tone: 'error', text: 'Copy failed. Select the text and copy it yourself.' }))
+  const fileName = item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'email'
+
+  /** Pasted or uploaded HTML becomes one cleaned Code block at the end. Pasted design JSON replaces the design. */
+  const importText = (text: string) => {
+    const value = text.trim()
+    if (!value) return setNotice({ tone: 'error', text: 'Paste some HTML first, or choose a file.' })
+    if (value.startsWith('[')) {
+      let parsed: unknown
+      try { parsed = JSON.parse(value) } catch { return setNotice({ tone: 'error', text: 'That is not valid design data.' }) }
+      const result = validateAutoBlocks(parsed)
+      if (!result.ok) return setNotice({ tone: 'error', text: result.error })
+      edit(result.blocks)
+      setSelected(null)
+      setPasted('')
+      return setNotice({ tone: 'ok', text: 'Design imported.' })
+    }
+    const cleaned = sanitizeEmailHtml(value.length > 20000 ? value.slice(0, 20000) : value)
+    const next = insertBlock(blocks, TOP, blocks.length, { type: 'html', html: cleaned.html })
+    if (next === blocks) return setNotice({ tone: 'error', text: 'Too many blocks to add more.' })
+    edit(next)
+    setSelected([next.length - 1])
+    setPasted('')
+    setNotice({ tone: 'ok', text: cleaned.removed.length > 0 ? `HTML added as a Code block. Removed: ${cleaned.removed.join('; ')}.` : 'HTML added as a Code block.' })
+  }
 
   const inspector = () => {
     if (!sel || !selected) return <p className="ed-muted">Click a block in the email to edit it, or drag one in from the left.</p>
@@ -182,10 +248,18 @@ export function EmailBuilderClient({ item, brand }: Props) {
           <button type="button" className="ed-button ed-button--quiet" onClick={() => edit(duplicateBlock(blocks, selected))}>Duplicate</button>
           <button type="button" className="ed-button ed-button--danger" onClick={() => { edit(removeBlock(blocks, selected)); setSelected(null) }}>Delete</button>
         </div>
-        {sel.type === 'section' ? <SectionFields block={sel} onChange={set} /> : sel.type === 'table' ? <TableFields block={sel} onChange={set} /> : sel.type === 'html' ? <HtmlFields block={sel} onChange={set} /> : sel.type === 'columns2' ? <ColumnsEditor block={sel} onChange={(n) => set(n as AutoBlock)} /> : <BlockFields block={sel as EmailBlock} onChange={(n) => set(n as AutoBlock)} />}
+        {sel.type === 'section' ? <SectionFields block={sel} onChange={set} />
+          : sel.type === 'columns' ? <ColumnsFields block={sel} onChange={set} />
+          : sel.type === 'table' ? <TableFields block={sel} onChange={set} />
+          : sel.type === 'html' ? <HtmlFields block={sel} onChange={set} />
+          : <BlockFields block={sel as EmailBlock} onChange={(n) => set(n as AutoBlock)} />}
       </div>
     )
   }
+
+  const tabButton = (key: typeof left, label: string) => (
+    <button key={key} type="button" role="tab" aria-selected={left === key} className={`ed-button ed-button--quiet${left === key ? ' eb-tab--on' : ''}`} onClick={() => setLeft(key)}>{label}</button>
+  )
 
   return (
     <div
@@ -200,7 +274,7 @@ export function EmailBuilderClient({ item, brand }: Props) {
     >
       <header className="eb-top">
         <div>
-          <a className="ea-link" href={adminHref('/settings/marketing#email-designer')}>Back to Automated emails</a>
+          <a className="ea-link" href={adminHref('/settings/marketing#email-designer')}>Back to Emails &amp; SMS</a>
           <h2 className="ed-title">{item.name}</h2>
           <p className="ed-muted">Subject: {item.subject}</p>
         </div>
@@ -217,8 +291,13 @@ export function EmailBuilderClient({ item, brand }: Props) {
       {notice && <p className={`ed-notice ed-notice--${notice.tone}`} role="status">{notice.text}</p>}
 
       <div className="eb-layout">
-        <aside className="eb-palette" aria-label="Blocks">
-          {PALETTE.map((g) => (
+        <aside className="eb-palette" aria-label="Content">
+          <div className="eb-tabs" role="tablist" aria-label="Left panel">
+            {tabButton('blocks', 'Blocks')}
+            {tabButton('checks', `Checks (${warnCount})`)}
+            {tabButton('html', 'HTML')}
+          </div>
+          {left === 'blocks' && PALETTE.map((g) => (
             <div key={g.group}>
               <h3 className="eb-group">{g.group}</h3>
               <div className="eb-tiles">
@@ -231,6 +310,36 @@ export function EmailBuilderClient({ item, brand }: Props) {
               </div>
             </div>
           ))}
+          {left === 'checks' && (
+            <div>
+              {warnCount === 0 && <p className="ed-muted">No problems found.</p>}
+              <ul className="ed-checks">
+                {warnings.map((w) => <li key={w.message}>{w.message}</li>)}
+                {issues.map((i) => <li key={`${i.clientId}-${i.message}`} className={i.level === 'warn' ? 'ea-warn' : undefined}><strong>{clientById(i.clientId).label}:</strong> {i.message}</li>)}
+              </ul>
+            </div>
+          )}
+          {left === 'html' && (
+            <div className="eb-sub">
+              <h3 className="eb-group">Export</h3>
+              <p className="ed-muted">The finished email as plain HTML, with sample values filled in for the tags.</p>
+              <div className="ed-actions">
+                <button type="button" className="ed-button ed-button--quiet" onClick={() => copy(html, 'HTML')}>Copy HTML</button>
+                <button type="button" className="ed-button ed-button--quiet" onClick={() => download(`${fileName}.html`, html, 'text/html')}>Download .html</button>
+                <button type="button" className="ed-button ed-button--quiet" onClick={() => download(`${fileName}.json`, JSON.stringify(blocks, null, 2), 'application/json')}>Download design</button>
+              </div>
+              <h3 className="eb-group">Import</h3>
+              <p className="ed-muted">Paste HTML, or choose a .html file. It is cleaned and added as a Code block. Design data from Download design replaces the design.</p>
+              <textarea className="ed-input ed-input--long eb-code" aria-label="HTML to import" value={pasted} onChange={(e) => setPasted(e.target.value)} spellCheck={false} />
+              <div className="ed-actions">
+                <button type="button" className="ed-button ed-button--primary" onClick={() => importText(pasted)}>Import</button>
+                <label className="ed-button ed-button--quiet eb-file">
+                  Choose file
+                  <input type="file" accept=".html,.htm,.json,text/html,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) f.text().then((t) => importText(t), () => setNotice({ tone: 'error', text: 'That file could not be read.' })) }} />
+                </label>
+              </div>
+            </div>
+          )}
         </aside>
 
         <main className="eb-main">
@@ -238,27 +347,7 @@ export function EmailBuilderClient({ item, brand }: Props) {
             <div className="eb-stage" style={{ background: brand.background }} onClick={() => setSelected(null)}>
               <div className="eb-sheet" style={{ background: brand.contentBackground }}>
                 {brand.logoUrl && <div className="eb-logo"><img src={brand.logoUrl} alt="" width={brand.logoWidth} /></div>}
-                {blocks.length === 0 && zone(null, 0, true)}
-                {blocks.length > 0 && zone(null, 0)}
-                {blocks.map((block, i) => (
-                  <React.Fragment key={i}>
-                    {block.type === 'section'
-                      ? frame(block, [i], (
-                        <div className="eb-section" style={{ background: block.background || undefined, padding: block.padding }}>
-                          {block.children.length === 0 && zone(i, 0, true)}
-                          {block.children.length > 0 && zone(i, 0)}
-                          {block.children.map((child, j) => (
-                            <React.Fragment key={j}>
-                              {frame(child, [i, j])}
-                              {zone(i, j + 1)}
-                            </React.Fragment>
-                          ))}
-                        </div>
-                      ))
-                      : frame(block, [i])}
-                    {zone(null, i + 1)}
-                  </React.Fragment>
-                ))}
+                {list(blocks, TOP)}
               </div>
             </div>
           ) : (
@@ -273,49 +362,22 @@ export function EmailBuilderClient({ item, brand }: Props) {
                   <button type="button" className="ed-button ed-button--quiet" aria-pressed={dark} onClick={() => setDark(true)}>Dark</button>
                 </div>
               </div>
-              <div className={`ed-preview__frame ed-preview__frame--${client.device === 'phone' ? 'mobile' : 'desktop'}`} style={{ width: client.width, maxWidth: '100%', margin: '0 auto' }}>
-                <iframe title={`Preview in ${client.label}`} sandbox="" srcDoc={clientPreviewHtml(html, clientId, dark)} className="ed-preview__iframe eb-frame" />
-              </div>
-              <p className="ed-muted">An approximation of {client.label}, {htmlKb(html)} KB.</p>
+              <MailChrome client={client} subject={item.subject} preheader={item.subject} dark={dark} senderName="Your site">
+                <iframe title={`Preview in ${client.label}`} sandbox="" srcDoc={clientPreviewHtml(html, clientId, dark)} className="mc-frame" />
+              </MailChrome>
+              <p className="ed-muted">An approximation of {client.label}, {htmlKb(html)} KB. Real apps can differ a little.</p>
               <ul className="ed-checks">{client.gaps.map((g) => <li key={g}>{g}</li>)}{issues.filter((i) => i.clientId === clientId).map((i) => <li key={i.message} className={i.level === 'warn' ? 'ea-warn' : undefined}>{i.message}</li>)}</ul>
             </div>
           )}
         </main>
 
         <aside className="eb-side">
-          <div className="ed-segment" role="group" aria-label="Panel">
-            {(['edit', 'checks', 'export'] as const).map((p) => (
-              <button key={p} type="button" className="ed-button ed-button--quiet" aria-pressed={panel === p} onClick={() => setPanel(p)}>{p === 'edit' ? 'Edit' : p === 'checks' ? `Checks (${warnings.length + issues.filter((i) => i.level === 'warn').length})` : 'Export'}</button>
-            ))}
+          <div className="ed-tags">
+            <span className="ed-field__label">Merge tags</span>
+            {tags.map((t) => <button key={t} type="button" className="ed-tag ea-tag" onClick={() => insertTag(t)} title={`Adds {{${t}}} where you last typed. Example: ${SAMPLE_VALUES[t] ?? t}`}>{`{{${t}}}`}</button>)}
           </div>
-          {panel === 'edit' && (
-            <>
-              <div className="ed-tags">
-                <span className="ed-field__label">Merge tags</span>
-                {tags.map((t) => <button key={t} type="button" className="ed-tag ea-tag" onClick={() => insertTag(t)} title={`Adds {{${t}}} where you last typed. Example: ${SAMPLE_VALUES[t] ?? t}`}>{`{{${t}}}`}</button>)}
-              </div>
-              {unknown.length > 0 && <p className="ed-notice ed-notice--error">{unknown.map((t) => `{{${t}}}`).join(', ')} not available for this event.</p>}
-              {inspector()}
-            </>
-          )}
-          {panel === 'checks' && (
-            <div>
-              {warnings.length + issues.filter((i) => i.level === 'warn').length === 0 && <p className="ed-muted">No problems found.</p>}
-              <ul className="ed-checks">
-                {warnings.map((w) => <li key={w.message}>{w.message}</li>)}
-                {issues.map((i) => <li key={`${i.clientId}-${i.message}`} className={i.level === 'warn' ? 'ea-warn' : undefined}><strong>{clientById(i.clientId).label}:</strong> {i.message}</li>)}
-              </ul>
-            </div>
-          )}
-          {panel === 'export' && (
-            <div className="ed-section">
-              <p className="ed-muted">Copy the finished HTML into an email service. Merge tags are changed to that service&apos;s own, and its unsubscribe link is added.</p>
-              <div className="ed-segment">{ESPS.map((e) => <button key={e.id} type="button" className="ed-button ed-button--quiet" aria-pressed={esp === e.id} onClick={() => setEsp(e.id)}>{e.label}</button>)}</div>
-              <ul className="ed-checks">{ESPS.find((e) => e.id === esp)?.notes.map((n) => <li key={n}>{n}</li>)}{exported.unmapped.length > 0 && <li className="ea-warn">No match in {ESPS.find((e) => e.id === esp)?.label} for {exported.unmapped.map((t) => `{{${t}}}`).join(', ')}. Map them there.</li>}</ul>
-              <button type="button" className="ed-button ed-button--primary" onClick={() => navigator.clipboard.writeText(exported.html).then(() => setNotice({ tone: 'ok', text: 'HTML copied.' }), () => setNotice({ tone: 'error', text: 'Copy failed. Select the text below instead.' }))}>Copy HTML</button>
-              <textarea className="ed-input ed-input--long eb-code" readOnly value={exported.html} />
-            </div>
-          )}
+          {unknown.length > 0 && <p className="ed-notice ed-notice--error">{unknown.map((t) => `{{${t}}}`).join(', ')} not available for this event.</p>}
+          {inspector()}
         </aside>
       </div>
     </div>
@@ -328,7 +390,28 @@ function SectionFields({ block, onChange }: { block: SectionBlock; onChange: (b:
       <ColorField label="Background colour" value={block.background || '#ffffff'} onChange={(background) => onChange({ ...block, background })} hint="Outlook (Windows) shows the colour but not rounded corners." />
       <label className="ea-switch"><input type="checkbox" checked={block.background === ''} onChange={(e) => onChange({ ...block, background: e.target.checked ? '' : '#f7f7f7' })} /> <span>No background colour</span></label>
       <NumberField label="Padding (pixels)" value={block.padding} min={0} max={60} onChange={(padding) => onChange({ ...block, padding })} />
-      <p className="ed-muted">Drag blocks into the section. A section cannot hold another section or columns.</p>
+      <p className="ed-muted">Drag any blocks into the section, including columns and other sections.</p>
+    </>
+  )
+}
+
+function ColumnsFields({ block, onChange }: { block: ColumnsBlock; onChange: (b: AutoBlock) => void }) {
+  const n = block.cells.length
+  const presets = COLUMN_PRESETS[n] ?? []
+  return (
+    <>
+      <NumberField label="Number of columns" value={n} min={2} max={6} onChange={(count) => onChange(resizeColumns(block, count))} hint="Removing a column moves its blocks into the last one." />
+      {presets.length > 1 && (
+        <div>
+          <span className="ed-field__label">Widths</span>
+          <div className="ed-actions">
+            {presets.map((w) => (
+              <button key={w.join('-')} type="button" className="ed-button ed-button--quiet" aria-pressed={w.join() === block.widths.join()} onClick={() => onChange({ ...block, widths: w })}>{w.join(' / ')}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      <p className="ed-muted">Drag any blocks into each column. Phones show the columns one under the other.</p>
     </>
   )
 }

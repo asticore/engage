@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { AUTOMATION_EVENTS, blankAutomation, describeTiming, offsetMinutes, parseAutomation, parseAutomationList, smsLength } from '@/features/emailAutomations/model'
 import { CLIENTS, clientPreviewHtml, clientReport, fillSample, smsPreviewLines } from '@/features/emailAutomations/clients'
-import { renderEmailHtml } from '@/features/email/design'
-import { renderAutoEmail } from '@/features/emailAutomations/blocks'
+import { renderAutoEmail, type AutoBlock } from '@/features/emailAutomations/blocks'
 import { DEFAULT_EMAIL_BRAND } from '@/features/email/design/brand'
 import { comingSoonState } from '@/features/saas/availability'
 import { flowSentence } from '@/features/approval/flowSummary'
@@ -100,15 +99,15 @@ describe('Mail app compatibility', () => {
     expect(clientPreviewHtml(html, 'gmail', false)).not.toContain('#1d1d1f')
   })
   it('reports button, image and column limits per app', () => {
-    const blocks = [
-      { type: 'button' as const, label: 'View order', url: 'https://example.com', align: 'center' as const },
-      { type: 'image' as const, src: 'https://example.com/a.jpg', alt: '', width: 600 },
-      { type: 'columns2' as const, left: [] as never[], right: [] as never[] },
+    const blocks: AutoBlock[] = [
+      { type: 'button', label: 'View order', url: 'https://example.com', align: 'center' },
+      { type: 'image', src: 'https://example.com/a.jpg', alt: '', width: 600 },
+      { type: 'columns', widths: [50, 50], cells: [[], []] },
     ]
-    const issues = clientReport(blocks, renderEmailHtml(blocks, DEFAULT_EMAIL_BRAND))
+    const issues = clientReport(blocks, renderAutoEmail(blocks, DEFAULT_EMAIL_BRAND))
     expect(issues.some((i) => i.clientId === 'outlook-windows' && /square/.test(i.message))).toBe(true)
     expect(issues.some((i) => i.clientId === 'android-gmail' && i.level === 'warn')).toBe(true)
-    expect(issues.some((i) => i.clientId === 'outlook-windows' && /columns/.test(i.message))).toBe(true)
+    expect(issues.some((i) => i.clientId === 'outlook-windows' && /[Cc]olumns/.test(i.message))).toBe(true)
   })
 })
 

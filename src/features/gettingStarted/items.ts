@@ -82,7 +82,7 @@ export const GETTING_STARTED_ITEMS: GettingStartedItem[] = [
     category: 'Communication',
     title: 'Email provider',
     help: 'Configure your email service for forms and notifications.',
-    href: '/settings/marketing#email-text',
+    href: '/settings/marketing#email-designer',
   },
 
   // Shop

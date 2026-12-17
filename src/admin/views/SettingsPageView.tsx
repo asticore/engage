@@ -87,7 +87,7 @@ export async function SettingsPageView({ pageKey, searchParams }: { pageKey: str
         if (replaced.has(section.slug)) continue
         const global = globalsBySlug.get(section.slug)
         if (global) {
-          sections.push({ kind: 'global', slug: global.slug, label: section.title ?? global.label, fields: global.fields, doc: global.doc, onlyGroups: section.onlyGroups, excludeGroups: section.excludeGroups, description: section.description, split: Boolean(section.title) })
+          sections.push({ kind: 'global', slug: global.slug, label: section.title ?? global.label, fields: global.fields, doc: global.doc, onlyGroups: section.onlyGroups, excludeGroups: section.excludeGroups, description: section.description, split: Boolean(section.title), heading: section.heading })
           hasAccessToAnyGlobal = true
         }
       } else {

@@ -20,6 +20,8 @@ export interface GlobalSection extends SettingsSection {
   /** Section title and one-line description, when this part of a split global needs its own. */
   title?: string
   description?: string
+  /** A heading shown above this section (and the ones after it until the heading changes). */
+  heading?: string
 }
 
 export interface LinkSection extends SettingsSection {
@@ -35,6 +37,10 @@ export interface LinkSection extends SettingsSection {
   adminOnly?: boolean
   /** With `embed`: globals on the same tab that the embedded screen already covers, so they are not shown twice. */
   replaces?: string[]
+  /** With `embed`: the screen is shown directly in the tab, not folded inside a card. */
+  bare?: boolean
+  /** A heading shown above this section (and the ones after it until the heading changes). */
+  heading?: string
 }
 
 export type SettingsItem = GlobalSection | LinkSection
@@ -116,8 +122,7 @@ const LINKS: Record<string, LinkSection> = {
   "Product feeds": { kind: 'link', label: 'Product feeds', href: '/product-feeds', description: 'Feeds for Google, Meta, Pinterest and others, each with its own address, currency and price tier.', type: 'view', embed: true },
   "Pricing preview": { kind: 'link', label: 'Pricing preview', href: '/pricing-preview', description: 'See what a customer would pay for a cart, with the tiers and pricing rules that apply.', type: 'view', embed: true },
   "Email and text connections": { kind: 'link', label: 'Email and text connections', href: '/settings/system#integrations/integrations', description: 'Email and text providers are connected under System > Integrations. Keys are never shown here.', type: 'view', },
-  "Email designer": { kind: 'link', label: 'Email designer', href: '/email-designer', description: 'Lay out the look of emails: logo, colours, buttons and content blocks.', type: 'view', embed: true },
-  "Abandoned cart emails": { kind: 'link', label: 'Abandoned cart emails', href: '/shop-settings', description: 'Sent to shoppers who leave items in their cart. Their delays are set under Shop settings > Emails.', type: 'view', },
+    "Abandoned cart emails": { kind: 'link', label: 'Abandoned cart emails', href: '/shop-settings', description: 'Sent to shoppers who leave items in their cart. Their delays are set under Shop settings > Emails.', type: 'view', },
   "Notifications": { kind: 'link', label: 'Notifications', href: '/notifications', description: 'Send an email or push when an order is paid, a form is sent, a booking is made and more.', type: 'view', embed: true },
   "Email testing": { kind: 'link', label: 'Email testing', href: '/email-testing', description: 'Check the email connection, send test copies of each email and check the sending domain.', type: 'view', embed: true, adminOnly: true },
   "Suppression list": { kind: 'link', label: 'Suppression list', href: '/email-suppressions', description: 'Addresses that get no bulk or reminder email. Search the list and remove an address.', type: 'view' },
@@ -170,10 +175,10 @@ const LINKS: Record<string, LinkSection> = {
 }
 
 const g = (slug: string, part?: Omit<GlobalSection, 'kind' | 'slug'>): GlobalSection => ({ kind: 'global', slug, ...part })
-const l = (label: string): LinkSection => {
+const l = (label: string, extra?: Pick<LinkSection, 'bare' | 'heading'>): LinkSection => {
   const link = LINKS[label]
   if (!link) throw new Error(`Unknown settings link: ${label}`)
-  return link
+  return extra ? { ...link, ...extra } : link
 }
 
 export const SETTINGS_PAGES: SettingsPage[] = [
@@ -321,16 +326,19 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         sections: [l("Ads settings")],
       },
       {
-        key: 'email-text',
-        label: "Email and text",
-        description: "Sending settings, templates, schedule and notifications.",
-        sections: [l("Email and text connections"), g('email-settings'), g('email-templates'), g('email-schedule'), l("Abandoned cart emails"), l("Notifications")],
-      },
-      {
         key: 'email-designer',
-        label: "Email designer",
-        description: "Design the look of every email, and build emails and texts that send on an event, such as checkout or a booking.",
-        sections: [l("Automated emails"), l("Email designer"), g('email-brand')],
+        label: "Emails & SMS",
+        description: "Emails and texts that send on an event such as checkout or a booking, built in the email builder, plus the general email settings.",
+        sections: [
+          l("Automated emails", { bare: true }),
+          l("Email and text connections", { heading: 'General settings' }),
+          g('email-brand', { heading: 'General settings' }),
+          g('email-settings', { heading: 'General settings' }),
+          g('email-templates', { heading: 'General settings' }),
+          g('email-schedule', { heading: 'General settings' }),
+          l("Abandoned cart emails", { heading: 'General settings' }),
+          l("Notifications", { heading: 'General settings' }),
+        ],
       },
       {
         key: 'delivery',
@@ -438,7 +446,7 @@ export const LEGACY_SETTINGS_PATHS: Record<string, string> = {
   '/settings/tracking': '/settings/marketing#tracking',
   '/settings/content': '/settings/content-commerce#content',
   '/settings/commerce': '/settings/content-commerce#shop',
-  '/settings/communication': '/settings/marketing#email-text',
+  '/settings/communication': '/settings/marketing#email-designer',
   '/settings/speed': '/settings/site#speed',
   '/settings/data-system': '/settings/system#health',
 }

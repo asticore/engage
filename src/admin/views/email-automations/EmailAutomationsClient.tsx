@@ -1,9 +1,9 @@
 'use client'
 
-import React, { useMemo, useRef, useState } from 'react'
-import { lintEmail, type EmailBrand } from '@/features/email/design'
+import React, { useRef, useState } from 'react'
+import { type EmailBrand } from '@/features/email/design'
 import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
-import { coreBlocks, renderAutoEmail, AUTO_LABELS } from '@/features/emailAutomations/blocks'
+import { AUTO_LABELS } from '@/features/emailAutomations/blocks'
 import {
   AUTOMATION_EVENTS,
   MAX_OFFSET,
@@ -21,7 +21,7 @@ import {
   type OffsetDirection,
   type OffsetUnit,
 } from '@/features/emailAutomations/model'
-import { CLIENTS, SAMPLE_VALUES, clientById, clientPreviewHtml, clientReport, fillSample, htmlKb, smsPreviewLines, type ClientId } from '@/features/emailAutomations/clients'
+import { SAMPLE_VALUES, fillSample, smsPreviewLines } from '@/features/emailAutomations/clients'
 import '../email-designer.css'
 import '../email-automations.css'
 
@@ -147,8 +147,6 @@ type EditorProps = { value: Automation; isNew: boolean; brand: EmailBrand; smsCo
 function Editor({ value, isNew, brand, smsConnected, busy, notice, onCancel, onSave }: EditorProps) {
   const [draft, setDraft] = useState<Automation>(value)
   const [saved] = useState<Automation>(value)
-  const [clientId, setClientId] = useState<ClientId>('gmail')
-  const [dark, setDark] = useState(false)
   const [phoneStyle, setPhoneStyle] = useState<'ios' | 'android'>('ios')
   const lastField = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
   const patch = (next: Partial<Automation>) => setDraft((current) => ({ ...current, ...next }))
@@ -156,11 +154,6 @@ function Editor({ value, isNew, brand, smsConnected, busy, notice, onCancel, onS
   const dirty = !same(draft, saved)
   const tags = event?.tags ?? []
 
-  const html = useMemo(() => (draft.channel === 'email' ? renderAutoEmail(draft.blocks, brand, { preheader: fillSample(draft.subject, SAMPLE_VALUES), title: draft.subject, vars: SAMPLE_VALUES }) : ''), [draft.channel, draft.blocks, draft.subject, brand])
-  const preview = useMemo(() => clientPreviewHtml(html, clientId, dark), [html, clientId, dark])
-  const warnings = useMemo(() => (draft.channel === 'email' ? lintEmail(coreBlocks(draft.blocks), { brand }) : []), [draft.channel, draft.blocks, brand])
-  const issues = useMemo(() => (draft.channel === 'email' ? clientReport(draft.blocks, html) : []), [draft.channel, draft.blocks, html])
-  const client = clientById(clientId)
   const sms = smsLength(draft.sms)
   const used = draft.channel === 'email' ? tagsInBlocks(draft.blocks).concat(tagsIn(draft.subject)) : tagsIn(draft.sms)
   const unknown = [...new Set(used)].filter((tag) => !tags.includes(tag))
@@ -266,15 +259,6 @@ function Editor({ value, isNew, brand, smsConnected, busy, notice, onCancel, onS
                   {(!draft.name.trim() || !draft.subject.trim()) && <span className="ed-muted">Add a name and subject line first. It saves, then opens the builder.</span>}
                 </div>
               </section>
-              <section className="ed-section" aria-label="Checks">
-                <h3 className="ea-h3">Checks ({warnings.length + issues.filter((i) => i.level === 'warn').length})</h3>
-                {warnings.length === 0 && issues.filter((i) => i.level === 'warn').length === 0 ? <p className="ed-muted">No problems found.</p> : (
-                  <ul className="ed-checks">
-                    {warnings.map((w) => <li key={`${w.code}-${w.message}`}>{w.message}</li>)}
-                    {issues.filter((i) => i.level === 'warn').map((i) => <li key={`${i.clientId}-${i.message}`}><strong>{clientById(i.clientId).label}:</strong> {i.message}</li>)}
-                  </ul>
-                )}
-              </section>
             </>
           ) : (
             <section className="ed-section" aria-label="Text message">
@@ -296,30 +280,7 @@ function Editor({ value, isNew, brand, smsConnected, busy, notice, onCancel, onS
         </div>
 
         <aside className="ed-side">
-          {draft.channel === 'email' ? (
-            <div className="ed-preview">
-              <div className="ed-preview__toolbar" role="group" aria-label="Preview options">
-                <label className="ed-field">
-                  <span className="ed-field__label">Preview in</span>
-                  <select className="ed-input" value={clientId} onChange={(e) => setClientId(e.target.value as ClientId)}>
-                    {CLIENTS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-                  </select>
-                </label>
-                <div className="ed-segment">
-                  <button type="button" className="ed-button ed-button--quiet" aria-pressed={!dark} onClick={() => setDark(false)}>Light</button>
-                  <button type="button" className="ed-button ed-button--quiet" aria-pressed={dark} onClick={() => setDark(true)}>Dark</button>
-                </div>
-              </div>
-              <div className={`ed-preview__frame ed-preview__frame--${client.device === 'phone' ? 'mobile' : 'desktop'}`} style={{ width: client.width, maxWidth: '100%' }}>
-                <iframe title={`Email preview in ${client.label}`} sandbox="" srcDoc={preview} className="ed-preview__iframe" />
-              </div>
-              <p className="ed-muted">An approximation of {client.label}, {htmlKb(html)} KB. Real apps can differ a little.</p>
-              <ul className="ed-checks ea-gaps">
-                {client.gaps.map((g) => <li key={g}>{g}</li>)}
-                {issues.filter((i) => i.clientId === clientId).map((i) => <li key={i.message} className={i.level === 'warn' ? 'ea-warn' : undefined}>{i.message}</li>)}
-              </ul>
-            </div>
-          ) : (
+          {draft.channel === 'sms' && (
             <div className="ed-preview">
               <div className="ed-segment" role="group" aria-label="Phone style">
                 <button type="button" className="ed-button ed-button--quiet" aria-pressed={phoneStyle === 'ios'} onClick={() => setPhoneStyle('ios')}>iPhone</button>
