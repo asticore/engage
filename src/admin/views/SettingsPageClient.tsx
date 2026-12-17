@@ -31,6 +31,7 @@ export type SettingsPageSection =
       description?: string
       /** True when the global is split across tabs: its forms remount after a save so each one holds the saved values. */
       split?: boolean
+      heading?: string
     }
   | (LinkSection & { node?: React.ReactNode })
 
@@ -368,10 +369,14 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                 )}
                 {tab.topCard === 'tracking-tags' && <TrackingDestinations destinations={trackingContext?.destinations ?? []} />}
 
-                {tab.sections.map((section) => {
+                {tab.sections.map((section, sectionIndex) => {
+                  const heading = (section as { heading?: string }).heading
+                  const previousHeading = sectionIndex > 0 ? (tab.sections[sectionIndex - 1] as { heading?: string }).heading : undefined
+                  const renderOne = (): React.ReactNode => {
                   if (section.kind === 'link' && 'node' in section && section.node) {
                     const embedId = sectionId(tab.key, embedKey(section.label))
                     const embedOpen = openSections.has(embedId)
+                    if (section.bare) return <div key={embedId} id={embedId} className="settings-embed settings-embed--bare">{section.node}</div>
                     return (
                       <section key={embedId} id={embedId} className={`settings-card${embedOpen ? ' settings-card--open' : ''}`}>
                         <h2 className="settings-card__heading">
@@ -409,6 +414,13 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                         <EditForm key={splitSlugs.has(section.slug) ? `${section.slug}:${String(section.doc?.updatedAt ?? '')}` : section.slug} doc={section.doc} fields={section.fields} globalSlug={section.slug} onlyGroups={section.onlyGroups} excludeGroups={section.excludeGroups} hideCollapseBar resetSectionTitle={sectionLabel} />
                       </div>
                     </section>
+                  )
+                  }
+                  return (
+                    <React.Fragment key={section.kind === 'global' ? `g:${section.slug}:${sectionIndex}` : `l:${section.label}`}>
+                      {heading && heading !== previousHeading && <h2 className="settings-group-heading">{heading}</h2>}
+                      {renderOne()}
+                    </React.Fragment>
                   )
                 })}
 

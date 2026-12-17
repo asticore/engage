@@ -45,7 +45,7 @@ export function clientReport(blocks: AutoBlock[], html: string): ClientIssue[] {
 
   if (htmlKb(html) > 100) issues.push({ clientId: 'gmail', level: 'warn', message: `This email is about ${Math.round(htmlKb(html))} KB. Gmail cuts it off at about 100 KB and hides the end, including the footer and the unsubscribe link.` })
   if (has('button')) issues.push({ clientId: 'outlook-windows', level: 'info', message: 'Buttons show with square corners.' })
-  if (has('columns2')) issues.push({ clientId: 'outlook-windows', level: 'warn', message: 'The two columns stay side by side. Keep each column short.' })
+  if (has('columns')) issues.push({ clientId: 'outlook-windows', level: 'warn', message: 'Columns stay side by side here and do not stack. Keep each column short, and use no more than 3.' })
   if (has('image')) {
     issues.push({ clientId: 'outlook-windows', level: 'info', message: 'Images are shown at their set width, never scaled down. Keep images 600 pixels wide or less.' })
     issues.push({ clientId: 'android-gmail', level: 'info', message: 'Images stay hidden until the reader allows them, so the description shows first.' })

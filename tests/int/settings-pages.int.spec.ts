@@ -66,7 +66,7 @@ describe('Settings Pages Configuration', () => {
 
     it('Design page holds the theme, cookie banner and design locks', () => {
       expect(keys('design')).toEqual(['theme', 'portal', 'cookie-banner', 'effects', 'design-locks'])
-      expect(sectionsOf('marketing')).toContainEqual({ kind: 'global', slug: 'email-brand' })
+      expect(sectionsOf('marketing')).toContainEqual(expect.objectContaining({ kind: 'global', slug: 'email-brand' }))
     })
 
     it('Content and commerce page tabs and sections', () => {
@@ -77,9 +77,9 @@ describe('Settings Pages Configuration', () => {
     })
 
     it('Marketing page tabs, sections and links', () => {
-      expect(keys('marketing')).toEqual(['seo', 'tracking', 'ads', 'email-text', 'email-designer', 'delivery'])
+      expect(keys('marketing')).toEqual(['seo', 'tracking', 'ads', 'email-designer', 'delivery'])
       for (const slug of ['seo-settings', 'email-settings', 'email-templates', 'email-schedule']) {
-        expect(sectionsOf('marketing')).toContainEqual({ kind: 'global', slug })
+        expect(sectionsOf('marketing')).toContainEqual(expect.objectContaining({ kind: 'global', slug }))
       }
       const hrefs = sectionsOf('marketing').filter((s) => s.kind === 'link').map((s) => (s as { href: string }).href)
       expect(hrefs).toContain('/settings/system#integrations/integrations')

@@ -1,7 +1,7 @@
 import { cleanColor, isHexColor, type EmailBrand, fontCss } from '@/features/email/design/brand'
-import { escapeHtml, inlineToHtml } from '@/features/email/design/inline'
+import { inlineToHtml } from '@/features/email/design/inline'
 import { renderInner, renderRows, type RenderContext } from '@/features/email/design/renderBlocks'
-import type { ColumnBlock, EmailBlock } from '@/features/email/design/types'
+import type { EmailBlock } from '@/features/email/design/types'
 import { renderEmailDocument, type RenderEmailOptions } from '@/features/email/design/render'
 import { validateEmailBlocks } from '@/features/email/design/validate'
 import { fillPlain } from '@/features/email/design/inline'
@@ -17,19 +17,29 @@ import { fillCleanHtml, sanitizeEmailHtml } from './sanitize'
 
 export type TableBlock = { type: 'table'; header: boolean; borderColor: string; headerBackground: string; rows: string[][] }
 export type HtmlBlock = { type: 'html'; html: string }
-/** What a Section can hold. Sections do not nest and have no columns inside. */
-export type SectionChild = Exclude<EmailBlock, { type: 'columns2' }> | TableBlock | HtmlBlock
-export type SectionBlock = { type: 'section'; background: string; padding: number; children: SectionChild[] }
-export type AutoBlock = EmailBlock | TableBlock | HtmlBlock | SectionBlock
+export type CoreBlock = Exclude<EmailBlock, { type: 'columns2' }>
+/** A coloured, padded box that holds other blocks. */
+export type SectionBlock = { type: 'section'; background: string; padding: number; children: AutoBlock[] }
+/** 2 to 6 columns side by side (stacked on phones). Each column holds any blocks. `widths` are percentages that add up to 100. */
+export type ColumnsBlock = { type: 'columns'; widths: number[]; cells: AutoBlock[][] }
+export type AutoBlock = CoreBlock | TableBlock | HtmlBlock | SectionBlock | ColumnsBlock
 
-export const AUTO_LIMITS = { maxBlocks: 60, maxChildren: 30, maxRows: 12, maxCols: 6, maxCell: 500, maxHtml: 20_000 } as const
-
-const NEW_TYPES = ['section', 'table', 'html'] as const
-export const isNewType = (type: string): boolean => (NEW_TYPES as readonly string[]).includes(type)
+export const AUTO_LIMITS = { maxBlocks: 60, maxNodes: 250, maxDepth: 3, maxCols: 6, maxRows: 12, maxTableCols: 6, maxCell: 500, maxHtml: 20_000 } as const
 
 export const blankTable = (): TableBlock => ({ type: 'table', header: true, borderColor: '#dddddd', headerBackground: '#f4f4f4', rows: [['Item', 'Details'], ['', ''], ['', '']] })
-export const blankSection = (): SectionBlock => ({ type: 'section', background: '#f7f7f7', padding: 16, children: [{ type: 'text', text: 'Write here.', align: 'left' }] })
+export const blankSection = (): SectionBlock => ({ type: 'section', background: '#f7f7f7', padding: 16, children: [] })
 export const blankHtml = (): HtmlBlock => ({ type: 'html', html: '<p style="margin:0;">Paste HTML here.</p>' })
+
+/** Width presets for a number of columns, as percentages. */
+export const COLUMN_PRESETS: Record<number, number[][]> = {
+  2: [[50, 50], [33, 67], [67, 33], [25, 75], [75, 25]],
+  3: [[33, 34, 33], [25, 50, 25], [50, 25, 25], [25, 25, 50]],
+  4: [[25, 25, 25, 25]],
+  5: [[20, 20, 20, 20, 20]],
+  6: [[17, 17, 17, 17, 16, 16]],
+}
+export const evenWidths = (n: number): number[] => COLUMN_PRESETS[n]?.[0] ?? Array.from({ length: n }, () => Math.floor(100 / n))
+export const blankColumns = (n = 2): ColumnsBlock => ({ type: 'columns', widths: evenWidths(n), cells: Array.from({ length: n }, (): AutoBlock[] => []) })
 
 const clamp = (v: unknown, min: number, max: number, fallback: number): number => {
   const n = typeof v === 'number' ? v : Number(v)
@@ -43,7 +53,7 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 function cleanTable(raw: Record<string, unknown>): Result<TableBlock> {
   const rowsIn = Array.isArray(raw.rows) ? (raw.rows as unknown[]) : []
   if (rowsIn.length === 0 || rowsIn.length > AUTO_LIMITS.maxRows) return { ok: false, error: `A table needs 1 to ${AUTO_LIMITS.maxRows} rows.` }
-  const rows = rowsIn.map((r) => (Array.isArray(r) ? (r as unknown[]).slice(0, AUTO_LIMITS.maxCols).map((c) => (typeof c === 'string' ? c.replace(/\r\n?/g, '\n').slice(0, AUTO_LIMITS.maxCell) : '')) : []))
+  const rows = rowsIn.map((r) => (Array.isArray(r) ? (r as unknown[]).slice(0, AUTO_LIMITS.maxTableCols).map((c) => (typeof c === 'string' ? c.replace(/\r\n?/g, '\n').slice(0, AUTO_LIMITS.maxCell) : '')) : []))
   const cols = Math.max(1, ...rows.map((r) => r.length))
   return {
     ok: true,
@@ -64,67 +74,95 @@ function cleanHtml(raw: Record<string, unknown>): Result<HtmlBlock> {
   return { ok: true, value: { type: 'html', html: sanitizeEmailHtml(html).html } }
 }
 
-function cleanChild(raw: unknown): Result<SectionChild> {
-  if (!isObj(raw)) return { ok: false, error: 'A block in the section is not valid.' }
-  if (raw.type === 'table') return cleanTable(raw)
-  if (raw.type === 'html') return cleanHtml(raw)
-  if (raw.type === 'section' || raw.type === 'columns2') return { ok: false, error: 'A section cannot hold another section or columns.' }
-  const checked = validateEmailBlocks([raw])
-  if (checked.ok === false) return { ok: false, error: checked.error }
-  return { ok: true, value: checked.blocks[0] as SectionChild }
+/** Turns a width list into whole percentages that add up to 100. A bad list becomes equal columns. */
+function cleanWidths(raw: unknown, n: number): number[] {
+  const list = Array.isArray(raw) ? (raw as unknown[]).map((v) => clamp(v, 5, 95, 0)) : []
+  if (list.length !== n || list.some((v) => v === 0)) return evenWidths(n)
+  const sum = list.reduce((a, b) => a + b, 0)
+  if (sum === 100) return list
+  const scaled = list.map((v) => Math.max(5, Math.round((v / sum) * 100)))
+  scaled[scaled.length - 1] = Math.max(5, scaled[scaled.length - 1]! + (100 - scaled.reduce((a, b) => a + b, 0)))
+  return scaled
+}
+
+type Budget = { nodes: number }
+
+function cleanBlock(raw: unknown, depth: number, budget: Budget): Result<AutoBlock> {
+  if (!isObj(raw)) return { ok: false, error: 'A block in the design is not valid.' }
+  budget.nodes += 1
+  if (budget.nodes > AUTO_LIMITS.maxNodes) return { ok: false, error: `A design can hold at most ${AUTO_LIMITS.maxNodes} blocks in all.` }
+  switch (raw.type) {
+    case 'table':
+      return cleanTable(raw)
+    case 'html':
+      return cleanHtml(raw)
+    case 'section': {
+      if (depth >= AUTO_LIMITS.maxDepth) return { ok: false, error: `Blocks can be nested ${AUTO_LIMITS.maxDepth} deep at most.` }
+      const children = cleanList(raw.children, depth + 1, budget)
+      return children.ok === false ? children : { ok: true, value: { type: 'section', background: isHexColor(raw.background) ? cleanColor(raw.background, '#f7f7f7') : '', padding: clamp(raw.padding, 0, 60, 16), children: children.value } }
+    }
+    case 'columns': {
+      if (depth >= AUTO_LIMITS.maxDepth) return { ok: false, error: `Blocks can be nested ${AUTO_LIMITS.maxDepth} deep at most.` }
+      const cellsIn = Array.isArray(raw.cells) ? (raw.cells as unknown[]) : []
+      if (cellsIn.length < 2 || cellsIn.length > AUTO_LIMITS.maxCols) return { ok: false, error: `Columns need 2 to ${AUTO_LIMITS.maxCols} columns.` }
+      const cells: AutoBlock[][] = []
+      for (const c of cellsIn) {
+        const list = cleanList(c, depth + 1, budget)
+        if (list.ok === false) return list
+        cells.push(list.value)
+      }
+      return { ok: true, value: { type: 'columns', widths: cleanWidths(raw.widths, cells.length), cells } }
+    }
+    case 'columns2': {
+      // The older two-column block becomes a columns block.
+      const side = (v: unknown) => (Array.isArray(v) ? v : [])
+      return cleanBlock({ type: 'columns', widths: [50, 50], cells: [side(raw.left), side(raw.right)] }, depth, { nodes: budget.nodes - 1 })
+    }
+    default: {
+      const checked = validateEmailBlocks([raw])
+      return checked.ok === false ? { ok: false, error: checked.error } : { ok: true, value: checked.blocks[0] as CoreBlock }
+    }
+  }
+}
+
+function cleanList(raw: unknown, depth: number, budget: Budget): Result<AutoBlock[]> {
+  if (!Array.isArray(raw)) return { ok: false, error: 'A list of blocks was expected.' }
+  if (raw.length > AUTO_LIMITS.maxBlocks) return { ok: false, error: `A design can have at most ${AUTO_LIMITS.maxBlocks} blocks in one place.` }
+  const out: AutoBlock[] = []
+  for (const item of raw as unknown[]) {
+    const c = cleanBlock(item, depth, budget)
+    if (c.ok === false) return c
+    out.push(c.value)
+  }
+  return { ok: true, value: out }
 }
 
 /** Checks a submitted design. Nothing sent is trusted. */
 export function validateAutoBlocks(input: unknown): { ok: true; blocks: AutoBlock[]; error?: undefined } | { ok: false; error: string; blocks?: undefined } {
   if (!Array.isArray(input)) return { ok: false, error: 'The design must be a list of blocks.' }
-  if (input.length > AUTO_LIMITS.maxBlocks) return { ok: false, error: `A design can have at most ${AUTO_LIMITS.maxBlocks} blocks.` }
-  const out: AutoBlock[] = []
-  for (const raw of input as unknown[]) {
-    if (!isObj(raw)) return { ok: false, error: 'A block in the design is not valid.' }
-    if (raw.type === 'table') {
-      const t = cleanTable(raw)
-      if (t.ok === false) return { ok: false, error: t.error }
-      out.push(t.value)
-    } else if (raw.type === 'html') {
-      const h = cleanHtml(raw)
-      if (h.ok === false) return { ok: false, error: h.error }
-      out.push(h.value)
-    } else if (raw.type === 'section') {
-      const kids = Array.isArray(raw.children) ? (raw.children as unknown[]) : []
-      if (kids.length > AUTO_LIMITS.maxChildren) return { ok: false, error: `A section can hold at most ${AUTO_LIMITS.maxChildren} blocks.` }
-      const children: SectionChild[] = []
-      for (const k of kids) {
-        const c = cleanChild(k)
-        if (c.ok === false) return { ok: false, error: c.error }
-        children.push(c.value)
-      }
-      out.push({ type: 'section', background: isHexColor(raw.background) ? cleanColor(raw.background, '#f7f7f7') : '', padding: clamp(raw.padding, 0, 60, 16), children })
-    } else {
-      const c = validateEmailBlocks([raw])
-      if (c.ok === false) return { ok: false, error: c.error }
-      out.push(c.blocks[0] as EmailBlock)
-    }
-  }
-  return { ok: true, blocks: out }
+  const list = cleanList(input, 0, { nodes: 0 })
+  return list.ok === false ? { ok: false, error: list.error } : { ok: true, blocks: list.value }
 }
 
-/** The standard blocks inside a design, with sections opened up and tables and code blocks left out. For the standard checks. */
+/** The lists of blocks a block holds: a section has one, columns have one per column. */
+export const childLists = (block: AutoBlock): AutoBlock[][] => (block.type === 'section' ? [block.children] : block.type === 'columns' ? block.cells : [])
+
+/** The standard blocks inside a design, with containers opened up and tables and code blocks left out. For the standard checks. */
 export function coreBlocks(blocks: AutoBlock[]): EmailBlock[] {
   const out: EmailBlock[] = []
   for (const b of blocks) {
-    if (b.type === 'section') out.push(...coreBlocks(b.children))
+    if (b.type === 'section' || b.type === 'columns') for (const list of childLists(b)) out.push(...coreBlocks(list))
     else if (b.type !== 'table' && b.type !== 'html') out.push(b)
   }
   return out
 }
 
-/** Every block in the design, depth first, including section children. */
+/** Every block in the design, depth first, including everything inside sections and columns. */
 export function flatten(blocks: AutoBlock[]): AutoBlock[] {
   const out: AutoBlock[] = []
   for (const b of blocks) {
     out.push(b)
-    if (b.type === 'section') out.push(...b.children)
-    if (b.type === 'columns2') out.push(...(b.left as ColumnBlock[]), ...(b.right as ColumnBlock[]))
+    for (const list of childLists(b)) out.push(...flatten(list))
   }
   return out
 }
@@ -144,8 +182,12 @@ function renderTable(block: TableBlock, ctx: RenderContext): string {
 
 const renderHtml = (block: HtmlBlock, ctx: RenderContext): string => fillCleanHtml(sanitizeEmailHtml(block.html).html, ctx.vars)
 
-/** The inside of a block that can sit in a section. */
-function childInner(block: SectionChild, ctx: RenderContext): string {
+/** A list of blocks stacked inside a section or a column. */
+const renderStack = (list: AutoBlock[], ctx: RenderContext): string =>
+  list.map((c) => `<div style="padding:0 0 12px 0;${textStyle(ctx.brand)}${'align' in c && c.align ? `text-align:${c.align};` : ''}">${renderInnerAuto(c, ctx)}</div>`).join('')
+
+/** The inside of any block, without its table row. */
+export function renderInnerAuto(block: AutoBlock, ctx: RenderContext): string {
   switch (block.type) {
     case 'table':
       return renderTable(block, ctx)
@@ -157,6 +199,18 @@ function childInner(block: SectionChild, ctx: RenderContext): string {
     }
     case 'divider':
       return `<div style="height:1px;line-height:1px;font-size:1px;background-color:#dddddd;">&#160;</div>`
+    case 'section': {
+      const bg = block.background ? `background-color:${block.background};` : ''
+      const bgAttr = block.background ? ` bgcolor="${block.background}"` : ''
+      return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td${bgAttr} style="${bg}padding:${block.padding}px;">${renderStack(block.children, ctx)}</td></tr></table>`
+    }
+    case 'columns': {
+      const n = block.cells.length
+      const tds = block.cells
+        .map((cell, i) => `<td class="stack" width="${block.widths[i]}%" valign="top" style="width:${block.widths[i]}%;padding:0 ${i === n - 1 ? 0 : 12}px 0 ${i === 0 ? 0 : 12}px;">${renderStack(cell, ctx)}</td>`)
+        .join('')
+      return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>${tds}</tr></table>`
+    }
     default:
       return renderInner(block, ctx)
   }
@@ -164,112 +218,153 @@ function childInner(block: SectionChild, ctx: RenderContext): string {
 
 /** One top-level block as table rows. */
 export function renderAutoRows(block: AutoBlock, ctx: RenderContext): string {
-  if (block.type === 'table' || block.type === 'html') {
-    const inner = block.type === 'table' ? renderTable(block, ctx) : renderHtml(block, ctx)
-    return `<tr><td class="pad" style="padding:0 24px 16px 24px;${textStyle(ctx.brand)}">${inner}</td></tr>`
-  }
-  if (block.type === 'section') {
-    const bg = block.background ? `background-color:${block.background};` : ''
-    const bgAttr = block.background ? ` bgcolor="${block.background}"` : ''
-    const kids = block.children.map((c) => `<div style="padding:0 0 12px 0;${textStyle(ctx.brand)}${'align' in c && c.align ? `text-align:${c.align};` : ''}">${childInner(c, ctx)}</div>`).join('')
-    return `<tr><td class="pad" style="padding:0 24px 16px 24px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td${bgAttr} style="${bg}padding:${block.padding}px;">${kids}</td></tr></table></td></tr>`
+  if (block.type === 'table' || block.type === 'html' || block.type === 'section' || block.type === 'columns') {
+    return `<tr><td class="pad" style="padding:0 24px 16px 24px;${textStyle(ctx.brand)}">${renderInnerAuto(block, ctx)}</td></tr>`
   }
   return renderRows(block, ctx)
 }
 
-/** Plain-text version of the blocks the standard text renderer does not know. */
+/** Plain-text version of a block, for the text alternative. */
 export function autoBlockText(block: AutoBlock, vars: TemplateValues): string {
   if (block.type === 'table') return block.rows.map((r) => r.map((c) => fillPlain(c, vars)).join(' | ')).join('\n')
   if (block.type === 'html') return fillPlain(sanitizeEmailHtml(block.html).html.replace(/<br\s*\/?>|<\/(p|div|tr|li|h\d)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&#160;|&nbsp;/g, ' '), vars).replace(/\n{3,}/g, '\n\n').trim()
-  if (block.type === 'section') return block.children.map((c) => autoBlockText(c, vars)).filter(Boolean).join('\n\n')
+  if (block.type === 'section' || block.type === 'columns') return childLists(block).flat().map((c) => autoBlockText(c, vars)).filter(Boolean).join('\n\n')
   return ''
 }
 
-/** What each top-level block of the design is called in lists. */
+/** What each block is called in lists. */
 export const AUTO_LABELS: Record<string, string> = {
   heading: 'Heading', text: 'Paragraph', button: 'Button', image: 'Image', divider: 'Line', spacer: 'Space', columns2: 'Two columns', social: 'Social links', footerNote: 'Small print',
-  section: 'Section', table: 'Table', html: 'Code',
+  section: 'Section', table: 'Table', html: 'Code', columns: 'Columns',
 }
 
 /* ---------- tree editing (pure) ---------- */
 
-/** [index] is a top-level block, [section, child] a block inside a section. */
+/**
+ * A path names one block: `[3]` is the fourth block at the top; `[1, 0, 2]` is the third block in the first list
+ * (a section's children, or the first column) of the second top-level block. After the first number, paths come in
+ * pairs: which list inside the block, then the position in it.
+ */
 export type Path = number[]
 
+/** A place a block can be dropped: a list inside a block (`owner`), or the top level when `owner` is null. */
+export type Slot = { owner: Path | null; slot: number }
+
 export const getAt = (blocks: AutoBlock[], path: Path): AutoBlock | undefined => {
-  const top = blocks[path[0] ?? -1]
-  if (!top) return undefined
-  if (path.length === 1) return top
-  return top.type === 'section' ? top.children[path[1] ?? -1] : undefined
+  let list: AutoBlock[] = blocks
+  let block: AutoBlock | undefined
+  for (let i = 0; i < path.length; i += 2) {
+    block = list[path[i] ?? -1]
+    if (!block) return undefined
+    if (i + 2 < path.length) {
+      const next = childLists(block)[path[i + 1] ?? -1]
+      if (!next) return undefined
+      list = next
+    }
+  }
+  return block
 }
 
-const canHold = (container: number | null, block: AutoBlock): boolean => container === null || (block.type !== 'section' && block.type !== 'columns2')
+const listAt = (blocks: AutoBlock[], where: Slot): AutoBlock[] | undefined => {
+  if (where.owner === null) return blocks
+  const owner = getAt(blocks, where.owner)
+  return owner ? childLists(owner)[where.slot] : undefined
+}
 
-export function insertBlock(blocks: AutoBlock[], container: number | null, index: number, block: AutoBlock): AutoBlock[] {
-  if (!canHold(container, block)) return blocks
+/** How deep a slot sits: the top level is 0. */
+const slotDepth = (where: Slot): number => (where.owner === null ? 0 : (where.owner.length + 1) / 2)
+const heightOf = (block: AutoBlock): number => {
+  const lists = childLists(block)
+  return lists.length === 0 ? 0 : 1 + Math.max(0, ...lists.flat().map(heightOf))
+}
+
+const startsWith = (path: Path, prefix: Path): boolean => prefix.length <= path.length && prefix.every((n, i) => n === path[i])
+
+export const sameSlot = (a: Slot, b: Slot): boolean => a.slot === b.slot && (a.owner === null ? b.owner === null : b.owner !== null && a.owner.length === b.owner.length && a.owner.every((n, i) => n === b.owner![i]))
+
+/** Whether this block may be dropped in this slot (not too deep, and not inside itself). */
+export function canDrop(blocks: AutoBlock[], block: AutoBlock, where: Slot, from?: Path): boolean {
+  if (slotDepth(where) + heightOf(block) >= AUTO_LIMITS.maxDepth) return false
+  if (from && where.owner && startsWith(where.owner, from)) return false
+  return Boolean(listAt(blocks, where))
+}
+
+export function insertBlock(blocks: AutoBlock[], where: Slot, index: number, block: AutoBlock): AutoBlock[] {
+  if (!canDrop(blocks, block, where)) return blocks
   const next = structuredClone(blocks)
-  if (container === null) {
-    next.splice(Math.max(0, Math.min(index, next.length)), 0, block)
-    return next
-  }
-  const section = next[container]
-  if (!section || section.type !== 'section') return blocks
-  section.children.splice(Math.max(0, Math.min(index, section.children.length)), 0, block as SectionChild)
+  const list = listAt(next, where)
+  if (!list) return blocks
+  list.splice(Math.max(0, Math.min(index, list.length)), 0, block)
   return next
 }
 
 export function removeBlock(blocks: AutoBlock[], path: Path): AutoBlock[] {
   const next = structuredClone(blocks)
-  if (path.length === 1) next.splice(path[0]!, 1)
-  else {
-    const s = next[path[0]!]
-    if (s?.type === 'section') s.children.splice(path[1]!, 1)
-  }
+  const parent: Slot = path.length === 1 ? { owner: null, slot: 0 } : { owner: path.slice(0, -2), slot: path[path.length - 2]! }
+  const list = listAt(next, parent)
+  if (!list) return blocks
+  list.splice(path[path.length - 1]!, 1)
   return next
 }
 
-/** Moves a block to `index` inside `container` (null is the top level). `index` counts positions before the move. */
-export function moveBlock(blocks: AutoBlock[], from: Path, container: number | null, index: number): AutoBlock[] {
+/** Moves a block to `index` in `where`. `index` counts positions before the move, as a drop zone shows them. */
+export function moveBlock(blocks: AutoBlock[], from: Path, where: Slot, index: number): AutoBlock[] {
   const block = getAt(blocks, from)
-  if (!block || !canHold(container, block)) return blocks
-  // A section cannot be dropped into itself.
-  if (container !== null && from.length === 1 && from[0] === container) return blocks
-  const sameList = (from.length === 1 && container === null) || (from.length === 2 && container === from[0])
+  if (!block || !canDrop(blocks, block, where, from)) return blocks
+  const parent: Slot = from.length === 1 ? { owner: null, slot: 0 } : { owner: from.slice(0, -2), slot: from[from.length - 2]! }
   const fromIndex = from[from.length - 1]!
-  let target = index
-  if (sameList && fromIndex < index) target -= 1
-  if (sameList && target === fromIndex) return blocks
-  // Removing the dragged block can shift a section's position when it moves into another section.
-  let toContainer = container
-  if (container !== null && from.length === 1 && from[0]! < container) toContainer = container - 1
-  const removed = removeBlock(blocks, from)
-  return insertBlock(removed, toContainer, target, structuredClone(block))
+  if (sameSlot(parent, where) && (index === fromIndex || index === fromIndex + 1)) return blocks
+  // Leave a marker where the block was, insert at the target (positions are unchanged), then remove the marker.
+  const next = structuredClone(blocks)
+  const marker = { type: 'divider' } as AutoBlock
+  const source = listAt(next, parent)!
+  source[fromIndex] = marker
+  const target = listAt(next, where)
+  if (!target) return blocks
+  target.splice(Math.max(0, Math.min(index, target.length)), 0, structuredClone(block))
+  const holder = findList(next, marker)
+  if (!holder) return blocks
+  holder.splice(holder.indexOf(marker), 1)
+  return next
+}
+
+function findList(blocks: AutoBlock[], marker: AutoBlock): AutoBlock[] | undefined {
+  if (blocks.includes(marker)) return blocks
+  for (const b of blocks) for (const l of childLists(b)) { const f = findList(l, marker); if (f) return f }
+  return undefined
 }
 
 export function updateBlock(blocks: AutoBlock[], path: Path, next: AutoBlock): AutoBlock[] {
   const copy = structuredClone(blocks)
-  if (path.length === 1) copy[path[0]!] = next
-  else {
-    const s = copy[path[0]!]
-    if (s?.type === 'section') s.children[path[1]!] = next as SectionChild
-  }
+  const parent: Slot = path.length === 1 ? { owner: null, slot: 0 } : { owner: path.slice(0, -2), slot: path[path.length - 2]! }
+  const list = listAt(copy, parent)
+  if (!list) return blocks
+  list[path[path.length - 1]!] = next
   return copy
 }
+
+export const slotOf = (path: Path): Slot => (path.length === 1 ? { owner: null, slot: 0 } : { owner: path.slice(0, -2), slot: path[path.length - 2]! })
 
 export function duplicateBlock(blocks: AutoBlock[], path: Path): AutoBlock[] {
   const block = getAt(blocks, path)
   if (!block) return blocks
-  return insertBlock(blocks, path.length === 2 ? path[0]! : null, path[path.length - 1]! + 1, structuredClone(block))
+  return insertBlock(blocks, slotOf(path), path[path.length - 1]! + 1, structuredClone(block))
 }
 
 /** Move one place up (-1) or down (+1) inside its list. */
 export function nudgeBlock(blocks: AutoBlock[], path: Path, delta: -1 | 1): AutoBlock[] {
-  const container = path.length === 2 ? path[0]! : null
   const i = path[path.length - 1]!
-  return moveBlock(blocks, path, container, delta === -1 ? i - 1 : i + 2)
+  return moveBlock(blocks, path, slotOf(path), delta === -1 ? i - 1 : i + 2)
 }
 
-export const escapeForAttr = escapeHtml
+/** Changes the number of columns. Blocks from a removed column move to the end of the last remaining one. */
+export function resizeColumns(block: ColumnsBlock, n: number): ColumnsBlock {
+  const count = Math.min(AUTO_LIMITS.maxCols, Math.max(2, n))
+  const cells = block.cells.slice(0, count).map((c) => [...c])
+  for (const extra of block.cells.slice(count)) cells[count - 1]!.push(...extra)
+  while (cells.length < count) cells.push([])
+  return { type: 'columns', widths: evenWidths(count), cells }
+}
 
 /** The whole email for a builder design: the brand header and footer around the blocks. */
 export function renderAutoEmail(blocks: AutoBlock[], brand: EmailBrand, options: RenderEmailOptions = {}): string {
