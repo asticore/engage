@@ -61,7 +61,6 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
       { slug: 'data-views', type: 'collections' },
       { slug: 'review-queue', type: 'view', href: '/review-queue', label: 'Review queue' },
       { slug: 'content-calendar', type: 'view', href: '/content-calendar', label: 'Content calendar' },
-      { slug: 'translations', type: 'view', href: '/translations', label: 'Translations' },
       { slug: 'media', type: 'collections' },
     ],
   },

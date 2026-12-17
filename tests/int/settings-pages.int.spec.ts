@@ -56,49 +56,52 @@ describe('Settings Pages Configuration', () => {
     })
 
     it('Site page tabs and sections', () => {
-      expect(keys('site')).toEqual(['identity', 'pages-urls', 'languages', 'features'])
+      expect(keys('site')).toEqual(['identity', 'pages-urls', 'languages', 'features', 'speed'])
       expect(sectionsOf('site')).toContainEqual(expect.objectContaining({ kind: 'global', slug: 'site-settings' }))
       expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'domain-settings' })
       expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'language-settings' })
-      expect(linkLabels('site')).toEqual(expect.arrayContaining(['Translations', 'Redirects']))
+      expect(linkLabels('site')).toEqual(expect.arrayContaining(['Redirects']))
+      expect(linkLabels('site')).not.toContain('Translations')
     })
 
-    it('Design page holds the theme, email look, cookie banner and design locks', () => {
-      expect(keys('design')).toEqual(['theme', 'template-libraries', 'portal', 'email-look', 'cookie-banner', 'effects', 'design-locks'])
-      expect(sectionsOf('design')).toContainEqual({ kind: 'global', slug: 'email-brand' })
+    it('Design page holds the theme, cookie banner and design locks', () => {
+      expect(keys('design')).toEqual(['theme', 'template-libraries', 'portal', 'cookie-banner', 'effects', 'design-locks'])
+      expect(sectionsOf('marketing')).toContainEqual({ kind: 'global', slug: 'email-brand' })
     })
 
     it('Content and commerce page tabs and sections', () => {
-      expect(keys('content-commerce')).toEqual(['content', 'shop', 'pricing', 'members'])
+      expect(keys('content-commerce')).toEqual(['content', 'shop', 'pricing', 'translations', 'members'])
       for (const slug of ['blog-settings', 'faq-settings', 'form-settings', 'media-settings', 'shop-settings', 'payment-settings', 'shipping-settings', 'member-settings']) {
         expect(sectionsOf('content-commerce')).toContainEqual({ kind: 'global', slug })
       }
     })
 
     it('Marketing page tabs, sections and links', () => {
-      expect(keys('marketing')).toEqual(['seo', 'tracking', 'ads', 'email-text', 'delivery'])
-      for (const slug of ['seo-settings', 'integrations', 'email-settings', 'email-templates', 'email-schedule']) {
+      expect(keys('marketing')).toEqual(['seo', 'tracking', 'ads', 'email-text', 'email-designer', 'delivery'])
+      for (const slug of ['seo-settings', 'email-settings', 'email-templates', 'email-schedule']) {
         expect(sectionsOf('marketing')).toContainEqual({ kind: 'global', slug })
       }
       const hrefs = sectionsOf('marketing').filter((s) => s.kind === 'link').map((s) => (s as { href: string }).href)
-      expect(hrefs).toContain('/settings/marketing#tracking/integrations')
+      expect(hrefs).toContain('/settings/system#integrations/integrations')
       expect(hrefs).toContain('/email-testing')
       expect(hrefs).toContain('/other/email-log')
       expect(SETTINGS_PAGES.find((p) => p.key === 'marketing')!.tabs.find((t) => t.key === 'tracking')?.topCard).toBe('tracking-tags')
     })
 
     it('Security page tabs and sections', () => {
-      expect(keys('security')).toEqual(['sign-in', 'people-roles', 'protection', 'api-integrations', 'privacy-logs'])
-      expect(sectionsOf('security')).toContainEqual({ kind: 'global', slug: 'security-settings' })
-      expect(linkLabels('security')).toEqual(expect.arrayContaining(['Roles', 'IP lists', 'API keys', 'Audit log']))
+      expect(keys('security')).toEqual(['sign-in', 'people-roles', 'protection', 'approvals', 'privacy', 'activity-log', 'security-audit', 'audit-log'])
+      expect(sectionsOf('security')).toContainEqual({ kind: 'global', slug: 'security-settings', excludeGroups: ['socialLogin'] })
+      expect(linkLabels('security')).toEqual(expect.arrayContaining(['Roles', 'IP lists', 'Approval flows', 'Activity log', 'Security audit', 'Audit log']))
     })
 
     it('System page tabs and sections', () => {
-      expect(keys('system')).toEqual(['speed', 'advanced', 'backups', 'health'])
-      expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'speed-settings' })
+      expect(keys('system')).toEqual(['integrations', 'advanced', 'backups', 'health'])
+      expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'integrations' })
+      expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'speed-settings' })
       expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'backup-settings' })
-      expect(linkLabels('system')).toEqual(expect.arrayContaining(['Database', 'Error log', 'Site health']))
-      expect(SETTINGS_PAGES.find((p) => p.key === 'system')!.tabs[0].topCard).toBe('pagespeed-worst')
+      expect(linkLabels('system')).toEqual(expect.arrayContaining(['Database', 'Error log', 'Site health', 'API keys', 'Webhooks', 'More sign-in providers', 'Single sign-on']))
+      expect(sectionsOf('system')).toContainEqual(expect.objectContaining({ kind: 'global', slug: 'security-settings', onlyGroups: ['socialLogin'] }))
+      expect(SETTINGS_PAGES.find((p) => p.key === 'site')!.tabs.find((t) => t.key === 'speed')?.topCard).toBe('pagespeed-worst')
     })
 
     it('no link card appears twice on the same page', () => {

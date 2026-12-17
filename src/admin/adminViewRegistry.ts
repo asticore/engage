@@ -58,6 +58,8 @@ const EmailTestingView = lazyView(() => import('@/admin/views/EmailTestingView')
 const EmailSuppressionsView = lazyView(() => import('@/admin/views/EmailSuppressionsView').then((mod) => mod.EmailSuppressionsView))
 const CategoriesView = lazyView(() => import('@/admin/views/CategoriesView').then((mod) => mod.CategoriesView))
 const EmailDesignerView = lazyView(() => import('@/admin/views/EmailDesignerView').then((mod) => mod.EmailDesignerView))
+const ApprovalFlowsView = lazyView(() => import('@/admin/views/ApprovalFlowsView').then((mod) => mod.ApprovalFlowsView))
+const EmailTemplatesView = lazyView(() => import('@/admin/views/EmailTemplatesView').then((mod) => mod.EmailTemplatesView))
 const CookieConsentView = lazyView(() => import('@/admin/views/CookieConsentView').then((mod) => mod.CookieConsentView))
 const ShopSettingsView = lazyView(() => import('@/admin/views/ShopSettingsView').then((mod) => mod.ShopSettingsView))
 const StoreCreditView = lazyView(() => import('@/admin/views/StoreCreditView').then((mod) => mod.StoreCreditView))
@@ -404,6 +406,12 @@ export const CUSTOM_ADMIN_VIEWS = [
     meta: { title: 'Email suppression list', description: 'Addresses that get no bulk or reminder email. Search them and remove an address.' },
   },
   {
+    key: 'emailTemplates',
+    Component: EmailTemplatesView,
+    path: '/email-templates',
+    meta: { title: 'Email templates', description: 'Emails and texts that send on an event, such as checkout or a booking, with the time before or after. Build each in the email builder with merge tags and previews.' },
+  },
+  {
     key: 'emailDesigner',
     Component: EmailDesignerView,
     path: '/email-designer',
@@ -492,6 +500,12 @@ export const CUSTOM_ADMIN_VIEWS = [
     Component: ActivityLogView,
     path: '/security/activity',
     meta: { title: 'Activity log', description: 'What people do: sign-ins, edits, publishes, setting changes and exports. Filter by person, event, collection and date; download or clear. Administrators only.' },
+  },
+  {
+    key: 'approvalFlows',
+    Component: ApprovalFlowsView,
+    path: '/security/approval-flows',
+    meta: { title: 'Approval flows', description: 'Flows that ask people to approve before content goes live: what starts them, who is asked, and what happens next. Administrators only.' },
   },
   {
     key: 'securityAudit',

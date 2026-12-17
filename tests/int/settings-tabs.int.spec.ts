@@ -54,7 +54,7 @@ describe('Legacy settings addresses', () => {
   })
 
   it('finds where a global moved to', () => {
-    expect(locateSettingsGlobal('integrations')).toEqual({ path: '/settings/marketing', tab: 'tracking', section: 'integrations' })
+    expect(locateSettingsGlobal('integrations')).toEqual({ path: '/settings/system', tab: 'integrations', section: 'integrations' })
     expect(locateSettingsGlobal('nope')).toBeNull()
   })
 })
@@ -62,6 +62,6 @@ describe('Legacy settings addresses', () => {
 describe('Site page tabs config', () => {
   it('lists the Identity, Pages and URLs, Languages and Features tabs', () => {
     const site = SETTINGS_PAGES.find((p) => p.key === 'site')!
-    expect(site.tabs.map((t) => t.key)).toEqual(['identity', 'pages-urls', 'languages', 'features'])
+    expect(site.tabs.map((t) => t.key)).toEqual(['identity', 'pages-urls', 'languages', 'features', 'speed'])
   })
 })

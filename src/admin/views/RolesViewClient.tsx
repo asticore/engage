@@ -15,7 +15,7 @@ import {
   slugify,
 } from '@/features/roles/matrixUi'
 import { errorMessageFrom, unwrapDoc, type WorkflowRecord } from '@/features/approval/workflowForm'
-import { ApprovalWorkflowsPanel } from './ApprovalWorkflowsPanel'
+import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import './roles-workflows.css'
 
 interface RoleDoc {
@@ -282,14 +282,9 @@ export function RolesViewClient({ roles: initialRoles, canEdit, workflows = [], 
 
       {tab === 'workflows' && (
         <div role="tabpanel" id="roles-panel-workflows" aria-labelledby="roles-tab-workflows">
-          <ApprovalWorkflowsPanel
-            workflows={workflows}
-            roles={roles}
-            people={people}
-            sections={sections}
-            canEdit={canEdit}
-            approvalEnabled={approvalEnabled}
-          />
+          <p className="rw-hint">
+            Approval flows now have their own tab under Security. <AdminLink path="/settings/security#approvals">Open Approval flows</AdminLink>
+          </p>
         </div>
       )}
 
