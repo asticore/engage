@@ -102,7 +102,7 @@ describe('Mail app compatibility', () => {
     const blocks = [
       { type: 'button' as const, label: 'View order', url: 'https://example.com', align: 'center' as const },
       { type: 'image' as const, src: 'https://example.com/a.jpg', alt: '', width: 600 },
-      { type: 'columns2' as const, left: [], right: [] },
+      { type: 'columns2' as const, left: [] as never[], right: [] as never[] },
     ]
     const issues = clientReport(blocks, renderEmailHtml(blocks, DEFAULT_EMAIL_BRAND))
     expect(issues.some((i) => i.clientId === 'outlook-windows' && /square/.test(i.message))).toBe(true)
@@ -126,7 +126,7 @@ describe('Approval flow sentence', () => {
     expect(flowSentence(draft, roles)).toBe('When someone with the role Editor sends pages for review: Legal needs 2 approvals from Legal.')
   })
   it('names people, and says when there is no step', () => {
-    const draft = { ...emptyDraft(), steps: [] }
+    const draft = { ...emptyDraft(), steps: [] as never[] }
     expect(flowSentence(draft, [])).toContain('add a step')
   })
 })
