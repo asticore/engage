@@ -59,6 +59,7 @@ const EmailSuppressionsView = lazyView(() => import('@/admin/views/EmailSuppress
 const CategoriesView = lazyView(() => import('@/admin/views/CategoriesView').then((mod) => mod.CategoriesView))
 const EmailDesignerView = lazyView(() => import('@/admin/views/EmailDesignerView').then((mod) => mod.EmailDesignerView))
 const ApprovalFlowsView = lazyView(() => import('@/admin/views/ApprovalFlowsView').then((mod) => mod.ApprovalFlowsView))
+const EmailBuilderView = lazyView(() => import('@/admin/views/EmailBuilderView').then((mod) => mod.EmailBuilderView))
 const EmailTemplatesView = lazyView(() => import('@/admin/views/EmailTemplatesView').then((mod) => mod.EmailTemplatesView))
 const CookieConsentView = lazyView(() => import('@/admin/views/CookieConsentView').then((mod) => mod.CookieConsentView))
 const ShopSettingsView = lazyView(() => import('@/admin/views/ShopSettingsView').then((mod) => mod.ShopSettingsView))
@@ -406,10 +407,16 @@ export const CUSTOM_ADMIN_VIEWS = [
     meta: { title: 'Email suppression list', description: 'Addresses that get no bulk or reminder email. Search them and remove an address.' },
   },
   {
+    key: 'emailBuilder',
+    Component: EmailBuilderView,
+    path: '/email-builder',
+    meta: { title: 'Email builder', description: 'Drag and drop builder for an automated email: blocks, sections, tables and HTML, with merge tags and previews for each mail app.' },
+  },
+  {
     key: 'emailTemplates',
     Component: EmailTemplatesView,
     path: '/email-templates',
-    meta: { title: 'Email templates', description: 'Emails and texts that send on an event, such as checkout or a booking, with the time before or after. Build each in the email builder with merge tags and previews.' },
+    meta: { title: 'Automated emails', description: 'Emails and texts that send on an event, such as checkout or a booking, with the time before or after. Build each in the email builder with merge tags and previews.' },
   },
   {
     key: 'emailDesigner',

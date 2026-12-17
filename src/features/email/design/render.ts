@@ -43,8 +43,15 @@ export const renderEmailHtml = (blocks: EmailBlock[], input: EmailBrand, options
   const brand = brandFrom(input)
   const vars = options.vars ?? {}
   const ctx: RenderContext = { brand, vars }
-  const preheader = options.preheader ? fillHtml(options.preheader, vars) : ''
   const body = blocks.map((block) => renderRows(block, ctx)).join('')
+  return renderEmailDocument(body, brand, options)
+}
+
+/** The page around already-rendered body rows: logo, footer, mobile rules and the Outlook wrappers. */
+export const renderEmailDocument = (body: string, input: EmailBrand, options: RenderEmailOptions = {}): string => {
+  const brand = brandFrom(input)
+  const vars = options.vars ?? {}
+  const preheader = options.preheader ? fillHtml(options.preheader, vars) : ''
   const title = escapeHtml(options.title ?? '')
   return `<!doctype html>
 <html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">

@@ -1,5 +1,4 @@
-import { validateEmailBlocks } from '@/features/email/design/validate'
-import type { EmailBlock } from '@/features/email/design/types'
+import { validateAutoBlocks, type AutoBlock } from './blocks'
 
 /**
  * Email and text automations: one item says WHAT is sent (an email designed in the email builder, or a text),
@@ -63,7 +62,7 @@ export type Automation = {
   enabled: boolean
   /** Email only. */
   subject: string
-  blocks: EmailBlock[]
+  blocks: AutoBlock[]
   /** Text message only. */
   sms: string
   updatedAt: string
@@ -116,7 +115,7 @@ export const tagsIn = (text: string): string[] => {
   return found
 }
 
-export const tagsInBlocks = (blocks: EmailBlock[]): string[] => tagsIn(JSON.stringify(blocks))
+export const tagsInBlocks = (blocks: AutoBlock[]): string[] => tagsIn(JSON.stringify(blocks))
 
 export type ParsedAutomation = { ok: true; automation: Automation } | { ok: false; error: string }
 
@@ -149,7 +148,7 @@ export function parseAutomation(input: unknown): ParsedAutomation {
   }
   const subject = asText(raw.subject, MAX_SUBJECT).replace(/[\r\n]+/g, ' ').trim()
   if (!subject) return { ok: false, error: 'Write the subject line.' }
-  const blocks = validateEmailBlocks(raw.blocks)
+  const blocks = validateAutoBlocks(raw.blocks)
   if (blocks.ok === false) return { ok: false, error: blocks.error }
   return { ok: true, automation: { ...base, subject, blocks: blocks.blocks, sms: '' } }
 }

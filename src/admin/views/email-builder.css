@@ -1,0 +1,27 @@
+/* Email builder screen. Classes are prefixed eb-; shares the ed- and ea- look. */
+.eb-top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+.eb-layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1000px) { .eb-layout { grid-template-columns: 180px minmax(0, 1fr) 320px; } .eb-palette, .eb-side { position: sticky; top: 12px; } }
+.eb-palette, .eb-side { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.eb-group { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ed-muted); }
+.eb-tiles { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
+.eb-tile { padding: 8px 6px; border: 1px solid var(--ed-line); border-radius: 6px; background: var(--ed-surface); color: inherit; font: inherit; font-size: 12px; cursor: grab; text-align: center; }
+.eb-tile:hover, .eb-tile:focus-visible { border-color: var(--ed-focus); }
+.eb-stage { padding: 16px; border: 1px solid var(--ed-line); border-radius: 8px; overflow-x: auto; }
+.eb-sheet { width: 600px; max-width: 100%; margin: 0 auto; padding: 8px 0; color: #222; }
+.eb-logo { text-align: center; padding: 8px 0; }
+.eb-block { position: relative; margin: 0 8px; border: 1px dashed transparent; border-radius: 4px; cursor: pointer; }
+.eb-block:hover { border-color: var(--ed-line); }
+.eb-block--on { border: 2px solid var(--ed-focus); }
+.eb-block__tag { display: none; position: absolute; top: -9px; left: 6px; z-index: 2; padding: 0 6px; font-size: 11px; background: var(--ed-focus); color: #fff; border-radius: 3px; }
+.eb-block:hover > .eb-block__tag, .eb-block--on > .eb-block__tag { display: block; }
+.eb-preview { pointer-events: none; }
+.eb-section { min-height: 24px; }
+.eb-zone { height: 10px; margin: 0 8px; border-radius: 4px; }
+.eb-zone--over { background: var(--ed-focus); opacity: .5; height: 18px; }
+.eb-zone--tall { height: 56px; border: 2px dashed var(--ed-line); display: grid; place-items: center; color: var(--ed-muted); font-size: 12px; }
+.eb-zone--tall.eb-zone--over { border-color: var(--ed-focus); }
+.eb-inspector { display: grid; gap: 10px; }
+.eb-grid { display: grid; gap: 4px; }
+.eb-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+.eb-frame { height: 640px; }
