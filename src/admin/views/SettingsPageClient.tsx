@@ -11,7 +11,7 @@ import { WorstPagesCard } from '@/features/pagespeed/ui/WorstPagesCard'
 import { TagEditorButton } from '@/features/tracking/editor/TagEditorButton'
 import { TrackingDestinations } from '@/features/tracking/editor/TrackingDestinations'
 import type { TrackingPageContext } from '@/features/tracking/editor/domains'
-import { locateSettingsGlobal, parseSettingsHash, type SettingsTab, type LinkSection } from '@/admin/settingsPages'
+import { embedSectionKey, locateSettingsGlobal, parseSettingsHash, type SettingsTab, type LinkSection } from '@/admin/settingsPages'
 import type { SectionStatus } from '@/admin/settings/sectionStatus'
 import { settingFields } from '@/admin/settings/settingsFields'
 import { SETTINGS_DESCRIPTIONS } from '@/components/admin/nav/settingsDescriptions'
@@ -72,7 +72,7 @@ const readServerHash = () => ''
 
 const Chip = ({ status }: { status?: SectionStatus }) => (status ? <span className={`settings-chip settings-chip--${status.tone}`}>{status.label}</span> : null)
 
-const embedKey = (label: string) => `embed-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`
+const embedKey = embedSectionKey
 const sectionId = (tab: string, slug: string) => `settings-section-${tab}-${slug}`
 
 /**
@@ -190,7 +190,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
       items.push({ label: tab.label, where: pageTitleOf(page), text: `${tab.label} ${tab.description}`.toLowerCase(), tab: tab.key, section: '' })
       for (const section of tab.sections) {
         if (section.kind === 'link') {
-          items.push({ label: section.label, where: tab.label, text: `${section.label} ${section.description}`.toLowerCase(), tab: tab.key, section: '', href: section.type === 'external' ? undefined : section.href })
+          items.push({ label: section.label, where: tab.label, text: `${section.label} ${section.description}`.toLowerCase(), tab: tab.key, section: 'node' in section && section.node ? embedKey(section.label) : '', href: section.type === 'external' ? undefined : section.href })
           continue
         }
         items.push({ label: section.label, where: tab.label, text: `${section.label} ${SETTINGS_DESCRIPTIONS[section.slug] ?? ''}`.toLowerCase(), tab: tab.key, section: section.slug })

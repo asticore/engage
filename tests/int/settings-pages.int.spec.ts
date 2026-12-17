@@ -202,3 +202,11 @@ describe('Embedded settings screens', () => {
     }
   })
 })
+
+describe('Embedded section links', () => {
+  it('embedSectionKey matches the card id the settings page builds', async () => {
+    const { embedSectionKey } = await import('@/admin/settingsPages')
+    expect(embedSectionKey('Front-end files')).toBe('embed-front-end-files')
+    expect(embedSectionKey('Content-Security-Policy builder')).toBe('embed-content-security-policy-builder')
+  })
+})
