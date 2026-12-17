@@ -6,7 +6,7 @@ import { getAdminContext, getGlobalConfig, hasAdminPanelAccess } from '@/admin/a
 import { readFeatureFlags } from '@/components/admin/shared/resolveEntities'
 import { isGlobalEnabled } from '@/features/registry'
 import { sanitizeFieldsForClient } from '@/admin/fields/shared'
-import { SETTINGS_PAGES, pageSections, type GlobalSection } from '@/admin/settingsPages'
+import { SETTINGS_PAGES, embedSectionKey, pageSections, type GlobalSection } from '@/admin/settingsPages'
 import { HUB_SCREENS } from '@/admin/settingsHub'
 import { settingFields, settingsFieldsWithHelp } from '@/admin/settings/settingsFields'
 import { SETTINGS_DESCRIPTIONS } from '@/components/admin/nav/settingsDescriptions'
@@ -42,7 +42,7 @@ export async function SettingsHubView() {
       for (const section of tab.sections) {
         if (section.kind === 'link') {
           if (section.type === 'external') continue
-          items.push({ label: section.label, description: section.description, context: `${page.title} > ${tab.label}`, href: section.href })
+          items.push({ label: section.label, description: section.description, context: `${page.title} > ${tab.label}`, href: section.embed ? `${page.path}#${tab.key}/${embedSectionKey(section.label)}` : section.href })
           continue
         }
         if (!readable.some((s) => s.slug === section.slug)) continue

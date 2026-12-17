@@ -64,6 +64,9 @@ export interface SettingsPage {
   tabs: SettingsTab[]
 }
 
+/** Section key of an embedded screen in a `#tab/section` link: the same text the settings page uses for its card. */
+export const embedSectionKey = (label: string) => `embed-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`
+
 /** Every section of a page, across all its tabs, in order. */
 export function pageSections(page: SettingsPage): SettingsItem[] {
   return page.tabs.flatMap((tab) => tab.sections)
