@@ -19,6 +19,8 @@ import {
   MOODS,
   randomPalette,
   resolvePair,
+  readCorner,
+  readDensity,
   stepCorner,
   stepDensity,
   stepFonts,
@@ -106,6 +108,9 @@ export function QuickControls({ styles, fonts, onChange, onNotice, onOpenTab }: 
     apply(data)
     onChange(applyPresetData(styles, data))
   }
+  const current = useMemo(() => snapshotData(styles), [styles])
+  const cornerNow = readCorner(current)
+  const densityNow = readDensity(current)
   const brandNow = resolveColour('@primary', styles.colours) || o.brand
   const accentNow = resolveColour('@accent', styles.colours) || o.accent
 
@@ -125,8 +130,8 @@ export function QuickControls({ styles, fonts, onChange, onNotice, onOpenTab }: 
           </div>
           <SelectField<string> label="Heading font" value={styles.typography.find((t) => t.id === 'h1')?.fontFamily ?? 'heading'} options={fontOptions} onChange={(v) => simple((d) => stepFonts(d, v, d.typography.find((t) => t.id === 'body')?.fontFamily ?? 'body'))} />
           <SelectField<string> label="Body font" value={styles.typography.find((t) => t.id === 'body')?.fontFamily ?? 'body'} options={fontOptions} onChange={(v) => simple((d) => stepFonts(d, d.typography.find((t) => t.id === 'h1')?.fontFamily ?? 'heading', v))} />
-          <SelectField<Corner> label="Roundness" value={o.corner} options={CORNERS.map((c) => ({ value: c.id, label: c.label }))} onChange={(v) => { set({ corner: v }); simple((d) => stepCorner(d, v)) }} />
-          <SelectField<Density> label="Density" value={o.density} options={[{ value: 'compact', label: 'Compact' }, { value: 'default', label: 'Default' }, { value: 'comfortable', label: 'Comfortable' }]} onChange={(v) => { set({ density: v }); simple((d) => stepDensity(d, v)) }} />
+          <SelectField<Corner> label="Roundness" value={cornerNow} options={CORNERS.map((c) => ({ value: c.id, label: c.label }))} onChange={(v) => { set({ corner: v }); simple((d) => stepCorner(d, v)) }} />
+          <SelectField<Density> label="Density" value={densityNow} options={[{ value: 'compact', label: 'Compact' }, { value: 'default', label: 'Default' }, { value: 'comfortable', label: 'Comfortable' }]} onChange={(v) => { set({ density: v }); simple((d) => stepDensity(d, v)) }} />
         </div>
       </section>
 

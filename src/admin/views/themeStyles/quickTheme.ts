@@ -186,7 +186,31 @@ export function stepCorner(data: Data, corner: Corner): void {
   data.tables = data.tables.map((t) => ({ ...t, radius: Math.min(r.md, 20) }))
 }
 
+/** The Roundness choice nearest to the theme's current values, so Undo, Redo and presets keep the select in step. */
+export function readCorner(data: Data): Corner {
+  const md = data.globals.scales.radiusMd
+  let best: Corner = 'slight'
+  let gap = Infinity
+  for (const id of Object.keys(RADIUS) as Corner[]) {
+    const d = Math.abs(RADIUS[id].md - md)
+    if (d < gap) { gap = d; best = id }
+  }
+  return best
+}
+
 const DENSITY: Record<Density, number> = { compact: 0.8, default: 1, comfortable: 1.25 }
+
+/** The Density choice nearest to the theme's current spacing base, so Undo and Redo keep the select in step. */
+export function readDensity(data: Data): Density {
+  const ratio = data.globals.scales.spaceBase / base().globals.scales.spaceBase
+  let best: Density = 'default'
+  let gap = Infinity
+  for (const id of Object.keys(DENSITY) as Density[]) {
+    const d = Math.abs(DENSITY[id] - ratio)
+    if (d < gap) { gap = d; best = id }
+  }
+  return best
+}
 
 export function stepDensity(data: Data, density: Density): void {
   const f = DENSITY[density]
