@@ -22,18 +22,26 @@ export type { EditorField, EditorFieldType } from '@/lib/elements/fieldTypes'
 type BlockCategory = 'layout' | 'basic' | 'media' | 'dynamic' | 'formFields' | `el:${Exclude<ElementCategory, 'formFields'>}`
 
 export const BLOCK_CATEGORIES: { key: BlockCategory; label: string }[] = [
+  // Order people reach for: layout, then text, then media, then the rest. Same-named entries merge into one group
+  // in the Elements panel (libraryCategories), so "Layout" and "Layout elements" show once, in the first one's place.
   { key: 'layout', label: 'Layout' },
-  { key: 'basic', label: 'Basic' },
+  { key: 'el:layout', label: 'Layout elements' },
+  { key: 'el:text', label: 'Text' },
   { key: 'media', label: 'Media' },
+  { key: 'el:media', label: 'Media elements' },
+  { key: 'el:interactive', label: 'Interactive' },
+  { key: 'basic', label: 'Basic' },
+  { key: 'el:marketing', label: 'Marketing' },
+  { key: 'el:commerce', label: 'Shop' },
+  { key: 'el:siteMeta', label: 'Site' },
   { key: 'dynamic', label: 'Dynamic' },
-  // One section per registry element category (src/lib/elements/registry.ts ELEMENT_CATEGORIES).
-  // Labels carry "elements" where the plain word is already a block category above.
-  ...ELEMENT_CATEGORIES.filter((c) => c.key !== 'formFields').map((c) => ({
-    key: `el:${c.key}` as BlockCategory,
-    label: c.key === 'media' || c.key === 'layout' ? `${c.label} elements` : c.label,
-  })),
-  { key: 'formFields', label: 'Form fields' },
 ]
+// Any element category added to the registry later still gets its own group (after the ones above).
+for (const c of ELEMENT_CATEGORIES) {
+  const key = `el:${c.key}` as BlockCategory
+  if (c.key !== 'formFields' && !BLOCK_CATEGORIES.some((b) => b.key === key)) BLOCK_CATEGORIES.push({ key, label: c.label })
+}
+BLOCK_CATEGORIES.push({ key: 'formFields', label: 'Form fields' })
 
 export type BlockDef = {
   slug: string
@@ -134,7 +142,8 @@ const VISUAL_BLOCKS: BlockDef[] = [
     slug: 'form',
     label: 'Form',
     icon: '\u{1F4DD}',
-    category: 'basic',
+    // With the sign-in and registration forms, not alone in a one-item "Basic" group.
+    category: 'el:interactive',
     description: 'Embeds a form built under Content > Forms.',
     fields: [
       {

@@ -174,8 +174,8 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
 
   // `user` is typed loosely across auth collections; read the display fields
   // defensively rather than asserting a shape this view does not own.
-  const account = user as { email?: string; name?: string } | null | undefined
-  const displayName = account?.name || account?.email?.split('@')[0] || 'there'
+  const account = user as { email?: string; name?: string; displayName?: string | null } | null | undefined
+  const displayName = account?.displayName?.trim() || account?.name || account?.email?.split('@')[0] || 'there'
 
   const sectionTitleClassName =
     'mb-[calc(var(--base)*0.6)] mt-0 text-[calc(var(--base)*0.7)] font-semibold uppercase tracking-[0.08em] text-[var(--theme-elevation-500)]'
@@ -268,7 +268,7 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
           </form>
           {accountCounts && (
             <p className="m-0 mb-[calc(var(--base)*0.75)]">
-              <strong>{accountCounts.signUps}</strong> new sign-ups in these {range.days} days. <strong>{accountCounts.activeSessions}</strong> active sessions right now.
+              <strong>{accountCounts.signUps}</strong> new sign-ups in these {range.days} days. <strong>{accountCounts.activeSessions}</strong> signed-in sessions that have not expired yet.
             </p>
           )}
           <div className="grid grid-cols-1 gap-[calc(var(--base)*1)] md:grid-cols-2">

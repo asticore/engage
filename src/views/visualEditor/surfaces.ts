@@ -7,10 +7,15 @@ type SurfaceConfig = {
   titleField: string
   /** The Forms collection: the layout is a form, saved with its own publish model (see features/forms). */
   formMode?: boolean
+  /**
+   * The collection keeps drafts (`versions.drafts`). "Save draft" then writes a draft version only
+   * (`?draft=true`), the editor opens the latest version, and the live page changes only on Publish.
+   */
+  drafts?: boolean
 }
 
 export const VISUAL_EDITOR_SURFACES: Record<string, SurfaceConfig> = {
-  pages: { kind: 'collection', slug: 'pages', label: 'Page', blocksField: 'blocks', titleField: 'title' },
+  pages: { kind: 'collection', slug: 'pages', label: 'Page', blocksField: 'blocks', titleField: 'title', drafts: true },
   'page-templates': {
     kind: 'collection',
     slug: 'page-templates',
@@ -32,8 +37,8 @@ export const VISUAL_EDITOR_SURFACES: Record<string, SurfaceConfig> = {
     blocksField: 'blocks',
     titleField: 'name',
   },
-  products: { kind: 'collection', slug: 'products', label: 'Product', blocksField: 'layout', titleField: 'title' },
-  posts: { kind: 'collection', slug: 'posts', label: 'Post', blocksField: 'layout', titleField: 'title' },
+  products: { kind: 'collection', slug: 'products', label: 'Product', blocksField: 'layout', titleField: 'title', drafts: true },
+  posts: { kind: 'collection', slug: 'posts', label: 'Post', blocksField: 'layout', titleField: 'title', drafts: true },
   lessons: { kind: 'collection', slug: 'lessons', label: 'Lesson', blocksField: 'content', titleField: 'title' },
   forms: { kind: 'collection', slug: 'forms', label: 'Form', blocksField: 'layout', titleField: 'title', formMode: true },
   'shop-settings': {

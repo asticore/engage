@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 
 import { useCoEditing, type CoEditHandle } from '@/features/coEditing/useCoEditing'
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
 export interface EditLockBannerProps {
   collectionSlug: string
@@ -200,25 +201,7 @@ const EditLockBannerInner: React.FC<EditLockBannerProps & { coEdit: CoEditHandle
   if (!id) return null
 
   // Co-editing on: show who else is in the document instead of a lock warning.
-  if (coEdit.available === true) {
-    if (coEdit.others.length === 0) return null
-    return (
-      <div className="edit-lock-banner edit-lock-banner--presence" data-testid="co-edit-bar">
-        <div className="edit-lock-banner__content">
-          <span className="edit-lock-banner__text">
-            Also editing:{' '}
-            {coEdit.others.map((m, i) => (
-              <span key={m.clientId} className="co-edit-chip" style={{ borderColor: m.color }} title={m.label}>
-                <span className="co-edit-dot" style={{ background: m.color }} aria-hidden="true" />
-                {m.label}
-                {i < coEdit.others.length - 1 ? ' ' : ''}
-              </span>
-            ))}
-          </span>
-        </div>
-      </div>
-    )
-  }
+  if (coEdit.available === true) return <CoEditPresence coEdit={coEdit} />
 
   // Show warning when another user holds the lock
   if (lockedByOther && !takenOverByOther) {
@@ -273,4 +256,27 @@ const EditLockBannerInner: React.FC<EditLockBannerProps & { coEdit: CoEditHandle
 
   // Nothing to show when lock is fine
   return null
+}
+
+/** "Also editing" bar: other people only. The same person in another tab or screen is kept in sync and not listed. */
+const CoEditPresence: React.FC<{ coEdit: CoEditHandle }> = ({ coEdit }) => {
+  const t = useAdminT()
+  const people = coEdit.others.filter((m) => !m.self)
+  if (people.length === 0) return null
+  return (
+    <div className="edit-lock-banner edit-lock-banner--presence" data-testid="co-edit-bar">
+      <div className="edit-lock-banner__content">
+        <span className="edit-lock-banner__text">
+          {t('coEdit.alsoEditing')}{' '}
+          {people.map((m, i) => (
+            <span key={m.clientId} className="co-edit-chip" style={{ borderColor: m.color }}>
+              <span className="co-edit-dot" style={{ background: m.color }} aria-hidden="true" />
+              {m.label}
+              {i < people.length - 1 ? ' ' : ''}
+            </span>
+          ))}
+        </span>
+      </div>
+    </div>
+  )
 }

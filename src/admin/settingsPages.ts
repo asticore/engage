@@ -17,6 +17,10 @@ export interface GlobalSection extends SettingsSection {
   onlyGroups?: string[]
   /** Hide these top-level groups of the global (they are shown on another tab). */
   excludeGroups?: string[]
+  /** Show only these top-level fields of the global (with onlyGroups unset, ungrouped fields only). */
+  onlyFields?: string[]
+  /** The section's anchor in `#tab/section` links when one global is split into several sections on a tab. Defaults to the slug. */
+  key?: string
   /** Section title and one-line description, when this part of a split global needs its own. */
   title?: string
   description?: string
@@ -121,7 +125,7 @@ const LINKS: Record<string, LinkSection> = {
   "Price tiers": { kind: 'link', label: 'Price tiers', href: '/price-tiers', description: 'Wholesale prices and quantity breaks. Shoppers always pay in the shop currency.', type: 'view', embed: true },
   "Product feeds": { kind: 'link', label: 'Product feeds', href: '/product-feeds', description: 'Feeds for Google, Meta, Pinterest and others, each with its own address, currency and price tier.', type: 'view', embed: true },
   "Pricing preview": { kind: 'link', label: 'Pricing preview', href: '/pricing-preview', description: 'See what a customer would pay for a cart, with the tiers and pricing rules that apply.', type: 'view', embed: true },
-  "Email and text connections": { kind: 'link', label: 'Email and text connections', href: '/settings/system#integrations/integrations', description: 'Email and text providers are connected under System > Integrations. Keys are never shown here.', type: 'view', },
+  "Email and text connections": { kind: 'link', label: 'Email and text connections', href: '/settings/system#integrations/integrations-communications', description: 'Email and text providers are connected under System > Integrations. Keys are never shown here.', type: 'view', },
     "Abandoned cart emails": { kind: 'link', label: 'Abandoned cart emails', href: '/shop-settings', description: 'Sent to shoppers who leave items in their cart. Their delays are set under Shop settings > Emails.', type: 'view', },
   "Notifications": { kind: 'link', label: 'Notifications', href: '/notifications', description: 'Send an email or push when an order is paid, a form is sent, a booking is made and more.', type: 'view', embed: true },
   "Email testing": { kind: 'link', label: 'Email testing', href: '/email-testing', description: 'Check the email connection, send test copies of each email and check the sending domain.', type: 'view', embed: true, adminOnly: true },
@@ -175,6 +179,8 @@ const LINKS: Record<string, LinkSection> = {
 }
 
 const g = (slug: string, part?: Omit<GlobalSection, 'kind' | 'slug'>): GlobalSection => ({ kind: 'global', slug, ...part })
+/** One group of the Integrations global as its own section, anchored at `#integrations/integrations-<group>`. */
+const ig = (group: string, title: string, description: string, heading: string): GlobalSection => g('integrations', { key: `integrations-${group}`, onlyGroups: [group], title, description, heading })
 const l = (label: string, extra?: Pick<LinkSection, 'bare' | 'heading'>): LinkSection => {
   const link = LINKS[label]
   if (!link) throw new Error(`Unknown settings link: ${label}`)
@@ -414,7 +420,29 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         key: 'integrations',
         label: "Integrations",
         description: "Everything that connects the site to other services: third-party keys, social and single sign-on, API keys, webhooks, embeds, AI agents and template libraries.",
-        sections: [g('integrations'), g('security-settings', { onlyGroups: ['socialLogin'], title: 'Social login', description: 'Sign in with Google, GitHub, Apple, Facebook, Microsoft or Discord. You create your own app with each provider and paste its credentials here.' }), l("More sign-in providers"), l("Single sign-on"), l("API keys"), l("API builder"), l("Webhooks"), l("External embeds"), l("AI agent access"), l("Template libraries")],
+        // One dropdown per platform, under a heading for its kind. Each one saves only its own fields.
+        sections: [
+          ig('google', 'Google', 'Analytics 4, Tag Manager, Search Console, Maps and PageSpeed keys.', 'Analytics and ads'),
+          ig('clarity', 'Microsoft Clarity', 'Session recordings and heatmaps.', 'Analytics and ads'),
+          ig('metaPixel', 'Meta Pixel', 'Facebook and Instagram ad events.', 'Analytics and ads'),
+          ig('tiktokPixel', 'TikTok pixel', 'TikTok ad events.', 'Analytics and ads'),
+          g('integrations', { key: 'integrations-ai', onlyFields: ['claudeApiKey', 'openaiApiKey', 'checkAiKeys', 'aiClaudeModel', 'aiOpenaiModel', 'aiMonthlyCapUsd', 'blogBrandVoice', 'blogSavedPrompts'], title: 'AI (Claude and OpenAI)', description: 'Keys, models and the monthly spend cap for Build with AI and the blog builder.', heading: 'AI and translation' }),
+          ig('translation', 'Machine translation', 'Google Cloud Translation or DeepL, for translating pages.', 'AI and translation'),
+          ig('communications', 'Email and text messages', 'The provider that sends email and texts from the site.', 'Email and text'),
+          g('integrations', { key: 'integrations-social', onlyFields: ['socialAccounts'], title: 'Social feeds and reviews', description: 'Accounts the Social feed and Reviews elements show posts from.', heading: 'Social feeds' }),
+          ig('recaptcha', 'reCAPTCHA', 'Spam protection for forms.', 'Security and speed'),
+          ig('cloudflare', 'Cloudflare cache purge', 'Clears the cache when you publish. Not used for email.', 'Security and speed'),
+          g('security-settings', { onlyGroups: ['socialLogin'], title: 'Social login', description: 'Sign in with Google, GitHub, Apple, Facebook, Microsoft or Discord. You create your own app with each provider and paste its credentials here.', heading: 'Sign-in' }),
+          l("More sign-in providers", { heading: 'Sign-in' }),
+          l("Single sign-on", { heading: 'Sign-in' }),
+          l("API keys", { heading: 'Developers' }),
+          l("API builder", { heading: 'Developers' }),
+          l("Webhooks", { heading: 'Developers' }),
+          l("External embeds", { heading: 'Developers' }),
+          l("AI agent access", { heading: 'Developers' }),
+          l("Template libraries", { heading: 'Developers' }),
+          ig('custom', 'Custom keys', 'Your own keys for custom code and embeds.', 'Developers'),
+        ],
       },
       {
         key: 'advanced',
@@ -455,7 +483,8 @@ export const LEGACY_SETTINGS_PATHS: Record<string, string> = {
 export function locateSettingsGlobal(slug: string): { path: string; tab: string; section: string } | null {
   for (const page of SETTINGS_PAGES) {
     for (const tab of page.tabs) {
-      if (tab.sections.some((s) => s.kind === 'global' && s.slug === slug)) return { path: page.path, tab: tab.key, section: slug }
+      const hit = tab.sections.find((s): s is GlobalSection => s.kind === 'global' && s.slug === slug)
+      if (hit) return { path: page.path, tab: tab.key, section: hit.key ?? slug }
     }
   }
   return null

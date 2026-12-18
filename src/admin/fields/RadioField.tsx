@@ -20,10 +20,10 @@ export const RadioFieldRenderer: React.FC<ScalarFieldRendererProps> = ({ field, 
 
   return (
     <div className="field-type radio">
-      <FieldLabel htmlFor={`field-${path}`} label={fieldLabel(field)} name={field.name} path={path} required={fieldRequired(field)} />
-      <div>
+      <FieldLabel id={`field-${path}-label`} label={fieldLabel(field)} name={field.name} path={path} required={fieldRequired(field)} />
+      <div role="radiogroup" aria-labelledby={`field-${path}-label`}>
         {options.map((opt) => (
-          <label key={opt.value} style={{ display: 'block', marginBottom: 4 }}>
+          <label key={opt.value} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
             <input
               type="radio"
               name={path}
@@ -32,7 +32,7 @@ export const RadioFieldRenderer: React.FC<ScalarFieldRendererProps> = ({ field, 
               disabled={readOnly}
               onChange={() => setValue(opt.value)}
             />
-            {' '}{opt.label}
+            <span>{opt.label}</span>
           </label>
         ))}
       </div>

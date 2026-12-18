@@ -697,16 +697,24 @@ html[data-theme='dark'] .ve-root {
 }
 
 .ve-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 6px;
   background: none;
   border: none;
   cursor: pointer;
   font-size: 14px;
   color: inherit;
-  opacity: 0.7;
+  opacity: 0.75;
 }
+.ve-icon-btn:focus-visible { outline: 2px solid var(--ve-accent); outline-offset: 1px; opacity: 1; }
 
 .ve-icon-btn:hover {
   opacity: 1;
+  background: var(--ve-surface-hover);
 }
 
 .ve-media-field {
@@ -930,6 +938,8 @@ html[data-theme='dark'] .ve-root {
 .ve-lock { padding: 8px 12px; border-bottom: 1px solid rgba(0,0,0,0.1); font-size: 12px; }
 .ve-lock__status { margin: 0 0 6px; }
 .ve-lock__form { display: grid; gap: 6px; }
+.ve-lock__summary { cursor: pointer; color: var(--ve-text-muted); padding: 2px 0; min-height: 24px; display: list-item; }
+.ve-lock__details[open] > .ve-lock__summary { margin-bottom: 6px; color: var(--ve-text); }
 .ve-lock__check { display: inline-flex; gap: 4px; margin-right: 10px; }
 
 .ve-node__toolbar {
@@ -1632,15 +1642,19 @@ html[data-theme='dark'] .ve-root {
 }
 
 .ve-tagpicker__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
   border: 1px solid var(--ve-border-strong);
   background: var(--ve-surface);
   color: var(--ve-text-muted);
   border-radius: 4px;
-  padding: 1px 5px;
-  font-size: 10px;
-  font-family: monospace;
+  padding: 2px 8px;
+  font-size: 11px;
   cursor: pointer;
 }
+.ve-tagpicker__btn > span[aria-hidden] { font-family: monospace; }
 
 .ve-tagpicker__btn:hover {
   border-color: var(--ve-accent);
@@ -1841,9 +1855,15 @@ html[data-theme='dark'] .ve-root {
 .ve-tpl__thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* Show the whole preview: cover cropped wide layouts on the left and right, so different examples looked alike. */
+  object-fit: contain;
+  object-position: center top;
   display: block;
 }
+.ve-tpl__more { border: 1px solid var(--ve-border); border-radius: 6px; padding: 4px 8px; }
+.ve-tpl__more[open] { display: grid; gap: 6px; padding-bottom: 8px; }
+.ve-tpl__more-summary { cursor: pointer; min-height: 28px; display: list-item; font-size: 12px; color: var(--ve-text-muted); line-height: 28px; }
+.ve-tpl__more[open] > .ve-tpl__more-summary { color: var(--ve-text); }
 
 .ve-tpl__thumb-empty {
   position: absolute;
@@ -2650,5 +2670,17 @@ html[data-theme='dark'] .ve-root {
 .ve-colour-token { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 4px; background: transparent; color: inherit; font-family: monospace; font-size: 11px; cursor: pointer; text-align: left; }
 .ve-colour-token--on { outline: 2px solid var(--ve-accent); outline-offset: 1px; }
 .ve-colour-token__swatch { flex: 0 0 auto; width: 18px; height: 18px; border-radius: 3px; border: 1px solid rgba(128, 128, 128, 0.6); }
+
+/* A section with one column: its "Column 1" tag shows only on hover or when selected, so the canvas stays calm. */
+.ve-column--only:not(.ve-column--selected):not(:hover) > .ve-column__tag { opacity: 0; }
+
+/* Editor notices (live editing, edit lock): float over the bottom of the editor so nothing moves under the pointer. */
+.ve-notices { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: 8px; width: min(680px, calc(100vw - 32px)); pointer-events: none; }
+.ve-notices:empty { display: none; }
+.ve-notices > * { pointer-events: auto; }
+.ve-notices .edit-lock-banner { border: 1px solid var(--ve-border-strong); border-radius: 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); background-color: var(--ve-surface); }
+.ve-notices .edit-lock-banner--warning { background-image: linear-gradient(rgba(251, 146, 60, 0.14), rgba(251, 146, 60, 0.14)); border-color: rgb(251, 146, 60); }
+.ve-notices .edit-lock-banner--taken-over { background-image: linear-gradient(rgba(239, 68, 68, 0.12), rgba(239, 68, 68, 0.12)); border-color: rgb(239, 68, 68); }
+.ve-notices .edit-lock-banner__button { min-height: 32px; }
 
 ` + CANVAS_SECTION_LAYOUT_CSS + CANVAS_POLISH_CSS

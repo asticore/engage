@@ -125,7 +125,7 @@ export const ELEMENTS: ElementDef[] = [
       { name: 'link', label: 'Link (optional)', type: 'link', helpText: 'Makes the whole heading clickable.' },
       {
         name: 'effect',
-        label: 'Effect',
+        label: 'Text effect',
         type: 'select',
         width: 'half',
         options: [
@@ -135,7 +135,7 @@ export const ELEMENTS: ElementDef[] = [
           { label: 'Split reveal', value: 'split' },
           { label: 'Highlight', value: 'highlight' },
         ],
-        helpText: 'A styling variant of this heading. Each effect has its own fields below, labelled with its name.',
+        helpText: 'How the words look. Each effect has its own fields below. Motion, hover and scroll effects are in Design > Effects.',
       },
       { name: 'secondText', label: 'Two-tone: second part', type: 'text', helpText: 'Shown after the text above, in the second colour.', showIf: { field: 'effect', equals: 'two-tone' } },
       { name: 'secondColour', label: 'Two-tone: second part colour', type: 'color', width: 'half', showIf: { field: 'effect', equals: 'two-tone' } },

@@ -845,7 +845,7 @@ const CanvasColumn: React.FC<{
   return (
     <div
       id={scopeId}
-      className={`ve-column ${selected ? 've-column--selected' : ''} ${blockFxClasses(design)}`}
+      className={`ve-column ${selected ? 've-column--selected' : ''} ${count === 1 ? 've-column--only' : ''} ${blockFxClasses(design)}`}
       data-ve-column={JSON.stringify(columnPath)}
       style={{ ...((column.blocks || []).some((n) => { const d = asBlockStyle(n.design); return typeof d.order === 'number' || typeof d.tablet?.order === 'number' || typeof d.mobile?.order === 'number' }) ? { display: 'flex', flexDirection: 'column' as const } : {}), ...columnWidthVars(column), ...blockStyleToCss(design) }}
       onClick={(event) => {

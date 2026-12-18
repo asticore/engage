@@ -68,6 +68,7 @@ import { blockedKeys, groupFullyBlocked, guardChange, lockedSettings, resetToThe
 import { usePageAnchors } from './interactionTargets'
 import type { Interaction } from '@/lib/interactions'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
+import { getElementDef } from '@/lib/elements/registry'
 
 /**
  * The "Design" tab of the visual editor's right-hand panel.
@@ -93,6 +94,11 @@ export const DesignPanel: React.FC<{
   // A locked setting keeps its value through every edit path: typing, presets, copy to device and reset.
   const onChange = (next: BlockStyle) => onChangeRaw(guardChange(value as Record<string, unknown>, next as Record<string, unknown>, blocked) as BlockStyle)
   const resp = makeResponsive(value, onChange, device)
+  // What people change first depends on the element: text elements open Typography at the top, everything else Background.
+  // Shape dividers belong to sections, so elements inside a column do not offer them.
+  const elementDef = blockType ? getElementDef(blockType) : undefined
+  const textFirst = variant === 'block' && elementDef?.category === 'text'
+  const sectionLevel = variant === 'block' && !elementDef
   const [query, setQuery] = useState('')
   const [only, setOnly] = useState(false)
   const set = <K extends keyof BlockStyle>(key: K, next: BlockStyle[K]) => {
@@ -104,6 +110,12 @@ export const DesignPanel: React.FC<{
     }
     onChange(updated)
   }
+
+  const typographyGroup = (
+    <Acc g="typography" title={t('dp.section.typography')} defaultOpen={textFirst}>
+      <TypographyControls value={value} onChange={onChange} ctl={resp} />
+    </Acc>
+  )
 
   return (
     <DesignCtx.Provider value={{ value, onChange, query, only, blocked }}>
@@ -123,30 +135,34 @@ export const DesignPanel: React.FC<{
           <span>{t('dp.onlyChanged')}</span>
         </label>
       </div>
+      {/* Device tools matter only while previewing tablet or mobile; on desktop just say when something differs. */}
       <div className="ve-d51-devbar" role="group" aria-label={t('dp.device.overrides')}>
-        {(['tablet', 'mobile'] as const).map((d) => (
-          <Tooltip text={t('tip.copyDesktopValues', { d })} key={`copy-${d}`}><button
+        {device !== 'desktop' && (
+          <Tooltip text={t('tip.copyDesktopValues', { d: t(device === 'tablet' ? 'dp.device.tablet' : 'dp.device.mobile') })}><button
             type="button"
             className="ve-btn ve-btn--ghost"
-            onClick={() => onChange(copyDesktopToDevice(value, d))}
+            onClick={() => onChange(copyDesktopToDevice(value, device))}
           >
-            Copy desktop to {d}
+            {t(device === 'tablet' ? 'dp.device.copyToTablet' : 'dp.device.copyToMobile')}
           </button></Tooltip>
-        ))}
+        )}
         {(['tablet', 'mobile'] as const).some((d) => hasDeviceOverrides(value, d)) && (
           <Tooltip text={t('dp.device.differ')}><span className="ve-d51-badge">
             <span className="ve-d51-dot" aria-hidden="true" />
-            Overrides{(['tablet', 'mobile'] as const).filter((d) => hasDeviceOverrides(value, d)).map((d) => ` ${d}`).join(',')}
+            {t('dp.device.overridesOn', {
+              devices: (['tablet', 'mobile'] as const).filter((d) => hasDeviceOverrides(value, d)).map((d) => t(d === 'tablet' ? 'dp.device.tablet' : 'dp.device.mobile')).join(', '),
+            })}
           </span></Tooltip>
         )}
         {device !== 'desktop' && hasDeviceOverrides(value, device) && (
           <button type="button" className="ve-d51-reset" onClick={() => onChange(clearDeviceOverrides(value, device))}>
-            Clear overrides for this device
+            {t('dp.device.clearOverrides')}
           </button>
         )}
       </div>
-      <p className="ve-row__help">{t('dp.fk.breakpoints', { tablet: DEFAULT_BREAKPOINTS.tablet, mobile: DEFAULT_BREAKPOINTS.mobile })}</p>
-      <Acc g="background" title={t('dp.section.background')} defaultOpen>
+      {device !== 'desktop' && <p className="ve-row__help ve-d51-devhelp">{t('dp.fk.breakpoints', { tablet: DEFAULT_BREAKPOINTS.tablet, mobile: DEFAULT_BREAKPOINTS.mobile })}</p>}
+      {textFirst && typographyGroup}
+      <Acc g="background" title={t('dp.section.background')} defaultOpen={!textFirst}>
         <NormalHoverTabs
           hoverSet={['hoverBgColor', 'hoverBgImageUrl', 'hoverGradFrom', 'hoverGradTo', 'hoverGradAngle'].some((k) => (value as Record<string, unknown>)[k] !== undefined)}
           normal={
@@ -452,9 +468,7 @@ export const DesignPanel: React.FC<{
         <ColorRow label={t('dp.field.text_colour')} value={value.textColor} onChange={(v) => set('textColor', v)} />
       </Acc>
 
-      <Acc g="typography" title={t('dp.section.typography')}>
-        <TypographyControls value={value} onChange={onChange} ctl={resp} />
-      </Acc>
+      {!textFirst && typographyGroup}
 
       {variant === 'block' && (
         <Acc g="position" title={t('dp.section.position')}>
@@ -490,7 +504,7 @@ export const DesignPanel: React.FC<{
         </Acc>
       )}
 
-      {variant === 'block' && (
+      {sectionLevel && (
       <Acc g="dividers" title={t('dp.section.dividers')}>
         <DividerControls
           label={t('dp.field.top')}
@@ -551,7 +565,7 @@ export const DesignPanel: React.FC<{
         </Acc>
       )}
 
-      <Acc g="advanced" title={t('dp.section.advanced')}>
+      <Acc g="advanced" title={t('dp.section.transformFilters')}>
         <AdvancedControls value={value} onChange={onChange} ctl={resp} />
       </Acc>
 
@@ -563,9 +577,9 @@ export const DesignPanel: React.FC<{
         <InteractionControls value={value} onChange={onChange} />
       </Acc>
 
-      <Acc g="visibility" title={t('dp.section.visibility')}>
+      <Acc g="visibility" title={t('dp.section.hideLinkAnchor')}>
         <CheckRow
-          label={`Hide on ${device}`}
+          label={t(device === 'desktop' ? 'dp.device.hideOnDesktop' : device === 'tablet' ? 'dp.device.hideOnTablet' : 'dp.device.hideOnMobile')}
           checked={Boolean(resp.own('hide'))}
           onChange={(v) => resp.set('hide', v || undefined)}
           resp={{ device, overridden: false }}

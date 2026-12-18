@@ -50,17 +50,21 @@ export const SaveStatusChip: React.FC<{
   }, [])
 
   const text = chipText(status, dirty, savedAt, now, t)
-  if (text === null) return null
-
   const tone = status === 'error' ? 'error' : status === 'saving' || status === 'publishing' ? 'busy' : dirty ? 'dirty' : 'saved'
+  // The slot is always there with a fixed width, so the chip appearing never pushes the other top bar buttons,
+  // and the live region exists before its text changes (screen readers only announce changes to a region they already know).
   return (
-    <span className={`ve-save-chip ve-save-chip--${tone}`} role="status" aria-live="polite" data-testid="save-status-chip">
-      {status === 'error' ? (
-        <button type="button" className="ve-save-chip__retry" onClick={onRetry}>
-          {text}
-        </button>
-      ) : (
-        text
+    <span className="ve-save-slot" role="status" aria-live="polite">
+      {text !== null && (
+        <span className={`ve-save-chip ve-save-chip--${tone}`} data-testid="save-status-chip" title={text}>
+          {status === 'error' ? (
+            <button type="button" className="ve-save-chip__retry" onClick={onRetry}>
+              {text}
+            </button>
+          ) : (
+            text
+          )}
+        </span>
       )}
     </span>
   )

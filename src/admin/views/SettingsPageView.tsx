@@ -1,3 +1,4 @@
+import { splitGlobalParts } from '@/admin/settings/splitGlobal'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import type React from 'react'
@@ -87,7 +88,16 @@ export async function SettingsPageView({ pageKey, searchParams }: { pageKey: str
         if (replaced.has(section.slug)) continue
         const global = globalsBySlug.get(section.slug)
         if (global) {
-          sections.push({ kind: 'global', slug: global.slug, label: section.title ?? global.label, fields: global.fields, doc: global.doc, onlyGroups: section.onlyGroups, excludeGroups: section.excludeGroups, description: section.description, split: Boolean(section.title), heading: section.heading })
+          // A global with several parts becomes one dropdown per part (never a dropdown inside a dropdown), under one heading.
+          const parts = splitGlobalParts(global.fields as never, section, global.doc)
+          if (parts) {
+            const heading = section.heading ?? section.title ?? global.label
+            for (const part of parts) {
+              sections.push({ kind: 'global', slug: global.slug, anchor: part.key, label: part.title, fields: global.fields, doc: global.doc, onlyGroups: part.onlyGroups, excludeGroups: part.excludeGroups, description: part.description, split: true, heading, statusChip: part.first })
+            }
+          } else {
+            sections.push({ kind: 'global', slug: global.slug, anchor: section.key ?? global.slug, label: section.title ?? global.label, fields: global.fields, doc: global.doc, onlyGroups: section.onlyGroups, excludeGroups: section.excludeGroups, onlyFields: section.onlyFields, description: section.description, split: Boolean(section.title), heading: section.heading })
+          }
           hasAccessToAnyGlobal = true
         }
       } else {

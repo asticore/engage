@@ -409,7 +409,7 @@ export const NormalHoverTabs: React.FC<{ normal: React.ReactNode; hover: React.R
       <div
         role="tablist"
         aria-label={t('dp.state.label')}
-        style={{ display: 'flex', gap: 4, marginBottom: 8 }}
+        className="ve-segmented"
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
             e.preventDefault()

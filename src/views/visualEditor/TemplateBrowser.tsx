@@ -9,6 +9,7 @@ import { parseLocks, type Locks } from '@/features/roles/locks'
 import { TEMPLATE_CATEGORY_OPTIONS, TEMPLATE_PRESETS, type TemplateKind } from './templatePresets'
 import { renderTemplateThumbnail, type ThumbnailPalette } from './templateThumbnail'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { VE_TEMPLATE_LOCKS_TYPE, startLibraryDrag } from './dropSlot'
 
 /** Fired on `window` after a template is saved so the browser refreshes "My templates". */
@@ -130,6 +131,7 @@ const TYPE_LABELS: Record<string, string> = {
 }
 
 export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[], locks?: Locks, mode?: TemplateInsertMode) => void; suggestKind?: string }> = ({ onPickTemplate, suggestKind }) => {
+  const t = useAdminT()
   const rootRef = useRef<HTMLDivElement>(null)
   const [palette, setPalette] = useState<Partial<ThumbnailPalette>>({})
   const [filter, setFilter] = useState<Filter>('all')
@@ -370,6 +372,9 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
     { key: 'mine', label: 'My examples' },
   ]
 
+  // How many of the folded filters differ from their defaults, shown on the "More filters" line.
+  const activeExtraFilters = [insertMode !== 'here', Boolean(typeFilter), Boolean(industryFilter), Boolean(styleFilter), Boolean(themeFilter), previewDark].filter(Boolean).length
+
   const emptyMessage = (): string => {
     if (filter === 'mine') {
       if (docsError) return `Couldn't load your examples: ${docsError}`
@@ -396,42 +401,14 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         ))}
       </div>
 
-      <select className="ve-tpl__select" aria-label="Insert example" value={insertMode} onChange={(e) => setInsertMode(e.target.value as TemplateInsertMode)}>
-        <option value="here">Insert at the chosen spot</option>
-        <option value="end">Insert at the end of the page</option>
-        <option value="replace">Replace the selected section</option>
-      </select>
-
-      {facets.types.length + facets.industries.length + facets.styles.length > 0 && (
-        <div className="ve-tpl__facets" role="group" aria-label="Examples filters" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-          {facets.types.length > 0 && (
-            <select className="ve-tpl__select" aria-label="Example type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-              <option value="">Any type</option>
-              {facets.types.map((t) => <option key={t} value={t}>{TYPE_LABELS[t]}</option>)}
-            </select>
-          )}
-          {facets.industries.length > 0 && (
-            <select className="ve-tpl__select" aria-label="Example industry" value={industryFilter} onChange={(e) => setIndustryFilter(e.target.value)}>
-              <option value="">Any industry</option>
-              {facets.industries.map((v) => <option key={v} value={v}>{v}</option>)}
-            </select>
-          )}
-          {facets.styles.length > 0 && (
-            <select className="ve-tpl__select" aria-label="Example colour style" value={styleFilter} onChange={(e) => setStyleFilter(e.target.value)}>
-              <option value="">Any style</option>
-              {facets.styles.map((v) => <option key={v} value={v}>{v}</option>)}
-            </select>
-          )}
-          <select className="ve-tpl__select" aria-label="Example light or dark" value={themeFilter} onChange={(e) => setThemeFilter(e.target.value as '' | 'light' | 'dark')}>
-            <option value="">Light or dark</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
-            <input type="checkbox" checked={previewDark} onChange={(e) => setPreviewDark(e.target.checked)} /> Dark previews
-          </label>
-        </div>
-      )}
+      <input
+        type="search"
+        className="ve-library__search"
+        placeholder="Search examples..."
+        aria-label="Search examples"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
 
       <select className="ve-tpl__select" aria-label="Example category" value={activeCategory} onChange={(e) => setCategory(e.target.value)}>
         <option value="all">All categories ({byFilter.length})</option>
@@ -442,14 +419,49 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         ))}
       </select>
 
-      <input
-        type="search"
-        className="ve-library__search"
-        placeholder="Search examples..."
-        aria-label="Search examples"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      {/* Secondary filters fold away so the first examples show without scrolling (content first). */}
+      <details className="ve-tpl__more">
+        <summary className="ve-tpl__more-summary">
+          {t('ve.tpl.moreFilters')}
+          {activeExtraFilters > 0 ? ` (${activeExtraFilters})` : ''}
+        </summary>
+        <select className="ve-tpl__select" aria-label="Insert example" value={insertMode} onChange={(e) => setInsertMode(e.target.value as TemplateInsertMode)}>
+          <option value="here">Insert at the chosen spot</option>
+          <option value="end">Insert at the end of the page</option>
+          <option value="replace">Replace the selected section</option>
+        </select>
+
+        {facets.types.length + facets.industries.length + facets.styles.length > 0 && (
+          <div className="ve-tpl__facets" role="group" aria-label="Examples filters" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+            {facets.types.length > 0 && (
+              <select className="ve-tpl__select" aria-label="Example type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+                <option value="">Any type</option>
+                {facets.types.map((t) => <option key={t} value={t}>{TYPE_LABELS[t]}</option>)}
+              </select>
+            )}
+            {facets.industries.length > 0 && (
+              <select className="ve-tpl__select" aria-label="Example industry" value={industryFilter} onChange={(e) => setIndustryFilter(e.target.value)}>
+                <option value="">Any industry</option>
+                {facets.industries.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            )}
+            {facets.styles.length > 0 && (
+              <select className="ve-tpl__select" aria-label="Example colour style" value={styleFilter} onChange={(e) => setStyleFilter(e.target.value)}>
+                <option value="">Any style</option>
+                {facets.styles.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            )}
+            <select className="ve-tpl__select" aria-label="Example light or dark" value={themeFilter} onChange={(e) => setThemeFilter(e.target.value as '' | 'light' | 'dark')}>
+              <option value="">Light or dark</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
+              <input type="checkbox" checked={previewDark} onChange={(e) => setPreviewDark(e.target.checked)} /> Dark previews
+            </label>
+          </div>
+        )}
+      </details>
 
       {docsError && filter !== 'mine' && <p className="ve-library__empty">Couldn&apos;t load your saved examples: {docsError}</p>}
 

@@ -5,14 +5,24 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { BlockOp } from './blockSync'
 import type { PollResult, PublicMember } from './roomState'
 
-/** How often an editor asks the room for news (and refreshes its own presence). */
+/** How often an editor asks the room for news (and refreshes its own presence) while someone else is in the document. */
 export const POLL_MS = 2500
+/** Alone in the document: ask less often. A newcomer is still seen within this time. */
+export const ALONE_POLL_MS = 8000
+/** Tab in the background: only keep presence alive (the room drops a silent member after 45 seconds). */
+export const HIDDEN_POLL_MS = 30000
+
+/** Wait before the next poll: fast only when it matters, so an open editor costs few requests. */
+export function nextPollDelay(hidden: boolean, othersCount: number): number {
+  if (hidden) return HIDDEN_POLL_MS
+  return othersCount > 0 ? POLL_MS : ALONE_POLL_MS
+}
 
 export type CoEditHandle = {
   /** undefined = still finding out, false = off (use the edit lock), true = on. */
   available: boolean | undefined
-  /** Everyone else in the document. */
-  others: PublicMember[]
+  /** Everyone else in the document. `self` marks the same person in another tab or screen. */
+  others: CoEditMember[]
   clientId: string
   pushOps: (ops: BlockOp[]) => void
   pushSaved: (updatedAt: string) => void
@@ -26,9 +36,11 @@ type Options = {
   selectedKey?: string | null
   onRemoteOps?: (ops: BlockOp[]) => void
   onRemoteSaved?: (updatedAt: string) => void
-  /** The room restarted or this editor fell too far behind: reload the document to catch up. */
-  onResync?: () => void
+  /** The room restarted or this editor fell too far behind. `othersPresent`: someone else is in the document now. */
+  onResync?: (othersPresent: boolean) => void
 }
+
+export type CoEditMember = PublicMember & { self?: boolean }
 
 const newClientId = (): string => `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
@@ -38,7 +50,7 @@ export const IDLE_HANDLE: CoEditHandle = { available: undefined, others: [], cli
 export function useCoEditing(options: Options): CoEditHandle {
   const { collection, id, enabled = true } = options
   const [available, setAvailable] = useState<boolean | undefined>(undefined)
-  const [others, setOthers] = useState<PublicMember[]>([])
+  const [others, setOthers] = useState<CoEditMember[]>([])
   const [clientId] = useState(newClientId)
   const sinceRef = useRef(0)
   const epochRef = useRef<string | undefined>(undefined)
@@ -49,9 +61,10 @@ export function useCoEditing(options: Options): CoEditHandle {
     selectedRef.current = options.selectedKey
   })
   const onRef = useRef(false)
+  const othersCountRef = useRef(0)
 
   const call = useCallback(
-    async (action: string, extra: Record<string, unknown> = {}): Promise<(PollResult & { available?: boolean }) | null> => {
+    async (action: string, extra: Record<string, unknown> = {}): Promise<(PollResult & { available?: boolean; you?: number | string | null }) | null> => {
       try {
         const res = await fetch('/api/admin-co-edit', {
           method: 'POST',
@@ -60,7 +73,7 @@ export function useCoEditing(options: Options): CoEditHandle {
           body: JSON.stringify({ collection, id, action, clientId, ...extra }),
         })
         if (!res.ok) return null
-        return (await res.json()) as PollResult & { available?: boolean }
+        return (await res.json()) as PollResult & { available?: boolean; you?: number | string | null }
       } catch {
         return null
       }
@@ -73,23 +86,39 @@ export function useCoEditing(options: Options): CoEditHandle {
     let stopped = false
     let timer: ReturnType<typeof setTimeout> | undefined
 
-    const take = (data: PollResult) => {
+    const take = (data: PollResult & { you?: number | string | null }) => {
       sinceRef.current = data.seq
       epochRef.current = data.epoch
-      setOthers(data.members.filter((m) => m.clientId !== clientId))
-      if (data.resync) cbRef.current.onResync?.()
+      const you = data.you ?? null
+      const others: CoEditMember[] = data.members
+        .filter((m) => m.clientId !== clientId)
+        .map((m) => (you !== null && String(m.userId) === String(you) ? { ...m, self: true } : m))
+      // Fast polling and the reload warning are for other people; the same person in another tab does not count.
+      const people = others.filter((m) => !m.self).length
+      othersCountRef.current = people
+      setOthers(others)
+      if (data.resync) cbRef.current.onResync?.(people > 0)
       for (const event of data.events) {
         if (event.kind === 'ops') cbRef.current.onRemoteOps?.(event.ops)
         else cbRef.current.onRemoteSaved?.(event.updatedAt)
       }
     }
 
+    let inFlight = false
     const tick = async () => {
-      if (stopped) return
+      if (stopped || inFlight) return
+      inFlight = true
       const data = await call('poll', { since: sinceRef.current, epoch: epochRef.current, selected: selectedRef.current ?? null })
+      inFlight = false
       if (stopped) return
       if (data && data.available) take(data)
-      timer = setTimeout(tick, POLL_MS)
+      timer = setTimeout(tick, nextPollDelay(document.visibilityState === 'hidden', othersCountRef.current))
+    }
+    // Coming back to the tab: catch up at once instead of waiting out the background delay.
+    const onVisible = () => {
+      if (stopped || !onRef.current || document.visibilityState !== 'visible') return
+      if (timer) clearTimeout(timer)
+      void tick()
     }
 
     ;(async () => {
@@ -102,7 +131,7 @@ export function useCoEditing(options: Options): CoEditHandle {
       onRef.current = true
       setAvailable(true)
       take(data)
-      timer = setTimeout(tick, POLL_MS)
+      timer = setTimeout(tick, nextPollDelay(document.visibilityState === 'hidden', othersCountRef.current))
     })()
 
     const leave = () => {
@@ -116,10 +145,12 @@ export function useCoEditing(options: Options): CoEditHandle {
       }
     }
     window.addEventListener('pagehide', leave)
+    document.addEventListener('visibilitychange', onVisible)
     return () => {
       stopped = true
       if (timer) clearTimeout(timer)
       window.removeEventListener('pagehide', leave)
+      document.removeEventListener('visibilitychange', onVisible)
       leave()
       onRef.current = false
     }

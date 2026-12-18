@@ -62,7 +62,8 @@ export async function POST(request: Request): Promise<Response> {
       action: body.action as RoomRequest['action'],
       clientId: body.clientId.slice(0, 80),
       userId: context.user?.id ?? -1,
-      label: context.user?.email ?? 'Someone',
+      // Others see a person's display name; the email is only the fallback.
+      label: memberLabel(context.user),
       since: Number.isFinite(body.since) ? Number(body.since) : 0,
       epoch: typeof body.epoch === 'string' ? body.epoch : undefined,
       selected: body.selected === undefined ? undefined : body.selected === null ? null : String(body.selected),
@@ -72,9 +73,18 @@ export async function POST(request: Request): Promise<Response> {
     const res = await stub.fetch('https://room.internal/', { method: 'POST', body: JSON.stringify(forward) })
     if (!res.ok) return NextResponse.json({ error: 'room_refused' }, { status: res.status, headers: NO_STORE })
     const data = (await res.json()) as Record<string, unknown>
-    return NextResponse.json({ available: true, ...data }, { headers: NO_STORE })
+    // `you` lets the editor tell its own other tabs apart from other people.
+    return NextResponse.json({ available: true, ...data, you: context.user?.id ?? null }, { headers: NO_STORE })
   } catch (error) {
     console.error('admin-co-edit error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
+}
+
+/** The name shown to others in the document: display name, then email, then a neutral word. */
+function memberLabel(user: unknown): string {
+  const u = (user ?? {}) as { displayName?: unknown; email?: unknown }
+  if (typeof u.displayName === 'string' && u.displayName.trim()) return u.displayName.trim().slice(0, 80)
+  if (typeof u.email === 'string' && u.email) return u.email
+  return 'Someone'
 }

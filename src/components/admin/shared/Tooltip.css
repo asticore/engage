@@ -23,10 +23,13 @@
   white-space: normal;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   pointer-events: none;
+  /* Out of layout while hidden: a hidden bubble near the right edge used to widen the page and add a sideways scrollbar. */
+  display: none;
   opacity: 0;
-  visibility: hidden;
   transform: translateX(-50%);
-  transition: opacity 0.12s ease;
+  transition:
+    opacity 0.12s ease,
+    display 0.12s allow-discrete;
 }
 
 .admin-tip--top .admin-tip__bubble {
@@ -39,8 +42,15 @@
 
 .admin-tip:hover .admin-tip__bubble,
 .admin-tip:focus-within .admin-tip__bubble {
+  display: block;
   opacity: 1;
-  visibility: visible;
+}
+
+@starting-style {
+  .admin-tip:hover .admin-tip__bubble,
+  .admin-tip:focus-within .admin-tip__bubble {
+    opacity: 0;
+  }
 }
 
 .admin-tip--block {

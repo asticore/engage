@@ -134,7 +134,7 @@
 
 /* Below 1200px: drop the status chip (the Publish button still shows the unsaved state) and tighten more. */
 @media (max-width: 1199px) {
-  .ve-topbar .ve-save-chip {
+  .ve-topbar .ve-save-slot {
     display: none;
   }
   .ve-topbar .ve-device-btn {

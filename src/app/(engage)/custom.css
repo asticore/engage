@@ -339,10 +339,111 @@ select:focus {
   outline: none;
 }
 
-input[type='checkbox'],
-input[type='radio'] {
+input[type='checkbox'][role='switch'] {
   width: auto;
   accent-color: var(--ac-gold);
+}
+
+/* One modern checkbox and radio across the portal: an 18px box with rounded corners (round for radios),
+   the brand colour with a clear tick when on, a dash when mixed, a visible focus ring and a calm disabled
+   state. :where() keeps this at the weight of one attribute, so any screen's own class rules (hidden inputs
+   inside switches and segmented controls) still win. Switches (role="switch") keep their own look. */
+:where(input:not([role='switch']))[type='checkbox'],
+:where(input)[type='radio'] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--theme-elevation-500);
+  border-radius: 4px;
+  background: var(--ac-surface);
+  color: var(--ac-surface);
+  vertical-align: middle;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+:where(input)[type='radio'] {
+  border-radius: 50%;
+}
+:where(input:not([role='switch']))[type='checkbox']::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  transform: scale(0);
+  transition: transform 120ms ease;
+}
+:where(input)[type='radio']::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ac-gold);
+  transform: scale(0);
+  transition: transform 120ms ease;
+}
+:where(input:not([role='switch']))[type='checkbox']:checked,
+:where(input:not([role='switch']))[type='checkbox']:indeterminate {
+  background: var(--ac-gold);
+  border-color: var(--ac-gold);
+}
+:where(input)[type='radio']:checked {
+  border-color: var(--ac-gold);
+}
+:where(input:not([role='switch']))[type='checkbox']:checked::before,
+:where(input)[type='radio']:checked::before {
+  transform: scale(1);
+}
+:where(input:not([role='switch']))[type='checkbox']:indeterminate::before {
+  height: 2px;
+  clip-path: none;
+  transform: scale(1);
+}
+:where(input:not([role='switch']))[type='checkbox']:hover:not(:disabled),
+:where(input)[type='radio']:hover:not(:disabled) {
+  border-color: var(--ac-gold);
+}
+:where(input:not([role='switch']))[type='checkbox']:focus,
+:where(input)[type='radio']:focus {
+  box-shadow: none;
+}
+:where(input:not([role='switch']))[type='checkbox']:focus-visible,
+:where(input)[type='radio']:focus-visible {
+  outline: 2px solid var(--ac-gold);
+  outline-offset: 2px;
+}
+:where(input:not([role='switch']))[type='checkbox']:disabled,
+:where(input)[type='radio']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(input:not([role='switch']))[type='checkbox'],
+  :where(input:not([role='switch']))[type='checkbox']::before,
+  :where(input)[type='radio'],
+  :where(input)[type='radio']::before {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  :where(input:not([role='switch']))[type='checkbox'],
+  :where(input)[type='radio'] {
+    appearance: auto;
+    -webkit-appearance: auto;
+  }
+  :where(input:not([role='switch']))[type='checkbox']::before,
+  :where(input)[type='radio']::before {
+    content: none;
+  }
 }
 
 button {

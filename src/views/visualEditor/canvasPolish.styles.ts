@@ -16,8 +16,9 @@ export const CANVAS_POLISH_CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 22px;
-  min-height: 22px;
+  /* 24 x 24 at least (WCAG 2.5.8, Modern Web Guidance); 44 on touch screens below. */
+  min-width: 24px;
+  min-height: 24px;
   box-sizing: border-box;
   padding: 0 4px;
   border: 0;
@@ -30,6 +31,10 @@ export const CANVAS_POLISH_CSS = `
 }
 .ve-drag-handle { width: 24px; cursor: grab; touch-action: none; opacity: 0.9; }
 .ve-drag-handle:active { cursor: grabbing; }
+.ve-column__act { min-width: 24px; min-height: 24px; display: inline-flex; align-items: center; justify-content: center; }
+@media (pointer: coarse) {
+  .ve-drag-handle, .ve-node__act, .ve-column__act { min-width: 44px; min-height: 44px; }
+}
 .ve-drag-handle:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); opacity: 1; }
 .ve-drag-handle:disabled { opacity: 0.3; cursor: default; }
 .ve-node__label { font-size: 12px; padding: 0 4px; }
