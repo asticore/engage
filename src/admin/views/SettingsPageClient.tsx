@@ -22,16 +22,21 @@ export type SettingsPageSection =
   | {
       kind: 'global'
       slug: string
+      /** The section's id in `#tab/section` links: the slug, or the section's own key when one global is split on a tab. */
+      anchor: string
       label: string
       fields: Field[]
       doc: Record<string, unknown>
       onlyGroups?: string[]
       excludeGroups?: string[]
+      onlyFields?: string[]
       /** Description for this section when it is one part of a global split across tabs. */
       description?: string
-      /** True when the global is split across tabs: its forms remount after a save so each one holds the saved values. */
+      /** True when this section is one part of a split global: it has its own title, and its form saves only its own fields. */
       split?: boolean
       heading?: string
+      /** One part of a global that was split into several dropdowns: the first part shows the global's status chip. */
+      statusChip?: boolean
     }
   | (LinkSection & { node?: React.ReactNode })
 
@@ -101,7 +106,6 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
     return key in UI_STRING_SOURCE ? t(key) : english
   }
   // A global shown in more than one place (split across tabs) remounts after each save, so no part keeps stale values.
-  const splitSlugs = useMemo(() => new Set(tabs.flatMap((tab) => tab.sections).filter((s) => s.kind === 'global' && s.split).map((s) => (s as { slug: string }).slug)), [tabs])
   const tabKeys = useMemo(() => tabs.map((tab) => tab.key), [tabs])
   const showTabs = tabs.length >= 2
 
@@ -144,7 +148,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
     const open = new Set<string>()
     for (const tab of tabs) {
       const first = tab.sections.find((s) => s.kind === 'global' || ('node' in s && s.node))
-      if (first) open.add(sectionId(tab.key, first.kind === 'global' ? first.slug : embedKey(first.label)))
+      if (first) open.add(sectionId(tab.key, first.kind === 'global' ? first.anchor : embedKey(first.label)))
     }
     return open
   })
@@ -162,7 +166,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
       for (const section of activeTab?.sections ?? []) {
         const isEmbed = section.kind === 'link' && 'node' in section && section.node
         if (section.kind !== 'global' && !isEmbed) continue
-        const id = sectionId(activeTab.key, section.kind === 'global' ? section.slug : embedKey(section.label))
+        const id = sectionId(activeTab.key, section.kind === 'global' ? section.anchor : embedKey(section.label))
         if (open) next.add(id)
         else next.delete(id)
       }
@@ -194,13 +198,14 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
           items.push({ label: section.label, where: tab.label, text: `${section.label} ${section.description}`.toLowerCase(), tab: tab.key, section: 'node' in section && section.node ? embedKey(section.label) : '', href: section.type === 'external' ? undefined : section.href })
           continue
         }
-        items.push({ label: section.label, where: tab.label, text: `${section.label} ${SETTINGS_DESCRIPTIONS[section.slug] ?? ''}`.toLowerCase(), tab: tab.key, section: section.slug })
+        items.push({ label: section.label, where: tab.label, text: `${section.label} ${SETTINGS_DESCRIPTIONS[section.slug] ?? ''}`.toLowerCase(), tab: tab.key, section: section.anchor })
         for (const field of settingFields(section.fields)) {
           if (field.hidden) continue
           const group = field.path.split('.')[0] ?? ''
           if (section.onlyGroups && !section.onlyGroups.includes(group)) continue
           if (section.excludeGroups?.includes(group)) continue
-          items.push({ label: field.label, where: `${tab.label} > ${section.label}`, text: `${field.label} ${field.description ?? ''}`.toLowerCase(), tab: tab.key, section: section.slug })
+          if (section.onlyFields && !section.onlyFields.includes(group)) continue
+          items.push({ label: field.label, where: `${tab.label} > ${section.label}`, text: `${field.label} ${field.description ?? ''}`.toLowerCase(), tab: tab.key, section: section.anchor })
         }
       }
     }
@@ -395,29 +400,29 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                     )
                   }
                   if (section.kind !== 'global') return null
-                  const id = sectionId(tab.key, section.slug)
+                  const id = sectionId(tab.key, section.anchor)
                   const open = openSections.has(id)
                   const sectionLabel = section.split ? section.label : labelFor('global', section.slug, section.label)
                   const description = section.description ?? SETTINGS_DESCRIPTIONS[section.slug]
                   return (
-                    <section key={section.slug} id={id} className={`settings-card${open ? ' settings-card--open' : ''}`}>
+                    <section key={section.anchor} id={id} className={`settings-card${open ? ' settings-card--open' : ''}`}>
                       <h2 className="settings-card__heading">
                         <button type="button" className="settings-card__toggle" aria-expanded={open} aria-controls={`${id}-body`} onClick={() => toggleSection(id)}>
                           <span className="settings-card__chevron" aria-hidden="true" />
                           <span className="settings-card__text">
-                            <span className="settings-card__title">{sectionLabel}<Chip status={section.onlyGroups || section.excludeGroups ? undefined : statuses[`global:${section.slug}`]} /></span>
+                            <span className="settings-card__title">{sectionLabel}<Chip status={!section.statusChip && (section.onlyGroups || section.excludeGroups || section.onlyFields) ? undefined : statuses[`global:${section.slug}`]} /></span>
                             {description && <span className="settings-card__description">{description}</span>}
                           </span>
                         </button>
                       </h2>
                       <div id={`${id}-body`} hidden={!open} className="settings-card__body">
-                        <EditForm key={splitSlugs.has(section.slug) ? `${section.slug}:${String(section.doc?.updatedAt ?? '')}` : section.slug} doc={section.doc} fields={section.fields} globalSlug={section.slug} onlyGroups={section.onlyGroups} excludeGroups={section.excludeGroups} hideCollapseBar resetSectionTitle={sectionLabel} />
+                        <EditForm key={section.anchor} doc={section.doc} fields={section.fields} globalSlug={section.slug} onlyGroups={section.onlyGroups} excludeGroups={section.excludeGroups} onlyFields={section.onlyFields} hideCollapseBar resetSectionTitle={sectionLabel} />
                       </div>
                     </section>
                   )
                   }
                   return (
-                    <React.Fragment key={section.kind === 'global' ? `g:${section.slug}:${sectionIndex}` : `l:${section.label}`}>
+                    <React.Fragment key={section.kind === 'global' ? `g:${section.anchor}:${sectionIndex}` : `l:${section.label}`}>
                       {heading && heading !== previousHeading && <h2 className="settings-group-heading">{heading}</h2>}
                       {renderOne()}
                     </React.Fragment>

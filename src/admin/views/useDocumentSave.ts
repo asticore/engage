@@ -36,6 +36,11 @@ export type SaveTarget = {
    * (409) when another tab or admin has changed the global since, instead of overwriting it.
    */
   expectedUpdatedAt?: string | null
+  /**
+   * Globals only: send just these top-level fields. A global split into several sections saves each
+   * section on its own, so one section's save never writes another section's stale or unsaved values.
+   */
+  onlyKeys?: string[]
 }
 
 export type SaveStatus = 'draft' | 'published' | 'unpublish'
@@ -143,6 +148,7 @@ export function useDocumentSave(target: SaveTarget) {
     setError(null)
     try {
       const data = unflattenFields(fields)
+      if (target.globalSlug && target.onlyKeys) for (const key of Object.keys(data)) if (!target.onlyKeys.includes(key)) delete data[key]
       if (target.draftsEnabled) data._status = status === 'published' ? 'published' : 'draft'
       // Only "Save draft" carries the flag; unpublish must write the live row.
       const { url, method } = saveRequest(target, status === 'draft')

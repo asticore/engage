@@ -3,6 +3,7 @@
 import React from 'react'
 
 import { getElementDef } from '@/lib/elements/registry'
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import type { SectionNode } from '@/lib/sectionTree'
 
 import { getBlockDef } from './blockSchemas'
@@ -54,9 +55,10 @@ export const SelectionPath: React.FC<{
   selectedPath: NodePath | null
   onSelectPath: (path: NodePath | null) => void
 }> = ({ tree, selectedPath, onSelectPath }) => {
+  const t = useAdminT()
   const crumbs = buildCrumbs(tree, selectedPath)
   return (
-    <nav className="ve-crumbs" aria-label="Selection path">
+    <nav className="ve-crumbs" aria-label={t('ve.crumbs.label')}>
       <ol className="ve-crumbs__list">
         {crumbs.map((crumb, index) => {
           const last = index === crumbs.length - 1

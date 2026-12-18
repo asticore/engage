@@ -18,7 +18,7 @@ export const TextInput: React.FC<{
 }> = ({ onChange, path, readOnly, value }) => (
   <input
     className="field-type text"
-    id={path}
+    id={path ? `field-${path}` : undefined}
     name={path}
     onChange={onChange}
     readOnly={readOnly}

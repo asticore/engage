@@ -68,12 +68,16 @@ export const SettingsHubClient: React.FC<{ pages: HubPage[]; screens: HubScreen[
               <Card key={page.key} href={page.href} title={page.title} description={page.description} />
             ))}
           </div>
-          <h2 className="settings-hub__section-title">Other settings screens</h2>
-          <div className="settings-page__links">
-            {screens.map((screen) => (
-              <Card key={screen.key} href={screen.href} title={screen.label} description={screen.description} />
-            ))}
-          </div>
+          {screens.length > 0 && (
+            <>
+              <h2 className="settings-hub__section-title">Other settings screens</h2>
+              <div className="settings-page__links">
+                {screens.map((screen) => (
+                  <Card key={screen.key} href={screen.href} title={screen.label} description={screen.description} />
+                ))}
+              </div>
+            </>
+          )}
         </>
       )}
     </div>

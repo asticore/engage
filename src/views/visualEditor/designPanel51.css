@@ -17,3 +17,12 @@
 .ve-popover { position: relative; }
 .ve-popover__btn { font-size: 12px; padding: 3px 8px; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; cursor: pointer; }
 .ve-popover__panel { margin-top: 6px; padding: 8px; border: 1px solid var(--ve-border-strong); border-radius: 6px; background: var(--ve-surface); color: var(--ve-text); box-shadow: var(--ve-shadow-pop); }
+/* Breakpoint note under the device tools: same inset as the rest of the panel. */
+.ve-d51-devhelp { padding: 0 16px; margin: 0 0 8px; }
+.ve-d51-devbar:empty { display: none; }
+/* Segmented switch (Normal / Hover and similar two- or three-way choices): reads as one control with a clear "on" part. */
+.ve-segmented { display: inline-flex; gap: 2px; padding: 2px; margin-bottom: 8px; border: 1px solid var(--ve-border); border-radius: 8px; background: var(--ve-surface-alt); }
+.ve-segmented > .ve-btn { border: 0; background: transparent; min-height: 28px; padding: 4px 14px; border-radius: 6px; color: var(--ve-text-muted); box-shadow: none; }
+.ve-segmented > .ve-btn:hover { color: var(--ve-text); }
+.ve-segmented > .ve-btn--active { background: var(--ve-surface); color: var(--ve-text); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14); }
+.ve-segmented > .ve-btn:focus-visible { outline: 2px solid var(--ve-accent); outline-offset: 1px; }

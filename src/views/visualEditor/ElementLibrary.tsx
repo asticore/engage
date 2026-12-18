@@ -354,8 +354,24 @@ export const ElementLibrary: React.FC<{
               </Group>
             )}
 
+            {/* Searching: one flat list, best match first. Otherwise grouped by (merged) category, before the ready-made forms, shop parts and examples. */}
+            {query.trim() && results.length > 0 && (
+              <div className="ve-library__group">
+                <div className="ve-library__grid">{results.map((block) => renderCard(block))}</div>
+              </div>
+            )}
+            {!query.trim() &&
+              categories.map((cat) => {
+                const blocks = results.filter((b) => cat.keys.includes(b.category))
+                if (blocks.length === 0) return null
+                return (
+                  <Group key={cat.key} id={`cat-${cat.key}`} title={cat.label} collapsed={collapsed.includes(`cat-${cat.key}`)} forceOpen={searching} onToggle={toggleGroup}>
+                    <div className="ve-library__grid">{blocks.map((block) => renderCard(block))}</div>
+                  </Group>
+                )
+              })}
             {FORM_PRESET_INSERT_READY && !formMode && category === 'all' && formCards.length > 0 && (
-              <Group id="forms" title={t('ve.lib.forms')} collapsed={collapsed.includes('forms')} forceOpen={searching} onToggle={toggleGroup} testId="ve-lib-forms">
+              <Group id="forms" title={t('ve.lib.formsReady')} collapsed={collapsed.includes('forms')} forceOpen={searching} onToggle={toggleGroup} testId="ve-lib-forms">
                 {formNotice && (
                   <p className="ve-library__empty" role="alert">
                     {formNotice}
@@ -397,7 +413,7 @@ export const ElementLibrary: React.FC<{
             )}
 
             {!formMode && category === 'all' && shopCards.length > 0 && (
-              <Group id="shop" title={t('ve.lib.shop')} collapsed={collapsed.includes('shop')} forceOpen={searching} onToggle={toggleGroup} testId="ve-lib-shop">
+              <Group id="shop" title={t('ve.lib.shopReady')} collapsed={collapsed.includes('shop')} forceOpen={searching} onToggle={toggleGroup} testId="ve-lib-shop">
                 <div className="ve-library__grid">
                   {shopCards.map((c) => (
                     <Tooltip text={`${c.label}: ${c.description}`} key={c.id}><div
@@ -423,7 +439,7 @@ export const ElementLibrary: React.FC<{
             )}
 
             {!formMode && category === 'all' && exampleCards.length > 0 && (
-              <Group id="examples" title={t('templateLibraries.tabLibrary')} collapsed={collapsed.includes('examples')} forceOpen={searching} onToggle={toggleGroup} testId="ve-lib-examples">
+              <Group id="examples" title={t('ve.lib.examplesReady')} collapsed={collapsed.includes('examples')} forceOpen={searching} onToggle={toggleGroup} testId="ve-lib-examples">
                 <div className="ve-library__grid">
                   {exampleCards.map((c) => (
                     <Tooltip text={`${c.label}: ${c.description}`} key={c.id}><div
@@ -448,22 +464,6 @@ export const ElementLibrary: React.FC<{
               </Group>
             )}
 
-            {/* Searching: one flat list, best match first. Otherwise grouped by (merged) category. */}
-            {query.trim() && results.length > 0 && (
-              <div className="ve-library__group">
-                <div className="ve-library__grid">{results.map((block) => renderCard(block))}</div>
-              </div>
-            )}
-            {!query.trim() &&
-              categories.map((cat) => {
-                const blocks = results.filter((b) => cat.keys.includes(b.category))
-                if (blocks.length === 0) return null
-                return (
-                  <Group key={cat.key} id={`cat-${cat.key}`} title={cat.label} collapsed={collapsed.includes(`cat-${cat.key}`)} forceOpen={searching} onToggle={toggleGroup}>
-                    <div className="ve-library__grid">{blocks.map((block) => renderCard(block))}</div>
-                  </Group>
-                )
-              })}
           </>
         ) : (
           <TemplateBrowser onPickTemplate={onPickTemplate} suggestKind={suggestKind} />

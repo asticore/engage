@@ -200,6 +200,8 @@ export const VisualEditorView: React.FC = () => {
     }
   }, [routeReady])
   const [status, setStatus] = useState<string | null>(null)
+  /** A collection with drafts: the live document is published and a newer draft holds changes visitors do not see yet. */
+  const [pendingDraft, setPendingDraft] = useState(false)
   const [selectedPath, setSelectedPath] = useState<NodePath | null>(null)
   const [saving, setSaving] = useState<'idle' | 'saving' | 'saved' | 'publishing' | 'published' | 'error'>('idle')
   /** When the last successful save (draft or publish) finished; feeds the save status chip. */
@@ -349,13 +351,22 @@ export const VisualEditorView: React.FC = () => {
   // Fetch document and user permissions
   useEffect(() => {
     if (!apiUrl || !surface) return
+    // A collection with drafts opens its latest version (the last Save draft or Publish); the live row says whether visitors already see a published copy.
+    const draftQuery = surface.drafts ? '&draft=true' : ''
     Promise.all([
-      fetch(`${apiUrl}?depth=0`, { credentials: 'include' }).then((r): Promise<Record<string, unknown> | null> => (r.ok ? r.json() : null)),
+      fetch(`${apiUrl}?depth=0${draftQuery}`, { credentials: 'include' }).then((r): Promise<Record<string, unknown> | null> => (r.ok ? r.json() : null)),
       fetch('/api/users/me', { credentials: 'include' })
         .then((r): Promise<{ user?: MeUser | null } | null> => (r.ok ? r.json() : null))
         .then((r) => r?.user ?? null),
+      surface.drafts
+        ? fetch(`${apiUrl}?depth=0`, { credentials: 'include' }).then((r): Promise<Record<string, unknown> | null> => (r.ok ? r.json() : null)).catch((): null => null)
+        : Promise.resolve(null),
     ])
-      .then(([doc, user]) => {
+      .then(([latestDoc, user, liveDoc]) => {
+        // The page settings and the status chip follow the live document's published state, the canvas the latest version.
+        const liveStatus = liveDoc && typeof liveDoc._status === 'string' ? liveDoc._status : undefined
+        const doc: Record<string, unknown> | null = latestDoc && liveStatus ? { ...latestDoc, _status: liveStatus } : latestDoc
+        setPendingDraft(Boolean(surface.drafts && latestDoc?._status === 'draft' && liveStatus === 'published'))
         if (doc && typeof doc === 'object') {
           let raw = (doc[surface.blocksField] as SectionNode[] | undefined) || []
           if (surface.formMode) {
@@ -531,10 +542,14 @@ export const VisualEditorView: React.FC = () => {
     onRemoteSaved: (updatedAt) => {
       loadedUpdatedAtRef.current = updatedAt
     },
-    onResync: () => setCoEditReload(true),
+    // The room restarted (Cloudflare moved it) or this editor fell behind. Alone, with others' edits never received, the
+    // document on screen is still the saved one, so carry on quietly; only ask for a reload when someone else is editing.
+    onResync: (othersPresent) => {
+      if (othersPresent) setCoEditReload(true)
+    },
   })
   const coEditActive = coEdit.available === true
-  const peerPresence = useMemo(() => presenceByPath(blocks, coEdit.others), [blocks, coEdit.others])
+  const peerPresence = useMemo(() => presenceByPath(blocks, coEdit.others.filter((m) => !m.self)), [blocks, coEdit.others])
   // Send local tree changes to the room (small ops, a short pause after typing).
   const pushCoEditOps = coEdit.pushOps
   useEffect(() => {
@@ -1644,6 +1659,10 @@ export const VisualEditorView: React.FC = () => {
     setSaving(publish ? 'publishing' : 'saving')
     // What this request carries. Edits made while it is in flight keep the dirty flag set.
     const sent = { blocks, locks, formConfig, pageSettings }
+    // Save draft on a collection with drafts writes a draft version only, so a published page stays as visitors see it.
+    // Changing the status in Page settings is a live change (publish or unpublish), so that save writes the live row.
+    const statusChanged = Boolean(pageSettings && pageInitial && pageAvail?.status && pageSettings.status !== pageInitial.status)
+    const draftSave = !publish && !options.unpublish && Boolean(surface.drafts) && !statusChanged
     try {
       if (pageSettings && pageInitial) {
         // A page built from a template can load with no title. Only a title or slug the person changed blocks the save,
@@ -1665,11 +1684,12 @@ export const VisualEditorView: React.FC = () => {
       } else {
         if (pageSettings && pageInitial) Object.assign(body, pageSettingsPatch(pageSettings, pageInitial, pageAvail))
         if (publish) body._status = 'published'
+        else if (draftSave) body._status = 'draft'
       }
 
       // Someone else may have saved since this editor loaded: ask before overwriting their work.
       if (loadedUpdatedAtRef.current) {
-        const current = await fetch(`${apiUrl}?depth=0`, { credentials: 'include' }).catch((): Response | null => null)
+        const current = await fetch(`${apiUrl}?depth=0${surface.drafts ? '&draft=true' : ''}`, { credentials: 'include' }).catch((): Response | null => null)
         const latest = current && current.ok ? ((await current.json().catch((): null => null)) as { updatedAt?: unknown } | null) : null
         if (savedByAnotherSince(latest?.updatedAt, loadedUpdatedAtRef.current) && !window.confirm(t('ve.save.overwriteConfirm'))) {
           setSaving('idle')
@@ -1677,7 +1697,7 @@ export const VisualEditorView: React.FC = () => {
         }
       }
 
-      const res = await fetch(apiUrl, {
+      const res = await fetch(draftSave ? `${apiUrl}?draft=true` : apiUrl, {
         method: 'PATCH',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -1702,7 +1722,7 @@ export const VisualEditorView: React.FC = () => {
         coEdit.pushSaved(serverStamp)
       } else {
         // The response did not carry the document: read the stamp back so the next save compares against this one.
-        const again = await fetch(`${apiUrl}?depth=0`, { credentials: 'include' }).catch((): Response | null => null)
+        const again = await fetch(`${apiUrl}?depth=0${draftSave ? '&draft=true' : ''}`, { credentials: 'include' }).catch((): Response | null => null)
         const fresh = again && again.ok ? ((await again.json().catch((): null => null)) as { updatedAt?: unknown } | null) : null
         if (typeof fresh?.updatedAt === 'string') loadedUpdatedAtRef.current = fresh.updatedAt
       }
@@ -1727,6 +1747,8 @@ export const VisualEditorView: React.FC = () => {
           setPageSettings((p) => (p ? { ...p, status: 'published' } : p))
           setPageInitial((p) => (p ? { ...p, status: 'published' } : p))
         }
+        // Visitors still see the published copy until Publish; a live write (publish or unpublish) leaves no pending draft.
+        setPendingDraft(draftSave ? (pageSettings ? pageSettings.status === 'published' : status === 'published') : false)
       }
       const current = lockCtx.current
       if (current.blocks === sent.blocks && current.locks === sent.locks && current.formConfig === sent.formConfig && pageRef.current === sent.pageSettings) {
@@ -1834,6 +1856,15 @@ export const VisualEditorView: React.FC = () => {
     if (dirty) await save(false)
     const page = pageRef.current
     if (!page || !surface) return
+    // Save draft keeps changes out of the live page, so preview the latest version through a signed preview link.
+    if (surface.drafts && route?.id && (pendingDraft || dirty || page.status !== 'published')) {
+      const res = await fetch(`/api/preview-link?collection=${encodeURIComponent(surface.slug)}&id=${encodeURIComponent(String(route.id))}`, { credentials: 'include' }).catch((): Response | null => null)
+      const link = res && res.ok ? ((await res.json().catch((): null => null)) as { url?: unknown } | null) : null
+      if (typeof link?.url === 'string') {
+        window.open(link.url, '_blank', 'noopener')
+        return
+      }
+    }
     let path: string
     if (pageLinkInfo.current?.isHomepage) {
       path = '/'
@@ -1972,12 +2003,12 @@ export const VisualEditorView: React.FC = () => {
             onClick={(event) => {
               if (!dirty) return
               event.preventDefault()
-              if (window.confirm('You have unsaved changes. Leave without saving?')) {
+              if (window.confirm(t('ve.top.leaveUnsaved'))) {
                 window.location.href = backHref
               }
             }}
           >
-            Back
+            {t('ve.top.back')}
           </a>
           <Tooltip text={dockCollapsed ? t('ve.top.showPanel') : t('ve.top.collapsePanel')}><button
             type="button"
@@ -1985,10 +2016,20 @@ export const VisualEditorView: React.FC = () => {
             onClick={() => setDockCollapsed((c) => !c)}
             aria-label={dockCollapsed ? t('ve.top.showPanel') : t('ve.top.collapsePanel')}
           >
-            {dockCollapsed ? String.fromCodePoint(0xbb) : String.fromCodePoint(0xab)}
+            {/* A panel icon (not « or ») so it does not read as a second Back button. */}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <line x1="9" y1="4" x2="9" y2="20" />
+              {dockCollapsed ? <polyline points="13 10 15 12 13 14" /> : <polyline points="15 10 13 12 15 14" />}
+            </svg>
           </button></Tooltip>
           <span className="ve-topbar__title">
-            {t('ve.top.title', { title: docTitle })} {status && <span className="ve-topbar__status">({status})</span>}
+            {t('ve.top.title', { title: docTitle })} {status && (
+              <span className="ve-topbar__status">
+                ({status === 'published' ? t('status.published') : status === 'draft' ? t('status.draft') : status}
+                {pendingDraft ? `, ${t('ve.top.unpublishedChanges')}` : ''})
+              </span>
+            )}
           </span>
         </div>
         <div className="ve-topbar__actions">
@@ -2064,7 +2105,7 @@ export const VisualEditorView: React.FC = () => {
           </button>
           <button
             type="button"
-            className={`ve-btn ve-btn--primary${dirty || status !== 'published' ? ' ve-btn--dirty' : ''}`}
+            className={`ve-btn ve-btn--primary${dirty || pendingDraft || status !== 'published' ? ' ve-btn--dirty' : ''}`}
             onClick={() => save(true)}
             disabled={saving === 'publishing' || lockedByOther}
           >
@@ -2089,17 +2130,21 @@ export const VisualEditorView: React.FC = () => {
           />
         </div>
       </div>
-      {surface?.kind === 'collection' && route?.id && Number.isFinite(Number(route.id)) && (
-        <EditLockBanner collectionSlug={surface.slug} id={Number(route.id)} onLockedByOther={setLockedByOther} coEdit={coEdit} />
-      )}
-      {coEditReload && (
-        <div className="edit-lock-banner edit-lock-banner--warning" role="alert" data-testid="co-edit-reload">
-          <div className="edit-lock-banner__content">
-            <span className="edit-lock-banner__text">Live editing restarted. Save your work, then reload to see the latest changes from the others.</span>
-            <button type="button" className="edit-lock-banner__button" onClick={() => window.location.reload()}>Reload</button>
+      {/* Notices float over the bottom of the editor, so they never push the panels or the canvas while someone works. */}
+      <div className="ve-notices" role="region" aria-label={t('ve.notices.label')}>
+        {surface?.kind === 'collection' && route?.id && Number.isFinite(Number(route.id)) && (
+          <EditLockBanner collectionSlug={surface.slug} id={Number(route.id)} onLockedByOther={setLockedByOther} coEdit={coEdit} />
+        )}
+        {coEditReload && (
+          <div className="edit-lock-banner edit-lock-banner--warning" role="alert" data-testid="co-edit-reload">
+            <div className="edit-lock-banner__content">
+              <span className="edit-lock-banner__text">{t('ve.coEdit.reloadNeeded')}</span>
+              <button type="button" className="edit-lock-banner__button" onClick={() => window.location.reload()}>{t('ve.coEdit.reload')}</button>
+              <button type="button" className="edit-lock-banner__button" onClick={() => setCoEditReload(false)}>{t('ve.coEdit.dismiss')}</button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       <FormEditorContext.Provider value={{ fields: formFieldChoices }}>
       <div className="ve-body">
@@ -2190,6 +2235,7 @@ export const VisualEditorView: React.FC = () => {
               onDesignChange={(path, design) =>
                 applyBlocks((prev) => updateNode(prev, path, (n) => ({ ...n, design: design as typeof n.design })), `design:${pathKey(path)}`, 'Style edited')
               }
+              onHiddenToggled={(name, hidden) => flashNotice(t(hidden ? 've.nav.hiddenNotice' : 've.nav.shownNotice', { name }), 6000)}
               presence={peerPresence}
               isLocked={(path) => {
                 const lock = effectiveLock(lockCtx.current.blocks, path, lockCtx.current.locks, lockCtx.current.lockUser)
@@ -2380,11 +2426,10 @@ export const VisualEditorView: React.FC = () => {
         <ImportExportModal blocks={blocks} title={docTitle} onClose={closeImport} onAppend={importAppend} onReplace={importReplace} />
       )}
       <CoachMarks open={tourOpen && !loading} onClose={() => { setTourOpen(false); setTourDismissed(true) }} />
-      {templateToast && (
-        <div className="ve-tpl__toast" role="status">
-          {templateToast}
-        </div>
-      )}
+      {/* The live region is always there, so screen readers announce each notice when its text arrives. */}
+      <div role="status" aria-live="polite">
+        {templateToast && <div className="ve-tpl__toast">{templateToast}</div>}
+      </div>
     </div>
     </PageAnchorsCtx.Provider>
     </SettingLockCtx.Provider>

@@ -82,7 +82,7 @@ describe('Settings Pages Configuration', () => {
         expect(sectionsOf('marketing')).toContainEqual(expect.objectContaining({ kind: 'global', slug }))
       }
       const hrefs = sectionsOf('marketing').filter((s) => s.kind === 'link').map((s) => (s as { href: string }).href)
-      expect(hrefs).toContain('/settings/system#integrations/integrations')
+      expect(hrefs).toContain('/settings/system#integrations/integrations-communications')
       expect(hrefs).toContain('/email-testing')
       expect(hrefs).toContain('/other/email-log')
       expect(SETTINGS_PAGES.find((p) => p.key === 'marketing')!.tabs.find((t) => t.key === 'tracking')?.topCard).toBe('tracking-tags')
@@ -96,7 +96,7 @@ describe('Settings Pages Configuration', () => {
 
     it('System page tabs and sections', () => {
       expect(keys('system')).toEqual(['integrations', 'advanced', 'backups', 'health'])
-      expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'integrations' })
+      expect(sectionsOf('system')).toContainEqual(expect.objectContaining({ kind: 'global', slug: 'integrations', key: 'integrations-google', onlyGroups: ['google'] }))
       expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'speed-settings' })
       expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'backup-settings' })
       expect(linkLabels('system')).toEqual(expect.arrayContaining(['Database', 'Error log', 'Site health', 'API keys', 'Webhooks', 'More sign-in providers', 'Single sign-on', 'Template libraries']))
@@ -211,5 +211,58 @@ describe('Embedded section links', () => {
     const { embedSectionKey } = await import('@/admin/settingsPages')
     expect(embedSectionKey('Front-end files')).toBe('embed-front-end-files')
     expect(embedSectionKey('Content-Security-Policy builder')).toBe('embed-content-security-policy-builder')
+  })
+})
+
+describe('Integrations tab split by platform', () => {
+  it('shows every visible Integrations field once, each platform as its own section', async () => {
+    const { Integrations } = await import('@/globals/Integrations')
+    const tab = SETTINGS_PAGES.find((p) => p.key === 'system')!.tabs.find((t) => t.key === 'integrations')!
+    const parts = tab.sections.filter((s) => s.kind === 'global' && s.slug === 'integrations') as Array<{ key?: string; onlyGroups?: string[]; onlyFields?: string[] }>
+    const shown = parts.flatMap((s) => [...(s.onlyGroups ?? []), ...(s.onlyFields ?? [])])
+    const expected = (Integrations.fields as Array<{ name?: string; type: string; admin?: { hidden?: boolean } }>)
+      .filter((f) => f.name && !f.admin?.hidden && f.type !== 'ui')
+      .map((f) => f.name as string)
+    for (const name of expected) expect(shown).toContain(name)
+    expect(new Set(shown).size).toBe(shown.length)
+    const keys = parts.map((s) => s.key)
+    expect(keys.every(Boolean)).toBe(true)
+    expect(new Set(keys).size).toBe(keys.length)
+  })
+
+  it('saves only the fields of its own section', async () => {
+    const { topLevelNames } = await import('@/admin/views/EditForm')
+    const names = topLevelNames([
+      { name: 'a', type: 'text' },
+      { type: 'row', fields: [{ name: 'b', type: 'text' }] },
+      { name: 'check', type: 'ui' },
+      { name: 'grp', type: 'group', fields: [{ name: 'c', type: 'text' }] },
+    ] as never)
+    expect(names).toEqual(['a', 'b', 'grp'])
+  })
+})
+
+describe('Settings globals split into one dropdown per part', () => {
+  it('splits General and each group, keeps the first anchor, and skips single parts', async () => {
+    const { splitGlobalParts } = await import('@/admin/settings/splitGlobal')
+    const fields = [
+      { name: 'title', type: 'text' },
+      { name: 'seo', type: 'group', label: 'SEO', admin: { description: 'Search.' }, fields: [] as never[] },
+      { name: 'hiddenOne', type: 'group', admin: { hidden: true }, fields: [] as never[] },
+      { name: 'legacy', type: 'group', admin: { condition: (_: unknown, s: { legacy?: { host?: string } }) => Boolean(s?.legacy?.host) }, fields: [] as never[] },
+      { name: 'shopTax', type: 'group', fields: [] as never[] },
+    ]
+    const parts = splitGlobalParts(fields, { slug: 'x' }, {})!
+    expect(parts.map((p) => [p.key, p.title, p.first])).toEqual([
+      ['x', 'General', true],
+      ['x-seo', 'SEO', false],
+      ['x-shopTax', 'Shop Tax', false],
+    ])
+    expect(parts[0].excludeGroups).toEqual(['seo', 'hiddenOne', 'legacy', 'shopTax'])
+    expect(parts[1]).toMatchObject({ onlyGroups: ['seo'], description: 'Search.' })
+    expect(splitGlobalParts(fields, { slug: 'x' }, { legacy: { host: 'h' } })!.map((p) => p.key)).toContain('x-legacy')
+    expect(splitGlobalParts(fields, { slug: 'x', onlyGroups: ['seo'] })).toBeNull()
+    expect(splitGlobalParts(fields, { slug: 'x', onlyFields: ['title'] })).toBeNull()
+    expect(splitGlobalParts([{ name: 'a', type: 'text' }, { name: 'g', type: 'group', fields: [] as never[] }], { slug: 'y', excludeGroups: ['g'] })).toBeNull()
   })
 })

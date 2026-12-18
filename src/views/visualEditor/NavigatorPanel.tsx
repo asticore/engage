@@ -37,6 +37,8 @@ interface NavigatorPanelProps {
   onMove?: (from: NodePath, containerPath: NodePath, at: number) => void
   /** Replace a node's design (used by the Hide toggle). Enables the Hide button. */
   onDesignChange?: (path: NodePath, design: Record<string, unknown>) => void
+  /** Told after the eye button hides or shows a row on every device, so the editor can say so (with Undo). */
+  onHiddenToggled?: (name: string, hidden: boolean) => void
   /** True when the node at this path is locked for the current person (no drag, no hide). */
   isLocked?: (path: NodePath) => boolean
   /** Co-editing: other editors by the path key of the block they have selected (a coloured dot and name). */
@@ -46,6 +48,7 @@ interface NavigatorPanelProps {
 type Dnd = {
   onMove?: NavigatorPanelProps['onMove']
   onDesignChange?: NavigatorPanelProps['onDesignChange']
+  onHiddenToggled?: NavigatorPanelProps['onHiddenToggled']
   isLocked?: NavigatorPanelProps['isLocked']
   presence?: NavigatorPanelProps['presence']
   multiKeys?: ReadonlySet<string>
@@ -434,7 +437,10 @@ const NavRow: React.FC<{
                 className="ve-nav__icon-btn"
                 aria-label={hidden ? t('ve.nav.showNamed', { name: row.name }) : t('ve.nav.hideNamed', { name: row.name })}
                 aria-pressed={hidden}
-                onClick={() => dnd.onDesignChange?.(row.path, toStoredDesign(toggleHideEverywhere(row.design) as unknown as BlockStyle))}
+                onClick={() => {
+                  dnd.onDesignChange?.(row.path, toStoredDesign(toggleHideEverywhere(row.design) as unknown as BlockStyle))
+                  dnd.onHiddenToggled?.(row.name, !hidden)
+                }}
               >
                 {hidden ? String.fromCharCode(0x1f576) : String.fromCharCode(0x1f441)}
               </button></Tooltip>
@@ -504,6 +510,7 @@ export const NavigatorPanel: React.FC<NavigatorPanelProps> = ({
   onExpandedStateChange,
   onMove,
   onDesignChange,
+  onHiddenToggled,
   isLocked,
   presence,
 }) => {
@@ -537,6 +544,7 @@ export const NavigatorPanel: React.FC<NavigatorPanelProps> = ({
     () => ({
       onMove,
       onDesignChange,
+      onHiddenToggled,
       isLocked,
       presence,
       multiKeys: multiKeys.size > 0 ? multiKeys : undefined,
@@ -548,7 +556,7 @@ export const NavigatorPanel: React.FC<NavigatorPanelProps> = ({
         return list.length
       },
     }),
-    [onMove, onDesignChange, isLocked, presence, multiKeys, dragFrom, nodes],
+    [onMove, onDesignChange, onHiddenToggled, isLocked, presence, multiKeys, dragFrom, nodes],
   )
   const expandAll = () => onExpandedStateChange?.({})
   const collapseAll = () =>

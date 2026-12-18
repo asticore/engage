@@ -47,6 +47,7 @@ export type GalleryFormats = {
 }
 
 type TileSize = 'sm' | 'md' | 'lg'
+const TILE_SIZE_NAMES: Record<TileSize, string> = { sm: 'Small', md: 'Medium', lg: 'Large' }
 type Provider = 'claude' | 'openai'
 
 const TILE_MIN_WIDTH: Record<TileSize, string> = {
@@ -349,7 +350,8 @@ export function MediaGalleryGrid({
         size === option ? 'border-[var(--ac-gold)] text-[var(--ac-gold)]' : 'border-[var(--theme-elevation-200)] text-[var(--theme-elevation-600)] hover:border-[var(--theme-elevation-400)]'
       }`}
     >
-      {option}
+      <span aria-hidden="true">{option}</span>
+      <span className="sr-only">{TILE_SIZE_NAMES[option]}</span>
     </button>
   ))
 
@@ -376,7 +378,10 @@ export function MediaGalleryGrid({
           </button>
           {currentFolder ? <span className="text-[12px] text-[var(--theme-elevation-500)]">Folder: {currentFolder}</span> : null}
         </div>
-        <div className="flex items-center gap-[calc(var(--base)*0.25)]">{tileSizeButtons}</div>
+        <div role="group" aria-labelledby="media-tile-size-label" className="flex items-center gap-[calc(var(--base)*0.25)]">
+          <span id="media-tile-size-label" className="text-[12px] text-[var(--theme-elevation-600)]">Thumbnail size</span>
+          {tileSizeButtons}
+        </div>
       </div>
 
       {selectedIds.length > 0 ? (

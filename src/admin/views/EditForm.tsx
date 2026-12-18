@@ -126,6 +126,17 @@ export function scopeGroupFields(fields: Field[], scope: { onlyGroups?: string[]
   })
 }
 
+/** The data keys a list of fields writes at the top level: named fields, plus the fields inside unnamed rows, collapsibles and tabs. */
+export function topLevelNames(fields: Field[]): string[] {
+  const names: string[] = []
+  for (const field of fields) {
+    if ('name' in field && typeof field.name === 'string' && field.type !== 'ui') names.push(field.name)
+    else if ((field.type === 'row' || field.type === 'collapsible') && 'fields' in field) names.push(...topLevelNames(field.fields as Field[]))
+    else if (field.type === 'tabs' && 'tabs' in field) for (const tab of field.tabs as { name?: string; fields: Field[] }[]) names.push(...(tab.name ? [tab.name] : topLevelNames(tab.fields)))
+  }
+  return names
+}
+
 /** One card on the non-panel form: a top-level group, a named tab, or the General bucket. */
 export type FieldSection = {
   /** Stable key within one form; the card id is `<form>:<key>`. */
@@ -270,8 +281,11 @@ export const EditForm: React.FC<EditFormProps> = ({
   const sections = useMemo(() => (panel ? [] : splitFieldSections(scoped)), [panel, scoped])
   // Use either the extracted pageType or the one passed in (EditView extracts and passes it)
   const resolvedPageTypeField = pageTypeField || pageType
-  // One named group on its own reads as plain fields, not a card.
-  const flat = onlyGroups?.length === 1 || (Boolean(onlyFields) && scoped.length === 1 && scoped[0].type === 'group')
+  const scopedForm = Boolean(onlyGroups || excludeGroups || onlyFields)
+  // One named group on its own, or one part of a split global with a single bucket, reads as plain fields, not a card.
+  const flat = onlyGroups?.length === 1 || (Boolean(onlyFields) && scoped.length === 1 && scoped[0].type === 'group') || (scopedForm && sections.length === 1)
+  // A split global's section saves only its own top-level fields.
+  const onlyKeys = useMemo(() => (globalSlug && scopedForm ? topLevelNames(scoped) : undefined), [globalSlug, scopedForm, scoped])
   const cardScope = globalSlug ?? collectionSlug ?? 'form'
 
   return (
@@ -343,8 +357,8 @@ export const EditForm: React.FC<EditFormProps> = ({
                   </>
                 )}
                 {afterFields}
-                {!readOnly && resetSectionTitle && <SettingsResetDefaults fields={fields} sectionTitle={resetSectionTitle} />}
-                {!readOnly && <SaveButton collectionSlug={collectionSlug} draftsEnabled={draftsEnabled} globalSlug={globalSlug} id={id} expectedUpdatedAt={globalSlug && typeof doc?.updatedAt === 'string' ? doc.updatedAt : null} />}
+                {!readOnly && resetSectionTitle && <SettingsResetDefaults fields={scopedForm ? scoped : fields} sectionTitle={resetSectionTitle} />}
+                {!readOnly && <SaveButton collectionSlug={collectionSlug} draftsEnabled={draftsEnabled} globalSlug={globalSlug} id={id} onlyKeys={onlyKeys} expectedUpdatedAt={globalSlug && typeof doc?.updatedAt === 'string' ? doc.updatedAt : null} />}
               </div>
             </div>
           </div>

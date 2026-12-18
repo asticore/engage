@@ -54,7 +54,7 @@ describe('Legacy settings addresses', () => {
   })
 
   it('finds where a global moved to', () => {
-    expect(locateSettingsGlobal('integrations')).toEqual({ path: '/settings/system', tab: 'integrations', section: 'integrations' })
+    expect(locateSettingsGlobal('integrations')).toEqual({ path: '/settings/system', tab: 'integrations', section: 'integrations-google' })
     expect(locateSettingsGlobal('nope')).toBeNull()
   })
 })

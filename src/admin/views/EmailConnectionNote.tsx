@@ -9,7 +9,7 @@ export function EmailConnectionNote() {
   return (
     <p className="et-muted">
       {t('integrations.email.note')}{' '}
-      <AdminLink path="/settings/system#integrations/integrations">{t('integrations.pageLink')}</AdminLink>.
+      <AdminLink path="/settings/system#integrations/integrations-communications">{t('integrations.pageLink')}</AdminLink>.
     </p>
   )
 }

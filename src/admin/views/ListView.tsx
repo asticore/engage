@@ -330,7 +330,8 @@ export async function ListView({
       <div className="list-header">
         <h1>{label}</h1>
         {canCreate && collectionSlug === 'pages' && <AddSeveralPages canPublish={Boolean(context.isAdmin || context.can('pages', 'publish'))} />}
-        {canCreate && (
+        {/* The media gallery adds files with its Upload files button and drop zone, so a second "Create new" there would be the same job twice. */}
+        {canCreate && !(collectionSlug === 'media' && activeTab.view === 'gallery') && (
           <Link className="btn btn--primary" href={`${adminCollectionPath(collectionSlug)}/create`}>
             Create new
           </Link>

@@ -80,9 +80,10 @@ export const MergeTagPicker: React.FC<{ onInsert: (tag: string) => void; collect
         type="button"
         className="ve-tagpicker__btn"
         onClick={() => setOpen(!open)}
-        aria-label="Insert a merge tag"
+        aria-expanded={open}
+        aria-haspopup="menu"
       >
-        {'{ }'}
+        <span aria-hidden="true">{'{ }'}</span> {t('ve.merge.insertData')}
       </button></Tooltip>
 
       {open && (
@@ -90,7 +91,7 @@ export const MergeTagPicker: React.FC<{ onInsert: (tag: string) => void; collect
           <div className="ve-tagpicker__scrim" onClick={() => setOpen(false)} role="presentation" />
           <div className="ve-tagpicker__menu">
             <p className="ve-tagpicker__hint">
-              Inserts a placeholder that fills in per item when this is used inside a Loop.
+              {t('ve.merge.hint')}
             </p>
 
             {Object.entries(MERGE_TAG_LIBRARY).map(([group, tags]) => (

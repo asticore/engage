@@ -29,7 +29,7 @@ ${extra}
 <div class="ve-shortcuts"><button class="ve-btn ve-btn--ghost">Shortcuts</button></div>
 <div class="ve-device-toggle"><button class="ve-device-btn ve-device-btn--active">Desktop</button><button class="ve-device-btn">Tablet</button><button class="ve-device-btn">Mobile</button></div>
 <button class="ve-btn ve-btn--icon" id="preview">E</button>
-<span class="ve-save-chip ve-save-chip--dirty">Unsaved changes</span>
+<span class="ve-save-slot"><span class="ve-save-chip ve-save-chip--dirty">Unsaved changes</span></span>
 <button class="ve-btn" id="save">Save draft</button><button class="ve-btn ve-btn--primary" id="publish">Publish</button>
 </div></div></div></body></html>`
 

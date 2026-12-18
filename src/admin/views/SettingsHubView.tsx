@@ -1,3 +1,4 @@
+import { splitGlobalParts } from '@/admin/settings/splitGlobal'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import { redirect } from 'next/navigation'
@@ -48,18 +49,21 @@ export async function SettingsHubView() {
         if (!readable.some((s) => s.slug === section.slug)) continue
         const config = getGlobalConfig(context.engine, section.slug)
         if (!config) continue
-        const sectionLabel = typeof config.label === 'string' ? config.label : section.slug
+        const sectionLabel = section.title ?? (typeof config.label === 'string' ? config.label : section.slug)
         const fields = settingsFieldsWithHelp(section.slug, sanitizeFieldsForClient(config.fields))
+        const parts = splitGlobalParts(fields as never, section)
+        const anchorFor = (group: string): string => (parts ? (parts.find((part) => part.onlyGroups?.includes(group)) ?? parts[0]).key : (section.key ?? section.slug))
         for (const field of settingFields(fields)) {
           if (field.hidden) continue
           const group = field.path.split('.')[0] ?? ''
           if (section.onlyGroups && !section.onlyGroups.includes(group)) continue
           if (section.excludeGroups?.includes(group)) continue
+          if (section.onlyFields && !section.onlyFields.includes(group)) continue
           items.push({
             label: field.label,
             description: field.description ?? '',
             context: `${page.title} > ${tab.label} > ${sectionLabel}`,
-            href: `${page.path}#${tab.key}/${section.slug}`,
+            href: `${page.path}#${tab.key}/${anchorFor(group)}`,
           })
         }
       }
