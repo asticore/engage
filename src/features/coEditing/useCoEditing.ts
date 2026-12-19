@@ -7,6 +7,8 @@ import type { PollResult, PublicMember } from './roomState'
 
 /** How often an editor asks the room for news (and refreshes its own presence) while someone else is in the document. */
 export const POLL_MS = 2500
+/** Wait before retrying after a failed request. */
+const ERROR_RETRY_MS = 3000
 /** Alone in the document: ask less often. A newcomer is still seen within this time. */
 export const ALONE_POLL_MS = 8000
 /** Tab in the background: only keep presence alive (the room drops a silent member after 45 seconds). */
@@ -42,6 +44,12 @@ type Options = {
 
 export type CoEditMember = PublicMember & { self?: boolean }
 
+/** Same people with the same colour and selection: keep the old list so nothing redraws. */
+function sameMembers(a: CoEditMember[], b: CoEditMember[]): boolean {
+  if (a.length !== b.length) return false
+  return a.every((m, i) => m.clientId === b[i].clientId && m.label === b[i].label && m.color === b[i].color && m.selected === b[i].selected && m.self === b[i].self)
+}
+
 const newClientId = (): string => `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
 export const IDLE_HANDLE: CoEditHandle = { available: undefined, others: [], clientId: '', pushOps: () => {}, pushSaved: () => {} }
@@ -60,17 +68,25 @@ export function useCoEditing(options: Options): CoEditHandle {
     cbRef.current = options
     selectedRef.current = options.selectedKey
   })
+  const selectedKey = options.selectedKey
+  // The selection is part of what others see, so a change interrupts the held poll and reports it at once.
+  useEffect(() => {
+    abortRef.current?.abort()
+  }, [selectedKey])
   const onRef = useRef(false)
   const othersCountRef = useRef(0)
+  const pvRef = useRef<number | undefined>(undefined)
+  const abortRef = useRef<AbortController | null>(null)
 
   const call = useCallback(
-    async (action: string, extra: Record<string, unknown> = {}): Promise<(PollResult & { available?: boolean; you?: number | string | null }) | null> => {
+    async (action: string, extra: Record<string, unknown> = {}, signal?: AbortSignal): Promise<(PollResult & { available?: boolean; you?: number | string | null }) | null> => {
       try {
         const res = await fetch('/api/admin-co-edit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({ collection, id, action, clientId, ...extra }),
+          signal,
         })
         if (!res.ok) return null
         return (await res.json()) as PollResult & { available?: boolean; you?: number | string | null }
@@ -89,6 +105,7 @@ export function useCoEditing(options: Options): CoEditHandle {
     const take = (data: PollResult & { you?: number | string | null }) => {
       sinceRef.current = data.seq
       epochRef.current = data.epoch
+      pvRef.current = data.pv
       const you = data.you ?? null
       const others: CoEditMember[] = data.members
         .filter((m) => m.clientId !== clientId)
@@ -97,7 +114,7 @@ export function useCoEditing(options: Options): CoEditHandle {
       // "Also editing" bar, block markers and the reload warning all treat it as a second editor.
       const people = others.length
       othersCountRef.current = people
-      setOthers(others)
+      setOthers((prev) => (sameMembers(prev, others) ? prev : others))
       if (data.resync) cbRef.current.onResync?.(people > 0)
       for (const event of data.events) {
         if (event.kind === 'ops') cbRef.current.onRemoteOps?.(event.ops)
@@ -105,21 +122,38 @@ export function useCoEditing(options: Options): CoEditHandle {
       }
     }
 
+    // Long poll: each request is held by the room until something changes (an edit, a save, someone joining, leaving
+    // or selecting a block) or about 20 seconds pass, then the next one starts. Nothing is sent or redrawn while
+    // nothing changes. A fast empty answer (an older server that ignores `wait`) falls back to the slow poll delay.
     let inFlight = false
     const tick = async () => {
       if (stopped || inFlight) return
       inFlight = true
-      const data = await call('poll', { since: sinceRef.current, epoch: epochRef.current, selected: selectedRef.current ?? null })
+      const controller = new AbortController()
+      abortRef.current = controller
+      const startedAt = Date.now()
+      const data = await call('poll', { since: sinceRef.current, epoch: epochRef.current, pv: pvRef.current, wait: true, selected: selectedRef.current ?? null }, controller.signal)
       inFlight = false
       if (stopped) return
-      if (data && data.available) take(data)
-      timer = setTimeout(tick, nextPollDelay(document.visibilityState === 'hidden', othersCountRef.current))
+      // The selected block changed: the poll was cancelled so the room hears about it at once.
+      if (controller.signal.aborted) {
+        void tick()
+        return
+      }
+      let changed = false
+      if (data && data.available) {
+        changed = data.events.length > 0 || data.resync || data.pv !== pvRef.current
+        take(data)
+      }
+      const quick = Date.now() - startedAt < 1500
+      timer = setTimeout(tick, !data ? ERROR_RETRY_MS : changed ? 0 : quick ? nextPollDelay(false, othersCountRef.current) : 0)
     }
-    // Coming back to the tab: catch up at once instead of waiting out the background delay.
+    // Coming back to the tab: catch up at once.
     const onVisible = () => {
       if (stopped || !onRef.current || document.visibilityState !== 'visible') return
       if (timer) clearTimeout(timer)
-      void tick()
+      abortRef.current?.abort()
+      if (!inFlight) void tick()
     }
 
     ;(async () => {
@@ -150,6 +184,7 @@ export function useCoEditing(options: Options): CoEditHandle {
     return () => {
       stopped = true
       if (timer) clearTimeout(timer)
+      abortRef.current?.abort()
       window.removeEventListener('pagehide', leave)
       document.removeEventListener('visibilitychange', onVisible)
       leave()

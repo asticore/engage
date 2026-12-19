@@ -38,6 +38,8 @@ export type RoomState = {
   seq: number
   members: Record<string, Member>
   events: RoomEvent[]
+  /** Bumped whenever who is in the room, or what they have selected, changes. Lets a waiting poll answer at once. */
+  pv: number
 }
 
 export type PublicMember = Omit<Member, 'seen'>
@@ -47,12 +49,14 @@ export type PollResult = {
   seq: number
   members: PublicMember[]
   events: RoomEvent[]
+  /** The presence version (see RoomState.pv). */
+  pv: number
   /** True when `since` is older than the log (or from another epoch): reload the document to catch up. */
   resync: boolean
 }
 
 export function createRoom(epoch: string): RoomState {
-  return { epoch, seq: 0, members: {}, events: [] }
+  return { epoch, seq: 0, members: {}, events: [], pv: 0 }
 }
 
 export function colorFor(userId: number | string): string {
@@ -68,7 +72,10 @@ function cleanLabel(label: string): string {
 
 export function pruneMembers(state: RoomState, now: number): void {
   for (const [id, member] of Object.entries(state.members)) {
-    if (now - member.seen > MEMBER_TTL_MS) delete state.members[id]
+    if (now - member.seen > MEMBER_TTL_MS) {
+      delete state.members[id]
+      state.pv += 1
+    }
   }
 }
 
@@ -81,9 +88,11 @@ export function joinRoom(state: RoomState, who: { clientId: string; userId: numb
     selected: null,
     seen: now,
   }
+  state.pv += 1
 }
 
 export function leaveRoom(state: RoomState, clientId: string): void {
+  if (state.members[clientId]) state.pv += 1
   delete state.members[clientId]
 }
 
@@ -98,7 +107,11 @@ export function touchMember(
   if (!existing) joinRoom(state, who, now)
   const member = state.members[who.clientId]
   member.seen = now
-  if (selected !== undefined) member.selected = selected === null ? null : String(selected).slice(0, 200)
+  if (selected !== undefined) {
+    const next = selected === null ? null : String(selected).slice(0, 200)
+    if (next !== member.selected) state.pv += 1
+    member.selected = next
+  }
 }
 
 type NewEvent = { clientId: string; kind: 'ops'; ops: BlockOp[] } | { clientId: string; kind: 'saved'; updatedAt: string }
@@ -127,5 +140,5 @@ export function pollRoom(state: RoomState, clientId: string, since: number, epoc
   const resync = !sameEpoch || (since < state.seq && since < oldest - 1)
   const events = resync ? [] : state.events.filter((e) => e.seq > since && e.clientId !== clientId)
   const members = Object.values(state.members).map(({ seen: _seen, ...rest }) => rest)
-  return { epoch: state.epoch, seq: state.seq, members, events, resync }
+  return { epoch: state.epoch, seq: state.seq, members, events, pv: state.pv, resync }
 }

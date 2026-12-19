@@ -672,6 +672,15 @@ export const VisualEditorView: React.FC = () => {
     setDirty(true)
     return true
   }, [syncHistory])
+  // After a pause in editing, an edit that put the tree back to the saved one (hide then show, type then delete)
+  // leaves the editor clean. Compared once per pause, not per keystroke, so long pages stay quick.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (savedTreeRef.current === null) return
+      setDirty(isDirtyAfterRestore(blocksRef.current, savedTreeRef.current, extraDirtyRef.current))
+    }, 600)
+    return () => window.clearTimeout(timer)
+  }, [blocks])
 
   /** Navigator: select a node exactly like a canvas click does. */
   const selectFromNavigator = useCallback((path: NodePath, mods?: SelectMods) => {

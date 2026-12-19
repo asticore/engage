@@ -150,3 +150,28 @@ describe('same account in another window', () => {
     expect(nextPollDelay(false, 1)).toBe(POLL_MS)
   })
 })
+
+describe('long poll support in the room state', () => {
+  const who = (clientId: string) => ({ clientId, userId: 1, label: 'Matt' })
+  it('bumps the presence version when someone joins, selects a block or leaves', () => {
+    const room = createRoom('e')
+    const start = room.pv
+    joinRoom(room, who('a'), 1000)
+    expect(room.pv).toBeGreaterThan(start)
+    const afterJoin = room.pv
+    touchMember(room, who('a'), 2000, null)
+    expect(room.pv).toBe(afterJoin)
+    touchMember(room, who('a'), 3000, 'block-1')
+    expect(room.pv).toBe(afterJoin + 1)
+    touchMember(room, who('a'), 4000, 'block-1')
+    expect(room.pv).toBe(afterJoin + 1)
+    leaveRoom(room, 'a')
+    expect(room.pv).toBe(afterJoin + 2)
+  })
+
+  it('reports the presence version in a poll', () => {
+    const room = createRoom('e')
+    joinRoom(room, who('a'), 1000)
+    expect(pollRoom(room, 'a', 0, undefined, 1500).pv).toBe(room.pv)
+  })
+})
