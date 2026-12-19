@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 import { FieldLabel, useField } from '@/engine/ui'
+import { resolveLabel } from '@/admin/ui/FieldLabel'
 import type { Field } from '@/engine'
 import { fieldLabel, fieldRequired } from './shared'
 import { MediaUploader } from '@/views/media/MediaUploader'
@@ -116,7 +117,7 @@ function SingleRelationPicker({ field, path, readOnly }: ScalarFieldRendererProp
         </div>
       )}
       {!readOnly && collection === 'media' && (
-        <MediaUploader scope="inline" multiple={false} label="Upload a file" onUploaded={(docs) => setValue(docs[0]?.id)} />
+        <MediaUploader scope="inline" multiple={false} label="Upload a file" fieldName={resolveLabel(fieldLabel(field)) ?? field.name} onUploaded={(docs) => setValue(docs[0]?.id)} />
       )}
       {!readOnly && (
         <>
@@ -179,7 +180,7 @@ function MultiRelationPicker({ field, path, readOnly }: ScalarFieldRendererProps
         ))}
       </div>
       {!readOnly && collection === 'media' && (
-        <MediaUploader scope="inline" label="Upload files" onUploaded={(docs) => setValue([...selected, ...docs.map((d) => d.id).filter((id) => !selected.includes(id))])} />
+        <MediaUploader scope="inline" label="Upload files" fieldName={resolveLabel(fieldLabel(field)) ?? field.name} onUploaded={(docs) => setValue([...selected, ...docs.map((d) => d.id).filter((id) => !selected.includes(id))])} />
       )}
       {!readOnly && (
         <>

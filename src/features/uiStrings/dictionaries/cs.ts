@@ -5059,6 +5059,9 @@ const cs: UiDictionary = {
   "ve.top.saveAndLeave": "Uložit a odejít",
   "ve.top.leaveWithoutSaving": "Odejít bez uložení",
   "ve.top.stay": "Zůstat",
+  "select.noneSelected": "Zatím nic nevybráno",
+  "select.filterOptions": "Pište pro filtrování seznamu",
+  "select.selectedCount": "Vybráno: {count}",
 }
 
 export default cs

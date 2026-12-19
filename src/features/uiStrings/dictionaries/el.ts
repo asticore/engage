@@ -5059,6 +5059,9 @@ const el: UiDictionary = {
   "ve.top.saveAndLeave": "Αποθήκευση και έξοδος",
   "ve.top.leaveWithoutSaving": "Έξοδος χωρίς αποθήκευση",
   "ve.top.stay": "Παραμονή",
+  "select.noneSelected": "Δεν έχει επιλεγεί τίποτα ακόμα",
+  "select.filterOptions": "Πληκτρολογήστε για φιλτράρισμα της λίστας",
+  "select.selectedCount": "{count} επιλεγμένα",
 }
 
 export default el

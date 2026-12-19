@@ -5059,6 +5059,9 @@ const id: UiDictionary = {
   "ve.top.saveAndLeave": "Simpan dan keluar",
   "ve.top.leaveWithoutSaving": "Keluar tanpa menyimpan",
   "ve.top.stay": "Tetap di sini",
+  "select.noneSelected": "Belum ada yang dipilih",
+  "select.filterOptions": "Ketik untuk menyaring daftar",
+  "select.selectedCount": "{count} dipilih",
 }
 
 export default id

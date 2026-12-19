@@ -249,6 +249,7 @@ function MediaEditPanelInner({ id }: { id: number }) {
           type="file"
           accept={accept}
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          aria-label={t('md.lit.replace_file')}
           className="text-[12px]"
         />
         <button type="submit" className={buttonClass} disabled={!file || busy !== null}>

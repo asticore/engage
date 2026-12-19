@@ -5059,6 +5059,9 @@ const no: UiDictionary = {
   "ve.top.saveAndLeave": "Lagre og forlat",
   "ve.top.leaveWithoutSaving": "Forlat uten å lagre",
   "ve.top.stay": "Bli",
+  "select.noneSelected": "Ingenting valgt ennå",
+  "select.filterOptions": "Skriv for å filtrere listen",
+  "select.selectedCount": "{count} valgt",
 }
 
 export default no

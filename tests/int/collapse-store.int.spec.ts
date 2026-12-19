@@ -149,3 +149,27 @@ describe('scopeGroupFields', () => {
     expect(scoped.map((f) => ('name' in f ? f.name : f.type))).toEqual(['claudeApiKey', 'clarity'])
   })
 })
+
+describe('cards that start open', () => {
+  it('reads as open until closed, and closes and reopens like any card', async () => {
+    const { registerOpenByDefault, isCardOpen } = await import('@/admin/components/collapseStore')
+    registerOpenByDefault('main-fields-test')
+    registerCardId('main-fields-test')
+    expect(isCardOpen(new Set(getOpenIds()), 'main-fields-test')).toBe(true)
+    toggleCard('main-fields-test')
+    expect(getOpenIds()).toContain('main-fields-test.shut')
+    expect(isCardOpen(new Set(getOpenIds()), 'main-fields-test')).toBe(false)
+    expandAll()
+    expect(isCardOpen(new Set(getOpenIds()), 'main-fields-test')).toBe(true)
+    collapseAll(['main-fields-test'])
+    expect(isCardOpen(new Set(getOpenIds()), 'main-fields-test')).toBe(false)
+    setCardOpen('main-fields-test', true)
+    expect(getOpenIds()).not.toContain('main-fields-test.shut')
+  })
+
+  it('isShownField leaves out admin.hidden fields', async () => {
+    const { isShownField } = await import('@/admin/views/EditForm')
+    expect(isShownField({ type: 'text', name: 'a' } as Field)).toBe(true)
+    expect(isShownField({ type: 'text', name: 'b', admin: { hidden: true } } as Field)).toBe(false)
+  })
+})

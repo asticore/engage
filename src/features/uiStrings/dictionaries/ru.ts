@@ -5169,6 +5169,9 @@ const ru: UiDictionary = {
   "ve.top.saveAndLeave": "Сохранить и выйти",
   "ve.top.leaveWithoutSaving": "Выйти без сохранения",
   "ve.top.stay": "Остаться",
+  "select.noneSelected": "Пока ничего не выбрано",
+  "select.filterOptions": "Введите текст, чтобы отфильтровать список",
+  "select.selectedCount": "Выбрано: {count}",
 }
 
 export default ru

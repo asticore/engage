@@ -5059,6 +5059,9 @@ const hu: UiDictionary = {
   "ve.top.saveAndLeave": "Mentés és kilépés",
   "ve.top.leaveWithoutSaving": "Kilépés mentés nélkül",
   "ve.top.stay": "Maradok",
+  "select.noneSelected": "Még nincs kiválasztva semmi",
+  "select.filterOptions": "Gépeljen a lista szűréséhez",
+  "select.selectedCount": "{count} kiválasztva",
 }
 
 export default hu

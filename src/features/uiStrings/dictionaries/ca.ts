@@ -5059,6 +5059,9 @@ const ca: UiDictionary = {
   "ve.top.saveAndLeave": "Desa i surt",
   "ve.top.leaveWithoutSaving": "Surt sense desar",
   "ve.top.stay": "Queda't",
+  "select.noneSelected": "Encara no n'hi ha cap triat",
+  "select.filterOptions": "Escriu per filtrar la llista",
+  "select.selectedCount": "{count} triats",
 }
 
 export default ca

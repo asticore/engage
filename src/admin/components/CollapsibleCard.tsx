@@ -10,14 +10,16 @@ export type CollapsibleCardProps = {
   title: string
   children: React.ReactNode
   className?: string
+  /** Start open until the user closes it (remembered like any other card). */
+  defaultOpen?: boolean
 }
 
 /**
  * A card whose body can be folded away with its header button. The body stays
  * mounted when closed (only hidden), so form fields keep their values.
  */
-export function CollapsibleCard({ id, title, children, className }: CollapsibleCardProps) {
-  const [open, toggle] = useCardOpen(id)
+export function CollapsibleCard({ id, title, children, className, defaultOpen = false }: CollapsibleCardProps) {
+  const [open, toggle] = useCardOpen(id, defaultOpen)
   const bodyId = useId()
   const classes = ['ec-card', open ? 'ec-card--open' : 'ec-card--closed', className].filter(Boolean).join(' ')
 

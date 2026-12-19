@@ -190,6 +190,31 @@ function dispatch(op: CardOp): void {
   scheduleSave()
 }
 
+/**
+ * Cards that start OPEN (the main Content card). The store keeps sets of opened ids, so for these cards
+ * it stores `<id>.shut` when the user closes them instead, and an untouched card reads as open.
+ */
+const openByDefault = new Set<string>()
+const SHUT_SUFFIX = '.shut'
+
+/** Marks a card as open until the user closes it. */
+export function registerOpenByDefault(id: string): void {
+  openByDefault.add(id)
+}
+
+/** Whether a card is open in the given opened-id set, honouring cards that start open. */
+export function isCardOpen(set: ReadonlySet<string>, id: string): boolean {
+  return openByDefault.has(id) ? !set.has(id + SHUT_SUFFIX) : set.has(id)
+}
+
+/** Sets several cards open or shut, splitting the ones that start open (stored inverted). */
+function setMany(ids: string[], open: boolean): void {
+  const plain = ids.filter((id) => !openByDefault.has(id))
+  const inverted = ids.filter((id) => openByDefault.has(id)).map((id) => id + SHUT_SUFFIX)
+  if (plain.length) dispatch({ type: 'set', ids: plain, open })
+  if (inverted.length) dispatch({ type: 'set', ids: inverted, open: !open })
+}
+
 /** Registers a card id so collapseAll() / expandAll() with no arguments cover it. */
 export function registerCardId(id: string): void {
   knownIds.add(id)
@@ -217,8 +242,8 @@ export function revealCardForField(path: string, root: ParentNode | null = typeo
 
 /** Opens or closes one card. */
 export function setCardOpen(id: string, open: boolean): void {
-  if (opened.has(id) === open) return
-  dispatch({ type: 'set', ids: [id], open })
+  if (isCardOpen(opened, id) === open) return
+  setMany([id], open)
 }
 
 /** Snapshot of the opened ids (for tests and non-React callers). */
@@ -228,21 +253,21 @@ export function getOpenIds(): string[] {
 
 /** Flips one card: opens it when it is shut, shuts it when it is open. */
 export function toggleCard(id: string): void {
-  setCardOpen(id, !opened.has(id))
+  setCardOpen(id, !isCardOpen(opened, id))
 }
 
 /** Closes the given cards, or every registered card when no ids are given. */
 export function collapseAll(ids?: string[]): void {
   const targets = ids ?? [...knownIds]
   if (targets.length === 0) return
-  dispatch({ type: 'set', ids: targets, open: false })
+  setMany(targets, false)
 }
 
 /** Opens every registered card. Cards that were never registered keep their state. */
 export function expandAll(): void {
   const targets = [...knownIds]
   if (targets.length === 0) return
-  dispatch({ type: 'set', ids: targets, open: true })
+  setMany(targets, true)
 }
 
 function subscribe(listener: () => void): () => void {
@@ -262,16 +287,17 @@ function getServerSnapshot(): ReadonlySet<string> {
 }
 
 /**
- * Open state for one card: `[open, toggle]`. Cards default to CLOSED, both on
- * the server render and until the user's saved set has loaded.
+ * Open state for one card: `[open, toggle]`. Cards default to CLOSED (or OPEN with `defaultOpen`),
+ * both on the server render and until the user's saved set has loaded.
  * The id is registered once mounted so collapseAll() / expandAll() cover it.
  */
-export function useCardOpen(id: string): [open: boolean, toggle: () => void] {
+export function useCardOpen(id: string, defaultOpen = false): [open: boolean, toggle: () => void] {
+  if (defaultOpen) registerOpenByDefault(id)
   const openedSet = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
   useEffect(() => {
     registerCardId(id)
   }, [id])
-  const open = openedSet.has(id)
+  const open = isCardOpen(openedSet, id)
   const toggle = () => toggleCard(id)
   return [open, toggle]
 }

@@ -5169,6 +5169,9 @@ const ja: UiDictionary = {
   "ve.top.saveAndLeave": "保存して離脱",
   "ve.top.leaveWithoutSaving": "保存せずに離脱",
   "ve.top.stay": "とどまる",
+  "select.noneSelected": "まだ何も選択されていません",
+  "select.filterOptions": "入力してリストを絞り込み",
+  "select.selectedCount": "{count} 件選択中",
 }
 
 export default ja

@@ -5059,6 +5059,9 @@ const ur: UiDictionary = {
   "ve.top.saveAndLeave": "محفوظ کریں اور چھوڑیں",
   "ve.top.leaveWithoutSaving": "بغیر محفوظ کیے چھوڑیں",
   "ve.top.stay": "رہیں",
+  "select.noneSelected": "ابھی تک کچھ منتخب نہیں کیا گیا",
+  "select.filterOptions": "فہرست چھاننے کے لیے ٹائپ کریں",
+  "select.selectedCount": "{count} منتخب",
 }
 
 export default ur

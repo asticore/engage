@@ -5169,6 +5169,9 @@ const ko: UiDictionary = {
   "ve.top.saveAndLeave": "저장 후 나가기",
   "ve.top.leaveWithoutSaving": "저장하지 않고 나가기",
   "ve.top.stay": "머무르기",
+  "select.noneSelected": "아직 선택한 항목이 없습니다",
+  "select.filterOptions": "입력하여 목록 필터링",
+  "select.selectedCount": "{count}개 선택됨",
 }
 
 export default ko

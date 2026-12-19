@@ -5169,6 +5169,9 @@ const ar: UiDictionary = {
   "ve.top.saveAndLeave": "حفظ والمغادرة",
   "ve.top.leaveWithoutSaving": "المغادرة دون حفظ",
   "ve.top.stay": "البقاء",
+  "select.noneSelected": "لم يتم اختيار شيء بعد",
+  "select.filterOptions": "اكتب لتصفية القائمة",
+  "select.selectedCount": "تم اختيار {count}",
 }
 
 export default ar

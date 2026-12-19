@@ -14,7 +14,7 @@ import { useAdminFieldLabel } from '@/admin/i18n/AdminUiProvider'
 
 export type StaticLabel = Record<string, string> | string
 
-function resolveLabel(label: StaticLabel | undefined): string | undefined {
+export function resolveLabel(label: StaticLabel | undefined): string | undefined {
   if (typeof label === 'string') return label
   if (label && typeof label === 'object') return label.en ?? Object.values(label)[0]
   return undefined
