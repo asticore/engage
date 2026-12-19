@@ -1,5 +1,6 @@
 'use client'
 
+import { ClockIcon, GearIcon, LayersIcon, PlusIcon, SparkleIcon } from './icons'
 import type { TemplateInsertMode } from './TemplateBrowser'
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
@@ -24,10 +25,6 @@ import './editorWarnings.css'
 
 export type DockTab = 'elements' | 'settings' | 'form' | 'navigator' | 'history'
 
-const GEAR = String.fromCharCode(0x2699)
-const PAGE_ICON = String.fromCodePoint(0x1f4c4)
-const CLOCK_ICON = String.fromCodePoint(0x1f552)
-const SPARKLE = String.fromCharCode(0x2728)
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -320,7 +317,7 @@ export const EditorDock: React.FC<{
           className={`ve-dock__tab ${shownTab === 'elements' ? 've-dock__tab--active' : ''}`}
           onClick={() => onTabChange('elements')}
         >
-          + {t('ve.tab.elements')}
+          <PlusIcon /> {t('ve.tab.elements')}
         </button>
         <button
           type="button"
@@ -329,7 +326,7 @@ export const EditorDock: React.FC<{
           className={`ve-dock__tab ${shownTab === 'settings' ? 've-dock__tab--active' : ''}`}
           onClick={() => onTabChange('settings')}
         >
-          {GEAR} {t('ve.tab.settings')}
+          <GearIcon /> {t('ve.tab.settings')}
         </button>
         <button
           type="button"
@@ -338,7 +335,7 @@ export const EditorDock: React.FC<{
           className={`ve-dock__tab ${shownTab === 'navigator' ? 've-dock__tab--active' : ''}`}
           onClick={() => onTabChange('navigator')}
         >
-          {PAGE_ICON} {t('ve.tab.navigator')}
+          <LayersIcon /> {t('ve.tab.navigator')}
         </button>
         {historyPanel && (
           <button
@@ -348,7 +345,7 @@ export const EditorDock: React.FC<{
             className={`ve-dock__tab ${shownTab === 'history' ? 've-dock__tab--active' : ''}`}
             onClick={() => onTabChange('history')}
           >
-            {CLOCK_ICON} {t('ve.tab.history')}
+            <ClockIcon /> {t('ve.tab.history')}
           </button>
         )}
         {formPanel && (
@@ -390,7 +387,7 @@ export const EditorDock: React.FC<{
                   onClick={() => setAiOpen(true)}
                 >
                   <span className="ve-dock__ai-glyph" aria-hidden="true">
-                    {SPARKLE}
+                    <SparkleIcon />
                   </span>
                   {t('ve.ai.buildWithAi')}
                 </button>

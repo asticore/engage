@@ -1,5 +1,6 @@
 'use client'
 
+import { LockIcon } from './icons'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import React from 'react'
 import { useDraggable, useDroppable } from '@dnd-kit/core'
@@ -223,8 +224,8 @@ const CanvasNode: React.FC<{
         </button>
         <span className="ve-node__label">
           {lock && (
-            <Tooltip text={lock.mode === 'full' ? t('cv.lit.fully_locked') : t('tip.structureLockedTextOnly')}><span className="ve-node__lock" role="img" aria-label={lock.mode === 'full' ? t('cv.lit.fully_locked') : 'Structure locked'}>
-              🔒{' '}
+            <Tooltip text={lock.mode === 'full' ? t('cv.lit.fully_locked') : t('tip.structureLockedTextOnly')}><span className="ve-node__lock" role="img" aria-label={lock.mode === 'full' ? t('cv.lit.fully_locked') : t('tip.structureLockedTextOnly')}>
+              <LockIcon size={12} />{' '}
             </span></Tooltip>
           )}
           {def?.icon} {def?.label || node.blockType}

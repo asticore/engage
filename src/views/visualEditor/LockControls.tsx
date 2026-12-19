@@ -1,5 +1,6 @@
 'use client'
 
+import { LockIcon } from './icons'
 import React from 'react'
 
 import type { LockEntry, LockMode } from '@/features/roles/locks'
@@ -39,7 +40,7 @@ export const LockControls: React.FC<{ ui: LockUi }> = ({ ui }) => {
     <div className="ve-lock" data-testid="ve-lock">
       {lock && (
         <p className="ve-lock__status">
-          <span aria-hidden="true">🔒</span>{' '}
+          <LockIcon />{' '}
           {lock.source === 'inherited' ? `${t('ve.lock.inherited')} ` : lock.source === 'document' ? `${t('ve.lock.document')} ` : ''}
           {lock.mode === 'full' ? t('ve.lock.statusFull') : t('ve.lock.statusStructure')}{' '}
           {lock.blocked

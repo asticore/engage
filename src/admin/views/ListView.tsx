@@ -42,6 +42,7 @@ import { ABResultsOverview } from './results/ABResultsOverview'
 import { NotFoundsTab } from '@/features/redirects/admin/NotFoundsTab.nossr'
 import { loadNotFoundTab, type PageFinder } from '@/features/redirects/notFoundAdmin'
 import { MediaGalleryView } from '@/views/media/MediaGalleryView'
+import { NewFormButton } from './NewFormButton'
 import { EventsCalendarView } from '@/views/events/EventsCalendarView'
 import { PagesTreeView } from './PagesTreeView'
 import { ContentCalendar } from '@/features/schedule/ContentCalendar.nossr'
@@ -272,8 +273,8 @@ export async function ListView({
     }
   }
 
-  // Forms are designed in the visual editor (the Form element's "New form" button). The Forms list is outputs-first,
-  // so it offers no Create; existing forms stay editable and their id, embed and submit URL never change.
+  // Forms are designed in the visual editor. The Forms list has its own "New form" button (a blank draft opened in the builder),
+  // not the generic Create; existing forms stay editable and their id, embed and submit URL never change.
   const canCreate = collectionSlug !== 'forms' && context.permissions.collections?.[collectionSlug]?.create
   const canUpdate = context.permissions.collections?.[collectionSlug]?.update
   const showRowActions = shouldShowRowActions(collectionSlug, hasDrafts)
@@ -330,6 +331,9 @@ export async function ListView({
       <div className="list-header">
         <h1>{label}</h1>
         {canCreate && collectionSlug === 'pages' && <AddSeveralPages canPublish={Boolean(context.isAdmin || context.can('pages', 'publish'))} />}
+        {collectionSlug === 'forms' && context.permissions.collections?.forms?.create && (
+          <NewFormButton label={ui.t('formEl.newForm')} title={ui.t('formEl.newForm')} editorBase={adminHref('/visual-editor/collection/forms/', await getAdminRoot())} />
+        )}
         {/* The media gallery adds files with its Upload files button and drop zone, so a second "Create new" there would be the same job twice. */}
         {canCreate && !(collectionSlug === 'media' && activeTab.view === 'gallery') && (
           <Link className="btn btn--primary" href={`${adminCollectionPath(collectionSlug)}/create`}>
