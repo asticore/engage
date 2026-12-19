@@ -1,6 +1,7 @@
 'use client'
 
 import { EyeIcon, EyeOffIcon, LinkIcon, LockIcon, PencilIcon } from './icons'
+import { ElementIcon } from './elementIcons'
 import { readFlatDesign } from '@/lib/design/upgrade'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -74,6 +75,7 @@ type Row = {
   kind: 'section' | 'column' | 'block' | 'virtual'
   /** Tooltip for virtual (legacy part) rows. */
   hint?: string
+  /** Element slug for ElementIcon (section, element:heading, a block type, ...). */
   icon: string
   typeLabel: string
   name: string
@@ -93,16 +95,16 @@ type Tr = (key: UiStringKey, vars?: UiStringVars) => string
 function describe(node: SectionNode, index: number, t: Tr): Pick<Row, 'icon' | 'typeLabel' | 'name' | 'custom' | 'kind'> {
   const label = typeof node.label === 'string' ? node.label.trim() : ''
   if (node.blockType === 'section') {
-    return { kind: 'section', icon: '▭', typeLabel: t('ve.nav.section'), name: label || t('ve.nav.sectionNumbered', { n: index + 1 }), custom: Boolean(label) }
+    return { kind: 'section', icon: 'section', typeLabel: t('ve.nav.section'), name: label || t('ve.nav.sectionNumbered', { n: index + 1 }), custom: Boolean(label) }
   }
   let typeLabel = node.blockType
-  let icon = '▫'
+  let icon = node.blockType
   if (node.blockType === 'element') {
     const def = getElementDef(String((node as { elementType?: string }).elementType || ''))
     const elType = String((node as { elementType?: string }).elementType || '')
+    icon = `element:${elType}`
     if (def) {
       typeLabel = def.label
-      icon = def.icon
     } else typeLabel = elType ? elType.charAt(0).toUpperCase() + elType.slice(1) : t('ve.nav.element')
     if (!label) {
       const props = ((node as { props?: Record<string, unknown> }).props || {}) as Record<string, unknown>
@@ -121,10 +123,7 @@ function describe(node: SectionNode, index: number, t: Tr): Pick<Row, 'icon' | '
     }
   } else {
     const def = getBlockDef(node.blockType)
-    if (def) {
-      typeLabel = def.label
-      icon = def.icon
-    }
+    if (def) typeLabel = def.label
   }
   return { kind: 'block', icon, typeLabel, name: label || typeLabel, custom: Boolean(label) }
 }
@@ -174,7 +173,7 @@ function buildRows(nodes: SectionNode[], base: NodePath, depth: number, t: Tr): 
           path: cPath,
           depth: depth + 1,
           kind: 'column' as const,
-          icon: '▯',
+          icon: 'element:columns',
           typeLabel: t('ve.nav.column'),
           name: label || (dispMode === 'tabs' ? t('ve.nav.tabNumbered', { n: ci + 1 }) : dispMode === 'accordion' ? t('ve.nav.panelNumbered', { n: ci + 1 }) : t('ve.nav.columnNumbered', { n: ci + 1 })),
           custom: Boolean(label),
@@ -187,7 +186,7 @@ function buildRows(nodes: SectionNode[], base: NodePath, depth: number, t: Tr): 
     }
     if (node.blockType !== 'section') {
       for (const [label, typeLabel, value] of virtualParts(node, t)) {
-        children.push(mk({ kind: 'virtual', icon: '▫', typeLabel, name: value ? `${label}: ${value}` : label, hint: t('ve.nav.legacyHint') }, depth + 1, `${pathKey(path)}:${label}`))
+        children.push(mk({ kind: 'virtual', icon: 'layers', typeLabel, name: value ? `${label}: ${value}` : label, hint: t('ve.nav.legacyHint') }, depth + 1, `${pathKey(path)}:${label}`))
       }
     }
     return {
@@ -398,7 +397,7 @@ const NavRow: React.FC<{
           {open ? '▼' : '▶'}
         </button>
         <span className="ve-nav__icon" aria-hidden="true">
-          {row.icon}
+          <ElementIcon slug={row.icon} size={14} />
         </span>
         {renaming ? (
           <input

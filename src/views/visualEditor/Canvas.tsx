@@ -1,6 +1,7 @@
 'use client'
 
 import { LockIcon } from './icons'
+import { ElementIcon } from './elementIcons'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import React from 'react'
 import { useDraggable, useDroppable } from '@dnd-kit/core'
@@ -146,7 +147,7 @@ const CanvasNode: React.FC<{
   // CanvasFrame.tsx), so cross-container moves never fight a sortable list's transforms.
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `node:${key}`,
-    data: { path, label: `${def?.icon ?? ''} ${def?.label || node.blockType}`.trim() },
+    data: { path, label: def?.label || node.blockType },
     disabled: blocked || Boolean(handlers.translate),
   })
 
@@ -228,7 +229,7 @@ const CanvasNode: React.FC<{
               <LockIcon size={12} />{' '}
             </span></Tooltip>
           )}
-          {def?.icon} {def?.label || node.blockType}
+          <ElementIcon slug={elementType ? `element:${elementType}` : node.blockType} size={12} /> {def?.label || node.blockType}
         </span>
         <span className="ve-node__spacer" />
         <Tooltip text={t('cv.lit.move_up')}><button
