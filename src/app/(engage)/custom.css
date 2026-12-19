@@ -2279,3 +2279,56 @@ button {
 .list-seo__chip { padding: 1px 6px; border-radius: 999px; background: var(--theme-elevation-100, #eee); font-size: 0.75rem; }
 .list-seo__issues { font-size: 0.75rem; opacity: 0.7; }
 .list-seo__issues--warn { opacity: 1; font-weight: 600; }
+
+/* Long multi-pick lists (languages): chosen chips, a filter box and a scrolling checkbox list. */
+.field-multi-pick__chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+  min-height: 28px;
+  align-items: center;
+}
+.field-multi-pick__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 10px;
+  border-radius: 999px;
+  background: var(--theme-elevation-100);
+  font-size: 13px;
+}
+.field-multi-pick__chip button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.field-multi-pick__chip button:hover { background: var(--theme-elevation-200); }
+.field-multi-pick__chip button:focus-visible { outline: 2px solid var(--ac-gold, currentColor); outline-offset: 1px; }
+.field-multi-pick__empty { color: var(--theme-elevation-500); font-size: 13px; margin: 0; }
+.field-multi-pick__search { width: 100%; margin-bottom: 6px; }
+.field-multi-pick__list {
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 6px;
+  padding: 4px;
+  overscroll-behavior: contain;
+}
+.field-multi-pick__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.field-multi-pick__row:hover { background: var(--theme-elevation-50); }
+@media (pointer: coarse) { .field-multi-pick__row { min-height: 44px; } }

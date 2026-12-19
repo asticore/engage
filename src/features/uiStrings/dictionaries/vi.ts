@@ -5059,6 +5059,9 @@ const vi: UiDictionary = {
   "ve.top.saveAndLeave": "Lưu và thoát",
   "ve.top.leaveWithoutSaving": "Thoát không lưu",
   "ve.top.stay": "Ở lại",
+  "select.noneSelected": "Chưa chọn mục nào",
+  "select.filterOptions": "Nhập để lọc danh sách",
+  "select.selectedCount": "Đã chọn {count}",
 }
 
 export default vi

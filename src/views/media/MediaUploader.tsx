@@ -35,6 +35,8 @@ type Props = {
   /** Called once after each batch with the files that were stored. */
   onUploaded?: (docs: UploadedDoc[]) => void
   label?: string
+  /** Name of the field this uploader fills, read out with the file input (for example "Logo"). */
+  fieldName?: string
 }
 
 const buttonClass =
@@ -47,7 +49,7 @@ let counter = 0
  * clipboard, several files at once, a progress bar per file and a plain message
  * per failure. A failed file never stops the others.
  */
-export function MediaUploader({ scope = 'inline', multiple = true, folder, onUploaded, label = 'Upload files' }: Props) {
+export function MediaUploader({ scope = 'inline', multiple = true, folder, onUploaded, label = 'Upload files', fieldName }: Props) {
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const [items, setItems] = useState<Item[]>([])
@@ -207,7 +209,7 @@ export function MediaUploader({ scope = 'inline', multiple = true, folder, onUpl
             : ''
         }`}
       >
-        <input ref={inputRef} id={inputId} type="file" multiple={multiple} accept={accept} onChange={onPick} className="sr-only" />
+        <input ref={inputRef} id={inputId} type="file" multiple={multiple} accept={accept} onChange={onPick} className="sr-only" tabIndex={-1} aria-label={fieldName ? `${label}: ${fieldName}` : label} />
         <button type="button" className={buttonClass} onClick={() => inputRef.current?.click()}>
           {label}
         </button>

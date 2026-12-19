@@ -5059,6 +5059,9 @@ const sv: UiDictionary = {
   "ve.top.saveAndLeave": "Spara och lämna",
   "ve.top.leaveWithoutSaving": "Lämna utan att spara",
   "ve.top.stay": "Stanna",
+  "select.noneSelected": "Inget valt ännu",
+  "select.filterOptions": "Skriv för att filtrera listan",
+  "select.selectedCount": "{count} valda",
 }
 
 export default sv

@@ -5059,6 +5059,9 @@ const zhHant: UiDictionary = {
   "ve.top.saveAndLeave": "儲存並離開",
   "ve.top.leaveWithoutSaving": "不儲存離開",
   "ve.top.stay": "留下",
+  "select.noneSelected": "尚未選擇",
+  "select.filterOptions": "輸入以篩選清單",
+  "select.selectedCount": "已選擇 {count} 項",
 }
 
 export default zhHant

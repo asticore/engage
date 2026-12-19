@@ -5059,6 +5059,9 @@ const ms: UiDictionary = {
   "ve.top.saveAndLeave": "Simpan dan keluar",
   "ve.top.leaveWithoutSaving": "Keluar tanpa menyimpan",
   "ve.top.stay": "Kekal",
+  "select.noneSelected": "Belum ada yang dipilih",
+  "select.filterOptions": "Taip untuk menapis senarai",
+  "select.selectedCount": "{count} dipilih",
 }
 
 export default ms

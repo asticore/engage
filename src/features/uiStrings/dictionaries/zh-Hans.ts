@@ -5168,6 +5168,9 @@ const zhHans: UiDictionary = {
   "ve.top.saveAndLeave": "保存并离开",
   "ve.top.leaveWithoutSaving": "不保存离开",
   "ve.top.stay": "留下",
+  "select.noneSelected": "尚未选择",
+  "select.filterOptions": "输入以筛选列表",
+  "select.selectedCount": "已选择 {count} 项",
 }
 
 export default zhHans

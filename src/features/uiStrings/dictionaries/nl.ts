@@ -5169,6 +5169,9 @@ const nl: UiDictionary = {
   "ve.top.saveAndLeave": "Opslaan en verlaten",
   "ve.top.leaveWithoutSaving": "Verlaten zonder opslaan",
   "ve.top.stay": "Blijven",
+  "select.noneSelected": "Nog niets gekozen",
+  "select.filterOptions": "Typ om de lijst te filteren",
+  "select.selectedCount": "{count} gekozen",
 }
 
 export default nl

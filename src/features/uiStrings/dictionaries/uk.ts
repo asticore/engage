@@ -5059,6 +5059,9 @@ const uk: UiDictionary = {
   "ve.top.saveAndLeave": "Зберегти і вийти",
   "ve.top.leaveWithoutSaving": "Вийти без збереження",
   "ve.top.stay": "Залишитися",
+  "select.noneSelected": "Ще нічого не вибрано",
+  "select.filterOptions": "Введіть текст, щоб відфільтрувати список",
+  "select.selectedCount": "Вибрано: {count}",
 }
 
 export default uk

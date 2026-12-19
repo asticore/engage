@@ -5059,6 +5059,9 @@ const da: UiDictionary = {
   "ve.top.saveAndLeave": "Gem og forlad",
   "ve.top.leaveWithoutSaving": "Forlad uden at gemme",
   "ve.top.stay": "Bliv",
+  "select.noneSelected": "Intet valgt endnu",
+  "select.filterOptions": "Skriv for at filtrere listen",
+  "select.selectedCount": "{count} valgt",
 }
 
 export default da

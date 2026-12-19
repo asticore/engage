@@ -5065,6 +5065,9 @@ const he: UiDictionary = {
   "ve.top.saveAndLeave": "שמור ויציאה",
   "ve.top.leaveWithoutSaving": "יציאה ללא שמירה",
   "ve.top.stay": "הישאר",
+  "select.noneSelected": "עדיין לא נבחר דבר",
+  "select.filterOptions": "הקלידו כדי לסנן את הרשימה",
+  "select.selectedCount": "{count} נבחרו",
 }
 
 export default he

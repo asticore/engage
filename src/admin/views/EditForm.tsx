@@ -235,6 +235,11 @@ export function splitFields(fields: Field[], visualBlocksField?: string): { main
   return { main, settings, access, seo, pageType }
 }
 
+/** A field that draws something on the edit screen (not `admin.hidden`). */
+export function isShownField(field: Field): boolean {
+  return (field as { admin?: { hidden?: boolean } }).admin?.hidden !== true
+}
+
 export const PageContentCard: React.FC<{ count?: number; isNew: boolean; href?: string }> = ({ count, isNew, href }) => {
   const t = useAdminT()
   return (
@@ -300,11 +305,14 @@ export const EditForm: React.FC<EditFormProps> = ({
               )}
               {!hideCollapseBar && <CollapseAllBar />}
               <div className="collection-edit__form">
-                {main.length > 0 && (
-                  <CollapsibleCard id="main-fields" title={t('edit.contentCard')}>
+                {main.some(isShownField) ? (
+                  <CollapsibleCard id="main-fields" title={t('edit.contentCard')} defaultOpen>
                     {collectionSlug === 'products' ? <ProductTabs fields={main} readOnly={readOnly} isNew={id === undefined} /> : <FieldRenderer fields={main} readOnly={readOnly} />}
                   </CollapsibleCard>
-                )}
+                ) : main.length > 0 ? (
+                  // Only hidden fields: keep them in the form, but no empty Content card.
+                  <FieldRenderer fields={main} readOnly={readOnly} />
+                ) : null}
                 {settings.length > 0 && (
                   <CollapsibleCard id="settings" title={t('edit.settingsCard')} className="doc-settings-card">
                     <div className="doc-settings">

@@ -1,6 +1,7 @@
 'use client'
 
-import React from 'react'
+import React, { useId, useMemo, useState } from 'react'
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { FieldLabel, useField } from '@/engine/ui'
 import type { Field } from '@/engine'
 import { fieldLabel, fieldRequired } from './shared'
@@ -62,26 +63,83 @@ const SingleSelect: React.FC<{ field: Field; path: string; readOnly?: boolean; o
   )
 }
 
+/** Long multi-pick lists (languages) become a filterable checkbox list: Ctrl-click in a 130-row native list is hard to use and hides what is chosen. */
+export const LONG_MULTI_LIST = 12
+
 const MultiSelect: React.FC<{ field: Field; path: string; readOnly?: boolean; options: Option[] }> = ({ field, path, readOnly, options }) => {
   const { setValue, value } = useField<string[]>({ path })
+  const t = useAdminT()
+  const listId = useId()
+  const [query, setQuery] = useState('')
+  const chosen = useMemo(() => (Array.isArray(value) ? value : []), [value])
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return q ? options.filter((opt) => opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q)) : options
+  }, [options, query])
+
+  if (options.length <= LONG_MULTI_LIST) {
+    return (
+      <div className="field-type select">
+        <FieldLabel htmlFor={`field-${path}`} label={fieldLabel(field)} name={field.name} path={path} required={fieldRequired(field)} />
+        <select
+          id={`field-${path}`}
+          name={path}
+          multiple
+          disabled={readOnly}
+          value={chosen}
+          onChange={(e) => {
+            setValue(Array.from(e.target.selectedOptions).map((o) => o.value))
+          }}
+        >
+          {options.map((opt) => (
+            <option key={opt.value} value={opt.value}>{opt.label}</option>
+          ))}
+        </select>
+      </div>
+    )
+  }
+
+  const toggle = (val: string, on: boolean) => setValue(on ? [...chosen.filter((v) => v !== val), val] : chosen.filter((v) => v !== val))
+  const labelOf = (val: string) => options.find((opt) => opt.value === val)?.label ?? val
 
   return (
-    <div className="field-type select">
+    <div className="field-type select field-multi-pick">
       <FieldLabel htmlFor={`field-${path}`} label={fieldLabel(field)} name={field.name} path={path} required={fieldRequired(field)} />
-      <select
+      <div className="field-multi-pick__chosen" aria-live="polite">
+        {chosen.length === 0 ? (
+          <span className="field-multi-pick__empty">{t('select.noneSelected')}</span>
+        ) : (
+          chosen.map((val) => (
+            <span key={val} className="field-multi-pick__chip">
+              {labelOf(val)}
+              {!readOnly && (
+                <button type="button" aria-label={`${t('common.remove')}: ${labelOf(val)}`} onClick={() => toggle(val, false)}>
+                  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                </button>
+              )}
+            </span>
+          ))
+        )}
+      </div>
+      <input
         id={`field-${path}`}
-        name={path}
-        multiple
+        type="search"
+        className="field-multi-pick__search"
+        placeholder={t('select.filterOptions')}
+        aria-controls={listId}
         disabled={readOnly}
-        value={value || []}
-        onChange={(e) => {
-          setValue(Array.from(e.target.selectedOptions).map((o) => o.value))
-        }}
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>{opt.label}</option>
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      <div id={listId} className="field-multi-pick__list" role="group" aria-label={t('select.selectedCount', { count: String(chosen.length) })}>
+        {shown.length === 0 ? <p className="field-multi-pick__empty">{t('list.noResults')}</p> : null}
+        {shown.map((opt) => (
+          <label key={opt.value} className="field-multi-pick__row">
+            <input type="checkbox" name={path} value={opt.value} disabled={readOnly} checked={chosen.includes(opt.value)} onChange={(e) => toggle(opt.value, e.target.checked)} />
+            <span>{opt.label}</span>
+          </label>
         ))}
-      </select>
+      </div>
     </div>
   )
 }

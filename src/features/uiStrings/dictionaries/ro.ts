@@ -5059,6 +5059,9 @@ const ro: UiDictionary = {
   "ve.top.saveAndLeave": "Salvează și pleacă",
   "ve.top.leaveWithoutSaving": "Pleacă fără a salva",
   "ve.top.stay": "Rămâi",
+  "select.noneSelected": "Nimic ales încă",
+  "select.filterOptions": "Tastați pentru a filtra lista",
+  "select.selectedCount": "{count} alese",
 }
 
 export default ro

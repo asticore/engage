@@ -5169,6 +5169,9 @@ const fr: UiDictionary = {
   "ve.top.saveAndLeave": "Enregistrer et quitter",
   "ve.top.leaveWithoutSaving": "Quitter sans enregistrer",
   "ve.top.stay": "Rester",
+  "select.noneSelected": "Rien de choisi pour l'instant",
+  "select.filterOptions": "Tapez pour filtrer la liste",
+  "select.selectedCount": "{count} choisi(s)",
 }
 
 export default fr

@@ -5059,6 +5059,9 @@ const fi: UiDictionary = {
   "ve.top.saveAndLeave": "Tallenna ja poistu",
   "ve.top.leaveWithoutSaving": "Poistu tallentamatta",
   "ve.top.stay": "Jää",
+  "select.noneSelected": "Mitään ei ole vielä valittu",
+  "select.filterOptions": "Suodata luetteloa kirjoittamalla",
+  "select.selectedCount": "{count} valittu",
 }
 
 export default fi

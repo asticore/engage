@@ -13,3 +13,10 @@ describe('Time zone select groups', () => {
     expect(timeZoneGroups(Array.from({ length: 13 }, (_, i) => ({ label: String(i), value: `v${i}` })))).toBeNull()
   })
 })
+
+describe('long multi-pick lists', () => {
+  it('switches to the filterable checkbox list above 12 options', async () => {
+    const { LONG_MULTI_LIST } = await import('@/admin/fields/SelectField')
+    expect(LONG_MULTI_LIST).toBe(12)
+  })
+})

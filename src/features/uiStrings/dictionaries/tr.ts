@@ -5059,6 +5059,9 @@ const tr: UiDictionary = {
   "ve.top.saveAndLeave": "Kaydet ve çık",
   "ve.top.leaveWithoutSaving": "Kaydetmeden çık",
   "ve.top.stay": "Kal",
+  "select.noneSelected": "Henüz seçim yok",
+  "select.filterOptions": "Listeyi filtrelemek için yazın",
+  "select.selectedCount": "{count} seçildi",
 }
 
 export default tr

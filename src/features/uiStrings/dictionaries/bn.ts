@@ -5059,6 +5059,9 @@ const bn: UiDictionary = {
   "ve.top.saveAndLeave": "সংরক্ষণ করে যান",
   "ve.top.leaveWithoutSaving": "সংরক্ষণ ছাড়াই যান",
   "ve.top.stay": "থাকুন",
+  "select.noneSelected": "এখনও কিছু বেছে নেওয়া হয়নি",
+  "select.filterOptions": "তালিকা ছাঁকতে টাইপ করুন",
+  "select.selectedCount": "{count}টি বেছে নেওয়া হয়েছে",
 }
 
 export default bn

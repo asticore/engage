@@ -88,6 +88,9 @@ export const UI_STRING_SOURCE = {
   // --- admin chrome batch 2 ---
   'common.apply': 'Apply',
   'common.remove': 'Remove',
+  'select.noneSelected': 'None chosen yet',
+  'select.filterOptions': 'Type to filter the list',
+  'select.selectedCount': '{count} chosen',
   'common.saving': 'Saving...',
   'common.restore': 'Restore',
   'common.duplicate': 'Duplicate',

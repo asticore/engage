@@ -5059,6 +5059,9 @@ const fa: UiDictionary = {
   "ve.top.saveAndLeave": "ذخیره و خروج",
   "ve.top.leaveWithoutSaving": "خروج بدون ذخیره",
   "ve.top.stay": "ماندن",
+  "select.noneSelected": "هنوز چیزی انتخاب نشده",
+  "select.filterOptions": "برای فیلتر کردن فهرست تایپ کنید",
+  "select.selectedCount": "{count} انتخاب شده",
 }
 
 export default fa

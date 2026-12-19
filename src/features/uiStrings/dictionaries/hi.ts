@@ -5169,6 +5169,9 @@ const hi: UiDictionary = {
   "ve.top.saveAndLeave": "सहेजें और छोड़ें",
   "ve.top.leaveWithoutSaving": "बिना सहेजे छोड़ें",
   "ve.top.stay": "रुकें",
+  "select.noneSelected": "अभी तक कुछ नहीं चुना गया",
+  "select.filterOptions": "सूची छाँटने के लिए टाइप करें",
+  "select.selectedCount": "{count} चुने गए",
 }
 
 export default hi

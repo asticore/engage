@@ -5059,6 +5059,9 @@ const th: UiDictionary = {
   "ve.top.saveAndLeave": "บันทึกและออก",
   "ve.top.leaveWithoutSaving": "ออกโดยไม่บันทึก",
   "ve.top.stay": "อยู่ต่อ",
+  "select.noneSelected": "ยังไม่ได้เลือก",
+  "select.filterOptions": "พิมพ์เพื่อกรองรายการ",
+  "select.selectedCount": "เลือกแล้ว {count} รายการ",
 }
 
 export default th
