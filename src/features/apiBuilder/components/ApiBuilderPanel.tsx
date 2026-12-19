@@ -20,6 +20,7 @@ import { FILTER_OPERATORS, endpointPath, type ApiEndpoint, type ApiEndpointConfi
 import { FieldDropPicker } from './FieldDropPicker'
 import type { CallLogEntry } from '../store'
 import type { CollectionChoice } from '../admin'
+import { appConfirm } from '@/admin/components/AppDialog'
 
 /**
  * The API builder screen: the list of endpoints, the editor, Try it, the call log and the key
@@ -159,7 +160,7 @@ export const ApiBuilderPanel: React.FC<{ initial: BuilderData }> = ({ initial })
   }
 
   const remove = async (e: ApiEndpoint) => {
-    if (!window.confirm(t('apiBuilder.deleteConfirm'))) return
+    if (!(await appConfirm(t('apiBuilder.deleteConfirm'), { danger: true }))) return
     const result = await deleteEndpointAction(e.id)
     if (result.ok === false) {
       setNotice({ tone: 'error', text: result.error })
@@ -558,7 +559,7 @@ export const ApiBuilderPanel: React.FC<{ initial: BuilderData }> = ({ initial })
             <button
               type="button"
               onClick={async () => {
-                if (!window.confirm(t('apiBuilder.guide.regenerateConfirm'))) return
+                if (!(await appConfirm(t('apiBuilder.guide.regenerateConfirm'), { danger: true }))) return
                 const result = await regenerateDocsTokenAction()
                 if (result.ok === false) {
                   setNotice({ tone: 'error', text: result.error })

@@ -5055,6 +5055,10 @@ const ca: UiDictionary = {
   "ve.top.back": "Enrere",
   "ve.crumbs.label": "Camí de la selecció",
   "ve.top.leaveUnsaved": "Tens canvis sense desar. Vols sortir sense desar?",
+  "dialog.ok": "D'acord",
+  "ve.top.saveAndLeave": "Desa i surt",
+  "ve.top.leaveWithoutSaving": "Surt sense desar",
+  "ve.top.stay": "Queda't",
 }
 
 export default ca

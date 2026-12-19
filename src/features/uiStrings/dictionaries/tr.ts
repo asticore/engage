@@ -5055,6 +5055,10 @@ const tr: UiDictionary = {
   "ve.top.back": "Geri",
   "ve.crumbs.label": "Seçim yolu",
   "ve.top.leaveUnsaved": "Kaydedilmemiş değişiklikleriniz var. Kaydetmeden çıkılsın mı?",
+  "dialog.ok": "Tamam",
+  "ve.top.saveAndLeave": "Kaydet ve çık",
+  "ve.top.leaveWithoutSaving": "Kaydetmeden çık",
+  "ve.top.stay": "Kal",
 }
 
 export default tr

@@ -8,6 +8,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
 import { useDocumentInfo } from '@/engine/ui'
+import { appPrompt } from '@/admin/components/AppDialog'
 
 import { MediaUploader } from '@/views/media/MediaUploader'
 import { DamAssetPanel } from '@/features/dam/DamAssetPanel'
@@ -125,7 +126,7 @@ function MediaEditPanelInner({ id }: { id: number }) {
       await navigator.clipboard.writeText(absolute)
       setMessage({ kind: 'ok', text: t('md.lit.address_copied') })
     } catch {
-      window.prompt(t('md.lit.copy_address_prompt'), absolute)
+      await appPrompt(t('md.lit.copy_address_prompt'), absolute)
     }
   }
 

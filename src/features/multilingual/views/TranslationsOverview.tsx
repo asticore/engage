@@ -9,6 +9,7 @@ import type { UiStringKey } from '@/features/uiStrings'
 import { TranslationStatusBadge, errorMessageFrom } from './TranslationStatusBadge'
 import type { TranslationStatus } from '../translationStatus'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
+import { appConfirm } from '@/admin/components/AppDialog'
 
 /**
  * The overview table, with the bulk bar.
@@ -160,10 +161,11 @@ export function TranslationsOverview(props: TranslationsOverviewProps) {
         return
       }
       const scope = payload.scope === 'all' ? t('translations.scopeAll') : t('translations.scopeSelected')
-      const confirmed = window.confirm(
+      const confirmed = await appConfirm(
         count === 1
           ? t('translations.confirmClearOne', { count, scope })
           : t('translations.confirmClearOther', { count, scope }),
+        { danger: true },
       )
       if (!confirmed) return
       const response = await fetch(props.clearApi, {

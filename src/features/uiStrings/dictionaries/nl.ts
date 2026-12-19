@@ -5165,6 +5165,10 @@ const nl: UiDictionary = {
   "ve.top.back": "Terug",
   "ve.crumbs.label": "Selectiepad",
   "ve.top.leaveUnsaved": "Je hebt niet-opgeslagen wijzigingen. Verlaten zonder opslaan?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Opslaan en verlaten",
+  "ve.top.leaveWithoutSaving": "Verlaten zonder opslaan",
+  "ve.top.stay": "Blijven",
 }
 
 export default nl

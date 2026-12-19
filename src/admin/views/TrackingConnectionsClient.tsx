@@ -5,6 +5,7 @@ import { Suspense, useContext, useRef, useState } from 'react'
 
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
+import { appConfirm } from '@/admin/components/AppDialog'
 import { ConnectionVersionsContext, rememberVersions, versionHeaders, type VersionRef } from '@/features/integrations/admin/connectionVersions'
 import { CONFLICT_MESSAGE, type ConnectionVersions } from '@/features/integrations/versionHeaders'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
@@ -221,7 +222,7 @@ function SignInRow(props: {
   const { t, status } = props
   const [busy, setBusy] = useState(false)
   const disconnect = async () => {
-    if (!window.confirm(t('tconnect.confirm_disconnect', { provider: props.name }))) return
+    if (!(await appConfirm(t('tconnect.confirm_disconnect', { provider: props.name }), { danger: true }))) return
     setBusy(true)
     const body = await call(`/api/tracking-connect/${props.provider}/disconnect`, jsonInit({}), versions)
     setBusy(false)
@@ -405,7 +406,7 @@ function GoogleCard({
   const accountLine = connected ? t('tconnect.connected_as', { account }) : t('tconnect.not_connected')
 
   const disconnect = async () => {
-    if (!window.confirm(t('tconnect.confirm_disconnect', { provider: 'Google' }))) return
+    if (!(await appConfirm(t('tconnect.confirm_disconnect', { provider: 'Google' }), { danger: true }))) return
     const body = await call('/api/google/disconnect', jsonInit({}), versions)
     if (body.ok === true) {
       setConnected(false)

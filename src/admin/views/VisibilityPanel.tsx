@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import React, { useEffect, useState } from 'react'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { useField } from '@/admin/context'
@@ -254,7 +255,7 @@ export const VisibilityPanel: React.FC<{
 
   const handleRemovePassword = async () => {
     if (!id) return
-    if (!window.confirm(t('visibility.removeConfirm'))) {
+    if (!(await appConfirm(t('visibility.removeConfirm'), { danger: true }))) {
       return
     }
 

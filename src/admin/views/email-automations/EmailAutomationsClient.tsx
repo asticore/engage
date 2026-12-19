@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import React, { useRef, useState } from 'react'
 import { type EmailBrand } from '@/features/email/design'
 import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
@@ -79,7 +80,7 @@ export function EmailAutomationsClient({ initial, brand, smsConnected }: Props) 
     await send({ kind: 'save', item: { ...structuredClone(item), id: newId(), name: `${item.name} (copy)`, enabled: false } }, 'Copied. The copy is switched off.')
   }
   const remove = async (item: Automation) => {
-    if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) return
+    if (!(await appConfirm(`Delete "${item.name}"? This cannot be undone.`, { danger: true }))) return
     await send({ kind: 'delete', id: item.id }, 'Deleted.')
   }
 

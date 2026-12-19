@@ -40,6 +40,10 @@ export const UI_STRING_SOURCE = {
   // Common buttons
   'common.save': 'Save',
   'common.cancel': 'Cancel',
+  'dialog.ok': 'OK',
+  've.top.saveAndLeave': 'Save and leave',
+  've.top.leaveWithoutSaving': 'Leave without saving',
+  've.top.stay': 'Stay',
   'common.delete': 'Delete',
   'common.publish': 'Publish',
   'common.search': 'Search',

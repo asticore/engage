@@ -5055,6 +5055,10 @@ const vi: UiDictionary = {
   "ve.top.back": "Quay lại",
   "ve.crumbs.label": "Đường dẫn lựa chọn",
   "ve.top.leaveUnsaved": "Bạn có thay đổi chưa lưu. Thoát mà không lưu?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Lưu và thoát",
+  "ve.top.leaveWithoutSaving": "Thoát không lưu",
+  "ve.top.stay": "Ở lại",
 }
 
 export default vi

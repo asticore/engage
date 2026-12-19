@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { useEffect, useState } from 'react'
 
@@ -47,7 +48,7 @@ export function ClassControls({ classes, onChange }: Props) {
 
   const remove = async (c: ThemeClass) => {
     const count = usage[c.id] ?? 0
-    if (!window.confirm(t('themeClass.delete.confirm', { name: c.name, count }))) return
+    if (!(await appConfirm(t('themeClass.delete.confirm', { name: c.name, count }), { danger: true }))) return
     setError('')
     if (count > 0) {
       try {

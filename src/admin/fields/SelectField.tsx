@@ -13,9 +13,27 @@ type ScalarFieldRendererProps = {
 
 type Option = { label: string; value: string }
 
+const REGION_NAMES: Record<string, string> = { America: 'Americas', Pacific: 'Pacific', Australia: 'Australia', Asia: 'Asia', Africa: 'Africa', Europe: 'Europe', Atlantic: 'Atlantic', Indian: 'Indian Ocean', Antarctica: 'Antarctica' }
+
+/**
+ * A long time zone list reads easier in region groups (Modern Web Guidance: group long option lists).
+ * Returns the groups in first-seen order when every value is an IANA zone (`Region/City`) or `UTC`, else null.
+ */
+export function timeZoneGroups(options: Option[]): Array<{ label: string; options: Option[] }> | null {
+  if (options.length < 12) return null
+  if (!options.every((opt) => opt.value === 'UTC' || /^[A-Z][A-Za-z]+\/[A-Za-z_]+/.test(opt.value))) return null
+  const groups = new Map<string, Option[]>()
+  for (const opt of options) {
+    const region = opt.value === 'UTC' ? 'Other' : (REGION_NAMES[opt.value.split('/')[0] ?? ''] ?? 'Other')
+    groups.set(region, [...(groups.get(region) ?? []), opt])
+  }
+  return [...groups].map(([label, list]) => ({ label, options: list }))
+}
+
 const SingleSelect: React.FC<{ field: Field; path: string; readOnly?: boolean; options: Option[] }> = ({ field, path, readOnly, options }) => {
   const { setValue, value } = useField<string>({ path })
   const placeholder = (field as { admin?: { placeholder?: string } }).admin?.placeholder || 'Select'
+  const groups = timeZoneGroups(options)
 
   return (
     <div className="field-type select">
@@ -28,9 +46,17 @@ const SingleSelect: React.FC<{ field: Field; path: string; readOnly?: boolean; o
         onChange={(e) => setValue(e.target.value)}
       >
         <option value="">{placeholder}</option>
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>{opt.label}</option>
-        ))}
+        {groups
+          ? groups.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.options.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </optgroup>
+            ))
+          : options.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
       </select>
     </div>
   )

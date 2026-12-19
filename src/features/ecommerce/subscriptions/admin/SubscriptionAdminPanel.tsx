@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import React, { useState } from 'react'
 import { useDocumentInfo, useField } from '@/engine/ui'
 
@@ -31,7 +32,7 @@ export function SubscriptionAdminPanel() {
 
   const act = async (action: keyof typeof LABELS) => {
     if (!id) return
-    if (action === 'cancel' && !window.confirm('Cancel this subscription? It will end at the end of the period already paid for.')) return
+    if (action === 'cancel' && !(await appConfirm('Cancel this subscription? It will end at the end of the period already paid for.', { danger: true }))) return
     setBusy(true)
     setMessage('')
     try {

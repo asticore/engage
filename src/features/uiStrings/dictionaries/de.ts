@@ -5166,6 +5166,10 @@ const de: UiDictionary = {
   "ve.top.back": "Zurück",
   "ve.crumbs.label": "Auswahlpfad",
   "ve.top.leaveUnsaved": "Du hast ungespeicherte Änderungen. Ohne Speichern verlassen?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Speichern und verlassen",
+  "ve.top.leaveWithoutSaving": "Ohne Speichern verlassen",
+  "ve.top.stay": "Bleiben",
 }
 
 export default de

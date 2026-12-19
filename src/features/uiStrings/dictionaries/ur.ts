@@ -5055,6 +5055,10 @@ const ur: UiDictionary = {
   "ve.top.back": "واپس",
   "ve.crumbs.label": "انتخاب کا راستہ",
   "ve.top.leaveUnsaved": "آپ کے پاس غیر محفوظ تبدیلیاں ہیں۔ بغیر محفوظ کیے چھوڑیں؟",
+  "dialog.ok": "ٹھیک ہے",
+  "ve.top.saveAndLeave": "محفوظ کریں اور چھوڑیں",
+  "ve.top.leaveWithoutSaving": "بغیر محفوظ کیے چھوڑیں",
+  "ve.top.stay": "رہیں",
 }
 
 export default ur

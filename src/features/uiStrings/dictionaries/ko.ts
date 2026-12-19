@@ -5165,6 +5165,10 @@ const ko: UiDictionary = {
   "ve.top.back": "뒤로",
   "ve.crumbs.label": "선택 경로",
   "ve.top.leaveUnsaved": "저장되지 않은 변경 사항이 있습니다. 저장하지 않고 나가시겠습니까?",
+  "dialog.ok": "확인",
+  "ve.top.saveAndLeave": "저장 후 나가기",
+  "ve.top.leaveWithoutSaving": "저장하지 않고 나가기",
+  "ve.top.stay": "머무르기",
 }
 
 export default ko

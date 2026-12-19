@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
 import { useAdminT, useAdminUi } from '@/admin/i18n/AdminUiProvider'
+import { appConfirm } from '@/admin/components/AppDialog'
 
 import type { LibrarySummary } from '../types'
 
@@ -236,8 +237,8 @@ export const TemplateLibrariesManager: React.FC = () => {
                       type="button"
                       className="btn btn--style-secondary btn--size-small"
                       disabled={busy !== null}
-                      onClick={() => {
-                        if (window.confirm(t('templateLibraries.removeConfirm'))) void post({ action: 'remove', id: library.id }, `remove:${library.id}`)
+                      onClick={async () => {
+                        if (await appConfirm(t('templateLibraries.removeConfirm'), { danger: true })) void post({ action: 'remove', id: library.id }, `remove:${library.id}`)
                       }}
                     >
                       {t('templateLibraries.remove')}

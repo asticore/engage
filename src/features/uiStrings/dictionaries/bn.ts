@@ -5055,6 +5055,10 @@ const bn: UiDictionary = {
   "ve.top.back": "ফিরে যান",
   "ve.crumbs.label": "নির্বাচনের পথ",
   "ve.top.leaveUnsaved": "আপনার অসংরক্ষিত পরিবর্তন আছে। সংরক্ষণ না করেই বেরিয়ে যাবেন?",
+  "dialog.ok": "ঠিক আছে",
+  "ve.top.saveAndLeave": "সংরক্ষণ করে যান",
+  "ve.top.leaveWithoutSaving": "সংরক্ষণ ছাড়াই যান",
+  "ve.top.stay": "থাকুন",
 }
 
 export default bn

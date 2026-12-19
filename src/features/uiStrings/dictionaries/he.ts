@@ -5061,6 +5061,10 @@ const he: UiDictionary = {
   "ve.top.back": "חזרה",
   "ve.crumbs.label": "נתיב הבחירה",
   "ve.top.leaveUnsaved": "יש לך שינויים שלא נשמרו. לצאת בלי לשמור?",
+  "dialog.ok": "אישור",
+  "ve.top.saveAndLeave": "שמור ויציאה",
+  "ve.top.leaveWithoutSaving": "יציאה ללא שמירה",
+  "ve.top.stay": "הישאר",
 }
 
 export default he

@@ -5165,6 +5165,10 @@ const fr: UiDictionary = {
   "ve.top.back": "Retour",
   "ve.crumbs.label": "Chemin de sélection",
   "ve.top.leaveUnsaved": "Vous avez des modifications non enregistrées. Quitter sans enregistrer ?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Enregistrer et quitter",
+  "ve.top.leaveWithoutSaving": "Quitter sans enregistrer",
+  "ve.top.stay": "Rester",
 }
 
 export default fr

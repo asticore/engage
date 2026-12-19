@@ -5055,6 +5055,10 @@ const id: UiDictionary = {
   "ve.top.back": "Kembali",
   "ve.crumbs.label": "Jalur pilihan",
   "ve.top.leaveUnsaved": "Ada perubahan yang belum disimpan. Keluar tanpa menyimpan?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Simpan dan keluar",
+  "ve.top.leaveWithoutSaving": "Keluar tanpa menyimpan",
+  "ve.top.stay": "Tetap di sini",
 }
 
 export default id

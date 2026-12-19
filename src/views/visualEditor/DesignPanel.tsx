@@ -2,6 +2,7 @@
 
 import { EffectsPicker } from './EffectsPicker'
 import { DEFAULT_BREAKPOINTS } from '@/lib/sectionLayout'
+import { appPrompt } from '@/admin/components/AppDialog'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import type { UiStringKey } from '@/features/uiStrings'
 import React, { createContext, useContext, useMemo, useState } from 'react'
@@ -1672,7 +1673,7 @@ const StyleClassControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSt
     ...(value.styleClass && !classes.some((c) => c.id === value.styleClass) ? [{ label: value.styleClass, value: value.styleClass }] : []),
   ]
   const create = async () => {
-    const name = window.prompt(t('themeClass.namePrompt'))?.trim()
+    const name = (await appPrompt(t('themeClass.namePrompt')))?.trim()
     if (!name) return
     setBusy(true)
     setFailed(false)

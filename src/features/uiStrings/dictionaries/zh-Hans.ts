@@ -5164,6 +5164,10 @@ const zhHans: UiDictionary = {
   "ve.top.back": "返回",
   "ve.crumbs.label": "选择路径",
   "ve.top.leaveUnsaved": "你有未保存的更改。是否放弃保存并离开？",
+  "dialog.ok": "确定",
+  "ve.top.saveAndLeave": "保存并离开",
+  "ve.top.leaveWithoutSaving": "不保存离开",
+  "ve.top.stay": "留下",
 }
 
 export default zhHans

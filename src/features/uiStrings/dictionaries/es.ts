@@ -5165,6 +5165,10 @@ const es: UiDictionary = {
   "ve.top.back": "Atrás",
   "ve.crumbs.label": "Ruta de selección",
   "ve.top.leaveUnsaved": "Tienes cambios sin guardar. ¿Salir sin guardar?",
+  "dialog.ok": "Aceptar",
+  "ve.top.saveAndLeave": "Guardar y salir",
+  "ve.top.leaveWithoutSaving": "Salir sin guardar",
+  "ve.top.stay": "Quedarse",
 }
 
 export default es

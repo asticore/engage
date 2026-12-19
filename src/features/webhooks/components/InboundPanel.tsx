@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import {
   deleteInboundAction,
@@ -77,7 +78,7 @@ export const RetentionPanel: React.FC<{ initial: InboundData }> = ({ initial }) 
   }
 
   const purge = async () => {
-    if (!window.confirm(t('webhooks.retention.purgeConfirm', { days }))) return
+    if (!(await appConfirm(t('webhooks.retention.purgeConfirm', { days }), { danger: true }))) return
     setError(null)
     const result = await purgeLogsNowAction()
     if (result.ok === false) return setError(result.error)
@@ -145,7 +146,7 @@ export const InboundPanel: React.FC<{ initial: InboundData }> = ({ initial }) =>
 
   const rotate = async () => {
     if (!draft || draft.id === null) return
-    if (!window.confirm(t('webhooks.inbound.secret.rotateConfirm'))) return
+    if (!(await appConfirm(t('webhooks.inbound.secret.rotateConfirm'), { danger: true }))) return
     const result = await rotateInboundSecretAction(draft.id)
     if (result.ok === false) return fail(result.error)
     setSecret({ name: draft.name, value: result.value!.secret })
@@ -159,7 +160,7 @@ export const InboundPanel: React.FC<{ initial: InboundData }> = ({ initial }) =>
   }
 
   const remove = async (e: InboundView) => {
-    if (!window.confirm(t('webhooks.inbound.deleteConfirm'))) return
+    if (!(await appConfirm(t('webhooks.inbound.deleteConfirm'), { danger: true }))) return
     const result = await deleteInboundAction(e.id)
     if (result.ok === false) return fail(result.error)
     setEndpoints((list) => list.filter((x) => x.id !== e.id))

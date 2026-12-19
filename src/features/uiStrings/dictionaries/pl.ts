@@ -5055,6 +5055,10 @@ const pl: UiDictionary = {
   "ve.top.back": "Wstecz",
   "ve.crumbs.label": "Ścieżka zaznaczenia",
   "ve.top.leaveUnsaved": "Masz niezapisane zmiany. Opuścić bez zapisywania?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Zapisz i wyjdź",
+  "ve.top.leaveWithoutSaving": "Wyjdź bez zapisywania",
+  "ve.top.stay": "Zostań",
 }
 
 export default pl

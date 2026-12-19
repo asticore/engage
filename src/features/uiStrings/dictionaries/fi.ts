@@ -5055,6 +5055,10 @@ const fi: UiDictionary = {
   "ve.top.back": "Takaisin",
   "ve.crumbs.label": "Valinnan polku",
   "ve.top.leaveUnsaved": "Sinulla on tallentamattomia muutoksia. Poistutaanko tallentamatta?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Tallenna ja poistu",
+  "ve.top.leaveWithoutSaving": "Poistu tallentamatta",
+  "ve.top.stay": "Jää",
 }
 
 export default fi

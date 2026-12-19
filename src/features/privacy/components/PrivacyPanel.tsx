@@ -6,6 +6,7 @@ import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import type { UiStringKey } from '@/features/uiStrings/keys'
 import { approvePrivacyAction, erasePrivacyAction, loadPrivacyAction, rejectPrivacyAction, type PrivacyActionResult, type PrivacyData } from '../actions.client'
 import { PRIVACY_STATUS_LABEL_KEYS } from '../core'
+import { appConfirm } from '@/admin/components/AppDialog'
 
 /**
  * The admin privacy requests list: status, the 30-day deadline and the actions a status allows.
@@ -23,12 +24,12 @@ export const PrivacyPanel: React.FC<{ initial: PrivacyData }> = ({ initial }) =>
     if (next.ok === true && next.value) setData(next.value)
   }
 
-  const run = (
+  const run = async (
     action: () => Promise<PrivacyActionResult<unknown>>,
     done: UiStringKey,
     confirmText?: UiStringKey,
   ) => {
-    if (confirmText && !window.confirm(t(confirmText))) return
+    if (confirmText && !(await appConfirm(t(confirmText), { danger: true }))) return
     startTransition(async () => {
       const result = await action()
       setMessage(result.ok === true ? t(done) : result.error)

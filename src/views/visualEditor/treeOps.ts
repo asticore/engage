@@ -330,3 +330,24 @@ export function uniquifyAnchors(existing: SectionNode[], incoming: SectionNode[]
   collectAnchorIds(existing, taken)
   return renameIncomingAnchors(incoming, taken)
 }
+
+/**
+ * Gives every node in a loaded tree a client id for selection, locks and live editing. The id comes from the node's
+ * place in the saved tree (under its section's saved id), so two people who open the same saved page get the same ids
+ * and each other's live edits land on the right element. A random id here meant edits inside sections never synced.
+ */
+export function withLoadedIds(nodes: SectionNode[], path = 'vp'): SectionNode[] {
+  return nodes.map((node, index) => {
+    const savedId = (node as { id?: unknown }).id
+    const base = typeof savedId === 'string' || typeof savedId === 'number' ? `vp-${String(savedId)}` : `${path}-${index}`
+    const next: SectionNode = { ...node, _id: node._id || base }
+    if (node.blockType === 'section' && Array.isArray(node.columns)) {
+      next.columns = node.columns.map((column, columnIndex) => ({
+        ...column,
+        _id: column._id || `${base}-c${columnIndex}`,
+        blocks: withLoadedIds(column.blocks || [], `${base}-c${columnIndex}`),
+      }))
+    }
+    return next
+  })
+}

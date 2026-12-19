@@ -5165,6 +5165,10 @@ const hi: UiDictionary = {
   "ve.top.back": "वापस",
   "ve.crumbs.label": "चयन पथ",
   "ve.top.leaveUnsaved": "आपके पास बिना सेव किए बदलाव हैं। बिना सेव किए छोड़ें?",
+  "dialog.ok": "ठीक है",
+  "ve.top.saveAndLeave": "सहेजें और छोड़ें",
+  "ve.top.leaveWithoutSaving": "बिना सहेजे छोड़ें",
+  "ve.top.stay": "रुकें",
 }
 
 export default hi

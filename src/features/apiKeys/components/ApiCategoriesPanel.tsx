@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import React, { useEffect, useState } from 'react'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
@@ -96,7 +97,7 @@ export const ApiCategoriesPanel: React.FC<{ initial: CategoryView[] }> = ({ init
   }
 
   const remove = async (c: CategoryView) => {
-    if (!window.confirm(t('apiKeys.cat.deleteConfirm'))) return
+    if (!(await appConfirm(t('apiKeys.cat.deleteConfirm'), { danger: true }))) return
     setBusy(true)
     apply(await deleteApiCategoryAction(c.id), t('apiKeys.cat.deleted'))
     setBusy(false)

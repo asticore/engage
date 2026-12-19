@@ -5165,6 +5165,10 @@ const ar: UiDictionary = {
   "ve.top.back": "رجوع",
   "ve.crumbs.label": "مسار التحديد",
   "ve.top.leaveUnsaved": "لديك تغييرات غير محفوظة. هل تريد المغادرة دون حفظ؟",
+  "dialog.ok": "حسنًا",
+  "ve.top.saveAndLeave": "حفظ والمغادرة",
+  "ve.top.leaveWithoutSaving": "المغادرة دون حفظ",
+  "ve.top.stay": "البقاء",
 }
 
 export default ar

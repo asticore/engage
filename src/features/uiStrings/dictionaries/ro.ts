@@ -5055,6 +5055,10 @@ const ro: UiDictionary = {
   "ve.top.back": "Înapoi",
   "ve.crumbs.label": "Calea selecției",
   "ve.top.leaveUnsaved": "Ai modificări nesalvate. Ieși fără să salvezi?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Salvează și pleacă",
+  "ve.top.leaveWithoutSaving": "Pleacă fără a salva",
+  "ve.top.stay": "Rămâi",
 }
 
 export default ro

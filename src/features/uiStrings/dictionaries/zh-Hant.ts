@@ -5055,6 +5055,10 @@ const zhHant: UiDictionary = {
   "ve.top.back": "返回",
   "ve.crumbs.label": "選取路徑",
   "ve.top.leaveUnsaved": "你有未儲存的變更。要放棄儲存並離開嗎？",
+  "dialog.ok": "確定",
+  "ve.top.saveAndLeave": "儲存並離開",
+  "ve.top.leaveWithoutSaving": "不儲存離開",
+  "ve.top.stay": "留下",
 }
 
 export default zhHant

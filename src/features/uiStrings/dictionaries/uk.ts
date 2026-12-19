@@ -5055,6 +5055,10 @@ const uk: UiDictionary = {
   "ve.top.back": "Назад",
   "ve.crumbs.label": "Шлях вибору",
   "ve.top.leaveUnsaved": "Є незбережені зміни. Вийти без збереження?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Зберегти і вийти",
+  "ve.top.leaveWithoutSaving": "Вийти без збереження",
+  "ve.top.stay": "Залишитися",
 }
 
 export default uk

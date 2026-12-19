@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react'
 import { adminCollectionPath } from '@/admin/adminPaths'
 import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { appConfirm } from '@/admin/components/AppDialog'
 import { startSpark } from '@/components/site/SparkLoader'
 
 import './site-planner.css'
@@ -111,7 +112,7 @@ export function SitePlannerPanel(): React.ReactElement {
     if (ok) { patch({ id: planId }); setMessage(t('planner.theme.applied')) } else setMessage(String(data.error))
   })
   const remove = async (id: number) => {
-    if (!window.confirm(t('planner.confirmDelete'))) return
+    if (!(await appConfirm(t('planner.confirmDelete'), { danger: true }))) return
     await call('POST', '', { action: 'delete', id }); setCurrent(null); await load()
   }
 

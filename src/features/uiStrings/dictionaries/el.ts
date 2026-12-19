@@ -5055,6 +5055,10 @@ const el: UiDictionary = {
   "ve.top.back": "Πίσω",
   "ve.crumbs.label": "Διαδρομή επιλογής",
   "ve.top.leaveUnsaved": "Έχετε μη αποθηκευμένες αλλαγές. Έξοδος χωρίς αποθήκευση;",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Αποθήκευση και έξοδος",
+  "ve.top.leaveWithoutSaving": "Έξοδος χωρίς αποθήκευση",
+  "ve.top.stay": "Παραμονή",
 }
 
 export default el

@@ -5165,6 +5165,10 @@ const ja: UiDictionary = {
   "ve.top.back": "戻る",
   "ve.crumbs.label": "選択パス",
   "ve.top.leaveUnsaved": "保存されていない変更があります。保存せずに離れますか?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "保存して離脱",
+  "ve.top.leaveWithoutSaving": "保存せずに離脱",
+  "ve.top.stay": "とどまる",
 }
 
 export default ja

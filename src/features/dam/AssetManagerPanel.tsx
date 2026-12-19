@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
 
 import type { MetaField } from './metaFields'
@@ -100,7 +101,7 @@ export function AssetManagerPanel() {
               <span className="text-muted">{c.smart ? 'Smart collection (follows a saved search)' : `${c.count} file${c.count === 1 ? '' : 's'}`}{c.description ? `, ${c.description}` : ''}</span>
               <a className="btn" href={adminHref(`/media?collection=${c.id}`)}>Open</a>
               <button type="button" className="btn" onClick={() => setCollection({ id: c.id, name: c.name, description: c.description })}>Edit</button>
-              <button type="button" className="btn" onClick={() => { if (window.confirm(`Delete collection ${c.name}? The files stay in the library.`)) void post({ action: 'deleteCollection', id: c.id }, 'Collection deleted.') }}>Delete</button>
+              <button type="button" className="btn" onClick={async () => { if (await appConfirm(`Delete collection ${c.name}? The files stay in the library.`, { danger: true })) void post({ action: 'deleteCollection', id: c.id }, 'Collection deleted.') }}>Delete</button>
             </li>
           ))}
         </ul>
@@ -174,7 +175,7 @@ export function AssetManagerPanel() {
               <strong>{f.label}</strong>
               <span className="text-muted">{f.key}, {f.type}{f.required ? ', required' : ''}{f.searchable ? ', searchable' : ''}, {f.appliesTo === 'all' ? 'all files' : `${f.appliesTo} files`}</span>
               <button type="button" className="btn" onClick={() => setField({ id: f.id, label: f.label, key: f.key, type: f.type, options: f.options.join('\n'), required: f.required, searchable: f.searchable, appliesTo: f.appliesTo })}>Edit</button>
-              <button type="button" className="btn" onClick={() => { if (window.confirm(`Delete the field ${f.label}? Values already entered stay stored but stop showing.`)) void post({ action: 'deleteField', id: f.id }, 'Field deleted.') }}>Delete</button>
+              <button type="button" className="btn" onClick={async () => { if (await appConfirm(`Delete the field ${f.label}? Values already entered stay stored but stop showing.`, { danger: true })) void post({ action: 'deleteField', id: f.id }, 'Field deleted.') }}>Delete</button>
             </li>
           ))}
         </ul>
@@ -221,7 +222,7 @@ export function AssetManagerPanel() {
           <li key={r.id} className="cluster">
             <strong>{r.name}</strong> <span className="text-muted">{r.width || 'auto'} x {r.height || 'auto'}, {r.fit}, {r.format}</span>
             <button type="button" className="btn" onClick={() => setPreset({ id: r.id, name: r.name, width: String(r.width), height: String(r.height), fit: r.fit, format: r.format })}>Edit</button>
-            <button type="button" className="btn" onClick={() => { if (window.confirm(`Delete preset ${r.name}?`)) void post({ action: 'deleteRendition', id: r.id }, 'Preset deleted.') }}>Delete</button>
+            <button type="button" className="btn" onClick={async () => { if (await appConfirm(`Delete preset ${r.name}?`, { danger: true })) void post({ action: 'deleteRendition', id: r.id }, 'Preset deleted.') }}>Delete</button>
           </li>
         ))}
       </ul>

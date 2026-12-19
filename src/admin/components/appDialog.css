@@ -1,0 +1,52 @@
+/* In-app confirm, alert and prompt (AppDialog.tsx): a native modal <dialog>. */
+.app-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--theme-elevation-150, #ddd);
+  border-radius: 10px;
+  background: var(--ac-surface, #fff);
+  color: var(--theme-elevation-800, #222);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
+}
+.app-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+.app-dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+.app-dialog__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.app-dialog__message {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.app-dialog__input {
+  width: 100%;
+}
+.app-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.app-dialog__actions .btn {
+  min-height: 36px;
+}
+.app-dialog__danger {
+  background: var(--theme-error-500, #b3261e);
+  border-color: var(--theme-error-500, #b3261e);
+  color: #fff;
+}
+@media (pointer: coarse) {
+  .app-dialog__actions .btn {
+    min-height: 44px;
+  }
+}
