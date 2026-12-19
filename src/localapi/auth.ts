@@ -1187,13 +1187,14 @@ export async function loginWithSecondFactor(db: AuthDbOps, args: LoginSecondFact
   // mintSession writes the whole row back.
   const fresh = (await db.findByID(row.id)) ?? row
   const result = await finishLogin(db, fresh, now, args.secret, undefined, args.client, undefined, typeof claims.method === 'string' && claims.method !== 'other' ? claims.method : undefined)
-  if (jti && db.pendingTokens) await db.pendingTokens.markUsed(jti, new Date((typeof claims.exp === 'number' ? claims.exp : Math.floor(now / 1000) + PENDING_TWO_FACTOR_SECONDS) * 1000).toISOString())
-
+  // Burning the pending token and issuing the "remember this device" cookie are independent writes: run them together.
+  const burn = jti && db.pendingTokens
+    ? db.pendingTokens.markUsed(jti, new Date((typeof claims.exp === 'number' ? claims.exp : Math.floor(now / 1000) + PENDING_TWO_FACTOR_SECONDS) * 1000).toISOString())
+    : Promise.resolve()
+  const issue = args.client?.trustDevice && db.trustedDevices ? db.trustedDevices.issue(row.id, args.client, args.secret).catch((): null => null) : Promise.resolve(null)
+  const [, trusted] = await Promise.all([burn, issue])
   // "Remember this device" was ticked: hand back a device cookie for the caller to set.
-  if (args.client?.trustDevice && db.trustedDevices) {
-    const trusted = await db.trustedDevices.issue(row.id, args.client, args.secret).catch((): null => null)
-    if (trusted) return { ...result, trustedDevice: trusted }
-  }
+  if (trusted) return { ...result, trustedDevice: trusted }
   return result
 }
 

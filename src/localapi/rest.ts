@@ -1691,8 +1691,11 @@ async function handleLoginSecondFactor(engine: Engine, collection: string, reque
     const result = await engine.loginSecondFactor({ collection, data: { pendingToken: stringField(data, 'pendingToken'), code: stringField(data, 'code'), method }, client })
     const unverified = await verifyFirstRefusal(engine, collection, result.user.id)
     if (unverified) return unverified
-    await audit({ action: 'two-factor.verified', actorId: result.user.id, actorEmail: result.user.email, collectionSlug: collection, ...context }, settings).catch((): void => undefined)
-    await recordAuthEvent(engine, { action: 'login.success', collectionSlug: collection, actorId: result.user.id, actorEmail: result.user.email, detail: 'two-step' }, context)
+    // The two log writes do not depend on each other, so they run together: each is a database round trip the person waits for.
+    await Promise.all([
+      audit({ action: 'two-factor.verified', actorId: result.user.id, actorEmail: result.user.email, collectionSlug: collection, ...context }, settings).catch((): void => undefined),
+      recordAuthEvent(engine, { action: 'login.success', collectionSlug: collection, actorId: result.user.id, actorEmail: result.user.email, detail: 'two-step' }, context),
+    ])
     const headers = new Headers()
     if (result.token) headers.append('Set-Cookie', buildAuthCookie(result.token, 7200))
     headers.append('Set-Cookie', buildClearedPendingBindingCookie())

@@ -4,7 +4,7 @@ import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { useAdminRoot } from '@/admin/adminRoute/AdminRouteProvider'
 
 import { useEffect, useState, useMemo } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { PlaceCaptcha } from '@/features/security/PlaceCaptcha'
 import { LastUsedBadge } from '@/features/accounts/components/LastUsedBadge'
 import { PasskeySignInButton } from '@/features/passkeys/components/PasskeySignInButton'
@@ -37,7 +37,6 @@ export function LoginView({ redirectTo: redirectToProp }: { redirectTo?: string 
   const root = useAdminRoot()
   const redirectTo = redirectToProp ?? root
   const t = useAdminT()
-  const router = useRouter()
   const searchParams = useSearchParams()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -140,8 +139,7 @@ export function LoginView({ redirectTo: redirectToProp }: { redirectTo?: string 
       })
       const body = (await response.json()) as { ok?: boolean; redirect?: string; pendingToken?: string; message?: string }
       if (response.ok && body.ok) {
-        router.push(body.redirect ?? finalRedirectTo)
-        router.refresh()
+        window.location.assign(body.redirect ?? finalRedirectTo)
         return
       }
       if (body.pendingToken) {
@@ -159,6 +157,8 @@ export function LoginView({ redirectTo: redirectToProp }: { redirectTo?: string 
     event.preventDefault()
     setError('')
     setIsLoading(true)
+    // After a good sign-in the page leaves, so the button keeps saying "Signing in..." until the dashboard arrives.
+    let leaving = false
 
     try {
       const response = await fetch(pendingToken ? '/api/users/login-2fa' : '/api/users/login', {
@@ -177,8 +177,9 @@ export function LoginView({ redirectTo: redirectToProp }: { redirectTo?: string 
       }
 
       if (response.ok) {
-        router.push(finalRedirectTo)
-        router.refresh()
+        // One full page load of the dashboard. A client push followed by a refresh made the server build it twice.
+        leaving = true
+        window.location.assign(finalRedirectTo)
         return
       }
 
@@ -187,7 +188,7 @@ export function LoginView({ redirectTo: redirectToProp }: { redirectTo?: string 
     } catch {
       setError('Network error. Please try again.')
     } finally {
-      setIsLoading(false)
+      if (!leaving) setIsLoading(false)
     }
   }
 
