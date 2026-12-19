@@ -5063,6 +5063,7 @@ const vi: UiDictionary = {
   "select.filterOptions": "Nhập để lọc danh sách",
   "select.selectedCount": "Đã chọn {count}",
   "formUsage.duplicateName": "Trùng tên với biểu mẫu khác",
+  "ve.nav.oneColumn": "1 cột",
 }
 
 export default vi

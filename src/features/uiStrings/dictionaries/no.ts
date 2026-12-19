@@ -5063,6 +5063,7 @@ const no: UiDictionary = {
   "select.filterOptions": "Skriv for å filtrere listen",
   "select.selectedCount": "{count} valgt",
   "formUsage.duplicateName": "Samme navn som et annet skjema",
+  "ve.nav.oneColumn": "1 kolonne",
 }
 
 export default no

@@ -5173,6 +5173,7 @@ const hi: UiDictionary = {
   "select.filterOptions": "सूची छाँटने के लिए टाइप करें",
   "select.selectedCount": "{count} चुने गए",
   "formUsage.duplicateName": "किसी अन्य फ़ॉर्म जैसा ही नाम",
+  "ve.nav.oneColumn": "1 कॉलम",
 }
 
 export default hi

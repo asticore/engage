@@ -82,6 +82,8 @@ type Row = {
   design?: unknown
   /** Number of blocks in this column (column rows only). */
   blockCount?: number
+  /** "1 column" on a section whose single column is not shown as its own row (the canvas and breadcrumb show it). */
+  columnsNote?: string
   hasChildren: boolean
   children: Row[]
 }
@@ -195,6 +197,7 @@ function buildRows(nodes: SectionNode[], base: NodePath, depth: number, t: Tr): 
       ...info,
       anchor: (readFlatDesign(node.design).anchorId as string | undefined) || '',
       design: node.design,
+      columnsNote: columns.length === 1 && !panelKind ? t('ve.nav.oneColumn') : undefined,
       hasChildren: children.length > 0,
       children,
     }
@@ -424,6 +427,7 @@ const NavRow: React.FC<{
               </span>
             )}
             {row.custom && row.kind !== 'column' && <span className="ve-nav__type">{row.typeLabel}</span>}
+            {row.columnsNote && <span className="ve-nav__type">{row.columnsNote}</span>}
           </>
         )}
         {hidden && !renaming && <Tooltip text={t('ve.nav.hiddenAll')}><span className="ve-nav__flag" role="img" aria-label={t('ve.nav.hiddenAll')}><EyeOffIcon /></span></Tooltip>}

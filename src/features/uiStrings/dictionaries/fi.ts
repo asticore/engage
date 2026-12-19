@@ -5063,6 +5063,7 @@ const fi: UiDictionary = {
   "select.filterOptions": "Suodata luetteloa kirjoittamalla",
   "select.selectedCount": "{count} valittu",
   "formUsage.duplicateName": "Sama nimi kuin toisella lomakkeella",
+  "ve.nav.oneColumn": "1 sarake",
 }
 
 export default fi

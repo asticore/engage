@@ -5173,6 +5173,7 @@ const ja: UiDictionary = {
   "select.filterOptions": "入力してリストを絞り込み",
   "select.selectedCount": "{count} 件選択中",
   "formUsage.duplicateName": "別のフォームと同じ名前",
+  "ve.nav.oneColumn": "1 列",
 }
 
 export default ja

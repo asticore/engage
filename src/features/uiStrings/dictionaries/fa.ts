@@ -5063,6 +5063,7 @@ const fa: UiDictionary = {
   "select.filterOptions": "برای فیلتر کردن فهرست تایپ کنید",
   "select.selectedCount": "{count} انتخاب شده",
   "formUsage.duplicateName": "هم‌نام با فرم دیگری",
+  "ve.nav.oneColumn": "۱ ستون",
 }
 
 export default fa

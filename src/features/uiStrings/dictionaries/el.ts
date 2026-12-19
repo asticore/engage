@@ -5063,6 +5063,7 @@ const el: UiDictionary = {
   "select.filterOptions": "Πληκτρολογήστε για φιλτράρισμα της λίστας",
   "select.selectedCount": "{count} επιλεγμένα",
   "formUsage.duplicateName": "Ίδιο όνομα με άλλη φόρμα",
+  "ve.nav.oneColumn": "1 στήλη",
 }
 
 export default el

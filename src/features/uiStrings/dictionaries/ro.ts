@@ -5063,6 +5063,7 @@ const ro: UiDictionary = {
   "select.filterOptions": "Tastați pentru a filtra lista",
   "select.selectedCount": "{count} alese",
   "formUsage.duplicateName": "Același nume ca alt formular",
+  "ve.nav.oneColumn": "1 coloană",
 }
 
 export default ro

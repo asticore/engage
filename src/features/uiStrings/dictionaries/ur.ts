@@ -5063,6 +5063,7 @@ const ur: UiDictionary = {
   "select.filterOptions": "فہرست چھاننے کے لیے ٹائپ کریں",
   "select.selectedCount": "{count} منتخب",
   "formUsage.duplicateName": "کسی دوسرے فارم جیسا ہی نام",
+  "ve.nav.oneColumn": "1 کالم",
 }
 
 export default ur

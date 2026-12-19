@@ -5063,6 +5063,7 @@ const bn: UiDictionary = {
   "select.filterOptions": "তালিকা ছাঁকতে টাইপ করুন",
   "select.selectedCount": "{count}টি বেছে নেওয়া হয়েছে",
   "formUsage.duplicateName": "অন্য একটি ফর্মের একই নাম",
+  "ve.nav.oneColumn": "১টি কলাম",
 }
 
 export default bn

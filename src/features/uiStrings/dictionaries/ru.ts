@@ -5173,6 +5173,7 @@ const ru: UiDictionary = {
   "select.filterOptions": "Введите текст, чтобы отфильтровать список",
   "select.selectedCount": "Выбрано: {count}",
   "formUsage.duplicateName": "Такое же название, как у другой формы",
+  "ve.nav.oneColumn": "1 столбец",
 }
 
 export default ru

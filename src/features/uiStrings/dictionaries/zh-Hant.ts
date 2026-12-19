@@ -5063,6 +5063,7 @@ const zhHant: UiDictionary = {
   "select.filterOptions": "輸入以篩選清單",
   "select.selectedCount": "已選擇 {count} 項",
   "formUsage.duplicateName": "與另一個表單同名",
+  "ve.nav.oneColumn": "1 欄",
 }
 
 export default zhHant

@@ -570,7 +570,14 @@ export const DesignPanel: React.FC<{
         <AdvancedControls value={value} onChange={onChange} ctl={resp} />
       </Acc>
 
-      <Acc g="conditions" title={t('dp.section.visibilityRules')}>
+      {/* One Visibility group: hide on this device, then the show/hide rules. */}
+      <Acc g="conditions" title={t('visibility.label')}>
+        <CheckRow
+          label={t(device === 'desktop' ? 'dp.device.hideOnDesktop' : device === 'tablet' ? 'dp.device.hideOnTablet' : 'dp.device.hideOnMobile')}
+          checked={Boolean(resp.own('hide'))}
+          onChange={(v) => resp.set('hide', v || undefined)}
+          resp={{ device, overridden: false }}
+        />
         <ConditionControls value={value} onChange={onChange} />
       </Acc>
 
@@ -578,13 +585,8 @@ export const DesignPanel: React.FC<{
         <InteractionControls value={value} onChange={onChange} />
       </Acc>
 
-      <Acc g="visibility" title={t('dp.section.hideLinkAnchor')}>
-        <CheckRow
-          label={t(device === 'desktop' ? 'dp.device.hideOnDesktop' : device === 'tablet' ? 'dp.device.hideOnTablet' : 'dp.device.hideOnMobile')}
-          checked={Boolean(resp.own('hide'))}
-          onChange={(v) => resp.set('hide', v || undefined)}
-          resp={{ device, overridden: false }}
-        />
+      {/* Advanced: anchor, extra classes and style classes. */}
+      <Acc g="visibility" title={t('dp.section.advanced')}>
         <TextRow
           label={t('dp.lit.anchor_id')}
           value={value.anchorId}
