@@ -11,6 +11,7 @@
 
 import type { SectionNode } from '@/lib/sectionTree'
 import { stripEditorIds } from './treeOps'
+import { readFlatDesign } from '@/lib/design/upgrade'
 
 export const BLOCK_DRAFT_PREFIX = 'eg-ve-draft'
 export const BLOCK_DRAFT_VERSION = 1
@@ -27,11 +28,23 @@ export function blockDraftKey(surfaceSlug: string, id: number | string, siteOrig
 
 /** The tree as it is saved (editor ids removed), as JSON. Two trees with the same JSON have the same content. */
 export function comparableTree(blocks: SectionNode[]): string {
-  // An empty `design` object means the same as none (hiding then showing a block leaves `design: {}` behind), so
-  // it must not make a tree that is back to the saved content look edited.
-  return JSON.stringify(stripEditorIds(blocks), (key, value: unknown) =>
-    key === 'design' && value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0 ? undefined : value,
-  )
+  // A `design` is compared by what it means, not how it is stored: the flat and the grouped form of the same style,
+  // key order, and an empty object (hiding then showing a block leaves `design: {}` behind) all read the same, so a
+  // tree that is back to its saved content does not look edited.
+  return JSON.stringify(stripEditorIds(blocks), (key, value: unknown) => {
+    if (key !== 'design' || !value || typeof value !== 'object' || Array.isArray(value)) return value
+    const flat = readFlatDesign(value)
+    const keys = Object.keys(flat).sort()
+    if (keys.length === 0) return undefined
+    return Object.fromEntries(keys.map((k) => [k, sortDeep(flat[k])]))
+  })
+}
+
+function sortDeep(value: unknown): unknown {
+  if (!value || typeof value !== 'object') return value
+  if (Array.isArray(value)) return value.map(sortDeep)
+  const record = value as Record<string, unknown>
+  return Object.fromEntries(Object.keys(record).sort().map((k) => [k, sortDeep(record[k])]))
 }
 
 /** True when the tree holds nothing a draft must not keep (secret-named keys or data: URLs), at any depth. */

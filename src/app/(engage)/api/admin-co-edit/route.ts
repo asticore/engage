@@ -33,6 +33,8 @@ export async function POST(request: Request): Promise<Response> {
       clientId?: string
       since?: number
       epoch?: string
+      wait?: boolean
+      pv?: number
       selected?: string | null
       ops?: BlockOp[]
       updatedAt?: string
@@ -66,6 +68,8 @@ export async function POST(request: Request): Promise<Response> {
       label: memberLabel(context.user),
       since: Number.isFinite(body.since) ? Number(body.since) : 0,
       epoch: typeof body.epoch === 'string' ? body.epoch : undefined,
+      wait: body.action === 'poll' && body.wait === true,
+      pv: Number.isFinite(body.pv) ? Number(body.pv) : undefined,
       selected: body.selected === undefined ? undefined : body.selected === null ? null : String(body.selected),
       ops: Array.isArray(body.ops) ? body.ops : undefined,
       updatedAt: typeof body.updatedAt === 'string' ? body.updatedAt : undefined,

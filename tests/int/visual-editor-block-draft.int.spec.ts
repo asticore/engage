@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { blockDraftKey, comparableTree, draftNeedsOffer, holdsSensitiveData } from '@/views/visualEditor/blockDraft'
 import type { SectionNode } from '@/lib/sectionTree'
+import { toStoredDesign } from '@/lib/design/storeDesign'
 
 const tree = (heading: string, extra: Record<string, unknown> = {}): SectionNode[] =>
   [{ blockType: 'heading', props: { text: heading }, _id: 'x1', ...extra } as unknown as SectionNode]
@@ -30,6 +31,11 @@ describe('comparableTree and empty design', () => {
     const hidden = [{ blockType: 'element', elementType: 'form', design: { hideOnDesktop: true } }] as unknown as SectionNode[]
     expect(comparableTree(afterToggle)).toBe(comparableTree(plain))
     expect(comparableTree(hidden)).not.toBe(comparableTree(plain))
+  })
+  it('reads the flat and the grouped form of one style as the same', () => {
+    const flat = [{ blockType: 'element', design: { hideOnDesktop: true, paddingTop: 4 } }] as unknown as SectionNode[]
+    const grouped = [{ blockType: 'element', design: toStoredDesign(flat[0]!.design as never) }] as unknown as SectionNode[]
+    expect(comparableTree(grouped)).toBe(comparableTree(flat))
   })
 })
 
