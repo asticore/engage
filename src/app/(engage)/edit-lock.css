@@ -136,3 +136,11 @@
 }
 .co-edit-avatar:hover .co-edit-avatar__tip,
 .co-edit-avatar:focus-visible .co-edit-avatar__tip { opacity: 1; }
+
+.co-edit-avatar__img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}

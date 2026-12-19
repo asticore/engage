@@ -302,7 +302,7 @@ export const CoEditAvatars: React.FC<{ coEdit: CoEditHandle }> = ({ coEdit }) =>
     <div className="co-edit-avatars" role="group" aria-label={people.map((m) => m.label).join(', ')} data-testid="co-edit-avatars">
       {shown.map((m) => (
         <span key={m.clientId} className="co-edit-avatar" style={{ background: m.color }} tabIndex={0} aria-label={m.label}>
-          {initialsOf(m.label)}
+          {m.photo ? <img className="co-edit-avatar__img" src={m.photo} alt="" /> : initialsOf(m.label)}
           <span className="co-edit-avatar__tip" role="tooltip">{m.label}</span>
         </span>
       ))}

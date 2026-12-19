@@ -22,6 +22,8 @@ export type Member = {
   clientId: string
   userId: number | string
   label: string
+  /** The person's profile picture address, when they have one (the badge falls back to initials). */
+  photo?: string
   color: string
   /** The block key this person has selected in the visual editor, or null. */
   selected: string | null
@@ -66,6 +68,12 @@ export function colorFor(userId: number | string): string {
   return PALETTE[hash % PALETTE.length]
 }
 
+/** Only a site path or an https address is kept, so a badge can never carry a script address. */
+function cleanPhoto(photo: string): string {
+  const url = String(photo).slice(0, 500)
+  return url.startsWith('/') && !url.startsWith('//') ? url : /^https:\/\//i.test(url) ? url : ''
+}
+
 function cleanLabel(label: string): string {
   return String(label || 'Someone').slice(0, 120)
 }
@@ -79,11 +87,12 @@ export function pruneMembers(state: RoomState, now: number): void {
   }
 }
 
-export function joinRoom(state: RoomState, who: { clientId: string; userId: number | string; label: string }, now: number): void {
+export function joinRoom(state: RoomState, who: { clientId: string; userId: number | string; label: string; photo?: string }, now: number): void {
   state.members[who.clientId] = {
     clientId: who.clientId,
     userId: who.userId,
     label: cleanLabel(who.label),
+    ...(who.photo ? { photo: cleanPhoto(who.photo) } : {}),
     color: colorFor(who.userId),
     selected: null,
     seen: now,
@@ -99,7 +108,7 @@ export function leaveRoom(state: RoomState, clientId: string): void {
 /** Refreshes a member (heartbeat). Re-adds the member if the room was evicted and re-created. */
 export function touchMember(
   state: RoomState,
-  who: { clientId: string; userId: number | string; label: string },
+  who: { clientId: string; userId: number | string; label: string; photo?: string },
   now: number,
   selected?: string | null,
 ): void {

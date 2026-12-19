@@ -47,7 +47,7 @@ export type CoEditMember = PublicMember & { self?: boolean }
 /** Same people with the same colour and selection: keep the old list so nothing redraws. */
 function sameMembers(a: CoEditMember[], b: CoEditMember[]): boolean {
   if (a.length !== b.length) return false
-  return a.every((m, i) => m.clientId === b[i].clientId && m.label === b[i].label && m.color === b[i].color && m.selected === b[i].selected && m.self === b[i].self)
+  return a.every((m, i) => m.clientId === b[i].clientId && m.label === b[i].label && m.photo === b[i].photo && m.color === b[i].color && m.selected === b[i].selected && m.self === b[i].self)
 }
 
 const newClientId = (): string => `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
