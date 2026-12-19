@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react'
 
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { STRUCTURES, structureRects, type Structure } from './columnOps'
 
 /** Small SVG of a structure: one rounded rectangle per column. */
@@ -23,6 +24,7 @@ export const StructurePicker: React.FC<{
   onPick: (structure: Structure) => void
   onCancel: () => void
 }> = ({ inner, onPick, onCancel }) => {
+  const t = useAdminT()
   const firstRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -43,14 +45,14 @@ export const StructurePicker: React.FC<{
         className="ve-structure"
         role="dialog"
         aria-modal="true"
-        aria-label="Select your structure"
+        aria-label={t('ve.lit.sm_select_your_structure')}
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="ve-structure__title">Select your structure</h3>
+        <h3 className="ve-structure__title">{t('ve.lit.sm_select_your_structure')}</h3>
         <p className="ve-structure__help">
           {inner
-            ? 'Choose how many columns the inner section has. You can change widths later.'
-            : 'Choose how many columns the new section has. You can change widths later.'}
+            ? t('ve.lit.sm_choose_columns_inner')
+            : t('ve.lit.sm_choose_columns_new')}
         </p>
         <div className="ve-structure__grid">
           {STRUCTURES.map((structure, i) => (
@@ -70,7 +72,7 @@ export const StructurePicker: React.FC<{
         </div>
         <div className="ve-structure__footer">
           <button type="button" className="ve-btn ve-btn--ghost" onClick={onCancel}>
-            Cancel
+            {t('common.cancel')}
           </button>
         </div>
       </div>

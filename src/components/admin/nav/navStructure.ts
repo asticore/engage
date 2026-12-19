@@ -35,7 +35,12 @@ export type NavEntityRef = {
   feature?: string
   /** Required for type 'view': there is no config entity to read a label from. */
   label?: string
+  /** A small sub-heading shown above the first item of a run (Shop: Orders, Catalogue...). A key of `nav.sub.*` in the UI strings. */
+  section?: NavSectionKey
 }
+
+/** Sub-headings inside a sidebar group. */
+export type NavSectionKey = 'nav.sub.orders' | 'nav.sub.catalogue' | 'nav.sub.promotions' | 'nav.sub.shipping' | 'nav.sub.reports' | 'nav.sub.media'
 
 export type NavGroupDef = {
   label: string
@@ -61,35 +66,43 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
       { slug: 'data-views', type: 'collections' },
       { slug: 'review-queue', type: 'view', href: '/review-queue', label: 'Review queue' },
       { slug: 'content-calendar', type: 'view', href: '/content-calendar', label: 'Content calendar' },
-      { slug: 'media', type: 'collections' },
+      { slug: 'media', type: 'collections', section: 'nav.sub.media' },
+      { slug: 'media-tags', type: 'view', href: '/media-tags', label: 'Media tags', feature: 'mediatags', section: 'nav.sub.media' },
+      { slug: 'asset-manager', type: 'view', href: '/asset-manager', label: 'Asset manager', feature: 'dam', section: 'nav.sub.media' },
+      { slug: 'media-search', type: 'view', href: '/media-search', label: 'Media search', feature: 'mediatags', section: 'nav.sub.media' },
     ],
   },
   {
     label: 'Shop',
     entities: [
-      { slug: 'products', type: 'collections' },
-      { slug: 'product-attributes', type: 'collections' },
-      { slug: 'product-tags', type: 'collections' },
-      { slug: 'product-brands', type: 'collections' },
-      { slug: 'shipping-classes', type: 'collections' },
-      { slug: 'product-reviews', type: 'collections' },
-      { slug: 'stock-subscriptions', type: 'collections' },
-      { slug: 'product-subscriptions', type: 'collections' },
-      { slug: 'gift-cards', type: 'collections' },
-      { slug: 'store-credits', type: 'collections' },
-      { slug: 'store-credit', type: 'view', href: '/store-credit', label: 'Add or deduct credit' },
-      { slug: 'shop-reports', type: 'view', href: '/shop-reports', label: 'Shop reports' },
-      { slug: 'outbound-clicks', type: 'view', href: '/outbound-clicks', label: 'Outbound clicks' },
-      { slug: 'credit-ledger', type: 'collections' },
-      { slug: 'shipping-manifests', type: 'collections' },
-      { slug: 'orders', type: 'collections' },
-      { slug: 'order-refunds', type: 'collections' },
-      { slug: 'coupons', type: 'collections' },
-      { slug: 'shipping-zones', type: 'collections' },
-      { slug: 'tax-rates', type: 'collections' },
-      { slug: 'transactions', type: 'collections' },
-      { slug: 'carts', type: 'collections' },
-      { slug: 'addresses', type: 'collections' },
+      // Orders and money in
+      { slug: 'orders', type: 'collections', section: 'nav.sub.orders' },
+      { slug: 'order-refunds', type: 'collections', section: 'nav.sub.orders' },
+      { slug: 'transactions', type: 'collections', section: 'nav.sub.orders' },
+      { slug: 'carts', type: 'collections', section: 'nav.sub.orders' },
+      { slug: 'addresses', type: 'collections', section: 'nav.sub.orders' },
+      { slug: 'shipping-manifests', type: 'collections', section: 'nav.sub.orders' },
+      // What is for sale
+      { slug: 'products', type: 'collections', section: 'nav.sub.catalogue' },
+      { slug: 'product-attributes', type: 'collections', section: 'nav.sub.catalogue' },
+      { slug: 'product-tags', type: 'collections', section: 'nav.sub.catalogue' },
+      { slug: 'product-brands', type: 'collections', section: 'nav.sub.catalogue' },
+      { slug: 'product-reviews', type: 'collections', section: 'nav.sub.catalogue' },
+      { slug: 'stock-subscriptions', type: 'collections', section: 'nav.sub.catalogue' },
+      { slug: 'product-subscriptions', type: 'collections', section: 'nav.sub.catalogue' },
+      // Discounts, gift cards and store credit
+      { slug: 'coupons', type: 'collections', section: 'nav.sub.promotions' },
+      { slug: 'gift-cards', type: 'collections', section: 'nav.sub.promotions' },
+      { slug: 'store-credits', type: 'collections', section: 'nav.sub.promotions' },
+      { slug: 'store-credit', type: 'view', href: '/store-credit', label: 'Add or deduct credit', section: 'nav.sub.promotions' },
+      { slug: 'credit-ledger', type: 'collections', section: 'nav.sub.promotions' },
+      // Delivery and tax
+      { slug: 'shipping-zones', type: 'collections', section: 'nav.sub.shipping' },
+      { slug: 'shipping-classes', type: 'collections', section: 'nav.sub.shipping' },
+      { slug: 'tax-rates', type: 'collections', section: 'nav.sub.shipping' },
+      // Reports
+      { slug: 'shop-reports', type: 'view', href: '/shop-reports', label: 'Shop reports', section: 'nav.sub.reports' },
+      { slug: 'outbound-clicks', type: 'view', href: '/outbound-clicks', label: 'Outbound clicks', section: 'nav.sub.reports' },
     ],
   },
   {
@@ -142,9 +155,6 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
       { slug: 'client-reports', type: 'view', href: '/client-reports', label: 'Client reports', feature: 'clientreports' },
       { slug: 'franchising', type: 'view', href: '/franchising', label: 'Franchising', feature: 'franchising' },
       { slug: 'site-planner', type: 'view', href: '/site-planner', label: 'Site planner', feature: 'siteplanner' },
-      { slug: 'media-tags', type: 'view', href: '/media-tags', label: 'Media tags', feature: 'mediatags' },
-      { slug: 'asset-manager', type: 'view', href: '/asset-manager', label: 'Asset manager', feature: 'dam' },
-      { slug: 'media-search', type: 'view', href: '/media-search', label: 'Media search', feature: 'mediatags' },
       { slug: 'taskboard', type: 'view', href: '/taskboard', label: 'Taskboard', feature: 'taskboard' },
       { slug: 'my-tasks', type: 'view', href: '/my-tasks', label: 'My tasks', feature: 'taskboard' },
     ],
@@ -211,6 +221,11 @@ export const HIDDEN_FROM_NAV = new Set<string>([
   'error-log',
   'users',
   'integrations',
+  // Reached from Settings tabs (Marketing > Email designer, System > Integrations, Design > Theming, Marketing > Tracking).
+  'email-brand',
+  'template-libraries',
+  'theming',
+  'tracking-connections',
 ])
 
 /** Group that catches any collection/global not named in NAV_STRUCTURE. */

@@ -26,7 +26,7 @@ export const TEMPLATE_CATEGORIES = [
 export const PageTemplates: CollectionConfig = {
   slug: 'page-templates',
   dbName: 'eg_page_templates',
-  labels: { singular: 'Page Template', plural: 'Page Templates' },
+  labels: { singular: 'Page template', plural: 'Page templates' },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'kind', 'category', 'description', 'locks'],

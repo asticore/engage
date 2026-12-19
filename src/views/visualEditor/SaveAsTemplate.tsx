@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { makeParametric, PARAM_TYPES, PARAMS_ELEMENT, type ParamRow, type ParamType } from '@/lib/sectionParams'
 import type { SectionNode } from '@/lib/sectionTree'
 
@@ -26,6 +27,7 @@ export const SaveAsTemplateDialog: React.FC<{
   onClose: () => void
   onSaved: () => void
 }> = ({ pageBlocks, selectedSection, defaultName, onClose, onSaved }) => {
+  const t = useAdminT()
   const [scope, setScope] = useState<'section' | 'page'>(selectedSection ? 'section' : 'page')
   const [kind, setKind] = useState<TemplateKind>(selectedSection ? 'section' : 'page')
   const [name, setName] = useState(defaultName || '')
@@ -57,12 +59,12 @@ export const SaveAsTemplateDialog: React.FC<{
     e.preventDefault()
     const trimmed = name.trim()
     if (!trimmed) {
-      setError('Give the example a name.')
+      setError(t('ve.lit.sm_give_example_name'))
       return
     }
     const source = scope === 'section' && selectedSection ? [selectedSection] : pageBlocks
     if (source.length === 0) {
-      setError('There is nothing on the page to save yet.')
+      setError(t('ve.lit.sm_nothing_to_save'))
       return
     }
     let endpoint = '/api/page-templates'
@@ -70,17 +72,17 @@ export const SaveAsTemplateDialog: React.FC<{
     if (asReusable) {
       const used = rows.filter((r) => r.key.trim() !== '')
       if (used.length === 0) {
-        setError('Add at least one input, or untick the reusable section option.')
+        setError(t('ve.lit.sm_add_one_input'))
         return
       }
       const made = makeParametric(stripEditorIds(source), used)
       if (made.decls.length === 0) {
-        setError('Each input needs a key of lower case letters, digits and _, starting with a letter.')
+        setError(t('ve.lit.sm_input_key_rules'))
         return
       }
       const missing = made.decls.filter((d) => !made.replaced[d.key])
       if (missing.length > 0 && used.some((r) => r.find?.trim())) {
-        setError(`Not found in the section: ${missing.map((d) => d.label).join(', ')}. Type the value exactly as it is in the section.`)
+        setError(t('ve.lit.sm_not_found_in_section', { names: missing.map((d) => d.label).join(', ') }))
         return
       }
       endpoint = '/api/reusable-sections'
@@ -99,15 +101,15 @@ export const SaveAsTemplateDialog: React.FC<{
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
-      if (res.status === 401 || res.status === 403) throw new Error('You do not have permission to save examples.')
+      if (res.status === 401 || res.status === 403) throw new Error(t('ve.lit.sm_no_permission_save'))
       if (!res.ok) {
         const json = (await res.json().catch((): null => null)) as { errors?: Array<{ message?: string }> } | null
-        throw new Error(json?.errors?.[0]?.message || `The example could not be saved (${res.status}).`)
+        throw new Error(json?.errors?.[0]?.message || t('ve.lit.sm_example_not_saved_status', { status: res.status }))
       }
       window.dispatchEvent(new CustomEvent(TEMPLATES_CHANGED_EVENT))
       onSaved()
     } catch (err) {
-      setError((err as Error)?.message || 'The example could not be saved.')
+      setError((err as Error)?.message || t('ve.lit.sm_example_not_saved'))
       setBusy(false)
     }
   }
@@ -116,65 +118,65 @@ export const SaveAsTemplateDialog: React.FC<{
     <div className="ve-modal-overlay" role="presentation" onClick={onClose}>
       <div className="ve-modal ve-tpl-dialog" role="dialog" aria-modal="true" aria-labelledby="ve-tpl-dialog-title" onClick={(e) => e.stopPropagation()}>
         <div className="ve-modal__header">
-          <strong id="ve-tpl-dialog-title">Save as example</strong>
-          <button type="button" className="ve-btn ve-btn--ghost ve-btn--icon" aria-label="Close" onClick={onClose}>
+          <strong id="ve-tpl-dialog-title">{t('ve.lit.sm_save_as_example')}</strong>
+          <button type="button" className="ve-btn ve-btn--ghost ve-btn--icon" aria-label={t('common.close')} onClick={onClose}>
             x
           </button>
         </div>
         <form className="ve-modal__body ve-tpl-dialog__form" onSubmit={submit}>
           {selectedSection && (
             <label>
-              What to save
+              {t('ve.lit.sm_what_to_save')}
               <select value={scope} onChange={(e) => chooseScope(e.target.value as 'section' | 'page')}>
-                <option value="section">The selected section</option>
-                <option value="page">The whole page</option>
+                <option value="section">{t('ve.lit.sm_the_selected_section')}</option>
+                <option value="page">{t('ve.lit.sm_the_whole_page')}</option>
               </select>
             </label>
           )}
           <label>
-            Name
+            {t('ve.form.name')}
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} autoFocus maxLength={120} />
           </label>
           <label>
-            <input type="checkbox" checked={asReusable} onChange={(e) => setAsReusable(e.target.checked)} /> Save as a reusable section with inputs
+            <input type="checkbox" checked={asReusable} onChange={(e) => setAsReusable(e.target.checked)} /> {t('ve.lit.sm_save_as_reusable')}
           </label>
           {asReusable && (
             <fieldset className="ve-tpl-dialog__params">
-              <legend>Inputs: a value in the section that each use can change</legend>
+              <legend>{t('ve.lit.sm_inputs_legend')}</legend>
               {rows.map((row, i) => (
                 <div key={i} className="ve-col-row__custom">
-                  <input type="text" value={row.key} placeholder="key, e.g. price" aria-label={`Input ${i + 1} key`} maxLength={32} onChange={(e) => setRow(i, { key: e.target.value })} />
-                  <input type="text" value={row.label ?? ''} placeholder="label" aria-label={`Input ${i + 1} label`} maxLength={60} onChange={(e) => setRow(i, { label: e.target.value })} />
-                  <select value={row.type} aria-label={`Input ${i + 1} type`} onChange={(e) => setRow(i, { type: e.target.value as ParamType })}>
+                  <input type="text" value={row.key} placeholder={t('ve.lit.sm_input_key_placeholder')} aria-label={t('ve.lit.sm_input_n_key', { n: i + 1 })} maxLength={32} onChange={(e) => setRow(i, { key: e.target.value })} />
+                  <input type="text" value={row.label ?? ''} placeholder={t('ve.lit.sm_label_placeholder')} aria-label={t('ve.lit.sm_input_n_label', { n: i + 1 })} maxLength={60} onChange={(e) => setRow(i, { label: e.target.value })} />
+                  <select value={row.type} aria-label={t('ve.lit.sm_input_n_type', { n: i + 1 })} onChange={(e) => setRow(i, { type: e.target.value as ParamType })}>
                     {PARAM_TYPES.map((p) => (
                       <option key={p} value={p}>
                         {p}
                       </option>
                     ))}
                   </select>
-                  <input type="text" value={row.find ?? ''} placeholder="value in the section now" aria-label={`Input ${i + 1} current value`} onChange={(e) => setRow(i, { find: e.target.value })} />
-                  {row.type === 'choice' && <input type="text" value={row.choices ?? ''} placeholder="choices, comma separated" aria-label={`Input ${i + 1} choices`} onChange={(e) => setRow(i, { choices: e.target.value })} />}
-                  <button type="button" className="ve-btn ve-btn--ghost" aria-label={`Remove input ${i + 1}`} onClick={() => setRows((prev) => prev.filter((_, idx) => idx !== i))}>
+                  <input type="text" value={row.find ?? ''} placeholder={t('ve.lit.sm_value_in_section_now')} aria-label={t('ve.lit.sm_input_n_current_value', { n: i + 1 })} onChange={(e) => setRow(i, { find: e.target.value })} />
+                  {row.type === 'choice' && <input type="text" value={row.choices ?? ''} placeholder={t('ve.lit.sm_choices_comma_separated')} aria-label={t('ve.lit.sm_input_n_choices', { n: i + 1 })} onChange={(e) => setRow(i, { choices: e.target.value })} />}
+                  <button type="button" className="ve-btn ve-btn--ghost" aria-label={t('ve.lit.sm_remove_input_n', { n: i + 1 })} onClick={() => setRows((prev) => prev.filter((_, idx) => idx !== i))}>
                     x
                   </button>
                 </div>
               ))}
               {rows.length < 12 && (
                 <button type="button" className="ve-btn" onClick={() => setRows((prev) => [...prev, { key: '', label: '', type: 'text', find: '' }])}>
-                  Add input
+                  {t('ve.lit.sm_add_input')}
                 </button>
               )}
             </fieldset>
           )}
           <label>
-            Type
+            {t('translations.colType')}
             <select value={kind} onChange={(e) => setKind(e.target.value as TemplateKind)}>
-              <option value="section">Section (dropped into a page)</option>
-              <option value="page">Page (a whole layout)</option>
+              <option value="section">{t('ve.lit.sm_section_option')}</option>
+              <option value="page">{t('ve.lit.sm_page_option')}</option>
             </select>
           </label>
           <label>
-            Category
+            {t('label.singular.categories')}
             <select value={category} onChange={(e) => setCategory(e.target.value)}>
               {TEMPLATE_CATEGORY_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -190,10 +192,10 @@ export const SaveAsTemplateDialog: React.FC<{
           )}
           <div className="ve-tpl-dialog__actions">
             <button type="button" className="ve-btn" onClick={onClose} disabled={busy}>
-              Cancel
+              {t('common.cancel')}
             </button>
             <button type="submit" className="ve-btn ve-btn--primary" disabled={busy}>
-              {busy ? 'Saving' : 'Save example'}
+              {busy ? t('ve.lit.sm_saving') : t('ve.lit.sm_save_example')}
             </button>
           </div>
         </form>

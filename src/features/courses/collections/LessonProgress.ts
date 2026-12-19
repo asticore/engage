@@ -30,7 +30,7 @@ const adminOrOwn: Access = ({ req }) => {
 export const LessonProgress: CollectionConfig = {
   slug: LESSON_PROGRESS_SLUG,
   dbName: 'eg_lesson_progress',
-  labels: { singular: 'Lesson Progress', plural: 'Lesson Progress' },
+  labels: { singular: 'Lesson progress', plural: 'Lesson progress' },
   admin: {
     useAsTitle: 'id',
     defaultColumns: ['user', 'lesson', 'completed', 'completedAt'],

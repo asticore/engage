@@ -2,10 +2,12 @@
 
 import React, { useEffect, useState } from 'react'
 
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { itemsToText, type Datasource } from '@/features/datasources/core'
 
 /** Shared option lists (Task 15, 34h5): edit a list once, every form field that names it follows. */
 export const SharedListsCard: React.FC = () => {
+  const t = useAdminT()
   const [lists, setLists] = useState<Datasource[]>([])
   const [slug, setSlug] = useState('')
   const [label, setLabel] = useState('')
@@ -18,7 +20,7 @@ export const SharedListsCard: React.FC = () => {
       const r = await fetch('/api/admin-datasources', { cache: 'no-store' })
       if (r.ok) setLists(((await r.json()) as { lists: Datasource[] }).lists)
     } catch {
-      setMsg('Could not load the lists.')
+      setMsg(t('ve.lit.sm_could_not_load_the_lists'))
     }
   }
   useEffect(() => { void load() }, [])
@@ -29,7 +31,7 @@ export const SharedListsCard: React.FC = () => {
     try {
       const r = await fetch('/api/admin-datasources', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       const d = (await r.json()) as { ok?: boolean; message?: string }
-      setMsg(d.ok ? 'Saved.' : d.message ?? 'Could not save.')
+      setMsg(d.ok ? t('ve.lit.sm_saved') : d.message ?? t('ve.lit.sm_could_not_save'))
       if (d.ok) await load()
     } finally {
       setBusy(false)
@@ -40,18 +42,18 @@ export const SharedListsCard: React.FC = () => {
 
   return (
     <div className="ve-shared-lists">
-      <p className="ve-panel__hint">Lists you can reuse. In a Dropdown, Radio or Checkbox field, type the list name under Shared list.</p>
+      <p className="ve-panel__hint">{t('ve.lit.sm_lists_reuse_help')}</p>
       {lists.map((l) => (
         <p key={l.slug} className="ve-panel__hint">
-          <strong>{l.slug}</strong> ({l.items.length} choices){' '}
-          <button type="button" className="ve-btn ve-btn--ghost" onClick={() => edit(l)}>Edit</button>{' '}
-          <button type="button" className="ve-btn ve-btn--ghost" disabled={busy} onClick={() => post({ action: 'delete', slug: l.slug })}>Delete</button>
+          <strong>{l.slug}</strong> {t('ve.lit.sm_choices_count', { n: l.items.length })}{' '}
+          <button type="button" className="ve-btn ve-btn--ghost" onClick={() => edit(l)}>{t('common.edit')}</button>{' '}
+          <button type="button" className="ve-btn ve-btn--ghost" disabled={busy} onClick={() => post({ action: 'delete', slug: l.slug })}>{t('common.delete')}</button>
         </p>
       ))}
-      <input type="text" aria-label="List name" placeholder="List name, e.g. sizes" value={slug} onChange={(e) => setSlug(e.target.value)} />
-      <input type="text" aria-label="List title" placeholder="Title (optional)" value={label} onChange={(e) => setLabel(e.target.value)} />
-      <textarea aria-label="Choices" rows={5} placeholder={'One per line: Label | value\nSmall | s'} value={text} onChange={(e) => setText(e.target.value)} />
-      <button type="button" className="ve-btn ve-btn--ghost" disabled={busy || !slug.trim()} onClick={() => post({ action: 'save', slug, label, text })}>Save list</button>
+      <input type="text" aria-label={t('ve.lit.sm_list_name')} placeholder={t('ve.lit.sm_list_name_placeholder')} value={slug} onChange={(e) => setSlug(e.target.value)} />
+      <input type="text" aria-label={t('ve.lit.sm_list_title')} placeholder={t('ve.lit.sm_title_optional')} value={label} onChange={(e) => setLabel(e.target.value)} />
+      <textarea aria-label={t('ve.lit.sm_choices')} rows={5} placeholder={'One per line: Label | value\nSmall | s'} value={text} onChange={(e) => setText(e.target.value)} />
+      <button type="button" className="ve-btn ve-btn--ghost" disabled={busy || !slug.trim()} onClick={() => post({ action: 'save', slug, label, text })}>{t('ve.lit.sm_save_list')}</button>
       {msg ? <p role="status" className="ve-panel__hint">{msg}</p> : null}
     </div>
   )

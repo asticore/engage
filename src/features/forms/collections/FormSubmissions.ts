@@ -24,7 +24,7 @@ import { FORMS_SLUG } from '../slugs'
 export const FormSubmissions: CollectionConfig = {
   slug: 'form-submissions',
   dbName: 'eg_form_submissions',
-  labels: { singular: 'Form Submission', plural: 'Form Submissions' },
+  labels: { singular: 'Form submission', plural: 'Form submissions' },
   admin: {
     useAsTitle: 'summary',
     group: 'Content',

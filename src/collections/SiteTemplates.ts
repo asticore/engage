@@ -18,7 +18,7 @@ export type { SiteTemplateKind }
 export const SiteTemplates: CollectionConfig = {
   slug: 'site-templates',
   dbName: 'eg_site_templates',
-  labels: { singular: 'Site Template', plural: 'Site Templates' },
+  labels: { singular: 'Site template', plural: 'Site templates' },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'kind', 'enabled', 'priority'],

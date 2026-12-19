@@ -223,7 +223,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         description: preset.description,
         kind: preset.kind,
         category: preset.category,
-        categoryLabel: CATEGORY_LABELS[preset.category] || 'Other',
+        categoryLabel: CATEGORY_LABELS[preset.category] || t('nav.group.other'),
         tags: [],
         blocks: preset.blocks,
         image: renderTemplateThumbnail(preset.blocks(), palette),
@@ -235,8 +235,8 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
       list.push({
         key: `mine:${doc.id}`,
         origin: 'mine',
-        name: doc.name || 'Untitled',
-        description: doc.description || (blocks.length > 0 ? `${blocks.length} block${blocks.length === 1 ? '' : 's'}` : 'Empty example'),
+        name: doc.name || t('ve.lit.fs_untitled'),
+        description: doc.description || (blocks.length > 0 ? `${blocks.length} block${blocks.length === 1 ? '' : 's'}` : t('ve.lit.fs_empty_example')),
         kind: asKind(doc.kind),
         category: cat,
         categoryLabel: CATEGORY_LABELS[cat],
@@ -266,7 +266,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
     }
     // Items made for the template being designed come first.
     return suggestKind ? [...list.filter((c) => c.suggested), ...list.filter((c) => !c.suggested)] : list
-  }, [docs, repoItems, palette, suggestKind])
+  }, [docs, repoItems, palette, suggestKind, t])
 
   // Cards that pass the top filter and the search box; the category dropdown counts come from these.
   const byFilter = useMemo(() => {
@@ -338,7 +338,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         setAsk(null)
         const tree = asNodes(json?.tree)
         if (!res.ok || !json || json.ok === false || tree.length === 0) {
-          throw new Error(json?.error || 'That example could not be loaded.')
+          throw new Error(json?.error || t('ve.lit.fs_example_not_loaded'))
         }
         onPickTemplate(tree, undefined, insertMode)
         const saved = Number((json as { saved?: number }).saved ?? 0)
@@ -346,12 +346,12 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         const themed = Number((json as { themed?: number }).themed ?? 0)
         setToast(`Added "${card.name}".${themed > 0 ? ` ${themed} colour${themed === 1 ? '' : 's'} now follow your theme.` : ''}${saved + reused > 0 ? ` ${saved} picture${saved === 1 ? '' : 's'} saved to Media${reused > 0 ? `, ${reused} already there` : ''}.` : ''}`)
       } catch (err) {
-        setToast(`Could not add "${card.name}": ${(err as Error)?.message || 'something went wrong.'}`)
+        setToast(t('ve.lit.fs_could_not_add', { name: card.name, reason: (err as Error)?.message || t('ve.lit.fs_something_went_wrong') }))
       } finally {
         setLoadingKey(null)
       }
     },
-    [loadingKey, onPickTemplate, insertMode, previewDark, themeFilter],
+    [loadingKey, onPickTemplate, insertMode, previewDark, themeFilter, t],
   )
 
   const onPick = (card: Card) => {
@@ -365,11 +365,11 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
 
   const hasSuggested = cards.some((c) => c.suggested)
   const FILTERS: Array<{ key: Filter; label: string }> = [
-    ...(hasSuggested ? [{ key: 'suggested' as Filter, label: 'Suggested' }] : []),
-    { key: 'all', label: 'All' },
-    { key: 'page', label: 'Page' },
-    { key: 'section', label: 'Section' },
-    { key: 'mine', label: 'My examples' },
+    ...(hasSuggested ? [{ key: 'suggested' as Filter, label: t('ve.lit.fs_suggested') }] : []),
+    { key: 'all', label: t('ve.lit.fs_all') },
+    { key: 'page', label: t('label.singular.pages') },
+    { key: 'section', label: t('ve.nav.section') },
+    { key: 'mine', label: t('ve.lit.fs_my_examples') },
   ]
 
   // How many of the folded filters differ from their defaults, shown on the "More filters" line.
@@ -377,17 +377,17 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
 
   const emptyMessage = (): string => {
     if (filter === 'mine') {
-      if (docsError) return `Couldn't load your examples: ${docsError}`
-      if (docs === null) return 'Loading...'
-      if (query.trim() || docs.length > 0) return 'None of your examples match. Try a different search or category.'
-      return 'You have not saved any examples yet. Use "Save as example" in the top bar to keep a section or a whole page for later.'
+      if (docsError) return t('ve.lit.fs_couldnt_load_examples', { error: docsError })
+      if (docs === null) return t('bulk.loadingAuthors')
+      if (query.trim() || docs.length > 0) return t('ve.lit.fs_none_match_mine')
+      return t('ve.lit.fs_no_examples_yet')
     }
-    return 'No examples match. Try a different search, category or filter.'
+    return t('ve.lit.fs_no_examples_match')
   }
 
   return (
     <div className="ve-tpl" ref={rootRef}>
-      <div className="ve-tpl__filters" role="group" aria-label="Example type">
+      <div className="ve-tpl__filters" role="group" aria-label={t('ve.lit.fs_example_type')}>
         {FILTERS.map((f) => (
           <button
             key={f.key}
@@ -404,14 +404,14 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
       <input
         type="search"
         className="ve-library__search"
-        placeholder="Search examples..."
-        aria-label="Search examples"
+        placeholder={t('ve.lit.fs_search_examples_ph')}
+        aria-label={t('ve.lit.fs_search_examples')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
 
-      <select className="ve-tpl__select" aria-label="Example category" value={activeCategory} onChange={(e) => setCategory(e.target.value)}>
-        <option value="all">All categories ({byFilter.length})</option>
+      <select className="ve-tpl__select" aria-label={t('ve.lit.fs_example_category')} value={activeCategory} onChange={(e) => setCategory(e.target.value)}>
+        <option value="all">{t('ve.lit.fs_all_categories', { n: byFilter.length })}</option>
         {categoryChoices.map((c) => (
           <option key={c.key} value={c.key}>
             {c.label} ({c.count})
@@ -425,45 +425,45 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
           {t('ve.tpl.moreFilters')}
           {activeExtraFilters > 0 ? ` (${activeExtraFilters})` : ''}
         </summary>
-        <select className="ve-tpl__select" aria-label="Insert example" value={insertMode} onChange={(e) => setInsertMode(e.target.value as TemplateInsertMode)}>
-          <option value="here">Insert at the chosen spot</option>
-          <option value="end">Insert at the end of the page</option>
-          <option value="replace">Replace the selected section</option>
+        <select className="ve-tpl__select" aria-label={t('ve.lit.fs_insert_example_where')} value={insertMode} onChange={(e) => setInsertMode(e.target.value as TemplateInsertMode)}>
+          <option value="here">{t('ve.lit.fs_insert_here')}</option>
+          <option value="end">{t('ve.lit.fs_insert_end')}</option>
+          <option value="replace">{t('ve.lit.fs_insert_replace')}</option>
         </select>
 
         {facets.types.length + facets.industries.length + facets.styles.length > 0 && (
-          <div className="ve-tpl__facets" role="group" aria-label="Examples filters" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+          <div className="ve-tpl__facets" role="group" aria-label={t('ve.lit.fs_examples_filters')} style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             {facets.types.length > 0 && (
-              <select className="ve-tpl__select" aria-label="Example type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-                <option value="">Any type</option>
+              <select className="ve-tpl__select" aria-label={t('ve.lit.fs_example_type')} value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+                <option value="">{t('ve.lit.fs_any_type')}</option>
                 {facets.types.map((t) => <option key={t} value={t}>{TYPE_LABELS[t]}</option>)}
               </select>
             )}
             {facets.industries.length > 0 && (
-              <select className="ve-tpl__select" aria-label="Example industry" value={industryFilter} onChange={(e) => setIndustryFilter(e.target.value)}>
-                <option value="">Any industry</option>
+              <select className="ve-tpl__select" aria-label={t('ve.lit.fs_example_industry')} value={industryFilter} onChange={(e) => setIndustryFilter(e.target.value)}>
+                <option value="">{t('ve.lit.fs_any_industry')}</option>
                 {facets.industries.map((v) => <option key={v} value={v}>{v}</option>)}
               </select>
             )}
             {facets.styles.length > 0 && (
-              <select className="ve-tpl__select" aria-label="Example colour style" value={styleFilter} onChange={(e) => setStyleFilter(e.target.value)}>
-                <option value="">Any style</option>
+              <select className="ve-tpl__select" aria-label={t('ve.lit.fs_example_colour_style')} value={styleFilter} onChange={(e) => setStyleFilter(e.target.value)}>
+                <option value="">{t('ve.lit.fs_any_style')}</option>
                 {facets.styles.map((v) => <option key={v} value={v}>{v}</option>)}
               </select>
             )}
-            <select className="ve-tpl__select" aria-label="Example light or dark" value={themeFilter} onChange={(e) => setThemeFilter(e.target.value as '' | 'light' | 'dark')}>
-              <option value="">Light or dark</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
+            <select className="ve-tpl__select" aria-label={t('ve.lit.fs_example_light_dark')} value={themeFilter} onChange={(e) => setThemeFilter(e.target.value as '' | 'light' | 'dark')}>
+              <option value="">{t('ve.lit.fs_light_or_dark')}</option>
+              <option value="light">{t('profile.themeLight')}</option>
+              <option value="dark">{t('profile.themeDark')}</option>
             </select>
             <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
-              <input type="checkbox" checked={previewDark} onChange={(e) => setPreviewDark(e.target.checked)} /> Dark previews
+              <input type="checkbox" checked={previewDark} onChange={(e) => setPreviewDark(e.target.checked)} /> {t('ve.lit.fs_dark_previews')}
             </label>
           </div>
         )}
       </details>
 
-      {docsError && filter !== 'mine' && <p className="ve-library__empty">Couldn&apos;t load your saved examples: {docsError}</p>}
+      {docsError && filter !== 'mine' && <p className="ve-library__empty">{t('ve.lit.fs_couldnt_load_saved', { error: docsError })}</p>}
 
       {visible.length === 0 ? (
         <p className="ve-library__empty">{emptyMessage()}</p>
@@ -491,7 +491,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
                 }}
                 aria-disabled={card.disabled || (loadingKey !== null && !loading)}
                 aria-busy={loading}
-                aria-label={`Insert example ${card.name}`}
+                aria-label={t('ve.lit.fs_insert_example_name', { name: card.name })}
               >
                 <span className="ve-tpl__thumb">
                   {showImage ? (
@@ -503,16 +503,16 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
                       onError={() => setBrokenImages((prev) => ({ ...prev, [card.key]: true }))}
                     />
                   ) : (
-                    <span className="ve-tpl__thumb-empty">No preview</span>
+                    <span className="ve-tpl__thumb-empty">{t('ve.media.noPreview')}</span>
                   )}
-                  {loading && <span className="ve-tpl__loading">Adding...</span>}
+                  {loading && <span className="ve-tpl__loading">{t('portal.orders.adding')}</span>}
                 </span>
                 <span className="ve-tpl__name">{card.name}</span>
                 <span className="ve-tpl__chips">
                   <span className="ve-tpl__chip">{card.categoryLabel}</span>
-                  {card.suggested && <span className="ve-tpl__chip ve-tpl__chip--repo">Suggested</span>}
-                  {card.origin === 'repo' && !card.suggested && <span className="ve-tpl__chip ve-tpl__chip--repo">Example</span>}
-                  {card.origin === 'mine' && <span className="ve-tpl__chip ve-tpl__chip--mine">{card.kind === 'section' ? 'Section' : 'Page'}</span>}
+                  {card.suggested && <span className="ve-tpl__chip ve-tpl__chip--repo">{t('ve.lit.fs_suggested')}</span>}
+                  {card.origin === 'repo' && !card.suggested && <span className="ve-tpl__chip ve-tpl__chip--repo">{t('ve.lit.fs_example_chip')}</span>}
+                  {card.origin === 'mine' && <span className="ve-tpl__chip ve-tpl__chip--mine">{card.kind === 'section' ? t('ve.nav.section') : t('label.singular.pages')}</span>}
                 </span>
               </div></Tooltip>
             )
@@ -523,7 +523,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
       {ask && (
         <form
           className="ve-tpl__params"
-          aria-label={`Settings for ${ask.card.name}`}
+          aria-label={t('ve.lit.fs_settings_for_name', { name: ask.card.name })}
           onSubmit={(e) => {
             e.preventDefault()
             void pickRepo(ask.card, ask.values)
@@ -550,8 +550,8 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
             )
           })}
           <div className="ve-tpl__param-actions">
-            <button type="submit" disabled={!!loadingKey}>Insert</button>
-            <button type="button" onClick={() => setAsk(null)}>Cancel</button>
+            <button type="submit" disabled={!!loadingKey}>{t('ve.lit.fs_insert_btn')}</button>
+            <button type="button" onClick={() => setAsk(null)}>{t('common.cancel')}</button>
           </div>
         </form>
       )}

@@ -4,6 +4,7 @@ import React, { useEffect, useEffectEvent, useReducer, useRef } from 'react'
 
 import { ALL_MARKS, applyFormat, clearFormat, sanitizeInlineHtml, shortcutMark, type Mark } from './inlineFormat'
 import { inlineReducer, inlineResult, startInline } from './inlineEdit'
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
 
 export type InlineEditorProps = {
@@ -162,6 +163,7 @@ const ToolButton: React.FC<{ text: string; title: string; run: () => void; style
 )
 
 const RichInlineEditor: React.FC<Pick<InlineEditorProps, 'value' | 'multiline' | 'formats' | 'label' | 'onCommit' | 'onCancel' | 'onTab'>> = ({ value, multiline, formats = ALL_MARKS, label, onCommit, onCancel, onTab }) => {
+  const t = useAdminT()
   const ref = useRef<HTMLDivElement>(null)
   const [session, dispatch] = useReducer(inlineReducer, value, startInline)
   const finished = useRef(false)
@@ -242,18 +244,18 @@ const RichInlineEditor: React.FC<Pick<InlineEditorProps, 'value' | 'multiline' |
   return (
     <>
       {bar && (
-        <div role="toolbar" aria-label="Text formatting" onMouseDown={(e) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault(); e.stopPropagation() }} style={{ position: 'absolute', top: bar.top, left: bar.left, zIndex: 30, display: 'flex', gap: 2, alignItems: 'center', background: '#222', borderRadius: 4, padding: 2 }}>
+        <div role="toolbar" aria-label={t('ve.lit.sm_text_formatting')} onMouseDown={(e) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault(); e.stopPropagation() }} style={{ position: 'absolute', top: bar.top, left: bar.left, zIndex: 30, display: 'flex', gap: 2, alignItems: 'center', background: '#222', borderRadius: 4, padding: 2 }}>
           {linkDraft === null ? (
             <>
-              {formats.includes('bold') && <ToolButton text='B' title='Bold (Ctrl+B)' run={() => format('bold')} />}
-              {formats.includes('italic') && <ToolButton text='I' title='Italic (Ctrl+I)' run={() => format('italic')} style={{ fontStyle: 'italic' }} />}
-              {formats.includes('link') && <ToolButton text='Link' title='Link (Ctrl+K)' run={() => setLinkDraft('')} />}
-              <ToolButton text='Clear' title='Clear formatting' run={() => format('clear')} />
+              {formats.includes('bold') && <ToolButton text='B' title={t('ve.lit.sm_bold_shortcut')} run={() => format('bold')} />}
+              {formats.includes('italic') && <ToolButton text='I' title={t('ve.lit.sm_italic_shortcut')} run={() => format('italic')} style={{ fontStyle: 'italic' }} />}
+              {formats.includes('link') && <ToolButton text={t('tsp.link')} title={t('ve.lit.sm_link_shortcut')} run={() => setLinkDraft('')} />}
+              <ToolButton text={t('ve.lit.sm_clear')} title={t('ve.lit.sm_clear_formatting')} run={() => format('clear')} />
             </>
           ) : (
             <input
               autoFocus
-              aria-label="Link URL"
+              aria-label={t('ve.lit.sm_link_url')}
               placeholder="https://"
               value={linkDraft}
               onChange={(e) => setLinkDraft(e.target.value)}

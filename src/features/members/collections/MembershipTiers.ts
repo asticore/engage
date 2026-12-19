@@ -21,7 +21,7 @@ import { MEMBERSHIP_TIERS_SLUG, MEMBERSHIP_TIERS_TABLE } from '../slugs'
 export const MembershipTiers: CollectionConfig = {
   slug: MEMBERSHIP_TIERS_SLUG,
   dbName: MEMBERSHIP_TIERS_TABLE,
-  labels: { singular: 'Membership Tier', plural: 'Membership Tiers' },
+  labels: { singular: 'Membership tier', plural: 'Membership tiers' },
   admin: {
     useAsTitle: 'name',
     group: 'Members',

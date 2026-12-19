@@ -191,24 +191,24 @@ export const DesignPanel: React.FC<{
         {value.bgType === 'gradient' && (
           <>
             <SelectRow
-              label="Gradient type"
+              label={t('ve.lit.dp_gradient_type')}
               value={value.bgGradientKind ?? 'linear'}
-              options={[{ label: 'Linear', value: 'linear' }, { label: 'Radial', value: 'radial' }, { label: 'Conic', value: 'conic' }]}
+              options={[{ label: t('ve.lit.dp_linear'), value: 'linear' }, { label: t('ve.lit.dp_radial'), value: 'radial' }, { label: t('ve.lit.dp_conic'), value: 'conic' }]}
               applied={value.bgGradientKind !== undefined}
               onReset={() => set('bgGradientKind', undefined)}
               onChange={(v) => set('bgGradientKind', v === 'linear' ? undefined : (v as BlockStyle['bgGradientKind']))}
             />
             <SelectRow
-              label="Animate the gradient"
+              label={t('ve.lit.dp_animate_gradient')}
               value={value.bgGradientFlow ?? 'off'}
-              options={[{ label: 'Still', value: 'off' }, { label: 'Slow drift', value: 'slow' }, { label: 'Medium drift', value: 'medium' }, { label: 'Fast drift', value: 'fast' }]}
+              options={[{ label: t('ve.lit.dp_still'), value: 'off' }, { label: t('ve.lit.dp_slow_drift'), value: 'slow' }, { label: t('ve.lit.dp_medium_drift'), value: 'medium' }, { label: t('ve.lit.dp_fast_drift'), value: 'fast' }]}
               applied={value.bgGradientFlow !== undefined}
               onReset={() => set('bgGradientFlow', undefined)}
               onChange={(v) => set('bgGradientFlow', v === 'slow' || v === 'medium' || v === 'fast' ? v : undefined)}
             />
             <ColorRow label={t('dp.field.from')} value={value.bgGradientFrom} onChange={(v) => set('bgGradientFrom', v)} />
-            <ColorRow label="Middle colour (optional)" value={value.bgGradientMid} onChange={(v) => set('bgGradientMid', v)} />
-            {value.bgGradientMid && <NumberRow label="Middle stop (%)" value={value.bgGradientMidPos} min={0} max={100} onChange={(v) => set('bgGradientMidPos', v)} />}
+            <ColorRow label={t('ve.lit.dp_middle_colour')} value={value.bgGradientMid} onChange={(v) => set('bgGradientMid', v)} />
+            {value.bgGradientMid && <NumberRow label={t('ve.lit.dp_middle_stop')} value={value.bgGradientMidPos} min={0} max={100} onChange={(v) => set('bgGradientMidPos', v)} />}
             {value.bgGradientMid && <ColorRow label={t('dp.fk.stop2_colour')} value={value.bgGradientMid2} onChange={(v) => set('bgGradientMid2', v)} />}
             {value.bgGradientMid2 && <NumberRow label={t('dp.fk.stop2_pos')} value={value.bgGradientMid2Pos} min={0} max={100} onChange={(v) => set('bgGradientMid2Pos', v)} />}
             {value.bgGradientMid2 && <ColorRow label={t('dp.fk.stop3_colour')} value={value.bgGradientMid3} onChange={(v) => set('bgGradientMid3', v)} />}
@@ -262,8 +262,8 @@ export const DesignPanel: React.FC<{
               placeholder="https://... or /media/clip.mp4"
               help={
                 value.bgVideoUrl && !isSafeMediaUrl(value.bgVideoUrl, 'video')
-                  ? 'Not a usable link. Use an https or site path ending in .mp4 or .webm.'
-                  : 'MP4 or WebM. Keep it short and compressed; it autoplays muted and loops.'
+                  ? t('ve.lit.dp_video_link_unusable')
+                  : t('ve.lit.dp_video_link_help')
               }
               onChange={(v) => set('bgVideoUrl', v)}
             />
@@ -353,9 +353,9 @@ export const DesignPanel: React.FC<{
             <>
               <ColorRow label={t('dp.field.background')} value={value.hoverBgColor} onChange={(v) => set('hoverBgColor', v)} />
               <ImageRow label={t('dp.fk.hover_image')} url={value.hoverBgImageUrl} onPick={(_id, url) => set('hoverBgImageUrl', url ?? undefined)} onClear={() => set('hoverBgImageUrl', undefined)} />
-              <ColorRow label="Gradient from" value={value.hoverGradFrom} onChange={(v) => set('hoverGradFrom', v)} />
-              <ColorRow label="Gradient to" value={value.hoverGradTo} onChange={(v) => set('hoverGradTo', v)} />
-              <FxRange k="hoverGradAngle" label="Gradient angle" unit="deg" value={value} onChange={onChange} def={180} min={0} max={360} />
+              <ColorRow label={t('ve.lit.dp_gradient_from')} value={value.hoverGradFrom} onChange={(v) => set('hoverGradFrom', v)} />
+              <ColorRow label={t('ve.lit.dp_gradient_to')} value={value.hoverGradTo} onChange={(v) => set('hoverGradTo', v)} />
+              <FxRange k="hoverGradAngle" label={t('dp.field.gradient_angle')} unit="deg" value={value} onChange={onChange} def={180} min={0} max={360} />
               <FxRange k="hoverTransitionMs" label={t('dp.field.transition')} unit="ms" value={value} onChange={onChange} def={150} min={0} max={2000} step={10} />
             </>
           }
@@ -393,7 +393,7 @@ export const DesignPanel: React.FC<{
                 { label: t('dp.lit.solid'), value: 'solid' },
                 { label: t('dp.lit.dashed'), value: 'dashed' },
                 { label: t('dp.lit.dotted'), value: 'dotted' },
-                { label: 'Double', value: 'double' },
+                { label: t('ve.lit.dp_double'), value: 'double' },
               ]}
               onChange={(v) => resp.set('borderStyle', v)}
             />
@@ -462,7 +462,7 @@ export const DesignPanel: React.FC<{
             { label: t('dp.lit.left'), value: 'left' },
             { label: t('dp.opt.centre'), value: 'center' },
             { label: t('dp.lit.right'), value: 'right' },
-            { label: 'Justify', value: 'justify' },
+            { label: t('ve.lit.dp_justify'), value: 'justify' },
           ]}
           defaultLabel={t('dp.lit.default')}
         />
@@ -485,7 +485,7 @@ export const DesignPanel: React.FC<{
             ]}
             defaultLabel={t('dp.lit.default')}
           />
-          <RespNumber ctl={resp} k="order" label="Order in the column (lower first)" min={-20} max={20} />
+          <RespNumber ctl={resp} k="order" label={t('ve.lit.dp_order_in_column')} min={-20} max={20} />
           <RespSelect
             ctl={resp}
             k="selfWidth"
@@ -601,38 +601,38 @@ export const DesignPanel: React.FC<{
         />
         <StyleClassControls value={value} onChange={onChange} />
         <TextRow
-          label="Make the whole block a link"
+          label={t('ve.lit.dp_make_block_link')}
           value={value.wrapLink}
           placeholder="https://... or /page"
-          help="A link over the whole block. Links and buttons inside it stay clickable. Only http, https, mailto, tel, /path and #anchor links are kept."
+          help={t('ve.lit.dp_block_link_help')}
           onChange={(v) => set('wrapLink', v)}
         />
         {value.wrapLink && (
           <>
             <TextRow
-              label="Link label for screen readers"
+              label={t('ve.lit.dp_link_label_sr')}
               value={value.wrapLinkLabel}
               placeholder="e.g. Read the pricing page"
               onChange={(v) => set('wrapLinkLabel', v)}
             />
-            <CheckRow label="Open in a new tab" checked={Boolean(value.wrapLinkNewTab)} onChange={(v) => set('wrapLinkNewTab', v || undefined)} />
-            <CheckRow label="Add nofollow" checked={Boolean(value.wrapLinkNoFollow)} onChange={(v) => set('wrapLinkNoFollow', v || undefined)} />
-            <CheckRow label="Add sponsored (paid links)" checked={Boolean(value.wrapLinkSponsored)} onChange={(v) => set('wrapLinkSponsored', v || undefined)} />
-            <CheckRow label="Add ugc (user content)" checked={Boolean(value.wrapLinkUgc)} onChange={(v) => set('wrapLinkUgc', v || undefined)} />
+            <CheckRow label={t('ve.lit.dp_open_new_tab')} checked={Boolean(value.wrapLinkNewTab)} onChange={(v) => set('wrapLinkNewTab', v || undefined)} />
+            <CheckRow label={t('ve.lit.dp_add_nofollow')} checked={Boolean(value.wrapLinkNoFollow)} onChange={(v) => set('wrapLinkNoFollow', v || undefined)} />
+            <CheckRow label={t('ve.lit.dp_add_sponsored')} checked={Boolean(value.wrapLinkSponsored)} onChange={(v) => set('wrapLinkSponsored', v || undefined)} />
+            <CheckRow label={t('ve.lit.dp_add_ugc')} checked={Boolean(value.wrapLinkUgc)} onChange={(v) => set('wrapLinkUgc', v || undefined)} />
           </>
         )}
         <NumberRow
-          label="Read more: clamp height (px)"
+          label={t('ve.lit.dp_read_more_clamp_height')}
           value={value.collapseHeight}
           min={40}
           max={1200}
-          help="Shows only this much of the block with a Read more button that expands it. Empty = off."
+          help={t('ve.lit.dp_read_more_clamp_help')}
           onChange={(v) => set('collapseHeight', v)}
         />
         {value.collapseHeight !== undefined && (
           <>
-            <TextRow label="Expand button text" value={value.collapseMore} placeholder="Read more" onChange={(v) => set('collapseMore', v)} />
-            <TextRow label="Collapse button text" value={value.collapseLess} placeholder="Show less" onChange={(v) => set('collapseLess', v)} />
+            <TextRow label={t('ve.lit.dp_expand_button_text')} value={value.collapseMore} placeholder={t('ve.lit.dp_read_more')} onChange={(v) => set('collapseMore', v)} />
+            <TextRow label={t('ve.lit.dp_collapse_button_text')} value={value.collapseLess} placeholder={t('ve.lit.dp_show_less')} onChange={(v) => set('collapseLess', v)} />
           </>
         )}
       </Acc>
@@ -697,14 +697,14 @@ export const Accordion: React.FC<{
       <button type="button" className="ve-acc__head" onClick={() => setOpen(!open)}>
         <span>
           {title}
-          {locked && <Tooltip text={locked === 'all' ? 'Locked by an admin. You cannot change these settings.' : 'Some settings here are locked by an admin.'}><span role="img" aria-label="Locked" data-testid="ve-setting-lock">{' '}{String.fromCodePoint(0x1f512)}</span></Tooltip>}
+          {locked && <Tooltip text={locked === 'all' ? t('ve.lit.dp_locked_all') : t('ve.lit.dp_locked_some')}><span role="img" aria-label={t('ve.nav.locked')} data-testid="ve-setting-lock">{' '}{String.fromCodePoint(0x1f512)}</span></Tooltip>}
           {modified && <Tooltip text={t('dp.changed')}><span className="ve-d51-dot" aria-label={t('dp.changed')} /></Tooltip>}
         </span>
         <span className="ve-acc__chev">{open ? String.fromCodePoint(0x25be) : String.fromCodePoint(0x25b8)}</span>
       </button>
       {modified && onReset && (
-        <button type="button" className="ve-d51-reset" onClick={onReset} aria-label={`Reset ${title}`}>
-          Reset
+        <button type="button" className="ve-d51-reset" onClick={onReset} aria-label={t('ve.lit.dp_reset_named', { name: title })}>
+          {t('dp.reset')}
         </button>
       )}
       {open && <div className="ve-acc__body">{locked === 'all' ? <fieldset disabled style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>{children}</fieldset> : children}</div>}
@@ -781,9 +781,9 @@ export const Row: React.FC<{ label: string; help?: string; resp?: RowResp; appli
             e.preventDefault()
             resp.onReset?.()
           }}
-          aria-label={`Reset ${label} to inherited`}
+          aria-label={t('ve.lit.dp_reset_inherited_named', { name: label })}
         >
-          Reset
+          {t('dp.reset')}
         </button></Tooltip>
       )}
     </span>
@@ -867,11 +867,7 @@ const ConditionControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSty
   const set = (patch: Partial<BlockStyle>) => onChange({ ...value, ...patch })
   return (
     <>
-      <p className="ve-row__help">
-        Show this block only when every rule below passes. Rules about who is viewing (logged in or out, roles, URL) are checked in the
-        browser, so the block stays hidden for visitors without JavaScript and for crawlers. A date window alone is shown without
-        JavaScript. Weekday and time of day use the visitor&apos;s own clock and time zone, not the site&apos;s. To hide by screen size use Hide on device below.
-      </p>
+      <p className="ve-row__help">{t('ve.lit.dp_show_block_intro')}</p>
       <TextRow
         label={t('dp.lit.show_from')}
         value={value.showFrom}
@@ -910,8 +906,8 @@ const ConditionControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSty
         help={t('dp.lit.text_the_page_path_or_query_string_must')}
         onChange={(v) => set({ showUrl: v ? v.slice(0, 120) : undefined })}
       />
-      <div className="ve-row" role="group" aria-label="Weekdays">
-        <span className="ve-row__label">Weekdays</span>
+      <div className="ve-row" role="group" aria-label={t('ve.lit.dp_weekdays')}>
+        <span className="ve-row__label">{t('ve.lit.dp_weekdays')}</span>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
           {WEEKDAYS.map((name, i) => {
             const on = cleanDays(value.showDays).includes(i)
@@ -933,31 +929,31 @@ const ConditionControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSty
             )
           })}
         </div>
-        <span className="ve-row__help">None selected = every day. Uses the visitor&apos;s own clock and time zone.</span>
+        <span className="ve-row__help">{t('ve.lit.dp_none_selected_every_day')}</span>
       </div>
       <TextRow
-        label="Show from time"
+        label={t('ve.lit.dp_show_from_time')}
         value={value.showFromTime}
         placeholder="HH:MM"
-        help={value.showFromTime && !cleanTime(value.showFromTime) ? 'Use 24 hour HH:MM, e.g. 09:00. Ignored until valid.' : "Daily start, visitor's local time (24 h). If this is later than the end time the window runs overnight."}
+        help={value.showFromTime && !cleanTime(value.showFromTime) ? t('ve.lit.dp_time_invalid_help', { example: '09:00' }) : t('ve.lit.dp_daily_start_help')}
         onChange={(v) => set({ showFromTime: v ? v.slice(0, 5) : undefined })}
       />
       <TextRow
-        label="Show until time"
+        label={t('ve.lit.dp_show_until_time')}
         value={value.showUntilTime}
         placeholder="HH:MM"
-        help={value.showUntilTime && !cleanTime(value.showUntilTime) ? 'Use 24 hour HH:MM, e.g. 17:00. Ignored until valid.' : "Daily end, visitor's local time (24 h). The block is hidden from this minute."}
+        help={value.showUntilTime && !cleanTime(value.showUntilTime) ? t('ve.lit.dp_time_invalid_help', { example: '17:00' }) : t('ve.lit.dp_daily_end_help')}
         onChange={(v) => set({ showUntilTime: v ? v.slice(0, 5) : undefined })}
       />
       <TextRow
-        label="Page language"
+        label={t('ve.lit.dp_page_language')}
         value={value.showLang}
         placeholder="en, fr, pt-br"
-        help="Comma list of language codes. Shown only when the page is in one of them (en also matches en-GB). Up to 10."
+        help={t('ve.lit.dp_page_language_help')}
         onChange={(v) => set({ showLang: v ? v.slice(0, 120) : undefined })}
       />
-      <div className="ve-row" role="group" aria-label="Devices">
-        <span className="ve-row__label">Devices</span>
+      <div className="ve-row" role="group" aria-label={t('ve.lit.dp_devices')}>
+        <span className="ve-row__label">{t('ve.lit.dp_devices')}</span>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
           {(['mobile', 'tablet', 'desktop'] as const).map((name) => {
             const cur = (value.showDevices ?? '').split(',').filter(Boolean)
@@ -979,46 +975,46 @@ const ConditionControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSty
             )
           })}
         </div>
-        <span className="ve-row__help">None selected = every device. Mobile is under 600 px wide, tablet 600 to 899 px, desktop 900 px and up.</span>
+        <span className="ve-row__help">{t('ve.lit.dp_devices_help')}</span>
       </div>
       <TextRow
-        label="Query parameter"
+        label={t('ve.lit.dp_query_parameter')}
         value={value.showParam}
         placeholder="utm_source=news"
-        help="Shown only when the address has this parameter, or this name and value. Read in the browser."
+        help={t('ve.lit.dp_query_parameter_help')}
         onChange={(v) => set({ showParam: v ? v.slice(0, 100) : undefined })}
       />
       <TextRow
-        label="Cookie"
+        label={t('ve.lit.dp_cookie')}
         value={value.showCookie}
         placeholder="returning=1"
-        help="Shown only when the browser has this cookie, or this name and value. Read in the browser, so cached pages are not split."
+        help={t('ve.lit.dp_cookie_help')}
         onChange={(v) => set({ showCookie: v ? v.slice(0, 100) : undefined })}
       />
       <TextRow
-        label="Visitor country"
+        label={t('ve.lit.dp_visitor_country')}
         value={value.showCountry}
         placeholder="AU, NZ, GB"
-        help="Comma list of two-letter country codes. Shown only to visitors the network places in one of them. Hidden when the country is unknown."
+        help={t('ve.lit.dp_visitor_country_help')}
         onChange={(v) => set({ showCountry: v ? v.slice(0, 120) : undefined })}
       />
       <SelectRow
-        label="Cart"
+        label={t('ve.lit.dp_cart')}
         value={value.showCart || 'any'}
-        options={[{ label: 'Any', value: 'any' }, { label: 'Has items', value: 'full' }, { label: 'Is empty', value: 'empty' }]}
+        options={[{ label: t('cc.lit.any'), value: 'any' }, { label: t('ve.lit.dp_has_items'), value: 'full' }, { label: t('ve.lit.dp_is_empty'), value: 'empty' }]}
         applied={value.showCart !== undefined} onReset={() => set({ showCart: undefined })} onChange={(v) => set({ showCart: v === 'full' || v === 'empty' ? v : undefined })}
       />
       <TextRow
-        label="Membership levels"
+        label={t('ve.lit.dp_membership_levels')}
         value={value.showTiers}
         placeholder="gold, silver"
-        help="Comma list of membership level slugs. Shown only to signed-in members on one of them; use none for a signed-in account with no level. Read in the browser, so the page source still holds the content: use page Visibility for content that must stay private."
+        help={t('ve.lit.dp_membership_help')}
         onChange={(v) => set({ showTiers: v ? v.slice(0, 120) : undefined })}
       />
       <SelectRow
-        label="Customer orders"
+        label={t('ve.lit.dp_customer_orders')}
         value={value.showOrdered || 'any'}
-        options={[{ label: 'Any', value: 'any' }, { label: 'Has ordered before', value: 'yes' }, { label: 'Has not ordered', value: 'no' }]}
+        options={[{ label: t('cc.lit.any'), value: 'any' }, { label: t('ve.lit.dp_has_ordered_before'), value: 'yes' }, { label: t('ve.lit.dp_has_not_ordered'), value: 'no' }]}
         applied={value.showOrdered !== undefined} onReset={() => set({ showOrdered: undefined })} onChange={(v) => set({ showOrdered: v === 'yes' || v === 'no' ? v : undefined })}
       />
     </>
@@ -1273,6 +1269,7 @@ const LinkedSides: React.FC<{
   noun: string
   min?: number
 }> = ({ ctl, keys, noun, min }) => {
+  const t = useAdminT()
   const [linked, setLinked] = useState(false)
   const { same, value } = linkedValue(keys.map((k) => ctl.own(k)))
   const sides = ['top', 'bottom', 'left', 'right']
@@ -1283,7 +1280,7 @@ const LinkedSides: React.FC<{
         <NumberRow
           label={`${noun}, all sides`}
           value={value}
-          placeholder={same ? undefined : 'mixed'}
+          placeholder={same ? undefined : t('ve.lit.dp_mixed')}
           min={min}
           resp={ctl.resp(keys[0])}
           onChange={(v) => ctl.setMany(linkedPatch(keys, v))}
@@ -1308,7 +1305,7 @@ const RadiusCorners: React.FC<{ ctl: ResponsiveCtl; linked: boolean; onLinked: (
         <NumberRow
           label={t('dp.lit.radius_all_corners_px')}
           value={value}
-          placeholder={same ? undefined : 'mixed'}
+          placeholder={same ? undefined : t('ve.lit.dp_mixed')}
           min={0}
           resp={ctl.resp(RADIUS_CORNER_KEYS[0])}
           onChange={(v) => ctl.setMany(linkedPatch(RADIUS_CORNER_KEYS, v))}
@@ -1431,7 +1428,7 @@ export const ColorRow: React.FC<{ label: string; value?: string; onChange: (v: s
             setTokens((cur) => (cur ? null : readColourTokens(document)))
           }}
         >
-          Theme
+          {t('profile.themeTitle')}
         </button></Tooltip>
         {value && (
           <button type="button" className="ve-color__clear" onClick={() => onChange(undefined)} aria-label={t('dp.color.clear')}>
@@ -1482,7 +1479,7 @@ const ImageRow: React.FC<{
           </button>
           {url && (
             <button type="button" className="ve-btn ve-btn--ghost" onClick={onClear}>
-              Remove
+              {t('common.remove')}
             </button>
           )}
         </div>
@@ -1758,7 +1755,7 @@ const TypographyControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSt
         options={[
           ...FONT_TOKEN_OPTIONS,
           ...BUILT_IN_FONTS.map((font) => ({ label: font.label, value: font.value })),
-          ...siteFonts.map((font) => ({ label: `${font.family} (installed)`, value: `family:${font.family}` })),
+          ...siteFonts.map((font) => ({ label: t('ve.lit.dp_font_installed', { family: font.family }), value: `family:${font.family}` })),
         ]}
       />
       <TypoRange
@@ -1830,10 +1827,10 @@ const TypographyControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSt
           { label: t('dp.opt.none'), value: 'none' },
           { label: t('dp.lit.underline'), value: 'underline' },
           { label: t('dp.lit.strike'), value: 'line-through' },
-          { label: 'Overline', value: 'overline' },
+          { label: t('ve.lit.dp_overline'), value: 'overline' },
         ]}
       />
-      <TypoRange ctl={ctl} k="lineHeight" label={t('dp.field.line_height')} def={1.5} min={0.8} max={ctl.effective('lineHeightUnit' as RespKey) ? 200 : 3} step={ctl.effective('lineHeightUnit' as RespKey) ? 1 : 0.05} unit={<UnitSelect ctl={ctl} unitKey={'lineHeightUnit' as RespKey} label="Line height unit" defaultLabel={String.fromCodePoint(0xd7)} units={['px', 'em', 'rem']} />} />
+      <TypoRange ctl={ctl} k="lineHeight" label={t('dp.field.line_height')} def={1.5} min={0.8} max={ctl.effective('lineHeightUnit' as RespKey) ? 200 : 3} step={ctl.effective('lineHeightUnit' as RespKey) ? 1 : 0.05} unit={<UnitSelect ctl={ctl} unitKey={'lineHeightUnit' as RespKey} label={t('ve.lit.dp_line_height_unit')} defaultLabel={String.fromCodePoint(0xd7)} units={['px', 'em', 'rem']} />} />
       <TypoRange
         ctl={ctl}
         k="letterSpacing"
@@ -1853,7 +1850,7 @@ const TypographyControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSt
           </select>
         }
       />
-      <TypoRange ctl={ctl} k="wordSpacing" label={t('dp.field.word_spacing')} def={0} min={-10} max={50} step={1} unit={<UnitSelect ctl={ctl} unitKey={'wordSpacingUnit' as RespKey} label="Word spacing unit" defaultLabel="px" units={['em', 'rem']} />} />
+      <TypoRange ctl={ctl} k="wordSpacing" label={t('dp.field.word_spacing')} def={0} min={-10} max={50} step={1} unit={<UnitSelect ctl={ctl} unitKey={'wordSpacingUnit' as RespKey} label={t('ve.lit.dp_word_spacing_unit')} defaultLabel="px" units={['em', 'rem']} />} />
       <SelectRow
         label={t('dp.field.text_shadow')}
         value={value.textShadow || 'none'}
@@ -1909,7 +1906,7 @@ const TypographyControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSt
             })
           }
         >
-          Reset all typography
+          {t('ve.lit.dp_reset_all_typography')}
         </button>
       )}
     </>
@@ -1996,17 +1993,17 @@ const StateTabs: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => v
             applied={value.hoverTransform !== undefined} onReset={() => set('hoverTransform', undefined)} onChange={(v) => set('hoverTransform', v === 'none' ? undefined : (v as HoverTransformPreset))}
           />
           <ImageRow label={t('dp.fk.hover_image')} url={value.hoverBgImageUrl} onPick={(_id, url) => set('hoverBgImageUrl', url ?? undefined)} onClear={() => set('hoverBgImageUrl', undefined)} />
-          <ColorRow label="Gradient from" value={value.hoverGradFrom} onChange={(v) => set('hoverGradFrom', v)} />
-          <ColorRow label="Gradient to" value={value.hoverGradTo} onChange={(v) => set('hoverGradTo', v)} />
-          <FxRange k="hoverGradAngle" label="Gradient angle" unit="deg" value={value} onChange={onChange} def={180} min={0} max={360} />
+          <ColorRow label={t('ve.lit.dp_gradient_from')} value={value.hoverGradFrom} onChange={(v) => set('hoverGradFrom', v)} />
+          <ColorRow label={t('ve.lit.dp_gradient_to')} value={value.hoverGradTo} onChange={(v) => set('hoverGradTo', v)} />
+          <FxRange k="hoverGradAngle" label={t('dp.field.gradient_angle')} unit="deg" value={value} onChange={onChange} def={180} min={0} max={360} />
           <SelectRow
             label={t('dp.field.blend_mode')}
             value={value.hoverBlendMode ?? 'normal'}
             options={BLEND_MODE_OPTIONS}
             applied={value.hoverBlendMode !== undefined} onReset={() => set('hoverBlendMode', undefined)} onChange={(v) => set('hoverBlendMode', v === 'normal' ? undefined : (v as BlendMode))}
           />
-          <FxRange k="hoverTextStrokeWidth" label="Text stroke width" unit="px" value={value} onChange={onChange} def={0} min={0} max={20} />
-          <ColorRow label="Text stroke colour" value={value.hoverTextStrokeColor} onChange={(v) => set('hoverTextStrokeColor', v)} />
+          <FxRange k="hoverTextStrokeWidth" label={t('ve.lit.dp_text_stroke_width')} unit="px" value={value} onChange={onChange} def={0} min={0} max={20} />
+          <ColorRow label={t('ve.lit.dp_text_stroke_colour')} value={value.hoverTextStrokeColor} onChange={(v) => set('hoverTextStrokeColor', v)} />
           <HoverTextShadowRows value={value} patch={(p) => onChange({ ...value, ...p } as BlockStyle)} />
           <FxRange k="hoverOpacity" label={t('dp.field.opacity')} value={value} onChange={onChange} def={1} min={0} max={1} step={0.05} help={t('dp.lit.the_lift_scale_transform_is_skipped_for')} />
           <FxRange k="hoverBorderRadius" label={t('dp.lit.corner_radius')} unit="px" value={value} onChange={onChange} def={0} min={0} max={200} />
@@ -2106,7 +2103,7 @@ const SlideshowControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSty
       {urls.map((u, i) => (
         <ImageRow
           key={`${i}-${u}`}
-          label={`Slide ${i + 1}`}
+          label={t('ve.lit.dp_slide_n', { n: i + 1 })}
           url={u}
           onPick={(id, url) => {
             if (!url) return
@@ -2129,7 +2126,7 @@ const SlideshowControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSty
           onClear={() => undefined}
         />
       )}
-      <p className="ve-row__help">Up to {MAX_SLIDES} images. The first image is the still picture for visitors who ask for reduced motion. Live page only: the editor shows the first image.</p>
+      <p className="ve-row__help">{t('ve.lit.dp_slides_help', { max: MAX_SLIDES })}</p>
       <FxRange k="slideInterval" label={t('dp.lit.time_per_slide')} unit="s" value={value} onChange={onChange} def={5} min={2} max={30} />
       <SelectRow
         label={t('dp.field.transition')}
@@ -2151,7 +2148,7 @@ const ParallaxBgControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSt
       <CheckRow
         label={t('dp.lit.parallax_image_moves_slower_than_the_pag')}
         checked={on}
-        help={value.bgImageUrl ? undefined : 'Pick an image first: parallax moves the background image.'}
+        help={value.bgImageUrl ? undefined : t('ve.lit.dp_pick_image_first')}
         onChange={(v) => set('parallax', v ? 'background' : undefined)}
       />
       {on && (
@@ -2332,7 +2329,7 @@ const LinkedOffsets: React.FC<{ ctl: ResponsiveCtl }> = ({ ctl }) => {
     <>
       <CheckRow label={t('dp.fk.link_offsets')} checked={linked} applied={false} onChange={setLinked} />
       {linked ? (
-        <NumberRow label={t('dp.fk.all_offsets')} value={value} placeholder={same ? undefined : 'mixed'} min={-2000} max={2000} resp={ctl.resp(POS_KEYS[0])} onChange={(v) => ctl.setMany(linkedPatch(POS_KEYS, v))} />
+        <NumberRow label={t('dp.fk.all_offsets')} value={value} placeholder={same ? undefined : t('ve.lit.dp_mixed')} min={-2000} max={2000} resp={ctl.resp(POS_KEYS[0])} onChange={(v) => ctl.setMany(linkedPatch(POS_KEYS, v))} />
       ) : (
         POS_KEYS.map((k, i) => <TypoRange key={k} ctl={ctl} k={k} label={labels[i]!} def={0} min={-2000} max={2000} step={1} />)
       )}
@@ -2352,7 +2349,7 @@ const AdvancedControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyl
         const rows = TRANSFORM_ROWS.filter((r) => g.suffixes.includes(r.suffix))
         const setAny = rows.some((r) => ctl.own(tfKey('tf', r.suffix) as RespKey) !== undefined || value[tfKey('tfh', r.suffix)] !== undefined)
         return (
-          <PopoverGroup key={g.id} label={t(g.labelKey)} summary={setAny ? '(set)' : undefined}>
+          <PopoverGroup key={g.id} label={t(g.labelKey)} summary={setAny ? t('ve.lit.dp_set_paren') : undefined}>
             <p className="ve-row__label">{t('dp.state.normal')}</p>
             {rows.map((r) => (
               <TypoRange key={r.suffix} ctl={ctl} k={tfKey('tf', r.suffix) as RespKey} label={r.unit ? `${t(r.labelKey)} (${r.unit})` : t(r.labelKey)} def={r.def} min={r.min} max={r.max} step={1} />
@@ -2387,7 +2384,7 @@ const AdvancedControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyl
         />
         {positioned && (
           <>
-            <div className="ve-row"><UnitSelect ctl={ctl} unitKey={'posUnit' as RespKey} label="Offset unit" defaultLabel="px" units={['%', 'em', 'rem', 'vw', 'vh']} /></div>
+            <div className="ve-row"><UnitSelect ctl={ctl} unitKey={'posUnit' as RespKey} label={t('dp.fk.offset_unit')} defaultLabel="px" units={['%', 'em', 'rem', 'vw', 'vh']} /></div>
             <LinkedOffsets ctl={ctl} />
           </>
         )}
@@ -2450,10 +2447,10 @@ const AdvancedControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyl
           />
         </Row>
         <Row
-          label="Custom attributes"
+          label={t('ve.lit.dp_custom_attributes')}
           applied={Boolean(value.customAttrs)}
           onReset={() => set('customAttrs', undefined)}
-          help="One name|value per line, up to 10. Allowed: data-*, aria-*, role, title, tabindex (-1 or 0), lang, rel. Anything else is ignored."
+          help={t('ve.lit.dp_custom_attrs_help')}
         >
           <textarea
             rows={4}
@@ -2476,7 +2473,7 @@ const AdvancedControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyl
             onChange(updated)
           }}
         >
-          Reset advanced
+          {t('ve.lit.dp_reset_advanced')}
         </button>
       )}
     </>

@@ -19,7 +19,7 @@ describe('site-templates collection config', () => {
   it('has the slug, table name and labels', () => {
     expect(SiteTemplates.slug).toBe('site-templates')
     expect(SiteTemplates.dbName).toBe('eg_site_templates')
-    expect(SiteTemplates.labels).toEqual({ singular: 'Site Template', plural: 'Site Templates' })
+    expect(SiteTemplates.labels).toEqual({ singular: 'Site template', plural: 'Site templates' })
     expect(SiteTemplates.admin?.group).toBe('Content')
     expect(SiteTemplates.admin?.useAsTitle).toBe('name')
   })
