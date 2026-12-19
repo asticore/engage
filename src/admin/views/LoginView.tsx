@@ -195,6 +195,7 @@ export function LoginView({ redirectTo: redirectToProp }: { redirectTo?: string 
   return (
     <LastUsedBadge>
     <div className="admin-login">
+      {isLoading && <div className="admin-login__progress" role="progressbar" aria-label="Signing in" aria-busy="true" />}
       <div className="admin-login__card">
         <img className="admin-login__logo" src="/engage-mark.svg" alt="Engage" width={48} height={48} style={{ display: 'block', margin: '0 auto 1rem' }} />
         <h1 className="admin-login__title">{t('login.heading')}</h1>
