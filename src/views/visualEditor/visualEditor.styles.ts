@@ -1291,6 +1291,9 @@ html[data-theme='dark'] .ve-root {
 
 .ve-library__card-icon {
   font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .ve-library__card-label {
@@ -1345,6 +1348,7 @@ html[data-theme='dark'] .ve-root {
   min-width: 0;
 }
 .ve-library--list .ve-library__card-icon { flex: none; width: 24px; text-align: center; font-size: 18px; line-height: 1; }
+.ve-library--compact .ve-library__card-icon svg, .ve-library--list .ve-library__card-icon svg { width: 18px; height: 18px; }
 .ve-library--list .ve-library__card-label { flex: none; max-width: 45%; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ve-library--list .ve-library__card-desc {
   flex: 1 1 0;

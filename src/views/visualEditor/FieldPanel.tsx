@@ -1,5 +1,6 @@
 'use client'
 import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
+import { ElementIcon } from './elementIcons'
 
 import type { UiStringKey } from '@/features/uiStrings'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
@@ -105,7 +106,7 @@ export const FieldPanel: React.FC<{
     <div className="ve-panel">
       <div className="ve-panel__header">
         <div>
-          <span className="ve-panel__icon">{blockDef.icon}</span>
+          <span className="ve-panel__icon"><ElementIcon slug={blockDef.slug} category={blockDef.category} size={16} /></span>
           <strong>{blockDef.label}</strong>
         </div>
         <button type="button" className="ve-icon-btn" onClick={onClose} aria-label={t('ve.col.closePanel')}>

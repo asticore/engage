@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { ElementIcon } from './elementIcons'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import type { BlockDef } from './blockSchemas'
@@ -83,7 +84,7 @@ export const QuickInsertPalette: React.FC<{
             }}
             style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 8px', borderRadius: 4, cursor: 'pointer', background: i === current ? '#e6f0fa' : 'transparent' }}
           >
-            <span aria-hidden="true">{card.icon}</span>
+            <ElementIcon slug={card.slug} category={card.category} size={16} />
             <span>{card.label}</span>
             {!query && recents.includes(card.slug) && <small style={{ marginLeft: 'auto', color: '#646970' }}>{t('ve.lit.sm_recent')}</small>}
           </li>
