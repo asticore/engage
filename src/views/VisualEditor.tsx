@@ -94,7 +94,7 @@ import { useEditorShortcuts } from './visualEditor/useEditorShortcuts'
 import { ContextMenu, type ContextMenuItem } from './visualEditor/ContextMenu'
 import { ShortcutsHelp } from './visualEditor/ShortcutsHelp'
 import { SaveStatusChip } from './visualEditor/SaveStatusChip'
-import { EditLockBanner } from '@/admin/views/EditLockBanner'
+import { CoEditAvatars, EditLockBanner } from '@/admin/views/EditLockBanner'
 import { useCoEditing } from '@/features/coEditing/useCoEditing'
 import { applyBlockOps, diffBlocks, type BlockOp } from '@/features/coEditing/blockSync'
 import { applyOpsToHistory } from '@/features/coEditing/historySync'
@@ -2050,6 +2050,7 @@ export const VisualEditorView: React.FC = () => {
         <div className="ve-topbar__actions">
           {/* Always in the top bar for site-template docs, whatever is selected. */}
           {surface?.slug === 'site-templates' ? <PreviewAsPicker kind={templateKind} onContext={setPreviewCtx} /> : null}
+          <CoEditAvatars coEdit={coEdit} />
           {translation ? (
             <TranslationBar
               defaultLocale={translation.defaultLocale}
@@ -2148,7 +2149,7 @@ export const VisualEditorView: React.FC = () => {
       {/* Notices float over the bottom of the editor, so they never push the panels or the canvas while someone works. */}
       <div className="ve-notices" role="region" aria-label={t('ve.notices.label')}>
         {surface?.kind === 'collection' && route?.id && Number.isFinite(Number(route.id)) && (
-          <EditLockBanner collectionSlug={surface.slug} id={Number(route.id)} onLockedByOther={setLockedByOther} coEdit={coEdit} />
+          <EditLockBanner collectionSlug={surface.slug} id={Number(route.id)} onLockedByOther={setLockedByOther} coEdit={coEdit} hidePresence />
         )}
         {coEditReload && (
           <div className="edit-lock-banner edit-lock-banner--warning" role="alert" data-testid="co-edit-reload">

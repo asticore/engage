@@ -12,6 +12,8 @@ export interface EditLockBannerProps {
    * the room itself so the plain form editor shows who else is in the document.
    */
   coEdit?: CoEditHandle
+  /** The caller shows the other editors itself (the visual editor top bar), so the bar stays out. */
+  hidePresence?: boolean
 }
 
 interface LockStatus {
@@ -46,6 +48,7 @@ const EditLockBannerInner: React.FC<EditLockBannerProps & { coEdit: CoEditHandle
   id,
   onLockedByOther,
   coEdit,
+  hidePresence,
 }) => {
   const lockMode = coEdit.available === false
   const acquiredRef = useRef(false)
@@ -201,7 +204,7 @@ const EditLockBannerInner: React.FC<EditLockBannerProps & { coEdit: CoEditHandle
   if (!id) return null
 
   // Co-editing on: show who else is in the document instead of a lock warning.
-  if (coEdit.available === true) return <CoEditPresence coEdit={coEdit} />
+  if (coEdit.available === true) return hidePresence ? null : <CoEditPresence coEdit={coEdit} />
 
   // Show warning when another user holds the lock
   if (lockedByOther && !takenOverByOther) {
@@ -277,6 +280,38 @@ const CoEditPresence: React.FC<{ coEdit: CoEditHandle }> = ({ coEdit }) => {
           ))}
         </span>
       </div>
+    </div>
+  )
+}
+
+function initialsOf(label: string): string {
+  const words = label.trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return '?'
+  const first = words[0]!.charAt(0)
+  const last = words.length > 1 ? words[words.length - 1]!.charAt(0) : ''
+  return (first + last).toUpperCase()
+}
+
+/** Top bar presence, like Google Docs: one round badge per other editor; hover or focus shows the name. */
+export const CoEditAvatars: React.FC<{ coEdit: CoEditHandle }> = ({ coEdit }) => {
+  const people = coEdit.others
+  if (coEdit.available !== true || people.length === 0) return null
+  const shown = people.slice(0, 4)
+  const extra = people.length - shown.length
+  return (
+    <div className="co-edit-avatars" role="group" aria-label={people.map((m) => m.label).join(', ')} data-testid="co-edit-avatars">
+      {shown.map((m) => (
+        <span key={m.clientId} className="co-edit-avatar" style={{ background: m.color }} tabIndex={0} aria-label={m.label}>
+          {initialsOf(m.label)}
+          <span className="co-edit-avatar__tip" role="tooltip">{m.label}</span>
+        </span>
+      ))}
+      {extra > 0 ? (
+        <span className="co-edit-avatar co-edit-avatar--more" tabIndex={0} aria-label={people.slice(4).map((m) => m.label).join(', ')}>
+          +{extra}
+          <span className="co-edit-avatar__tip" role="tooltip">{people.slice(4).map((m) => m.label).join(', ')}</span>
+        </span>
+      ) : null}
     </div>
   )
 }
