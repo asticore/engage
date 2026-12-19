@@ -38,10 +38,23 @@ export function SessionWatch(): null {
 
         // Check if this 401 should trigger a redirect
         const url = typeof args[0] === 'string' ? args[0] : args[0]?.toString() ?? ''
+        // A 401 from one endpoint (an API-key route, a permission rule) does not mean the session ended, so confirm
+        // with /api/users/me before sending a signed-in person to the login page and losing their unsaved work.
         if (shouldRedirectOn401(url, response.status, origin) && !redirectedRef.current) {
-          redirectedRef.current = true
-          const redirectUrl = buildLoginRedirect(window.location.pathname, window.location.search, root)
-          window.location.assign(redirectUrl)
+          void originalFetchRef.current
+            .call(window, '/api/users/me', { credentials: 'include', cache: 'no-store' })
+            .then(async (me) => {
+              if (me.status === 401) return true
+              if (!me.ok) return false
+              const data = (await me.json().catch((): null => null)) as { user?: unknown } | null
+              return !data?.user
+            })
+            .catch((): boolean => false)
+            .then((expired) => {
+              if (!expired || redirectedRef.current) return
+              redirectedRef.current = true
+              window.location.assign(buildLoginRedirect(window.location.pathname, window.location.search, root))
+            })
         }
 
         return response

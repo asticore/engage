@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { ElementIcon } from './elementIcons'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
@@ -104,7 +105,7 @@ export const FinderPalette: React.FC<{
             }}
             style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 8px', borderRadius: 4, cursor: 'pointer', background: i === current ? '#e6f0fa' : 'transparent' }}
           >
-            <span aria-hidden="true">{entry.icon}</span>
+            {entry.kind === 'node' ? <ElementIcon slug={entry.icon} size={16} /> : <span aria-hidden="true">{entry.icon}</span>}
             <span>{entry.label}</span>
             <small style={{ marginLeft: 'auto', color: '#646970' }}>{entry.hint}</small>
           </li>

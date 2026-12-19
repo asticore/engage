@@ -6,8 +6,21 @@ import { getEngine } from '@/lib/engine'
 
 export const dynamic = 'force-dynamic'
 
-/** GET /api/forms/:id - the form's field definitions, for an API key with the forms:read scope (see dataApi.ts). */
+/** True when the request presents an API key, so it is a data-API call rather than a signed-in admin's REST read. */
+function presentsApiKey(request: Request): boolean {
+  return /^bearer\s/i.test(request.headers.get('authorization') ?? '') || Boolean(request.headers.get('x-api-key'))
+}
+
+/**
+ * GET /api/forms/:id - with an API key, the form's field definitions for the forms:read scope (see dataApi.ts).
+ * Without one it is the ordinary REST read (session and collection access), which the builder's form panel uses.
+ * Answering every keyless read with 401 made the admin's session watch send a signed-in person to the login page.
+ */
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }): Promise<Response> {
+  if (!presentsApiKey(request)) {
+    const { id } = await context.params
+    return catchAll.GET(request, { params: Promise.resolve({ slug: [FORMS_SLUG, id] }) })
+  }
   try {
     const engine = await getEngine()
     const auth = await authoriseKey(engine as never, request, 'forms')
