@@ -540,7 +540,7 @@ export const VisualEditorView: React.FC = () => {
     },
   })
   const coEditActive = coEdit.available === true
-  const peerPresence = useMemo(() => presenceByPath(blocks, coEdit.others.filter((m) => !m.self)), [blocks, coEdit.others])
+  const peerPresence = useMemo(() => presenceByPath(blocks, coEdit.others), [blocks, coEdit.others])
   // Send local tree changes to the room (small ops, a short pause after typing).
   const pushCoEditOps = coEdit.pushOps
   useEffect(() => {

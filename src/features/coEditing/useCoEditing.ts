@@ -21,7 +21,7 @@ export function nextPollDelay(hidden: boolean, othersCount: number): number {
 export type CoEditHandle = {
   /** undefined = still finding out, false = off (use the edit lock), true = on. */
   available: boolean | undefined
-  /** Everyone else in the document. `self` marks the same person in another tab or screen. */
+  /** Every other window in the document, including the same account in another tab or screen (`self`). */
   others: CoEditMember[]
   clientId: string
   pushOps: (ops: BlockOp[]) => void
@@ -93,8 +93,9 @@ export function useCoEditing(options: Options): CoEditHandle {
       const others: CoEditMember[] = data.members
         .filter((m) => m.clientId !== clientId)
         .map((m) => (you !== null && String(m.userId) === String(you) ? { ...m, self: true } : m))
-      // Fast polling and the reload warning are for other people; the same person in another tab does not count.
-      const people = others.filter((m) => !m.self).length
+      // Another window counts the same whether it is another person or the same account: fast polling, the
+      // "Also editing" bar, block markers and the reload warning all treat it as a second editor.
+      const people = others.length
       othersCountRef.current = people
       setOthers(others)
       if (data.resync) cbRef.current.onResync?.(people > 0)
