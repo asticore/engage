@@ -2034,6 +2034,28 @@ html[data-theme='dark'] .ve-root {
   color: var(--ve-accent, #2563eb);
   font-weight: 600;
 }
+
+/* "New form" button and "Design the fields" link under the form picker. */
+.ve-form-relation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 6px 0 2px;
+}
+.ve-form-relation-actions .ve-button {
+  border: 1px solid #c3c4c7;
+  background: #fff;
+  color: #1d2327;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ve-form-relation-actions .ve-button:hover:not(:disabled) { border-color: #8c8f94; background: #f6f7f7; }
+.ve-form-relation-actions .ve-button:disabled { opacity: 0.6; cursor: default; }
+.ve-form-relation-actions a { color: var(--ve-accent, #2563eb); font-weight: 600; font-size: 13px; }
 /* History buttons, shortcuts popover and the block context menu. */
 .ve-btn:disabled {
   opacity: 0.4;

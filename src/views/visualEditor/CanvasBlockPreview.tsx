@@ -1,5 +1,6 @@
 'use client'
 import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
+import { ElementIcon } from './elementIcons'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
 import React from 'react'
@@ -85,17 +86,17 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
         />
       )
     case 'productGrid':
-      return <DynamicPlaceholder icon="🛒️" label={t('ve.lit.sm_product_grid')} data={data} detail={gridDetail(data, 'products')} />
+      return <DynamicPlaceholder icon={<ElementIcon name="box" size={28} />} label={t('ve.lit.sm_product_grid')} data={data} detail={gridDetail(data, 'products')} />
     case 'eventGrid':
-      return <DynamicPlaceholder icon="📅" label={t('ve.lit.sm_event_grid')} data={data} detail={gridDetail(data, 'events')} />
+      return <DynamicPlaceholder icon={<ElementIcon name="calendar" size={28} />} label={t('ve.lit.sm_event_grid')} data={data} detail={gridDetail(data, 'events')} />
     case 'faq':
-      return <DynamicPlaceholder icon="❓" label={t('ve.lit.sm_faq')} data={data} detail={t('ve.lit.sm_faq_detail')} />
+      return <DynamicPlaceholder icon={<ElementIcon name="list" size={28} />} label={t('ve.lit.sm_faq')} data={data} detail={t('ve.lit.sm_faq_detail')} />
     case 'form':
       return formDetail(data) ? (
-        <DynamicPlaceholder icon={'\u{1F4DD}'} label={t('ve.tab.form')} data={data} detail={formDetail(data) as string} />
+        <DynamicPlaceholder icon={<ElementIcon name="form" size={28} />} label={t('ve.tab.form')} data={data} detail={formDetail(data) as string} />
       ) : (
         <div className="ve-dynamic-placeholder">
-          <div className="ve-dynamic-placeholder__icon">{'\u{1F4DD}'}</div>
+          <div className="ve-dynamic-placeholder__icon"><ElementIcon name="form" size={28} /></div>
           <div>
             <strong>{(data.heading as string) || t('ve.tab.form')}</strong>
             <p className="ve-form-empty">
@@ -113,7 +114,7 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
       const id = reusableSectionIdOf(data.section)
       return (
         <div className="ve-dynamic-placeholder ve-global" data-testid="ve-global-block">
-          <div className="ve-dynamic-placeholder__icon">{String.fromCodePoint(0x1f310)}</div>
+          <div className="ve-dynamic-placeholder__icon"><ElementIcon name="globe" size={28} /></div>
           <div>
             <strong>
               <span style={{ background: '#2563eb', color: '#fff', borderRadius: 4, padding: '1px 6px', fontSize: 11, marginRight: 6 }}>{t('ve.lit.sm_global')}</span> {t('ve.lit.sm_reusable_section')}{id ? ` #${id}` : ''}
@@ -156,7 +157,7 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
         const effects = enabledPageEffects(props)
         return (
           <div className="ve-dynamic-placeholder">
-            <div className="ve-dynamic-placeholder__icon">{String.fromCharCode(0x2728)}</div>
+            <div className="ve-dynamic-placeholder__icon"><ElementIcon name="sparkle" size={28} /></div>
             <div>
               <strong>{t('ve.lit.sm_page_effects_title')}</strong>
               {effects.length > 0 ? (
@@ -172,17 +173,17 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
           </div>
         )
       }
-      if (elementType === 'template-part') return <DynamicPlaceholder icon="🧩" label={t('ve.lit.sm_template_part')} data={data} detail={t('ve.lit.sm_template_id', { id: String(props.templateId ?? '') }).trim()} />
+      if (elementType === 'template-part') return <DynamicPlaceholder icon={<ElementIcon name="puzzle" size={28} />} label={t('ve.lit.sm_template_part')} data={data} detail={t('ve.lit.sm_template_id', { id: String(props.templateId ?? '') }).trim()} />
       if (elementType === 'embed-code') return <EmbedCodeCanvasCard snippet={String(props.snippet ?? '')} title={String(props.title ?? '')} />
       // Site elements read live data on the server; the canvas shows a static placeholder and never queries.
       if (SITE_ELEMENT_TYPES.has(elementType)) {
         const sample = previewTextFor(elementType, props, previewCtx)
         if (sample) return <div className="ve-sample-text">{sample}</div>
         const site = [...WAVE38_ELEMENTS, ...LEGACY_REPLACEMENT_ELEMENTS].find((e) => e.type === elementType)
-        return <DynamicPlaceholder icon={site?.icon ?? '\u{1F310}'} label={site?.label ?? elementType} data={data} detail={t('ve.lit.sm_reads_live_site_data')} />
+        return <DynamicPlaceholder icon={<ElementIcon slug={`element:${elementType}`} category="el:siteMeta" size={28} />} label={site?.label ?? elementType} data={data} detail={t('ve.lit.sm_reads_live_site_data')} />
       }
       if (elementType === 'ad') return <AdPlaceholder label={t('ve.lit.sm_ad_label', { placement: String(props.placement || props.unit || t('ve.lit.sm_choose_placement')) })} />
-      if (elementType === 'content-slot') return <DynamicPlaceholder icon="📄" label={t('ve.lit.sm_page_content_here')} data={data} detail={t('ve.lit.sm_template_content')} />
+      if (elementType === 'content-slot') return <DynamicPlaceholder icon={<ElementIcon name="file" size={28} />} label={t('ve.lit.sm_page_content_here')} data={data} detail={t('ve.lit.sm_template_content')} />
       if (MEDIA_PROP_KEYS[elementType]) return <ElementMediaPreview elementType={elementType} props={props} />
       if (elementType === 'anchor') {
         return <div className="el-canvas-hint">{t('ve.lit.sm_anchor_label', { id: String(props.id || t('ve.lit.sm_name_it_in_panel')) })}</div>
@@ -194,7 +195,7 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
       if (!elementType || !getElementDef(elementType)) {
         return (
           <div className="ve-dynamic-placeholder ve-unknown-element" role="note">
-            <div className="ve-dynamic-placeholder__icon">🧩</div>
+            <div className="ve-dynamic-placeholder__icon"><ElementIcon name="puzzle" size={28} /></div>
             <div>
               <strong>{unknownElementTitle(elementType)}</strong>
               <p>{UNKNOWN_ELEMENT_DETAIL}</p>
@@ -203,7 +204,7 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
         )
       }
       const rendered = renderElement(elementType, props) ?? (
-        <DynamicPlaceholder icon="🧩" label={elementType || t('ve.nav.element')} data={data} detail={t('ve.lit.sm_element_shows_nothing')} />
+        <DynamicPlaceholder icon={<ElementIcon name="puzzle" size={28} />} label={elementType || t('ve.nav.element')} data={data} detail={t('ve.lit.sm_element_shows_nothing')} />
       )
       return SPARK_DRAWN_ELEMENTS.has(elementType) ? <SparkCanvasPreview signature={JSON.stringify(props)}>{rendered}</SparkCanvasPreview> : rendered
     }
@@ -283,7 +284,7 @@ const LoopPlaceholder: React.FC<{ data: Record<string, unknown> }> = ({ data }) 
   return (
     <div className="ve-loop-preview">
       <div className="ve-loop-preview__head">
-        <span className="ve-loop-preview__icon">🔁</span>
+        <span className="ve-loop-preview__icon"><ElementIcon name="loop" size={16} /></span>
         <div>
           <strong>{(data.heading as string) || t('ve.lit.sm_loop')}</strong>
           <p>
@@ -303,7 +304,7 @@ const LoopPlaceholder: React.FC<{ data: Record<string, unknown> }> = ({ data }) 
 }
 
 const DynamicPlaceholder: React.FC<{
-  icon: string
+  icon: React.ReactNode
   label: string
   data: Record<string, unknown>
   detail?: string
