@@ -15,11 +15,14 @@ export const HOVER_TRANSFORM_OPTIONS: { label: string; value: HoverTransformPres
   { label: 'Scale', value: 'scale' },
 ]
 
-/** Keys edited on each non-normal tab. */
+/**
+ * Keys edited on each non-normal tab of the Hover & focus group. Hover background, border, corner radius and
+ * shadow live only in the Background and Border groups' Hover tabs, so each setting has one place (Task 62i).
+ */
 export const STATE_KEYS: Record<Exclude<DesignState, 'normal'>, readonly (keyof BlockStyle)[]> = {
   hover: [
-    'hoverBgColor', 'hoverTextColor', 'hoverBorderColor', 'hoverBoxShadow', 'hoverBorderRadius', 'hoverTransitionMs',
-    'hoverOpacity', 'hoverTransform',
+    'hoverTextColor', 'hoverTransitionMs', 'hoverOpacity', 'hoverTransform', 'hoverBlendMode', 'hoverTextStrokeWidth',
+    'hoverTextStrokeColor',
   ],
   focus: ['focusRing'],
 }

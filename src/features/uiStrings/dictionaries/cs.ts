@@ -5468,6 +5468,7 @@ const cs: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Vymazat formátování",
   "ve.lit.sm_text_formatting": "Formátování textu",
   "ve.lit.sm_link_url": "URL odkazu",
+  "dp.hover.elsewhere": "Pozadí při najetí je ve skupině Pozadí, okraj a stín při najetí ve skupině Okraj (karta Najetí).",
 }
 
 export default cs

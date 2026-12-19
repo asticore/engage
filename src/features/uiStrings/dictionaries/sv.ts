@@ -5468,6 +5468,7 @@ const sv: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Rensa formatering",
   "ve.lit.sm_text_formatting": "Textformatering",
   "ve.lit.sm_link_url": "Länk-URL",
+  "dp.hover.elsewhere": "Hover-bakgrund finns under Bakgrund, och hover-ram och skugga under Ram (fliken Hover).",
 }
 
 export default sv

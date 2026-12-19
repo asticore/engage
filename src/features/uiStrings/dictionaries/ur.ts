@@ -5468,6 +5468,7 @@ const ur: UiDictionary = {
   "ve.lit.sm_clear_formatting": "فارمیٹنگ صاف کریں",
   "ve.lit.sm_text_formatting": "متنی فارمیٹنگ",
   "ve.lit.sm_link_url": "لنک URL",
+  "dp.hover.elsewhere": "ہوور پس منظر، پس منظر میں ہے، اور ہوور بارڈر اور سایہ بارڈر میں ہیں (ہوور ٹیب)۔",
 }
 
 export default ur

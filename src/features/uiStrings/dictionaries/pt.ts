@@ -5578,6 +5578,7 @@ const pt: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Limpar formatação",
   "ve.lit.sm_text_formatting": "Formatação de texto",
   "ve.lit.sm_link_url": "URL do link",
+  "dp.hover.elsewhere": "O fundo ao passar o rato está em Fundo, e a borda e a sombra ao passar o rato estão em Borda (separador Hover).",
 }
 
 export default pt

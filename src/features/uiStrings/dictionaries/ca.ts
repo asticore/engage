@@ -5468,6 +5468,7 @@ const ca: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Esborra el format",
   "ve.lit.sm_text_formatting": "Format de text",
   "ve.lit.sm_link_url": "URL de l'enllaç",
+  "dp.hover.elsewhere": "El fons en passar el ratolí és a Fons, i la vora i l'ombra en passar el ratolí són a Vora (pestanya Hover).",
 }
 
 export default ca

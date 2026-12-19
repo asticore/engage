@@ -5468,6 +5468,7 @@ const hu: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Formázás törlése",
   "ve.lit.sm_text_formatting": "Szövegformázás",
   "ve.lit.sm_link_url": "Hivatkozás URL-je",
+  "dp.hover.elsewhere": "A rámutatási háttér a Háttér csoportban, a rámutatási keret és árnyék a Keret csoportban van (Rámutatás lap).",
 }
 
 export default hu

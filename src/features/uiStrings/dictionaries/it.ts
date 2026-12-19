@@ -5578,6 +5578,7 @@ const it: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Cancella formattazione",
   "ve.lit.sm_text_formatting": "Formattazione testo",
   "ve.lit.sm_link_url": "URL del collegamento",
+  "dp.hover.elsewhere": "Lo sfondo al passaggio del mouse è in Sfondo, bordo e ombra al passaggio del mouse sono in Bordo (scheda Hover).",
 }
 
 export default it

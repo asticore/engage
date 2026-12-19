@@ -5468,6 +5468,7 @@ const pl: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Wyczyść formatowanie",
   "ve.lit.sm_text_formatting": "Formatowanie tekstu",
   "ve.lit.sm_link_url": "Adres linku",
+  "dp.hover.elsewhere": "Tło po najechaniu jest w grupie Tło, a obramowanie i cień po najechaniu w grupie Obramowanie (karta Najechanie).",
 }
 
 export default pl

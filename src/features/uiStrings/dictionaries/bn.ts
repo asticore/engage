@@ -5468,6 +5468,7 @@ const bn: UiDictionary = {
   "ve.lit.sm_clear_formatting": "ফরম্যাটিং মুছুন",
   "ve.lit.sm_text_formatting": "টেক্সট ফরম্যাটিং",
   "ve.lit.sm_link_url": "লিংকের URL",
+  "dp.hover.elsewhere": "হোভার ব্যাকগ্রাউন্ড ব্যাকগ্রাউন্ডে আছে, আর হোভার বর্ডার ও শ্যাডো বর্ডারে আছে (হোভার ট্যাব)।",
 }
 
 export default bn

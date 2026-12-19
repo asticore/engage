@@ -5578,6 +5578,7 @@ const ru: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Очистить форматирование",
   "ve.lit.sm_text_formatting": "Форматирование текста",
   "ve.lit.sm_link_url": "URL ссылки",
+  "dp.hover.elsewhere": "Фон при наведении находится в разделе «Фон», а рамка и тень при наведении — в разделе «Рамка» (вкладка «Наведение»).",
 }
 
 export default ru

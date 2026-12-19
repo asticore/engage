@@ -5474,6 +5474,7 @@ const he: UiDictionary = {
   "ve.lit.sm_clear_formatting": "ניקוי עיצוב",
   "ve.lit.sm_text_formatting": "עיצוב טקסט",
   "ve.lit.sm_link_url": "כתובת הקישור",
+  "dp.hover.elsewhere": "רקע בריחוף נמצא תחת רקע, ומסגרת וצל בריחוף תחת מסגרת (לשונית ריחוף).",
 }
 
 export default he

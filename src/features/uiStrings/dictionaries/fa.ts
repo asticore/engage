@@ -5468,6 +5468,7 @@ const fa: UiDictionary = {
   "ve.lit.sm_clear_formatting": "پاک کردن قالب‌بندی",
   "ve.lit.sm_text_formatting": "قالب‌بندی متن",
   "ve.lit.sm_link_url": "نشانی پیوند",
+  "dp.hover.elsewhere": "پس‌زمینه هاور در بخش پس‌زمینه است و حاشیه و سایه هاور در بخش حاشیه (زبانه هاور).",
 }
 
 export default fa

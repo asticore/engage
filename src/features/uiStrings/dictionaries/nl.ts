@@ -5578,6 +5578,7 @@ const nl: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Opmaak wissen",
   "ve.lit.sm_text_formatting": "Tekstopmaak",
   "ve.lit.sm_link_url": "Link-URL",
+  "dp.hover.elsewhere": "De hover-achtergrond staat onder Achtergrond, en hover-rand en -schaduw onder Rand (tab Hover).",
 }
 
 export default nl

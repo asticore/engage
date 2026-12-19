@@ -1610,6 +1610,7 @@ export const UI_STRING_SOURCE = {
   'dp.state.normal': 'Normal',
   'dp.state.hover': 'Hover',
   'dp.state.label': 'Element state',
+  'dp.hover.elsewhere': 'Hover background is under Background, and hover border and shadow are under Border (Hover tab).',
   'dp.hover.hint': 'Applies on hover with a mouse or trackpad. Unset values stay the same as normal.',
   'dp.state.hint': 'Normal values are set in the other sections (Background, Border & shadow, Typography). Switch to Hover or Focus to change how the block reacts.',
   'dp.focus.hint': 'Outline shown when the block or something inside it is focused with the keyboard.',

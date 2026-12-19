@@ -5468,6 +5468,7 @@ const fi: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Tyhjennä muotoilu",
   "ve.lit.sm_text_formatting": "Tekstin muotoilu",
   "ve.lit.sm_link_url": "Linkin URL",
+  "dp.hover.elsewhere": "Hover-tausta on Tausta-ryhmässä, ja hover-reunus ja varjo Reunus-ryhmässä (Hover-välilehti).",
 }
 
 export default fi

@@ -5468,6 +5468,7 @@ const tr: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Biçimlendirmeyi temizle",
   "ve.lit.sm_text_formatting": "Metin biçimlendirme",
   "ve.lit.sm_link_url": "Bağlantı URL'si",
+  "dp.hover.elsewhere": "Üzerine gelince arka plan Arka plan bölümünde, kenarlık ve gölge ise Kenarlık bölümünde (Üzerine gelince sekmesi).",
 }
 
 export default tr

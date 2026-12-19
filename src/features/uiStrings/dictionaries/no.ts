@@ -5468,6 +5468,7 @@ const no: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Fjern formatering",
   "ve.lit.sm_text_formatting": "Tekstformatering",
   "ve.lit.sm_link_url": "Lenke-URL",
+  "dp.hover.elsewhere": "Hover-bakgrunn finner du under Bakgrunn, og hover-kant og skygge under Kant (fanen Hover).",
 }
 
 export default no
