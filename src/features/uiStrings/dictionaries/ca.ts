@@ -5062,6 +5062,7 @@ const ca: UiDictionary = {
   "select.noneSelected": "Encara no n'hi ha cap triat",
   "select.filterOptions": "Escriu per filtrar la llista",
   "select.selectedCount": "{count} triats",
+  "formUsage.duplicateName": "Mateix nom que un altre formulari",
 }
 
 export default ca

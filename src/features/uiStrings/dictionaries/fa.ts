@@ -5062,6 +5062,7 @@ const fa: UiDictionary = {
   "select.noneSelected": "هنوز چیزی انتخاب نشده",
   "select.filterOptions": "برای فیلتر کردن فهرست تایپ کنید",
   "select.selectedCount": "{count} انتخاب شده",
+  "formUsage.duplicateName": "هم‌نام با فرم دیگری",
 }
 
 export default fa

@@ -5062,6 +5062,7 @@ const ur: UiDictionary = {
   "select.noneSelected": "ابھی تک کچھ منتخب نہیں کیا گیا",
   "select.filterOptions": "فہرست چھاننے کے لیے ٹائپ کریں",
   "select.selectedCount": "{count} منتخب",
+  "formUsage.duplicateName": "کسی دوسرے فارم جیسا ہی نام",
 }
 
 export default ur

@@ -5172,6 +5172,7 @@ const hi: UiDictionary = {
   "select.noneSelected": "अभी तक कुछ नहीं चुना गया",
   "select.filterOptions": "सूची छाँटने के लिए टाइप करें",
   "select.selectedCount": "{count} चुने गए",
+  "formUsage.duplicateName": "किसी अन्य फ़ॉर्म जैसा ही नाम",
 }
 
 export default hi

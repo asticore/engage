@@ -5062,6 +5062,7 @@ const el: UiDictionary = {
   "select.noneSelected": "Δεν έχει επιλεγεί τίποτα ακόμα",
   "select.filterOptions": "Πληκτρολογήστε για φιλτράρισμα της λίστας",
   "select.selectedCount": "{count} επιλεγμένα",
+  "formUsage.duplicateName": "Ίδιο όνομα με άλλη φόρμα",
 }
 
 export default el

@@ -5062,6 +5062,7 @@ const da: UiDictionary = {
   "select.noneSelected": "Intet valgt endnu",
   "select.filterOptions": "Skriv for at filtrere listen",
   "select.selectedCount": "{count} valgt",
+  "formUsage.duplicateName": "Samme navn som en anden formular",
 }
 
 export default da

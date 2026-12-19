@@ -5062,6 +5062,7 @@ const bn: UiDictionary = {
   "select.noneSelected": "এখনও কিছু বেছে নেওয়া হয়নি",
   "select.filterOptions": "তালিকা ছাঁকতে টাইপ করুন",
   "select.selectedCount": "{count}টি বেছে নেওয়া হয়েছে",
+  "formUsage.duplicateName": "অন্য একটি ফর্মের একই নাম",
 }
 
 export default bn

@@ -5172,6 +5172,7 @@ const ar: UiDictionary = {
   "select.noneSelected": "لم يتم اختيار شيء بعد",
   "select.filterOptions": "اكتب لتصفية القائمة",
   "select.selectedCount": "تم اختيار {count}",
+  "formUsage.duplicateName": "نفس اسم نموذج آخر",
 }
 
 export default ar

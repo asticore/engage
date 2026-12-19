@@ -3858,6 +3858,7 @@ export const UI_STRING_SOURCE = {
   "formUsage.draft": "draft",
   "formUsage.colForm": "Form",
   "formUsage.colPages": "Pages using it",
+  "formUsage.duplicateName": "Same name as another form",
   "formUsage.listTitle": "Where each form is used",
   "extEmbeds.title": "External embeds",
   "extEmbeds.intro": "Forms shown on other websites. Their submissions arrive in the same Forms list as on this site, with spam protection kept.",

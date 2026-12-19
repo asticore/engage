@@ -5171,6 +5171,7 @@ const zhHans: UiDictionary = {
   "select.noneSelected": "尚未选择",
   "select.filterOptions": "输入以筛选列表",
   "select.selectedCount": "已选择 {count} 项",
+  "formUsage.duplicateName": "与另一个表单同名",
 }
 
 export default zhHans

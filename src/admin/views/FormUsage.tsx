@@ -94,3 +94,25 @@ export function FormUsageTable({ rows, strings }: { rows: Array<{ id: string; ti
     </section>
   )
 }
+
+/** One form's pages, as a cell in the Forms list ("Used on" column). */
+export function FormUsageCell({ pages, strings }: { pages: FormUsageLink[]; strings: Pick<FormPagesStrings, 'none' | 'view'> }) {
+  if (pages.length === 0) return <span className="doc-muted">{strings.none}</span>
+  return (
+    <ul style={{ margin: 0, paddingLeft: 16 }}>
+      {pages.map((page) => (
+        <li key={String(page.id)}>
+          <AdminLink href={page.editHref}>{page.title}</AdminLink> <span className="doc-muted">({page.statusLabel})</span>
+          {page.liveHref && (
+            <>
+              {' · '}
+              <a href={page.liveHref} rel="noopener">
+                {strings.view}
+              </a>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

@@ -5172,6 +5172,7 @@ const nl: UiDictionary = {
   "select.noneSelected": "Nog niets gekozen",
   "select.filterOptions": "Typ om de lijst te filteren",
   "select.selectedCount": "{count} gekozen",
+  "formUsage.duplicateName": "Zelfde naam als een ander formulier",
 }
 
 export default nl

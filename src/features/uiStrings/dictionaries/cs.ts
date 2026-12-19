@@ -5062,6 +5062,7 @@ const cs: UiDictionary = {
   "select.noneSelected": "Zatím nic nevybráno",
   "select.filterOptions": "Pište pro filtrování seznamu",
   "select.selectedCount": "Vybráno: {count}",
+  "formUsage.duplicateName": "Stejný název jako jiný formulář",
 }
 
 export default cs

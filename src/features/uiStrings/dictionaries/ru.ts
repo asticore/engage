@@ -5172,6 +5172,7 @@ const ru: UiDictionary = {
   "select.noneSelected": "Пока ничего не выбрано",
   "select.filterOptions": "Введите текст, чтобы отфильтровать список",
   "select.selectedCount": "Выбрано: {count}",
+  "formUsage.duplicateName": "Такое же название, как у другой формы",
 }
 
 export default ru

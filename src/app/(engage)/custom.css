@@ -2394,3 +2394,14 @@ button {
 .field-relationship-options img { width: 28px; height: 28px; object-fit: cover; border-radius: 4px; }
 .field-relationship-options__note { padding: 6px 8px; font-size: 13px; color: var(--theme-elevation-500); }
 @media (pointer: coarse) { .field-relationship-options button { min-height: 44px; } }
+
+/* Forms list: a quiet warning when two forms share a name. */
+.list-dup-name {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--lit-fff3e0, #fff3e0);
+  color: var(--lit-8a4b00, #8a4b00);
+  font-size: 12px;
+}

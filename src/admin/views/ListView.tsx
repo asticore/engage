@@ -10,7 +10,7 @@ import { adminHref } from '@/features/security/adminPath'
 import { domainScopeWhere } from '@/features/domains/access'
 import { resolveAdminSite } from '@/features/domains/adminSite'
 import { loadFormUsage, withUsageLinks } from '@/features/forms/pageUsageServer'
-import { FormUsageTable } from './FormUsage'
+import { FormUsageCell, type FormUsageLink } from './FormUsage'
 import { getAdminRoot } from '@/features/security/settings'
 import { adminLabel } from '@/features/uiStrings'
 import { adminCollectionPath } from '@/admin/adminPaths'
@@ -300,8 +300,8 @@ export async function ListView({
   const hasPrevPage = effectiveState.page > 1
   const hasNextPage = effectiveState.page < totalPages
 
-  // Forms: which pages use each form, shown above the list. Every form is listed, with the pages that embed it.
-  let formUsageTable: ReactNode = null
+  // Forms: which pages use each form, as a "Used on" column in the list, and a warning on forms that share a name.
+  let formUsage: { byId: Map<string, FormUsageLink[]>; duplicateTitles: Set<string> } | null = null
   if (collectionSlug === 'forms') {
     const formDocs = await context.engine.find({ collection: 'forms', depth: 0, limit: 200, sort: 'title', lite: true, user: context.user }).catch(() => ({ docs: [] as unknown[] }))
     const forms = formDocs.docs.map((doc) => {
@@ -311,19 +311,12 @@ export async function ListView({
     const usage = await loadFormUsage(context.engine, context.user, forms)
     const root = await getAdminRoot()
     const statusLabels = { published: ui.t('formUsage.published'), draft: ui.t('formUsage.draft') }
-    formUsageTable = (
-      <FormUsageTable
-        rows={forms.map((form) => ({ id: String(form.id), title: form.title, pages: withUsageLinks(usage[String(form.id)] ?? [], root, statusLabels) }))}
-        strings={{
-          listTitle: ui.t('formUsage.listTitle'),
-          colForm: ui.t('formUsage.colForm'),
-          colPages: ui.t('formUsage.colPages'),
-          none: ui.t('formUsage.none'),
-          edit: ui.t('formUsage.edit'),
-          view: ui.t('formUsage.view'),
-        }}
-      />
-    )
+    const seen = new Map<string, number>()
+    for (const form of forms) seen.set(form.title.trim().toLowerCase(), (seen.get(form.title.trim().toLowerCase()) ?? 0) + 1)
+    formUsage = {
+      byId: new Map(forms.map((form) => [String(form.id), withUsageLinks(usage[String(form.id)] ?? [], root, statusLabels)])),
+      duplicateTitles: new Set([...seen].filter(([, count]) => count > 1).map(([title]) => title)),
+    }
   }
 
   return (
@@ -344,7 +337,6 @@ export async function ListView({
 
       {tabBar}
 
-      {formUsageTable}
 
       {/* Collection-specific panels declared as admin.components.beforeList (registry paths), e.g. site-templates Starters. */}
       {(Array.isArray(collection.admin?.components?.beforeList) ? (collection.admin.components.beforeList as string[]) : []).map((path) => {
@@ -498,6 +490,11 @@ export async function ListView({
                         </a>
                       </th>
                     ))}
+                    {formUsage && (
+                      <th key="used-on" className="list-th">
+                        {ui.t('formUsage.colPages')}
+                      </th>
+                    )}
                     {showActionsCell && (
                       <th key="actions" className="list-th">
                         Actions
@@ -585,15 +582,25 @@ export async function ListView({
                         return (
                           <td key={column.name} className="list-td">
                             {index === 0 ? (
-                              <Link href={`${adminCollectionPath(collectionSlug)}/${doc.id}`} className="list-link">
-                                {text || `#${doc.id}`}
-                              </Link>
+                              <>
+                                <Link href={`${adminCollectionPath(collectionSlug)}/${doc.id}`} className="list-link">
+                                  {text || `#${doc.id}`}
+                                </Link>
+                                {formUsage?.duplicateTitles.has(String((doc as { title?: unknown }).title ?? '').trim().toLowerCase()) && (
+                                  <span className="list-dup-name"> {ui.t('formUsage.duplicateName')}</span>
+                                )}
+                              </>
                             ) : (
                               text
                             )}
                           </td>
                         )
                       })}
+                      {formUsage && (
+                        <td key="used-on" className="list-td">
+                          <FormUsageCell pages={formUsage.byId.get(String(doc.id)) ?? []} strings={{ none: ui.t('formUsage.none'), view: ui.t('formUsage.view') }} />
+                        </td>
+                      )}
                       {showActionsCell && (
                         <td key="actions" className="list-td">
                           <ListRowActions

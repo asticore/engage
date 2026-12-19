@@ -5062,6 +5062,7 @@ const sv: UiDictionary = {
   "select.noneSelected": "Inget valt ännu",
   "select.filterOptions": "Skriv för att filtrera listan",
   "select.selectedCount": "{count} valda",
+  "formUsage.duplicateName": "Samma namn som ett annat formulär",
 }
 
 export default sv

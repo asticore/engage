@@ -5172,6 +5172,7 @@ const es: UiDictionary = {
   "select.noneSelected": "Aún no hay nada elegido",
   "select.filterOptions": "Escribe para filtrar la lista",
   "select.selectedCount": "{count} elegidos",
+  "formUsage.duplicateName": "Mismo nombre que otro formulario",
 }
 
 export default es

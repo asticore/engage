@@ -5062,6 +5062,7 @@ const no: UiDictionary = {
   "select.noneSelected": "Ingenting valgt ennå",
   "select.filterOptions": "Skriv for å filtrere listen",
   "select.selectedCount": "{count} valgt",
+  "formUsage.duplicateName": "Samme navn som et annet skjema",
 }
 
 export default no
