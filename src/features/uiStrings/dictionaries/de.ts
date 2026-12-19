@@ -5580,6 +5580,22 @@ const de: UiDictionary = {
   "ve.lit.sm_text_formatting": "Textformatierung",
   "ve.lit.sm_link_url": "Link-URL",
   "dp.hover.elsewhere": "Der Hover-Hintergrund befindet sich unter Hintergrund, Hover-Rahmen und -Schatten unter Rahmen (Tab Hover).",
+  "ve.tpl.kindSites": "Komplette Websites",
+  "ve.tpl.kindLoops": "Schleifen",
+  "ve.tpl.kindPopups": "Pop-ups",
+  "ve.tpl.sortTitleDesc": "Titel Z bis A",
+  "ve.tpl.animatedOnly": "Nur animierte",
+  "ve.tpl.effects": "Effekte",
+  "ve.tpl.lookLabel": "Beispiele anzeigen in",
+  "ve.sec.editWithAi": "Diesen Abschnitt mit KI bearbeiten",
+  "ve.sec.saveSection": "Abschnitt speichern",
+  "ve.sec.saveSectionTip": "Diesen Abschnitt speichern, um ihn auf anderen Seiten wiederzuverwenden.",
+  "ve.sec.nameLabel": "Abschnittsname",
+  "ve.sec.namePlaceholder": "Zum Beispiel Banner für Sommerangebot",
+  "ve.sec.nameRequired": "Gib dem Abschnitt einen Namen.",
+  "ve.sec.noPermission": "Du hast keine Berechtigung, Abschnitte zu speichern.",
+  "ve.sec.saveFailed": "Der Abschnitt konnte nicht gespeichert werden.",
+  "ve.sec.saved": "Gespeichert. Füge ihn über den Tab Blöcke zu einer beliebigen Seite hinzu.",
 }
 
 export default de

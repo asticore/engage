@@ -11,6 +11,7 @@ import { renderTemplateThumbnail, type ThumbnailPalette } from './templateThumbn
 import { Tooltip } from '@/components/admin/shared/Tooltip'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { VE_TEMPLATE_LOCKS_TYPE, startLibraryDrag } from './dropSlot'
+import type { SiteLook } from '@/features/templateLibraries/siteLook'
 
 /** Fired on `window` after a template is saved so the browser refreshes "My templates". */
 /** Drag payload: the section locks of a template, beside its blocks (see dragTemplate). */
@@ -21,7 +22,9 @@ export const TEMPLATES_CHANGED_EVENT = 've-templates-changed'
 /** Where an inserted template goes: the chosen spot, the end of the page, or over the selected section. */
 export type TemplateInsertMode = 'here' | 'end' | 'replace'
 
-type Filter = 'all' | 'page' | 'section' | 'mine' | 'suggested'
+/** The top pills: everything, items made for the template being designed, my own, or one library type. */
+type Filter = string
+type Sort = 'default' | 'title-asc' | 'title-desc' | 'category'
 type Origin = 'starter' | 'mine' | 'repo'
 
 type PageTemplateDoc = {
@@ -50,6 +53,8 @@ type RepoItem = {
   style?: string
   theme?: 'light' | 'dark' | 'both'
   previewDarkUrl?: string
+  effects?: string[]
+  description?: string
   /** Site template items: the template type they are made for (header, cart, 404...). */
   siteKind?: string
 }
@@ -69,7 +74,7 @@ type Card = {
   locks?: Locks
   image?: string
   /** Library items only: filter metadata and the optional dark preview. */
-  meta?: { type: string; industry: string; style: string; theme: 'light' | 'dark' | 'both'; imageDark: string }
+  meta?: { type: string; industry: string; style: string; theme: 'light' | 'dark' | 'both'; imageDark: string; effects: string[] }
   repo?: { libraryId: string; slug: string }
   disabled?: boolean
   /** A library item made for the template type being designed. */
@@ -145,11 +150,14 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
   const [brokenImages, setBrokenImages] = useState<Record<string, true>>({})
   const [reloadTick, setReloadTick] = useState(0)
   const [insertMode, setInsertMode] = useState<TemplateInsertMode>('here')
-  const [typeFilter, setTypeFilter] = useState('')
   const [industryFilter, setIndustryFilter] = useState('')
   const [styleFilter, setStyleFilter] = useState('')
-  const [themeFilter, setThemeFilter] = useState<'' | 'light' | 'dark'>('')
-  const [previewDark, setPreviewDark] = useState(false)
+  // The site's own colours: which shades of the examples to show (see siteLook.ts). Null until the list has loaded.
+  const [look, setLook] = useState<SiteLook | null>(null)
+  const [shadePick, setShadePick] = useState<'light' | 'dark' | null>(null)
+  const [sort, setSort] = useState<Sort>('default')
+  const [animatedOnly, setAnimatedOnly] = useState(false)
+  const [effectFilter, setEffectFilter] = useState<string[]>([])
   // An item that asks for inputs on insert: its form, filled with the defaults first.
   const [ask, setAsk] = useState<{ card: Card; parameters: TemplateParameter[]; values: Record<string, string> } | null>(null)
 
@@ -192,9 +200,10 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         if (!res.ok) return null
         return res.json()
       })
-      .then((json: { items?: RepoItem[] } | null) => {
+      .then((json: { items?: RepoItem[]; look?: SiteLook | null } | null) => {
         if (cancelled || !json || !Array.isArray(json.items)) return
         setRepoItems(json.items)
+        if (json.look && Array.isArray(json.look.shades) && json.look.shades.length > 0) setLook(json.look)
       })
       .catch((): void => {})
     return () => {
@@ -215,7 +224,8 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
 
   const cards = useMemo(() => {
     const list: Card[] = []
-    for (const preset of TEMPLATE_PRESETS) {
+    // The built-in sketches are only the fallback: once the live library has examples, those replace them.
+    for (const preset of repoItems.length > 0 ? [] : TEMPLATE_PRESETS) {
       list.push({
         key: `starter:${preset.slug}`,
         origin: 'starter',
@@ -253,13 +263,13 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         key: `library:${item.libraryId}:${item.slug}`,
         origin: 'repo',
         name: item.title || item.slug,
-        description: item.libraryLabel,
+        description: item.description || item.libraryLabel,
         kind: asKind(item.kind),
         category: cat,
         categoryLabel: CATEGORY_LABELS[cat] || cat,
         tags: item.tags || [],
         image: item.previewUrl || undefined,
-        meta: { type: item.type || item.kind, industry: item.industry || '', style: item.style || '', theme: item.theme || 'both', imageDark: item.previewDarkUrl || '' },
+        meta: { type: item.type || item.kind, industry: item.industry || '', style: item.style || '', theme: item.theme || 'both', imageDark: item.previewDarkUrl || '', effects: item.effects || [] },
         repo: { libraryId: item.libraryId, slug: item.slug },
         ...(suggestKind && (item.siteKind === suggestKind || (suggestKind === 'loop' && item.type === 'loop')) ? { suggested: true } : {}),
       })
@@ -274,11 +284,15 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
     return cards.filter((card) => {
       if (filter === 'mine' && card.origin !== 'mine') return false
       if (filter === 'suggested' && !card.suggested) return false
-      if (typeFilter && card.meta?.type !== typeFilter) return false
       if (industryFilter && card.meta?.industry !== industryFilter) return false
       if (styleFilter && card.meta?.style !== styleFilter) return false
-      if (themeFilter && !(card.meta ? card.meta.theme === 'both' || card.meta.theme === themeFilter : false)) return false
-      if ((filter === 'page' || filter === 'section') && card.kind !== filter) return false
+      if (animatedOnly && !(card.meta?.effects || []).includes('animated')) return false
+      if (effectFilter.length > 0 && !effectFilter.every((e) => (card.meta?.effects || []).includes(e))) return false
+      if (!['all', 'mine', 'suggested'].includes(filter)) {
+        // A library type pill (sections, pages, full websites, loops, popups). My own examples sit under pages and sections.
+        const type = card.meta?.type ?? card.kind
+        if (type !== filter) return false
+      }
       if (!needle) return true
       return (
         card.name.toLowerCase().includes(needle) ||
@@ -287,16 +301,23 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         card.tags.some((tag) => tag.toLowerCase().includes(needle))
       )
     })
-  }, [cards, filter, query, typeFilter, industryFilter, styleFilter, themeFilter])
+  }, [cards, filter, query, industryFilter, styleFilter, animatedOnly, effectFilter])
 
   // Choices for the library pickers come from the library items only.
   const facets = useMemo(() => {
     const uniq = (values: string[]) => [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }))
     const lib = cards.filter((c) => c.meta)
+    const effectCounts = new Map<string, number>()
+    for (const c of lib) for (const e of c.meta?.effects || []) effectCounts.set(e, (effectCounts.get(e) || 0) + 1)
+    const industries = uniq(lib.map((c) => c.meta?.industry || ''))
+    const styles = uniq(lib.map((c) => c.meta?.style || ''))
     return {
       types: Object.keys(TYPE_LABELS).filter((t) => lib.some((c) => c.meta?.type === t)),
-      industries: uniq(lib.map((c) => c.meta?.industry || '')),
-      styles: uniq(lib.map((c) => c.meta?.style || '')),
+      // A choice that has only one value in the library tells a person nothing, so it is not offered.
+      industries: industries.length > 1 ? industries : [],
+      styles: styles.length > 1 ? styles : [],
+      effects: [...effectCounts.entries()].filter(([name]) => name !== 'animated').sort((a, b) => b[1] - a[1]).map(([name]) => name),
+      hasAnimated: lib.some((c) => (c.meta?.effects || []).includes('animated')),
     }
   }, [cards])
 
@@ -313,7 +334,20 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
   }, [byFilter])
 
   const activeCategory = category === 'all' || categoryChoices.some((c) => c.key === category) ? category : 'all'
-  const visible = activeCategory === 'all' ? byFilter : byFilter.filter((card) => card.category === activeCategory)
+  const inCategory = activeCategory === 'all' ? byFilter : byFilter.filter((card) => card.category === activeCategory)
+  const visible = useMemo(() => {
+    if (sort === 'default') return inCategory
+    const by = (a: Card, b: Card) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+    const list = [...inCategory]
+    if (sort === 'title-asc') list.sort(by)
+    else if (sort === 'title-desc') list.sort((a, b) => by(b, a))
+    else list.sort((a, b) => a.categoryLabel.localeCompare(b.categoryLabel, undefined, { sensitivity: 'base' }) || by(a, b))
+    return list
+  }, [inCategory, sort])
+
+  // The shade of the pictures: the one picked, else the site's own first shade. Both only when the theme has both.
+  const shades = look?.shades ?? []
+  const shade: 'light' | 'dark' = shadePick && shades.includes(shadePick) ? shadePick : (shades[0] ?? 'light')
 
   const pickRepo = useCallback(
     async (card: Card, values?: Record<string, string>) => {
@@ -326,7 +360,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ library: card.repo.libraryId, item: card.repo.slug, prefer: previewDark ? 'dark' : themeFilter || 'light', ...(values ? { values } : {}) }),
+          body: JSON.stringify({ library: card.repo.libraryId, item: card.repo.slug, prefer: shade, ...(values ? { values } : {}) }),
         })
         const json = (await res.json().catch((): null => null)) as { ok?: boolean; error?: string; tree?: unknown; needsValues?: boolean; parameters?: TemplateParameter[] } | null
         if (res.ok && json?.needsValues && Array.isArray(json.parameters) && json.parameters.length > 0) {
@@ -351,7 +385,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         setLoadingKey(null)
       }
     },
-    [loadingKey, onPickTemplate, insertMode, previewDark, themeFilter, t],
+    [loadingKey, onPickTemplate, insertMode, shade, t],
   )
 
   const onPick = (card: Card) => {
@@ -364,16 +398,19 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
   }
 
   const hasSuggested = cards.some((c) => c.suggested)
+  const typeLabel = (type: string): string =>
+    type === 'section' ? t('ve.nav.section') : type === 'page' ? t('label.singular.pages') : type === 'site-template' ? t('ve.tpl.kindSites') : type === 'loop' ? t('ve.tpl.kindLoops') : type === 'popup' ? t('ve.tpl.kindPopups') : TYPE_LABELS[type] || type
+  // One pill per kind of example that exists, in the order the library demo page lists them.
+  const presentTypes = ['section', 'page', 'site-template', 'loop', 'popup'].filter((type) => cards.some((c) => (c.meta?.type ?? c.kind) === type))
   const FILTERS: Array<{ key: Filter; label: string }> = [
-    ...(hasSuggested ? [{ key: 'suggested' as Filter, label: t('ve.lit.fs_suggested') }] : []),
+    ...(hasSuggested ? [{ key: 'suggested', label: t('ve.lit.fs_suggested') }] : []),
     { key: 'all', label: t('ve.lit.fs_all') },
-    { key: 'page', label: t('label.singular.pages') },
-    { key: 'section', label: t('ve.nav.section') },
+    ...presentTypes.map((type) => ({ key: type, label: typeLabel(type) })),
     { key: 'mine', label: t('ve.lit.fs_my_examples') },
   ]
 
   // How many of the folded filters differ from their defaults, shown on the "More filters" line.
-  const activeExtraFilters = [insertMode !== 'here', Boolean(typeFilter), Boolean(industryFilter), Boolean(styleFilter), Boolean(themeFilter), previewDark].filter(Boolean).length
+  const activeExtraFilters = [insertMode !== 'here', Boolean(industryFilter), Boolean(styleFilter), animatedOnly, effectFilter.length > 0, sort !== 'default'].filter(Boolean).length
 
   const emptyMessage = (): string => {
     if (filter === 'mine') {
@@ -410,6 +447,20 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         onChange={(e) => setQuery(e.target.value)}
       />
 
+      {look && shades.length > 0 && (
+        <div className="ve-tpl__look" role="group" aria-label={t('ve.tpl.lookLabel')}>
+          <span className="ve-tpl__look-label">{t('ve.tpl.lookLabel')}</span>
+          {shades.map((s) => (
+            <button key={s} type="button" className={`ve-tpl__filter ve-tpl__look-btn ${shade === s ? 've-tpl__filter--active' : ''}`} aria-pressed={shade === s} onClick={() => setShadePick(s)}>
+              <span className="ve-tpl__look-dots" aria-hidden="true">
+                {look.swatches[s].map((c, i) => <span key={i} style={{ background: c }} />)}
+              </span>
+              {s === 'dark' ? t('profile.themeDark') : t('profile.themeLight')}
+            </button>
+          ))}
+        </div>
+      )}
+
       <select className="ve-tpl__select" aria-label={t('ve.lit.fs_example_category')} value={activeCategory} onChange={(e) => setCategory(e.target.value)}>
         <option value="all">{t('ve.lit.fs_all_categories', { n: byFilter.length })}</option>
         {categoryChoices.map((c) => (
@@ -431,14 +482,15 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
           <option value="replace">{t('ve.lit.fs_insert_replace')}</option>
         </select>
 
-        {facets.types.length + facets.industries.length + facets.styles.length > 0 && (
+        <select className="ve-tpl__select" aria-label={t('se.lit.sort_by')} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          <option value="default">{t('se.lit.sort_by')}: {t('dp.opt.default')}</option>
+          <option value="title-asc">{t('se.lit.title_a_to_z')}</option>
+          <option value="title-desc">{t('ve.tpl.sortTitleDesc')}</option>
+          <option value="category">{t('label.field.category')}</option>
+        </select>
+
+        {(facets.industries.length > 0 || facets.styles.length > 0) && (
           <div className="ve-tpl__facets" role="group" aria-label={t('ve.lit.fs_examples_filters')} style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-            {facets.types.length > 0 && (
-              <select className="ve-tpl__select" aria-label={t('ve.lit.fs_example_type')} value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-                <option value="">{t('ve.lit.fs_any_type')}</option>
-                {facets.types.map((t) => <option key={t} value={t}>{TYPE_LABELS[t]}</option>)}
-              </select>
-            )}
             {facets.industries.length > 0 && (
               <select className="ve-tpl__select" aria-label={t('ve.lit.fs_example_industry')} value={industryFilter} onChange={(e) => setIndustryFilter(e.target.value)}>
                 <option value="">{t('ve.lit.fs_any_industry')}</option>
@@ -451,14 +503,27 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
                 {facets.styles.map((v) => <option key={v} value={v}>{v}</option>)}
               </select>
             )}
-            <select className="ve-tpl__select" aria-label={t('ve.lit.fs_example_light_dark')} value={themeFilter} onChange={(e) => setThemeFilter(e.target.value as '' | 'light' | 'dark')}>
-              <option value="">{t('ve.lit.fs_light_or_dark')}</option>
-              <option value="light">{t('profile.themeLight')}</option>
-              <option value="dark">{t('profile.themeDark')}</option>
-            </select>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
-              <input type="checkbox" checked={previewDark} onChange={(e) => setPreviewDark(e.target.checked)} /> {t('ve.lit.fs_dark_previews')}
-            </label>
+          </div>
+        )}
+
+        {(facets.hasAnimated || facets.effects.length > 0) && (
+          <div className="ve-tpl__effects" role="group" aria-label={t('ve.tpl.effects')}>
+            {facets.hasAnimated && (
+              <button type="button" className={`ve-tpl__filter ${animatedOnly ? 've-tpl__filter--active' : ''}`} aria-pressed={animatedOnly} onClick={() => setAnimatedOnly((v) => !v)}>
+                {t('ve.tpl.animatedOnly')}
+              </button>
+            )}
+            {facets.effects.map((effect) => (
+              <button
+                key={effect}
+                type="button"
+                className={`ve-tpl__filter ${effectFilter.includes(effect) ? 've-tpl__filter--active' : ''}`}
+                aria-pressed={effectFilter.includes(effect)}
+                onClick={() => setEffectFilter((cur) => (cur.includes(effect) ? cur.filter((e) => e !== effect) : [...cur, effect]))}
+              >
+                {effect.replace(/-/g, ' ')}
+              </button>
+            ))}
           </div>
         )}
       </details>
@@ -471,7 +536,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         <div className="ve-tpl__grid">
           {visible.map((card) => {
             const loading = loadingKey === card.key
-            const shownImage = previewDark && card.meta?.imageDark ? card.meta.imageDark : card.image
+            const shownImage = shade === 'dark' && card.meta?.imageDark ? card.meta.imageDark : card.image
             const showImage = shownImage && !brokenImages[card.key]
             return (
               <Tooltip text={card.description} key={card.key} placement="bottom"><div

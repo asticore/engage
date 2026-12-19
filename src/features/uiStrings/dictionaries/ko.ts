@@ -5579,6 +5579,22 @@ const ko: UiDictionary = {
   "ve.lit.sm_text_formatting": "텍스트 서식",
   "ve.lit.sm_link_url": "링크 URL",
   "dp.hover.elsewhere": "호버 배경은 배경에, 호버 테두리와 그림자는 테두리에 있습니다(호버 탭).",
+  "ve.tpl.kindSites": "전체 웹사이트",
+  "ve.tpl.kindLoops": "루프",
+  "ve.tpl.kindPopups": "팝업",
+  "ve.tpl.sortTitleDesc": "제목 Z에서 A순",
+  "ve.tpl.animatedOnly": "애니메이션만",
+  "ve.tpl.effects": "효과",
+  "ve.tpl.lookLabel": "예시 표시 위치",
+  "ve.sec.editWithAi": "AI로 이 섹션 편집",
+  "ve.sec.saveSection": "섹션 저장",
+  "ve.sec.saveSectionTip": "다른 페이지에서 재사용할 수 있도록 이 섹션을 저장합니다.",
+  "ve.sec.nameLabel": "섹션 이름",
+  "ve.sec.namePlaceholder": "예: 여름 프로모션 배너",
+  "ve.sec.nameRequired": "섹션 이름을 입력하세요.",
+  "ve.sec.noPermission": "섹션을 저장할 권한이 없습니다.",
+  "ve.sec.saveFailed": "섹션을 저장할 수 없습니다.",
+  "ve.sec.saved": "저장되었습니다. 블록 탭에서 아무 페이지에나 추가하세요.",
 }
 
 export default ko

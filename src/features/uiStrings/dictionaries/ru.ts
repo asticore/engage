@@ -5579,6 +5579,22 @@ const ru: UiDictionary = {
   "ve.lit.sm_text_formatting": "Форматирование текста",
   "ve.lit.sm_link_url": "URL ссылки",
   "dp.hover.elsewhere": "Фон при наведении находится в разделе «Фон», а рамка и тень при наведении — в разделе «Рамка» (вкладка «Наведение»).",
+  "ve.tpl.kindSites": "Полноценные сайты",
+  "ve.tpl.kindLoops": "Циклы",
+  "ve.tpl.kindPopups": "Всплывающие окна",
+  "ve.tpl.sortTitleDesc": "Заголовок от Z до A",
+  "ve.tpl.animatedOnly": "Только анимированные",
+  "ve.tpl.effects": "Эффекты",
+  "ve.tpl.lookLabel": "Показать примеры в",
+  "ve.sec.editWithAi": "Изменить этот раздел с помощью ИИ",
+  "ve.sec.saveSection": "Сохранить раздел",
+  "ve.sec.saveSectionTip": "Сохраните этот раздел, чтобы использовать его на других страницах.",
+  "ve.sec.nameLabel": "Название раздела",
+  "ve.sec.namePlaceholder": "Например, баннер летнего предложения",
+  "ve.sec.nameRequired": "Укажите название раздела.",
+  "ve.sec.noPermission": "У вас нет прав на сохранение разделов.",
+  "ve.sec.saveFailed": "Не удалось сохранить раздел.",
+  "ve.sec.saved": "Сохранено. Добавьте его на любую страницу со вкладки Блоки.",
 }
 
 export default ru

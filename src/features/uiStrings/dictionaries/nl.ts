@@ -5579,6 +5579,22 @@ const nl: UiDictionary = {
   "ve.lit.sm_text_formatting": "Tekstopmaak",
   "ve.lit.sm_link_url": "Link-URL",
   "dp.hover.elsewhere": "De hover-achtergrond staat onder Achtergrond, en hover-rand en -schaduw onder Rand (tab Hover).",
+  "ve.tpl.kindSites": "Volledige websites",
+  "ve.tpl.kindLoops": "Loops",
+  "ve.tpl.kindPopups": "Pop-ups",
+  "ve.tpl.sortTitleDesc": "Titel van Z naar A",
+  "ve.tpl.animatedOnly": "Alleen geanimeerd",
+  "ve.tpl.effects": "Effecten",
+  "ve.tpl.lookLabel": "Voorbeelden tonen in",
+  "ve.sec.editWithAi": "Deze sectie bewerken met AI",
+  "ve.sec.saveSection": "Sectie opslaan",
+  "ve.sec.saveSectionTip": "Sla deze sectie op om hem op andere pagina's opnieuw te gebruiken.",
+  "ve.sec.nameLabel": "Sectienaam",
+  "ve.sec.namePlaceholder": "Bijvoorbeeld: Banner zomeraanbieding",
+  "ve.sec.nameRequired": "Geef de sectie een naam.",
+  "ve.sec.noPermission": "Je hebt geen toestemming om secties op te slaan.",
+  "ve.sec.saveFailed": "De sectie kon niet worden opgeslagen.",
+  "ve.sec.saved": "Opgeslagen. Voeg hem via het tabblad Blokken aan elke pagina toe.",
 }
 
 export default nl

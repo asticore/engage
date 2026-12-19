@@ -1,6 +1,7 @@
 'use client'
 import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
 import { ElementIcon } from './elementIcons'
+import { SaveSectionDialog } from './SaveSectionDialog'
 
 import type { UiStringKey } from '@/features/uiStrings'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
@@ -75,6 +76,7 @@ export const FieldPanel: React.FC<{
   const blocked = Boolean(lockUi?.lock?.blocked)
   const fieldDisabled = (name: string) => blocked && (lockUi?.lock?.mode === 'full' || !lockUi?.lock?.editableProps.includes(name))
   const [tab, setTab] = useState<PanelTab>('content')
+  const [saveSectionOpen, setSaveSectionOpen] = useState(false)
 
   const setField = (name: string, value: unknown) => onChange({ ...data, [name]: value })
   const isSection = blockDef.slug === 'section'
@@ -113,6 +115,22 @@ export const FieldPanel: React.FC<{
           &#10005;
         </button>
       </div>
+
+      {isSection && (
+        <div className="ve-section-actions">
+          {onAiEdit && (
+            <button type="button" className="ve-section-actions__ai" onClick={onAiEdit} disabled={blocked}>
+              <span aria-hidden="true">&#10024;</span> {t('ve.sec.editWithAi')}
+            </button>
+          )}
+          <Tooltip text={t('ve.sec.saveSectionTip')} placement="bottom">
+            <button type="button" className="ve-btn ve-section-actions__save" onClick={() => setSaveSectionOpen(true)}>
+              {t('ve.sec.saveSection')}
+            </button>
+          </Tooltip>
+        </div>
+      )}
+      {saveSectionOpen && <SaveSectionDialog section={data as unknown as import('@/lib/sectionTree').SectionNode} onClose={() => setSaveSectionOpen(false)} />}
 
       {onConvertLegacy && canConvertLegacy(blockDef.slug) && (
         <div className="ve-panel__hint" style={{ padding: '0.75rem 1rem', display: 'grid', gap: '0.5rem' }}>
@@ -211,7 +229,7 @@ export const FieldPanel: React.FC<{
         <button type="button" className="ve-btn ve-btn--ghost" onClick={onDuplicate} disabled={blocked}>
           {t('common.duplicate')}
         </button>
-        {onAiEdit && (
+        {onAiEdit && !isSection && (
           <button type="button" className="ve-btn ve-btn--ghost" onClick={onAiEdit} disabled={blocked}>
             {t('cv.lit.ai_edit')}
           </button>

@@ -5469,6 +5469,22 @@ const bn: UiDictionary = {
   "ve.lit.sm_text_formatting": "টেক্সট ফরম্যাটিং",
   "ve.lit.sm_link_url": "লিংকের URL",
   "dp.hover.elsewhere": "হোভার ব্যাকগ্রাউন্ড ব্যাকগ্রাউন্ডে আছে, আর হোভার বর্ডার ও শ্যাডো বর্ডারে আছে (হোভার ট্যাব)।",
+  "ve.tpl.kindSites": "সম্পূর্ণ ওয়েবসাইট",
+  "ve.tpl.kindLoops": "লুপ",
+  "ve.tpl.kindPopups": "পপআপ",
+  "ve.tpl.sortTitleDesc": "শিরোনাম Z থেকে A",
+  "ve.tpl.animatedOnly": "শুধু অ্যানিমেটেড",
+  "ve.tpl.effects": "ইফেক্ট",
+  "ve.tpl.lookLabel": "উদাহরণ দেখান",
+  "ve.sec.editWithAi": "এআই দিয়ে এই সেকশন সম্পাদনা করুন",
+  "ve.sec.saveSection": "সেকশন সংরক্ষণ করুন",
+  "ve.sec.saveSectionTip": "অন্য পৃষ্ঠায় ব্যবহারের জন্য এই সেকশনটি সংরক্ষণ করুন।",
+  "ve.sec.nameLabel": "সেকশনের নাম",
+  "ve.sec.namePlaceholder": "উদাহরণস্বরূপ, গ্রীষ্মকালীন অফার ব্যানার",
+  "ve.sec.nameRequired": "সেকশনের একটি নাম দিন।",
+  "ve.sec.noPermission": "সেকশন সংরক্ষণের অনুমতি আপনার নেই।",
+  "ve.sec.saveFailed": "সেকশনটি সংরক্ষণ করা যায়নি।",
+  "ve.sec.saved": "সংরক্ষিত হয়েছে। ব্লকস ট্যাব থেকে যেকোনো পৃষ্ঠায় যোগ করুন।",
 }
 
 export default bn

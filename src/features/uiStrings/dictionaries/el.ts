@@ -5469,6 +5469,22 @@ const el: UiDictionary = {
   "ve.lit.sm_text_formatting": "Μορφοποίηση κειμένου",
   "ve.lit.sm_link_url": "URL συνδέσμου",
   "dp.hover.elsewhere": "Το φόντο κατά την αιώρηση βρίσκεται στο Φόντο, ενώ το περίγραμμα και η σκιά στο Περίγραμμα (καρτέλα Αιώρηση).",
+  "ve.tpl.kindSites": "Πλήρεις ιστότοποι",
+  "ve.tpl.kindLoops": "Επαναλήψεις",
+  "ve.tpl.kindPopups": "Αναδυόμενα παράθυρα",
+  "ve.tpl.sortTitleDesc": "Τίτλος από Z έως A",
+  "ve.tpl.animatedOnly": "Μόνο κινούμενα",
+  "ve.tpl.effects": "Εφέ",
+  "ve.tpl.lookLabel": "Εμφάνιση παραδειγμάτων σε",
+  "ve.sec.editWithAi": "Επεξεργασία αυτής της ενότητας με AI",
+  "ve.sec.saveSection": "Αποθήκευση ενότητας",
+  "ve.sec.saveSectionTip": "Αποθηκεύστε αυτή την ενότητα για επαναχρησιμοποίηση σε άλλες σελίδες.",
+  "ve.sec.nameLabel": "Όνομα ενότητας",
+  "ve.sec.namePlaceholder": "Για παράδειγμα, Banner καλοκαιρινής προσφοράς",
+  "ve.sec.nameRequired": "Δώστε όνομα στην ενότητα.",
+  "ve.sec.noPermission": "Δεν έχετε άδεια αποθήκευσης ενοτήτων.",
+  "ve.sec.saveFailed": "Η ενότητα δεν μπόρεσε να αποθηκευτεί.",
+  "ve.sec.saved": "Αποθηκεύτηκε. Προσθέστε την σε οποιαδήποτε σελίδα από την καρτέλα Μπλοκ.",
 }
 
 export default el

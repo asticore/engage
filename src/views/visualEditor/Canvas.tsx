@@ -182,7 +182,7 @@ const CanvasNode: React.FC<{
             title: translateMark?.source ? `Source: ${translateMark.source}` : undefined,
           }
         : {})}
-      className={`ve-node ${isSelected ? 've-node--selected' : ''} ${lock ? 've-node--locked' : ''} ${hasMinHeight ? 've-node--minh' : ''} ${blockFxClasses(design)} ve-node--depth-${Math.min(depth, 3)} ${depth === 0 && index === 0 ? 've-node--first' : ''}`}
+      className={`ve-node ${node.blockType === 'section' ? 've-node--section' : ''} ${isSelected ? 've-node--selected' : ''} ${lock ? 've-node--locked' : ''} ${hasMinHeight ? 've-node--minh' : ''} ${blockFxClasses(design)} ve-node--depth-${Math.min(depth, 3)} ${depth === 0 && index === 0 ? 've-node--first' : ''}`}
       style={wrapperStyle}
       onClick={(event) => {
         // Stop the click bubbling to an ancestor section, so clicking a nested

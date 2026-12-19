@@ -5469,6 +5469,22 @@ const fa: UiDictionary = {
   "ve.lit.sm_text_formatting": "قالب‌بندی متن",
   "ve.lit.sm_link_url": "نشانی پیوند",
   "dp.hover.elsewhere": "پس‌زمینه هاور در بخش پس‌زمینه است و حاشیه و سایه هاور در بخش حاشیه (زبانه هاور).",
+  "ve.tpl.kindSites": "وب‌سایت‌های کامل",
+  "ve.tpl.kindLoops": "حلقه‌ها",
+  "ve.tpl.kindPopups": "پنجره‌های بازشو",
+  "ve.tpl.sortTitleDesc": "عنوان از Z تا A",
+  "ve.tpl.animatedOnly": "فقط متحرک‌ها",
+  "ve.tpl.effects": "جلوه‌ها",
+  "ve.tpl.lookLabel": "نمایش نمونه‌ها در",
+  "ve.sec.editWithAi": "ویرایش این بخش با هوش مصنوعی",
+  "ve.sec.saveSection": "ذخیره بخش",
+  "ve.sec.saveSectionTip": "این بخش را برای استفاده دوباره در صفحات دیگر ذخیره کنید.",
+  "ve.sec.nameLabel": "نام بخش",
+  "ve.sec.namePlaceholder": "مثلاً بنر پیشنهاد تابستانی",
+  "ve.sec.nameRequired": "یک نام برای بخش وارد کنید.",
+  "ve.sec.noPermission": "شما اجازه ذخیره بخش‌ها را ندارید.",
+  "ve.sec.saveFailed": "بخش ذخیره نشد.",
+  "ve.sec.saved": "ذخیره شد. از برگه بلوک‌ها آن را به هر صفحه‌ای اضافه کنید.",
 }
 
 export default fa

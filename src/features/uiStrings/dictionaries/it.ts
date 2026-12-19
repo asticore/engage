@@ -5579,6 +5579,22 @@ const it: UiDictionary = {
   "ve.lit.sm_text_formatting": "Formattazione testo",
   "ve.lit.sm_link_url": "URL del collegamento",
   "dp.hover.elsewhere": "Lo sfondo al passaggio del mouse è in Sfondo, bordo e ombra al passaggio del mouse sono in Bordo (scheda Hover).",
+  "ve.tpl.kindSites": "Siti web completi",
+  "ve.tpl.kindLoops": "Loop",
+  "ve.tpl.kindPopups": "Popup",
+  "ve.tpl.sortTitleDesc": "Titolo da Z ad A",
+  "ve.tpl.animatedOnly": "Solo animati",
+  "ve.tpl.effects": "Effetti",
+  "ve.tpl.lookLabel": "Mostra esempi in",
+  "ve.sec.editWithAi": "Modifica questa sezione con l'IA",
+  "ve.sec.saveSection": "Salva sezione",
+  "ve.sec.saveSectionTip": "Salva questa sezione per riutilizzarla in altre pagine.",
+  "ve.sec.nameLabel": "Nome sezione",
+  "ve.sec.namePlaceholder": "Ad esempio, Banner offerta estiva",
+  "ve.sec.nameRequired": "Assegna un nome alla sezione.",
+  "ve.sec.noPermission": "Non hai l'autorizzazione per salvare le sezioni.",
+  "ve.sec.saveFailed": "Impossibile salvare la sezione.",
+  "ve.sec.saved": "Salvata. Aggiungila a qualsiasi pagina dalla scheda Blocchi.",
 }
 
 export default it

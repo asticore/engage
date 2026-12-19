@@ -5469,6 +5469,22 @@ const hu: UiDictionary = {
   "ve.lit.sm_text_formatting": "Szövegformázás",
   "ve.lit.sm_link_url": "Hivatkozás URL-je",
   "dp.hover.elsewhere": "A rámutatási háttér a Háttér csoportban, a rámutatási keret és árnyék a Keret csoportban van (Rámutatás lap).",
+  "ve.tpl.kindSites": "Teljes weboldalak",
+  "ve.tpl.kindLoops": "Ciklusok",
+  "ve.tpl.kindPopups": "Felugró ablakok",
+  "ve.tpl.sortTitleDesc": "Cím Z-től A-ig",
+  "ve.tpl.animatedOnly": "Csak animált",
+  "ve.tpl.effects": "Effektek",
+  "ve.tpl.lookLabel": "Példák megjelenítése itt:",
+  "ve.sec.editWithAi": "Szakasz szerkesztése MI-vel",
+  "ve.sec.saveSection": "Szakasz mentése",
+  "ve.sec.saveSectionTip": "Mentse el ezt a szakaszt, hogy más oldalakon is felhasználhassa.",
+  "ve.sec.nameLabel": "Szakasz neve",
+  "ve.sec.namePlaceholder": "Például Nyári ajánlat banner",
+  "ve.sec.nameRequired": "Adjon nevet a szakasznak.",
+  "ve.sec.noPermission": "Nincs jogosultsága szakaszok mentéséhez.",
+  "ve.sec.saveFailed": "A szakaszt nem sikerült menteni.",
+  "ve.sec.saved": "Mentve. Adja hozzá bármelyik oldalhoz a Blokkok fülről.",
 }
 
 export default hu

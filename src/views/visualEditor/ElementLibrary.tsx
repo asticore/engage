@@ -12,7 +12,7 @@ import { globalCards, globalNode, type GlobalCard } from './libraryGlobals'
 import { examplePresetCards, examplePresetNode, filterExamplePresetCards } from './libraryExamplePresets'
 import { commercePresetCards, commercePresetNode, filterCommercePresetCards } from './libraryCommercePresets'
 import { createFormFromPreset, filterFormPresetCards, formPresetCards } from './libraryFormPresets'
-import { TemplateBrowser, type TemplateInsertMode } from './TemplateBrowser'
+import { TEMPLATES_CHANGED_EVENT, TemplateBrowser, type TemplateInsertMode } from './TemplateBrowser'
 import { createStorageStore, useStoredString } from '@/lib/clientStore'
 import { FAVS_KEY, RECENTS_KEY, pushRecent, sanitiseList, toggleFavourite } from './libraryRecents'
 import './navLibraryPresets.css'
@@ -151,6 +151,13 @@ export const ElementLibrary: React.FC<{
   }
 
   const [globals, setGlobals] = useState<GlobalCard[]>([])
+  // A section saved from the panel (SaveSectionDialog) shows up here without reloading the editor.
+  const [globalsTick, setGlobalsTick] = useState(0)
+  useEffect(() => {
+    const onSaved = () => setGlobalsTick((n) => n + 1)
+    window.addEventListener(TEMPLATES_CHANGED_EVENT, onSaved)
+    return () => window.removeEventListener(TEMPLATES_CHANGED_EVENT, onSaved)
+  }, [])
   useEffect(() => {
     if (formMode) return
     let cancelled = false
@@ -163,7 +170,7 @@ export const ElementLibrary: React.FC<{
     return () => {
       cancelled = true
     }
-  }, [formMode])
+  }, [formMode, globalsTick])
   const globalMatches = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return globals.filter((g) => !needle || g.name.toLowerCase().includes(needle) || g.description.toLowerCase().includes(needle) || 'global'.includes(needle))

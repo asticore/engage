@@ -5578,6 +5578,22 @@ const zhHans: UiDictionary = {
   "ve.lit.sm_text_formatting": "文本格式",
   "ve.lit.sm_link_url": "链接 URL",
   "dp.hover.elsewhere": "悬停背景在“背景”中，悬停边框和阴影在“边框”中（悬停选项卡）。",
+  "ve.tpl.kindSites": "完整网站",
+  "ve.tpl.kindLoops": "循环",
+  "ve.tpl.kindPopups": "弹出窗口",
+  "ve.tpl.sortTitleDesc": "标题从 Z 到 A",
+  "ve.tpl.animatedOnly": "仅动画",
+  "ve.tpl.effects": "效果",
+  "ve.tpl.lookLabel": "示例显示位置",
+  "ve.sec.editWithAi": "用 AI 编辑此板块",
+  "ve.sec.saveSection": "保存板块",
+  "ve.sec.saveSectionTip": "保存此板块，以便在其他页面重复使用。",
+  "ve.sec.nameLabel": "板块名称",
+  "ve.sec.namePlaceholder": "例如：夏季优惠横幅",
+  "ve.sec.nameRequired": "请为板块命名。",
+  "ve.sec.noPermission": "您没有保存板块的权限。",
+  "ve.sec.saveFailed": "无法保存板块。",
+  "ve.sec.saved": "已保存。可从区块选项卡添加到任意页面。",
 }
 
 export default zhHans

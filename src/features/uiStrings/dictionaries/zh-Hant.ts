@@ -5469,6 +5469,22 @@ const zhHant: UiDictionary = {
   "ve.lit.sm_text_formatting": "文字格式",
   "ve.lit.sm_link_url": "連結 URL",
   "dp.hover.elsewhere": "懸停背景在「背景」中，懸停邊框與陰影在「邊框」中（懸停分頁）。",
+  "ve.tpl.kindSites": "完整網站",
+  "ve.tpl.kindLoops": "迴圈",
+  "ve.tpl.kindPopups": "彈出視窗",
+  "ve.tpl.sortTitleDesc": "標題從 Z 到 A",
+  "ve.tpl.animatedOnly": "僅動畫",
+  "ve.tpl.effects": "效果",
+  "ve.tpl.lookLabel": "範例顯示於",
+  "ve.sec.editWithAi": "使用 AI 編輯此區段",
+  "ve.sec.saveSection": "儲存區段",
+  "ve.sec.saveSectionTip": "儲存此區段，以便在其他頁面重複使用。",
+  "ve.sec.nameLabel": "區段名稱",
+  "ve.sec.namePlaceholder": "例如：夏季優惠橫幅",
+  "ve.sec.nameRequired": "請為區段命名。",
+  "ve.sec.noPermission": "您沒有儲存區段的權限。",
+  "ve.sec.saveFailed": "無法儲存區段。",
+  "ve.sec.saved": "已儲存。可從區塊頁籤新增到任何頁面。",
 }
 
 export default zhHant

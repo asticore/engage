@@ -5469,6 +5469,22 @@ const tr: UiDictionary = {
   "ve.lit.sm_text_formatting": "Metin biçimlendirme",
   "ve.lit.sm_link_url": "Bağlantı URL'si",
   "dp.hover.elsewhere": "Üzerine gelince arka plan Arka plan bölümünde, kenarlık ve gölge ise Kenarlık bölümünde (Üzerine gelince sekmesi).",
+  "ve.tpl.kindSites": "Tam web siteleri",
+  "ve.tpl.kindLoops": "Döngüler",
+  "ve.tpl.kindPopups": "Açılır pencereler",
+  "ve.tpl.sortTitleDesc": "Başlık Z'den A'ya",
+  "ve.tpl.animatedOnly": "Yalnızca animasyonlu",
+  "ve.tpl.effects": "Efektler",
+  "ve.tpl.lookLabel": "Örnekleri şurada göster:",
+  "ve.sec.editWithAi": "Bu bölümü yapay zekayla düzenle",
+  "ve.sec.saveSection": "Bölümü kaydet",
+  "ve.sec.saveSectionTip": "Bu bölümü diğer sayfalarda yeniden kullanmak için kaydedin.",
+  "ve.sec.nameLabel": "Bölüm adı",
+  "ve.sec.namePlaceholder": "Örneğin, Yaz teklifi afişi",
+  "ve.sec.nameRequired": "Bölüme bir ad verin.",
+  "ve.sec.noPermission": "Bölümleri kaydetme izniniz yok.",
+  "ve.sec.saveFailed": "Bölüm kaydedilemedi.",
+  "ve.sec.saved": "Kaydedildi. Bloklar sekmesinden istediğiniz sayfaya ekleyin.",
 }
 
 export default tr

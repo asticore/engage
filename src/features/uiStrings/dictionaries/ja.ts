@@ -5579,6 +5579,22 @@ const ja: UiDictionary = {
   "ve.lit.sm_text_formatting": "テキストの書式",
   "ve.lit.sm_link_url": "リンクの URL",
   "dp.hover.elsewhere": "ホバー時の背景は「背景」、ホバー時の枠線と影は「枠線」にあります（ホバータブ）。",
+  "ve.tpl.kindSites": "完全なWebサイト",
+  "ve.tpl.kindLoops": "ループ",
+  "ve.tpl.kindPopups": "ポップアップ",
+  "ve.tpl.sortTitleDesc": "タイトル Z から A",
+  "ve.tpl.animatedOnly": "アニメーションのみ",
+  "ve.tpl.effects": "エフェクト",
+  "ve.tpl.lookLabel": "サンプルの表示先",
+  "ve.sec.editWithAi": "このセクションをAIで編集",
+  "ve.sec.saveSection": "セクションを保存",
+  "ve.sec.saveSectionTip": "このセクションを保存して、他のページで再利用できます。",
+  "ve.sec.nameLabel": "セクション名",
+  "ve.sec.namePlaceholder": "例: 夏のキャンペーンバナー",
+  "ve.sec.nameRequired": "セクションの名前を入力してください。",
+  "ve.sec.noPermission": "セクションを保存する権限がありません。",
+  "ve.sec.saveFailed": "セクションを保存できませんでした。",
+  "ve.sec.saved": "保存しました。「ブロック」タブから任意のページに追加できます。",
 }
 
 export default ja
