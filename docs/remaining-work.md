@@ -244,7 +244,7 @@ Deep review of the whole platform with the visual builder first, for function an
 - [x] 62zo (live check 3) Media and relationship pickers showed developer text ("Search-select picker (first 100 docs, client-filtered)"), the chosen item as "Selected: 1", ids in every result, and an always-open result list. Done: chosen items as chips with name and thumbnail and a labelled remove button; results open only while the search box is in use; a note only when the list is cut at 100.
 - [x] 62zp (live check 3) Auto-made field labels ("Fallback To Default", "Machine Enabled", "Active Locales", "Default Og Image", "Title Template"). Done: plain labels on the Languages and SEO default fields.
 - [x] 62zq (live check 3) The Navigator's hidden and locked badges used cut emoji (a wrong glyph showed). Done: SVG icons with labels. A remote undo that puts the page back to its saved state no longer leaves "Unsaved changes" in the other tab.
-- [ ] 62zr (live check 3) Builder element tiles still use emoji icons (Section, Divider, Timeline). Recommend: SVG set to match the dock and Navigator.
+- [x] 62zr (live check 3) Builder element tiles still use emoji icons (Section, Divider, Timeline). Recommend: SVG set to match the dock and Navigator. Done: `elementIcons.tsx` SVG set for library tiles, quick insert and the field panel header; unmatched elements fall back to a category icon.
 
 ### Task 60 leftovers: theme builder
 - [ ] Email brand and Email design colours still hold their own colours; make them read the theme colours by default with an override (the portal colours already stop applying once Theming is saved).

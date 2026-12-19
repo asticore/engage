@@ -1,5 +1,6 @@
 'use client'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { ElementIcon } from './elementIcons'
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
@@ -210,7 +211,7 @@ export const ElementLibrary: React.FC<{
                         }}
                         aria-label={`${block.label}: ${block.description}`}
                       >
-                        <span className="ve-library__card-icon">{block.icon}</span>
+                        <span className="ve-library__card-icon"><ElementIcon slug={block.slug} category={block.category} /></span>
                         <span className="ve-library__card-label">{block.label}</span>
                         {density === 'list' && <span className="ve-library__card-desc">{block.description}</span>}
                         <button
@@ -345,7 +346,7 @@ export const ElementLibrary: React.FC<{
                       }}
                       aria-label={g.name}
                     >
-                      <span className="ve-library__card-icon">{String.fromCodePoint(0x1f310)}</span>
+                      <span className="ve-library__card-icon"><ElementIcon name="globe" /></span>
                       <span className="ve-library__card-label">{g.name}</span>
                       {density === 'list' && g.description && <span className="ve-library__card-desc">{g.description}</span>}
                     </div></Tooltip>
@@ -402,7 +403,7 @@ export const ElementLibrary: React.FC<{
                         }}
                         aria-label={f.label}
                       >
-                        <span className="ve-library__card-icon">{String.fromCodePoint(0x1f4dd)}</span>
+                        <span className="ve-library__card-icon"><ElementIcon name="form" /></span>
                         <span className="ve-library__card-label">{f.label}</span>
                         {density === 'list' && <span className="ve-library__card-desc">{f.description}</span>}
                       </div></Tooltip>
@@ -429,7 +430,7 @@ export const ElementLibrary: React.FC<{
                       }}
                       aria-label={c.label}
                     >
-                      <span className="ve-library__card-icon">{String.fromCodePoint(0x1f6d2)}</span>
+                      <span className="ve-library__card-icon"><ElementIcon name="cart" /></span>
                       <span className="ve-library__card-label">{c.label}</span>
                       {density === 'list' && <span className="ve-library__card-desc">{c.description}</span>}
                     </div></Tooltip>
@@ -455,7 +456,7 @@ export const ElementLibrary: React.FC<{
                       }}
                       aria-label={c.label}
                     >
-                      <span className="ve-library__card-icon">{String.fromCodePoint(0x1f9e9)}</span>
+                      <span className="ve-library__card-icon"><ElementIcon name="puzzle" /></span>
                       <span className="ve-library__card-label">{c.label}</span>
                       {density === 'list' && <span className="ve-library__card-desc">{c.description}</span>}
                     </div></Tooltip>
