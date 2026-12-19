@@ -623,6 +623,34 @@ button {
   padding: var(--gutter-h);
 }
 
+/* Page-load style bar across the top while signing in: fills fast, then slows near the end, and stays until the dashboard replaces the page. */
+.admin-login__progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 1000;
+  overflow: hidden;
+  background: rgba(79, 70, 229, 0.15);
+}
+.admin-login__progress::before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #4f46e5;
+  transform-origin: left center;
+  animation: admin-login-progress 12s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+@keyframes admin-login-progress {
+  from { transform: scaleX(0.02); }
+  to { transform: scaleX(0.94); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-login__progress::before { animation: none; transform: scaleX(0.6); }
+}
+
 .admin-login__card {
   background: var(--ac-surface);
   border: 1px solid var(--theme-elevation-150);
