@@ -5062,6 +5062,7 @@ const ms: UiDictionary = {
   "select.noneSelected": "Belum ada yang dipilih",
   "select.filterOptions": "Taip untuk menapis senarai",
   "select.selectedCount": "{count} dipilih",
+  "formUsage.duplicateName": "Nama sama dengan borang lain",
 }
 
 export default ms

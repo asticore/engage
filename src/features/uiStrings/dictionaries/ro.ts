@@ -5062,6 +5062,7 @@ const ro: UiDictionary = {
   "select.noneSelected": "Nimic ales încă",
   "select.filterOptions": "Tastați pentru a filtra lista",
   "select.selectedCount": "{count} alese",
+  "formUsage.duplicateName": "Același nume ca alt formular",
 }
 
 export default ro

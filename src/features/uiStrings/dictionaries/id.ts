@@ -5062,6 +5062,7 @@ const id: UiDictionary = {
   "select.noneSelected": "Belum ada yang dipilih",
   "select.filterOptions": "Ketik untuk menyaring daftar",
   "select.selectedCount": "{count} dipilih",
+  "formUsage.duplicateName": "Nama sama dengan formulir lain",
 }
 
 export default id

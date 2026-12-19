@@ -5062,6 +5062,7 @@ const th: UiDictionary = {
   "select.noneSelected": "ยังไม่ได้เลือก",
   "select.filterOptions": "พิมพ์เพื่อกรองรายการ",
   "select.selectedCount": "เลือกแล้ว {count} รายการ",
+  "formUsage.duplicateName": "ชื่อซ้ำกับแบบฟอร์มอื่น",
 }
 
 export default th

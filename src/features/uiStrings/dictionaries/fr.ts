@@ -5172,6 +5172,7 @@ const fr: UiDictionary = {
   "select.noneSelected": "Rien de choisi pour l'instant",
   "select.filterOptions": "Tapez pour filtrer la liste",
   "select.selectedCount": "{count} choisi(s)",
+  "formUsage.duplicateName": "Même nom qu'un autre formulaire",
 }
 
 export default fr

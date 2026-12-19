@@ -5062,6 +5062,7 @@ const fi: UiDictionary = {
   "select.noneSelected": "Mitään ei ole vielä valittu",
   "select.filterOptions": "Suodata luetteloa kirjoittamalla",
   "select.selectedCount": "{count} valittu",
+  "formUsage.duplicateName": "Sama nimi kuin toisella lomakkeella",
 }
 
 export default fi

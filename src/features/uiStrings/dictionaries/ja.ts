@@ -5172,6 +5172,7 @@ const ja: UiDictionary = {
   "select.noneSelected": "まだ何も選択されていません",
   "select.filterOptions": "入力してリストを絞り込み",
   "select.selectedCount": "{count} 件選択中",
+  "formUsage.duplicateName": "別のフォームと同じ名前",
 }
 
 export default ja

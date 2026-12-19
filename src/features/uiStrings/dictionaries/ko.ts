@@ -5172,6 +5172,7 @@ const ko: UiDictionary = {
   "select.noneSelected": "아직 선택한 항목이 없습니다",
   "select.filterOptions": "입력하여 목록 필터링",
   "select.selectedCount": "{count}개 선택됨",
+  "formUsage.duplicateName": "다른 양식과 같은 이름",
 }
 
 export default ko

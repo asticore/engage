@@ -5172,6 +5172,7 @@ const it: UiDictionary = {
   "select.noneSelected": "Ancora nessuna scelta",
   "select.filterOptions": "Digita per filtrare l'elenco",
   "select.selectedCount": "{count} scelti",
+  "formUsage.duplicateName": "Stesso nome di un altro modulo",
 }
 
 export default it

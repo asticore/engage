@@ -33,19 +33,26 @@ export function TranslationBar({
     <div className="ve-translation-bar" role="group" aria-label={t('ve.lang.group')}>
       <label className="ve-translation-bar__label">
         <span className="ve-translation-bar__sr">{t('ve.lang.editing')}</span>
-        <select
-          className="ve-translation-bar__select"
-          value={selected}
-          onChange={(event) => onSelect(event.target.value)}
-          data-testid="visual-editor-language"
-        >
-          <option value={defaultLocale}>{t('ve.lang.defaultOption', { label: defaultLabel })}</option>
-          {targets.map((locale) => (
-            <option key={locale.code} value={locale.code}>
-              {locale.label}
-            </option>
-          ))}
-        </select>
+        {/* The closed control shows the short code (EN-AU) so it never cuts off; the open list shows full names. */}
+        <span className="ve-translation-bar__pick">
+          <span className="ve-translation-bar__code" aria-hidden="true">
+            {selected.toUpperCase()}
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </span>
+          <select
+            className="ve-translation-bar__select"
+            value={selected}
+            onChange={(event) => onSelect(event.target.value)}
+            data-testid="visual-editor-language"
+          >
+            <option value={defaultLocale}>{t('ve.lang.defaultOption', { label: defaultLabel })}</option>
+            {targets.map((locale) => (
+              <option key={locale.code} value={locale.code}>
+                {locale.label}
+              </option>
+            ))}
+          </select>
+        </span>
       </label>
       {progress.map((chip) => (
         <Tooltip text={t('ve.lang.chipTitle', { label: chip.label, approved: chip.approved, total: chip.total })} key={chip.code}><button
@@ -65,6 +72,10 @@ export function TranslationBar({
 }
 
 export const TRANSLATION_BAR_CSS = `
+.ve-translation-bar__pick { position: relative; display: inline-flex; align-items: center; }
+.ve-translation-bar__code { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--theme-elevation-200, #d4d4d8); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; pointer-events: none; }
+.ve-translation-bar__pick .ve-translation-bar__select { position: absolute; inset: 0; width: 100%; max-width: none; opacity: 0; cursor: pointer; }
+.ve-translation-bar__pick:focus-within .ve-translation-bar__code { outline: 2px solid currentColor; outline-offset: 2px; }
 .ve-translation-bar { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; }
 .ve-translation-bar__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .ve-translation-bar__select { font: inherit; font-size: 13px; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--theme-elevation-200, #d4d4d8); background: var(--theme-bg, #fff); color: inherit; }

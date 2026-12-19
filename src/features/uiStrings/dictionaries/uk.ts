@@ -5062,6 +5062,7 @@ const uk: UiDictionary = {
   "select.noneSelected": "Ще нічого не вибрано",
   "select.filterOptions": "Введіть текст, щоб відфільтрувати список",
   "select.selectedCount": "Вибрано: {count}",
+  "formUsage.duplicateName": "Така сама назва, як в іншої форми",
 }
 
 export default uk

@@ -5062,6 +5062,7 @@ const hu: UiDictionary = {
   "select.noneSelected": "Még nincs kiválasztva semmi",
   "select.filterOptions": "Gépeljen a lista szűréséhez",
   "select.selectedCount": "{count} kiválasztva",
+  "formUsage.duplicateName": "Ugyanaz a neve, mint egy másik űrlapnak",
 }
 
 export default hu

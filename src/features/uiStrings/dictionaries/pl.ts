@@ -5062,6 +5062,7 @@ const pl: UiDictionary = {
   "select.noneSelected": "Jeszcze nic nie wybrano",
   "select.filterOptions": "Pisz, aby filtrować listę",
   "select.selectedCount": "Wybrano: {count}",
+  "formUsage.duplicateName": "Taka sama nazwa jak inny formularz",
 }
 
 export default pl

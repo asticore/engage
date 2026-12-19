@@ -5068,6 +5068,7 @@ const he: UiDictionary = {
   "select.noneSelected": "עדיין לא נבחר דבר",
   "select.filterOptions": "הקלידו כדי לסנן את הרשימה",
   "select.selectedCount": "{count} נבחרו",
+  "formUsage.duplicateName": "אותו שם כמו טופס אחר",
 }
 
 export default he

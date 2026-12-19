@@ -51,8 +51,8 @@
 }
 
 .ve-topbar__actions > .ve-translation-bar {
-  flex: 0 1 auto;
-  min-width: 96px;
+  flex: 0 0 auto;
+  min-width: 0;
   margin-right: 0;
 }
 
@@ -60,6 +60,10 @@
   display: block;
   flex: 1 1 auto;
   min-width: 0;
+}
+
+.ve-topbar .ve-translation-bar__code {
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .ve-topbar .ve-translation-bar__select {
