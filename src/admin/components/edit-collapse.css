@@ -190,6 +190,14 @@
   margin-top: 16px;
 }
 
+/* The first card sits at the top of the form box: no divider line or gap above it (no empty strip). */
+.collection-edit__form > .ec-card:first-child,
+.global-edit__form > .ec-card:first-child {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
 .ec-card__toggle {
   padding: 4px 0;
   font-size: 15px;

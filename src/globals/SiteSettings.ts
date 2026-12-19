@@ -214,13 +214,14 @@ export const SiteSettings: GlobalConfig = {
       fields: [
         {
           name: 'titleTemplate',
+          label: 'Page title pattern',
           type: 'text',
           defaultValue: `%s | ${DEFAULT_SITE_NAME}`,
           admin: { description: 'Use %s where the page title should go.' },
         },
-        { name: 'defaultDescription', type: 'textarea' },
-        { name: 'defaultOgImage', type: 'upload', relationTo: 'media' },
-        { name: 'twitterHandle', type: 'text' },
+        { name: 'defaultDescription', label: 'Default description', type: 'textarea', admin: { description: 'Used for search results and link previews when a page has no description of its own.' } },
+        { name: 'defaultOgImage', label: 'Default share image', type: 'upload', relationTo: 'media', admin: { description: 'Shown when a page is shared on social media and has no image of its own.' } },
+        { name: 'twitterHandle', label: 'X (Twitter) username', type: 'text', admin: { description: 'Your X / Twitter username, including the @.' } },
         { name: 'siteIndexable', type: 'checkbox', defaultValue: true, label: 'Site status', admin: { description: 'Shows Live or Staging. Turn on Hide from search engines to ask search engines not to index the whole site (useful during a relaunch).', components: { Field: '@/admin/components/SiteStatusField#SiteStatusField' } } },
       ],
     },

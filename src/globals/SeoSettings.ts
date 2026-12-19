@@ -59,6 +59,7 @@ export const SeoSettings: GlobalConfig = {
       fields: [
         {
           name: 'titleTemplate',
+          label: 'Page title pattern',
           type: 'text',
           defaultValue: '%page% | %site%',
           admin: {
@@ -79,6 +80,7 @@ export const SeoSettings: GlobalConfig = {
           fields: [
             {
               name: 'defaultOgImage',
+              label: 'Default share image',
               type: 'upload',
               relationTo: 'media',
               admin: {
@@ -88,6 +90,7 @@ export const SeoSettings: GlobalConfig = {
             },
             {
               name: 'twitterHandle',
+              label: 'X (Twitter) username',
               type: 'text',
               admin: { width: '50%', description: 'Your X / Twitter username, including the @.' },
             },

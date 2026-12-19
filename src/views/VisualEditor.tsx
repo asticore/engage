@@ -520,7 +520,8 @@ export const VisualEditorView: React.FC = () => {
     if (merged === blocksRef.current) return
     blocksRef.current = merged
     setBlocks(merged)
-    setDirty(true)
+    // A remote edit that puts the tree back to the saved one (someone undid their change) leaves this tab clean.
+    setDirty(isDirtyAfterRestore(merged, savedTreeRef.current, extraDirtyRef.current))
   }, [])
   const [coEditReload, setCoEditReload] = useState(false)
   const coEdit = useCoEditing({

@@ -116,59 +116,59 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .doc-visibility__label {
+  :root:not([data-theme='light']) .doc-visibility__label {
     color: var(--theme-text-500, #bdbdbd);
   }
 
-  .doc-visibility__select {
+  :root:not([data-theme='light']) .doc-visibility__select {
     background: var(--theme-bg-0, #121212);
     color: var(--theme-text-700, #e0e0e0);
     border-color: var(--theme-border-200, #424242);
   }
 
-  .doc-visibility__select:hover {
+  :root:not([data-theme='light']) .doc-visibility__select:hover {
     border-color: var(--theme-border-300, #616161);
   }
 
-  .doc-visibility__select:focus {
+  :root:not([data-theme='light']) .doc-visibility__select:focus {
     border-color: var(--theme-primary-500, #64b5f6);
     box-shadow: 0 0 0 3px rgba(100, 181, 246, 0.1);
   }
 
-  .doc-visibility__select:disabled {
+  :root:not([data-theme='light']) .doc-visibility__select:disabled {
     background: var(--theme-bg-100, #1e1e1e);
   }
 
-  .doc-visibility__password-input {
+  :root:not([data-theme='light']) .doc-visibility__password-input {
     background: var(--theme-bg-0, #121212);
     color: var(--theme-text-700, #e0e0e0);
     border-color: var(--theme-border-200, #424242);
   }
 
-  .doc-visibility__password-input:hover {
+  :root:not([data-theme='light']) .doc-visibility__password-input:hover {
     border-color: var(--theme-border-300, #616161);
   }
 
-  .doc-visibility__password-input:focus {
+  :root:not([data-theme='light']) .doc-visibility__password-input:focus {
     border-color: var(--theme-primary-500, #64b5f6);
     box-shadow: 0 0 0 3px rgba(100, 181, 246, 0.1);
   }
 
-  .doc-visibility__password-input:disabled {
+  :root:not([data-theme='light']) .doc-visibility__password-input:disabled {
     background: var(--theme-bg-100, #1e1e1e);
   }
 
-  .doc-visibility__message--success {
+  :root:not([data-theme='light']) .doc-visibility__message--success {
     background: #1b5e20;
     color: #81c784;
   }
 
-  .doc-visibility__message--error {
+  :root:not([data-theme='light']) .doc-visibility__message--error {
     background: #b71c1c;
     color: #ef5350;
   }
 
-  .doc-visibility__message--info {
+  :root:not([data-theme='light']) .doc-visibility__message--info {
     background: #0d47a1;
     color: #64b5f6;
   }

@@ -69,6 +69,39 @@ const TestConnectionField = dynamic(() => import('@/features/socialFeeds/admin/T
 const DataViewEditorField = dynamic(() => import('@/features/dataViews/admin/DataViewEditorField').then((mod) => mod.DataViewEditorField))
 const WriteWithAiPanel = dynamic(() => import('@/features/blogBuilder/admin/WriteWithAiPanel').then((mod) => mod.WriteWithAiPanel))
 
+// Widgets that field configs named but this map was missing (they fell back to raw JSON or showed nothing).
+const AdminUrlField = dynamic(() => import('@/admin/components/AdminUrlField').then((mod) => mod.AdminUrlField))
+const InterfaceOverridesField = dynamic(() => import('@/admin/components/InterfaceOverridesField').then((mod) => mod.InterfaceOverridesField))
+const MaintenanceBypassField = dynamic(() => import('@/admin/components/MaintenanceBypassField').then((mod) => mod.MaintenanceBypassField))
+const SiteStatusField = dynamic(() => import('@/admin/components/SiteStatusField').then((mod) => mod.SiteStatusField))
+const BadgeIconField = dynamic(() => import('@/features/ecommerce/admin/BadgeIconField').then((mod) => mod.BadgeIconField))
+const BadgeProductsField = dynamic(() => import('@/features/ecommerce/admin/BadgeProductsField').then((mod) => mod.BadgeProductsField))
+const BadgeSlugField = dynamic(() => import('@/features/ecommerce/admin/BadgeSlugField').then((mod) => mod.BadgeSlugField))
+const BookingOrderPanel = dynamic(() => import('@/features/ecommerce/admin/BookingOrderPanel').then((mod) => mod.BookingOrderPanel))
+const OfflinePaymentPanel = dynamic(() => import('@/features/ecommerce/admin/OrderPanels').then((mod) => mod.OfflinePaymentPanel))
+const OutboundClicksField = dynamic(() => import('@/features/ecommerce/admin/OutboundClicksField').then((mod) => mod.OutboundClicksField))
+const OutboundLinkSettingsField = dynamic(() => import('@/features/ecommerce/admin/OutboundLinkSettingsField').then((mod) => mod.OutboundLinkSettingsField))
+const PreorderOrderPanel = dynamic(() => import('@/features/ecommerce/admin/PreorderOrderPanel').then((mod) => mod.PreorderOrderPanel))
+const VariationImagePicker = dynamic(() => import('@/features/ecommerce/admin/VariationImagePicker').then((mod) => mod.VariationImagePicker))
+const SubscriptionAdminPanel = dynamic(() => import('@/features/ecommerce/subscriptions/admin/SubscriptionAdminPanel').then((mod) => mod.SubscriptionAdminPanel))
+const SubscriptionPlanField = dynamic(() => import('@/features/ecommerce/subscriptions/components/SubscriptionPlanField').then((mod) => mod.SubscriptionPlanField))
+const GenerateOccurrencesField = dynamic(() => import('@/features/editScreens/admin/GenerateOccurrencesField').then((mod) => mod.GenerateOccurrencesField))
+const ConnectionNotice = dynamic(() => import('@/features/email/admin/ConnectionNotice').then((mod) => mod.ConnectionNotice))
+const ConnectionStatus = dynamic(() => import('@/features/email/admin/ConnectionStatus').then((mod) => mod.ConnectionStatus))
+const CheckAiKeysButton = dynamic(() => import('@/features/integrations/admin/IntegrationChecks').then((mod) => mod.CheckAiKeysButton))
+const CheckAnalyticsIdsButton = dynamic(() => import('@/features/integrations/admin/IntegrationChecks').then((mod) => mod.CheckAnalyticsIdsButton))
+const CheckCaptchaButton = dynamic(() => import('@/features/integrations/admin/IntegrationChecks').then((mod) => mod.CheckCaptchaButton))
+const CheckCloudflareButton = dynamic(() => import('@/features/integrations/admin/IntegrationChecks').then((mod) => mod.CheckCloudflareButton))
+const CheckMapsButton = dynamic(() => import('@/features/integrations/admin/IntegrationChecks').then((mod) => mod.CheckMapsButton))
+const CheckPageSpeedButton = dynamic(() => import('@/features/integrations/admin/IntegrationChecks').then((mod) => mod.CheckPageSpeedButton))
+const CheckRecaptchaButton = dynamic(() => import('@/features/integrations/admin/IntegrationChecks').then((mod) => mod.CheckRecaptchaButton))
+const CheckSearchConsoleButton = dynamic(() => import('@/features/integrations/admin/IntegrationChecks').then((mod) => mod.CheckSearchConsoleButton))
+const MachineTranslationField = dynamic(() => import('@/features/multilingual/components/MachineTranslationField').then((mod) => mod.MachineTranslationField))
+const TranslationRulesField = dynamic(() => import('@/features/multilingual/components/TranslationRulesField').then((mod) => mod.TranslationRulesField))
+const BidTermsField = dynamic(() => import('@/features/quotes/components/BidTermsField').then((mod) => mod.BidTermsField))
+const SendTestTextButton = dynamic(() => import('@/features/sms/admin/SendTestTextButton').then((mod) => mod.SendTestTextButton))
+const ProviderSetupField = dynamic(() => import('@/features/socialLogin/admin/ProviderSetupField').then((mod) => mod.ProviderSetupField))
+
 export const COMPONENT_REGISTRY: Record<string, ComponentType<any>> = {
   '@/features/blogBuilder/admin/WriteWithAiPanel#WriteWithAiPanel': WriteWithAiPanel,
   '@/features/siteTemplates/admin/ExportTemplateLink#ExportTemplateLink': ExportTemplateLink,
@@ -109,6 +142,37 @@ export const COMPONENT_REGISTRY: Record<string, ComponentType<any>> = {
   '@/features/ads/admin/SizesField#SizesField': SizesField,
   '@/features/editScreens/admin/TicketTiersField#TicketTiersField': TicketTiersField,
   '@/features/dataViews/admin/DataViewEditorField#DataViewEditorField': DataViewEditorField,
+  '@/admin/components/AdminUrlField#AdminUrlField': AdminUrlField,
+  '@/admin/components/InterfaceOverridesField#InterfaceOverridesField': InterfaceOverridesField,
+  '@/admin/components/MaintenanceBypassField#MaintenanceBypassField': MaintenanceBypassField,
+  '@/admin/components/SiteStatusField#SiteStatusField': SiteStatusField,
+  '@/features/ecommerce/admin/BadgeIconField#BadgeIconField': BadgeIconField,
+  '@/features/ecommerce/admin/BadgeProductsField#BadgeProductsField': BadgeProductsField,
+  '@/features/ecommerce/admin/BadgeSlugField#BadgeSlugField': BadgeSlugField,
+  '@/features/ecommerce/admin/BookingOrderPanel#BookingOrderPanel': BookingOrderPanel,
+  '@/features/ecommerce/admin/OrderPanels#OfflinePaymentPanel': OfflinePaymentPanel,
+  '@/features/ecommerce/admin/OutboundClicksField#OutboundClicksField': OutboundClicksField,
+  '@/features/ecommerce/admin/OutboundLinkSettingsField#OutboundLinkSettingsField': OutboundLinkSettingsField,
+  '@/features/ecommerce/admin/PreorderOrderPanel#PreorderOrderPanel': PreorderOrderPanel,
+  '@/features/ecommerce/admin/VariationImagePicker#VariationImagePicker': VariationImagePicker,
+  '@/features/ecommerce/subscriptions/admin/SubscriptionAdminPanel#SubscriptionAdminPanel': SubscriptionAdminPanel,
+  '@/features/ecommerce/subscriptions/components/SubscriptionPlanField#SubscriptionPlanField': SubscriptionPlanField,
+  '@/features/editScreens/admin/GenerateOccurrencesField#GenerateOccurrencesField': GenerateOccurrencesField,
+  '@/features/email/admin/ConnectionNotice#ConnectionNotice': ConnectionNotice,
+  '@/features/email/admin/ConnectionStatus#ConnectionStatus': ConnectionStatus,
+  '@/features/integrations/admin/IntegrationChecks#CheckAiKeysButton': CheckAiKeysButton,
+  '@/features/integrations/admin/IntegrationChecks#CheckAnalyticsIdsButton': CheckAnalyticsIdsButton,
+  '@/features/integrations/admin/IntegrationChecks#CheckCaptchaButton': CheckCaptchaButton,
+  '@/features/integrations/admin/IntegrationChecks#CheckCloudflareButton': CheckCloudflareButton,
+  '@/features/integrations/admin/IntegrationChecks#CheckMapsButton': CheckMapsButton,
+  '@/features/integrations/admin/IntegrationChecks#CheckPageSpeedButton': CheckPageSpeedButton,
+  '@/features/integrations/admin/IntegrationChecks#CheckRecaptchaButton': CheckRecaptchaButton,
+  '@/features/integrations/admin/IntegrationChecks#CheckSearchConsoleButton': CheckSearchConsoleButton,
+  '@/features/multilingual/components/MachineTranslationField#MachineTranslationField': MachineTranslationField,
+  '@/features/multilingual/components/TranslationRulesField#TranslationRulesField': TranslationRulesField,
+  '@/features/quotes/components/BidTermsField#BidTermsField': BidTermsField,
+  '@/features/sms/admin/SendTestTextButton#SendTestTextButton': SendTestTextButton,
+  '@/features/socialLogin/admin/ProviderSetupField#ProviderSetupField': ProviderSetupField,
 }
 
 export function resolveComponent(path: string | undefined | null): ComponentType<any> | undefined {
