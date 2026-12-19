@@ -66,6 +66,7 @@ export async function POST(request: Request): Promise<Response> {
       userId: context.user?.id ?? -1,
       // Others see a person's display name; the email is only the fallback.
       label: memberLabel(context.user),
+      photo: (await memberPhoto(context.engine, context.user)) ?? undefined,
       since: Number.isFinite(body.since) ? Number(body.since) : 0,
       epoch: typeof body.epoch === 'string' ? body.epoch : undefined,
       wait: body.action === 'poll' && body.wait === true,
@@ -91,4 +92,21 @@ function memberLabel(user: unknown): string {
   if (typeof u.displayName === 'string' && u.displayName.trim()) return u.displayName.trim().slice(0, 80)
   if (typeof u.email === 'string' && u.email) return u.email
   return 'Someone'
+}
+
+const photoCache = new Map<string, { url: string | null; at: number }>()
+
+/** The person's profile picture address, looked up at most once a minute per person. */
+async function memberPhoto(engine: Parameters<typeof readFeatureFlags>[0], user: unknown): Promise<string | null> {
+  const u = (user ?? {}) as { id?: number | string; photo?: number | string | { url?: string | null } | null }
+  const ref = u.photo
+  if (ref === null || ref === undefined || ref === '') return null
+  if (typeof ref === 'object') return ref.url ?? null
+  const key = String(u.id ?? ref)
+  const hit = photoCache.get(key)
+  if (hit && Date.now() - hit.at < 60_000) return hit.url
+  const media = await engine.findByID({ collection: 'media', id: ref as number, depth: 0, overrideAccess: true }).catch((): null => null)
+  const url = (media as { url?: string | null } | null)?.url ?? null
+  photoCache.set(key, { url, at: Date.now() })
+  return url
 }

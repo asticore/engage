@@ -3,7 +3,7 @@ import { cleanup, render } from '@testing-library/react'
 import { createElement as h } from 'react'
 import { CoEditAvatars } from '@/admin/views/EditLockBanner'
 
-const member = (n: number, label: string) => ({ clientId: `c${n}`, label, color: '#4f46e5', selected: null as string | null, self: false })
+const member = (n: number, label: string) => ({ clientId: `c${n}`, label, color: '#4f46e5', selected: null as string | null, self: false, photo: undefined as string | undefined })
 const handle = (others: ReturnType<typeof member>[], available: boolean | null = true) =>
   ({ available, others, clientId: 'me', pushOps: () => {}, pushSaved: () => {} }) as never
 
@@ -30,5 +30,14 @@ describe('CoEditAvatars', () => {
     const { container } = render(h(CoEditAvatars, { coEdit: handle(six) }))
     expect(container.querySelectorAll('.co-edit-avatar').length).toBe(5)
     expect(container.querySelector('.co-edit-avatar--more')!.textContent).toContain('+2')
+  })
+})
+
+describe('CoEditAvatars photo', () => {
+  afterEach(cleanup)
+  it('shows the profile picture when there is one', () => {
+    const withPhoto = { ...member(1, 'Ann Lee'), photo: '/media/ann.png' }
+    const { container } = render(h(CoEditAvatars, { coEdit: handle([withPhoto]) }))
+    expect(container.querySelector('img.co-edit-avatar__img')!.getAttribute('src')).toBe('/media/ann.png')
   })
 })

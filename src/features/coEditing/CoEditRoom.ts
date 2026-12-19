@@ -16,6 +16,7 @@ export type RoomRequest = {
   clientId: string
   userId: number | string
   label: string
+  photo?: string
   since?: number
   epoch?: string
   /** Hold the poll open until something changes (long poll). */
@@ -65,7 +66,7 @@ export class CoEditRoom {
     }
     const now = Date.now()
     const before = `${this.state.seq}:${this.state.pv}`
-    const who = { clientId: body.clientId, userId: body.userId, label: body.label }
+    const who = { clientId: body.clientId, userId: body.userId, label: body.label, photo: body.photo }
     switch (body.action) {
       case 'join':
         joinRoom(this.state, who, now)
