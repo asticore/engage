@@ -22,7 +22,7 @@ export type NavLayout = {
 
 export const EMPTY_NAV_LAYOUT: NavLayout = { groups: [], items: {}, hidden: [] }
 
-export type LayoutEntity = { slug: string }
+export type LayoutEntity = { slug: string; section?: string }
 export type LayoutGroup<E extends LayoutEntity = LayoutEntity> = { label: string; entities: E[] }
 export type LayoutGroupView<E extends LayoutEntity = LayoutEntity> = { label: string; entities: (E & { hidden: boolean })[] }
 
@@ -63,6 +63,24 @@ function orderBy<T>(list: readonly T[], idOf: (item: T) => string, order: readon
 }
 
 /**
+ * Keeps each sidebar sub-heading's items together. Runs follow the default order (where each section first
+ * appears in `defaults`); inside a run the person's own order stands. Groups without sections are unchanged.
+ * Without this a layout saved before sub-headings existed would scatter items under the wrong heading.
+ */
+function keepSectionsTogether<E extends LayoutEntity>(ordered: E[], defaults: readonly E[]): E[] {
+  if (!defaults.some((entity) => entity.section)) return ordered
+  const rank = new Map<string, number>()
+  defaults.forEach((entity, index) => {
+    const key = entity.section ?? ''
+    if (!rank.has(key)) rank.set(key, index)
+  })
+  return ordered
+    .map((entity, index) => ({ entity, index }))
+    .sort((a, b) => (rank.get(a.entity.section ?? '') ?? 0) - (rank.get(b.entity.section ?? '') ?? 0) || a.index - b.index)
+    .map((entry) => entry.entity)
+}
+
+/**
  * Applies a layout to the permitted groups. With `showHidden` false (the sidebar) hidden items and groups left
  * empty by hiding are dropped; with `showHidden` true (the editor) every item stays and is flagged.
  */
@@ -74,7 +92,7 @@ export function applyNavLayout<E extends LayoutEntity>(
   const hidden = new Set(layout.hidden)
   const view = groups.map((group) => ({
     label: group.label,
-    entities: orderBy(group.entities, (entity) => entity.slug, layout.items[group.label] ?? []).map((entity) => ({
+    entities: keepSectionsTogether(orderBy(group.entities, (entity) => entity.slug, layout.items[group.label] ?? []), group.entities).map((entity) => ({
       ...entity,
       hidden: hidden.has(entity.slug),
     })),
