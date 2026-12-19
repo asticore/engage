@@ -1,6 +1,7 @@
 import { libraryJson, libraryUseAccess, storeEngine } from '@/features/templateLibraries/server'
 import { listLibraries } from '@/features/templateLibraries/list'
 import { readLibraryState } from '@/features/templateLibraries/store'
+import { siteLook, type SiteLook } from '@/features/templateLibraries/siteLook'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,7 +15,15 @@ export async function GET(request: Request): Promise<Response> {
     const canManage = access.context.isAdmin === true
     // Only administrators learn whether a token is saved; the token itself is never sent to the browser.
     const hasToken = canManage ? Boolean((await readLibraryState(storeEngine(access.context))).token) : undefined
-    return libraryJson({ ok: true, ...listing, canManage, hasToken })
+    // The site's own colours decide which pictures of the examples are shown (light, dark or both).
+    let look: SiteLook | null = null
+    try {
+      const { loadThemeStyles } = await import('@/features/themeStyles/store')
+      look = siteLook((await loadThemeStyles()).styles.colours)
+    } catch {
+      look = null
+    }
+    return libraryJson({ ok: true, ...listing, canManage, hasToken, look })
   } catch (error) {
     console.error('template-libraries GET error:', error instanceof Error ? error.name : 'unknown')
     return libraryJson({ ok: false, error: 'The template libraries could not be loaded.' }, 500)

@@ -1,7 +1,7 @@
 import { fetchCachedText, loadPreviewImage, loadTemplateFile, testRepoAccess, type FetchDeps } from '@/features/templateRepos/fetch'
 import { LIMITS, type Result, type TemplateFile, type TemplateRepoConfig } from '@/features/templateRepos/types'
 
-import { parseLegacyManifestText, parseLibraryText } from './manifest'
+import { enrichFromCatalog, parseLegacyManifestText, parseLibraryText } from './manifest'
 import type { LibraryItem, LibraryManifest } from './types'
 
 /**
@@ -12,7 +12,13 @@ import type { LibraryItem, LibraryManifest } from './types'
  */
 export async function loadLibraryManifest(config: TemplateRepoConfig, deps: FetchDeps = {}, token: string | null = null): Promise<Result<LibraryManifest>> {
   const primary = await fetchCachedText(config, 'library.json', token, LIMITS.manifestBytes, deps)
-  if (primary.ok) return parseLibraryText(primary.value)
+  if (primary.ok) {
+    const parsed = parseLibraryText(primary.value)
+    if (!parsed.ok) return parsed
+    // catalog.json adds the dark pictures, effects and descriptions. It is optional: a library without it still works.
+    const catalog = await fetchCachedText(config, 'catalog.json', token, LIMITS.manifestBytes, deps)
+    return catalog.ok ? { ok: true, value: enrichFromCatalog(parsed.value, catalog.value) } : parsed
+  }
   if (!primary.missing) return { ok: false, error: primary.error }
 
   const legacy = await fetchCachedText(config, 'manifest.json', token, LIMITS.manifestBytes, deps)

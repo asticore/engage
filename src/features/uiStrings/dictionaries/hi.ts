@@ -5579,6 +5579,22 @@ const hi: UiDictionary = {
   "ve.lit.sm_text_formatting": "टेक्स्ट फ़ॉर्मेटिंग",
   "ve.lit.sm_link_url": "लिंक URL",
   "dp.hover.elsewhere": "होवर बैकग्राउंड, बैकग्राउंड में है, और होवर बॉर्डर व शैडो, बॉर्डर में हैं (होवर टैब)।",
+  "ve.tpl.kindSites": "पूर्ण वेबसाइटें",
+  "ve.tpl.kindLoops": "लूप",
+  "ve.tpl.kindPopups": "पॉपअप",
+  "ve.tpl.sortTitleDesc": "शीर्षक Z से A तक",
+  "ve.tpl.animatedOnly": "केवल एनिमेटेड",
+  "ve.tpl.effects": "प्रभाव",
+  "ve.tpl.lookLabel": "उदाहरण दिखाएँ",
+  "ve.sec.editWithAi": "इस सेक्शन को AI से संपादित करें",
+  "ve.sec.saveSection": "सेक्शन सहेजें",
+  "ve.sec.saveSectionTip": "इस सेक्शन को दूसरे पेजों पर दोबारा उपयोग करने के लिए सहेजें।",
+  "ve.sec.nameLabel": "सेक्शन का नाम",
+  "ve.sec.namePlaceholder": "उदाहरण के लिए, समर ऑफ़र बैनर",
+  "ve.sec.nameRequired": "सेक्शन को एक नाम दें।",
+  "ve.sec.noPermission": "आपको सेक्शन सहेजने की अनुमति नहीं है।",
+  "ve.sec.saveFailed": "सेक्शन सहेजा नहीं जा सका।",
+  "ve.sec.saved": "सहेजा गया। ब्लॉक्स टैब से इसे किसी भी पेज में जोड़ें।",
 }
 
 export default hi

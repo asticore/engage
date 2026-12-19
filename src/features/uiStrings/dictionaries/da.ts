@@ -5469,6 +5469,22 @@ const da: UiDictionary = {
   "ve.lit.sm_text_formatting": "Tekstformatering",
   "ve.lit.sm_link_url": "Link-URL",
   "dp.hover.elsewhere": "Hover-baggrund findes under Baggrund, og hover-kant og skygge under Kant (fanen Hover).",
+  "ve.tpl.kindSites": "Komplette websites",
+  "ve.tpl.kindLoops": "Loops",
+  "ve.tpl.kindPopups": "Pop-ups",
+  "ve.tpl.sortTitleDesc": "Titel fra Z til A",
+  "ve.tpl.animatedOnly": "Kun animerede",
+  "ve.tpl.effects": "Effekter",
+  "ve.tpl.lookLabel": "Vis eksempler i",
+  "ve.sec.editWithAi": "Rediger denne sektion med AI",
+  "ve.sec.saveSection": "Gem sektion",
+  "ve.sec.saveSectionTip": "Gem denne sektion, så den kan genbruges på andre sider.",
+  "ve.sec.nameLabel": "Sektionsnavn",
+  "ve.sec.namePlaceholder": "For eksempel Banner til sommertilbud",
+  "ve.sec.nameRequired": "Giv sektionen et navn.",
+  "ve.sec.noPermission": "Du har ikke tilladelse til at gemme sektioner.",
+  "ve.sec.saveFailed": "Sektionen kunne ikke gemmes.",
+  "ve.sec.saved": "Gemt. Føj den til en vilkårlig side fra fanen Blokke.",
 }
 
 export default da

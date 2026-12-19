@@ -5469,6 +5469,22 @@ const uk: UiDictionary = {
   "ve.lit.sm_text_formatting": "Форматування тексту",
   "ve.lit.sm_link_url": "URL посилання",
   "dp.hover.elsewhere": "Фон під час наведення в розділі «Фон», а рамка й тінь під час наведення — у розділі «Рамка» (вкладка «Наведення»).",
+  "ve.tpl.kindSites": "Повноцінні сайти",
+  "ve.tpl.kindLoops": "Цикли",
+  "ve.tpl.kindPopups": "Спливаючі вікна",
+  "ve.tpl.sortTitleDesc": "Назва від Z до A",
+  "ve.tpl.animatedOnly": "Лише анімовані",
+  "ve.tpl.effects": "Ефекти",
+  "ve.tpl.lookLabel": "Показати приклади в",
+  "ve.sec.editWithAi": "Редагувати цей розділ за допомогою ШІ",
+  "ve.sec.saveSection": "Зберегти розділ",
+  "ve.sec.saveSectionTip": "Збережіть цей розділ, щоб використовувати його на інших сторінках.",
+  "ve.sec.nameLabel": "Назва розділу",
+  "ve.sec.namePlaceholder": "Наприклад, банер літньої пропозиції",
+  "ve.sec.nameRequired": "Дайте розділу назву.",
+  "ve.sec.noPermission": "У вас немає дозволу на збереження розділів.",
+  "ve.sec.saveFailed": "Не вдалося зберегти розділ.",
+  "ve.sec.saved": "Збережено. Додайте його на будь-яку сторінку з вкладки Блоки.",
 }
 
 export default uk

@@ -5579,6 +5579,22 @@ const pt: UiDictionary = {
   "ve.lit.sm_text_formatting": "Formatação de texto",
   "ve.lit.sm_link_url": "URL do link",
   "dp.hover.elsewhere": "O fundo ao passar o rato está em Fundo, e a borda e a sombra ao passar o rato estão em Borda (separador Hover).",
+  "ve.tpl.kindSites": "Sites completos",
+  "ve.tpl.kindLoops": "Loops",
+  "ve.tpl.kindPopups": "Pop-ups",
+  "ve.tpl.sortTitleDesc": "Título de Z a A",
+  "ve.tpl.animatedOnly": "Somente animados",
+  "ve.tpl.effects": "Efeitos",
+  "ve.tpl.lookLabel": "Mostrar exemplos em",
+  "ve.sec.editWithAi": "Editar esta seção com IA",
+  "ve.sec.saveSection": "Salvar seção",
+  "ve.sec.saveSectionTip": "Salve esta seção para reutilizá-la em outras páginas.",
+  "ve.sec.nameLabel": "Nome da seção",
+  "ve.sec.namePlaceholder": "Por exemplo, Banner de oferta de verão",
+  "ve.sec.nameRequired": "Dê um nome à seção.",
+  "ve.sec.noPermission": "Você não tem permissão para salvar seções.",
+  "ve.sec.saveFailed": "Não foi possível salvar a seção.",
+  "ve.sec.saved": "Salvo. Adicione-a a qualquer página pela aba Blocos.",
 }
 
 export default pt

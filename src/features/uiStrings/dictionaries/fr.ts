@@ -5579,6 +5579,22 @@ const fr: UiDictionary = {
   "ve.lit.sm_text_formatting": "Mise en forme du texte",
   "ve.lit.sm_link_url": "URL du lien",
   "dp.hover.elsewhere": "L'arrière-plan au survol se trouve dans Arrière-plan, et la bordure et l'ombre au survol dans Bordure (onglet Survol).",
+  "ve.tpl.kindSites": "Sites web complets",
+  "ve.tpl.kindLoops": "Boucles",
+  "ve.tpl.kindPopups": "Fenêtres contextuelles",
+  "ve.tpl.sortTitleDesc": "Titre de Z à A",
+  "ve.tpl.animatedOnly": "Animés uniquement",
+  "ve.tpl.effects": "Effets",
+  "ve.tpl.lookLabel": "Afficher les exemples dans",
+  "ve.sec.editWithAi": "Modifier cette section avec l'IA",
+  "ve.sec.saveSection": "Enregistrer la section",
+  "ve.sec.saveSectionTip": "Enregistrez cette section pour la réutiliser sur d'autres pages.",
+  "ve.sec.nameLabel": "Nom de la section",
+  "ve.sec.namePlaceholder": "Par exemple, Bannière de l'offre d'été",
+  "ve.sec.nameRequired": "Donnez un nom à la section.",
+  "ve.sec.noPermission": "Vous n'avez pas l'autorisation d'enregistrer des sections.",
+  "ve.sec.saveFailed": "La section n'a pas pu être enregistrée.",
+  "ve.sec.saved": "Enregistrée. Ajoutez-la à n'importe quelle page depuis l'onglet Blocs.",
 }
 
 export default fr

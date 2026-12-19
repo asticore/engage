@@ -125,6 +125,41 @@ export function validateLibraryManifest(data: unknown): Result<LibraryManifest> 
   return ok({ format: 'library', name, languages, items })
 }
 
+/**
+ * Adds what only `catalog.json` carries to the items of a library: the dark preview picture, the effect names and a
+ * one-line description. Best effort: a missing or broken catalog changes nothing, and a field `library.json` already
+ * sets is never replaced. Pictures keep the same strict path rules as the manifest.
+ */
+export function enrichFromCatalog(manifest: LibraryManifest, catalogText: unknown): LibraryManifest {
+  if (typeof catalogText !== 'string') return manifest
+  let data: unknown
+  try {
+    data = JSON.parse(catalogText)
+  } catch {
+    return manifest
+  }
+  const entries = isPlainObject(data) && Array.isArray(data.items) ? data.items : []
+  const bySlug = new Map<string, Record<string, unknown>>()
+  for (const entry of entries) if (isPlainObject(entry) && typeof entry.slug === 'string') bySlug.set(entry.slug, entry)
+  const items = manifest.items.map((item): LibraryItem => {
+    const extra = bySlug.get(item.slug)
+    if (!extra) return item
+    const next: LibraryItem = { ...item }
+    if (!next.previewDark) {
+      const dark = cleanRelativePath(extra.previewDark, { strict: true })
+      if (dark && IMAGE_PATH_RE.test(dark)) next.previewDark = dark
+    }
+    if (Array.isArray(extra.effects)) {
+      const effects = extra.effects.filter((e): e is string => typeof e === 'string' && /^[a-z0-9-]{1,30}$/.test(e)).slice(0, 12)
+      if (effects.length > 0) next.effects = effects
+    }
+    const description = cleanText(extra.description, 300)
+    if (description) next.description = description
+    return next
+  })
+  return { ...manifest, items }
+}
+
 /** Parses the text of a `library.json` file under the byte cap. */
 export function parseLibraryText(text: unknown): Result<LibraryManifest> {
   if (typeof text !== 'string') return fail('The library file is not text.')

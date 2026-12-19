@@ -5469,6 +5469,22 @@ const pl: UiDictionary = {
   "ve.lit.sm_text_formatting": "Formatowanie tekstu",
   "ve.lit.sm_link_url": "Adres linku",
   "dp.hover.elsewhere": "Tło po najechaniu jest w grupie Tło, a obramowanie i cień po najechaniu w grupie Obramowanie (karta Najechanie).",
+  "ve.tpl.kindSites": "Pełne strony internetowe",
+  "ve.tpl.kindLoops": "Pętle",
+  "ve.tpl.kindPopups": "Wyskakujące okna",
+  "ve.tpl.sortTitleDesc": "Tytuł od Z do A",
+  "ve.tpl.animatedOnly": "Tylko animowane",
+  "ve.tpl.effects": "Efekty",
+  "ve.tpl.lookLabel": "Pokaż przykłady w",
+  "ve.sec.editWithAi": "Edytuj tę sekcję za pomocą AI",
+  "ve.sec.saveSection": "Zapisz sekcję",
+  "ve.sec.saveSectionTip": "Zapisz tę sekcję, aby użyć jej ponownie na innych stronach.",
+  "ve.sec.nameLabel": "Nazwa sekcji",
+  "ve.sec.namePlaceholder": "Na przykład baner letniej oferty",
+  "ve.sec.nameRequired": "Nadaj sekcji nazwę.",
+  "ve.sec.noPermission": "Nie masz uprawnień do zapisywania sekcji.",
+  "ve.sec.saveFailed": "Nie udało się zapisać sekcji.",
+  "ve.sec.saved": "Zapisano. Dodaj ją do dowolnej strony z karty Bloki.",
 }
 
 export default pl

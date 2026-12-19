@@ -5579,6 +5579,22 @@ const es: UiDictionary = {
   "ve.lit.sm_text_formatting": "Formato de texto",
   "ve.lit.sm_link_url": "URL del enlace",
   "dp.hover.elsewhere": "El fondo al pasar el cursor está en Fondo, y el borde y la sombra al pasar el cursor en Borde (pestaña Hover).",
+  "ve.tpl.kindSites": "Sitios web completos",
+  "ve.tpl.kindLoops": "Bucles",
+  "ve.tpl.kindPopups": "Ventanas emergentes",
+  "ve.tpl.sortTitleDesc": "Título de la Z a la A",
+  "ve.tpl.animatedOnly": "Solo animados",
+  "ve.tpl.effects": "Efectos",
+  "ve.tpl.lookLabel": "Mostrar ejemplos en",
+  "ve.sec.editWithAi": "Editar esta sección con IA",
+  "ve.sec.saveSection": "Guardar sección",
+  "ve.sec.saveSectionTip": "Guarda esta sección para reutilizarla en otras páginas.",
+  "ve.sec.nameLabel": "Nombre de la sección",
+  "ve.sec.namePlaceholder": "Por ejemplo, Banner de oferta de verano",
+  "ve.sec.nameRequired": "Ponle un nombre a la sección.",
+  "ve.sec.noPermission": "No tienes permiso para guardar secciones.",
+  "ve.sec.saveFailed": "No se pudo guardar la sección.",
+  "ve.sec.saved": "Guardado. Añádela a cualquier página desde la pestaña Bloques.",
 }
 
 export default es

@@ -5469,6 +5469,22 @@ const no: UiDictionary = {
   "ve.lit.sm_text_formatting": "Tekstformatering",
   "ve.lit.sm_link_url": "Lenke-URL",
   "dp.hover.elsewhere": "Hover-bakgrunn finner du under Bakgrunn, og hover-kant og skygge under Kant (fanen Hover).",
+  "ve.tpl.kindSites": "Komplette nettsider",
+  "ve.tpl.kindLoops": "Løkker",
+  "ve.tpl.kindPopups": "Popup-vinduer",
+  "ve.tpl.sortTitleDesc": "Tittel Z til A",
+  "ve.tpl.animatedOnly": "Kun animerte",
+  "ve.tpl.effects": "Effekter",
+  "ve.tpl.lookLabel": "Vis eksempler i",
+  "ve.sec.editWithAi": "Rediger denne seksjonen med KI",
+  "ve.sec.saveSection": "Lagre seksjon",
+  "ve.sec.saveSectionTip": "Lagre denne seksjonen for å gjenbruke den på andre sider.",
+  "ve.sec.nameLabel": "Seksjonsnavn",
+  "ve.sec.namePlaceholder": "For eksempel Banner for sommertilbud",
+  "ve.sec.nameRequired": "Gi seksjonen et navn.",
+  "ve.sec.noPermission": "Du har ikke tillatelse til å lagre seksjoner.",
+  "ve.sec.saveFailed": "Seksjonen kunne ikke lagres.",
+  "ve.sec.saved": "Lagret. Legg den til på en hvilken som helst side fra fanen Blokker.",
 }
 
 export default no

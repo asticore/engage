@@ -5469,6 +5469,22 @@ const cs: UiDictionary = {
   "ve.lit.sm_text_formatting": "Formátování textu",
   "ve.lit.sm_link_url": "URL odkazu",
   "dp.hover.elsewhere": "Pozadí při najetí je ve skupině Pozadí, okraj a stín při najetí ve skupině Okraj (karta Najetí).",
+  "ve.tpl.kindSites": "Kompletní weby",
+  "ve.tpl.kindLoops": "Smyčky",
+  "ve.tpl.kindPopups": "Vyskakovací okna",
+  "ve.tpl.sortTitleDesc": "Název Z až A",
+  "ve.tpl.animatedOnly": "Pouze animované",
+  "ve.tpl.effects": "Efekty",
+  "ve.tpl.lookLabel": "Zobrazit příklady v",
+  "ve.sec.editWithAi": "Upravit tuto sekci pomocí AI",
+  "ve.sec.saveSection": "Uložit sekci",
+  "ve.sec.saveSectionTip": "Uložte tuto sekci pro použití na dalších stránkách.",
+  "ve.sec.nameLabel": "Název sekce",
+  "ve.sec.namePlaceholder": "Například Banner letní nabídky",
+  "ve.sec.nameRequired": "Zadejte název sekce.",
+  "ve.sec.noPermission": "Nemáte oprávnění ukládat sekce.",
+  "ve.sec.saveFailed": "Sekci se nepodařilo uložit.",
+  "ve.sec.saved": "Uloženo. Přidejte ji na libovolnou stránku z karty Bloky.",
 }
 
 export default cs

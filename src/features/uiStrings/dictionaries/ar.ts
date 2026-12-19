@@ -5579,6 +5579,22 @@ const ar: UiDictionary = {
   "ve.lit.sm_text_formatting": "تنسيق النص",
   "ve.lit.sm_link_url": "عنوان الرابط URL",
   "dp.hover.elsewhere": "خلفية التمرير موجودة في الخلفية، وحدود التمرير والظل في الحدود (علامة تبويب التمرير).",
+  "ve.tpl.kindSites": "مواقع كاملة",
+  "ve.tpl.kindLoops": "حلقات",
+  "ve.tpl.kindPopups": "نوافذ منبثقة",
+  "ve.tpl.sortTitleDesc": "العنوان من Z إلى A",
+  "ve.tpl.animatedOnly": "المتحركة فقط",
+  "ve.tpl.effects": "التأثيرات",
+  "ve.tpl.lookLabel": "عرض الأمثلة في",
+  "ve.sec.editWithAi": "تعديل هذا القسم بالذكاء الاصطناعي",
+  "ve.sec.saveSection": "حفظ القسم",
+  "ve.sec.saveSectionTip": "احفظ هذا القسم لإعادة استخدامه في صفحات أخرى.",
+  "ve.sec.nameLabel": "اسم القسم",
+  "ve.sec.namePlaceholder": "مثال: لافتة عرض الصيف",
+  "ve.sec.nameRequired": "أعطِ القسم اسمًا.",
+  "ve.sec.noPermission": "ليست لديك صلاحية لحفظ الأقسام.",
+  "ve.sec.saveFailed": "تعذر حفظ القسم.",
+  "ve.sec.saved": "تم الحفظ. أضفه إلى أي صفحة من تبويب الكتل.",
 }
 
 export default ar

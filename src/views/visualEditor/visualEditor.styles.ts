@@ -930,6 +930,49 @@ html[data-theme='dark'] .ve-root {
   outline: 2px solid var(--ve-select);
   outline-offset: -2px;
 }
+/* A selected section: a thick bright green dashed frame drawn over the section (an overlay, so a full-width
+   background or the columns inside can never hide it). Elements keep their solid green outline. */
+.ve-node--section.ve-node--selected {
+  outline: none;
+}
+.ve-node--section.ve-node--selected::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  border: 4px dashed #22c55e;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+.ve-section-actions {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ve-border);
+}
+.ve-section-actions__ai {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #7c3aed, #2563eb);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ve-section-actions__ai:hover:not(:disabled) { filter: brightness(1.08); }
+.ve-section-actions__ai:disabled { opacity: 0.5; cursor: default; }
+.ve-section-actions__save {
+  width: 100%;
+  justify-content: center;
+}
 .ve-node--locked { box-shadow: inset 0 0 0 1px rgba(180, 120, 0, 0.55); }
 /* Co-editing: another editor has this block selected (outline set inline, name tag here). */
 .ve-node[data-ve-peer]::after { content: attr(data-ve-peer); position: absolute; top: 0; right: 0; z-index: 6; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 6px; font-size: 11px; line-height: 1.4; color: #fff; background: var(--ve-peer-color, #2563eb); pointer-events: none; }
@@ -1783,6 +1826,7 @@ html[data-theme='dark'] .ve-root {
 
 .ve-tpl__filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   background: var(--ve-surface-alt);
   border-radius: 7px;
@@ -1790,7 +1834,7 @@ html[data-theme='dark'] .ve-root {
 }
 
 .ve-tpl__filter {
-  flex: 1;
+  flex: 1 1 auto;
   border: none;
   background: none;
   color: var(--ve-text-muted);
@@ -1806,6 +1850,45 @@ html[data-theme='dark'] .ve-root {
   background: var(--ve-surface);
   color: var(--ve-text);
   box-shadow: 0 0 0 1px var(--ve-border);
+}
+
+.ve-tpl__effects,
+.ve-tpl__look {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.ve-tpl__effects .ve-tpl__filter,
+.ve-tpl__look .ve-tpl__filter {
+  flex: 0 0 auto;
+  border: 1px solid var(--ve-border);
+  padding: 4px 10px;
+  text-transform: capitalize;
+}
+.ve-tpl__look-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ve-text-muted);
+  margin-right: 2px;
+}
+.ve-tpl__look-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ve-tpl__look-dots {
+  display: inline-flex;
+}
+.ve-tpl__look-dots span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--ve-border-strong);
+  margin-left: -3px;
+}
+.ve-tpl__look-dots span:first-child {
+  margin-left: 0;
 }
 
 .ve-tpl__select {

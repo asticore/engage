@@ -5469,6 +5469,22 @@ const ca: UiDictionary = {
   "ve.lit.sm_text_formatting": "Format de text",
   "ve.lit.sm_link_url": "URL de l'enllaç",
   "dp.hover.elsewhere": "El fons en passar el ratolí és a Fons, i la vora i l'ombra en passar el ratolí són a Vora (pestanya Hover).",
+  "ve.tpl.kindSites": "Llocs web complets",
+  "ve.tpl.kindLoops": "Bucles",
+  "ve.tpl.kindPopups": "Finestres emergents",
+  "ve.tpl.sortTitleDesc": "Títol de la Z a la A",
+  "ve.tpl.animatedOnly": "Només animats",
+  "ve.tpl.effects": "Efectes",
+  "ve.tpl.lookLabel": "Mostra exemples en",
+  "ve.sec.editWithAi": "Edita aquesta secció amb IA",
+  "ve.sec.saveSection": "Desa la secció",
+  "ve.sec.saveSectionTip": "Desa aquesta secció per reutilitzar-la en altres pàgines.",
+  "ve.sec.nameLabel": "Nom de la secció",
+  "ve.sec.namePlaceholder": "Per exemple, Bàner d'oferta d'estiu",
+  "ve.sec.nameRequired": "Posa un nom a la secció.",
+  "ve.sec.noPermission": "No tens permís per desar seccions.",
+  "ve.sec.saveFailed": "No s'ha pogut desar la secció.",
+  "ve.sec.saved": "Desat. Afegeix-lo a qualsevol pàgina des de la pestanya Blocs.",
 }
 
 export default ca

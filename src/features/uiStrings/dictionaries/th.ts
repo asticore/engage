@@ -5469,6 +5469,22 @@ const th: UiDictionary = {
   "ve.lit.sm_text_formatting": "การจัดรูปแบบข้อความ",
   "ve.lit.sm_link_url": "URL ของลิงก์",
   "dp.hover.elsewhere": "พื้นหลังเมื่อวางเมาส์อยู่ในส่วนพื้นหลัง ส่วนเส้นขอบและเงาเมื่อวางเมาส์อยู่ในส่วนเส้นขอบ (แท็บโฮเวอร์)",
+  "ve.tpl.kindSites": "เว็บไซต์เต็มรูปแบบ",
+  "ve.tpl.kindLoops": "ลูป",
+  "ve.tpl.kindPopups": "ป๊อปอัป",
+  "ve.tpl.sortTitleDesc": "ชื่อเรื่อง Z ถึง A",
+  "ve.tpl.animatedOnly": "เฉพาะแบบเคลื่อนไหว",
+  "ve.tpl.effects": "เอฟเฟกต์",
+  "ve.tpl.lookLabel": "แสดงตัวอย่างใน",
+  "ve.sec.editWithAi": "แก้ไขส่วนนี้ด้วย AI",
+  "ve.sec.saveSection": "บันทึกส่วน",
+  "ve.sec.saveSectionTip": "บันทึกส่วนนี้เพื่อนำกลับมาใช้ในหน้าอื่น",
+  "ve.sec.nameLabel": "ชื่อส่วน",
+  "ve.sec.namePlaceholder": "เช่น แบนเนอร์ข้อเสนอฤดูร้อน",
+  "ve.sec.nameRequired": "ตั้งชื่อให้ส่วนนี้",
+  "ve.sec.noPermission": "คุณไม่มีสิทธิ์บันทึกส่วน",
+  "ve.sec.saveFailed": "ไม่สามารถบันทึกส่วนนี้ได้",
+  "ve.sec.saved": "บันทึกแล้ว เพิ่มในหน้าใดก็ได้จากแท็บบล็อก",
 }
 
 export default th

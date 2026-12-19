@@ -5469,6 +5469,22 @@ const sv: UiDictionary = {
   "ve.lit.sm_text_formatting": "Textformatering",
   "ve.lit.sm_link_url": "Länk-URL",
   "dp.hover.elsewhere": "Hover-bakgrund finns under Bakgrund, och hover-ram och skugga under Ram (fliken Hover).",
+  "ve.tpl.kindSites": "Kompletta webbplatser",
+  "ve.tpl.kindLoops": "Loopar",
+  "ve.tpl.kindPopups": "Popup-fönster",
+  "ve.tpl.sortTitleDesc": "Titel Z till A",
+  "ve.tpl.animatedOnly": "Endast animerade",
+  "ve.tpl.effects": "Effekter",
+  "ve.tpl.lookLabel": "Visa exempel i",
+  "ve.sec.editWithAi": "Redigera den här sektionen med AI",
+  "ve.sec.saveSection": "Spara sektion",
+  "ve.sec.saveSectionTip": "Spara den här sektionen för att återanvända den på andra sidor.",
+  "ve.sec.nameLabel": "Sektionsnamn",
+  "ve.sec.namePlaceholder": "Till exempel Banner för sommarerbjudande",
+  "ve.sec.nameRequired": "Ge sektionen ett namn.",
+  "ve.sec.noPermission": "Du har inte behörighet att spara sektioner.",
+  "ve.sec.saveFailed": "Sektionen kunde inte sparas.",
+  "ve.sec.saved": "Sparad. Lägg till den på valfri sida från fliken Block.",
 }
 
 export default sv

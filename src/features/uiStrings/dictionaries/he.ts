@@ -5475,6 +5475,22 @@ const he: UiDictionary = {
   "ve.lit.sm_text_formatting": "עיצוב טקסט",
   "ve.lit.sm_link_url": "כתובת הקישור",
   "dp.hover.elsewhere": "רקע בריחוף נמצא תחת רקע, ומסגרת וצל בריחוף תחת מסגרת (לשונית ריחוף).",
+  "ve.tpl.kindSites": "אתרים מלאים",
+  "ve.tpl.kindLoops": "לולאות",
+  "ve.tpl.kindPopups": "חלונות קופצים",
+  "ve.tpl.sortTitleDesc": "כותרת מ-Z ל-A",
+  "ve.tpl.animatedOnly": "מונפשים בלבד",
+  "ve.tpl.effects": "אפקטים",
+  "ve.tpl.lookLabel": "הצג דוגמאות ב",
+  "ve.sec.editWithAi": "ערוך סעיף זה בעזרת AI",
+  "ve.sec.saveSection": "שמור סעיף",
+  "ve.sec.saveSectionTip": "שמור סעיף זה כדי לעשות בו שימוש בדפים אחרים.",
+  "ve.sec.nameLabel": "שם הסעיף",
+  "ve.sec.namePlaceholder": "לדוגמה, באנר מבצע קיץ",
+  "ve.sec.nameRequired": "יש לתת לסעיף שם.",
+  "ve.sec.noPermission": "אין לך הרשאה לשמור סעיפים.",
+  "ve.sec.saveFailed": "לא ניתן היה לשמור את הסעיף.",
+  "ve.sec.saved": "נשמר. הוסף אותו לכל דף מהלשונית בלוקים.",
 }
 
 export default he

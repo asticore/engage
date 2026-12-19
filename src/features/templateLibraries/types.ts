@@ -12,7 +12,8 @@ import type { ManifestTemplate, TemplateRepoConfig } from '@/features/templateRe
 export type LibraryKind = 'page' | 'section'
 
 /** One item of a library, as listed in its manifest. Same shape as a repository template entry. */
-export type LibraryItem = ManifestTemplate
+/** Search facts read from the library's catalog.json (all optional). */
+export type LibraryItem = ManifestTemplate & { effects?: string[]; description?: string }
 
 /** A parsed library manifest. `format` says which file it came from. */
 export type LibraryManifest = {
@@ -62,6 +63,9 @@ export type LibraryItemRow = {
   theme: 'light' | 'dark' | 'both'
   /** Set when the item ships a dark preview picture. */
   previewDarkUrl: string
+  /** Motion and effect names from the catalog (animated, tilt, charts...), or none. */
+  effects?: string[]
+  description?: string
   /** Slug of the same design in the other theme, or ''. */
   pairWith: string
   /** Site templates and loops: the Templates hub kind the item creates, or ''. */

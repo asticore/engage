@@ -5469,6 +5469,22 @@ const id: UiDictionary = {
   "ve.lit.sm_text_formatting": "Format teks",
   "ve.lit.sm_link_url": "URL tautan",
   "dp.hover.elsewhere": "Latar hover ada di Latar belakang, sedangkan border dan bayangan hover ada di Border (tab Hover).",
+  "ve.tpl.kindSites": "Situs web lengkap",
+  "ve.tpl.kindLoops": "Loop",
+  "ve.tpl.kindPopups": "Popup",
+  "ve.tpl.sortTitleDesc": "Judul Z ke A",
+  "ve.tpl.animatedOnly": "Hanya animasi",
+  "ve.tpl.effects": "Efek",
+  "ve.tpl.lookLabel": "Tampilkan contoh di",
+  "ve.sec.editWithAi": "Edit bagian ini dengan AI",
+  "ve.sec.saveSection": "Simpan bagian",
+  "ve.sec.saveSectionTip": "Simpan bagian ini untuk digunakan kembali di halaman lain.",
+  "ve.sec.nameLabel": "Nama bagian",
+  "ve.sec.namePlaceholder": "Misalnya, Banner penawaran musim panas",
+  "ve.sec.nameRequired": "Beri nama untuk bagian ini.",
+  "ve.sec.noPermission": "Anda tidak memiliki izin untuk menyimpan bagian.",
+  "ve.sec.saveFailed": "Bagian tidak dapat disimpan.",
+  "ve.sec.saved": "Tersimpan. Tambahkan ke halaman mana pun dari tab Blok.",
 }
 
 export default id

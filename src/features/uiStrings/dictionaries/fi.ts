@@ -5469,6 +5469,22 @@ const fi: UiDictionary = {
   "ve.lit.sm_text_formatting": "Tekstin muotoilu",
   "ve.lit.sm_link_url": "Linkin URL",
   "dp.hover.elsewhere": "Hover-tausta on Tausta-ryhmässä, ja hover-reunus ja varjo Reunus-ryhmässä (Hover-välilehti).",
+  "ve.tpl.kindSites": "Täydelliset verkkosivustot",
+  "ve.tpl.kindLoops": "Silmukat",
+  "ve.tpl.kindPopups": "Ponnahdusikkunat",
+  "ve.tpl.sortTitleDesc": "Otsikko Z:stä A:han",
+  "ve.tpl.animatedOnly": "Vain animoidut",
+  "ve.tpl.effects": "Tehosteet",
+  "ve.tpl.lookLabel": "Näytä esimerkit kohdassa",
+  "ve.sec.editWithAi": "Muokkaa tätä osiota tekoälyllä",
+  "ve.sec.saveSection": "Tallenna osio",
+  "ve.sec.saveSectionTip": "Tallenna tämä osio, jotta voit käyttää sitä uudelleen muilla sivuilla.",
+  "ve.sec.nameLabel": "Osion nimi",
+  "ve.sec.namePlaceholder": "Esimerkiksi kesätarjouksen banneri",
+  "ve.sec.nameRequired": "Anna osiolle nimi.",
+  "ve.sec.noPermission": "Sinulla ei ole oikeutta tallentaa osioita.",
+  "ve.sec.saveFailed": "Osiota ei voitu tallentaa.",
+  "ve.sec.saved": "Tallennettu. Lisää se mille tahansa sivulle Lohkot-välilehdeltä.",
 }
 
 export default fi

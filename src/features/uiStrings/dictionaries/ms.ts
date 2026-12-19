@@ -5469,6 +5469,22 @@ const ms: UiDictionary = {
   "ve.lit.sm_text_formatting": "Pemformatan teks",
   "ve.lit.sm_link_url": "URL pautan",
   "dp.hover.elsewhere": "Latar hover terdapat di bawah Latar belakang, dan sempadan serta bayang hover di bawah Sempadan (tab Hover).",
+  "ve.tpl.kindSites": "Laman web penuh",
+  "ve.tpl.kindLoops": "Gelung",
+  "ve.tpl.kindPopups": "Pop timbul",
+  "ve.tpl.sortTitleDesc": "Tajuk Z ke A",
+  "ve.tpl.animatedOnly": "Animasi sahaja",
+  "ve.tpl.effects": "Kesan",
+  "ve.tpl.lookLabel": "Tunjukkan contoh dalam",
+  "ve.sec.editWithAi": "Edit bahagian ini dengan AI",
+  "ve.sec.saveSection": "Simpan bahagian",
+  "ve.sec.saveSectionTip": "Simpan bahagian ini untuk digunakan semula pada halaman lain.",
+  "ve.sec.nameLabel": "Nama bahagian",
+  "ve.sec.namePlaceholder": "Contohnya, Sepanduk tawaran musim panas",
+  "ve.sec.nameRequired": "Beri bahagian ini nama.",
+  "ve.sec.noPermission": "Anda tidak mempunyai kebenaran untuk menyimpan bahagian.",
+  "ve.sec.saveFailed": "Bahagian tidak dapat disimpan.",
+  "ve.sec.saved": "Disimpan. Tambahkan pada mana-mana halaman daripada tab Blok.",
 }
 
 export default ms

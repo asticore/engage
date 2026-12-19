@@ -5469,6 +5469,22 @@ const ro: UiDictionary = {
   "ve.lit.sm_text_formatting": "Formatare text",
   "ve.lit.sm_link_url": "URL-ul linkului",
   "dp.hover.elsewhere": "Fundalul la trecerea cursorului este în Fundal, iar bordura și umbra la trecerea cursorului în Bordură (fila Hover).",
+  "ve.tpl.kindSites": "Site-uri web complete",
+  "ve.tpl.kindLoops": "Bucle",
+  "ve.tpl.kindPopups": "Ferestre pop-up",
+  "ve.tpl.sortTitleDesc": "Titlu de la Z la A",
+  "ve.tpl.animatedOnly": "Doar animate",
+  "ve.tpl.effects": "Efecte",
+  "ve.tpl.lookLabel": "Afișează exemplele în",
+  "ve.sec.editWithAi": "Editează această secțiune cu AI",
+  "ve.sec.saveSection": "Salvează secțiunea",
+  "ve.sec.saveSectionTip": "Salvează această secțiune pentru a o refolosi pe alte pagini.",
+  "ve.sec.nameLabel": "Numele secțiunii",
+  "ve.sec.namePlaceholder": "De exemplu, Banner pentru oferta de vară",
+  "ve.sec.nameRequired": "Dă un nume secțiunii.",
+  "ve.sec.noPermission": "Nu ai permisiunea de a salva secțiuni.",
+  "ve.sec.saveFailed": "Secțiunea nu a putut fi salvată.",
+  "ve.sec.saved": "Salvată. Adaug-o pe orice pagină din fila Blocuri.",
 }
 
 export default ro

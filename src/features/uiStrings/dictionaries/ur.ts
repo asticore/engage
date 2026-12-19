@@ -5469,6 +5469,22 @@ const ur: UiDictionary = {
   "ve.lit.sm_text_formatting": "متنی فارمیٹنگ",
   "ve.lit.sm_link_url": "لنک URL",
   "dp.hover.elsewhere": "ہوور پس منظر، پس منظر میں ہے، اور ہوور بارڈر اور سایہ بارڈر میں ہیں (ہوور ٹیب)۔",
+  "ve.tpl.kindSites": "مکمل ویب سائٹس",
+  "ve.tpl.kindLoops": "لوپس",
+  "ve.tpl.kindPopups": "پاپ اپس",
+  "ve.tpl.sortTitleDesc": "عنوان Z سے A تک",
+  "ve.tpl.animatedOnly": "صرف متحرک",
+  "ve.tpl.effects": "اثرات",
+  "ve.tpl.lookLabel": "مثالیں یہاں دکھائیں",
+  "ve.sec.editWithAi": "اس سیکشن کو AI سے ترمیم کریں",
+  "ve.sec.saveSection": "سیکشن محفوظ کریں",
+  "ve.sec.saveSectionTip": "اس سیکشن کو دوسرے صفحات پر دوبارہ استعمال کرنے کے لیے محفوظ کریں۔",
+  "ve.sec.nameLabel": "سیکشن کا نام",
+  "ve.sec.namePlaceholder": "مثلاً، سمر آفر بینر",
+  "ve.sec.nameRequired": "سیکشن کو ایک نام دیں۔",
+  "ve.sec.noPermission": "آپ کو سیکشنز محفوظ کرنے کی اجازت نہیں ہے۔",
+  "ve.sec.saveFailed": "سیکشن محفوظ نہیں ہو سکا۔",
+  "ve.sec.saved": "محفوظ ہو گیا۔ بلاکس ٹیب سے اسے کسی بھی صفحے میں شامل کریں۔",
 }
 
 export default ur

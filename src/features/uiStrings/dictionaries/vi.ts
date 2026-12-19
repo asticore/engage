@@ -5469,6 +5469,22 @@ const vi: UiDictionary = {
   "ve.lit.sm_text_formatting": "Định dạng văn bản",
   "ve.lit.sm_link_url": "URL liên kết",
   "dp.hover.elsewhere": "Nền khi di chuột nằm trong Nền, còn viền và bóng khi di chuột nằm trong Viền (thẻ Di chuột).",
+  "ve.tpl.kindSites": "Trang web đầy đủ",
+  "ve.tpl.kindLoops": "Vòng lặp",
+  "ve.tpl.kindPopups": "Cửa sổ bật lên",
+  "ve.tpl.sortTitleDesc": "Tiêu đề từ Z đến A",
+  "ve.tpl.animatedOnly": "Chỉ hiệu ứng động",
+  "ve.tpl.effects": "Hiệu ứng",
+  "ve.tpl.lookLabel": "Hiển thị ví dụ trong",
+  "ve.sec.editWithAi": "Chỉnh sửa phần này bằng AI",
+  "ve.sec.saveSection": "Lưu phần",
+  "ve.sec.saveSectionTip": "Lưu phần này để dùng lại trên các trang khác.",
+  "ve.sec.nameLabel": "Tên phần",
+  "ve.sec.namePlaceholder": "Ví dụ: Banner ưu đãi mùa hè",
+  "ve.sec.nameRequired": "Hãy đặt tên cho phần này.",
+  "ve.sec.noPermission": "Bạn không có quyền lưu phần.",
+  "ve.sec.saveFailed": "Không thể lưu phần này.",
+  "ve.sec.saved": "Đã lưu. Thêm vào bất kỳ trang nào từ tab Khối.",
 }
 
 export default vi
