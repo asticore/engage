@@ -32,7 +32,10 @@ export function comparableTree(blocks: SectionNode[]): string {
   // key order, and an empty object (hiding then showing a block leaves `design: {}` behind) all read the same, so a
   // tree that is back to its saved content does not look edited.
   return JSON.stringify(stripEditorIds(blocks), (key, value: unknown) => {
-    if (key !== 'design' || !value || typeof value !== 'object' || Array.isArray(value)) return value
+    if (key !== 'design') return value
+    // Saved pages store a block with no style as `design: null`; that reads the same as none or `{}`.
+    if (value === null) return undefined
+    if (typeof value !== 'object' || Array.isArray(value)) return value
     const flat = readFlatDesign(value)
     const keys = Object.keys(flat).sort()
     if (keys.length === 0) return undefined

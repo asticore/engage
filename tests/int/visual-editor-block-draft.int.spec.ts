@@ -29,7 +29,9 @@ describe('comparableTree and empty design', () => {
     const plain = [{ blockType: 'element', elementType: 'form' }] as unknown as SectionNode[]
     const afterToggle = [{ blockType: 'element', elementType: 'form', design: {} }] as unknown as SectionNode[]
     const hidden = [{ blockType: 'element', elementType: 'form', design: { hideOnDesktop: true } }] as unknown as SectionNode[]
+    const saved = [{ blockType: 'element', elementType: 'form', design: null }] as unknown as SectionNode[]
     expect(comparableTree(afterToggle)).toBe(comparableTree(plain))
+    expect(comparableTree(afterToggle)).toBe(comparableTree(saved))
     expect(comparableTree(hidden)).not.toBe(comparableTree(plain))
   })
   it('reads the flat and the grouped form of one style as the same', () => {
