@@ -1,5 +1,6 @@
 'use client'
 import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
 import React from 'react'
 
@@ -59,6 +60,7 @@ const FormFieldPreview: React.FC<{ node: LayoutNode }> = ({ node }) => {
  * the blocks inside stay individually selectable.
  */
 export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = ({ data }) => {
+  const t = useAdminT()
   const adminHref = useAdminHref()
   const blockType = data.blockType as string
   const previewCtx = React.useContext(PreviewContext)
@@ -75,7 +77,7 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
     case 'ctaBanner':
       return (
         <CtaBannerBlock
-          heading={(data.heading as string) || 'New call to action'}
+          heading={(data.heading as string) || t('ve.lit.sm_new_call_to_action')}
           text={data.text as string}
           buttonLabel={data.buttonLabel as string}
           buttonUrl={data.buttonUrl as string}
@@ -83,23 +85,23 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
         />
       )
     case 'productGrid':
-      return <DynamicPlaceholder icon="🛒️" label="Product Grid" data={data} detail={gridDetail(data, 'products')} />
+      return <DynamicPlaceholder icon="🛒️" label={t('ve.lit.sm_product_grid')} data={data} detail={gridDetail(data, 'products')} />
     case 'eventGrid':
-      return <DynamicPlaceholder icon="📅" label="Event Grid" data={data} detail={gridDetail(data, 'events')} />
+      return <DynamicPlaceholder icon="📅" label={t('ve.lit.sm_event_grid')} data={data} detail={gridDetail(data, 'events')} />
     case 'faq':
-      return <DynamicPlaceholder icon="❓" label="FAQ" data={data} detail="Pulls in your FAQ entries." />
+      return <DynamicPlaceholder icon="❓" label={t('ve.lit.sm_faq')} data={data} detail={t('ve.lit.sm_faq_detail')} />
     case 'form':
       return formDetail(data) ? (
-        <DynamicPlaceholder icon={'\u{1F4DD}'} label="Form" data={data} detail={formDetail(data) as string} />
+        <DynamicPlaceholder icon={'\u{1F4DD}'} label={t('ve.tab.form')} data={data} detail={formDetail(data) as string} />
       ) : (
         <div className="ve-dynamic-placeholder">
           <div className="ve-dynamic-placeholder__icon">{'\u{1F4DD}'}</div>
           <div>
-            <strong>{(data.heading as string) || 'Form'}</strong>
+            <strong>{(data.heading as string) || t('ve.tab.form')}</strong>
             <p className="ve-form-empty">
-              No form yet. Create one in Forms (Settings &gt; Forms) and pick it here.{' '}
+              {t('ve.lit.sm_no_form_yet')}{' '}
               <a href={adminHref('/content/forms')} target="_blank" rel="noreferrer">
-                Open Forms
+                {t('ve.lit.sm_open_forms')}
               </a>
             </p>
           </div>
@@ -114,12 +116,12 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
           <div className="ve-dynamic-placeholder__icon">{String.fromCodePoint(0x1f310)}</div>
           <div>
             <strong>
-              <span style={{ background: '#2563eb', color: '#fff', borderRadius: 4, padding: '1px 6px', fontSize: 11, marginRight: 6 }}>Global</span> Reusable section{id ? ` #${id}` : ''}
+              <span style={{ background: '#2563eb', color: '#fff', borderRadius: 4, padding: '1px 6px', fontSize: 11, marginRight: 6 }}>{t('ve.lit.sm_global')}</span> {t('ve.lit.sm_reusable_section')}{id ? ` #${id}` : ''}
             </strong>
-            <p>Shown from one shared section. Editing it changes every page that uses it.</p>
+            <p>{t('ve.lit.sm_shown_from_shared')}</p>
             {id && (
               <a href={adminHref(`/content/reusable-sections/${id}`)} target="_blank" rel="noreferrer">
-                Edit global
+                {t('ve.lit.sm_edit_global')}
               </a>
             )}
           </div>
@@ -139,8 +141,8 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
           <div className="ve-dynamic-placeholder">
             <div className="ve-dynamic-placeholder__icon">⇥</div>
             <div>
-              <strong>Step break{props.title ? `: ${String(props.title)}` : ''}</strong>
-              <p>The form continues on a new step from here. Keep step breaks at the top level, between sections.</p>
+              <strong>{t('ve.lit.sm_step_break')}{props.title ? `: ${String(props.title)}` : ''}</strong>
+              <p>{t('ve.lit.sm_step_break_help')}</p>
             </div>
           </div>
         )
@@ -156,7 +158,7 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
           <div className="ve-dynamic-placeholder">
             <div className="ve-dynamic-placeholder__icon">{String.fromCharCode(0x2728)}</div>
             <div>
-              <strong>Page effects (live page only)</strong>
+              <strong>{t('ve.lit.sm_page_effects_title')}</strong>
               {effects.length > 0 ? (
                 <ul>
                   {effects.map((label) => (
@@ -164,31 +166,31 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
                   ))}
                 </ul>
               ) : (
-                <p>No effects turned on. Switch one on in the panel.</p>
+                <p>{t('ve.lit.sm_no_effects')}</p>
               )}
             </div>
           </div>
         )
       }
-      if (elementType === 'template-part') return <DynamicPlaceholder icon="🧩" label="Template part" data={data} detail={`Template ${String(props.templateId ?? '')}`.trim()} />
+      if (elementType === 'template-part') return <DynamicPlaceholder icon="🧩" label={t('ve.lit.sm_template_part')} data={data} detail={t('ve.lit.sm_template_id', { id: String(props.templateId ?? '') }).trim()} />
       if (elementType === 'embed-code') return <EmbedCodeCanvasCard snippet={String(props.snippet ?? '')} title={String(props.title ?? '')} />
       // Site elements read live data on the server; the canvas shows a static placeholder and never queries.
       if (SITE_ELEMENT_TYPES.has(elementType)) {
         const sample = previewTextFor(elementType, props, previewCtx)
         if (sample) return <div className="ve-sample-text">{sample}</div>
         const site = [...WAVE38_ELEMENTS, ...LEGACY_REPLACEMENT_ELEMENTS].find((e) => e.type === elementType)
-        return <DynamicPlaceholder icon={site?.icon ?? '\u{1F310}'} label={site?.label ?? elementType} data={data} detail="Reads live site data on the published page." />
+        return <DynamicPlaceholder icon={site?.icon ?? '\u{1F310}'} label={site?.label ?? elementType} data={data} detail={t('ve.lit.sm_reads_live_site_data')} />
       }
-      if (elementType === 'ad') return <AdPlaceholder label={`Ad: ${String(props.placement || props.unit || 'choose a placement')}`} />
-      if (elementType === 'content-slot') return <DynamicPlaceholder icon="📄" label="Page content appears here" data={data} detail="Template content" />
+      if (elementType === 'ad') return <AdPlaceholder label={t('ve.lit.sm_ad_label', { placement: String(props.placement || props.unit || t('ve.lit.sm_choose_placement')) })} />
+      if (elementType === 'content-slot') return <DynamicPlaceholder icon="📄" label={t('ve.lit.sm_page_content_here')} data={data} detail={t('ve.lit.sm_template_content')} />
       if (MEDIA_PROP_KEYS[elementType]) return <ElementMediaPreview elementType={elementType} props={props} />
       if (elementType === 'anchor') {
-        return <div className="el-canvas-hint">{`Anchor: #${String(props.id || '(name it in the panel)')}`}</div>
+        return <div className="el-canvas-hint">{t('ve.lit.sm_anchor_label', { id: String(props.id || t('ve.lit.sm_name_it_in_panel')) })}</div>
       }
       if (elementType === 'spacer') {
-        return <div className="el-canvas-hint">{`Spacer: ${String(props.height ?? 48)}px`}{renderElement(elementType, props)}</div>
+        return <div className="el-canvas-hint">{t('ve.lit.sm_spacer_label', { height: String(props.height ?? 48) })}{renderElement(elementType, props)}</div>
       }
-      if (elementType === 'html' && !String(props.html || '').trim()) return <div className="el-canvas-hint">Empty HTML element</div>
+      if (elementType === 'html' && !String(props.html || '').trim()) return <div className="el-canvas-hint">{t('ve.lit.sm_empty_html')}</div>
       if (!elementType || !getElementDef(elementType)) {
         return (
           <div className="ve-dynamic-placeholder ve-unknown-element" role="note">
@@ -201,12 +203,12 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
         )
       }
       const rendered = renderElement(elementType, props) ?? (
-        <DynamicPlaceholder icon="🧩" label={elementType || 'Element'} data={data} detail="This element shows nothing here." />
+        <DynamicPlaceholder icon="🧩" label={elementType || t('ve.nav.element')} data={data} detail={t('ve.lit.sm_element_shows_nothing')} />
       )
       return SPARK_DRAWN_ELEMENTS.has(elementType) ? <SparkCanvasPreview signature={JSON.stringify(props)}>{rendered}</SparkCanvasPreview> : rendered
     }
     default:
-      return <div className="ve-unknown-block">Unknown block type: {blockType}</div>
+      return <div className="ve-unknown-block">{t('ve.lit.sm_unknown_block_type', { type: blockType })}</div>
   }
 }
 
@@ -239,10 +241,11 @@ const formDetail = (data: Record<string, unknown>): string | null => {
 }
 
 const HeroPreview: React.FC<{ data: Record<string, unknown> }> = ({ data }) => {
+  const t = useAdminT()
   const media = useResolvedMedia(typeof data.backgroundImage === 'number' ? data.backgroundImage : null)
   return (
     <HeroBlock
-      heading={(data.heading as string) || 'New heading'}
+      heading={(data.heading as string) || t('ve.lit.sm_new_heading')}
       subheading={data.subheading as string}
       backgroundImage={(media as Media) || undefined}
       primaryCtaLabel={data.primaryCtaLabel as string}
@@ -272,6 +275,7 @@ const GalleryPreview: React.FC<{ data: Record<string, unknown> }> = ({ data }) =
 
 /** Loop shows a mini grid of ghost cards so the column count reads at a glance. */
 const LoopPlaceholder: React.FC<{ data: Record<string, unknown> }> = ({ data }) => {
+  const t = useAdminT()
   const columns = Math.min(Math.max(typeof data.columns === 'number' ? data.columns : 3, 1), 6)
   const source = typeof data.source === 'string' ? data.source : 'products'
   const hasTemplate = Boolean(data.template)
@@ -281,11 +285,11 @@ const LoopPlaceholder: React.FC<{ data: Record<string, unknown> }> = ({ data }) 
       <div className="ve-loop-preview__head">
         <span className="ve-loop-preview__icon">🔁</span>
         <div>
-          <strong>{(data.heading as string) || 'Loop'}</strong>
+          <strong>{(data.heading as string) || t('ve.lit.sm_loop')}</strong>
           <p>
             {hasTemplate
-              ? `One card per item from ${source}, using the chosen template.`
-              : 'Pick a card template in the panel to finish setting this up.'}
+              ? t('ve.lit.sm_loop_one_card', { source })
+              : t('ve.lit.sm_loop_pick_template')}
           </p>
         </div>
       </div>
@@ -303,12 +307,15 @@ const DynamicPlaceholder: React.FC<{
   label: string
   data: Record<string, unknown>
   detail?: string
-}> = ({ icon, label, data, detail }) => (
-  <div className="ve-dynamic-placeholder">
-    <div className="ve-dynamic-placeholder__icon">{icon}</div>
-    <div>
-      <strong>{(data.heading as string) || label}</strong>
-      <p>{detail || 'Shows live data on the real page - this canvas just shows where the block sits.'}</p>
+}> = ({ icon, label, data, detail }) => {
+  const t = useAdminT()
+  return (
+    <div className="ve-dynamic-placeholder">
+      <div className="ve-dynamic-placeholder__icon">{icon}</div>
+      <div>
+        <strong>{(data.heading as string) || label}</strong>
+        <p>{detail || t('ve.lit.sm_dynamic_default_detail')}</p>
+      </div>
     </div>
-  </div>
-)
+  )
+}

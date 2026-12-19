@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import type { BlockDef } from './blockSchemas'
 import { filterQuickInsert, moveHighlight } from './quickInsert'
 
@@ -18,6 +19,7 @@ export const QuickInsertPalette: React.FC<{
   onPick: (slug: string) => void
   onClose: () => void
 }> = ({ cards, recents, top, left, onPick, onClose }) => {
+  const t = useAdminT()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -32,7 +34,7 @@ export const QuickInsertPalette: React.FC<{
   return (
     <div
       role="dialog"
-      aria-label="Quick insert"
+      aria-label={t('ve.lit.sm_quick_insert')}
       className="ve-quick-insert"
       style={{ position: 'fixed', top, left, width: 280, zIndex: 10001, background: '#fff', color: '#111', border: '1px solid #c3c4c7', borderRadius: 6, boxShadow: '0 6px 24px rgba(0,0,0,.18)', padding: 6, font: '14px/1.3 system-ui, sans-serif' }}
       onClick={(e) => e.stopPropagation()}
@@ -42,8 +44,8 @@ export const QuickInsertPalette: React.FC<{
         ref={inputRef}
         type="text"
         value={query}
-        placeholder="Insert element..."
-        aria-label="Search elements"
+        placeholder={t('ve.lit.sm_insert_element_placeholder')}
+        aria-label={t('ve.lit.sm_search_elements')}
         aria-controls="ve-quick-insert-list"
         aria-activedescendant={results[current] ? `ve-qi-${results[current].slug}` : undefined}
         onChange={(e) => {
@@ -67,7 +69,7 @@ export const QuickInsertPalette: React.FC<{
         style={{ width: '100%', boxSizing: 'border-box', padding: '6px 8px', border: '1px solid #8c8f94', borderRadius: 4, font: 'inherit' }}
       />
       <ul id="ve-quick-insert-list" role="listbox" style={{ listStyle: 'none', margin: '6px 0 0', padding: 0, maxHeight: 280, overflowY: 'auto' }}>
-        {results.length === 0 && <li style={{ padding: '6px 8px', color: '#646970' }}>No matching element</li>}
+        {results.length === 0 && <li style={{ padding: '6px 8px', color: '#646970' }}>{t('ve.lit.sm_no_matching_element')}</li>}
         {results.map((card, i) => (
           <li
             key={card.slug}
@@ -83,7 +85,7 @@ export const QuickInsertPalette: React.FC<{
           >
             <span aria-hidden="true">{card.icon}</span>
             <span>{card.label}</span>
-            {!query && recents.includes(card.slug) && <small style={{ marginLeft: 'auto', color: '#646970' }}>recent</small>}
+            {!query && recents.includes(card.slug) && <small style={{ marginLeft: 'auto', color: '#646970' }}>{t('ve.lit.sm_recent')}</small>}
           </li>
         ))}
       </ul>

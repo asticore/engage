@@ -125,7 +125,7 @@ export const ColumnPanel: React.FC<{
           <span className="ve-panel__icon">{'▫'}</span>
           <strong>{t('ve.col.column')}</strong>{' '}
           <span className="ve-panel__sub">
-            {index + 1} of {columns.length}
+            {t('ve.lit.sm_n_of_total', { n: index + 1, total: columns.length })}
           </span>
         </div>
         <button type="button" className="ve-icon-btn" onClick={onClose} aria-label={t('ve.col.closePanel')}>
@@ -148,26 +148,26 @@ export const ColumnPanel: React.FC<{
             <div className="ve-section-fields">
               {(flow?.display === 'tabs' || flow?.display === 'accordion') && (
                 <div className="ve-row">
-                  <label className="ve-row__label">{flow.display === 'tabs' ? 'Tab title' : 'Panel title'}</label>
+                  <label className="ve-row__label">{flow.display === 'tabs' ? t('ve.lit.sm_tab_title') : t('ve.lit.sm_panel_title')}</label>
                   <input
                     type="text"
                     value={column.label || ''}
-                    placeholder={`${flow.display === 'tabs' ? 'Tab' : 'Panel'} ${index + 1}`}
+                    placeholder={flow.display === 'tabs' ? t('ve.nav.tabNumbered', { n: index + 1 }) : t('ve.nav.panelNumbered', { n: index + 1 })}
                     onChange={(e) => onChange({ ...column, label: e.target.value || undefined })}
                   />
                 </div>
               )}
               <p className="ve-panel__hint">
                 {t('ve.col.hint')}
-                {device !== 'desktop' && ` You are editing the ${ORDER_NAME[device]} layout; anything left unset follows ${INHERIT_FROM[device]}.`}
+                {device !== 'desktop' && ` ${t('ve.lit.sm_editing_device_layout', { device: ORDER_NAME[device], inherit: INHERIT_FROM[device] })}`}
               </p>
 
               <SelectRow
                 label={t('ve.col.width')}
                 help={
                   stacked
-                    ? `This section is stacked on ${device}, so the column is this share of the full width (50% = half). Use "Align column" to place it left, centre or right.`
-                    : 'How much of the row this column takes. Columns that add up to 100% sit side by side.'
+                    ? t('ve.lit.sm_width_help_stacked', { device })
+                    : t('ve.lit.sm_width_help_row')
                 }
                 resp={widthResp}
                 value={
@@ -180,11 +180,11 @@ export const ColumnPanel: React.FC<{
                     : 'inherit'
                 }
                 options={[
-                  ...(device !== 'desktop' ? [{ label: `Inherited from ${INHERIT_FROM[device]} (${describeWidth(inheritedWidth)})`, value: 'inherit' }] : []),
+                  ...(device !== 'desktop' ? [{ label: t('ve.lit.sm_inherited_from', { from: INHERIT_FROM[device], width: describeWidth(inheritedWidth) }), value: 'inherit' }] : []),
                   ...COLUMN_WIDTH_OPTIONS.map((o) => ({ label: o.label, value: String(o.value) })),
-                  { label: 'Fit content (auto)', value: 'auto' },
-                  { label: 'Fill the leftover space', value: 'fill' },
-                  { label: 'Custom size', value: 'custom' },
+                  { label: t('ve.lit.sm_fit_content_auto'), value: 'auto' },
+                  { label: t('ve.lit.sm_fill_leftover'), value: 'fill' },
+                  { label: t('ve.lit.sm_custom_size'), value: 'custom' },
                 ]}
                 onChange={(v) => {
                   if (v === 'inherit') return setWidth(undefined)
@@ -211,42 +211,42 @@ export const ColumnPanel: React.FC<{
 
               <CheckRow
                 label={t('ve.col.stretch')}
-                help="Lets this column take any space left over in its row."
+                help={t('ve.lit.sm_stretch_help')}
                 checked={(layout.grow ?? 0) > 0}
                 onChange={(on) => setLayout({ grow: on ? 1 : undefined })}
               />
 
               <SelectRow
                 label={t('ve.col.alignColumn')}
-                help="Where the column sits when its row has spare room - or, in a stacked section, left, centre or right."
+                help={t('ve.lit.sm_align_column_help')}
                 value={layout.alignSelf || ''}
                 options={[
-                  { label: 'Default', value: '' },
-                  { label: 'Start (top or left)', value: 'start' },
-                  { label: 'Centre', value: 'center' },
-                  { label: 'End (bottom or right)', value: 'end' },
-                  { label: 'Stretch to match the tallest column', value: 'stretch' },
+                  { label: t('ig.lit.conn_default'), value: '' },
+                  { label: t('ve.lit.sm_start_top_left'), value: 'start' },
+                  { label: t('ve.lit.sm_centre'), value: 'center' },
+                  { label: t('ve.lit.sm_end_bottom_right'), value: 'end' },
+                  { label: t('ve.lit.sm_stretch_to_tallest'), value: 'stretch' },
                 ]}
                 onChange={(v) => setLayout({ alignSelf: (v || undefined) as ColumnLayout['alignSelf'] })}
               />
 
               <SelectRow
                 label={t('ve.col.verticalAlign')}
-                help="Where the blocks sit inside the column when it is taller than they are."
+                help={t('ve.lit.sm_valign_help')}
                 value={layout.vAlign || ''}
                 options={[
-                  { label: 'Default (top)', value: '' },
-                  { label: 'Top', value: 'top' },
-                  { label: 'Middle', value: 'middle' },
-                  { label: 'Bottom', value: 'bottom' },
-                  { label: 'Spread out', value: 'between' },
+                  { label: t('ve.lit.sm_default_top'), value: '' },
+                  { label: t('ve.lit.sm_top'), value: 'top' },
+                  { label: t('ve.lit.sm_middle'), value: 'middle' },
+                  { label: t('ve.lit.sm_bottom'), value: 'bottom' },
+                  { label: t('ve.lit.sm_spread_out'), value: 'between' },
                 ]}
                 onChange={(v) => setLayout({ vAlign: (v || undefined) as ColumnLayout['vAlign'] })}
               />
 
               <NumberRow
                 label={t('ve.col.orderOnDevice')}
-                help="Lower numbers come first. Use it to put a column first on mobile without changing the desktop order."
+                help={t('ve.lit.sm_order_help')}
                 value={orderValue}
                 resp={{ device, overridden: device !== 'desktop' && orderValue !== undefined, onReset: () => setOrder(undefined) }}
                 onChange={setOrder}
@@ -254,7 +254,7 @@ export const ColumnPanel: React.FC<{
 
               <NumberRow
                 label={t('ve.col.spaceBetween')}
-                help="The gap between the blocks stacked in this column."
+                help={t('ve.lit.sm_gap_help')}
                 value={layout.gap}
                 min={0}
                 onChange={(v) => setLayout({ gap: v })}
@@ -267,7 +267,7 @@ export const ColumnPanel: React.FC<{
 
               <NumberRow
                 label={t('ve.col.minWidth')}
-                help="The column wraps to the next row instead of getting narrower than this."
+                help={t('ve.lit.sm_min_width_help')}
                 value={layout.minWidth}
                 min={0}
                 onChange={(v) => setLayout({ minWidth: v })}
@@ -286,10 +286,10 @@ export const ColumnPanel: React.FC<{
 
       <div className="ve-panel__footer ve-panel__footer--wrap">
         <Tooltip text={t('ve.col.moveLeft')}><button type="button" className="ve-btn ve-btn--ghost" onClick={() => onOp('moveLeft')} disabled={!canEditLayout || index === 0}>
-          {'←'} Left
+          {'←'} {t('ve.lit.sm_left')}
         </button></Tooltip>
         <Tooltip text={t('ve.col.moveRight')}><button type="button" className="ve-btn ve-btn--ghost" onClick={() => onOp('moveRight')} disabled={!canEditLayout || index === columns.length - 1}>
-          Right {'→'}
+          {t('ve.lit.sm_right')} {'→'}
         </button></Tooltip>
         <button type="button" className="ve-btn ve-btn--ghost" onClick={() => onOp('add')} disabled={!canEditLayout}>
           {t('ve.col.addColumn')}

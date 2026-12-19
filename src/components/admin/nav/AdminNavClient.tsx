@@ -5,6 +5,7 @@ import { Hamburger, Link, NavGroup, useNav } from '@/engine/ui'
 import { usePathname } from 'next/navigation'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { NAV_GROUP_KEYS } from '@/admin/i18n/navKeys'
+import type { UiStringKey } from '@/features/uiStrings/keys'
 import { staticScreenHref } from '@/admin/adminRoute/staticScreens'
 
 const baseClass = 'nav'
@@ -14,11 +15,26 @@ export type ResolvedNavEntity = {
   label: string
   href: string
   id: string
+  /** Sub-heading key (`nav.sub.*`) shown above the first item of its run. */
+  section?: string
 }
 
 export type ResolvedNavGroup = {
   label: string
   entities: ResolvedNavEntity[]
+}
+
+/** Marks the first item of each sub-heading run. A heading shows once per group, even when a custom order splits a run. */
+export function withSubheads(entities: ResolvedNavEntity[]): Array<{ entity: ResolvedNavEntity; subhead?: string }> {
+  const seen = new Set<string>()
+  let previous: string | undefined
+  return entities.map((entity) => {
+    const section = entity.section
+    const show = Boolean(section) && section !== previous && !seen.has(section as string)
+    if (section) seen.add(section)
+    previous = section
+    return show ? { entity, subhead: section } : { entity }
+  })
 }
 
 /** First letter of a label, for the collapsed rail's per-link badge (see custom.css's `.nav__link-badge`). */
@@ -125,7 +141,12 @@ export const AdminNavClient: React.FC<{
           isOpen={openLabel === group.label}
           onToggle={() => setOpenLabel((prev) => (prev === group.label ? null : group.label))}
         >
-          {group.entities.map((entity) => renderEntity(entity, entity.slug))}
+          {withSubheads(group.entities).map(({ entity, subhead }) => (
+            <React.Fragment key={entity.slug}>
+              {subhead ? <p className={`${baseClass}__subhead`}>{t(subhead as UiStringKey)}</p> : null}
+              {renderEntity(entity, entity.slug)}
+            </React.Fragment>
+          ))}
         </NavGroup>
       ))}
     </React.Fragment>

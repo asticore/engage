@@ -61,7 +61,7 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
   /** A field name picked from this form's fields; a name typed earlier that no longer matches stays selectable. */
   const fieldSelect = (value: string, onPick: (name: string) => void) => (
     <select value={value} onChange={(event) => onPick(event.target.value)}>
-      <option value="">None</option>
+      <option value="">{t('ve.lit.fs_none')}</option>
       {value && !fieldChoices.some((f) => f.name === value) ? <option value={value}>{value}</option> : null}
       {fieldChoices.map((f) => <option key={f.name} value={f.name}>{f.label}</option>)}
     </select>
@@ -88,7 +88,7 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
       <div className="ve-panel__body">
         <Section title={t('ve.form.sectionStatus')} open>
           <p className="ve-panel__hint">
-            This form is <strong>{formStatus === 'published' ? 'published' : 'a draft'}</strong>.
+            {t('ve.lit.fs_this_form_is')} <strong>{formStatus === 'published' ? t('ve.lit.fs_published_state') : t('ve.lit.fs_a_draft')}</strong>.
             {formStatus === 'published' && hasUnpublishedChanges ? t('ve.fsp.unpubChanges') : ''}
           </p>
           <div className="ve-col-row">
@@ -97,7 +97,7 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
             </button>
             {formStatus === 'published' && (
               <button type="button" className="ve-btn ve-btn--ghost" onClick={onUnpublish} disabled={busy}>
-                Unpublish
+                {t('ve.lit.fs_unpublish')}
               </button>
             )}
           </div>
@@ -123,7 +123,7 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
               <span>{label}</span>
               <input
                 type="text"
-                placeholder="#hex, blank for the theme"
+                placeholder={t('ve.lit.fs_hex_blank_theme')}
                 value={style.colours?.[key] || ''}
                 onChange={(event) => set('style', { ...style, colours: { ...style.colours, [key]: event.target.value || undefined } })}
               />
@@ -177,39 +177,39 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
           )}
         </Section>
 
-        <Section title="Go to checkout">
+        <Section title={t('ve.lit.fs_go_to_checkout')}>
           <label className="ve-field ve-field--checkbox">
             <input type="checkbox" checked={checkout.enabled} onChange={(event) => setCheckout({ enabled: event.target.checked })} />
-            <span>After sending, take the visitor to the checkout with a product in the cart</span>
+            <span>{t('ve.lit.fs_checkout_after_send')}</span>
           </label>
           {checkout.enabled ? (
             <>
-              <p className="ve-panel__hint">This replaces the thank you message or address above. The entry is still saved first.</p>
+              <p className="ve-panel__hint">{t('ve.lit.fs_checkout_replaces_thanks')}</p>
               <label className="ve-field ve-field--full">
-                <span>Product</span>
+                <span>{t('label.singular.products')}</span>
                 <select value={checkout.productId ?? ''} onChange={(event) => setCheckout({ productId: event.target.value === '' ? null : Number(event.target.value) })}>
-                  <option value="">None</option>
-                  {checkout.productId && !products.some((p) => p.id === checkout.productId) ? <option value={checkout.productId}>Product {checkout.productId}</option> : null}
+                  <option value="">{t('ve.lit.fs_none')}</option>
+                  {checkout.productId && !products.some((p) => p.id === checkout.productId) ? <option value={checkout.productId}>{t('ve.lit.fs_product_n', { id: checkout.productId })}</option> : null}
                   {products.map((p) => <option key={p.id} value={p.id}>{p.title} (#{p.id})</option>)}
                 </select>
               </label>
               <label className="ve-field ve-field--full">
-                <span>Variation id (optional)</span>
+                <span>{t('ve.lit.fs_variation_id_optional')}</span>
                 <input type="text" value={checkout.variationId} onChange={(event) => setCheckout({ variationId: event.target.value })} />
               </label>
               <label className="ve-field ve-field--full">
-                <span>Quantity</span>
+                <span>{t('ve.lit.fs_quantity')}</span>
                 <input type="number" min={1} value={checkout.quantity} onChange={(event) => setCheckout({ quantity: Number(event.target.value) || 1 })} />
               </label>
               <label className="ve-field ve-field--full">
                 <span>{t('feed.productField')}</span>
                 {fieldSelect(checkout.choiceField, (name) => setCheckout({ choiceField: name }))}
-                <span className="ve-field__help">A choice or dropdown field whose option values are product numbers, such as 12, or 12:variationId. It overrides the product above.</span>
+                <span className="ve-field__help">{t('ve.lit.fs_choice_field_help')}</span>
               </label>
-              <p className="ve-panel__hint">Fill the checkout from these fields (pick a field, or None to skip):</p>
+              <p className="ve-panel__hint">{t('ve.lit.fs_checkout_fill_hint')}</p>
               {CUSTOMER_FIELDS.map((field) => (
                 <label className="ve-field ve-field--full" key={field}>
-                  <span>{{ email: 'Email', name: 'Full name', phone: 'Phone', line1: 'Street address', city: 'Suburb or city', state: 'State', postcode: 'Postcode', country: 'Country (2 letter code)', note: 'Order note' }[field]}</span>
+                  <span>{{ email: t('login.email'), name: t('ve.lit.fs_full_name'), phone: t('ve.lit.fs_phone'), line1: t('portal.addresses.street'), city: t('ve.lit.fs_suburb_or_city'), state: t('portal.addresses.state'), postcode: t('portal.addresses.postcode'), country: t('ve.lit.fs_country_2_letter'), note: t('ve.lit.fs_order_note') }[field]}</span>
                   {fieldSelect(checkout.map[field] || '', (name) => setMap(field, name))}
                 </label>
               ))}
@@ -242,7 +242,7 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
                 </select>
               </label>
               <label className="ve-field ve-field--full">
-                <span>Or choose the product from a field</span>
+                <span>{t('ve.lit.fs_product_from_field')}</span>
                 {fieldSelect(feed.productField, (name) => setFeed({ productField: name }))}
                 <span className="ve-field__help">{t('feed.productFieldHelp')}</span>
               </label>
@@ -285,15 +285,15 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
             <div className="ve-form-card" key={rule.id || index}>
               <label className="ve-field ve-field--checkbox">
                 <input type="checkbox" checked={rule.enabled !== false} onChange={(event) => setRule(index, { enabled: event.target.checked })} />
-                <span>{rule.name || `Notification ${index + 1}`}</span>
+                <span>{rule.name || t('ve.lit.fs_notification_n', { n: index + 1 })}</span>
               </label>
               <input type="text" aria-label={t('ve.form.name')} placeholder={t('ve.form.name')} value={rule.name || ''} onChange={(event) => setRule(index, { name: event.target.value })} />
               <input type="text" aria-label={t('ve.form.sendToLabel')} placeholder={t('ve.form.sendTo')} value={rule.recipients || ''} onChange={(event) => setRule(index, { recipients: event.target.value })} />
-              <input type="text" aria-label="Also send to (visible to everyone)" placeholder="Also send to (cc, visible to everyone)" value={rule.cc || ''} onChange={(event) => setRule(index, { cc: event.target.value })} />
-              <input type="text" aria-label="Hidden copies" placeholder="Hidden copies (bcc, one message each)" value={rule.bcc || ''} onChange={(event) => setRule(index, { bcc: event.target.value })} />
+              <input type="text" aria-label={t('ve.lit.fs_also_send_to')} placeholder={t('ve.lit.fs_also_send_cc')} value={rule.cc || ''} onChange={(event) => setRule(index, { cc: event.target.value })} />
+              <input type="text" aria-label={t('ve.lit.fs_hidden_copies')} placeholder={t('ve.lit.fs_hidden_copies_bcc')} value={rule.bcc || ''} onChange={(event) => setRule(index, { bcc: event.target.value })} />
               <label className="ve-field--checkbox">
                 <input type="checkbox" checked={rule.replyToSubmitter !== false} onChange={(event) => setRule(index, { replyToSubmitter: event.target.checked })} />
-                <span>Reply goes to the person who filled in the form</span>
+                <span>{t('ve.lit.fs_reply_to_submitter')}</span>
               </label>
               <input type="text" aria-label={t('ve.form.subject')} placeholder={t('ve.form.subject')} value={rule.subject || ''} onChange={(event) => setRule(index, { subject: event.target.value })} />
               <textarea rows={3} aria-label={t('ve.form.message')} placeholder={t('ve.form.message')} value={rule.message || ''} onChange={(event) => setRule(index, { message: event.target.value })} />
@@ -331,7 +331,7 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
                 )}
               </div>
               <button type="button" className="ve-btn ve-btn--ghost" onClick={() => set('notifications', rules.filter((_, i) => i !== index))}>
-                Remove
+                {t('common.remove')}
               </button>
             </div>
           ))}
@@ -341,7 +341,7 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
             disabled={rules.length >= 10}
             onClick={() => set('notifications', [...rules, { id: uid(), name: `Notification ${rules.length + 1}`, enabled: true, recipients: '', subject: 'New entry: {{form}}', message: '' }])}
           >
-            + Add notification
+            {t('ve.lit.fs_add_notification')}
           </button>
         </Section>
 
@@ -352,36 +352,36 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
               <div className="ve-form-card" key={hook.id || index}>
                 <label className="ve-field ve-field--checkbox">
                   <input type="checkbox" checked={hook.enabled !== false} onChange={(event) => setHook(index, { enabled: event.target.checked })} />
-                  <span>{hook.name || `Webhook ${index + 1}`}</span>
+                  <span>{hook.name || t('ve.lit.fs_webhook_n', { n: index + 1 })}</span>
                 </label>
                 <input type="text" aria-label={t('ve.form.name')} placeholder={t('ve.form.name')} value={hook.name || ''} onChange={(event) => setHook(index, { name: event.target.value })} />
                 <input type="url" aria-label={t('ve.form.url')} placeholder="https://example.com/hook" value={hook.url || ''} onChange={(event) => setHook(index, { url: event.target.value })} />
                 <input type="password" aria-label={t('ve.form.signingSecret')} placeholder={t('ve.form.signingSecret')} autoComplete="new-password" value={hook.secret || ''} onChange={(event) => setHook(index, { secret: event.target.value })} />
                 <label className="ve-field">
-                  <span>What to send</span>
+                  <span>{t('ve.lit.fs_what_to_send')}</span>
                   <select value={hook.payload === 'chosen' ? 'chosen' : 'all'} onChange={(event) => setHook(index, { payload: event.target.value === 'chosen' ? 'chosen' : 'all' })}>
-                    <option value="all">Every answer</option>
-                    <option value="chosen">Only the fields I name</option>
+                    <option value="all">{t('ve.lit.fs_every_answer')}</option>
+                    <option value="chosen">{t('ve.lit.fs_only_named_fields')}</option>
                   </select>
                 </label>
                 {hook.payload === 'chosen' ? (
                   <input
                     type="text"
-                    aria-label="Field names to send"
-                    placeholder="Field names, separated by commas"
+                    aria-label={t('ve.lit.fs_field_names_to_send')}
+                    placeholder={t('ve.lit.fs_field_names_commas')}
                     value={(hook.fields || []).join(', ')}
                     onChange={(event) => setHook(index, { fields: event.target.value.split(',').map((name) => name.trim()).filter(Boolean) })}
                   />
                 ) : null}
                 <label className="ve-field--checkbox">
                   <input type="checkbox" checked={hook.includeMeta === true} onChange={(event) => setHook(index, { includeMeta: event.target.checked })} />
-                  <span>Include page address, consent record and status</span>
+                  <span>{t('ve.lit.fs_include_meta')}</span>
                 </label>
-                <input type="text" aria-label="Shared secret header name" placeholder="Optional header name, e.g. X-Api-Key" value={hook.headerName || ''} onChange={(event) => setHook(index, { headerName: event.target.value })} />
-                <input type="password" aria-label="Shared secret header value" placeholder="Header value" autoComplete="new-password" value={hook.headerValue || ''} onChange={(event) => setHook(index, { headerValue: event.target.value })} />
+                <input type="text" aria-label={t('ve.lit.fs_secret_header_name')} placeholder={t('ve.lit.fs_header_name_optional')} value={hook.headerName || ''} onChange={(event) => setHook(index, { headerName: event.target.value })} />
+                <input type="password" aria-label={t('ve.lit.fs_secret_header_value')} placeholder={t('ve.lit.fs_header_value')} autoComplete="new-password" value={hook.headerValue || ''} onChange={(event) => setHook(index, { headerValue: event.target.value })} />
                 <WebhookTestButton formId={formId} webhookId={hook.id} />
                 <button type="button" className="ve-btn ve-btn--ghost" onClick={() => set('webhooks', hooks.filter((_, i) => i !== index))}>
-                  Remove
+                  {t('common.remove')}
                 </button>
               </div>
             ))}
@@ -391,14 +391,14 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
               disabled={hooks.length >= 5}
               onClick={() => set('webhooks', [...hooks, { id: uid(), name: `Webhook ${hooks.length + 1}`, enabled: true, url: '', secret: '' }])}
             >
-              + Add webhook
+              {t('ve.lit.fs_add_webhook')}
             </button>
             <WebhookDeliveryLog formId={formId} />
           </Section>
         )}
 
         {isAdmin && (
-          <Section title="Shared lists">
+          <Section title={t('ve.lit.fs_shared_lists')}>
             <SharedListsCard />
           </Section>
         )}

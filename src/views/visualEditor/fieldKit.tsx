@@ -57,6 +57,7 @@ export const PopoverGroup: React.FC<{ label: string; summary?: string; children:
 
 /** One length: a number and one of the six units (px, %, em, rem, vw, vh), both per device. Unit unset means px. */
 export const LengthField: React.FC<{ ctl: ResponsiveCtl; k: Key; unitKey: Key; label: string; help?: string }> = ({ ctl, k, unitKey, label, help }) => {
+  const t = useAdminT()
   const own = ctl.own(k)
   const inherited = ctl.inherited(k)
   const ownUnit = ctl.own(unitKey)
@@ -73,7 +74,7 @@ export const LengthField: React.FC<{ ctl: ResponsiveCtl; k: Key; unitKey: Key; l
       onReset={() => ctl.setMany({ [k]: undefined, [unitKey]: undefined })}
       onChange={(v) => ctl.set(k, v)}
     >
-      <select aria-label={`${label} unit`} value={unit} onChange={(e) => ctl.set(unitKey, e.target.value === 'px' ? undefined : e.target.value)}>
+      <select aria-label={t('ve.lit.fp_label_unit', { label })} value={unit} onChange={(e) => ctl.set(unitKey, e.target.value === 'px' ? undefined : e.target.value)}>
         {UNIT_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
@@ -102,16 +103,21 @@ export const UnitSelect: React.FC<{ ctl: ResponsiveCtl; unitKey: Key; label: str
 }
 
 /** Min width, max width and max height, each per device with a unit. 0 on a max means no limit (clears an inherited one). */
-export const SizeLimitRows: React.FC<{ ctl: ResponsiveCtl }> = ({ ctl }) => (
+export const SizeLimitRows: React.FC<{ ctl: ResponsiveCtl }> = ({ ctl }) => {
+  const t = useAdminT()
+  return (
   <>
-    <LengthField ctl={ctl} k={'minWidth' as Key} unitKey={'minWidthUnit' as Key} label="Minimum width" />
-    <LengthField ctl={ctl} k={'maxWidth' as Key} unitKey={'maxWidthUnit' as Key} label="Maximum width" help="0 means no limit." />
-    <LengthField ctl={ctl} k={'maxHeight' as Key} unitKey={'maxHeightUnit' as Key} label="Maximum height" help="0 means no limit." />
+    <LengthField ctl={ctl} k={'minWidth' as Key} unitKey={'minWidthUnit' as Key} label={t('ve.lit.fp_minimum_width')} />
+    <LengthField ctl={ctl} k={'maxWidth' as Key} unitKey={'maxWidthUnit' as Key} label={t('ve.lit.fp_maximum_width')} help={t('ve.lit.fp_0_means_no_limit')} />
+    <LengthField ctl={ctl} k={'maxHeight' as Key} unitKey={'maxHeightUnit' as Key} label={t('ve.lit.fp_maximum_height')} help={t('ve.lit.fp_0_means_no_limit')} />
   </>
-)
+  )
+}
 
 /** Flip horizontal and vertical, per device. Turning it off on a device that inherits a flip writes an explicit 0. */
-export const FlipRows: React.FC<{ ctl: ResponsiveCtl }> = ({ ctl }) => (
+export const FlipRows: React.FC<{ ctl: ResponsiveCtl }> = ({ ctl }) => {
+  const t = useAdminT()
+  return (
   <>
     {(['tfFlipX', 'tfFlipY'] as const).map((k) => {
       const key = k as Key
@@ -119,11 +125,11 @@ export const FlipRows: React.FC<{ ctl: ResponsiveCtl }> = ({ ctl }) => (
       return (
         <SelectRow
           key={k}
-          label={k === 'tfFlipX' ? 'Flip horizontal' : 'Flip vertical'}
+          label={k === 'tfFlipX' ? t('ve.lit.fp_flip_horizontal') : t('ve.lit.fp_flip_vertical')}
           value={on ? 'on' : 'off'}
           options={[
-            { label: 'Off', value: 'off' },
-            { label: 'On', value: 'on' },
+            { label: t('ve.fp.off'), value: 'off' },
+            { label: t('sh.lit.on'), value: 'on' },
           ]}
           resp={ctl.resp(key)}
           applied={ctl.own(key) !== undefined}
@@ -137,23 +143,25 @@ export const FlipRows: React.FC<{ ctl: ResponsiveCtl }> = ({ ctl }) => (
       )
     })}
   </>
-)
+  )
+}
 
 /** Custom text shadow (x, y, blur, colour) and text stroke (width, colour), in one popover. */
 export const TextShadowStrokePopover: React.FC<{ value: BlockStyle; patch: (p: Partial<BlockStyle>) => void }> = ({ value, patch }) => {
+  const t = useAdminT()
   const num = (label: string, k: keyof BlockStyle, min: number, max: number) => (
     <NumberRow label={label} value={typeof value[k] === 'number' ? (value[k] as number) : undefined} min={min} max={max} onChange={(v) => patch({ [k]: v } as Partial<BlockStyle>)} />
   )
-  const summary = value.textStrokeWidth || value.textShadowX !== undefined || value.textShadowY !== undefined || value.textShadowBlur !== undefined || value.textShadowColor ? '(set)' : undefined
+  const summary = value.textStrokeWidth || value.textShadowX !== undefined || value.textShadowY !== undefined || value.textShadowBlur !== undefined || value.textShadowColor ? t('ve.lit.fp_set') : undefined
   return (
-    <Row label="Text shadow and stroke">
-      <PopoverGroup label="Edit" summary={summary}>
-        {num('Shadow x (px)', 'textShadowX', -100, 100)}
-        {num('Shadow y (px)', 'textShadowY', -100, 100)}
-        {num('Shadow blur (px)', 'textShadowBlur', 0, 200)}
-        <ColorRow label="Shadow colour" value={value.textShadowColor} onChange={(v) => patch({ textShadowColor: v })} />
-        {num('Stroke width (px)', 'textStrokeWidth', 0, 20)}
-        <ColorRow label="Stroke colour" value={value.textStrokeColor} onChange={(v) => patch({ textStrokeColor: v })} />
+    <Row label={t('dp.fk.typography_effects')}>
+      <PopoverGroup label={t('common.edit')} summary={summary}>
+        {num(t('ve.lit.fp_shadow_x_px'), 'textShadowX', -100, 100)}
+        {num(t('ve.lit.fp_shadow_y_px'), 'textShadowY', -100, 100)}
+        {num(t('ve.lit.fp_shadow_blur_px'), 'textShadowBlur', 0, 200)}
+        <ColorRow label={t('ve.lit.fp_shadow_colour')} value={value.textShadowColor} onChange={(v) => patch({ textShadowColor: v })} />
+        {num(t('ve.lit.fp_stroke_width_px'), 'textStrokeWidth', 0, 20)}
+        <ColorRow label={t('ve.lit.fp_stroke_colour')} value={value.textStrokeColor} onChange={(v) => patch({ textStrokeColor: v })} />
       </PopoverGroup>
     </Row>
   )
@@ -188,8 +196,8 @@ export const BorderSidesPopover: React.FC<{ value: BlockStyle; patch: Patch }> =
   const [linked, setLinked] = useState(false)
   const first = value.borderTopWidth
   return (
-    <Row label="Border sides">
-      <PopoverGroup label="Edit" summary={keys.some((k) => typeof value[k] === 'number') ? '(set)' : undefined}>
+    <Row label={t('ve.lit.fp_border_sides')}>
+      <PopoverGroup label={t('common.edit')} summary={keys.some((k) => typeof value[k] === 'number') ? t('ve.lit.fp_set') : undefined}>
         <label className="ve-row ve-row--check">
           <input type="checkbox" checked={linked} onChange={(e) => setLinked(e.target.checked)} />
           <span className="ve-row__label">{t('dp.fk.link_all_sides')}</span>
@@ -198,10 +206,10 @@ export const BorderSidesPopover: React.FC<{ value: BlockStyle; patch: Patch }> =
           <NumberRow label={t('dp.fk.all_sides_px')} value={typeof first === 'number' ? first : undefined} min={0} max={50} onChange={(v) => patch(Object.fromEntries(keys.map((k) => [k, v])) as Partial<BlockStyle>)} />
         ) : (
           <>
-            {numRow(value, patch, 'Top (px)', 'borderTopWidth', 0, 50)}
-            {numRow(value, patch, 'Right (px)', 'borderRightWidth', 0, 50)}
-            {numRow(value, patch, 'Bottom (px)', 'borderBottomWidth', 0, 50)}
-            {numRow(value, patch, 'Left (px)', 'borderLeftWidth', 0, 50)}
+            {numRow(value, patch, t('ve.lit.fp_top_px'), 'borderTopWidth', 0, 50)}
+            {numRow(value, patch, t('ve.lit.fp_right_px'), 'borderRightWidth', 0, 50)}
+            {numRow(value, patch, t('ve.lit.fp_bottom_px'), 'borderBottomWidth', 0, 50)}
+            {numRow(value, patch, t('ve.lit.fp_left_px'), 'borderLeftWidth', 0, 50)}
           </>
         )}
       </PopoverGroup>
@@ -217,18 +225,18 @@ export const BoxShadowPopover: React.FC<{ value: BlockStyle; patch: Patch }> = (
   const inset = value[k('Inset')] === true
   const any = ['bsX', 'bsY', 'bsBlur', 'bsSpread', 'bsColor', 'bs2X', 'bs2Y', 'bs2Blur', 'bs2Spread', 'bs2Color', 'bs3X', 'bs3Y', 'bs3Blur', 'bs3Spread', 'bs3Color', 'hbsX', 'hbsY', 'hbsBlur', 'hbsSpread', 'hbsColor'].some((x) => (value as Record<string, unknown>)[x] !== undefined)
   return (
-    <Row label="Custom shadow">
-      <PopoverGroup label="Edit" summary={any ? '(set)' : undefined}>
-        <SelectRow label="State" value={tab} options={[{ label: 'Normal', value: 'bs' }, { label: 'Second layer', value: 'bs2' }, { label: t('dp.fk.third_layer'), value: 'bs3' }, { label: 'Hover', value: 'hbs' }]} onChange={(v) => setTab(v === 'hbs' || v === 'bs2' || v === 'bs3' ? v : 'bs')} />
-        {numRow(value, patch, 'X (px)', k('X'), -200, 200)}
-        {numRow(value, patch, 'Y (px)', k('Y'), -200, 200)}
-        {numRow(value, patch, 'Blur (px)', k('Blur'), 0, 300)}
-        {numRow(value, patch, 'Spread (px)', k('Spread'), -100, 200)}
-        <ColorRow label="Colour" value={value[k('Color')] as string | undefined} onChange={(v) => patch({ [k('Color')]: v } as Partial<BlockStyle>)} />
+    <Row label={t('ve.lit.fp_custom_shadow')}>
+      <PopoverGroup label={t('common.edit')} summary={any ? t('ve.lit.fp_set') : undefined}>
+        <SelectRow label={t('portal.addresses.state')} value={tab} options={[{ label: t('dp.state.normal'), value: 'bs' }, { label: t('ve.lit.fp_second_layer'), value: 'bs2' }, { label: t('dp.fk.third_layer'), value: 'bs3' }, { label: t('interactions.trigger.hover'), value: 'hbs' }]} onChange={(v) => setTab(v === 'hbs' || v === 'bs2' || v === 'bs3' ? v : 'bs')} />
+        {numRow(value, patch, t('ve.lit.fp_x_px'), k('X'), -200, 200)}
+        {numRow(value, patch, t('ve.lit.fp_y_px'), k('Y'), -200, 200)}
+        {numRow(value, patch, t('dp.lit.blur_px'), k('Blur'), 0, 300)}
+        {numRow(value, patch, t('ve.lit.fp_spread_px'), k('Spread'), -100, 200)}
+        <ColorRow label={t('dp.field.colour')} value={value[k('Color')] as string | undefined} onChange={(v) => patch({ [k('Color')]: v } as Partial<BlockStyle>)} />
         <SelectRow label={t('dp.fk.shadow_unit')} value={value.shadowUnit ?? 'px'} options={UNIT_OPTIONS} applied={value.shadowUnit !== undefined} onReset={() => patch({ shadowUnit: undefined })} onChange={(v) => patch({ shadowUnit: v === 'px' ? undefined : (v as BlockStyle['shadowUnit']) })} />
         <label className="ve-row ve-row--check">
           <input type="checkbox" checked={inset} onChange={(e) => patch({ [k('Inset')]: e.target.checked ? true : undefined } as Partial<BlockStyle>)} />
-          <span className="ve-row__label">Inset</span>
+          <span className="ve-row__label">{t('ve.lit.fp_inset')}</span>
         </label>
       </PopoverGroup>
     </Row>
@@ -239,6 +247,7 @@ const opts = (values: readonly string[], none: string) => [{ label: none, value:
 
 /** Image background size, position, repeat and attachment. Empty keeps the default (cover, centred, no repeat, scrolls). */
 export const BgImagePlacement: React.FC<{ value: BlockStyle; set: (k: keyof BlockStyle, v: unknown) => void }> = ({ value, set }) => {
+  const t = useAdminT()
   const row = (label: string, k: keyof BlockStyle, values: readonly string[], none: string) => (
     <SelectRow
       key={String(k)}
@@ -252,29 +261,30 @@ export const BgImagePlacement: React.FC<{ value: BlockStyle; set: (k: keyof Bloc
   )
   return (
     <>
-      {row('Image size', 'bgImageSize', BG_IMAGE_SIZES, 'Cover (default)')}
-      {row('Image position', 'bgImagePosition', BG_IMAGE_POSITIONS, 'Centre (default)')}
-      {row('Image repeat', 'bgImageRepeat', BG_IMAGE_REPEATS, 'No repeat (default)')}
-      {row('Image attachment', 'bgImageAttachment', ['scroll', 'fixed'], 'Scrolls (default)')}
+      {row(t('ve.lit.fp_image_size'), 'bgImageSize', BG_IMAGE_SIZES, t('ve.lit.fp_cover_default'))}
+      {row(t('ve.lit.fp_image_position'), 'bgImagePosition', BG_IMAGE_POSITIONS, t('ve.lit.fp_centre_default'))}
+      {row(t('ve.lit.fp_image_repeat'), 'bgImageRepeat', BG_IMAGE_REPEATS, t('ve.lit.fp_no_repeat_default'))}
+      {row(t('ve.lit.fp_image_attachment'), 'bgImageAttachment', ['scroll', 'fixed'], t('ve.lit.fp_scrolls_default'))}
     </>
   )
 }
 
 /** Image mask: the address of an SVG or PNG (https or on this site) and how it is sized, placed and repeated. */
 export const MaskImageRows: React.FC<{ value: BlockStyle; set: (k: keyof BlockStyle, v: unknown) => void }> = ({ value, set }) => {
+  const t = useAdminT()
   const sel = (label: string, k: keyof BlockStyle, values: readonly string[], none: string) => (
     <SelectRow key={String(k)} label={label} value={(value[k] as string | undefined) ?? ''} options={opts(values, none)} applied={value[k] !== undefined} onReset={() => set(k, undefined)} onChange={(v) => set(k, v || undefined)} />
   )
   return (
     <>
-      <Row label="Mask image (SVG or PNG address)" applied={value.maskImageUrl !== undefined} onReset={() => set('maskImageUrl', undefined)}>
+      <Row label={t('ve.lit.fp_mask_image_svg_or_png_address')} applied={value.maskImageUrl !== undefined} onReset={() => set('maskImageUrl', undefined)}>
         <input type="text" value={value.maskImageUrl ?? ''} placeholder="https://... or /media/shape.svg" onChange={(e) => set('maskImageUrl', e.target.value.trim() || undefined)} />
       </Row>
       {value.maskImageUrl && (
         <>
-          {sel('Mask size', 'maskImageSize', BG_IMAGE_SIZES, 'Contain (default)')}
-          {sel('Mask position', 'maskImagePosition', ['center', 'top', 'bottom', 'left', 'right'], 'Centre (default)')}
-          {sel('Mask repeat', 'maskImageRepeat', BG_IMAGE_REPEATS, 'No repeat (default)')}
+          {sel(t('ve.lit.fp_mask_size'), 'maskImageSize', BG_IMAGE_SIZES, t('ve.lit.fp_contain_default'))}
+          {sel(t('ve.lit.fp_mask_position'), 'maskImagePosition', ['center', 'top', 'bottom', 'left', 'right'], t('ve.lit.fp_centre_default'))}
+          {sel(t('ve.lit.fp_mask_repeat'), 'maskImageRepeat', BG_IMAGE_REPEATS, t('ve.lit.fp_no_repeat_default'))}
         </>
       )}
     </>
@@ -332,9 +342,11 @@ function withKey(value: BlockStyle, k: keyof BlockStyle, v: number | undefined):
 }
 
 /** A grid of the divider shapes, each drawn as a small preview. Picking the chosen one again clears it. */
-export const DividerShapeGrid: React.FC<{ label: string; shape?: DividerShape; onShape: (v: DividerShape | undefined) => void }> = ({ label, shape, onShape }) => (
-  <Row label={`${label} shape`} applied={shape !== undefined} onReset={() => onShape(undefined)}>
-    <div role="radiogroup" aria-label={`${label} shape`} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(56px, 1fr))', gap: 6 }}>
+export const DividerShapeGrid: React.FC<{ label: string; shape?: DividerShape; onShape: (v: DividerShape | undefined) => void }> = ({ label, shape, onShape }) => {
+  const t = useAdminT()
+  return (
+  <Row label={t('ve.lit.fp_label_shape', { label })} applied={shape !== undefined} onReset={() => onShape(undefined)}>
+    <div role="radiogroup" aria-label={t('ve.lit.fp_label_shape', { label })} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(56px, 1fr))', gap: 6 }}>
       {DIVIDER_OPTIONS.map((o) => {
         const path = dividerPath(o.value)
         const on = (shape ?? 'none') === o.value
@@ -358,7 +370,8 @@ export const DividerShapeGrid: React.FC<{ label: string; shape?: DividerShape; o
       })}
     </div>
   </Row>
-)
+  )
+}
 
 /** Height and an off switch for one divider on the device being edited. Tablet and mobile write overrides. */
 export const DividerDeviceRows: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => void; device: EditDevice; pos: 'Top' | 'Bottom' }> = ({ value, onChange, device, pos }) => {
@@ -450,25 +463,25 @@ export const TypographyEffectsPopover: React.FC<{ value: BlockStyle; patch: Patc
   const normalSet = ['textShadowX', 'textShadowY', 'textShadowBlur', 'textShadowColor', 'textStrokeWidth', 'textStrokeColor'].some((k) => (value as Record<string, unknown>)[k] !== undefined)
   return (
     <Row label={t('dp.fk.typography_effects')}>
-      <PopoverGroup label={t('dp.fk.edit')} summary={normalSet || hoverSet ? '(set)' : undefined}>
+      <PopoverGroup label={t('dp.fk.edit')} summary={normalSet || hoverSet ? t('ve.lit.fp_set') : undefined}>
         <NormalHoverTabs
           hoverSet={hoverSet}
           normal={
             <>
-              {num('Shadow x (px)', 'textShadowX', -100, 100)}
-              {num('Shadow y (px)', 'textShadowY', -100, 100)}
-              {num('Shadow blur (px)', 'textShadowBlur', 0, 200)}
-              <ColorRow label="Shadow colour" value={value.textShadowColor} onChange={(v) => patch({ textShadowColor: v })} />
-              {num('Stroke width (px)', 'textStrokeWidth', 0, 20)}
-              <ColorRow label="Stroke colour" value={value.textStrokeColor} onChange={(v) => patch({ textStrokeColor: v })} />
+              {num(t('ve.lit.fp_shadow_x_px'), 'textShadowX', -100, 100)}
+              {num(t('ve.lit.fp_shadow_y_px'), 'textShadowY', -100, 100)}
+              {num(t('ve.lit.fp_shadow_blur_px'), 'textShadowBlur', 0, 200)}
+              <ColorRow label={t('ve.lit.fp_shadow_colour')} value={value.textShadowColor} onChange={(v) => patch({ textShadowColor: v })} />
+              {num(t('ve.lit.fp_stroke_width_px'), 'textStrokeWidth', 0, 20)}
+              <ColorRow label={t('ve.lit.fp_stroke_colour')} value={value.textStrokeColor} onChange={(v) => patch({ textStrokeColor: v })} />
             </>
           }
           hover={
             <>
               <ColorRow label={t('dp.fk.hover_text_colour')} value={value.hoverTextColor} onChange={(v) => patch({ hoverTextColor: v })} />
               <HoverTextShadowRows value={value} patch={patch} />
-              {num('Stroke width (px)', 'hoverTextStrokeWidth', 0, 20)}
-              <ColorRow label="Stroke colour" value={value.hoverTextStrokeColor} onChange={(v) => patch({ hoverTextStrokeColor: v })} />
+              {num(t('ve.lit.fp_stroke_width_px'), 'hoverTextStrokeWidth', 0, 20)}
+              <ColorRow label={t('ve.lit.fp_stroke_colour')} value={value.hoverTextStrokeColor} onChange={(v) => patch({ hoverTextStrokeColor: v })} />
             </>
           }
         />

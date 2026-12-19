@@ -34,6 +34,8 @@ export type ResolvedEntity = {
   /** Where "add new" goes, when the user may create one. Globals never can. */
   createHref: string | null
   id: string
+  /** Sidebar sub-heading key (see NavEntityRef.section). */
+  section?: string
 }
 
 export type ResolvedGroup = {
@@ -226,6 +228,7 @@ export function resolveEntityGroups(args: ResolveArgs): ResolvedGroup[] {
           href: formatAdminURL({ adminRoute, path: ref.href as `/${string}` }),
           createHref: null,
           id: `nav-view-${ref.slug}`,
+          section: ref.section,
         })
         continue
       }
@@ -233,7 +236,7 @@ export function resolveEntityGroups(args: ResolveArgs): ResolvedGroup[] {
       const key = `${ref.type}:${ref.slug}`
       const entity = available.get(key)
       if (!entity) continue
-      entities.push(entity)
+      entities.push(ref.section ? { ...entity, section: ref.section } : entity)
       claimed.add(key)
     }
     if (entities.length > 0) {

@@ -117,7 +117,7 @@ export const FieldPanel: React.FC<{
         <div className="ve-panel__hint" style={{ padding: '0.75rem 1rem', display: 'grid', gap: '0.5rem' }}>
           <span>{t('ve.fp.legacy')}</span>
           <button type="button" className="ve-btn ve-btn--primary" onClick={onConvertLegacy} disabled={blocked}>
-            Convert to sections
+            {t('ve.lit.fp_convert_to_sections')}
           </button>
         </div>
       )}
@@ -130,14 +130,14 @@ export const FieldPanel: React.FC<{
           className={`ve-panel__tab ${tab === 'content' ? 've-panel__tab--active' : ''}`}
           onClick={() => setTab('content')}
         >
-          {isSection ? 'Layout' : 'Content'}
+          {isSection ? t('label.field.layout') : t('nav.group.content')}
         </button>
         <button
           type="button"
           className={`ve-panel__tab ${tab === 'design' ? 've-panel__tab--active' : ''}`}
           onClick={() => setTab('design')}
         >
-          Design
+          {t('ve.col.design')}
         </button>
       </div>
 
@@ -181,7 +181,7 @@ export const FieldPanel: React.FC<{
               )}
               </>
             ) : (
-              <p className="ve-panel__empty">Unknown element type &quot;{String(data.elementType)}&quot;.</p>
+              <p className="ve-panel__empty">{t('ve.lit.fp_unknown_element_type_type', { type: String(data.elementType) })}</p>
             )
           ) : blockDef.fields.length > 0 ? (
             blockDef.fields.map((field) => (
@@ -196,7 +196,7 @@ export const FieldPanel: React.FC<{
         {tab === 'design' && (
           !userPermissions?.canEditStyle ? (
             <div className="ve-panel__hint" style={{ padding: '1rem', color: 'var(--color-text-secondary, #666)' }}>
-              Your role can edit text only. Styling is locked.
+              {t('ve.col.roleTextOnly')}
             </div>
           ) : (
             <fieldset className="ve-lockset" disabled={blocked}>
@@ -208,7 +208,7 @@ export const FieldPanel: React.FC<{
 
       <div className="ve-panel__footer">
         <button type="button" className="ve-btn ve-btn--ghost" onClick={onDuplicate} disabled={blocked}>
-          Duplicate
+          {t('common.duplicate')}
         </button>
         {onAiEdit && (
           <button type="button" className="ve-btn ve-btn--ghost" onClick={onAiEdit} disabled={blocked}>
@@ -216,7 +216,7 @@ export const FieldPanel: React.FC<{
           </button>
         )}
         <button type="button" className="ve-btn ve-btn--danger" onClick={onDelete} disabled={blocked}>
-          Delete
+          {t('common.delete')}
         </button>
       </div>
     </div>
@@ -266,11 +266,13 @@ const clampField = (v: number | undefined, min: number, max: number): number | u
   v === undefined ? undefined : Math.min(max, Math.max(min, Math.round(v)))
 
 /** A length with one of the six units (px, %, em, rem, vw, vh), per device; empty clears the value. */
-const DimRow: React.FC<{ label: string; device: EditDevice; value?: Dim; inheritedFrom: string; onChange: (d: Dim | undefined) => void }> = ({ label, device, value, inheritedFrom, onChange }) => (
+const DimRow: React.FC<{ label: string; device: EditDevice; value?: Dim; inheritedFrom: string; onChange: (d: Dim | undefined) => void }> = ({ label, device, value, inheritedFrom, onChange }) => {
+  const t = useAdminT()
+  return (
   <div className="ve-row">
     <label className="ve-row__label">
       {label}
-      {device !== 'desktop' && value === undefined ? ` (inherited from ${inheritedFrom})` : ''}
+      {device !== 'desktop' && value === undefined ? ` ${t('ve.lit.fp_inherited_from_from', { from: inheritedFrom })}` : ''}
     </label>
     <span className="ve-col-row__custom">
       <input
@@ -278,13 +280,13 @@ const DimRow: React.FC<{ label: string; device: EditDevice; value?: Dim; inherit
         min={0}
         value={value?.v ?? ''}
         onChange={(e) => (e.target.value === '' ? onChange(undefined) : onChange({ v: Math.max(0, Number(e.target.value)), u: value?.u ?? 'px' }))}
-        aria-label={`${label} value (${device})`}
+        aria-label={t('ve.lit.fp_label_value_device', { label, device })}
       />
       <select
         value={value?.u ?? 'px'}
         onChange={(e) => value && onChange({ ...value, u: e.target.value as LayoutUnit })}
         disabled={!value}
-        aria-label={`${label} unit (${device})`}
+        aria-label={t('ve.lit.fp_label_unit_device', { label, device })}
       >
         {LAYOUT_UNITS.map((u) => (
           <option key={u} value={u}>
@@ -294,7 +296,8 @@ const DimRow: React.FC<{ label: string; device: EditDevice; value?: Dim; inherit
       </select>
     </span>
   </div>
-)
+  )
+}
 
 /**
  * Structure and flow settings for a Section block. Everything that can differ per device
@@ -342,7 +345,7 @@ const SectionLayoutFields: React.FC<{
     overridden: device !== 'desktop' && flowGet(key) !== undefined,
     onReset: () => flowSet(key, undefined),
   })
-  const inheritedFirst = (desktopLabel: string) => (device === 'desktop' ? desktopLabel : `Inherited from ${from}`)
+  const inheritedFirst = (desktopLabel: string) => (device === 'desktop' ? desktopLabel : t('ve.fp.inherit', { from }))
 
   const currentWidth = (column: SectionColumn): ResponsiveColumnWidth | undefined =>
     device === 'desktop' ? (column.widthDesktop ?? { value: column.width ?? 12, unit: 'fraction' }) : column[widthKey]
@@ -387,13 +390,13 @@ const SectionLayoutFields: React.FC<{
   const gapMode = gapNow === undefined ? '' : (Object.entries(GAP_PRESETS).find(([, v]) => v === gapNow)?.[0] ?? 'custom')
   const wrapNow = flowGet('wrap')
   const directionNow = layout.direction?.[device] || ''
-  const directionLabels: Record<string, string> = { row: 'Side by side', 'row-reverse': 'Side by side, reversed', column: 'Stacked', 'column-reverse': 'Stacked, reversed' }
+  const directionLabels: Record<string, string> = { row: t('ve.fp.sideBySide'), 'row-reverse': t('ve.fp.sideBySideReversed'), column: t('ve.lit.fp_stacked'), 'column-reverse': t('ve.lit.fp_stacked_reversed') }
 
   return (
     <div className="ve-section-fields">
       <p className="ve-panel__hint">
-        A section holds columns, and each column holds blocks. Click a column on the canvas to change its width, order and padding.
-        {device !== 'desktop' && ` You are editing the ${device} layout: settings you leave unset follow ${from}.`}
+        {t('ve.lit.fp_a_section_holds_columns_and_each_column')}
+        {device !== 'desktop' && (' ' + t('ve.lit.fp_you_are_editing_the_device_layout_settin', { device, from }))}
       </p>
 
       <Accordion title={t('ve.fp.structure')} defaultOpen>
@@ -436,7 +439,7 @@ const SectionLayoutFields: React.FC<{
                   if (v === 'custom') return setWidth(index, { value: 50, unit: 'percent' })
                   setWidth(index, { value: Number(v), unit: 'fraction' })
                 }}
-                aria-label={`Column ${index + 1} width (${device})`}
+                aria-label={t('ve.lit.fp_column_n_width_device', { n: index + 1, device })}
               >
                 {device !== 'desktop' && <option value="inherit">{t('ve.fp.inherit', { from })}</option>}
                 {COLUMN_WIDTH_OPTIONS.map((option) => (
@@ -455,12 +458,12 @@ const SectionLayoutFields: React.FC<{
                     min={0}
                     value={width.value}
                     onChange={(e) => setWidth(index, { ...width, value: Number(e.target.value) })}
-                    aria-label={`Column ${index + 1} custom width value`}
+                    aria-label={t('ve.lit.fp_column_n_custom_width_value', { n: index + 1 })}
                   />
                   <select
                     value={width.unit}
                     onChange={(e) => setWidth(index, { ...width, unit: e.target.value as ColumnWidthUnit })}
-                    aria-label={`Column ${index + 1} custom width unit`}
+                    aria-label={t('ve.lit.fp_column_n_custom_width_unit', { n: index + 1 })}
                   >
                     <option value="percent">%</option>
                     <option value="px">px</option>
@@ -469,7 +472,7 @@ const SectionLayoutFields: React.FC<{
               )}
               {onSelectColumn && (
                 <Tooltip text={t('ve.fp.openColumn')}><button type="button" className="ve-btn ve-btn--ghost" onClick={() => onSelectColumn(index)}>
-                  Edit
+                  {t('common.edit')}
                 </button></Tooltip>
               )}
               <Tooltip text={canEditLayout ? t('tip.removeColumn') : t('tip.youCannotModifyLayout')}><button
@@ -477,7 +480,7 @@ const SectionLayoutFields: React.FC<{
                 className="ve-icon-btn"
                 onClick={() => removeColumn(index)}
                 disabled={!canEditLayout}
-                aria-label={`Remove column ${index + 1}`}
+                aria-label={t('ve.lit.fp_remove_column_n', { n: index + 1 })}
               >
                 &#10005;
               </button></Tooltip>
@@ -486,7 +489,7 @@ const SectionLayoutFields: React.FC<{
         })}
 
         <button type="button" className="ve-btn ve-btn--ghost" onClick={addColumn} disabled={!canEditLayout}>
-          + Add column
+          {t('ve.lit.fp_add_column')}
         </button>
       </Accordion>
 
@@ -721,8 +724,8 @@ const SectionLayoutFields: React.FC<{
               onChange={(v) => setLayout({ popupScroll: v === undefined ? undefined : Math.min(100, Math.max(1, Math.round(v))) })}
             />
             <NumberRow
-              label="Open when idle (seconds)"
-              help="Opens after this many seconds with no mouse, key, scroll or touch input (5 to 600)."
+              label={t('ve.lit.fp_open_when_idle_seconds')}
+              help={t('ve.lit.fp_opens_after_this_many_seconds_with_no_mo')}
               value={layout.popupIdle}
               min={5}
               max={600}
@@ -757,31 +760,31 @@ const SectionLayoutFields: React.FC<{
               />
             )}
             <SelectRow
-              label="Position"
+              label={t('portal.orgs.brandPosition')}
               value={layout.popupPosition || 'center'}
               options={[
-                { label: 'Centre', value: 'center' },
-                { label: 'Top', value: 'top' },
-                { label: 'Bottom', value: 'bottom' },
-                { label: 'Right side', value: 'right' },
+                { label: t('dp.opt.centre'), value: 'center' },
+                { label: t('dp.field.top'), value: 'top' },
+                { label: t('dp.field.bottom'), value: 'bottom' },
+                { label: t('ve.lit.fp_right_side'), value: 'right' },
               ]}
               onChange={(v) => setLayout({ popupPosition: v === 'center' ? undefined : (v as SectionLayout['popupPosition']) })}
             />
             <SelectRow
-              label="Entrance animation"
-              help="Not played for visitors who prefer reduced motion."
+              label={t('dp.lit.entrance_animation')}
+              help={t('ve.lit.fp_not_played_for_visitors_who_prefer_reduc')}
               value={layout.popupAnim || 'none'}
               options={[
-                { label: 'None', value: 'none' },
-                { label: 'Fade', value: 'fade' },
-                { label: 'Slide up', value: 'slide-up' },
-                { label: 'Zoom', value: 'zoom' },
+                { label: t('dp.opt.none'), value: 'none' },
+                { label: t('ve.lit.fp_fade'), value: 'fade' },
+                { label: t('ve.lit.fp_slide_up'), value: 'slide-up' },
+                { label: t('interactions.effect.zoom'), value: 'zoom' },
               ]}
               onChange={(v) => setLayout({ popupAnim: v === 'none' ? undefined : (v as SectionLayout['popupAnim']) })}
             />
             <NumberRow
-              label="Overlay darkness (%)"
-              help="0 to 90. Default 60."
+              label={t('ve.lit.fp_overlay_darkness')}
+              help={t('ve.lit.fp_0_to_90_default_60')}
               value={layout.popupOverlay}
               min={0}
               max={90}
@@ -789,13 +792,13 @@ const SectionLayoutFields: React.FC<{
               onChange={(v) => setLayout({ popupOverlay: v === undefined ? undefined : Math.min(90, Math.max(0, Math.round(v))) })}
             />
             <CheckRow
-              label="Show close button"
+              label={t('ve.lit.fp_show_close_button')}
               checked={layout.popupShowClose !== false}
               onChange={(v) => setLayout({ popupShowClose: v ? undefined : false })}
             />
             <CheckRow
-              label="Close on overlay click"
-              help={layout.popupShowClose === false ? 'Always on while the close button is hidden, so the popup can never get stuck open.' : 'Escape always closes the popup.'}
+              label={t('ve.lit.fp_close_on_overlay_click')}
+              help={layout.popupShowClose === false ? t('ve.lit.fp_always_on_while_the_close_button_is_hidd') : t('ve.lit.fp_escape_always_closes_the_popup')}
               checked={layout.popupShowClose === false ? true : layout.popupCloseOnOverlay !== false}
               disabled={layout.popupShowClose === false}
               onChange={(v) => setLayout({ popupCloseOnOverlay: v ? undefined : false })}
@@ -884,13 +887,13 @@ const SectionLayoutFields: React.FC<{
         )}
         {(layout.display === 'tabs' || layout.display === 'accordion') && (
           <SelectRow
-            label="Search engine data"
-            help="Adds FAQ or How-To structured data built from the panels: each panel title is the question or step, its text the answer. Check it in Google's Rich Results test."
+            label={t('ve.lit.fp_search_engine_data')}
+            help={t('ve.lit.fp_adds_faq_or_how_to_structured_data_built')}
             value={layout.schemaType || ''}
             options={[
-              { label: 'None', value: '' },
-              { label: 'FAQ (questions and answers)', value: 'faq' },
-              { label: 'How-To (steps)', value: 'howto' },
+              { label: t('dp.opt.none'), value: '' },
+              { label: t('ve.lit.fp_faq_questions_and_answers'), value: 'faq' },
+              { label: t('ve.lit.fp_how_to_steps'), value: 'howto' },
             ]}
             onChange={(v) => setLayout({ schemaType: (v || undefined) as 'faq' | 'howto' | undefined })}
           />
@@ -928,7 +931,7 @@ const SectionLayoutFields: React.FC<{
           resp={{ device, overridden: device !== 'desktop' && gapNow !== undefined, onReset: () => setForDevice('gap', undefined) }}
           value={gapMode}
           options={[
-            { label: inheritedFirst('Default (24px)'), value: '' },
+            { label: inheritedFirst(t('ve.lit.fp_default_24px')), value: '' },
             { label: t('ve.fp.gapNone'), value: 'none' },
             { label: t('ve.fp.gapNarrow'), value: 'narrow' },
             { label: t('ve.fp.gapWide'), value: 'wide' },
@@ -964,7 +967,7 @@ const SectionLayoutFields: React.FC<{
           resp={{ device, overridden: device !== 'desktop' && directionNow !== '', onReset: () => setForDevice('direction', undefined) }}
           value={directionNow}
           options={[
-            { label: device === 'desktop' ? 'Side by side (default)' : `Inherited from ${from} (${directionLabels[device === 'tablet' ? (layout.direction?.desktop || 'row') : (layout.direction?.tablet || layout.direction?.desktop || 'row')]})`, value: '' },
+            { label: device === 'desktop' ? t('ve.lit.fp_side_by_side_default') : t('ve.lit.fp_inherited_from_from_label', { from, label: directionLabels[device === 'tablet' ? (layout.direction?.desktop || 'row') : (layout.direction?.tablet || layout.direction?.desktop || 'row')] }), value: '' },
             { label: t('ve.fp.sideBySide'), value: 'row' },
             { label: t('ve.fp.sideBySideReversed'), value: 'row-reverse' },
             { label: t('ve.fp.stackedTop'), value: 'column' },
@@ -988,9 +991,9 @@ const SectionLayoutFields: React.FC<{
           resp={flowResp('wrap')}
           value={flowGet('wrapReverse') ? 'reverse' : wrapNow === undefined ? '' : wrapNow === false ? 'nowrap' : 'wrap'}
           options={[
-            { label: inheritedFirst('Wrap (default)'), value: '' },
+            { label: inheritedFirst(t('ve.lit.fp_wrap_default')), value: '' },
             { label: t('ve.fp.wrapOpt'), value: 'wrap' },
-            { label: 'Wrap reverse', value: 'reverse' },
+            { label: t('ve.lit.fp_wrap_reverse'), value: 'reverse' },
             { label: t('ve.fp.noWrap'), value: 'nowrap' },
           ]}
           onChange={(v) => {
@@ -1005,7 +1008,7 @@ const SectionLayoutFields: React.FC<{
           resp={flowResp('justify')}
           value={flowGet('justify') || ''}
           options={[
-            { label: inheritedFirst('Start (default)'), value: '' },
+            { label: inheritedFirst(t('ve.lit.fp_start_default')), value: '' },
             { label: t('ve.fp.centre'), value: 'center' },
             { label: t('ve.fp.end'), value: 'end' },
             { label: t('ve.fp.spaceBetween'), value: 'between' },
@@ -1019,24 +1022,24 @@ const SectionLayoutFields: React.FC<{
           resp={flowResp('alignItems')}
           value={flowGet('alignItems') || ''}
           options={[
-            { label: inheritedFirst('Top (default)'), value: '' },
+            { label: inheritedFirst(t('ve.fp.vTop')), value: '' },
             { label: t('ve.fp.centre'), value: 'center' },
             { label: t('ve.fp.vBottom'), value: 'end' },
             { label: t('ve.fp.stretchEqual'), value: 'stretch' },
-            { label: 'Baseline', value: 'baseline' },
+            { label: t('ve.lit.fp_baseline'), value: 'baseline' },
           ]}
           onChange={(v) => flowSet('alignItems', (v || undefined) as DeviceFlow['alignItems'])}
         />
       </Accordion>
 
-      <Accordion title="Container layout" defaultOpen={false}>
-        <p className="ve-panel__hint">Same controls as an Elementor container: content width, width, gaps, overflow and the HTML tag. Values are per device and fall back to the wider one.</p>
-        <DimRow label="Content width (boxed)" device={device} value={layout.boxed?.[device] ?? (device === 'desktop' && layout.boxedWidth ? { v: layout.boxedWidth, u: 'px' } : undefined)} inheritedFrom={from} onChange={(d) => setForDevice('boxed', d)} />
-        <DimRow label="Width" device={device} value={layout.width?.[device]} inheritedFrom={from} onChange={(d) => setForDevice('width', d)} />
-        <DimRow label="Max width" device={device} value={layout.maxWidth?.[device]} inheritedFrom={from} onChange={(d) => setForDevice('maxWidth', d)} />
+      <Accordion title={t('ve.lit.fp_container_layout')} defaultOpen={false}>
+        <p className="ve-panel__hint">{t('ve.lit.fp_same_controls_as_an_elementor_container')}</p>
+        <DimRow label={t('ve.lit.fp_content_width_boxed')} device={device} value={layout.boxed?.[device] ?? (device === 'desktop' && layout.boxedWidth ? { v: layout.boxedWidth, u: 'px' } : undefined)} inheritedFrom={from} onChange={(d) => setForDevice('boxed', d)} />
+        <DimRow label={t('dp.field.width')} device={device} value={layout.width?.[device]} inheritedFrom={from} onChange={(d) => setForDevice('width', d)} />
+        <DimRow label={t('ve.lit.fp_max_width')} device={device} value={layout.maxWidth?.[device]} inheritedFrom={from} onChange={(d) => setForDevice('maxWidth', d)} />
         <CheckRow
-          label="Link the gaps"
-          help="On: one gap for rows and columns (the Columns gap above). Off: set the row gap and the column gap separately."
+          label={t('ve.lit.fp_link_the_gaps')}
+          help={t('ve.lit.fp_on_one_gap_for_rows_and_columns_the_colu')}
           checked={layout.rowGap?.[device] === undefined && layout.columnGap?.[device] === undefined}
           onChange={(on) => {
             if (on) {
@@ -1052,40 +1055,40 @@ const SectionLayoutFields: React.FC<{
         />
         {(layout.rowGap?.[device] !== undefined || layout.columnGap?.[device] !== undefined) && (
           <>
-            <NumberRow label="Row gap (px)" value={layout.rowGap?.[device]} min={0} onChange={(v) => setForDevice('rowGap', v)} />
-            <NumberRow label="Column gap (px)" value={layout.columnGap?.[device]} min={0} onChange={(v) => setForDevice('columnGap', v)} />
+            <NumberRow label={t('ve.lit.fp_row_gap_px')} value={layout.rowGap?.[device]} min={0} onChange={(v) => setForDevice('rowGap', v)} />
+            <NumberRow label={t('ve.lit.fp_column_gap_px')} value={layout.columnGap?.[device]} min={0} onChange={(v) => setForDevice('columnGap', v)} />
           </>
         )}
         <SelectRow
-          label="Overflow"
+          label={t('ve.lit.fp_overflow')}
           resp={{ device, overridden: device !== 'desktop' && layout.overflow?.[device] !== undefined, onReset: () => setForDevice('overflow', undefined) }}
           value={layout.overflow?.[device] || ''}
-          options={[{ label: inheritedFirst('Visible (default)'), value: '' }, ...OVERFLOW_VALUES.map((v) => ({ label: v.charAt(0).toUpperCase() + v.slice(1), value: v }))]}
+          options={[{ label: inheritedFirst(t('ve.lit.fp_visible_default')), value: '' }, ...OVERFLOW_VALUES.map((v) => ({ label: v.charAt(0).toUpperCase() + v.slice(1), value: v }))]}
           onChange={(v) => setForDevice('overflow', v || undefined)}
         />
         <SelectRow
-          label="Align content"
+          label={t('ve.lit.fp_align_content')}
           resp={{ device, overridden: device !== 'desktop' && layout.alignContent?.[device] !== undefined, onReset: () => setForDevice('alignContent', undefined) }}
           value={layout.alignContent?.[device] || ''}
-          options={[{ label: inheritedFirst('Default'), value: '' }, ...ALIGN_CONTENT_VALUES.map((v) => ({ label: v === 'between' ? 'Space between' : v === 'around' ? 'Space around' : v === 'evenly' ? 'Space evenly' : v.charAt(0).toUpperCase() + v.slice(1), value: v }))]}
+          options={[{ label: inheritedFirst(t('portal.addresses.default')), value: '' }, ...ALIGN_CONTENT_VALUES.map((v) => ({ label: v === 'between' ? t('ve.fp.spaceBetween') : v === 'around' ? t('ve.fp.spaceAround') : v === 'evenly' ? t('ve.fp.spaceEvenly') : v.charAt(0).toUpperCase() + v.slice(1), value: v }))]}
           onChange={(v) => setForDevice('alignContent', v || undefined)}
         />
         <SelectRow
-          label="HTML tag"
-          help="The element the container renders as. A link needs a web address."
+          label={t('ve.lit.fp_html_tag')}
+          help={t('ve.lit.fp_the_element_the_container_renders_as_a_l')}
           value={layout.tag || 'div'}
-          options={CONTAINER_TAGS.map((v) => ({ label: v === 'a' ? 'a (link)' : v, value: v }))}
+          options={CONTAINER_TAGS.map((v) => ({ label: v === 'a' ? t('ve.lit.fp_a_link') : v, value: v }))}
           onChange={(v) => setLayout({ tag: v === 'div' ? undefined : (v as SectionLayout['tag']) })}
         />
         {layout.tag === 'a' && (
           <div className="ve-row">
-            <label className="ve-row__label">Link address</label>
+            <label className="ve-row__label">{t('ve.lit.fp_link_address')}</label>
             <input
               type="text"
               value={layout.href || ''}
               placeholder="https://, /page, mailto: or tel:"
               onChange={(e) => setLayout({ href: e.target.value === '' ? undefined : safeHref(e.target.value) ?? e.target.value.slice(0, 500) })}
-              aria-label="Link address"
+              aria-label={t('ve.lit.fp_link_address')}
             />
           </div>
         )}
@@ -1190,7 +1193,7 @@ const RepeaterCards: React.FC<{ field: EditorField; value: unknown; onChange: (v
         return t.length > 40 ? t.slice(0, 40) + '…' : t
       }
     }
-    return `Item ${i + 1}`
+    return t('ve.lit.fp_item_n', { n: i + 1 })
   }
 
   const stop = (e: React.MouseEvent, fn: () => void) => {
@@ -1242,7 +1245,7 @@ const RepeaterCards: React.FC<{ field: EditorField; value: unknown; onChange: (v
         </details>
       ))}
       <button type="button" className="ve-repeater__add" onClick={addRow}>
-        + Add item
+        {t('ve.lit.fp_add_item')}
       </button>
     </div>
   )
@@ -1275,7 +1278,7 @@ const SectionParamForm: React.FC<{ section: unknown; values: unknown; onChange: 
     }
   }, [id])
 
-  if (decls.length === 0) return id ? <p className="ve-panel__hint">This section declares no inputs. Add a Section inputs element to it to give each use its own values.</p> : null
+  if (decls.length === 0) return id ? <p className="ve-panel__hint">{t('ve.lit.fp_this_section_declares_no_inputs_add_a_se')}</p> : null
   const current: Record<string, unknown> = values && typeof values === 'object' && !Array.isArray(values) ? (values as Record<string, unknown>) : {}
   const set = (key: string, v: unknown) => {
     const next = { ...current }
@@ -1285,7 +1288,7 @@ const SectionParamForm: React.FC<{ section: unknown; values: unknown; onChange: 
   }
   return (
     <div className="ve-section-fields">
-      <p className="ve-panel__hint">Inputs of this section. Leave one empty to follow the default set in the source.</p>
+      <p className="ve-panel__hint">{t('ve.lit.fp_inputs_of_this_section_leave_one_empty_t')}</p>
       {Object.keys(current).length > 0 && (
         <button type="button" className="ve-btn ve-btn--ghost" onClick={() => onChange({})}>{t('reusable.props.resetAll')}</button>
       )}
@@ -1300,11 +1303,11 @@ const SectionParamForm: React.FC<{ section: unknown; values: unknown; onChange: 
                 ? { name: decl.key, label: decl.label, type: 'number', width: 'full' }
                 : decl.type === 'choice'
                   ? { name: decl.key, label: decl.label, type: 'select', width: 'full', options: (decl.choices ?? []).map((c) => ({ label: c, value: c })) }
-                  : { name: decl.key, label: decl.label, type: 'text', width: 'full', helpText: decl.type === 'link' ? 'A web address, /page, mailto: or tel:' : undefined }
+                  : { name: decl.key, label: decl.label, type: 'text', width: 'full', helpText: decl.type === 'link' ? t('ve.lit.fp_a_web_address_page_mailto_or_tel') : undefined }
         return (
           <div key={decl.key} className="ve-row">
             <FieldInput field={field} value={own ? current[decl.key] : undefined} onChange={(v) => set(decl.key, v)} />
-            <span className="ve-field__help">{own ? <button type="button" className="ve-btn ve-btn--ghost" onClick={() => set(decl.key, undefined)}>Use the source default</button> : `Default: ${decl.default ?? 'empty'}`}</span>
+            <span className="ve-field__help">{own ? <button type="button" className="ve-btn ve-btn--ghost" onClick={() => set(decl.key, undefined)}>{t('ve.lit.fp_use_the_source_default')}</button> : t('ve.lit.fp_default_value', { value: decl.default ?? t('ve.lit.fp_empty') })}</span>
           </div>
         )
       })}
@@ -1518,15 +1521,15 @@ const FieldInput: React.FC<{ field: EditorField; value: unknown; onChange: (v: u
               <MergeTagPicker onInsert={(tag) => onChange({ ...dynamic, tag })} />
             </span>
             <input type="text" value={dynamic.tag} placeholder="{{image}}" onChange={(e) => onChange({ ...dynamic, tag: e.target.value })} />
-            <span className="ve-field__help">Picture comes from the item or page this block is shown on. If it is empty, the fallback picture is used.</span>
+            <span className="ve-field__help">{t('ve.lit.fp_picture_comes_from_the_item_or_page_this')}</span>
             <div className="ve-media-field">
-              {thumb?.url ? <img src={thumb.url} alt={thumb.alt || ''} className="ve-media-field__thumb" /> : <div className="ve-media-field__empty">No fallback picture</div>}
+              {thumb?.url ? <img src={thumb.url} alt={thumb.alt || ''} className="ve-media-field__thumb" /> : <div className="ve-media-field__empty">{t('ve.lit.fp_no_fallback_picture')}</div>}
               <div className="ve-media-field__actions">
                 <button type="button" className="ve-btn ve-btn--ghost" onClick={() => setPickerOpen(true)}>
-                  {dynamic.fallback ? 'Change fallback' : 'Choose fallback'}
+                  {dynamic.fallback ? t('ve.lit.fp_change_fallback') : t('ve.lit.fp_choose_fallback')}
                 </button>
                 <button type="button" className="ve-btn ve-btn--ghost" onClick={() => onChange(dynamic.fallback ?? null)}>
-                  Use a fixed image
+                  {t('ve.lit.fp_use_a_fixed_image')}
                 </button>
               </div>
             </div>
@@ -1548,7 +1551,7 @@ const FieldInput: React.FC<{ field: EditorField; value: unknown; onChange: (v: u
             <span>{field.label}</span>
             {field.supportsMergeTags && (
               <button type="button" className="ve-btn ve-btn--ghost" onClick={() => onChange({ tag: '{{image}}', ...(typeof value === 'number' ? { fallback: value } : {}) })}>
-                Use a tag
+                {t('ve.lit.fp_use_a_tag')}
               </button>
             )}
           </span>
@@ -1560,7 +1563,7 @@ const FieldInput: React.FC<{ field: EditorField; value: unknown; onChange: (v: u
             )}
             <div className="ve-media-field__actions">
               <button type="button" className="ve-btn ve-btn--ghost" onClick={() => setPickerOpen(true)}>
-                {thumb ? 'Change' : 'Choose image'}
+                {thumb ? t('dp.lit.change') : t('ve.lit.fp_choose_image')}
               </button>
               {thumb && (
                 <button
@@ -1571,7 +1574,7 @@ const FieldInput: React.FC<{ field: EditorField; value: unknown; onChange: (v: u
                     setFetchedThumb(null)
                   }}
                 >
-                  Remove
+                  {t('common.remove')}
                 </button>
               )}
             </div>
@@ -1601,7 +1604,7 @@ const FieldInput: React.FC<{ field: EditorField; value: unknown; onChange: (v: u
               <MultiThumb key={id} id={id} onRemove={() => onChange(ids.filter((i) => i !== id))} />
             ))}
             <button type="button" className="ve-media-multi__add" onClick={() => setPickerOpen(true)}>
-              + Add
+              {t('ve.lit.fp_add')}
             </button>
           </div>
           {pickerOpen && (
@@ -1694,9 +1697,9 @@ const FieldInput: React.FC<{ field: EditorField; value: unknown; onChange: (v: u
             </select>
             {emptyForms ? (
               <span className="ve-field__help ve-form-empty">
-                No form yet. Create one in Forms (Settings &gt; Forms) and pick it here.{' '}
+                {t('ve.lit.fp_no_form_yet_create_one_in_forms_settings')}{' '}
                 <a href={adminHref('/content/forms')} target="_blank" rel="noreferrer">
-                  Open Forms
+                  {t('ve.lit.fp_open_forms')}
                 </a>
               </span>
             ) : (
