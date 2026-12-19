@@ -5173,6 +5173,7 @@ const ar: UiDictionary = {
   "select.filterOptions": "اكتب لتصفية القائمة",
   "select.selectedCount": "تم اختيار {count}",
   "formUsage.duplicateName": "نفس اسم نموذج آخر",
+  "ve.nav.oneColumn": "عمود واحد",
 }
 
 export default ar

@@ -5172,6 +5172,7 @@ const zhHans: UiDictionary = {
   "select.filterOptions": "输入以筛选列表",
   "select.selectedCount": "已选择 {count} 项",
   "formUsage.duplicateName": "与另一个表单同名",
+  "ve.nav.oneColumn": "1 列",
 }
 
 export default zhHans

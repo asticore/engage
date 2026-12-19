@@ -5063,6 +5063,7 @@ const cs: UiDictionary = {
   "select.filterOptions": "Pište pro filtrování seznamu",
   "select.selectedCount": "Vybráno: {count}",
   "formUsage.duplicateName": "Stejný název jako jiný formulář",
+  "ve.nav.oneColumn": "1 sloupec",
 }
 
 export default cs

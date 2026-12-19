@@ -5063,6 +5063,7 @@ const hu: UiDictionary = {
   "select.filterOptions": "Gépeljen a lista szűréséhez",
   "select.selectedCount": "{count} kiválasztva",
   "formUsage.duplicateName": "Ugyanaz a neve, mint egy másik űrlapnak",
+  "ve.nav.oneColumn": "1 oszlop",
 }
 
 export default hu

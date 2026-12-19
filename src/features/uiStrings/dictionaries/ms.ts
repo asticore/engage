@@ -5063,6 +5063,7 @@ const ms: UiDictionary = {
   "select.filterOptions": "Taip untuk menapis senarai",
   "select.selectedCount": "{count} dipilih",
   "formUsage.duplicateName": "Nama sama dengan borang lain",
+  "ve.nav.oneColumn": "1 lajur",
 }
 
 export default ms

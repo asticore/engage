@@ -5063,6 +5063,7 @@ const uk: UiDictionary = {
   "select.filterOptions": "Введіть текст, щоб відфільтрувати список",
   "select.selectedCount": "Вибрано: {count}",
   "formUsage.duplicateName": "Така сама назва, як в іншої форми",
+  "ve.nav.oneColumn": "1 стовпець",
 }
 
 export default uk

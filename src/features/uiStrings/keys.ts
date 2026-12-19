@@ -1236,6 +1236,7 @@ export const UI_STRING_SOURCE = {
 
   // --- admin leftovers (navigator and form settings) ---
   've.nav.section': 'Section',
+  've.nav.oneColumn': '1 column',
   've.nav.sectionNumbered': 'Section {n}',
   've.nav.element': 'Element',
   've.nav.column': 'Column',

@@ -5063,6 +5063,7 @@ const sv: UiDictionary = {
   "select.filterOptions": "Skriv för att filtrera listan",
   "select.selectedCount": "{count} valda",
   "formUsage.duplicateName": "Samma namn som ett annat formulär",
+  "ve.nav.oneColumn": "1 kolumn",
 }
 
 export default sv

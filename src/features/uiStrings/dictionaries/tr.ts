@@ -5063,6 +5063,7 @@ const tr: UiDictionary = {
   "select.filterOptions": "Listeyi filtrelemek için yazın",
   "select.selectedCount": "{count} seçildi",
   "formUsage.duplicateName": "Başka bir formla aynı ad",
+  "ve.nav.oneColumn": "1 sütun",
 }
 
 export default tr

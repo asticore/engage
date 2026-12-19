@@ -5173,6 +5173,7 @@ const nl: UiDictionary = {
   "select.filterOptions": "Typ om de lijst te filteren",
   "select.selectedCount": "{count} gekozen",
   "formUsage.duplicateName": "Zelfde naam als een ander formulier",
+  "ve.nav.oneColumn": "1 kolom",
 }
 
 export default nl

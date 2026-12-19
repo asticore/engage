@@ -5069,6 +5069,7 @@ const he: UiDictionary = {
   "select.filterOptions": "הקלידו כדי לסנן את הרשימה",
   "select.selectedCount": "{count} נבחרו",
   "formUsage.duplicateName": "אותו שם כמו טופס אחר",
+  "ve.nav.oneColumn": "עמודה אחת",
 }
 
 export default he

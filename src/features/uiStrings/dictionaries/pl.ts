@@ -5063,6 +5063,7 @@ const pl: UiDictionary = {
   "select.filterOptions": "Pisz, aby filtrować listę",
   "select.selectedCount": "Wybrano: {count}",
   "formUsage.duplicateName": "Taka sama nazwa jak inny formularz",
+  "ve.nav.oneColumn": "1 kolumna",
 }
 
 export default pl

@@ -5063,6 +5063,7 @@ const ca: UiDictionary = {
   "select.filterOptions": "Escriu per filtrar la llista",
   "select.selectedCount": "{count} triats",
   "formUsage.duplicateName": "Mateix nom que un altre formulari",
+  "ve.nav.oneColumn": "1 columna",
 }
 
 export default ca

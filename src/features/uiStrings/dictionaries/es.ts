@@ -5173,6 +5173,7 @@ const es: UiDictionary = {
   "select.filterOptions": "Escribe para filtrar la lista",
   "select.selectedCount": "{count} elegidos",
   "formUsage.duplicateName": "Mismo nombre que otro formulario",
+  "ve.nav.oneColumn": "1 columna",
 }
 
 export default es

@@ -5174,6 +5174,7 @@ const de: UiDictionary = {
   "select.filterOptions": "Tippen, um die Liste zu filtern",
   "select.selectedCount": "{count} ausgewählt",
   "formUsage.duplicateName": "Gleicher Name wie ein anderes Formular",
+  "ve.nav.oneColumn": "1 Spalte",
 }
 
 export default de

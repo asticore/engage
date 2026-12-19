@@ -5063,6 +5063,7 @@ const th: UiDictionary = {
   "select.filterOptions": "พิมพ์เพื่อกรองรายการ",
   "select.selectedCount": "เลือกแล้ว {count} รายการ",
   "formUsage.duplicateName": "ชื่อซ้ำกับแบบฟอร์มอื่น",
+  "ve.nav.oneColumn": "1 คอลัมน์",
 }
 
 export default th

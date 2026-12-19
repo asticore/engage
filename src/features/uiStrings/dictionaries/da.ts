@@ -5063,6 +5063,7 @@ const da: UiDictionary = {
   "select.filterOptions": "Skriv for at filtrere listen",
   "select.selectedCount": "{count} valgt",
   "formUsage.duplicateName": "Samme navn som en anden formular",
+  "ve.nav.oneColumn": "1 kolonne",
 }
 
 export default da

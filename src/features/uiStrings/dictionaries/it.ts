@@ -5173,6 +5173,7 @@ const it: UiDictionary = {
   "select.filterOptions": "Digita per filtrare l'elenco",
   "select.selectedCount": "{count} scelti",
   "formUsage.duplicateName": "Stesso nome di un altro modulo",
+  "ve.nav.oneColumn": "1 colonna",
 }
 
 export default it

@@ -5063,6 +5063,7 @@ const id: UiDictionary = {
   "select.filterOptions": "Ketik untuk menyaring daftar",
   "select.selectedCount": "{count} dipilih",
   "formUsage.duplicateName": "Nama sama dengan formulir lain",
+  "ve.nav.oneColumn": "1 kolom",
 }
 
 export default id
