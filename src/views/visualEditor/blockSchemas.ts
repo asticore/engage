@@ -151,7 +151,7 @@ const VISUAL_BLOCKS: BlockDef[] = [
         label: 'Form',
         type: 'relationship',
         relationTo: 'forms',
-        helpText: 'No form yet? Create one in Forms (Settings > Forms) and pick it here.',
+        helpText: 'Pick a form, or press New form to start a blank one.',
       },
       { name: 'heading', label: 'Heading (overrides form name)', type: 'text', supportsMergeTags: true },
       { name: 'showTitle', label: "Show the form's name above it", type: 'checkbox' },

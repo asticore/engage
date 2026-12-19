@@ -1957,7 +1957,7 @@ const StateTabs: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => v
   }
   return (
     <>
-      <div role="tablist" aria-label={t('dp.state.label')} style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
+      <div role="tablist" aria-label={t('dp.state.label')} className="ve-segmented">
         {DESIGN_STATES.map((t) => (
           <button
             key={t.value}
