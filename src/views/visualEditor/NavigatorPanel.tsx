@@ -1,6 +1,6 @@
 'use client'
 
-import { EyeIcon, EyeOffIcon, LinkIcon, PencilIcon } from './icons'
+import { EyeIcon, EyeOffIcon, LinkIcon, LockIcon, PencilIcon } from './icons'
 import { readFlatDesign } from '@/lib/design/upgrade'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -426,8 +426,8 @@ const NavRow: React.FC<{
             {row.custom && row.kind !== 'column' && <span className="ve-nav__type">{row.typeLabel}</span>}
           </>
         )}
-        {hidden && !renaming && <Tooltip text={t('ve.nav.hiddenAll')}><span className="ve-nav__flag" aria-label={t('ve.nav.hiddenAll')}>{String.fromCharCode(0x1f6ab)}</span></Tooltip>}
-        {locked && !renaming && <Tooltip text={t('ve.nav.locked')}><span className="ve-nav__flag" aria-label={t('ve.nav.locked')}>{String.fromCharCode(0x1f512)}</span></Tooltip>}
+        {hidden && !renaming && <Tooltip text={t('ve.nav.hiddenAll')}><span className="ve-nav__flag" role="img" aria-label={t('ve.nav.hiddenAll')}><EyeOffIcon /></span></Tooltip>}
+        {locked && !renaming && <Tooltip text={t('ve.nav.locked')}><span className="ve-nav__flag" role="img" aria-label={t('ve.nav.locked')}><LockIcon /></span></Tooltip>}
         {row.kind === 'virtual' && <Tooltip text={row.hint}><span className="ve-nav__type">legacy</span></Tooltip>}
         {row.anchor && !renaming && <Tooltip text={t('ve.nav.jumpLink', { anchor: row.anchor })}><span className="ve-nav__anchor">#{row.anchor}</span></Tooltip>}
         {!renaming && !readOnly && (

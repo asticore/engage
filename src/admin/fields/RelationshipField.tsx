@@ -95,126 +95,134 @@ function filterOptions(all: RelDoc[], query: string): RelDoc[] {
   return matches.slice(0, 20)
 }
 
-/** Single-value picker (`hasMany` false/absent): a text search box + a dropdown list of matches below it; clicking a row sets the value to that doc's `id` and shows the resolved label above the box with a "Clear" button. */
+function thumbFor(doc: RelDoc | undefined): string | undefined {
+  if (!doc) return undefined
+  const sizes = doc.sizes as { thumbnail?: { url?: unknown } } | undefined
+  const url = sizes?.thumbnail?.url ?? doc.thumbnailURL ?? doc.url
+  const mime = typeof doc.mimeType === 'string' ? doc.mimeType : ''
+  return typeof url === 'string' && url && (!mime || mime.startsWith('image/')) ? url : undefined
+}
+
+const CloseIcon = () => (
+  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+)
+
+/** One chosen item: thumbnail (media), its name, and a remove button. */
+function ChosenItem({ doc, id, readOnly, onRemove }: { doc: RelDoc | undefined; id: number | string; readOnly?: boolean; onRemove: () => void }) {
+  const name = doc ? labelFor(doc) : `#${id}`
+  const thumb = thumbFor(doc)
+  return (
+    <span className="field-relationship-chip">
+      {thumb ? <img src={thumb} alt="" width={28} height={28} loading="lazy" /> : null}
+      <span className="field-relationship-chip__name">{name}</span>
+      {!readOnly && (
+        <button type="button" aria-label={`Remove ${name}`} onClick={onRemove}>
+          <CloseIcon />
+        </button>
+      )}
+    </span>
+  )
+}
+
+/** Search box whose result list opens while the box has focus or text, so the screen is not filled with a list nobody asked for. */
+function RelationSearch({ inputId, collection, all, loading, isChosen, onPick }: { inputId: string; collection?: string; all: RelDoc[]; loading: boolean; isChosen: (id: RelDoc['id']) => boolean; onPick: (doc: RelDoc) => void }) {
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState(false)
+  const options = useMemo(() => filterOptions(all, query), [all, query])
+  const listId = `${inputId}-results`
+  return (
+    <div className="field-relationship-search" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false) }}>
+      <input
+        id={inputId}
+        className="field-type text"
+        placeholder={`Search ${collection ?? 'documents'}...`}
+        type="search"
+        autoComplete="off"
+        aria-controls={listId}
+        value={query}
+        onFocus={() => setOpen(true)}
+        onChange={(e) => { setQuery(e.target.value); setOpen(true) }}
+        onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}
+      />
+      {open ? (
+        <div id={listId} className="field-relationship-options" role="group" aria-label={`Matching ${collection ?? 'documents'}`}>
+          {loading && <div className="field-relationship-options__note">Loading...</div>}
+          {!loading && options.length === 0 && <div className="field-relationship-options__note">No matches.</div>}
+          {!loading &&
+            options.map((doc) => {
+              const thumb = thumbFor(doc)
+              return (
+                <button
+                  key={String(doc.id)}
+                  type="button"
+                  disabled={isChosen(doc.id)}
+                  onClick={() => {
+                    onPick(doc)
+                    setQuery('')
+                    setOpen(false)
+                  }}
+                >
+                  {thumb ? <img src={thumb} alt="" width={28} height={28} loading="lazy" /> : null}
+                  <span>{labelFor(doc)}</span>
+                </button>
+              )
+            })}
+          {!loading && all.length >= 100 && !query ? <div className="field-relationship-options__note">Showing the first 100. Type to narrow the list.</div> : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/** Single-value picker (`hasMany` false/absent): the chosen item (name and thumbnail) with a remove button, an upload button for media, and a search box. */
 function SingleRelationPicker({ field, path, readOnly }: ScalarFieldRendererProps) {
   const { value, setValue } = useField<number | string | undefined>({ path })
   const collection = relationTo(field)
-  const [query, setQuery] = useState('')
   const { all, loading } = useRelationOptions(collection)
-  const options = useMemo(() => filterOptions(all, query), [all, query])
+  const hasValue = value !== undefined && value !== null && value !== ''
+  const chosen = hasValue ? all.find((doc) => String(doc.id) === String(value)) : undefined
 
   return (
     <div className="field-type relationship">
       <FieldLabel htmlFor={`field-${path}`} label={fieldLabel(field)} name={field.name} path={path} required={fieldRequired(field)} />
-      {value !== undefined && value !== null && value !== '' && (
-        <div className="field-relationship-selected">
-          Selected: {String(value)}{' '}
-          {!readOnly && (
-            <button type="button" onClick={() => setValue(undefined)}>
-              Clear
-            </button>
-          )}
+      {hasValue && (
+        <div className="field-relationship-chips">
+          <ChosenItem doc={chosen} id={value as number | string} readOnly={readOnly} onRemove={() => setValue(undefined)} />
         </div>
       )}
       {!readOnly && collection === 'media' && (
         <MediaUploader scope="inline" multiple={false} label="Upload a file" fieldName={resolveLabel(fieldLabel(field)) ?? field.name} onUploaded={(docs) => setValue(docs[0]?.id)} />
       )}
       {!readOnly && (
-        <>
-          <input
-            id={`field-${path}`}
-            className="field-type text"
-            placeholder={`Search ${collection ?? 'documents'}...`}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <div className="field-relationship-options">
-            {loading && <div>Loading...</div>}
-            {!loading && options.length === 0 && <div>No matches.</div>}
-            {!loading &&
-              options.map((doc) => (
-                <button
-                  key={String(doc.id)}
-                  type="button"
-                  onClick={() => {
-                    setValue(doc.id)
-                    setQuery('')
-                  }}
-                >
-                  {labelFor(doc)} (#{doc.id})
-                </button>
-              ))}
-          </div>
-        </>
+        <RelationSearch inputId={`field-${path}`} collection={collection} all={all} loading={loading} isChosen={(id) => String(id) === String(value)} onPick={(doc) => setValue(doc.id)} />
       )}
-      <div className="field-description">
-        Search-select picker (first 100 docs, client-filtered).
-      </div>
     </div>
   )
 }
 
-/** Multi-value picker (`hasMany` true): same search box, selected values shown as removable chips above it; clicking a search result ADDS to the array (no duplicates) instead of replacing it. */
+/** Multi-value picker (`hasMany` true): chosen items as removable chips; picking a search result ADDS to the array (no duplicates). */
 function MultiRelationPicker({ field, path, readOnly }: ScalarFieldRendererProps) {
   const { value, setValue } = useField<Array<number | string>>({ path })
   const collection = relationTo(field)
-  const [query, setQuery] = useState('')
   const { all, loading } = useRelationOptions(collection)
-  const options = useMemo(() => filterOptions(all, query), [all, query])
   const selected = Array.isArray(value) ? value : []
 
   return (
     <div className="field-type relationship">
       <FieldLabel htmlFor={`field-${path}`} label={fieldLabel(field)} name={field.name} path={path} required={fieldRequired(field)} />
-      <div className="field-relationship-chips">
-        {selected.map((id) => (
-          <span key={String(id)} className="field-relationship-chip">
-            #{String(id)}
-            {!readOnly && (
-              <button type="button" onClick={() => setValue(selected.filter((v) => v !== id))}>
-                x
-              </button>
-            )}
-          </span>
-        ))}
-      </div>
+      {selected.length > 0 && (
+        <div className="field-relationship-chips">
+          {selected.map((id) => (
+            <ChosenItem key={String(id)} doc={all.find((doc) => String(doc.id) === String(id))} id={id} readOnly={readOnly} onRemove={() => setValue(selected.filter((v) => v !== id))} />
+          ))}
+        </div>
+      )}
       {!readOnly && collection === 'media' && (
         <MediaUploader scope="inline" label="Upload files" fieldName={resolveLabel(fieldLabel(field)) ?? field.name} onUploaded={(docs) => setValue([...selected, ...docs.map((d) => d.id).filter((id) => !selected.includes(id))])} />
       )}
       {!readOnly && (
-        <>
-          <input
-            id={`field-${path}`}
-            className="field-type text"
-            placeholder={`Search ${collection ?? 'documents'}...`}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <div className="field-relationship-options">
-            {loading && <div>Loading...</div>}
-            {!loading && options.length === 0 && <div>No matches.</div>}
-            {!loading &&
-              options.map((doc) => (
-                <button
-                  key={String(doc.id)}
-                  type="button"
-                  disabled={selected.includes(doc.id)}
-                  onClick={() => {
-                    if (!selected.includes(doc.id)) setValue([...selected, doc.id])
-                    setQuery('')
-                  }}
-                >
-                  {labelFor(doc)} (#{doc.id})
-                </button>
-              ))}
-          </div>
-        </>
+        <RelationSearch inputId={`field-${path}`} collection={collection} all={all} loading={loading} isChosen={(id) => selected.includes(id)} onPick={(doc) => { if (!selected.includes(doc.id)) setValue([...selected, doc.id]) }} />
       )}
-      <div className="field-description">
-        Search-select picker (first 100 docs, client-filtered).
-      </div>
     </div>
   )
 }

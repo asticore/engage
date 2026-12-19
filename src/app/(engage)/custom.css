@@ -2332,3 +2332,65 @@ button {
 }
 .field-multi-pick__row:hover { background: var(--theme-elevation-50); }
 @media (pointer: coarse) { .field-multi-pick__row { min-height: 44px; } }
+/* One language per line: shared label rules make checkbox labels inline-flex. */
+.field-multi-pick .field-multi-pick__list { display: flex; flex-direction: column; }
+.field-multi-pick .field-multi-pick__row { display: flex; width: 100%; }
+
+/* Relationship / upload pickers: chosen items as chips, results open only while searching. */
+.field-relationship-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.field-relationship-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 3px 4px 3px 4px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 8px;
+  background: var(--theme-elevation-50);
+  font-size: 13px;
+}
+.field-relationship-chip img { width: 28px; height: 28px; object-fit: cover; border-radius: 4px; }
+.field-relationship-chip__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40ch; padding-left: 4px; }
+.field-relationship-chip button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.field-relationship-chip button:hover { background: var(--theme-elevation-150); }
+.field-relationship-search { position: relative; margin-top: 6px; }
+.field-relationship-search input { width: 100%; }
+.field-relationship-options {
+  margin-top: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 6px;
+  padding: 4px;
+  background: var(--theme-elevation-0, #fff);
+  overscroll-behavior: contain;
+}
+.field-relationship-options button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.field-relationship-options button:hover:not(:disabled) { background: var(--theme-elevation-50); }
+.field-relationship-options button:disabled { opacity: 0.55; cursor: default; }
+.field-relationship-options img { width: 28px; height: 28px; object-fit: cover; border-radius: 4px; }
+.field-relationship-options__note { padding: 6px 8px; font-size: 13px; color: var(--theme-elevation-500); }
+@media (pointer: coarse) { .field-relationship-options button { min-height: 44px; } }

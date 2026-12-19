@@ -47,6 +47,7 @@ export const LanguageSettings: GlobalConfig = {
       fields: [
         {
           name: 'enabled',
+          label: 'Turn on multiple languages',
           type: 'checkbox',
           defaultValue: false,
           admin: { description: 'The main switch. Everything below only applies once this is on.' },
@@ -56,6 +57,7 @@ export const LanguageSettings: GlobalConfig = {
           fields: [
             {
               name: 'defaultLocale',
+              label: 'Primary language',
               type: 'select',
               defaultValue: DEFAULT_LOCALE,
               admin: {
@@ -66,6 +68,7 @@ export const LanguageSettings: GlobalConfig = {
             },
             {
               name: 'activeLocales',
+              label: 'Site languages',
               type: 'select',
               hasMany: true,
               admin: {
@@ -79,6 +82,7 @@ export const LanguageSettings: GlobalConfig = {
         },
         {
           name: 'fallbackToDefault',
+          label: 'Show the primary language when a translation is missing',
           type: 'checkbox',
           defaultValue: true,
           admin: {
@@ -91,12 +95,14 @@ export const LanguageSettings: GlobalConfig = {
           fields: [
             {
               name: 'showLanguageSwitcher',
+              label: 'Show a language switcher',
               type: 'checkbox',
               defaultValue: true,
               admin: { width: '50%', description: 'Give visitors a control for choosing their language.' },
             },
             {
               name: 'switcherPosition',
+              label: 'Switcher position',
               type: 'select',
               defaultValue: 'header',
               admin: {
@@ -117,6 +123,7 @@ export const LanguageSettings: GlobalConfig = {
           fields: [
             {
               name: 'requireReview',
+              label: 'Review translations before they go live',
               type: 'checkbox',
               defaultValue: false,
               admin: {
@@ -127,6 +134,7 @@ export const LanguageSettings: GlobalConfig = {
             },
             {
               name: 'adminsBypassReview',
+              label: 'Admins can approve any translation',
               type: 'checkbox',
               defaultValue: true,
               admin: {
@@ -142,6 +150,7 @@ export const LanguageSettings: GlobalConfig = {
           fields: [
             {
               name: 'machineEnabled',
+              label: 'Machine translation',
               type: 'checkbox',
               defaultValue: false,
               admin: {
@@ -152,6 +161,7 @@ export const LanguageSettings: GlobalConfig = {
             },
             {
               name: 'machineDefaultProvider',
+              label: 'Default provider',
               type: 'select',
               admin: {
                 width: '50%',
@@ -169,6 +179,7 @@ export const LanguageSettings: GlobalConfig = {
         },
         {
           name: 'machineOverrides',
+          label: 'Provider per language',
           type: 'textarea',
           defaultValue: '{}',
           admin: {
@@ -179,6 +190,7 @@ export const LanguageSettings: GlobalConfig = {
         },
         {
           name: 'machineMonthlyCharLimit',
+          label: 'Monthly character limit',
           type: 'number',
           defaultValue: 0,
           min: 0,
@@ -190,6 +202,7 @@ export const LanguageSettings: GlobalConfig = {
         },
         {
           name: 'machineAutoDraft',
+          label: 'Draft translations automatically on save',
           type: 'checkbox',
           defaultValue: false,
           admin: {
@@ -209,6 +222,7 @@ export const LanguageSettings: GlobalConfig = {
         },
         {
           name: 'translationRules',
+          label: 'Translators and reviewers',
           type: 'textarea',
           defaultValue: '{}',
           admin: {
@@ -223,6 +237,7 @@ export const LanguageSettings: GlobalConfig = {
     },
     {
       name: 'interfaceOverrides',
+      label: 'Custom storefront wording',
       type: 'json',
       admin: {
         components: { Field: '@/admin/components/InterfaceOverridesField#InterfaceOverridesField' },
