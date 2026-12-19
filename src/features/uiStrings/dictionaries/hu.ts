@@ -5055,6 +5055,10 @@ const hu: UiDictionary = {
   "ve.top.back": "Vissza",
   "ve.crumbs.label": "Kijelölési útvonal",
   "ve.top.leaveUnsaved": "Nem mentett módosításai vannak. Mentés nélkül kilép?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Mentés és kilépés",
+  "ve.top.leaveWithoutSaving": "Kilépés mentés nélkül",
+  "ve.top.stay": "Maradok",
 }
 
 export default hu

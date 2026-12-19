@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import { useCallback, useState } from 'react'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import type { UiStringKey } from '@/features/uiStrings'
@@ -132,7 +133,7 @@ export function CategoriesClient({ initial, products, shopEnabled, blogEnabled }
                       <button type="button" className="list-toolbar-btn" disabled={busy} onClick={() => send({ action: 'reorder', id: node.id, direction: 'down' })} aria-label={`${t('cat.down')}: ${node.name}`}>{t('cat.down')}</button>{' '}
                       <button type="button" className="list-toolbar-btn" onClick={() => setRenaming({ id: node.id, name: node.name, slug: node.slug })}>{t('cat.rename')}</button>{' '}
                       {scope === 'shop' && products.length > 0 && <><button type="button" className="list-toolbar-btn" onClick={() => openAssign(node.id)}>{t('cat.products')}</button>{' '}</>}
-                      <button type="button" className="list-toolbar-btn" disabled={busy} onClick={() => { if (window.confirm(t('cat.confirmDelete'))) void send({ action: 'delete', id: node.id }) }}>{t('cat.delete')}</button>
+                      <button type="button" className="list-toolbar-btn" disabled={busy} onClick={async () => { if (await appConfirm(t('cat.confirmDelete'), { danger: true })) void send({ action: 'delete', id: node.id }) }}>{t('cat.delete')}</button>
                     </td>
                   </tr>
                 )

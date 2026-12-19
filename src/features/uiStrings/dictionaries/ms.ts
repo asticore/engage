@@ -5055,6 +5055,10 @@ const ms: UiDictionary = {
   "ve.top.back": "Kembali",
   "ve.crumbs.label": "Laluan pilihan",
   "ve.top.leaveUnsaved": "Anda mempunyai perubahan yang belum disimpan. Tinggalkan tanpa menyimpan?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Simpan dan keluar",
+  "ve.top.leaveWithoutSaving": "Keluar tanpa menyimpan",
+  "ve.top.stay": "Kekal",
 }
 
 export default ms

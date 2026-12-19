@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
 import type { AgentAction } from '../core'
+import { appPrompt } from '@/admin/components/AppDialog'
 
 type GrantView = {
   id: number
@@ -196,9 +197,9 @@ export const AgentAccessPanel: React.FC = () => {
                   <>
                     <button
                       type="button"
-                      onClick={() => {
-                        const w = window.prompt('Writes per day (0 for no cap)', String(g.dailyWriteCap))
-                        const r = w === null ? null : window.prompt('Reads per day (0 for no cap)', String(g.dailyReadCap))
+                      onClick={async () => {
+                        const w = await appPrompt('Writes per day (0 for no cap)', String(g.dailyWriteCap))
+                        const r = w === null ? null : await appPrompt('Reads per day (0 for no cap)', String(g.dailyReadCap))
                         if (w !== null && r !== null) void post({ action: 'caps', id: g.id, dailyWriteCap: w, dailyReadCap: r }, 'Caps saved.')
                       }}
                     >

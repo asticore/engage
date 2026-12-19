@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import React, { useCallback, useEffect, useState } from 'react'
 
 import './password-groups.css'
@@ -107,7 +108,7 @@ export const PasswordGroupsClient: React.FC = () => {
     const message = inUse
       ? `${inUse} item${inUse === 1 ? ' uses' : 's use'} "${g.name}". Deleting it removes the protection from ${inUse === 1 ? 'it' : 'them'}, so ${inUse === 1 ? 'it becomes' : 'they become'} public. Delete anyway?`
       : `Delete the group "${g.name}"?`
-    if (!window.confirm(message)) return
+    if (!(await appConfirm(message, { danger: true }))) return
     await call({ method: 'DELETE' }, `/api/admin-password-groups?id=${g.id}${inUse ? '&confirm=1' : ''}`, 'Group deleted.')
   }
 

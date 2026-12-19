@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import React, { useState } from 'react'
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
@@ -274,7 +275,7 @@ export function SettingsTransferClient() {
 
   async function handleApply() {
     if (!importFile || !planClean) return
-    if (!window.confirm(t('st.confirmApply'))) return
+    if (!(await appConfirm(t('st.confirmApply'), { danger: true }))) return
     setImportBusy(true)
     setImportError(null)
     try {

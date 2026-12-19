@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { memberTemplateCsv, summarizePlan, toCsv } from './bulk'
+import { appConfirm } from '@/admin/components/AppDialog'
 
 type Tier = { id: number; slug: string; name: string }
 type Row = { id: number; email: string; name: string; tierId: number; tier: string; status: string; startedAt: string | null; renewsAt: string | null }
@@ -73,7 +74,7 @@ export function MemberBulkPanel() {
   const bulk = async (action: 'setTier' | 'setStatus'): Promise<void> => {
     const ids = [...picked]
     const what = action === 'setTier' ? `tier "${tiers.find((t) => String(t.id) === setTierTo)?.name ?? ''}"` : `status "${setStatusTo}"`
-    if (!window.confirm(`Set ${what} on ${ids.length} membership${ids.length === 1 ? '' : 's'}?`)) return
+    if (!(await appConfirm(`Set ${what} on ${ids.length} membership${ids.length === 1 ? '' : 's'}?`, { danger: true }))) return
     let done = 0
     const failed: string[] = []
     for (let i = 0; i < ids.length; i += CHUNK) {

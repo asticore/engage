@@ -5055,6 +5055,10 @@ const th: UiDictionary = {
   "ve.top.back": "กลับ",
   "ve.crumbs.label": "เส้นทางการเลือก",
   "ve.top.leaveUnsaved": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก ออกโดยไม่บันทึกใช่ไหม",
+  "dialog.ok": "ตกลง",
+  "ve.top.saveAndLeave": "บันทึกและออก",
+  "ve.top.leaveWithoutSaving": "ออกโดยไม่บันทึก",
+  "ve.top.stay": "อยู่ต่อ",
 }
 
 export default th

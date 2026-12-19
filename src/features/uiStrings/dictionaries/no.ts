@@ -5055,6 +5055,10 @@ const no: UiDictionary = {
   "ve.top.back": "Tilbake",
   "ve.crumbs.label": "Valgt bane",
   "ve.top.leaveUnsaved": "Du har ulagrede endringer. Forlate uten å lagre?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Lagre og forlat",
+  "ve.top.leaveWithoutSaving": "Forlat uten å lagre",
+  "ve.top.stay": "Bli",
 }
 
 export default no

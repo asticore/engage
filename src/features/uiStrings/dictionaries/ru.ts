@@ -5165,6 +5165,10 @@ const ru: UiDictionary = {
   "ve.top.back": "Назад",
   "ve.crumbs.label": "Путь к выделению",
   "ve.top.leaveUnsaved": "Есть несохраненные изменения. Выйти без сохранения?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Сохранить и выйти",
+  "ve.top.leaveWithoutSaving": "Выйти без сохранения",
+  "ve.top.stay": "Остаться",
 }
 
 export default ru

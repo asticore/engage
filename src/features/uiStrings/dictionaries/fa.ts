@@ -5055,6 +5055,10 @@ const fa: UiDictionary = {
   "ve.top.back": "بازگشت",
   "ve.crumbs.label": "مسیر انتخاب",
   "ve.top.leaveUnsaved": "تغییرات ذخیره‌نشده دارید. بدون ذخیره خارج شوید؟",
+  "dialog.ok": "باشه",
+  "ve.top.saveAndLeave": "ذخیره و خروج",
+  "ve.top.leaveWithoutSaving": "خروج بدون ذخیره",
+  "ve.top.stay": "ماندن",
 }
 
 export default fa

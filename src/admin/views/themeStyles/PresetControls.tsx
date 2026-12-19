@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { useEffect, useState } from 'react'
 
@@ -57,8 +58,8 @@ export function PresetControls({ styles, live, onChange, onNotice }: Props) {
   const atLimit = saved.length >= LIMITS.presets
   const nextId = name.trim() ? uniqueSlug(name, saved.map((p) => p.id)) : ''
 
-  const apply = (preset: ThemePreset) => {
-    if (!window.confirm(`Apply "${preset.name}"? This replaces your current colours, text, buttons, tables, layout and forms. It is not saved until you choose Save changes.`)) return
+  const apply = async (preset: ThemePreset) => {
+    if (!(await appConfirm(`Apply "${preset.name}"? This replaces your current colours, text, buttons, tables, layout and forms. It is not saved until you choose Save changes.`, { danger: true }))) return
     onChange(applyPresetData(styles, preset.data))
     onNotice(`"${preset.name}" applied to the editor. Review it, then choose Save changes.`)
   }
@@ -110,8 +111,8 @@ export function PresetControls({ styles, live, onChange, onNotice }: Props) {
               <button
                 type="button"
                 className="ts-btn"
-                onClick={() => {
-                  if (!window.confirm(tt('themeStyle.confirm'))) return
+                onClick={async () => {
+                  if (!(await appConfirm(tt('themeStyle.confirm'), { danger: true }))) return
                   onChange(applyPresetData(styles, generated.data))
                   rememberSuggestedEffect(generated.effect?.id ?? null)
                   onNotice(tt('themeStyle.applied'))
@@ -167,7 +168,7 @@ export function PresetControls({ styles, live, onChange, onNotice }: Props) {
                     type="button"
                     className="ts-btn ts-btn--danger"
                     aria-label={tt('aria.delete', { name: preset.name })}
-                    onClick={() => { if (window.confirm(`Delete the preset "${preset.name}"?`)) onChange(deletePreset(styles, preset.id)) }}
+                    onClick={async () => { if (await appConfirm(`Delete the preset "${preset.name}"?`, { danger: true })) onChange(deletePreset(styles, preset.id)) }}
                   >
                     {tt('ps.lit.delete')}
                   </button>

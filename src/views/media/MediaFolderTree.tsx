@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { appConfirm, appPrompt } from '@/admin/components/AppDialog'
 import { requestJson, postJson } from '@/features/media/admin/mediaApi'
 import type { FolderRecord } from '@/features/media/folderRecords'
 import { MediaFolderSettings } from './MediaFolderSettings'
@@ -108,7 +109,7 @@ export function MediaFolderTree({ canEdit }: { canEdit: boolean }) {
   }
 
   const newFolder = async (parent: string) => {
-    const name = window.prompt(parent ? `New folder inside ${parent}` : 'New folder name')
+    const name = await appPrompt(parent ? `New folder inside ${parent}` : 'New folder name')
     if (!name) return
     const res = await postJson<{ path: string; created: boolean }>('/api/admin-media-folders', { action: 'create', parent, name })
     if (res.ok === false) {
@@ -120,13 +121,13 @@ export function MediaFolderTree({ canEdit }: { canEdit: boolean }) {
     setMessage(res.data.created ? `Folder ${res.data.path} created.` : `Folder ${res.data.path} already exists.`)
   }
   const rename = async (path: string) => {
-    const name = window.prompt('Rename folder', leafOf(path))
+    const name = await appPrompt('Rename folder', leafOf(path))
     if (!name || name === leafOf(path)) return
     const parent = parentOf(path)
     await call({ action: 'rename', from: path, to: parent ? `${parent}/${name}` : name }, 'Folder renamed.')
   }
   const remove = async (path: string) => {
-    if (!window.confirm(`Delete folder ${path}? Its files move up one level; nothing is deleted.`)) return
+    if (!(await appConfirm(`Delete folder ${path}? Its files move up one level; nothing is deleted.`, { danger: true }))) return
     await call({ action: 'delete', from: path }, 'Folder removed. Files moved up one level.')
   }
 

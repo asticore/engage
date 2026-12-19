@@ -5055,6 +5055,10 @@ const cs: UiDictionary = {
   "ve.top.back": "Zpět",
   "ve.crumbs.label": "Cesta výběru",
   "ve.top.leaveUnsaved": "Máte neuložené změny. Opustit bez uložení?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Uložit a odejít",
+  "ve.top.leaveWithoutSaving": "Odejít bez uložení",
+  "ve.top.stay": "Zůstat",
 }
 
 export default cs

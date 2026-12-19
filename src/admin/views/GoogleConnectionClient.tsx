@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { Suspense, useContext, useRef, useState } from 'react'
@@ -85,7 +86,7 @@ function GoogleConnectionScreen({ status, redirectUri }: Omit<Props, 'versions'>
   }
 
   const disconnect = async () => {
-    if (!window.confirm(t('gc.lit.confirm_disconnect'))) return
+    if (!(await appConfirm(t('gc.lit.confirm_disconnect'), { danger: true }))) return
     setBusy('disconnect')
     setSignInNotice(null)
     try {

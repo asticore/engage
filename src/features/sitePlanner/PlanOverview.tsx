@@ -7,6 +7,7 @@ import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
 import { BASE_QUESTIONS, CONNECTIONS, SECTION_CHOICES, THEMES, moveSection, setConnection, swapSection, themeOf, wireframe } from './overview'
 import { treeOrder, updateSettings, type Plan } from './plan'
+import { appConfirm } from '@/admin/components/AppDialog'
 
 type Props = { plan: Plan; setPlan: (plan: Plan) => void }
 
@@ -74,7 +75,7 @@ export function SiteOverview({ plan, setPlan, onOpenWireframe, onApplyTheme }: P
             {t(`planner.theme.${th.id}` as 'planner.theme.clean')}
           </label>
         ))}
-      {theme && <p><button type="button" onClick={() => { if (window.confirm(t('planner.theme.confirmApply'))) onApplyTheme() }}>{t('planner.theme.apply')}</button></p>}
+      {theme && <p><button type="button" onClick={async () => { if (await appConfirm(t('planner.theme.confirmApply'), { danger: true })) onApplyTheme() }}>{t('planner.theme.apply')}</button></p>}
       </fieldset>
       <h3>{t('planner.overview.pages')}</h3>
       <ul>

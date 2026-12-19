@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import React, { useMemo, useState } from 'react'
@@ -115,7 +116,7 @@ export function EmailDesignerClient({ templates, brand: initialBrand, logo: init
   }
 
   const resetWording = async () => {
-    if (!window.confirm('Go back to the built-in wording for this email? Its design will be removed.')) return
+    if (!(await appConfirm('Go back to the built-in wording for this email? Its design will be removed.', { danger: true }))) return
     setBusy(true)
     const error = await post({ kind: 'reset', key })
     setBusy(false)

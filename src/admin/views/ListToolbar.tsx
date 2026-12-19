@@ -3,6 +3,7 @@ import { adminCollectionPath } from '@/admin/adminPaths'
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { useState, useRef, useEffect } from 'react'
+import { appAlert } from '@/admin/components/AppDialog'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import type { ListState, ColumnDef, ListFilter } from '@/admin/list/listQuery'
 import { serializeListState } from '@/admin/list/listQuery'
@@ -409,7 +410,7 @@ function RedirectsToolbarActions() {
       window.URL.revokeObjectURL(url)
       document.body.removeChild(a)
     } catch (error) {
-      alert('Failed to export CSV')
+      await appAlert('Failed to export CSV')
     }
   }
 
@@ -441,7 +442,7 @@ function RedirectsToolbarActions() {
         }, 500)
       }
     } catch (_error) {
-      alert('Failed to import CSV')
+      await appAlert('Failed to import CSV')
     } finally {
       setIsLoading(false)
     }
@@ -457,7 +458,7 @@ function RedirectsToolbarActions() {
       const result = (await response.json()) as Record<string, unknown>
       setTestResult(result)
     } catch (_error) {
-      alert('Failed to test URL')
+      await appAlert('Failed to test URL')
     } finally {
       setIsLoading(false)
     }

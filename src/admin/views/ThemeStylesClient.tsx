@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -147,9 +148,9 @@ export function ThemeStylesClient({ initialStyles, saved, fonts }: Props) {
     }
   }
 
-  const reset = () => {
+  const reset = async () => {
     const label = TABS.find((t) => t.key === tab)?.label ?? 'this tab'
-    if (!window.confirm(`Reset ${label} to the default values? Your changes on this tab will be lost until you save.`)) return
+    if (!(await appConfirm(`Reset ${label} to the default values? Your changes on this tab will be lost until you save.`, { danger: true }))) return
     setStyles(resetTab(styles, tab))
   }
 

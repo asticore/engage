@@ -5055,6 +5055,10 @@ const sv: UiDictionary = {
   "ve.top.back": "Tillbaka",
   "ve.crumbs.label": "Urvalssökväg",
   "ve.top.leaveUnsaved": "Du har osparade ändringar. Lämna utan att spara?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Spara och lämna",
+  "ve.top.leaveWithoutSaving": "Lämna utan att spara",
+  "ve.top.stay": "Stanna",
 }
 
 export default sv

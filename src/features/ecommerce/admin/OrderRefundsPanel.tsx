@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import React, { useCallback, useEffect, useState } from 'react'
 
 import { useDocumentInfo } from '@/engine/ui'
@@ -55,7 +56,7 @@ export function OrderRefundsPanel() {
   const suffix = toCredit ? ' to store credit' : method.manual ? ' (record only)' : ''
 
   const send = async (body: Record<string, unknown>, cents: number) => {
-    if (!window.confirm(`Refund ${money(cents)}${suffix}? This cannot be undone.`)) return
+    if (!(await appConfirm(`Refund ${money(cents)}${suffix}? This cannot be undone.`, { danger: true }))) return
     setBusy(true)
     setError('')
     try {

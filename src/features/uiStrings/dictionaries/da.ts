@@ -5055,6 +5055,10 @@ const da: UiDictionary = {
   "ve.top.back": "Tilbage",
   "ve.crumbs.label": "Valgsti",
   "ve.top.leaveUnsaved": "Du har ikke-gemte ændringer. Forlad uden at gemme?",
+  "dialog.ok": "OK",
+  "ve.top.saveAndLeave": "Gem og forlad",
+  "ve.top.leaveWithoutSaving": "Forlad uden at gemme",
+  "ve.top.stay": "Bliv",
 }
 
 export default da

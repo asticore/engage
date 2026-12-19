@@ -39,6 +39,7 @@ import { THEME_SCRIPT } from '@/admin/context/themeScript'
 import { ImpersonationBanner } from '@/features/impersonation/components/ImpersonationBanner'
 import { StagingBanner } from '@/admin/components/StagingBanner'
 import { AdminUiProvider } from './i18n/AdminUiProvider'
+import { AppDialogHost } from './components/AppDialog'
 import { AdminRouteProvider } from './adminRoute/AdminRouteProvider'
 import { getAdminRoot } from '@/features/security/settings'
 import { isDefaultAdminEmail } from '@/features/security/defaultAdmin'
@@ -99,6 +100,7 @@ export async function RootLayout({ children }: { children: ReactNode; config?: u
             </ThemeProvider>
           </NavProvider>
         </DocumentEventsProvider>
+        <AppDialogHost />
         </AdminUiProvider>
         </AdminRouteProvider>
       </body>

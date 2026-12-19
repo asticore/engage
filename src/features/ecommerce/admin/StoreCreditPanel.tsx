@@ -1,5 +1,6 @@
 'use client'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import React, { useCallback, useState } from 'react'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
@@ -43,7 +44,7 @@ export function StoreCreditPanel() {
   const submit = async () => {
     if (!info) return
     const cents = Math.round(Number(amount) * 100)
-    if (!window.confirm(direction === 'add' ? t('customers.credit.confirmAdd', { amount: money(cents), email: String(info.user.email) }) : t('customers.credit.confirmDeduct', { amount: money(cents), email: String(info.user.email) }))) return
+    if (!(await appConfirm(direction === 'add' ? t('customers.credit.confirmAdd', { amount: money(cents), email: String(info.user.email) }) : t('customers.credit.confirmDeduct', { amount: money(cents), email: String(info.user.email) })))) return
     setBusy(true)
     setError('')
     try {

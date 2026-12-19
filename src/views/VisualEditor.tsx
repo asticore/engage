@@ -1,4 +1,5 @@
 'use client'
+import { appChoose, appConfirm } from '@/admin/components/AppDialog'
 import { useAdminRoot } from '@/admin/adminRoute/AdminRouteProvider'
 import { adminCollectionPath } from '@/admin/adminPaths'
 
@@ -39,6 +40,7 @@ import {
   uniquifyAnchors,
   updateNode,
   type NodePath,
+  withLoadedIds,
 } from './visualEditor/treeOps'
 import { wrapForAi, unwrapAiReplacement } from '@/features/ai/subtreeEdit'
 import type { BlockContext } from '@/lib/blockContext'
@@ -116,20 +118,6 @@ function parsePath(): { mode: 'collection' | 'global'; slug: string; id?: string
   return { mode: match[1] as 'collection' | 'global', slug: match[2], id: match[3] }
 }
 
-/** Gives every node in a loaded tree a stable client id for selection and keys. */
-function withIds(nodes: SectionNode[]): SectionNode[] {
-  return nodes.map((node) => {
-    const next: SectionNode = { ...node, _id: node._id || nextId() }
-    if (node.blockType === 'section' && Array.isArray(node.columns)) {
-      next.columns = node.columns.map((column) => ({
-        ...column,
-        _id: column._id || nextId(),
-        blocks: withIds(column.blocks || []),
-      }))
-    }
-    return next
-  })
-}
 
 import { copyNodeLocks, nodeKey, pairLockKeys, parseLocks, serializeLocks, type LockEntry, type Locks, type LockUser } from '@/features/roles/locks'
 import { applyInlineEdit, inlineCandidate } from './visualEditor/inlineEdit'
@@ -378,7 +366,7 @@ export const VisualEditorView: React.FC = () => {
             setEmbedKey(typeof doc.embedKey === 'string' ? doc.embedKey : undefined)
             setPublishedLayout(doc.publishedLayout ?? null)
           }
-          const withStableIds = withIds(raw)
+          const withStableIds = withLoadedIds(raw)
           blocksRef.current = withStableIds
           historyRef.current = createHistory()
           setHistoryFlags({ undo: false, redo: false })
@@ -459,10 +447,12 @@ export const VisualEditorView: React.FC = () => {
       .catch(() => {})
   }, [])
 
-  // Warns before a tab close/refresh discards unsaved edits.
+  // Warns before a tab close/refresh discards unsaved edits. Not after the person already chose to leave in the editor's own dialog.
+  const leavingRef = useRef(false)
   useEffect(() => {
     if (!dirty) return
     const handler = (event: BeforeUnloadEvent) => {
+      if (leavingRef.current) return
       event.preventDefault()
       event.returnValue = ''
     }
@@ -1043,7 +1033,7 @@ export const VisualEditorView: React.FC = () => {
       setTimeout(() => setLockNotice(null), 5000)
       return
     }
-    const fresh = withIds(revision.blocks as SectionNode[])
+    const fresh = withLoadedIds(revision.blocks as SectionNode[])
     if (applyBlocks(() => fresh, undefined, 'Revision restored')) {
       setSelectedPath(null)
       setInsertTarget({ containerPath: [], at: fresh.length })
@@ -1650,11 +1640,12 @@ export const VisualEditorView: React.FC = () => {
   }, [pageSettings])
 
   const lockable = surface?.slug === 'pages' || surface?.slug === 'page-templates' || surface?.slug === 'site-templates' || surface?.slug === 'reusable-sections'
-  const save = async (publish: boolean, options: { unpublish?: boolean } = {}) => {
-    if (!apiUrl || !surface) return
+  /** Resolves true when the save went through. */
+  const save = async (publish: boolean, options: { unpublish?: boolean } = {}): Promise<boolean> => {
+    if (!apiUrl || !surface) return false
     if (lockedByOther) {
       flashNotice(t('ve.editLock.saveBlocked'))
-      return
+      return false
     }
     setSaving(publish ? 'publishing' : 'saving')
     // What this request carries. Edits made while it is in flight keep the dirty flag set.
@@ -1691,9 +1682,9 @@ export const VisualEditorView: React.FC = () => {
       if (loadedUpdatedAtRef.current) {
         const current = await fetch(`${apiUrl}?depth=0${surface.drafts ? '&draft=true' : ''}`, { credentials: 'include' }).catch((): Response | null => null)
         const latest = current && current.ok ? ((await current.json().catch((): null => null)) as { updatedAt?: unknown } | null) : null
-        if (savedByAnotherSince(latest?.updatedAt, loadedUpdatedAtRef.current) && !window.confirm(t('ve.save.overwriteConfirm'))) {
+        if (savedByAnotherSince(latest?.updatedAt, loadedUpdatedAtRef.current) && !(await appConfirm(t('ve.save.overwriteConfirm'), { danger: true }))) {
           setSaving('idle')
-          return
+          return false
         }
       }
 
@@ -1761,9 +1752,11 @@ export const VisualEditorView: React.FC = () => {
       if (draftKeyRef.current && comparableTree(blocksRef.current) === savedTreeRef.current) clearBlockDraft(draftKeyRef.current)
       setRevisionsKey((k) => k + 1)
       setTimeout(() => setSaving('idle'), 2000)
+      return true
     } catch (err) {
       setSaving('error')
       setError(String((err as Error).message || err))
+      return false
     }
   }
   // Keyboard shortcuts are wired before `save` exists; they reach it through this ref.
@@ -1792,6 +1785,19 @@ export const VisualEditorView: React.FC = () => {
     ]
   }, [finderOpen, blocks, t])
 
+  // Leaving with unsaved changes offers Save and leave, Leave without saving, or Stay (Task 62t).
+  const leaveWithChoice = async (message: string, href: string) => {
+    const choice = await appChoose(message, [
+      { value: 'stay', label: t('ve.top.stay') },
+      { value: 'discard', label: t('ve.top.leaveWithoutSaving'), tone: 'danger' },
+      { value: 'save', label: t('ve.top.saveAndLeave'), tone: 'primary' },
+    ])
+    if (choice === 'discard' || (choice === 'save' && (await save(false)))) {
+      leavingRef.current = true
+      window.location.assign(href)
+    }
+  }
+
   const pickFinderEntry = (entry: FinderEntry) => {
     setFinderOpen(false)
     if (entry.kind === 'node') {
@@ -1802,8 +1808,9 @@ export const VisualEditorView: React.FC = () => {
       return
     }
     if (entry.kind === 'page') {
-      if (dirty && !window.confirm(t('ve.finder.leaveConfirm'))) return
-      window.location.assign(pageEditorHref(adminRoot, entry.pageId))
+      const href = pageEditorHref(adminRoot, entry.pageId)
+      if (dirty) void leaveWithChoice(t('ve.finder.leaveConfirm'), href)
+      else window.location.assign(href)
       return
     }
     switch (entry.command) {
@@ -2003,9 +2010,7 @@ export const VisualEditorView: React.FC = () => {
             onClick={(event) => {
               if (!dirty) return
               event.preventDefault()
-              if (window.confirm(t('ve.top.leaveUnsaved'))) {
-                window.location.href = backHref
-              }
+              void leaveWithChoice(t('ve.top.leaveUnsaved'), backHref)
             }}
           >
             {t('ve.top.back')}
@@ -2301,7 +2306,7 @@ export const VisualEditorView: React.FC = () => {
                 type="button"
                 className="ve-btn"
                 onClick={() => {
-                  const restored = withIds(draftOffer.blocks)
+                  const restored = withLoadedIds(draftOffer.blocks)
                   setDraftOffer(null)
                   applyBlocks(() => restored, undefined, 'Draft restored')
                 }}

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 
+import { appConfirm } from '@/admin/components/AppDialog'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import {
   deleteWebhookAction,
@@ -99,7 +100,7 @@ export const WebhooksPanel: React.FC<{ initial: WebhooksData }> = ({ initial }) 
 
   const rotate = async () => {
     if (!draft || draft.id === null) return
-    if (!window.confirm(t('webhooks.secret.rotateConfirm'))) return
+    if (!(await appConfirm(t('webhooks.secret.rotateConfirm'), { danger: true }))) return
     const result = await rotateSecretAction(draft.id)
     if (result.ok === false) return fail(result.error)
     setSecret({ name: draft.name, value: result.value!.secret })
@@ -107,7 +108,7 @@ export const WebhooksPanel: React.FC<{ initial: WebhooksData }> = ({ initial }) 
   }
 
   const remove = async (w: WebhookView) => {
-    if (!window.confirm(t('webhooks.deleteConfirm'))) return
+    if (!(await appConfirm(t('webhooks.deleteConfirm'), { danger: true }))) return
     const result = await deleteWebhookAction(w.id)
     if (result.ok === false) return fail(result.error)
     setHooks((list) => list.filter((x) => x.id !== w.id))

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { useDocumentInfo } from '@/engine/ui'
+import { appConfirm } from '@/admin/components/AppDialog'
 
 /**
  * The Resend button on an email log entry's edit screen. Asks the server to
@@ -16,7 +17,7 @@ export const ResendEmailControl: React.FC = () => {
   if (!id || collectionSlug !== 'email-log') return null
 
   const resend = async () => {
-    if (!window.confirm('Send this email again to the same recipient?')) return
+    if (!(await appConfirm('Send this email again to the same recipient?'))) return
     setBusy(true)
     setMessage(null)
     try {

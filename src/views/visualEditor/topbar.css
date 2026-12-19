@@ -18,7 +18,8 @@
 }
 
 .ve-topbar__left {
-  flex: 0 1 auto;
+  /* A fixed width: the title changing ("Published, unpublished changes") must not slide the tools beside it. */
+  flex: 0 0 clamp(190px, 22vw, 420px);
   min-width: 0;
   max-width: clamp(190px, 22vw, 420px);
   gap: 8px;

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
+import { appPrompt } from '@/admin/components/AppDialog'
 import { describeSaving, formatBytes, postJson, requestJson } from '@/features/media/admin/mediaApi'
 import {
   effectivePictureFormat,
@@ -335,7 +336,7 @@ export function MediaGalleryGrid({
       setNotice({ kind: 'ok', text: `Copied the address of ${doc.filename ?? 'the file'}.` })
     } catch {
       // Clipboard access can be refused (insecure context, permissions): show the address so it can be copied by hand.
-      window.prompt('Copy this address', absolute)
+      await appPrompt('Copy this address', absolute)
     }
   }
 
