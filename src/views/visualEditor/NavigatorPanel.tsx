@@ -1,5 +1,6 @@
 'use client'
 
+import { EyeIcon, EyeOffIcon, LinkIcon, PencilIcon } from './icons'
 import { readFlatDesign } from '@/lib/design/upgrade'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -442,11 +443,11 @@ const NavRow: React.FC<{
                   dnd.onHiddenToggled?.(row.name, !hidden)
                 }}
               >
-                {hidden ? String.fromCharCode(0x1f576) : String.fromCharCode(0x1f441)}
+                {hidden ? <EyeOffIcon /> : <EyeIcon />}
               </button></Tooltip>
             )}
-            <Tooltip text={t('ve.nav.rename')}><button type="button" className="ve-nav__icon-btn" aria-label={t('ve.nav.renameNamed', { name: row.name })} onClick={startRename}>✎</button></Tooltip>
-            <Tooltip text={t('ve.nav.setAnchor')}><button type="button" className="ve-nav__icon-btn" aria-label={t('ve.nav.setAnchorNamed', { name: row.name })} onClick={startAnchor}>🔗</button></Tooltip>
+            <Tooltip text={t('ve.nav.rename')}><button type="button" className="ve-nav__icon-btn" aria-label={t('ve.nav.renameNamed', { name: row.name })} onClick={startRename}><PencilIcon /></button></Tooltip>
+            <Tooltip text={t('ve.nav.setAnchor')}><button type="button" className="ve-nav__icon-btn" aria-label={t('ve.nav.setAnchorNamed', { name: row.name })} onClick={startAnchor}><LinkIcon /></button></Tooltip>
           </span>
         )}
       </div></Tooltip>

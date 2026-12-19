@@ -575,6 +575,10 @@ html[data-theme='dark'] .ve-root {
 
 .ve-dock__tab {
   flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   border: none;
   background: none;
   color: var(--ve-text-muted);
