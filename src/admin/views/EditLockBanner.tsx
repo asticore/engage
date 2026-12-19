@@ -258,10 +258,10 @@ const EditLockBannerInner: React.FC<EditLockBannerProps & { coEdit: CoEditHandle
   return null
 }
 
-/** "Also editing" bar: other people only. The same person in another tab or screen is kept in sync and not listed. */
+/** "Also editing" bar: every other window, including the same account in another tab or screen. */
 const CoEditPresence: React.FC<{ coEdit: CoEditHandle }> = ({ coEdit }) => {
   const t = useAdminT()
-  const people = coEdit.others.filter((m) => !m.self)
+  const people = coEdit.others
   if (people.length === 0) return null
   return (
     <div className="edit-lock-banner edit-lock-banner--presence" data-testid="co-edit-bar">

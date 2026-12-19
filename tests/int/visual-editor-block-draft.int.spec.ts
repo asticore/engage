@@ -23,6 +23,16 @@ describe('comparableTree', () => {
   })
 })
 
+describe('comparableTree and empty design', () => {
+  it('treats `design: {}` (left after hide then show) as no design', () => {
+    const plain = [{ blockType: 'element', elementType: 'form' }] as unknown as SectionNode[]
+    const afterToggle = [{ blockType: 'element', elementType: 'form', design: {} }] as unknown as SectionNode[]
+    const hidden = [{ blockType: 'element', elementType: 'form', design: { hideOnDesktop: true } }] as unknown as SectionNode[]
+    expect(comparableTree(afterToggle)).toBe(comparableTree(plain))
+    expect(comparableTree(hidden)).not.toBe(comparableTree(plain))
+  })
+})
+
 describe('holdsSensitiveData', () => {
   it('flags secret-named keys and data: URLs at any depth', () => {
     expect(holdsSensitiveData(tree('Hi', { props: { nested: { apiKey: 'k' } } }))).toBe(true)

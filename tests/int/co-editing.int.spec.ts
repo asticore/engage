@@ -143,3 +143,10 @@ describe('presence map and history', () => {
     expect(mine[0].title).toBe('mine')
   })
 })
+
+describe('same account in another window', () => {
+  it('polls as fast as for another person once a second window is open', async () => {
+    const { nextPollDelay, POLL_MS } = await import('@/features/coEditing/useCoEditing')
+    expect(nextPollDelay(false, 1)).toBe(POLL_MS)
+  })
+})

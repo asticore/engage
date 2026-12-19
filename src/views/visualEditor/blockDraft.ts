@@ -27,7 +27,11 @@ export function blockDraftKey(surfaceSlug: string, id: number | string, siteOrig
 
 /** The tree as it is saved (editor ids removed), as JSON. Two trees with the same JSON have the same content. */
 export function comparableTree(blocks: SectionNode[]): string {
-  return JSON.stringify(stripEditorIds(blocks))
+  // An empty `design` object means the same as none (hiding then showing a block leaves `design: {}` behind), so
+  // it must not make a tree that is back to the saved content look edited.
+  return JSON.stringify(stripEditorIds(blocks), (key, value: unknown) =>
+    key === 'design' && value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0 ? undefined : value,
+  )
 }
 
 /** True when the tree holds nothing a draft must not keep (secret-named keys or data: URLs), at any depth. */
