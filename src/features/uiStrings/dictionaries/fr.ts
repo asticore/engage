@@ -5578,6 +5578,7 @@ const fr: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Effacer la mise en forme",
   "ve.lit.sm_text_formatting": "Mise en forme du texte",
   "ve.lit.sm_link_url": "URL du lien",
+  "dp.hover.elsewhere": "L'arrière-plan au survol se trouve dans Arrière-plan, et la bordure et l'ombre au survol dans Bordure (onglet Survol).",
 }
 
 export default fr

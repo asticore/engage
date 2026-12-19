@@ -5468,6 +5468,7 @@ const id: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Hapus format",
   "ve.lit.sm_text_formatting": "Format teks",
   "ve.lit.sm_link_url": "URL tautan",
+  "dp.hover.elsewhere": "Latar hover ada di Latar belakang, sedangkan border dan bayangan hover ada di Border (tab Hover).",
 }
 
 export default id

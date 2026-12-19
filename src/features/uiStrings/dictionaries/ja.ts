@@ -5578,6 +5578,7 @@ const ja: UiDictionary = {
   "ve.lit.sm_clear_formatting": "書式をクリア",
   "ve.lit.sm_text_formatting": "テキストの書式",
   "ve.lit.sm_link_url": "リンクの URL",
+  "dp.hover.elsewhere": "ホバー時の背景は「背景」、ホバー時の枠線と影は「枠線」にあります（ホバータブ）。",
 }
 
 export default ja

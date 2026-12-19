@@ -5578,6 +5578,7 @@ const es: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Borrar formato",
   "ve.lit.sm_text_formatting": "Formato de texto",
   "ve.lit.sm_link_url": "URL del enlace",
+  "dp.hover.elsewhere": "El fondo al pasar el cursor está en Fondo, y el borde y la sombra al pasar el cursor en Borde (pestaña Hover).",
 }
 
 export default es

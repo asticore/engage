@@ -5468,6 +5468,7 @@ const ro: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Șterge formatarea",
   "ve.lit.sm_text_formatting": "Formatare text",
   "ve.lit.sm_link_url": "URL-ul linkului",
+  "dp.hover.elsewhere": "Fundalul la trecerea cursorului este în Fundal, iar bordura și umbra la trecerea cursorului în Bordură (fila Hover).",
 }
 
 export default ro

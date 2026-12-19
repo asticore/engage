@@ -5468,6 +5468,7 @@ const el: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Εκκαθάριση μορφοποίησης",
   "ve.lit.sm_text_formatting": "Μορφοποίηση κειμένου",
   "ve.lit.sm_link_url": "URL συνδέσμου",
+  "dp.hover.elsewhere": "Το φόντο κατά την αιώρηση βρίσκεται στο Φόντο, ενώ το περίγραμμα και η σκιά στο Περίγραμμα (καρτέλα Αιώρηση).",
 }
 
 export default el

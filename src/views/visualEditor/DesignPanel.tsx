@@ -1977,25 +1977,14 @@ const StateTabs: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => v
       {state === 'hover' && (
         <>
           <p className="ve-row__help">{t('dp.hover.hint')}</p>
-          <ColorRow label={t('dp.field.background')} value={value.hoverBgColor} onChange={(v) => set('hoverBgColor', v)} />
+          <p className="ve-row__help">{t('dp.hover.elsewhere')}</p>
           <ColorRow label={t('dp.field.text_colour')} value={value.hoverTextColor} onChange={(v) => set('hoverTextColor', v)} />
-          <ColorRow label={t('dp.field.border_colour')} value={value.hoverBorderColor} onChange={(v) => set('hoverBorderColor', v)} />
-          <SelectRow
-            label={t('dp.field.shadow')}
-            value={value.hoverBoxShadow || ''}
-            options={[{ label: t('dp.lit.same_as_normal'), value: '' }, ...BOX_SHADOW_OPTIONS]}
-            applied={value.hoverBoxShadow !== undefined} onReset={() => set('hoverBoxShadow', undefined)} onChange={(v) => set('hoverBoxShadow', (v || undefined) as BlockStyle['hoverBoxShadow'])}
-          />
           <SelectRow
             label={t('dp.field.transform')}
             value={value.hoverTransform || 'none'}
             options={HOVER_TRANSFORM_OPTIONS}
             applied={value.hoverTransform !== undefined} onReset={() => set('hoverTransform', undefined)} onChange={(v) => set('hoverTransform', v === 'none' ? undefined : (v as HoverTransformPreset))}
           />
-          <ImageRow label={t('dp.fk.hover_image')} url={value.hoverBgImageUrl} onPick={(_id, url) => set('hoverBgImageUrl', url ?? undefined)} onClear={() => set('hoverBgImageUrl', undefined)} />
-          <ColorRow label={t('ve.lit.dp_gradient_from')} value={value.hoverGradFrom} onChange={(v) => set('hoverGradFrom', v)} />
-          <ColorRow label={t('ve.lit.dp_gradient_to')} value={value.hoverGradTo} onChange={(v) => set('hoverGradTo', v)} />
-          <FxRange k="hoverGradAngle" label={t('dp.field.gradient_angle')} unit="deg" value={value} onChange={onChange} def={180} min={0} max={360} />
           <SelectRow
             label={t('dp.field.blend_mode')}
             value={value.hoverBlendMode ?? 'normal'}
@@ -2006,7 +1995,6 @@ const StateTabs: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => v
           <ColorRow label={t('ve.lit.dp_text_stroke_colour')} value={value.hoverTextStrokeColor} onChange={(v) => set('hoverTextStrokeColor', v)} />
           <HoverTextShadowRows value={value} patch={(p) => onChange({ ...value, ...p } as BlockStyle)} />
           <FxRange k="hoverOpacity" label={t('dp.field.opacity')} value={value} onChange={onChange} def={1} min={0} max={1} step={0.05} help={t('dp.lit.the_lift_scale_transform_is_skipped_for')} />
-          <FxRange k="hoverBorderRadius" label={t('dp.lit.corner_radius')} unit="px" value={value} onChange={onChange} def={0} min={0} max={200} />
           <FxRange k="hoverTransitionMs" label={t('dp.field.transition')} unit="ms" value={value} onChange={onChange} def={150} min={0} max={2000} step={10} />
         </>
       )}

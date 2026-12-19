@@ -5578,6 +5578,7 @@ const ar: UiDictionary = {
   "ve.lit.sm_clear_formatting": "مسح التنسيق",
   "ve.lit.sm_text_formatting": "تنسيق النص",
   "ve.lit.sm_link_url": "عنوان الرابط URL",
+  "dp.hover.elsewhere": "خلفية التمرير موجودة في الخلفية، وحدود التمرير والظل في الحدود (علامة تبويب التمرير).",
 }
 
 export default ar

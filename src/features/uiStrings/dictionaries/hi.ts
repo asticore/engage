@@ -5578,6 +5578,7 @@ const hi: UiDictionary = {
   "ve.lit.sm_clear_formatting": "फ़ॉर्मेटिंग साफ़ करें",
   "ve.lit.sm_text_formatting": "टेक्स्ट फ़ॉर्मेटिंग",
   "ve.lit.sm_link_url": "लिंक URL",
+  "dp.hover.elsewhere": "होवर बैकग्राउंड, बैकग्राउंड में है, और होवर बॉर्डर व शैडो, बॉर्डर में हैं (होवर टैब)।",
 }
 
 export default hi

@@ -5468,6 +5468,7 @@ const th: UiDictionary = {
   "ve.lit.sm_clear_formatting": "ล้างการจัดรูปแบบ",
   "ve.lit.sm_text_formatting": "การจัดรูปแบบข้อความ",
   "ve.lit.sm_link_url": "URL ของลิงก์",
+  "dp.hover.elsewhere": "พื้นหลังเมื่อวางเมาส์อยู่ในส่วนพื้นหลัง ส่วนเส้นขอบและเงาเมื่อวางเมาส์อยู่ในส่วนเส้นขอบ (แท็บโฮเวอร์)",
 }
 
 export default th

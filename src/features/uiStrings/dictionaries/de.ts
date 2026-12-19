@@ -5579,6 +5579,7 @@ const de: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Formatierung entfernen",
   "ve.lit.sm_text_formatting": "Textformatierung",
   "ve.lit.sm_link_url": "Link-URL",
+  "dp.hover.elsewhere": "Der Hover-Hintergrund befindet sich unter Hintergrund, Hover-Rahmen und -Schatten unter Rahmen (Tab Hover).",
 }
 
 export default de

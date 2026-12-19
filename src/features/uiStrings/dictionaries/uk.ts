@@ -5468,6 +5468,7 @@ const uk: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Очистити форматування",
   "ve.lit.sm_text_formatting": "Форматування тексту",
   "ve.lit.sm_link_url": "URL посилання",
+  "dp.hover.elsewhere": "Фон під час наведення в розділі «Фон», а рамка й тінь під час наведення — у розділі «Рамка» (вкладка «Наведення»).",
 }
 
 export default uk

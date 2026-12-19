@@ -5578,6 +5578,7 @@ const ko: UiDictionary = {
   "ve.lit.sm_clear_formatting": "서식 지우기",
   "ve.lit.sm_text_formatting": "텍스트 서식",
   "ve.lit.sm_link_url": "링크 URL",
+  "dp.hover.elsewhere": "호버 배경은 배경에, 호버 테두리와 그림자는 테두리에 있습니다(호버 탭).",
 }
 
 export default ko

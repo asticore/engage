@@ -5468,6 +5468,7 @@ const vi: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Xóa định dạng",
   "ve.lit.sm_text_formatting": "Định dạng văn bản",
   "ve.lit.sm_link_url": "URL liên kết",
+  "dp.hover.elsewhere": "Nền khi di chuột nằm trong Nền, còn viền và bóng khi di chuột nằm trong Viền (thẻ Di chuột).",
 }
 
 export default vi

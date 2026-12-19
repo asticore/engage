@@ -5468,6 +5468,7 @@ const ms: UiDictionary = {
   "ve.lit.sm_clear_formatting": "Kosongkan pemformatan",
   "ve.lit.sm_text_formatting": "Pemformatan teks",
   "ve.lit.sm_link_url": "URL pautan",
+  "dp.hover.elsewhere": "Latar hover terdapat di bawah Latar belakang, dan sempadan serta bayang hover di bawah Sempadan (tab Hover).",
 }
 
 export default ms

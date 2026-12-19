@@ -5468,6 +5468,7 @@ const zhHant: UiDictionary = {
   "ve.lit.sm_clear_formatting": "清除格式",
   "ve.lit.sm_text_formatting": "文字格式",
   "ve.lit.sm_link_url": "連結 URL",
+  "dp.hover.elsewhere": "懸停背景在「背景」中，懸停邊框與陰影在「邊框」中（懸停分頁）。",
 }
 
 export default zhHant

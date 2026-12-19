@@ -5577,6 +5577,7 @@ const zhHans: UiDictionary = {
   "ve.lit.sm_clear_formatting": "清除格式",
   "ve.lit.sm_text_formatting": "文本格式",
   "ve.lit.sm_link_url": "链接 URL",
+  "dp.hover.elsewhere": "悬停背景在“背景”中，悬停边框和阴影在“边框”中（悬停选项卡）。",
 }
 
 export default zhHans
