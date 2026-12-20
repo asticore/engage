@@ -5595,6 +5595,8 @@ const es: UiDictionary = {
   "ve.sec.noPermission": "No tienes permiso para guardar secciones.",
   "ve.sec.saveFailed": "No se pudo guardar la sección.",
   "ve.sec.saved": "Guardado. Añádela a cualquier página desde la pestaña Bloques.",
+  "ve.sec.saveDesc": "Guárdalo para volver a usarlo en otras páginas.",
+  "dp.opt.fitContent": "Ajustar al contenido (colocar uno al lado de otro)",
 }
 
 export default es

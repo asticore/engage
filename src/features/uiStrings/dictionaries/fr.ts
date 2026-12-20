@@ -5595,6 +5595,8 @@ const fr: UiDictionary = {
   "ve.sec.noPermission": "Vous n'avez pas l'autorisation d'enregistrer des sections.",
   "ve.sec.saveFailed": "La section n'a pas pu être enregistrée.",
   "ve.sec.saved": "Enregistrée. Ajoutez-la à n'importe quelle page depuis l'onglet Blocs.",
+  "ve.sec.saveDesc": "Enregistrez-le pour le réutiliser sur d'autres pages.",
+  "dp.opt.fitContent": "Ajuster au contenu (côte à côte)",
 }
 
 export default fr

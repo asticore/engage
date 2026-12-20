@@ -491,6 +491,27 @@ html[data-theme='dark'] .ve-root {
   top: 50%;
 }
 
+/* The "+" sits inside a tooltip wrapper that has no width, so left: 50% of the wrapper put it on the left edge.
+   The wrapper itself is now centred on the slot and the button is placed on it. */
+.ve-insert > .admin-tip {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 0;
+  height: 0;
+  z-index: 6;
+}
+.ve-insert--open > .admin-tip,
+.ve-insert--empty > .admin-tip {
+  top: 50%;
+}
+.ve-insert > .admin-tip > .ve-insert__btn,
+.ve-insert--open > .admin-tip > .ve-insert__btn,
+.ve-insert--empty > .admin-tip > .ve-insert__btn {
+  left: 0;
+  top: 0;
+}
+
 .ve-insert:hover .ve-insert__btn,
 .ve-insert--open .ve-insert__btn,
 .ve-insert--always .ve-insert__btn,
@@ -922,29 +943,46 @@ html[data-theme='dark'] .ve-root {
   transition: outline-color 0.1s;
 }
 
-.ve-node:hover {
-  outline-color: color-mix(in srgb, var(--ve-accent) 55%, transparent);
-}
-
+.ve-node:hover,
 .ve-node--selected {
-  outline: 2px solid var(--ve-select);
-  outline-offset: -2px;
+  outline-color: transparent;
 }
-/* A selected section: a thick bright green dashed frame drawn over the section (an overlay, so a full-width
-   background or the columns inside can never hide it). Elements keep their solid green outline. */
-.ve-node--section.ve-node--selected {
-  outline: none;
-}
-.ve-node--section.ve-node--selected::before {
+/* Selection frames, the same for sections, columns and elements: hover is a bright blue dashed frame, the
+   selected one a thicker bright green dashed frame. When the thing itself is blue or green (data-ve-clash, set
+   from its rendered colour) the frame turns bright red so it still stands out. An overlay, so a full-width
+   background or the content inside can never hide it. */
+:root { --ve-frame-hover: #0ea5ff; --ve-frame-active: #22c55e; --ve-frame-clash: #ef4444; }
+.ve-node::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 20;
   box-sizing: border-box;
-  border: 4px dashed #22c55e;
+  border: 0 dashed transparent;
   border-radius: 2px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
   pointer-events: none;
+}
+.ve-node:not(.ve-node--selected):hover:not(:has(.ve-node:hover))::before {
+  border: 2px dashed var(--ve-frame-hover);
+}
+.ve-node--selected::before {
+  border: 4px dashed var(--ve-frame-active);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+.ve-node[data-ve-clash]:not(.ve-node--selected):hover:not(:has(.ve-node:hover))::before,
+.ve-node--selected[data-ve-clash]::before {
+  border-color: var(--ve-frame-clash);
+}
+/* A block set to "Fit to content" sits beside its neighbours; the thin insert slots between them stay out of the row. */
+.ve-node--fit + .ve-insert,
+.ve-insert:has(+ .ve-node--fit) {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  vertical-align: top;
+  overflow: visible;
 }
 .ve-section-actions {
   display: grid;
@@ -1866,6 +1904,16 @@ html[data-theme='dark'] .ve-root {
   padding: 4px 10px;
   text-transform: capitalize;
 }
+.ve-tpl__look .ve-tpl__filter--active {
+  border: 2px solid var(--ve-frame-active);
+  background: color-mix(in srgb, var(--ve-frame-active) 14%, var(--ve-surface));
+  font-weight: 700;
+}
+.ve-tpl__look .ve-tpl__filter--active::after {
+  content: '\\2713';
+  color: var(--ve-frame-active);
+  font-weight: 800;
+}
 .ve-tpl__look-label {
   font-size: 12px;
   font-weight: 600;
@@ -2090,6 +2138,12 @@ html[data-theme='dark'] .ve-root {
   color: var(--ve-text);
 }
 
+.ve-tpl-dialog__desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ve-text-muted);
+}
+
 .ve-tpl-dialog__actions {
   display: flex;
   justify-content: flex-end;
@@ -2258,12 +2312,12 @@ html[data-theme='dark'] .ve-root {
 /* Columns get a blue DASHED outline - blocks keep their own solid indigo / green one. */
 .ve-column { cursor: pointer; }
 .ve-column:hover:not(:has(.ve-node:hover)) {
-  border: 1px dashed var(--ve-column);
+  border: 2px dashed var(--ve-frame-hover);
   background: var(--ve-column-soft);
 }
 .ve-column--selected,
 .ve-column--selected:hover {
-  border: 2px dashed var(--ve-column);
+  border: 3px dashed var(--ve-frame-active);
   background: var(--ve-column-soft);
 }
 .ve-column--selected > .ve-column__tag { color: var(--ve-column); font-weight: 700; }

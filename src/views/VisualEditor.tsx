@@ -94,6 +94,7 @@ import { useEditorShortcuts } from './visualEditor/useEditorShortcuts'
 import { ContextMenu, type ContextMenuItem } from './visualEditor/ContextMenu'
 import { ShortcutsHelp } from './visualEditor/ShortcutsHelp'
 import { SaveStatusChip } from './visualEditor/SaveStatusChip'
+import { toStoredDesign } from '@/lib/design/storeDesign'
 import { CoEditAvatars, EditLockBanner } from '@/admin/views/EditLockBanner'
 import { useCoEditing } from '@/features/coEditing/useCoEditing'
 import { applyBlockOps, diffBlocks, type BlockOp } from '@/features/coEditing/blockSync'
@@ -791,7 +792,9 @@ export const VisualEditorView: React.FC = () => {
       const elementType = blockType.slice('element:'.length)
       const elementDef = getElementDef(elementType)
       if (!elementDef) return null
-      return { blockType: 'element', elementType, props: elementDef.defaultProps(), _id: nextId() } as SectionNode
+      // A new text box is as wide as its text unless set to full width, so several can sit side by side.
+      const design = elementType === 'text' ? { design: toStoredDesign({ selfWidth: 'auto' }) } : {}
+      return { blockType: 'element', elementType, props: elementDef.defaultProps(), ...design, _id: nextId() } as SectionNode
     }
 
     const def = getBlockDef(blockType)
@@ -885,6 +888,8 @@ export const VisualEditorView: React.FC = () => {
         setLocks((prev) => copyNodeLocks(templateLocks, pairs, prev))
       }
       setSelectedPath([...containerPath, at])
+      // The next example lands after this one, in the order they were picked (not back at the same spot, reversed).
+      setInsertTarget({ containerPath, at: at + withFreshIds.length })
       setDockTab('settings')
     },
     [insertBlocked, applyBlocks, lockUser],
@@ -904,6 +909,7 @@ export const VisualEditorView: React.FC = () => {
         const fresh = templateBlocks.map((node) => cloneNode({ ...node, _id: undefined }, nextId))
         applyBlocks((prev) => insertNodes(updateNode(prev, path, () => null), containerPath, at, uniquifyAnchors(prev, fresh)), undefined, 'Replaced with example')
         setSelectedPath([...containerPath, at])
+        setInsertTarget({ containerPath, at: at + fresh.length })
         setDockTab('settings')
         return
       }

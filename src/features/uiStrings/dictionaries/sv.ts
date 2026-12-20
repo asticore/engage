@@ -5485,6 +5485,8 @@ const sv: UiDictionary = {
   "ve.sec.noPermission": "Du har inte behörighet att spara sektioner.",
   "ve.sec.saveFailed": "Sektionen kunde inte sparas.",
   "ve.sec.saved": "Sparad. Lägg till den på valfri sida från fliken Block.",
+  "ve.sec.saveDesc": "Spara för att använda igen på andra sidor.",
+  "dp.opt.fitContent": "Anpassa till innehåll (placeras sida vid sida)",
 }
 
 export default sv

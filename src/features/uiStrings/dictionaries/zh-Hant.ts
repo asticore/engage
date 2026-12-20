@@ -5485,6 +5485,8 @@ const zhHant: UiDictionary = {
   "ve.sec.noPermission": "您沒有儲存區段的權限。",
   "ve.sec.saveFailed": "無法儲存區段。",
   "ve.sec.saved": "已儲存。可從區塊頁籤新增到任何頁面。",
+  "ve.sec.saveDesc": "儲存此項，以便在其他頁面上再次使用。",
+  "dp.opt.fitContent": "適應內容（並排放置）",
 }
 
 export default zhHant

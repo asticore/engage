@@ -5485,6 +5485,8 @@ const pl: UiDictionary = {
   "ve.sec.noPermission": "Nie masz uprawnień do zapisywania sekcji.",
   "ve.sec.saveFailed": "Nie udało się zapisać sekcji.",
   "ve.sec.saved": "Zapisano. Dodaj ją do dowolnej strony z karty Bloki.",
+  "ve.sec.saveDesc": "Zapisz, aby użyć ponownie na innych stronach.",
+  "dp.opt.fitContent": "Dopasuj do zawartości (ustaw obok siebie)",
 }
 
 export default pl

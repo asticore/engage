@@ -5595,6 +5595,8 @@ const ja: UiDictionary = {
   "ve.sec.noPermission": "セクションを保存する権限がありません。",
   "ve.sec.saveFailed": "セクションを保存できませんでした。",
   "ve.sec.saved": "保存しました。「ブロック」タブから任意のページに追加できます。",
+  "ve.sec.saveDesc": "他のページでも再利用するために保存します。",
+  "dp.opt.fitContent": "コンテンツに合わせる（横に並べて配置）",
 }
 
 export default ja

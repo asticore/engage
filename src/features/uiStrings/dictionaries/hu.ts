@@ -5485,6 +5485,8 @@ const hu: UiDictionary = {
   "ve.sec.noPermission": "Nincs jogosultsága szakaszok mentéséhez.",
   "ve.sec.saveFailed": "A szakaszt nem sikerült menteni.",
   "ve.sec.saved": "Mentve. Adja hozzá bármelyik oldalhoz a Blokkok fülről.",
+  "ve.sec.saveDesc": "Mentse el, hogy más oldalakon is újra felhasználhassa.",
+  "dp.opt.fitContent": "Tartalomhoz igazítás (egymás mellett helyezkedik el)",
 }
 
 export default hu

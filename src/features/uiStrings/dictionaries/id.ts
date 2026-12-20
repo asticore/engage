@@ -5485,6 +5485,8 @@ const id: UiDictionary = {
   "ve.sec.noPermission": "Anda tidak memiliki izin untuk menyimpan bagian.",
   "ve.sec.saveFailed": "Bagian tidak dapat disimpan.",
   "ve.sec.saved": "Tersimpan. Tambahkan ke halaman mana pun dari tab Blok.",
+  "ve.sec.saveDesc": "Simpan ini untuk digunakan kembali di halaman lain.",
+  "dp.opt.fitContent": "Sesuaikan dengan konten (berjajar di samping)",
 }
 
 export default id

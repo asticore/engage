@@ -5595,6 +5595,8 @@ const ko: UiDictionary = {
   "ve.sec.noPermission": "섹션을 저장할 권한이 없습니다.",
   "ve.sec.saveFailed": "섹션을 저장할 수 없습니다.",
   "ve.sec.saved": "저장되었습니다. 블록 탭에서 아무 페이지에나 추가하세요.",
+  "ve.sec.saveDesc": "다른 페이지에서 다시 사용하려면 이것을 저장하세요.",
+  "dp.opt.fitContent": "콘텐츠에 맞춤 (나란히 배치)",
 }
 
 export default ko

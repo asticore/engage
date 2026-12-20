@@ -5595,6 +5595,8 @@ const it: UiDictionary = {
   "ve.sec.noPermission": "Non hai l'autorizzazione per salvare le sezioni.",
   "ve.sec.saveFailed": "Impossibile salvare la sezione.",
   "ve.sec.saved": "Salvata. Aggiungila a qualsiasi pagina dalla scheda Blocchi.",
+  "ve.sec.saveDesc": "Salvalo per riutilizzarlo in altre pagine.",
+  "dp.opt.fitContent": "Adatta al contenuto (affiancati)",
 }
 
 export default it

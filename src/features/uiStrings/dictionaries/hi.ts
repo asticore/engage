@@ -5595,6 +5595,8 @@ const hi: UiDictionary = {
   "ve.sec.noPermission": "आपको सेक्शन सहेजने की अनुमति नहीं है।",
   "ve.sec.saveFailed": "सेक्शन सहेजा नहीं जा सका।",
   "ve.sec.saved": "सहेजा गया। ब्लॉक्स टैब से इसे किसी भी पेज में जोड़ें।",
+  "ve.sec.saveDesc": "इसे दूसरे पेजों पर फिर से इस्तेमाल करने के लिए सहेजें।",
+  "dp.opt.fitContent": "कंटेंट के अनुसार फ़िट करें (साथ-साथ लगें)",
 }
 
 export default hi

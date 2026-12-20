@@ -5485,6 +5485,8 @@ const tr: UiDictionary = {
   "ve.sec.noPermission": "Bölümleri kaydetme izniniz yok.",
   "ve.sec.saveFailed": "Bölüm kaydedilemedi.",
   "ve.sec.saved": "Kaydedildi. Bloklar sekmesinden istediğiniz sayfaya ekleyin.",
+  "ve.sec.saveDesc": "Diğer sayfalarda tekrar kullanmak için bunu kaydedin.",
+  "dp.opt.fitContent": "İçeriğe sığdır (yan yana yerleşir)",
 }
 
 export default tr

@@ -5485,6 +5485,8 @@ const fa: UiDictionary = {
   "ve.sec.noPermission": "شما اجازه ذخیره بخش‌ها را ندارید.",
   "ve.sec.saveFailed": "بخش ذخیره نشد.",
   "ve.sec.saved": "ذخیره شد. از برگه بلوک‌ها آن را به هر صفحه‌ای اضافه کنید.",
+  "ve.sec.saveDesc": "این را برای استفاده دوباره در صفحات دیگر ذخیره کنید.",
+  "dp.opt.fitContent": "متناسب با محتوا (کنار هم قرار می‌گیرند)",
 }
 
 export default fa

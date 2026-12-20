@@ -11,6 +11,7 @@ import { renderTemplateThumbnail, type ThumbnailPalette } from './templateThumbn
 import { Tooltip } from '@/components/admin/shared/Tooltip'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { VE_TEMPLATE_LOCKS_TYPE, startLibraryDrag } from './dropSlot'
+import { fillEmptyForms } from './libraryFormPresets'
 import type { SiteLook } from '@/features/templateLibraries/siteLook'
 
 /** Fired on `window` after a template is saved so the browser refreshes "My templates". */
@@ -239,10 +240,11 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         image: renderTemplateThumbnail(preset.blocks(), palette),
       })
     }
+    const mineList: Card[] = []
     for (const doc of docs || []) {
       const blocks = asNodes(doc.blocks)
       const cat = doc.category && CATEGORY_LABELS[doc.category] ? doc.category : 'other'
-      list.push({
+      mineList.push({
         key: `mine:${doc.id}`,
         origin: 'mine',
         name: doc.name || t('ve.lit.fs_untitled'),
@@ -274,6 +276,8 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         ...(suggestKind && (item.siteKind === suggestKind || (suggestKind === 'loop' && item.type === 'loop')) ? { suggested: true } : {}),
       })
     }
+    // The live library comes first; the site's own saved examples follow (and have their own pill).
+    list.push(...mineList)
     // Items made for the template being designed come first.
     return suggestKind ? [...list.filter((c) => c.suggested), ...list.filter((c) => !c.suggested)] : list
   }, [docs, repoItems, palette, suggestKind, t])
@@ -374,7 +378,9 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         if (!res.ok || !json || json.ok === false || tree.length === 0) {
           throw new Error(json?.error || t('ve.lit.fs_example_not_loaded'))
         }
-        onPickTemplate(tree, undefined, insertMode)
+        // Forms in an example have no saved form behind them yet: make one so the block shows a real form.
+        const filled = await fillEmptyForms(tree, `${card.name} ${card.tags.join(' ')}`)
+        onPickTemplate(filled.tree, undefined, insertMode)
         const saved = Number((json as { saved?: number }).saved ?? 0)
         const reused = Number((json as { reused?: number }).reused ?? 0)
         const themed = Number((json as { themed?: number }).themed ?? 0)

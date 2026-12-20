@@ -491,6 +491,7 @@ export const DesignPanel: React.FC<{
             k="selfWidth"
             label={t('dp.field.width')}
             options={[
+              { label: t('dp.opt.fitContent'), value: 'auto' },
               { label: t('dp.opt.fullWidth'), value: 'full' },
               { label: t('dp.lit.custom'), value: 'custom' },
             ]}

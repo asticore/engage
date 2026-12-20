@@ -5491,6 +5491,8 @@ const he: UiDictionary = {
   "ve.sec.noPermission": "אין לך הרשאה לשמור סעיפים.",
   "ve.sec.saveFailed": "לא ניתן היה לשמור את הסעיף.",
   "ve.sec.saved": "נשמר. הוסף אותו לכל דף מהלשונית בלוקים.",
+  "ve.sec.saveDesc": "שמרו זאת כדי להשתמש בזה שוב בדפים אחרים.",
+  "dp.opt.fitContent": "התאמה לתוכן (מסודרים זה לצד זה)",
 }
 
 export default he

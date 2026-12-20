@@ -5485,6 +5485,8 @@ const vi: UiDictionary = {
   "ve.sec.noPermission": "Bạn không có quyền lưu phần.",
   "ve.sec.saveFailed": "Không thể lưu phần này.",
   "ve.sec.saved": "Đã lưu. Thêm vào bất kỳ trang nào từ tab Khối.",
+  "ve.sec.saveDesc": "Lưu lại để dùng lại trên các trang khác.",
+  "dp.opt.fitContent": "Vừa với nội dung (xếp cạnh nhau)",
 }
 
 export default vi

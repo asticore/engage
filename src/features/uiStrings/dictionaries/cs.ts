@@ -5485,6 +5485,8 @@ const cs: UiDictionary = {
   "ve.sec.noPermission": "Nemáte oprávnění ukládat sekce.",
   "ve.sec.saveFailed": "Sekci se nepodařilo uložit.",
   "ve.sec.saved": "Uloženo. Přidejte ji na libovolnou stránku z karty Bloky.",
+  "ve.sec.saveDesc": "Uložte to pro opětovné použití na jiných stránkách.",
+  "dp.opt.fitContent": "Přizpůsobit obsahu (zobrazit vedle sebe)",
 }
 
 export default cs

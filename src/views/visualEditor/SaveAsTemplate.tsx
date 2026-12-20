@@ -124,6 +124,7 @@ export const SaveAsTemplateDialog: React.FC<{
           </button>
         </div>
         <form className="ve-modal__body ve-tpl-dialog__form" onSubmit={submit}>
+          <p className="ve-tpl-dialog__desc">{t('ve.sec.saveDesc')}</p>
           {selectedSection && (
             <label>
               {t('ve.lit.sm_what_to_save')}

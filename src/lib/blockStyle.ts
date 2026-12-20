@@ -1769,6 +1769,13 @@ export function selfPositionCss(style: BlockStyle): React.CSSProperties {
   const css: React.CSSProperties = {}
   const align = style.selfAlign
   if (style.selfWidth === 'full') css.width = '100%'
+  else if (style.selfWidth === 'auto' && !align) {
+    // Fit to content: the block is as wide as what is in it, so blocks set this way sit side by side and wrap.
+    css.display = 'inline-block'
+    css.width = 'auto'
+    css.maxWidth = '100%'
+    css.verticalAlign = 'top'
+  }
   else if (style.selfWidth === 'custom' && isNum(style.selfWidthPercent) && style.selfWidthPercent > 0) {
     const wu = lengthUnit(style.selfWidthPercentUnit) ?? '%'
     css.width = `${wu === '%' ? Math.min(100, style.selfWidthPercent) : style.selfWidthPercent}${wu}`
