@@ -11,7 +11,7 @@ import type { LibraryItemRow } from '../types'
 import type { Scheme } from '../website'
 
 type Loaded = { title: string; style: string; pages: Array<{ slug: string; title: string; path: string; tree: unknown[] }>; schemes: Scheme[] }
-type Built = { pages: Array<{ id: string; title: string; slug: string }>; coloursApplied: boolean }
+type Built = { pages: Array<{ id: string; title: string; slug: string }>; templates: Array<{ id: string; title: string; kind: string }>; coloursApplied: boolean }
 
 /**
  * Full-website example: shows every page of it, lets the person pick a colour scheme, then builds the pages as
@@ -78,7 +78,7 @@ export const WebsiteKitDialog: React.FC<{ item: LibraryItemRow; onClose: () => v
         setError(json?.error || t('websiteKit.buildFailed'))
         return
       }
-      setBuilt({ pages: json.pages, coloursApplied: json.coloursApplied === true })
+      setBuilt({ pages: json.pages, templates: json.templates ?? [], coloursApplied: json.coloursApplied === true })
     } catch {
       setError(t('websiteKit.buildFailed'))
     } finally {
@@ -104,6 +104,11 @@ export const WebsiteKitDialog: React.FC<{ item: LibraryItemRow; onClose: () => v
               {built.pages.map((p) => (
                 <li key={p.id}>
                   <a href={href(`/visual-editor/collection/pages/${p.id}`)}>{p.title}</a>
+                </li>
+              ))}
+              {built.templates.map((p) => (
+                <li key={`tpl-${p.id}`}>
+                  <a href={href(`/visual-editor/collection/site-templates/${p.id}`)}>{p.title}</a>
                 </li>
               ))}
             </ul>

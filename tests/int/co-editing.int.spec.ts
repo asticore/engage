@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { applyBlockOps, diffBlocks } from '@/features/coEditing/blockSync'
-import { createRoom, joinRoom, leaveRoom, MEMBER_TTL_MS, pollRoom, pushOps, pushSaved, touchMember, MAX_EVENTS } from '@/features/coEditing/roomState'
+import { createRoom, joinRoom, kickMember, KICK_BAN_MS, leaveRoom, markActive, MEMBER_TTL_MS, pollRoom, pushOps, pushSaved, setIdleLimit, touchMember, MAX_EVENTS } from '@/features/coEditing/roomState'
 import type { SectionNode } from '@/lib/sectionTree'
 
 const hero = (id: string, title: string): SectionNode => ({ blockType: 'hero', id, title, _id: `e-${id}` })
@@ -173,5 +173,56 @@ describe('long poll support in the room state', () => {
     const room = createRoom('e')
     joinRoom(room, who('a'), 1000)
     expect(pollRoom(room, 'a', 0, undefined, 1500).pv).toBe(room.pv)
+  })
+})
+
+describe('admin removal and idle timeout', () => {
+  const ann = { clientId: 'a', userId: 1, label: 'Ann' }
+  const bob = { clientId: 'b', userId: 2, label: 'Bob' }
+
+  it('removes every window of a person, tells them, and keeps them out for a while', () => {
+    const room = createRoom('e1')
+    joinRoom(room, ann, 0)
+    joinRoom(room, { ...bob, clientId: 'b1' }, 0)
+    joinRoom(room, { ...bob, clientId: 'b2' }, 0)
+    expect(kickMember(room, 'b1', 1000)).toBe(2)
+    expect(pollRoom(room, 'a', 0, 'e1', 1000).members.map((m) => m.label)).toEqual(['Ann'])
+    expect(pollRoom(room, 'b1', 0, 'e1', 1000).removed).toBe('kicked')
+    expect(pollRoom(room, 'b2', 0, 'e1', 1000).removed).toBe('kicked')
+    // A new window of the same person is refused until the ban ends.
+    expect(joinRoom(room, { ...bob, clientId: 'b3' }, 2000)).toBe(false)
+    expect(pollRoom(room, 'b3', 0, 'e1', 2000).removed).toBe('kicked')
+    expect(joinRoom(room, { ...bob, clientId: 'b4' }, 1000 + KICK_BAN_MS + 1)).toBe(true)
+  })
+
+  it('a removed window cannot slip back in with a heartbeat', () => {
+    const room = createRoom('e1')
+    joinRoom(room, bob, 0)
+    kickMember(room, 'b', 10)
+    expect(touchMember(room, bob, 20)).toBe(false)
+    expect(Object.keys(room.members)).toEqual([])
+  })
+
+  it('removes people who stop editing, not people who are working', () => {
+    const room = createRoom('e1')
+    joinRoom(room, ann, 0)
+    joinRoom(room, bob, 0)
+    setIdleLimit(room, 5)
+    touchMember(room, ann, 200_000, 'blk')
+    markActive(room, 'a', 250_000)
+    touchMember(room, ann, 300_000)
+    touchMember(room, bob, 300_000)
+    const later = pollRoom(room, 'a', 0, 'e1', 310_000)
+    expect(later.members.map((m) => m.label)).toEqual(['Ann'])
+    expect(pollRoom(room, 'b', 0, 'e1', 310_000).removed).toBe('idle')
+    expect(later.idleMs).toBe(300_000)
+  })
+
+  it('only offers the listed timeouts', () => {
+    const room = createRoom('e1')
+    setIdleLimit(room, 7)
+    expect(room.idleMs).toBe(0)
+    setIdleLimit(room, 30)
+    expect(room.idleMs).toBe(30 * 60_000)
   })
 })

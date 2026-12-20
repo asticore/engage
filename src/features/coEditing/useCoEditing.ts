@@ -28,6 +28,14 @@ export type CoEditHandle = {
   clientId: string
   pushOps: (ops: BlockOp[]) => void
   pushSaved: (updatedAt: string) => void
+  /** Set when an admin removed this window or the page's idle timeout did. Editing and saving stop. */
+  removed: 'kicked' | 'idle' | null
+  /** The page's idle timeout in milliseconds (0 = never). */
+  idleMs: number
+  /** Admin: remove a person from the page. */
+  kick: (clientId: string) => void
+  /** Admin: remove people who stop editing for this many minutes (0 = never). */
+  setIdleMinutes: (minutes: number) => void
 }
 
 type Options = {
@@ -52,7 +60,7 @@ function sameMembers(a: CoEditMember[], b: CoEditMember[]): boolean {
 
 const newClientId = (): string => `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
-export const IDLE_HANDLE: CoEditHandle = { available: undefined, others: [], clientId: '', pushOps: () => {}, pushSaved: () => {} }
+export const IDLE_HANDLE: CoEditHandle = { available: undefined, others: [], clientId: '', pushOps: () => {}, pushSaved: () => {}, removed: null, idleMs: 0, kick: () => {}, setIdleMinutes: () => {} }
 
 /** Joins the document's co-editing room, keeps presence fresh, and hands remote edits to the caller. Never throws. */
 export function useCoEditing(options: Options): CoEditHandle {
@@ -60,6 +68,8 @@ export function useCoEditing(options: Options): CoEditHandle {
   const [available, setAvailable] = useState<boolean | undefined>(undefined)
   const [others, setOthers] = useState<CoEditMember[]>([])
   const [clientId] = useState(newClientId)
+  const [removed, setRemoved] = useState<'kicked' | 'idle' | null>(null)
+  const [idleMs, setIdleMs] = useState(0)
   const sinceRef = useRef(0)
   const epochRef = useRef<string | undefined>(undefined)
   const selectedRef = useRef<string | null | undefined>(options.selectedKey)
@@ -103,6 +113,16 @@ export function useCoEditing(options: Options): CoEditHandle {
     let timer: ReturnType<typeof setTimeout> | undefined
 
     const take = (data: PollResult & { you?: number | string | null }) => {
+      setIdleMs(data.idleMs ?? 0)
+      if (data.removed) {
+        // Removed: stop polling and tell the editor, which then blocks saving.
+        stopped = true
+        onRef.current = false
+        if (timer) clearTimeout(timer)
+        setRemoved(data.removed)
+        setOthers([])
+        return
+      }
       sinceRef.current = data.seq
       epochRef.current = data.epoch
       pvRef.current = data.pv
@@ -207,6 +227,19 @@ export function useCoEditing(options: Options): CoEditHandle {
     [call],
   )
 
+  const kick = useCallback(
+    (target: string) => {
+      void call('kick', { target })
+    },
+    [call],
+  )
+  const setIdleMinutes = useCallback(
+    (minutes: number) => {
+      void call('timeout', { minutes })
+    },
+    [call],
+  )
+
   if (!enabled) return IDLE_HANDLE
-  return { available, others, clientId, pushOps, pushSaved }
+  return { available, others, clientId, pushOps, pushSaved, removed, idleMs, kick, setIdleMinutes }
 }

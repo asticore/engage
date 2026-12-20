@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic'
  * falls back to the plain edit lock. Never breaks the editor.
  */
 
-const ACTIONS = ['join', 'poll', 'leave', 'ops', 'saved']
+const ACTIONS = ['join', 'poll', 'leave', 'ops', 'saved', 'kick', 'timeout']
 const NO_STORE = { 'Cache-Control': 'no-store' }
 
 export async function POST(request: Request): Promise<Response> {
@@ -38,6 +38,8 @@ export async function POST(request: Request): Promise<Response> {
       selected?: string | null
       ops?: BlockOp[]
       updatedAt?: string
+      target?: string
+      minutes?: number
     }
     const collection = body.collection ?? ''
     const id = body.id
@@ -51,6 +53,9 @@ export async function POST(request: Request): Promise<Response> {
 
     const flags = await readFeatureFlags(context.engine)
     if (!flags.coedit) return NextResponse.json({ available: false }, { headers: NO_STORE })
+
+    // Removing people and setting the idle timeout are for administrators only.
+    if ((body.action === 'kick' || body.action === 'timeout') && !context.isAdmin) return NextResponse.json({ error: 'forbidden' }, { status: 403 })
 
     const access = await assertDocAccess(context, collection, id as number, 'update')
     if (!access.ok) return docAccessDenied(access)
@@ -74,6 +79,8 @@ export async function POST(request: Request): Promise<Response> {
       selected: body.selected === undefined ? undefined : body.selected === null ? null : String(body.selected),
       ops: Array.isArray(body.ops) ? body.ops : undefined,
       updatedAt: typeof body.updatedAt === 'string' ? body.updatedAt : undefined,
+      target: typeof body.target === 'string' ? body.target : undefined,
+      minutes: Number.isFinite(body.minutes) ? Number(body.minutes) : undefined,
     }
     const res = await stub.fetch('https://room.internal/', { method: 'POST', body: JSON.stringify(forward) })
     if (!res.ok) return NextResponse.json({ error: 'room_refused' }, { status: res.status, headers: NO_STORE })

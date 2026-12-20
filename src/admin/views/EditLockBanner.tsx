@@ -292,12 +292,16 @@ function initialsOf(label: string): string {
   return (first + last).toUpperCase()
 }
 
-/** Top bar presence, like Google Docs: one round badge per other editor; hover or focus shows the name. */
-export const CoEditAvatars: React.FC<{ coEdit: CoEditHandle }> = ({ coEdit }) => {
+/** Top bar presence, like Google Docs: one round badge per other editor; hover or focus shows the name.
+ *  Administrators also get a small menu to remove someone from the page and to set an idle timeout. */
+export const CoEditAvatars: React.FC<{ coEdit: CoEditHandle; isAdmin?: boolean }> = ({ coEdit, isAdmin = false }) => {
+  const t = useAdminT()
+  const [open, setOpen] = useState(false)
   const people = coEdit.others
-  if (coEdit.available !== true || people.length === 0) return null
+  if (coEdit.available !== true || (people.length === 0 && !isAdmin)) return null
   const shown = people.slice(0, 4)
   const extra = people.length - shown.length
+  const timeoutMin = Math.round(coEdit.idleMs / 60_000)
   return (
     <div className="co-edit-avatars" role="group" aria-label={people.map((m) => m.label).join(', ')} data-testid="co-edit-avatars">
       {shown.map((m) => (
@@ -310,6 +314,38 @@ export const CoEditAvatars: React.FC<{ coEdit: CoEditHandle }> = ({ coEdit }) =>
         <span className="co-edit-avatar co-edit-avatar--more" tabIndex={0} aria-label={people.slice(4).map((m) => m.label).join(', ')}>
           +{extra}
           <span className="co-edit-avatar__tip" role="tooltip">{people.slice(4).map((m) => m.label).join(', ')}</span>
+        </span>
+      ) : null}
+      {isAdmin ? (
+        <span className="co-edit-admin">
+          <button type="button" className="co-edit-admin__toggle" aria-expanded={open} aria-label={t('ve.coEdit.manage')} title={t('ve.coEdit.manage')} onClick={() => setOpen((v) => !v)}>
+            &#9881;
+          </button>
+          {open ? (
+            <div className="co-edit-admin__menu" role="dialog" aria-label={t('ve.coEdit.manage')}>
+              <ul className="co-edit-admin__list">
+                {people.map((m) => (
+                  <li key={m.clientId} className="co-edit-admin__row">
+                    <span className="co-edit-admin__name">{m.label}</span>
+                    {m.self ? null : (
+                      <button type="button" className="co-edit-admin__remove" onClick={() => coEdit.kick(m.clientId)}>
+                        {t('ve.coEdit.remove')}
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <label className="co-edit-admin__field">
+                <span>{t('ve.coEdit.timeout')}</span>
+                <select value={timeoutMin} onChange={(e) => coEdit.setIdleMinutes(Number(e.target.value))}>
+                  <option value={0}>{t('ve.coEdit.timeoutOff')}</option>
+                  {[5, 15, 30, 60].map((n) => (
+                    <option key={n} value={n}>{t('ve.coEdit.timeoutMin').replace('{n}', String(n))}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          ) : null}
         </span>
       ) : null}
     </div>

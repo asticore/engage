@@ -98,6 +98,17 @@ export function parseSchemes(text: unknown): Scheme[] {
   return out
 }
 
+/** Which theme colour each colour of a scheme stands for (hex, lower case, to the site's colour id). The first key wins when two share a value. */
+export function schemeHexMap(colours: SchemeColours): Record<string, string> {
+  const ids: Array<[keyof SchemeColours, string]> = [['primary', 'primary'], ['secondary', 'secondary'], ['accent', 'accent'], ['bg', 'background'], ['surface', 'surface'], ['text', 'text'], ['border', 'border']]
+  const map: Record<string, string> = {}
+  for (const [key, id] of ids) {
+    const hex = colours[key]
+    if (hex && map[hex.toLowerCase()] === undefined) map[hex.toLowerCase()] = id
+  }
+  return map
+}
+
 /** Pairs of old and new colour, lower case, for every colour both schemes define and that differs. */
 export function colourSwaps(from: SchemeColours, to: SchemeColours): Map<string, string> {
   const map = new Map<string, string>()

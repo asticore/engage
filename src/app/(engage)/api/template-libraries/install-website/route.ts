@@ -1,6 +1,7 @@
 import { findLibraryItem } from '@/features/templateLibraries/list'
+import { loadItemTemplate } from '@/features/templateLibraries/loader'
 import { importItemPictures, libraryJson, librarySettingsAccess, recordLibraryAudit, slugFromTitle, storeEngine, uniquePageSlug } from '@/features/templateLibraries/server'
-import { colourSwaps, recolourTree, themeColoursFor } from '@/features/templateLibraries/website'
+import { themeColoursFor } from '@/features/templateLibraries/website'
 import { combinedTemplate, loadWebsite } from '@/features/templateLibraries/websiteServer'
 import { SLUG_RE } from '@/features/templateRepos/manifest'
 import { clientKey, hit } from '@/features/security/rateLimit'
@@ -16,7 +17,7 @@ type PageDoc = { id: number | string; blocks?: unknown }
  *
  * Administrators only. Builds a full-website example: every page becomes a draft page (an empty Home page is filled
  * in instead of adding a second one), pictures are saved to Media, and, when asked, the chosen colour scheme is
- * written to the site's theme colours and into the pages. Nothing goes live: the pages are drafts to review.
+ * written to the site's theme colours. The pages use theme colours, so they follow it. Nothing goes live: the pages are drafts to review.
  */
 export async function POST(request: Request): Promise<Response> {
   try {
@@ -42,12 +43,10 @@ export async function POST(request: Request): Promise<Response> {
     if (!loaded.ok) return libraryJson({ ok: false, error: loaded.error }, loaded.status)
     const { kit, schemes } = loaded
 
-    // The colour scheme: the chosen one, swapped in for the colours the website was written with.
-    const base = schemes.find((s) => s.id === kit.style)
+    // The pages follow the site's theme (see importItemPictures); the chosen scheme only changes the theme itself, when asked.
     const chosen = schemeId ? schemes.find((s) => s.id === schemeId) : undefined
     if (schemeId && !chosen) return libraryJson({ ok: false, error: 'That colour scheme is not in this library.' }, 400)
-    const swaps = base && chosen ? colourSwaps(base.colors, chosen.colors) : new Map<string, string>()
-    const trees = kit.pages.map((page) => recolourTree(page.tree, swaps))
+    const trees = kit.pages.map((page) => page.tree as unknown[])
 
     const imported = await importItemPictures(access.context, found.row.config, combinedTemplate(kit, trees), `${found.row.url}#${item.file}`, false)
     if (!imported.ok) return libraryJson({ ok: false, error: imported.error }, 422)
@@ -90,8 +89,28 @@ export async function POST(request: Request): Promise<Response> {
       coloursApplied = true
     }
 
-    await recordLibraryAudit(access.context, request, `Built website "${item.title}" (${created.length} draft pages${coloursApplied ? `, colours: ${chosen?.id}` : ''})`)
-    return libraryJson({ ok: true, pages: created, coloursApplied })
+    // A website needs its menu and footer: the library's header and footer examples become site templates. They are
+    // switched on only when the site has none of that kind yet, so an existing header is never replaced.
+    const parts: Array<{ kind: string; id: string; title: string; enabled: boolean }> = []
+    for (const kind of ['header', 'footer'] as const) {
+      try {
+        const part = found.manifestItems.find((candidate) => candidate.type !== 'website' && candidate.kind === 'section' && candidate.category.toLowerCase() === kind)
+        if (!part) continue
+        const template = await loadItemTemplate(found.row.config, part, {}, found.token)
+        if (!template.ok) continue
+        const partImported = await importItemPictures(access.context, found.row.config, template.value, `${found.row.url}#${part.file}`, false)
+        if (!partImported.ok) continue
+        const existing = await engine.find({ collection: 'site-templates', where: { and: [{ kind: { equals: kind } }, { enabled: { equals: true } }] }, limit: 1, depth: 0, overrideAccess: true })
+        const enabled = existing.docs.length === 0
+        const doc = await engine.create({ collection: 'site-templates', data: { name: part.title, kind, enabled, blocks: partImported.tree }, overrideAccess: true })
+        parts.push({ kind, id: String(doc.id), title: part.title, enabled })
+      } catch {
+        // The pages are already built; a missing header or footer can be added from the Templates hub.
+      }
+    }
+
+    await recordLibraryAudit(access.context, request, `Built website "${item.title}" (${created.length} draft pages, ${parts.length} header/footer templates${coloursApplied ? `, colours: ${chosen?.id}` : ''})`)
+    return libraryJson({ ok: true, pages: created, coloursApplied, templates: parts })
   } catch (error) {
     console.error('template-libraries install-website error:', error instanceof Error ? error.name : 'unknown')
     return libraryJson({ ok: false, error: 'The website could not be built.' }, 500)

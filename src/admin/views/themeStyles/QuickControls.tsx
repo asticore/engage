@@ -1,5 +1,6 @@
 'use client'
 
+import { WebsiteKitLink } from '@/features/templateLibraries/admin/WebsiteKitLink'
 import { useMemo, useState } from 'react'
 
 import { STARTER_PRESETS } from '@/features/themeStyles/presets'
@@ -165,6 +166,7 @@ export function QuickControls({ styles, fonts, onChange, onNotice, onOpenTab }: 
             onChange={setStart}
           />
         </div>
+        <WebsiteKitLink />
         <p className="ts-help">
           Or start from a website or an uploaded style guide:{' '}
           <button type="button" className="ts-btn" onClick={() => onOpenTab('clone')}>Open Clone a site</button>

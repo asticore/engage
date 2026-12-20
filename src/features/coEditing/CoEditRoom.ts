@@ -8,11 +8,11 @@
  * worst case is a reload, never lost saved data (the room never writes the document).
  */
 
-import { createRoom, joinRoom, leaveRoom, pollRoom, pushOps, pushSaved, touchMember, type RoomState } from './roomState'
+import { createRoom, joinRoom, kickMember, leaveRoom, markActive, pollRoom, pushOps, pushSaved, setIdleLimit, touchMember, type RoomState } from './roomState'
 import type { BlockOp } from './blockSync'
 
 export type RoomRequest = {
-  action: 'join' | 'poll' | 'leave' | 'ops' | 'saved'
+  action: 'join' | 'poll' | 'leave' | 'ops' | 'saved' | 'kick' | 'timeout'
   clientId: string
   userId: number | string
   label: string
@@ -26,6 +26,10 @@ export type RoomRequest = {
   selected?: string | null
   ops?: BlockOp[]
   updatedAt?: string
+  /** kick: the window to remove. */
+  target?: string
+  /** timeout: minutes of quiet before a person is removed (0 = never). */
+  minutes?: number
 }
 
 /** How long a waiting poll is held. Shorter than the member timeout so a waiting editor also counts as present. */
@@ -74,12 +78,21 @@ export class CoEditRoom {
       case 'leave':
         leaveRoom(this.state, body.clientId)
         break
+      case 'kick':
+        // The route has already checked the caller is an admin.
+        if (typeof body.target === 'string') kickMember(this.state, body.target.slice(0, 80), now)
+        break
+      case 'timeout':
+        setIdleLimit(this.state, Number(body.minutes) || 0)
+        break
       case 'ops':
-        touchMember(this.state, who, now)
+        if (!touchMember(this.state, who, now)) break
+        markActive(this.state, body.clientId, now)
         if (!pushOps(this.state, body.clientId, body.ops ?? [])) return Response.json({ error: 'refused' }, { status: 413 })
         break
       case 'saved':
-        touchMember(this.state, who, now)
+        if (!touchMember(this.state, who, now)) break
+        markActive(this.state, body.clientId, now)
         if (typeof body.updatedAt === 'string') pushSaved(this.state, body.clientId, body.updatedAt)
         break
       case 'poll':
@@ -97,6 +110,7 @@ export class CoEditRoom {
       // The member kept this poll open, so it is still here.
       touchMember(this.state, who, Date.now())
     }
+    if (this.state.removed[body.clientId] !== undefined && body.action !== 'poll' && body.action !== 'join') return Response.json({ error: 'removed' }, { status: 403 })
     const answeredAt = Date.now()
     return Response.json(pollRoom(this.state, body.clientId, body.action === 'join' ? this.state.seq : (body.since ?? 0), body.action === 'join' ? undefined : body.epoch, answeredAt))
   }

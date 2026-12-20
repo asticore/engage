@@ -147,6 +147,9 @@ function typeLabel(node: { blockType?: string; elementType?: string } | null | u
   return getBlockDef(node.blockType)?.label ?? node.blockType
 }
 
+/** Elements that start as wide as their content (Elementor-style) so they can sit side by side. */
+const FIT_ELEMENT_TYPES = new Set(['text', 'heading', 'dual-heading', 'animated-headline', 'gradient-text', 'split-text', 'highlight-text', 'outline-text', 'button', 'icon', 'badge'])
+
 export const VisualEditorView: React.FC = () => {
   // The URL is read once hydrated so the server render and first client render match (no window on the server).
   const routeReady = useHydrated()
@@ -792,8 +795,8 @@ export const VisualEditorView: React.FC = () => {
       const elementType = blockType.slice('element:'.length)
       const elementDef = getElementDef(elementType)
       if (!elementDef) return null
-      // A new text box is as wide as its text unless set to full width, so several can sit side by side.
-      const design = elementType === 'text' ? { design: toStoredDesign({ selfWidth: 'auto' }) } : {}
+      // New text, headings, buttons and icons are as wide as their content unless set to full width, so several can sit side by side.
+      const design = FIT_ELEMENT_TYPES.has(elementType) ? { design: toStoredDesign({ selfWidth: 'auto' }) } : {}
       return { blockType: 'element', elementType, props: elementDef.defaultProps(), ...design, _id: nextId() } as SectionNode
     }
 
@@ -1659,8 +1662,8 @@ export const VisualEditorView: React.FC = () => {
   /** Resolves true when the save went through. */
   const save = async (publish: boolean, options: { unpublish?: boolean } = {}): Promise<boolean> => {
     if (!apiUrl || !surface) return false
-    if (lockedByOther) {
-      flashNotice(t('ve.editLock.saveBlocked'))
+    if (lockedByOther || coEdit.removed) {
+      flashNotice(coEdit.removed === 'kicked' ? t('ve.coEdit.kicked') : coEdit.removed === 'idle' ? t('ve.coEdit.idled') : t('ve.editLock.saveBlocked'))
       return false
     }
     setSaving(publish ? 'publishing' : 'saving')
@@ -2056,7 +2059,7 @@ export const VisualEditorView: React.FC = () => {
         <div className="ve-topbar__actions">
           {/* Always in the top bar for site-template docs, whatever is selected. */}
           {surface?.slug === 'site-templates' ? <PreviewAsPicker kind={templateKind} onContext={setPreviewCtx} /> : null}
-          <CoEditAvatars coEdit={coEdit} />
+          <CoEditAvatars coEdit={coEdit} isAdmin={isAdmin} />
           {translation ? (
             <TranslationBar
               defaultLocale={translation.defaultLocale}
@@ -2122,14 +2125,14 @@ export const VisualEditorView: React.FC = () => {
             </button></Tooltip>
           </div>
           <SaveStatusChip status={saving} dirty={dirty} savedAt={savedAt} onRetry={() => save(false)} />
-          <button type="button" className="ve-btn" onClick={() => save(false)} disabled={saving === 'saving' || !dirty || lockedByOther}>
+          <button type="button" className="ve-btn" onClick={() => save(false)} disabled={saving === 'saving' || !dirty || lockedByOther || coEdit.removed !== null}>
             {saving === 'saving' ? t('ve.top.saving') : saving === 'saved' ? t('status.saved') : t('common.saveDraft')}
           </button>
           <button
             type="button"
             className={`ve-btn ve-btn--primary${dirty || pendingDraft || status !== 'published' ? ' ve-btn--dirty' : ''}`}
             onClick={() => save(true)}
-            disabled={saving === 'publishing' || lockedByOther}
+            disabled={saving === 'publishing' || lockedByOther || coEdit.removed !== null}
           >
             {saving === 'publishing' ? t('ve.top.publishing') : saving === 'published' ? t('status.published') : t('common.publish')}
           </button>
@@ -2156,6 +2159,14 @@ export const VisualEditorView: React.FC = () => {
       <div className="ve-notices" role="region" aria-label={t('ve.notices.label')}>
         {surface?.kind === 'collection' && route?.id && Number.isFinite(Number(route.id)) && (
           <EditLockBanner collectionSlug={surface.slug} id={Number(route.id)} onLockedByOther={setLockedByOther} coEdit={coEdit} hidePresence />
+        )}
+        {coEdit.removed && (
+          <div className="edit-lock-banner edit-lock-banner--warning" role="alert" data-testid="co-edit-removed">
+            <div className="edit-lock-banner__content">
+              <span className="edit-lock-banner__text">{coEdit.removed === 'kicked' ? t('ve.coEdit.kicked') : t('ve.coEdit.idled')}</span>
+              {coEdit.removed === 'idle' ? <button type="button" className="edit-lock-banner__button" onClick={() => window.location.reload()}>{t('ve.coEdit.reload')}</button> : null}
+            </div>
+          </div>
         )}
         {coEditReload && (
           <div className="edit-lock-banner edit-lock-banner--warning" role="alert" data-testid="co-edit-reload">
