@@ -6,9 +6,11 @@ import { getSecuritySettings } from '@/features/security/settings'
 import { readUploadPolicy, type MediaEngine } from '@/features/media/store'
 import { insertTemplateAssets, sha256Hex, type UploadFileLike } from '@/features/templateRepos/insertAssets'
 import { NO_STORE } from '@/features/templateRepos/routeAuth'
-import type { TemplateFile, TemplateRepoConfig } from '@/features/templateRepos/types'
+import { fetchCachedText } from '@/features/templateRepos/fetch'
+import { LIMITS, type TemplateFile, type TemplateRepoConfig } from '@/features/templateRepos/types'
 
 import { mapTemplateTokens, readColourMap } from './themeMap'
+import { parseSchemes, schemeHexMap } from './website'
 import { readLibraryState, writeLibraryState, type ImportRecord, type LibraryStoreEngine } from './store'
 
 /**
@@ -150,13 +152,28 @@ export async function importItemPictures(
   try {
     const { loadThemeStyles } = await import('@/features/themeStyles/store')
     const { styles } = await loadThemeStyles()
-    const result = mapTemplateTokens(tree, { siteColourIds: styles.colours.map((colour) => colour.id), hexMap: readColourMap(template.requires) })
+    const result = mapTemplateTokens(tree, { siteColourIds: styles.colours.map((colour) => colour.id), hexMap: { ...(await shineHexMap(config)), ...readColourMap(template.requires) } })
     tree = result.tree
     themed = result.mapped
   } catch {
     // No theme table or no database in this context: the item is inserted as written.
   }
   return { ok: true, tree, saved: fresh.length, reused, themed }
+}
+
+/**
+ * The examples are drawn in the Shine Light scheme with fixed colours. This reads that scheme from the library so each
+ * of its colours can become the site's own theme colour on insert (the example follows the theme instead of overriding it).
+ */
+async function shineHexMap(config: TemplateRepoConfig): Promise<Record<string, string>> {
+  try {
+    const styles = await fetchCachedText(config, 'taxonomy/styles.json', null, LIMITS.manifestBytes, {})
+    if (!styles.ok) return {}
+    const base = parseSchemes(styles.value).find((scheme) => scheme.id === 'shine-light')
+    return base ? schemeHexMap(base.colors) : {}
+  } catch {
+    return {}
+  }
 }
 
 /** A URL slug from a title: lower case words joined by dashes. Falls back to a short unique word. */

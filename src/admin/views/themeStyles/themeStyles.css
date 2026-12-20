@@ -110,3 +110,8 @@
 [data-theme='dark'] .ts-contrast th, [data-theme='dark'] .ts-contrast td { border-color: #3c4043; }
 .ts-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ts-compare .ts-preview { height: calc(100vh - 290px); }
+
+/* "or" and the example-website button under "Start from". */
+.ts-or { display: flex; align-items: center; gap: 0.75rem; margin: 0.25rem 0 0.75rem; }
+.ts-or__word { color: var(--ts-muted, #6b7280); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.ts-or a { text-decoration: none; }

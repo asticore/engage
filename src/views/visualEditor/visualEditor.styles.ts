@@ -963,10 +963,10 @@ html[data-theme='dark'] .ve-root {
   pointer-events: none;
 }
 .ve-node:not(.ve-node--selected):hover:not(:has(.ve-node:hover))::before {
-  border: 2px dashed var(--ve-frame-hover);
+  border: 1px dashed var(--ve-frame-hover);
 }
 .ve-node--selected::before {
-  border: 4px dashed var(--ve-frame-active);
+  border: 2px dashed var(--ve-frame-active);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
 }
 .ve-node[data-ve-clash]:not(.ve-node--selected):hover:not(:has(.ve-node:hover))::before,
@@ -2312,12 +2312,12 @@ html[data-theme='dark'] .ve-root {
 /* Columns get a blue DASHED outline - blocks keep their own solid indigo / green one. */
 .ve-column { cursor: pointer; }
 .ve-column:hover:not(:has(.ve-node:hover)) {
-  border: 2px dashed var(--ve-frame-hover);
+  border: 1px dashed var(--ve-frame-hover);
   background: var(--ve-column-soft);
 }
 .ve-column--selected,
 .ve-column--selected:hover {
-  border: 3px dashed var(--ve-frame-active);
+  border: 2px dashed var(--ve-frame-active);
   background: var(--ve-column-soft);
 }
 .ve-column--selected > .ve-column__tag { color: var(--ve-column); font-weight: 700; }

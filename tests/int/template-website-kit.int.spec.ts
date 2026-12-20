@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { colourSwaps, parseKit, parseSchemes, recolourTree, themeColoursFor } from '@/features/templateLibraries/website'
+import { mapTemplateTokens } from '@/features/templateLibraries/themeMap'
+import { colourSwaps, parseKit, parseSchemes, recolourTree, schemeHexMap, themeColoursFor } from '@/features/templateLibraries/website'
 
 const styles = JSON.stringify({
   styles: [
@@ -49,5 +50,22 @@ describe('website kit', () => {
     expect(lightOut[2]).toBe(existing[2])
     const darkOut = themeColoursFor(existing, forest)
     expect(darkOut[1]).toEqual({ id: 'background', value: '#0b1f14', darkValue: '' })
+  })
+})
+
+describe('examples follow the site theme', () => {
+  it('maps each colour of a scheme to the site colour it stands for', () => {
+    const [light] = parseSchemes(styles)
+    const map = schemeHexMap(light.colors)
+    expect(map['#4f46e5']).toBe('primary')
+    expect(map['#ffffff']).toBe('background')
+    expect(map['#0f172a']).toBe('text')
+  })
+
+  it('turns an example\'s fixed colours into the site\'s theme colours', () => {
+    const [light] = parseSchemes(styles)
+    const tree = [{ design: { bgColor: '#4f46e5', color: '#FFFFFF', borderColor: '#123456' } }]
+    const out = mapTemplateTokens(tree, { siteColourIds: ['primary', 'background', 'text'], hexMap: schemeHexMap(light.colors) })
+    expect(out.tree[0].design).toEqual({ bgColor: 'var(--eg-c-primary)', color: 'var(--eg-c-background)', borderColor: '#123456' })
   })
 })
