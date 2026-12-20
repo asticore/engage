@@ -79,6 +79,7 @@ export const SaveSectionDialog: React.FC<{ section: SectionNode; onClose: () => 
           </div>
         ) : (
           <form className="ve-modal__body ve-tpl-dialog__form" onSubmit={submit}>
+            <p className="ve-tpl-dialog__desc">{t('ve.sec.saveDesc')}</p>
             <label>
               {t('ve.sec.nameLabel')}
               <input ref={inputRef} type="text" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder={t('ve.sec.namePlaceholder')} />

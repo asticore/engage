@@ -5595,6 +5595,8 @@ const ar: UiDictionary = {
   "ve.sec.noPermission": "ليست لديك صلاحية لحفظ الأقسام.",
   "ve.sec.saveFailed": "تعذر حفظ القسم.",
   "ve.sec.saved": "تم الحفظ. أضفه إلى أي صفحة من تبويب الكتل.",
+  "ve.sec.saveDesc": "احفظ هذا لاستخدامه مرة أخرى في صفحات أخرى.",
+  "dp.opt.fitContent": "ملاءمة للمحتوى (تُعرض جنبًا إلى جنب)",
 }
 
 export default ar

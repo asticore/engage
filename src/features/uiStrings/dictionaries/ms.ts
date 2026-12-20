@@ -5485,6 +5485,8 @@ const ms: UiDictionary = {
   "ve.sec.noPermission": "Anda tidak mempunyai kebenaran untuk menyimpan bahagian.",
   "ve.sec.saveFailed": "Bahagian tidak dapat disimpan.",
   "ve.sec.saved": "Disimpan. Tambahkan pada mana-mana halaman daripada tab Blok.",
+  "ve.sec.saveDesc": "Simpan ini untuk digunakan semula pada halaman lain.",
+  "dp.opt.fitContent": "Muat mengikut kandungan (letak bersebelahan)",
 }
 
 export default ms

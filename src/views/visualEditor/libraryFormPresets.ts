@@ -73,3 +73,52 @@ export function formPresetNode(id: string, presets: FormPreset[] = FORM_PRESETS)
     settings: { ...preset.settings },
   }
 }
+
+/** Which ready-made form suits a library example, judged from its name and tags. Contact is the fallback. */
+export function formPresetIdFor(text: string): string {
+  const t = text.toLowerCase()
+  if (/newsletter|subscribe|signup|sign-up/.test(t)) return 'newsletter-signup'
+  if (/login|sign in|sign-in/.test(t)) return 'login'
+  if (/register|create account|registration/.test(t)) return 'register'
+  return 'contact'
+}
+
+/**
+ * A library example can carry form blocks with no saved form behind them (a form block can only point at a saved
+ * form). This creates one form per kind needed and fills the blocks in. The tree is not changed in place. A form
+ * that could not be created is left empty and counted, so the caller can say so.
+ */
+export async function fillEmptyForms(
+  tree: SectionNode[],
+  hint: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ tree: SectionNode[]; created: number; failed: number }> {
+  const made = new Map<string, number | string | null>()
+  let created = 0
+  let failed = 0
+  const walk = async (node: unknown): Promise<unknown> => {
+    if (Array.isArray(node)) {
+      // One after another, so two empty forms of one kind share a single new form.
+      const items: unknown[] = []
+      for (const child of node) items.push(await walk(child))
+      return items
+    }
+    if (!node || typeof node !== 'object') return node
+    const rec = node as Record<string, unknown>
+    const out: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(rec)) out[key] = await walk(value)
+    if (rec.blockType === 'form' && (rec.form === undefined || rec.form === null || rec.form === '')) {
+      const id = formPresetIdFor(hint)
+      if (!made.has(id)) {
+        const result = await createFormFromPreset(id, fetchImpl)
+        made.set(id, 'node' in result ? ((result.node as { form?: number | string }).form ?? null) : null)
+        if ('node' in result) created += 1
+      }
+      const formId = made.get(id)
+      if (formId === null || formId === undefined) failed += 1
+      else out.form = formId
+    }
+    return out
+  }
+  return { tree: (await walk(tree)) as SectionNode[], created, failed }
+}

@@ -1895,6 +1895,8 @@ export const UI_STRING_SOURCE = {
   "ve.sec.noPermission": "You do not have permission to save sections.",
   "ve.sec.saveFailed": "The section could not be saved.",
   "ve.sec.saved": "Saved. Add it to any page from the Blocks tab.",
+  "ve.sec.saveDesc": "Save this to use it again on other pages.",
+  "dp.opt.fitContent": "Fit to content (sit side by side)",
   've.top.back': "Back",
   've.crumbs.label': "Selection path",
   've.top.leaveUnsaved': "You have unsaved changes. Leave without saving?",

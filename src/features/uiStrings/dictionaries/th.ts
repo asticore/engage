@@ -5485,6 +5485,8 @@ const th: UiDictionary = {
   "ve.sec.noPermission": "คุณไม่มีสิทธิ์บันทึกส่วน",
   "ve.sec.saveFailed": "ไม่สามารถบันทึกส่วนนี้ได้",
   "ve.sec.saved": "บันทึกแล้ว เพิ่มในหน้าใดก็ได้จากแท็บบล็อก",
+  "ve.sec.saveDesc": "บันทึกไว้เพื่อใช้ซ้ำในหน้าอื่น",
+  "dp.opt.fitContent": "พอดีกับเนื้อหา (วางเคียงข้างกัน)",
 }
 
 export default th

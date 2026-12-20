@@ -5595,6 +5595,8 @@ const nl: UiDictionary = {
   "ve.sec.noPermission": "Je hebt geen toestemming om secties op te slaan.",
   "ve.sec.saveFailed": "De sectie kon niet worden opgeslagen.",
   "ve.sec.saved": "Opgeslagen. Voeg hem via het tabblad Blokken aan elke pagina toe.",
+  "ve.sec.saveDesc": "Sla dit op om het opnieuw op andere pagina's te gebruiken.",
+  "dp.opt.fitContent": "Aan inhoud aanpassen (naast elkaar plaatsen)",
 }
 
 export default nl

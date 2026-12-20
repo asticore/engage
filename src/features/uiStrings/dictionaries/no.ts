@@ -5485,6 +5485,8 @@ const no: UiDictionary = {
   "ve.sec.noPermission": "Du har ikke tillatelse til å lagre seksjoner.",
   "ve.sec.saveFailed": "Seksjonen kunne ikke lagres.",
   "ve.sec.saved": "Lagret. Legg den til på en hvilken som helst side fra fanen Blokker.",
+  "ve.sec.saveDesc": "Lagre dette for å bruke det igjen på andre sider.",
+  "dp.opt.fitContent": "Tilpass til innhold (plasseres side om side)",
 }
 
 export default no

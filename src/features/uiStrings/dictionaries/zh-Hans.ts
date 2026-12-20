@@ -5594,6 +5594,8 @@ const zhHans: UiDictionary = {
   "ve.sec.noPermission": "您没有保存板块的权限。",
   "ve.sec.saveFailed": "无法保存板块。",
   "ve.sec.saved": "已保存。可从区块选项卡添加到任意页面。",
+  "ve.sec.saveDesc": "保存此项，以便在其他页面上再次使用。",
+  "dp.opt.fitContent": "适应内容（并排放置）",
 }
 
 export default zhHans

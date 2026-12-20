@@ -5485,6 +5485,8 @@ const da: UiDictionary = {
   "ve.sec.noPermission": "Du har ikke tilladelse til at gemme sektioner.",
   "ve.sec.saveFailed": "Sektionen kunne ikke gemmes.",
   "ve.sec.saved": "Gemt. Føj den til en vilkårlig side fra fanen Blokke.",
+  "ve.sec.saveDesc": "Gem dette for at bruge det igen på andre sider.",
+  "dp.opt.fitContent": "Tilpas til indhold (placeres side om side)",
 }
 
 export default da

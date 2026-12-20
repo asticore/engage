@@ -5595,6 +5595,8 @@ const pt: UiDictionary = {
   "ve.sec.noPermission": "Você não tem permissão para salvar seções.",
   "ve.sec.saveFailed": "Não foi possível salvar a seção.",
   "ve.sec.saved": "Salvo. Adicione-a a qualquer página pela aba Blocos.",
+  "ve.sec.saveDesc": "Salve para usar novamente em outras páginas.",
+  "dp.opt.fitContent": "Ajustar ao conteúdo (lado a lado)",
 }
 
 export default pt

@@ -145,7 +145,7 @@ const CanvasNode: React.FC<{
 
   // The block itself is not moved while dragging (a DragOverlay ghost follows the pointer, see
   // CanvasFrame.tsx), so cross-container moves never fight a sortable list's transforms.
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+  const { attributes, listeners, setNodeRef: setDragRef, isDragging } = useDraggable({
     id: `node:${key}`,
     data: { path, label: def?.label || node.blockType },
     disabled: blocked || Boolean(handlers.translate),
@@ -164,16 +164,28 @@ const CanvasNode: React.FC<{
   const deviceCss = blockStyleCss(design, scopeId, { editor: true })
   const padHandles = node.blockType === 'section' && !handlers.translate && Boolean(handlers.onPadding) && canDragPadding(design)
   const previewRef = React.useRef<HTMLDivElement>(null)
+  // Blue or green content would hide the blue and green selection frames, so the frame turns red on those (see styles).
+  const nodeRef = React.useRef<HTMLDivElement | null>(null)
+  const [clash, setClash] = React.useState(false)
+  const checkClash = React.useCallback(() => setClash(looksBlueOrGreen(nodeRef.current)), [])
+  React.useEffect(() => {
+    if (isSelected) checkClash()
+  }, [isSelected, checkClash])
   const isEmpty = useEmptyPreview(previewRef, node.blockType !== 'section' && !(handlers.inlineEdit && handlers.inlineEdit.key === key))
   const emptyEditable = Boolean(inlineCandidate(node, 0))
   const hasMinHeight = [design.minHeight, design.tablet?.minHeight, design.mobile?.minHeight].some((v) => typeof v === 'number')
 
   return (
     <div
-      ref={setNodeRef}
+      ref={(el) => {
+        nodeRef.current = el
+        setDragRef(el)
+      }}
       id={scopeId}
       data-ve-node={JSON.stringify(path)}
       data-ve-peer={peer?.label}
+      data-ve-clash={clash ? '1' : undefined}
+      onMouseEnter={checkClash}
       {...(handlers.translate
         ? {
             'data-ve-tr': translateMark?.status ?? 'none',
@@ -182,7 +194,7 @@ const CanvasNode: React.FC<{
             title: translateMark?.source ? `Source: ${translateMark.source}` : undefined,
           }
         : {})}
-      className={`ve-node ${node.blockType === 'section' ? 've-node--section' : ''} ${isSelected ? 've-node--selected' : ''} ${lock ? 've-node--locked' : ''} ${hasMinHeight ? 've-node--minh' : ''} ${blockFxClasses(design)} ve-node--depth-${Math.min(depth, 3)} ${depth === 0 && index === 0 ? 've-node--first' : ''}`}
+      className={`ve-node ${node.blockType === 'section' ? 've-node--section' : ''} ${design.selfWidth === 'auto' && !design.selfAlign ? 've-node--fit' : ''} ${isSelected ? 've-node--selected' : ''} ${lock ? 've-node--locked' : ''} ${hasMinHeight ? 've-node--minh' : ''} ${blockFxClasses(design)} ve-node--depth-${Math.min(depth, 3)} ${depth === 0 && index === 0 ? 've-node--first' : ''}`}
       style={wrapperStyle}
       onClick={(event) => {
         // Stop the click bubbling to an ancestor section, so clicking a nested
@@ -954,4 +966,28 @@ const InsertSlot: React.FC<{
       </button></Tooltip>
     </div>
   )
+}
+
+
+/** True when the block, or the first thing drawn inside it, has a blue or green background (hue 90 to 260, clearly coloured). */
+function looksBlueOrGreen(el: HTMLElement | null): boolean {
+  if (!el || typeof window === 'undefined') return false
+  const win = el.ownerDocument.defaultView || window
+  const test = (node: Element | null): boolean => {
+    if (!node) return false
+    const m = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+))?/.exec(win.getComputedStyle(node).backgroundColor)
+    if (!m || (m[4] !== undefined && Number(m[4]) < 0.3)) return false
+    const [r, g, b] = [Number(m[1]) / 255, Number(m[2]) / 255, Number(m[3]) / 255]
+    const max = Math.max(r, g, b)
+    const min = Math.min(r, g, b)
+    const l = (max + min) / 2
+    const d = max - min
+    if (d === 0 || l < 0.15 || l > 0.9) return false
+    const sat = d / (1 - Math.abs(2 * l - 1))
+    if (sat < 0.35) return false
+    const hue = max === r ? ((g - b) / d + (g < b ? 6 : 0)) * 60 : max === g ? ((b - r) / d + 2) * 60 : ((r - g) / d + 4) * 60
+    return hue >= 90 && hue <= 260
+  }
+  const inner = el.querySelector('.ve-node__preview')?.firstElementChild ?? null
+  return test(el) || test(inner)
 }

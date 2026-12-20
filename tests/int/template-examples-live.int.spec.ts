@@ -67,3 +67,38 @@ describe('siteLook', () => {
     expect(siteLook([]).shades).toEqual(['light'])
   })
 })
+
+describe('fillEmptyForms', () => {
+  it('picks a ready-made form from the example name', async () => {
+    const { formPresetIdFor } = await import('@/views/visualEditor/libraryFormPresets')
+    expect(formPresetIdFor('Newsletter strip')).toBe('newsletter-signup')
+    expect(formPresetIdFor('Centered contact form card')).toBe('contact')
+  })
+
+  it('creates one form per kind and fills empty form blocks only', async () => {
+    const { fillEmptyForms } = await import('@/views/visualEditor/libraryFormPresets')
+    let calls = 0
+    const fetchImpl = (async () => {
+      calls += 1
+      return { ok: true, json: async () => ({ doc: { id: 41 } }) }
+    }) as unknown as typeof fetch
+    const tree = [
+      { blockType: 'section', columns: [{ width: 12, blocks: [{ blockType: 'form', showTitle: false }, { blockType: 'form', form: 7 }, { blockType: 'form' }] }] },
+    ] as never
+    const out = await fillEmptyForms(tree, 'Contact form', fetchImpl)
+    const blocks = (out.tree[0] as unknown as { columns: Array<{ blocks: Array<{ form?: number }> }> }).columns[0].blocks
+    expect(blocks.map((b) => b.form)).toEqual([41, 7, 41])
+    expect(calls).toBe(1)
+    expect(out.created).toBe(1)
+    expect(out.failed).toBe(0)
+  })
+})
+
+describe('fit to content width', () => {
+  it('makes a block as wide as its content and leaves other widths alone', async () => {
+    const { selfPositionCss } = await import('@/lib/blockStyle')
+    expect(selfPositionCss({ selfWidth: 'auto' })).toMatchObject({ display: 'inline-block', width: 'auto', maxWidth: '100%' })
+    expect(selfPositionCss({ selfWidth: 'full' }).display).toBeUndefined()
+    expect(selfPositionCss({}).display).toBeUndefined()
+  })
+})

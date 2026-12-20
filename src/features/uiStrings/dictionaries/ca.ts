@@ -5485,6 +5485,8 @@ const ca: UiDictionary = {
   "ve.sec.noPermission": "No tens permís per desar seccions.",
   "ve.sec.saveFailed": "No s'ha pogut desar la secció.",
   "ve.sec.saved": "Desat. Afegeix-lo a qualsevol pàgina des de la pestanya Blocs.",
+  "ve.sec.saveDesc": "Desa-ho per tornar-lo a utilitzar en altres pàgines.",
+  "dp.opt.fitContent": "Ajusta al contingut (es col·loquen un al costat de l'altre)",
 }
 
 export default ca

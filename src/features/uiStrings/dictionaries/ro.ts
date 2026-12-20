@@ -5485,6 +5485,8 @@ const ro: UiDictionary = {
   "ve.sec.noPermission": "Nu ai permisiunea de a salva secțiuni.",
   "ve.sec.saveFailed": "Secțiunea nu a putut fi salvată.",
   "ve.sec.saved": "Salvată. Adaug-o pe orice pagină din fila Blocuri.",
+  "ve.sec.saveDesc": "Salvați-l pentru a-l folosi din nou pe alte pagini.",
+  "dp.opt.fitContent": "Potrivire la conținut (așezate alăturat)",
 }
 
 export default ro

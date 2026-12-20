@@ -5485,6 +5485,8 @@ const fi: UiDictionary = {
   "ve.sec.noPermission": "Sinulla ei ole oikeutta tallentaa osioita.",
   "ve.sec.saveFailed": "Osiota ei voitu tallentaa.",
   "ve.sec.saved": "Tallennettu. Lisää se mille tahansa sivulle Lohkot-välilehdeltä.",
+  "ve.sec.saveDesc": "Tallenna tämä, jotta voit käyttää sitä uudelleen muilla sivuilla.",
+  "dp.opt.fitContent": "Sovita sisältöön (asettuu rinnakkain)",
 }
 
 export default fi

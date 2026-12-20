@@ -5596,6 +5596,8 @@ const de: UiDictionary = {
   "ve.sec.noPermission": "Du hast keine Berechtigung, Abschnitte zu speichern.",
   "ve.sec.saveFailed": "Der Abschnitt konnte nicht gespeichert werden.",
   "ve.sec.saved": "Gespeichert. Füge ihn über den Tab Blöcke zu einer beliebigen Seite hinzu.",
+  "ve.sec.saveDesc": "Speichern, um es auf anderen Seiten erneut zu verwenden.",
+  "dp.opt.fitContent": "An Inhalt anpassen (nebeneinander anordnen)",
 }
 
 export default de
