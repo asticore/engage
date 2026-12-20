@@ -32,6 +32,7 @@ export const LIBRARY_TYPE_LABELS: Record<string, string> = {
   hero: 'Hero',
   loop: 'Loop',
   'site-template': 'Site template',
+  website: 'Full website',
   popup: 'Popup',
 }
 

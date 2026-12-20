@@ -63,7 +63,7 @@ export type ManifestTemplate = {
 }
 
 /** What a library item is, for the type filter. `page` and `section` stay the insert kinds. */
-export const LIBRARY_ITEM_TYPES = ['page', 'section', 'shop-page', 'header', 'footer', 'hero', 'loop', 'site-template', 'popup'] as const
+export const LIBRARY_ITEM_TYPES = ['page', 'section', 'shop-page', 'header', 'footer', 'hero', 'loop', 'site-template', 'popup', 'website'] as const
 export type LibraryItemType = (typeof LIBRARY_ITEM_TYPES)[number]
 
 export type Manifest = {

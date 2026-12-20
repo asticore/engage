@@ -133,6 +133,7 @@ const TYPE_LABELS: Record<string, string> = {
   hero: 'Hero',
   loop: 'Loop',
   'site-template': 'Site template',
+  website: 'Full website',
   popup: 'Popup',
 }
 
@@ -405,9 +406,9 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
 
   const hasSuggested = cards.some((c) => c.suggested)
   const typeLabel = (type: string): string =>
-    type === 'section' ? t('ve.nav.section') : type === 'page' ? t('label.singular.pages') : type === 'site-template' ? t('ve.tpl.kindSites') : type === 'loop' ? t('ve.tpl.kindLoops') : type === 'popup' ? t('ve.tpl.kindPopups') : TYPE_LABELS[type] || type
+    type === 'section' ? t('ve.nav.section') : type === 'page' ? t('label.singular.pages') : type === 'website' ? t('ve.tpl.kindSites') : type === 'loop' ? t('ve.tpl.kindLoops') : type === 'popup' ? t('ve.tpl.kindPopups') : TYPE_LABELS[type] || type
   // One pill per kind of example that exists, in the order the library demo page lists them.
-  const presentTypes = ['section', 'page', 'site-template', 'loop', 'popup'].filter((type) => cards.some((c) => (c.meta?.type ?? c.kind) === type))
+  const presentTypes = ['section', 'page', 'website', 'loop', 'popup', 'site-template'].filter((type) => cards.some((c) => (c.meta?.type ?? c.kind) === type))
   const FILTERS: Array<{ key: Filter; label: string }> = [
     ...(hasSuggested ? [{ key: 'suggested', label: t('ve.lit.fs_suggested') }] : []),
     { key: 'all', label: t('ve.lit.fs_all') },

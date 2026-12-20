@@ -85,9 +85,14 @@ export function validateLibraryManifest(data: unknown): Result<LibraryManifest> 
     }
     if (entry.siteKind !== undefined || newKind === 'site-template') {
       if (typeof entry.siteKind !== 'string') return fail(`The siteKind of "${slug}" must be text.`)
-      // A newer library may use kinds this site does not know yet: skip those items, keep the rest.
-      if (!(SITE_TEMPLATE_KINDS as readonly string[]).includes(entry.siteKind)) continue
-      extra.siteKind = entry.siteKind
+      if (newKind === 'site-template' && /^[a-z0-9-]+-site$/.test(entry.siteKind) && !(SITE_TEMPLATE_KINDS as readonly string[]).includes(entry.siteKind)) {
+        // A whole website of several pages ("agency-site"): listed as a full website, built from the Templates hub.
+        extra.type = 'website'
+      } else {
+        // A newer library may use kinds this site does not know yet: skip those items, keep the rest.
+        if (!(SITE_TEMPLATE_KINDS as readonly string[]).includes(entry.siteKind)) continue
+        extra.siteKind = entry.siteKind
+      }
     } else if (newKind === 'loop') {
       extra.siteKind = 'loop'
     }
