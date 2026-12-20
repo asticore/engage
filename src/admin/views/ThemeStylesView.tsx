@@ -7,6 +7,7 @@ import { BUILT_IN_FONTS, sanitizeInstalledFonts } from '@/features/fonts/install
 import { loadThemeStyles } from '@/features/themeStyles/store'
 import { buildEntries, type EntryDoc } from '@/features/templatesHub/entryPoints'
 import { TemplateEntryButtons } from '@/features/templatesHub/admin/TemplateEntryButtons'
+import { WebsiteKitLink } from '@/features/templateLibraries/admin/WebsiteKitLink'
 import { ThemeStylesClient } from './ThemeStylesClient.nossr'
 
 /**
@@ -36,6 +37,7 @@ export async function ThemeStylesView() {
   return (
     <>
       <TemplateEntryButtons entries={entries} />
+      <WebsiteKitLink />
       <ThemeStylesClient initialStyles={styles} saved={saved} fonts={fonts} />
     </>
   )

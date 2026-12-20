@@ -6,6 +6,7 @@ import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
 import { EMPTY_LIBRARY_FILTER, LIBRARY_TYPE_LABELS, filterLibraryItems, isLibraryFilterActive, libraryCategories, libraryTypes, libraryValues, type LibraryItemFilter } from '../filter'
 import type { LibraryItemRow, LibrarySummary } from '../types'
+import { WebsiteKitDialog } from './WebsiteKitDialog'
 
 type Listing = { ok?: boolean; error?: string; libraries?: LibrarySummary[]; items?: LibraryItemRow[] }
 
@@ -21,6 +22,7 @@ export const TemplateLibraryPanel: React.FC<{ settingsHref: string }> = ({ setti
   const [busy, setBusy] = useState<string | null>(null)
   const [dark, setDark] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [kit, setKit] = useState<LibraryItemRow | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -229,7 +231,11 @@ export const TemplateLibraryPanel: React.FC<{ settingsHref: string }> = ({ setti
                 {LIBRARY_TYPE_LABELS[item.type] ?? (item.kind === 'page' ? t('templateLibraries.kindPage') : t('templateLibraries.kindSection'))} · {item.libraryLabel} · {item.category}{item.theme !== 'both' ? ` · ${item.theme}` : ''}
               </div>
             </div>
-            {item.kind === 'page' ? (
+            {item.type === 'website' ? (
+              <button type="button" className="btn btn--style-secondary btn--size-small" disabled={busy !== null} onClick={() => setKit(item)}>
+                {t('websiteKit.open')}
+              </button>
+            ) : item.kind === 'page' ? (
               <button type="button" className="btn btn--style-secondary btn--size-small" disabled={busy !== null} onClick={() => void createPage(item)}>
                 {busy === item.key ? t('templateLibraries.creating') : t('templateLibraries.createPage')}
               </button>
@@ -241,6 +247,7 @@ export const TemplateLibraryPanel: React.FC<{ settingsHref: string }> = ({ setti
           </li>
         ))}
       </ul>
+      {kit ? <WebsiteKitDialog item={kit} onClose={() => setKit(null)} /> : null}
     </div>
   )
 }
