@@ -7,6 +7,8 @@ const PagesTreeClient = dynamic(() => import('./PagesTreeClient').then((mod) => 
 
 interface PagesTreeViewProps {
   engine?: Engine
+  /** The signed-in person: without it the list only returns published pages, so drafts would be missing. */
+  user?: unknown
   hasCreatePermission?: boolean
   newDocumentURL?: string
   searchParams?: Record<string, string | string[] | undefined>
@@ -40,7 +42,7 @@ type PageDoc = {
 }
 
 export async function PagesTreeView(props: PagesTreeViewProps) {
-  const { engine, hasCreatePermission = false, newDocumentURL = '' } = props
+  const { engine, hasCreatePermission = false, newDocumentURL = '', user } = props
 
   let pages: TreePage[] = []
 
@@ -53,6 +55,7 @@ export async function PagesTreeView(props: PagesTreeViewProps) {
         // Every field the tree uses is a plain column: skip the block table reads for all pages.
         lite: true,
         overrideAccess: false,
+        user: user as never,
       })
 
       if (result.docs && Array.isArray(result.docs)) {

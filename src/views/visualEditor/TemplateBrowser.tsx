@@ -261,6 +261,8 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
       })
     }
     for (const item of repoItems) {
+      // A whole website is built from Theme styles or the Templates hub, not inserted into one page.
+      if (item.type === 'website') continue
       const cat = item.category || 'General'
       list.push({
         key: `library:${item.libraryId}:${item.slug}`,
@@ -408,7 +410,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
   const typeLabel = (type: string): string =>
     type === 'section' ? t('ve.nav.section') : type === 'page' ? t('label.singular.pages') : type === 'website' ? t('ve.tpl.kindSites') : type === 'loop' ? t('ve.tpl.kindLoops') : type === 'popup' ? t('ve.tpl.kindPopups') : TYPE_LABELS[type] || type
   // One pill per kind of example that exists, in the order the library demo page lists them.
-  const presentTypes = ['section', 'page', 'website', 'loop', 'popup', 'site-template'].filter((type) => cards.some((c) => (c.meta?.type ?? c.kind) === type))
+  const presentTypes = ['section', 'page', 'loop', 'popup', 'site-template'].filter((type) => cards.some((c) => (c.meta?.type ?? c.kind) === type))
   const FILTERS: Array<{ key: Filter; label: string }> = [
     ...(hasSuggested ? [{ key: 'suggested', label: t('ve.lit.fs_suggested') }] : []),
     { key: 'all', label: t('ve.lit.fs_all') },

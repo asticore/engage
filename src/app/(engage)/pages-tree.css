@@ -632,3 +632,8 @@
   background: #3d2a12;
   color: #ffcc80;
 }
+
+/* Edit and visual builder links at the end of each row. */
+.pages-tree__links { margin-left: auto; display: inline-flex; gap: 0.75rem; flex: 0 0 auto; }
+.pages-tree__link { font-size: 12px; color: var(--theme-elevation-600); text-decoration: none; white-space: nowrap; }
+.pages-tree__link:hover, .pages-tree__link:focus-visible { color: var(--ac-gold); text-decoration: underline; }

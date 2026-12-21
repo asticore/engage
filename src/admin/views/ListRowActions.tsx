@@ -12,6 +12,7 @@ import { buildQuickEditPatch, getDescendantIds, type QuickEditData } from '@/adm
 import { SignInAsCustomerButton } from '@/features/impersonation/components/SignInAsCustomerButton'
 import { showSignInAsRow } from '@/features/impersonation/policy'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
+import { VISUAL_EDITOR_SURFACES } from '@/views/visualEditor/surfaces'
 
 interface ListRowActionsProps {
   collectionSlug: string
@@ -171,6 +172,11 @@ export function ListRowActions({
         {collectionSlug === TRACKING_EVENTS_SLUG && (
           <AdminLink path={`/settings/marketing?tags=open&event=${String(doc.id)}#tracking`} className="list-row-action-btn">
             {t('tracking.tags.openInEditor')}
+          </AdminLink>
+        )}
+        {canUpdate && VISUAL_EDITOR_SURFACES[collectionSlug]?.kind === 'collection' && doc.id !== undefined && (
+          <AdminLink path={`/visual-editor/collection/${collectionSlug}/${String(doc.id)}`} className="list-row-action-btn">
+            {t('editor.editInVisual')}
           </AdminLink>
         )}
         {canUpdate && (
