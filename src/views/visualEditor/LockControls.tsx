@@ -33,7 +33,7 @@ export const LockControls: React.FC<{ ui: LockUi }> = ({ ui }) => {
   const set = (next: Partial<LockEntry> & { mode: LockMode }) =>
     ui.onChangeLock({ unlockRoles: entry?.unlockRoles ?? [], editableProps: entry?.editableProps ?? [], ...entry, ...next })
   const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((x) => x !== value) : [...list, value])
-  const modeLabel = (m: LockMode | 'none') => t(m === 'full' ? 've.lock.full' : m === 'structure' ? 've.lock.structure' : 've.lock.unlocked')
+  const modeLabel = (m: LockMode | 'none') => t(m === 'full' ? 've.lock.full' : m === 'structure' ? 've.lock.structure' : m === 'saved' ? 've.lock.saved' : 've.lock.unlocked')
 
   if (!lock && !canEditLock) return null
   return (
@@ -60,6 +60,7 @@ export const LockControls: React.FC<{ ui: LockUi }> = ({ ui }) => {
               <select value={mode} onChange={(e) => (e.target.value === 'none' ? ui.onChangeLock(null) : set({ mode: e.target.value as LockMode }))}>
                 <option value="none">{modeLabel('none')}</option>
                 <option value="structure">{modeLabel('structure')}</option>
+                <option value="saved">{modeLabel('saved')}</option>
                 <option value="full">{modeLabel('full')}</option>
               </select>
             </label>
