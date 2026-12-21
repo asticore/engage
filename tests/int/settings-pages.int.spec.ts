@@ -77,7 +77,7 @@ describe('Settings Pages Configuration', () => {
     })
 
     it('Marketing page tabs, sections and links', () => {
-      expect(keys('marketing')).toEqual(['seo', 'tracking', 'ads', 'email-designer', 'delivery'])
+      expect(keys('marketing')).toEqual(['seo', 'tracking', 'email-designer', 'delivery'])
       for (const slug of ['seo-settings', 'email-settings', 'email-templates', 'email-schedule']) {
         expect(sectionsOf('marketing')).toContainEqual(expect.objectContaining({ kind: 'global', slug }))
       }
@@ -136,6 +136,7 @@ describe('Settings Pages Configuration', () => {
       'email-templates',
       'email-schedule',
       'email-brand',
+      'ad-settings',
     ]
 
     it('covers all old setting slugs exactly once (excluding header/footer)', () => {

@@ -174,7 +174,6 @@ const LINKS: Record<string, LinkSection> = {
   "Import pages and posts": { kind: 'link', label: 'Import pages and posts', href: '/import-content', description: 'Bring content in from a WordPress export or a CSV file. Imported items are saved as drafts.', type: 'view', embed: true },
   "Interface languages": { kind: 'link', label: 'Interface languages', href: '/interface-languages', description: 'The languages the admin screens can be shown in.', type: 'view' },
   "Shop switches": { kind: 'link', label: 'Shop switches', href: '/globals/shop-extra-settings', description: 'Switches for shop features such as pre-orders and subscriptions.', type: 'view' },
-  "Ads settings": { kind: 'link', label: 'Ads settings', href: '/globals/ad-settings', description: 'Google AdSense, ad placements and the consent that ads wait for.', type: 'view' },
   "Template libraries": { kind: 'link', label: 'Template libraries', href: '/settings/template-libraries', description: 'Libraries of ready-made templates, with test token and install.', type: 'view', embed: true, adminOnly: true },
 }
 
@@ -275,8 +274,8 @@ export const SETTINGS_PAGES: SettingsPage[] = [
       {
         key: 'content',
         label: "Content",
-        description: "Blog, FAQ, forms and media library.",
-        sections: [g('blog-settings'), g('faq-settings'), g('form-settings'), g('media-settings'), l("Options pages"), l("Categories")],
+        description: "Blog, FAQ, forms, media library and ads.",
+        sections: [g('blog-settings'), g('faq-settings'), g('form-settings'), g('media-settings'), g('ad-settings', { title: 'Ads', description: 'Google AdSense, ad placements and the consent that ads wait for. Units, placements and the report are under Monetize.' }), l("Options pages"), l("Categories")],
       },
       {
         key: 'shop',
@@ -324,12 +323,6 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         description: "Connect analytics and ad platforms and choose which actions send events.",
         topCard: 'tracking-tags',
         sections: [l("Tracking connections"), l("Google connection"), l("Tracking events"), l("Google Analytics")],
-      },
-      {
-        key: 'ads',
-        label: "Ads",
-        description: "Google AdSense and ad placements.",
-        sections: [l("Ads settings")],
       },
       {
         key: 'email-designer',

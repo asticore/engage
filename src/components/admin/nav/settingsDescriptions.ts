@@ -174,6 +174,18 @@ export const SETTINGS_FIELD_HELP: Record<string, string> = {
   'backup-settings:destination.sftp.host': 'Host name of the SFTP server that receives backups.',
   'backup-settings:destination.sftp.port': 'Port of the SFTP server, usually 22.',
   'backup-settings:destination.sftp.username': 'Login name for the SFTP server.',
+  'ad-settings:general.showLabel': 'Show a small label above every ad so visitors can tell it is an ad.',
+  'ad-settings:general.label': 'The text of that label.',
+  'ad-settings:adsense.enabled': 'Turn Google AdSense on. Nothing loads until a visitor accepts marketing cookies.',
+  'ad-settings:gam.enabled': 'Turn Google Ad Manager on. Nothing loads until a visitor accepts marketing cookies.',
+  'ad-settings:prebid.enabled': 'Turn Prebid.js header bidding on for Ad Manager units that offer to bidders.',
+  'ad-settings:prebid.timeoutMs': 'How long bidders have to answer, in milliseconds.',
+  'ad-settings:prebid.failsafeMs': 'Show the ad without bids after this many milliseconds, in case bidding stalls.',
+  'ad-settings:prebid.priceGranularity': 'How finely bid prices are rounded before they go to Ad Manager.',
+  'ad-settings:prebid.userSync': 'Let bidders sync visitor ids, which can raise bids.',
+  'ad-settings:prebid.userSyncDelayMs': 'Wait this many milliseconds after the page loads before syncing.',
+  'ad-settings:privacy.gdprMode': 'When to treat a visitor as covered by GDPR consent rules.',
+  'ad-settings:privacy.tcfTimeoutMs': 'How long to wait for a consent platform to answer, in milliseconds.',
 }
 
 export function settingFieldHelp(slug: string, path: string): string | undefined {

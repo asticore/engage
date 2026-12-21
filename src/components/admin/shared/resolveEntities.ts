@@ -198,13 +198,10 @@ export function resolveEntityGroups(args: ResolveArgs): ResolvedGroup[] {
         if (ref.feature && flags[ref.feature as keyof typeof flags] === false) continue
 
         // The Ads screens only exist while the Ads feature is on.
-        if (ref.slug.startsWith('ads-') && !flags.ads) continue
+        if (ref.slug === 'monetize' && !flags.ads) continue
 
-        // The Ads overview and report need the matching read permission.
-        if (!isAdmin && can) {
-          if (ref.slug === 'ads-overview' && !can('ad-units', 'read')) continue
-          if (ref.slug === 'ads-report' && !can('ad-reports', 'read')) continue
-        }
+        // Monetize needs read on at least one of its tabs (units and overview, placements, report).
+        if (!isAdmin && can && ref.slug === 'monetize' && !(can('ad-units', 'read') || can('ad-placements', 'read') || can('ad-reports', 'read'))) continue
 
         // The Roles screen redirects anyone who is not an admin, so its link is admin-only too.
         if (ref.slug === 'roles' && !isAdmin) continue

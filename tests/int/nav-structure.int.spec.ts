@@ -208,7 +208,7 @@ describe('navStructure', () => {
     expect(rolesIn(resolveEntityGroups({ ...base, isAdmin: false }))).toHaveLength(0)
   })
 
-  it('hides the Ads overview and report links from users without ad-units / ad-reports read', () => {
+  it('hides the Monetize link from users without read on ad units, placements or reports', () => {
     const engine = { config: { routes: { admin: '/admin' }, collections: [], globals: [] } } as never
     const base = {
       engine,
@@ -219,11 +219,13 @@ describe('navStructure', () => {
       isAdmin: false,
     }
     const slugs = (can: (resource: string, action: string) => boolean) =>
-      resolveEntityGroups({ ...base, can: can as never }).flatMap((g) => g.entities).map((e) => e.slug).filter((s) => s.startsWith('ads-'))
+      resolveEntityGroups({ ...base, can: can as never }).flatMap((g) => g.entities).map((e) => e.slug).filter((s) => s === 'monetize')
     expect(slugs(() => false)).toEqual([])
-    expect(slugs((r) => r === 'ad-units')).toEqual(['ads-overview'])
-    expect(slugs((r) => r === 'ad-reports')).toEqual(['ads-report'])
-    expect(slugs(() => true).sort()).toEqual(['ads-overview', 'ads-report'])
+    expect(slugs((r) => r === 'ad-units')).toEqual(['monetize'])
+    expect(slugs((r) => r === 'ad-placements')).toEqual(['monetize'])
+    expect(slugs((r) => r === 'ad-reports')).toEqual(['monetize'])
+    expect(slugs((r) => r === 'pages')).toEqual([])
+    expect(slugs(() => true).sort()).toEqual(['monetize'])
   })
 
   it('Tools group lists feature screens, each tied to a feature key that exists', async () => {
