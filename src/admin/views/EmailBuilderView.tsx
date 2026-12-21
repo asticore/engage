@@ -3,7 +3,8 @@ import { getAdminRoot } from '@/features/security/settings'
 import { redirect } from 'next/navigation'
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { brandFromStored } from '@/features/email/designRender'
-import { readAutomations } from '@/features/emailAutomations/store'
+import { readAutomations, readParts } from '@/features/emailAutomations/store'
+import { blankAutomation } from '@/features/emailAutomations/model'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { EmailBuilderClient } from './email-builder/EmailBuilderClient.nossr'
 
@@ -13,8 +14,18 @@ export async function EmailBuilderView({ searchParams }: { searchParams?: Record
   if (!hasAdminPanelAccess(context.user)) redirect(adminHref('/login', await getAdminRoot()))
   if (!context.isAdmin) return <p>You do not have access to the email builder.</p>
 
-  const raw = searchParams?.id
-  const id = Array.isArray(raw) ? raw[0] : raw
+  const first = (value: string | string[] | undefined): string | undefined => (Array.isArray(value) ? value[0] : value)
+  const partId = first(searchParams?.part)
+  const parts = await readParts()
+  const engine = context.engine as unknown as { findGlobal: (args: Record<string, unknown>) => Promise<Record<string, unknown> | null> }
+  const brandDoc = (await engine.findGlobal({ slug: 'email-brand', depth: 1, user: context.user }).catch((): null => null)) ?? null
+  if (partId) {
+    const part = parts.find((p) => p.id === partId)
+    if (!part) return <p>That saved header or footer was not found. <AdminLink path="/templates?view=email">Back to Templates</AdminLink></p>
+    const stand: ReturnType<typeof blankAutomation> = { ...blankAutomation('email'), id: part.id, name: part.name, subject: '', blocks: part.blocks }
+    return <EmailBuilderClient item={stand} brand={brandFromStored(brandDoc)} partKind={part.kind} />
+  }
+  const id = first(searchParams?.id)
   const item = id ? (await readAutomations()).find((a) => a.id === id) : undefined
   if (!item || item.channel !== 'email') {
     return (
@@ -23,7 +34,5 @@ export async function EmailBuilderView({ searchParams }: { searchParams?: Record
       </p>
     )
   }
-  const engine = context.engine as unknown as { findGlobal: (args: Record<string, unknown>) => Promise<Record<string, unknown> | null> }
-  const brandDoc = (await engine.findGlobal({ slug: 'email-brand', depth: 1, user: context.user }).catch((): null => null)) ?? null
-  return <EmailBuilderClient item={item} brand={brandFromStored(brandDoc)} />
+  return <EmailBuilderClient item={item} brand={brandFromStored(brandDoc)} parts={parts} />
 }

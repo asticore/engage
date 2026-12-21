@@ -195,10 +195,10 @@ export function renderInnerAuto(block: AutoBlock, ctx: RenderContext): string {
       return renderHtml(block, ctx)
     case 'spacer': {
       const h = clamp(block.height, 4, 200, 24)
-      return `<div style="height:${h}px;line-height:${h}px;font-size:1px;">&#160;</div>`
+      return `<div style="height:${h}px;line-height:${h}px;font-size:1px;mso-line-height-rule:exactly;">&#160;</div>`
     }
     case 'divider':
-      return `<div style="height:1px;line-height:1px;font-size:1px;background-color:#dddddd;">&#160;</div>`
+      return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="border-top:1px solid #dddddd;font-size:0;line-height:0;mso-line-height-rule:exactly;">&#160;</td></tr></table>`
     case 'section': {
       const bg = block.background ? `background-color:${block.background};` : ''
       const bgAttr = block.background ? ` bgcolor="${block.background}"` : ''
