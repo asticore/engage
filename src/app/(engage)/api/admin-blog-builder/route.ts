@@ -1,4 +1,5 @@
 import { reviewProse } from '@/features/ai/writing/review'
+import { readBrandProfile } from '@/features/ai/writing/settings'
 import { type AdminContext } from '@/admin/auth'
 import {
   AiError,
@@ -173,7 +174,8 @@ export async function POST(request: Request): Promise<Response> {
   const apiKey = (await readAiKey(provider))!
   const model = resolveBuilderModel(provider, settings.models[provider])
   const site = await readSiteContext()
-  const system = systemPrompt(site, settings.brandVoice ?? '')
+  const profile = await readBrandProfile(site)
+  const system = systemPrompt(site, settings.brandVoice ?? '', profile)
   const user = auth.context.user as { id?: number | string } | null
   const userId = user?.id !== undefined && user?.id !== null ? String(user.id) : null
   const options = { apiKey, timeoutMs: BLOG_TIMEOUT_MS }
@@ -283,7 +285,7 @@ export async function POST(request: Request): Promise<Response> {
       // The rewrite counts as a call against this post's limit; if that limit is hit, the cleaned text is kept.
       const reviewed = await reviewProse({
         text,
-        brand: { siteName: site.siteName ?? '', tagline: site.tagline, brandVoice: settings.brandVoice ?? '', seed: draftKey ?? undefined },
+        brand: { ...profile, seed: draftKey ?? undefined },
         recent: r.sections ?? [],
         ask: (prompt) => ask({ provider, model, maxTokens: MAX_TOKENS.section, system, messages: [{ role: 'user', content: prompt }] }, emit),
       })

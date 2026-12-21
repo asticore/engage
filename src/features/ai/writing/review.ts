@@ -57,14 +57,15 @@ const revisePrompt = (text: string, findings: SlopFinding[], repeats: string[], 
  */
 export async function reviewProse(options: ReviewOptions): Promise<ReviewResult> {
   const cleaned = cleanProse(options.text)
-  const scan = scanSlop(cleaned)
+  const opts = { avoid: options.brand.avoid, allow: options.brand.allow }
+  const scan = scanSlop(cleaned, opts)
   const repeats = repeatedPhrases(cleaned, options.recent ?? [])
-  const before = slopDensity(cleaned) + repeats.length
+  const before = slopDensity(cleaned, opts) + repeats.length
   if (before <= (options.threshold ?? 3)) return { text: cleaned, revised: false, before, after: before }
   const findings: SlopFinding[] = [...scan.findings].sort((a, b) => b.weight - a.weight).slice(0, 12)
   try {
     const reply = cleanProse(await options.ask(revisePrompt(cleaned, findings, repeats, options.brand)))
-    const after = slopDensity(reply) + repeatedPhrases(reply, options.recent ?? []).length
+    const after = slopDensity(reply, opts) + repeatedPhrases(reply, options.recent ?? []).length
     if (after < before && revisionIsSafe(cleaned, reply)) return { text: reply, revised: true, before, after }
     return { text: cleaned, revised: false, before, after: before }
   } catch {

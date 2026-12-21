@@ -1,3 +1,5 @@
+import { writingRules } from '@/features/ai/writing/rules'
+import { readBrandProfile } from '@/features/ai/writing/settings'
 import { NextResponse } from 'next/server'
 
 import { getAdminContext } from '@/admin/auth'
@@ -171,7 +173,8 @@ export async function POST(request: Request): Promise<Response> {
   const model = resolveBuilderModel(provider, settings.models[provider])
   const site = await readSiteContext()
   // A voice written on the plan wins over the Build with AI one.
-  const system = plannerSystem(site.siteName ?? '', text(body.brandVoice, 500) || (settings.brandVoice ?? ''))
+  const brand = await readBrandProfile(site)
+  const system = `${plannerSystem(site.siteName ?? '', text(body.brandVoice, 500) || (settings.brandVoice ?? ''))}\n${writingRules({ ...brand, brandVoice: '' })}`
   const user = g.context.user as { id?: number | string } | null
   const userId = user?.id !== undefined && user?.id !== null ? String(user.id) : null
 

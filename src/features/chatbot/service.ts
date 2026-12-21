@@ -1,4 +1,6 @@
 import { AiError, callAiDetailed } from '@/features/ai/client'
+import { customWritingBlock } from '@/features/ai/writing/rules'
+import { readBrandProfile } from '@/features/ai/writing/settings'
 import { cleanProse } from '@/features/ai/writing/slop'
 import { estimateTokensFromChars, readUsageSummary, recordUsage } from '@/features/ai/builderUsage'
 import { aiKeyAvailability, readAiKey, readBuilderSettings } from '@/features/ai/keys'
@@ -145,7 +147,8 @@ export async function answerQuestion(input: AnswerInput, spend: Spend = { chatbo
     const apiKey = await readAiKey(provider)
     const shared = await readBuilderSettings().catch((): null => null)
     const model = resolveBuilderModel(provider, provider === 'claude' ? 'claude-haiku-4-5' : 'gpt-4o-mini', shared?.models[provider])
-    const system = buildSystemPrompt(settings, await siteName(engine))
+    const name = await siteName(engine)
+    const system = buildSystemPrompt(settings, name, customWritingBlock(await readBrandProfile({ siteName: name })))
     const prompt = buildUserPrompt(question, ordered)
     const history = input.history.slice(-4)
     try {

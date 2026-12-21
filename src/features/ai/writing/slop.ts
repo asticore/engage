@@ -28,7 +28,22 @@ export const STOCK_PHRASES: readonly string[] = [
 ]
 
 const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const PHRASE_RES = STOCK_PHRASES.map((p) => ({ p, re: new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegex(p)}(?![\\p{L}\\p{N}])`, 'giu') }))
+const phraseRe = (p: string): RegExp => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegex(p)}(?![\\p{L}\\p{N}])`, 'giu')
+const DEFAULT_RES = STOCK_PHRASES.map((p) => ({ p, re: phraseRe(p) }))
+
+/** Per-brand changes to the shipped phrase list: extra phrases to avoid, shipped phrases to allow. */
+export type PhraseOptions = { avoid?: string[]; allow?: string[] }
+
+/** The effective phrase list. The shipped list comes from the code, so a release updates it; edits only add or allow. */
+export function effectivePhrases(options: PhraseOptions = {}): string[] {
+  const allow = new Set((options.allow ?? []).map((p) => p.trim().toLowerCase()).filter(Boolean))
+  const extra = (options.avoid ?? []).map((p) => p.trim()).filter((p) => p.length >= 2 && p.length <= 80)
+  const all = [...STOCK_PHRASES.filter((p) => !allow.has(p.toLowerCase())), ...extra]
+  return [...new Set(all.map((p) => p.toLowerCase()))]
+}
+
+const phraseMatchers = (options: PhraseOptions = {}): { p: string; re: RegExp }[] =>
+  !options.avoid?.length && !options.allow?.length ? DEFAULT_RES : effectivePhrases(options).map((p) => ({ p, re: phraseRe(p) }))
 
 const PATTERNS: { re: RegExp; hint: string; weight: number }[] = [
   { re: /\b(?:it'?s|this is|that'?s) not (?:just|only|merely|about)\b[^.!?\n]{0,80}[,;]\s*(?:it'?s|but|this is)\b/gi, hint: 'Cut the "not just X, but Y" frame. State Y.', weight: 3 },
@@ -51,9 +66,9 @@ const sentencesOf = (text: string): string[] =>
 const wordCount = (s: string): number => s.split(/\s+/).filter(Boolean).length
 
 /** Findings for one piece of prose. A higher total weight means more generic. */
-export function scanSlop(text: string): { findings: SlopFinding[]; score: number } {
+export function scanSlop(text: string, options: PhraseOptions = {}): { findings: SlopFinding[]; score: number } {
   const findings: SlopFinding[] = []
-  for (const { p, re } of PHRASE_RES) {
+  for (const { p, re } of phraseMatchers(options)) {
     re.lastIndex = 0
     const hits = text.match(re)
     if (hits) findings.push({ kind: 'phrase', match: hits[0]!, hint: `Replace "${p}" with a plain, specific word.`, weight: 2 * Math.min(hits.length, 3) })
@@ -87,9 +102,9 @@ export function scanSlop(text: string): { findings: SlopFinding[]; score: number
 }
 
 /** Score per 100 words, so a long post is not judged harder than a short one. */
-export function slopDensity(text: string): number {
+export function slopDensity(text: string, options: PhraseOptions = {}): number {
   const words = Math.max(wordCount(text), 1)
-  return (scanSlop(text).score / words) * 100
+  return (scanSlop(text, options).score / words) * 100
 }
 
 /**

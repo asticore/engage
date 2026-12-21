@@ -111,3 +111,44 @@ describe('reviewProse', () => {
     expect(revisionIsSafe('one two three four five six', 'one')).toBe(false)
   })
 })
+
+describe('editable writing settings', () => {
+  const g = {
+    blogBrandVoice: 'Dry and plain.',
+    aiWritingRules: '[avoid]\nsynergy-ish\n  best-in-class \n\nx\n[allow]\nSeamless\nrobust\n[rules]\nSay customers, never users.\n[samples]\nWe fix bikes. Fast.',
+  }
+  it('reads lines, trims, drops junk', async () => {
+    const { brandProfileFrom } = await import('@/features/ai/writing/profile')
+    const p = brandProfileFrom({ siteName: 'Leeds Bikes' }, g)
+    expect(p.avoid).toEqual(['synergy-ish', 'best-in-class'])
+    expect(p.allow).toEqual(['Seamless', 'robust'])
+    expect(p.houseRules).toBe('Say customers, never users.')
+    expect(brandProfileFrom({ siteName: 'A' }, null).avoid).toEqual([])
+  })
+  it('treats text before any heading as rules, and ignores bad input', async () => {
+    const { parseWritingRules } = await import('@/features/ai/writing/profile')
+    expect(parseWritingRules('Use British spelling.').rules).toBe('Use British spelling.')
+    expect(parseWritingRules('[AVOID] one phrase\n[allow]\n').avoid).toEqual(['one phrase'])
+    expect(parseWritingRules(undefined)).toEqual({ avoid: [], allow: [], rules: '', samples: '' })
+  })
+  it('adds avoided phrases and removes allowed ones', async () => {
+    const { effectivePhrases } = await import('@/features/ai/writing/slop')
+    const list = effectivePhrases({ avoid: ['best-in-class'], allow: ['Seamless'] })
+    expect(list).toContain('best-in-class')
+    expect(list).not.toContain('seamless')
+    expect(list).toContain('delve')
+    expect(scanSlop('A best-in-class shop.', { avoid: ['best-in-class'] }).score).toBeGreaterThan(0)
+    expect(scanSlop('A seamless shop.', { allow: ['seamless'] }).findings.some((f) => /seamless/i.test(f.match) && f.kind === 'phrase')).toBe(false)
+  })
+  it('puts custom rules and samples into prompts, as description', async () => {
+    const { brandProfileFrom } = await import('@/features/ai/writing/profile')
+    const { customWritingBlock } = await import('@/features/ai/writing/rules')
+    const p = brandProfileFrom({ siteName: 'Leeds Bikes' }, g)
+    const block = customWritingBlock(p)
+    expect(block).toContain('best-in-class')
+    expect(block).toContain('<house_rules>')
+    expect(block).toContain('<brand_samples>')
+    expect(customWritingBlock({ siteName: 'X' })).toBe('')
+    expect(systemPrompt({ siteName: 'Leeds Bikes' }, 'v', p)).toContain('<house_rules>')
+  })
+})

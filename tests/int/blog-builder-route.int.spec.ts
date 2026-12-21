@@ -23,6 +23,7 @@ vi.mock('@/features/ai/keys', () => ({
   aiKeyAvailability: h.aiKeyAvailability,
 }))
 vi.mock('@/features/ai/builderContext', () => ({ readSiteContext: vi.fn(async () => ({ siteName: 'Candle Co' })) }))
+vi.mock('@/features/ai/writing/settings', () => ({ readBrandProfile: vi.fn(async (site: { siteName?: string } = {}) => ({ siteName: site.siteName ?? '' })) }))
 vi.mock('@/features/ai/builderUsage', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/ai/builderUsage')>()),
   readUsageSummary: h.readUsageSummary,

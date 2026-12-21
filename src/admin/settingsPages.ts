@@ -426,7 +426,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
           ig('clarity', 'Microsoft Clarity', 'Session recordings and heatmaps.', 'Analytics and ads'),
           ig('metaPixel', 'Meta Pixel', 'Facebook and Instagram ad events.', 'Analytics and ads'),
           ig('tiktokPixel', 'TikTok pixel', 'TikTok ad events.', 'Analytics and ads'),
-          g('integrations', { key: 'integrations-ai', onlyFields: ['claudeApiKey', 'openaiApiKey', 'checkAiKeys', 'aiClaudeModel', 'aiOpenaiModel', 'aiMonthlyCapUsd', 'blogBrandVoice', 'blogSavedPrompts'], title: 'AI (Claude and OpenAI)', description: 'Keys, models and the monthly spend cap for Build with AI and the blog builder.', heading: 'AI and translation' }),
+          g('integrations', { key: 'integrations-ai', onlyFields: ['claudeApiKey', 'openaiApiKey', 'checkAiKeys', 'aiClaudeModel', 'aiOpenaiModel', 'aiMonthlyCapUsd', 'blogBrandVoice', 'aiWritingRules', 'blogSavedPrompts'], title: 'AI (Claude and OpenAI)', description: 'Keys, models, the monthly spend cap, and the writing rules every AI task follows.', heading: 'AI and translation' }),
           ig('translation', 'Machine translation', 'Google Cloud Translation or DeepL, for translating pages.', 'AI and translation'),
           ig('communications', 'Email and text messages', 'The provider that sends email and texts from the site.', 'Email and text'),
           g('integrations', { key: 'integrations-social', onlyFields: ['socialAccounts'], title: 'Social feeds and reviews', description: 'Accounts the Social feed and Reviews elements show posts from.', heading: 'Social feeds' }),

@@ -4,7 +4,17 @@
  * only fill the gaps it leaves. Pure.
  */
 
-export type BrandProfile = { siteName: string; tagline?: string; brandVoice?: string; seed?: string }
+export type BrandProfile = {
+  siteName: string
+  tagline?: string
+  brandVoice?: string
+  seed?: string
+  /** Edited in Settings: extra phrases to avoid, shipped phrases to allow, extra rules, real samples. */
+  avoid?: string[]
+  allow?: string[]
+  houseRules?: string
+  samples?: string
+}
 
 const fnv1a = (s: string): number => {
   let h = 0x811c9dc5
