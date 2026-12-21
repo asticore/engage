@@ -5482,7 +5482,7 @@ const pl: UiDictionary = {
   "ve.lit.sm_loop": "Pętla",
   "ve.lit.sm_loop_one_card": "Jedna karta na element z {source}, według wybranego szablonu.",
   "ve.lit.sm_loop_pick_template": "Wybierz szablon karty w panelu, aby dokończyć konfigurację.",
-  "ve.lit.sm_dynamic_default_detail": "Pokazuje dane na żywo na właściwej stronie — ten obszar edycji pokazuje tylko miejsce bloku.",
+  "ve.lit.sm_dynamic_default_detail": "Pokazuje dane na żywo na właściwej stronie, ten obszar edycji pokazuje tylko miejsce bloku.",
   "ve.lit.sm_new_heading": "Nowy nagłówek",
   "ve.lit.sm_bold_shortcut": "Pogrubienie (Ctrl+B)",
   "ve.lit.sm_italic_shortcut": "Kursywa (Ctrl+I)",
