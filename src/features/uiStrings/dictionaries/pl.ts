@@ -1998,6 +1998,7 @@ const pl: UiDictionary = {
   'media.tagsNone': 'Brak tagów. Utwórz tagi na stronie Tagi multimediów.',
   'media.title': 'Multimedia',
   'mn.lit.footer': 'Stopka',
+  'mn.lit.menus': 'Menu',
   'mn.lit.header': 'Nagłówek',
   'mn.lit.header_and_footer': 'Nagłówek i stopka',
   'mn.lit.no_access_footer': 'Nie masz dostępu do stopki.',

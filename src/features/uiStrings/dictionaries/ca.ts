@@ -1998,6 +1998,7 @@ const ca: UiDictionary = {
   'media.tagsNone': 'Encara no hi ha etiquetes. Crea-les a la pàgina d\'etiquetes de mitjans.',
   'media.title': 'Mitjans',
   'mn.lit.footer': 'Peu',
+  'mn.lit.menus': 'Menús',
   'mn.lit.header': 'Capçalera',
   'mn.lit.header_and_footer': 'Capçalera i peu',
   'mn.lit.no_access_footer': 'No tens accés al peu.',

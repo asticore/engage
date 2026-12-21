@@ -2632,6 +2632,7 @@ const nl: UiDictionary = {
   'mn.lit.header_and_footer': 'Koptekst en voettekst',
   'mn.lit.header': 'Koptekst',
   'mn.lit.footer': 'Voettekst',
+  'mn.lit.menus': 'Menu’s',
   'mn.lit.no_access_header_footer': 'Je hebt geen toegang tot de instellingen voor koptekst en voettekst.',
   'mn.lit.no_access_header': 'Je hebt geen toegang tot de koptekst.',
   'mn.lit.no_access_footer': 'Je hebt geen toegang tot de voettekst.',

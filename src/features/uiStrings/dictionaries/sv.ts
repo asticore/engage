@@ -1998,6 +1998,7 @@ const sv: UiDictionary = {
   'media.tagsNone': 'Inga taggar ännu. Skapa taggar på sidan Mediataggar.',
   'media.title': 'Media',
   'mn.lit.footer': 'Sidfot',
+  'mn.lit.menus': 'Menyer',
   'mn.lit.header': 'Sidhuvud',
   'mn.lit.header_and_footer': 'Sidhuvud och sidfot',
   'mn.lit.no_access_footer': 'Du har inte åtkomst till sidfoten.',

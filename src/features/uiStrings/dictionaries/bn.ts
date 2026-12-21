@@ -1998,6 +1998,7 @@ const bn: UiDictionary = {
   'media.tagsNone': 'এখনও কোনো ট্যাগ নেই। মিডিয়া ট্যাগ পাতায় ট্যাগ তৈরি করুন।',
   'media.title': 'মিডিয়া',
   'mn.lit.footer': 'ফুটার',
+  'mn.lit.menus': 'মেনু',
   'mn.lit.header': 'হেডার',
   'mn.lit.header_and_footer': 'হেডার ও ফুটার',
   'mn.lit.no_access_footer': 'ফুটারে আপনার প্রবেশাধিকার নেই।',

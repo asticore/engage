@@ -1,6 +1,7 @@
 'use client'
 import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
 import { ElementIcon } from './elementIcons'
+import { SiteElementPreview } from './SiteElementPreview'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
 import React from 'react'
@@ -177,6 +178,7 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
       if (elementType === 'embed-code') return <EmbedCodeCanvasCard snippet={String(props.snippet ?? '')} title={String(props.title ?? '')} />
       // Site elements read live data on the server; the canvas shows a static placeholder and never queries.
       if (SITE_ELEMENT_TYPES.has(elementType)) {
+        if (elementType === 'site-logo' || elementType === 'nav-menu') return <SiteElementPreview elementType={elementType} props={props} />
         const sample = previewTextFor(elementType, props, previewCtx)
         if (sample) return <div className="ve-sample-text">{sample}</div>
         const site = [...WAVE38_ELEMENTS, ...LEGACY_REPLACEMENT_ELEMENTS].find((e) => e.type === elementType)

@@ -2632,6 +2632,7 @@ const ar: UiDictionary = {
   'mn.lit.header_and_footer': 'الرأس والتذييل',
   'mn.lit.header': 'الرأس',
   'mn.lit.footer': 'التذييل',
+  'mn.lit.menus': 'القوائم',
   'mn.lit.no_access_header_footer': 'ليست لديك صلاحية الوصول إلى إعدادات الرأس والتذييل.',
   'mn.lit.no_access_header': 'ليست لديك صلاحية الوصول إلى الرأس.',
   'mn.lit.no_access_footer': 'ليست لديك صلاحية الوصول إلى التذييل.',

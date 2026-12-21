@@ -1998,6 +1998,7 @@ const no: UiDictionary = {
   'media.tagsNone': 'Ingen tagger ennå. Lag tagger på siden Medietagger.',
   'media.title': 'Medier',
   'mn.lit.footer': 'Bunntekst',
+  'mn.lit.menus': 'Menyer',
   'mn.lit.header': 'Topptekst',
   'mn.lit.header_and_footer': 'Topptekst og bunntekst',
   'mn.lit.no_access_footer': 'Du har ikke tilgang til bunntekst.',

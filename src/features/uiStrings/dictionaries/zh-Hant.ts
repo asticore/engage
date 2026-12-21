@@ -1998,6 +1998,7 @@ const zhHant: UiDictionary = {
   'media.tagsNone': '尚無標籤。請至「媒體標籤」頁面建立標籤。',
   'media.title': '媒體',
   'mn.lit.footer': '頁尾',
+  'mn.lit.menus': '選單',
   'mn.lit.header': '頁首',
   'mn.lit.header_and_footer': '頁首與頁尾',
   'mn.lit.no_access_footer': '您沒有頁尾的存取權限。',

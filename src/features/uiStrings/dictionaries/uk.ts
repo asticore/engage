@@ -1998,6 +1998,7 @@ const uk: UiDictionary = {
   'media.tagsNone': 'Тегів ще немає. Створіть їх на сторінці тегів медіа.',
   'media.title': 'Медіа',
   'mn.lit.footer': 'Нижній колонтитул',
+  'mn.lit.menus': 'Меню',
   'mn.lit.header': 'Верхній колонтитул',
   'mn.lit.header_and_footer': 'Верхній і нижній колонтитули',
   'mn.lit.no_access_footer': 'У вас немає доступу до нижнього колонтитула.',

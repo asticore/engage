@@ -2631,6 +2631,7 @@ const zhHans: UiDictionary = {
   'mn.lit.header_and_footer': '页眉和页脚',
   'mn.lit.header': '页眉',
   'mn.lit.footer': '页脚',
+  'mn.lit.menus': '菜单',
   'mn.lit.no_access_header_footer': '您无权访问页眉和页脚设置。',
   'mn.lit.no_access_header': '您无权访问页眉。',
   'mn.lit.no_access_footer': '您无权访问页脚。',

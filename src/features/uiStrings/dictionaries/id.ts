@@ -1998,6 +1998,7 @@ const id: UiDictionary = {
   'media.tagsNone': 'Belum ada tag. Buat tag di halaman Tag media.',
   'media.title': 'Media',
   'mn.lit.footer': 'Footer',
+  'mn.lit.menus': 'Menu',
   'mn.lit.header': 'Header',
   'mn.lit.header_and_footer': 'Header dan footer',
   'mn.lit.no_access_footer': 'Anda tidak memiliki akses ke footer.',

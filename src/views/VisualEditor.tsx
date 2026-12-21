@@ -147,8 +147,9 @@ function typeLabel(node: { blockType?: string; elementType?: string } | null | u
   return getBlockDef(node.blockType)?.label ?? node.blockType
 }
 
-/** Elements that start as wide as their content (Elementor-style) so they can sit side by side. */
-const FIT_ELEMENT_TYPES = new Set(['text', 'heading', 'dual-heading', 'animated-headline', 'gradient-text', 'split-text', 'highlight-text', 'outline-text', 'button', 'icon', 'badge'])
+/** Elements that stay full width when added (they are bars, grids and embeds); every other new element starts fit to content. */
+const FULL_WIDTH_ELEMENT_TYPES = new Set(['divider', 'spacer', 'anchor', 'html', 'embed-code', 'template-part', 'content-slot', 'loop-grid', 'post-list', 'data-view', 'ad', 'table', 'video', 'map', 'gallery', 'slider', 'carousel', 'accordion', 'tabs', 'toc', 'form', 'search-box', 'archive-filter', 'auto-breadcrumbs'])
+const startsFit = (type: string, category: string | undefined): boolean => category !== 'layout' && category !== 'formFields' && !FULL_WIDTH_ELEMENT_TYPES.has(type)
 
 export const VisualEditorView: React.FC = () => {
   // The URL is read once hydrated so the server render and first client render match (no window on the server).
@@ -795,8 +796,8 @@ export const VisualEditorView: React.FC = () => {
       const elementType = blockType.slice('element:'.length)
       const elementDef = getElementDef(elementType)
       if (!elementDef) return null
-      // New text, headings, buttons and icons are as wide as their content unless set to full width, so several can sit side by side.
-      const design = FIT_ELEMENT_TYPES.has(elementType) ? { design: toStoredDesign({ selfWidth: 'auto' }) } : {}
+      // New elements are as wide as their content unless set to full width (like Elementor), so several can sit side by side.
+      const design = startsFit(elementType, elementDef.category) ? { design: toStoredDesign({ selfWidth: 'auto' }) } : {}
       return { blockType: 'element', elementType, props: elementDef.defaultProps(), ...design, _id: nextId() } as SectionNode
     }
 

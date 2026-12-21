@@ -1669,6 +1669,7 @@ const he: UiDictionary = {
   'media.tagsNone': 'אין עדיין תגיות. צרו תגיות בעמוד תגיות המדיה.',
   'media.title': 'מדיה',
   'mn.lit.footer': 'כותרת תחתונה',
+  'mn.lit.menus': 'תפריטים',
   'mn.lit.header': 'כותרת עליונה',
   'mn.lit.header_and_footer': 'כותרת עליונה ותחתונה',
   'mn.lit.no_access_footer': 'אין לכם הרשאה לכותרת התחתונה.',

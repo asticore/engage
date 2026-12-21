@@ -342,6 +342,8 @@ html[data-theme='dark'] .ve-root {
    dropping a dragged block card are easy to land on. */
 .ve-insert {
   position: relative;
+  /* Above the grey resize handles and toolbars of the blocks beside it, so the + is always the easy thing to click. */
+  z-index: 40;
   height: 1px;
   margin: -9px 0;
   padding: 9px 0;

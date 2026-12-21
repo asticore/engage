@@ -1998,6 +1998,7 @@ const da: UiDictionary = {
   'media.tagsNone': 'Ingen tags endnu. Opret tags på siden Medietags.',
   'media.title': 'Medier',
   'mn.lit.footer': 'Sidefod',
+  'mn.lit.menus': 'Menuer',
   'mn.lit.header': 'Sidehoved',
   'mn.lit.header_and_footer': 'Sidehoved og sidefod',
   'mn.lit.no_access_footer': 'Du har ikke adgang til sidefoden.',

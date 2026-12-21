@@ -2633,6 +2633,7 @@ const de: UiDictionary = {
   'mn.lit.header_and_footer': 'Kopf- und Fußzeile',
   'mn.lit.header': 'Kopfzeile',
   'mn.lit.footer': 'Fußzeile',
+  'mn.lit.menus': 'Menüs',
   'mn.lit.no_access_header_footer': 'Du hast keinen Zugriff auf die Einstellungen für Kopf- und Fußzeile.',
   'mn.lit.no_access_header': 'Du hast keinen Zugriff auf die Kopfzeile.',
   'mn.lit.no_access_footer': 'Du hast keinen Zugriff auf die Fußzeile.',

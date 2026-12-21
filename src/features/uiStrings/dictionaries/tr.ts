@@ -1998,6 +1998,7 @@ const tr: UiDictionary = {
   'media.tagsNone': 'Henüz etiket yok. Medya etiketleri sayfasında etiket oluşturun.',
   'media.title': 'Medya',
   'mn.lit.footer': 'Alt bilgi',
+  'mn.lit.menus': 'Menüler',
   'mn.lit.header': 'Üst bilgi',
   'mn.lit.header_and_footer': 'Üst bilgi ve alt bilgi',
   'mn.lit.no_access_footer': 'Alt bilgiye erişiminiz yok.',

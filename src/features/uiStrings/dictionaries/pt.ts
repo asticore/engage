@@ -2632,6 +2632,7 @@ const pt: UiDictionary = {
   'mn.lit.header_and_footer': 'Cabeçalho e rodapé',
   'mn.lit.header': 'Cabeçalho',
   'mn.lit.footer': 'Rodapé',
+  'mn.lit.menus': 'Menus',
   'mn.lit.no_access_header_footer': 'Você não tem acesso às configurações de cabeçalho e rodapé.',
   'mn.lit.no_access_header': 'Você não tem acesso ao cabeçalho.',
   'mn.lit.no_access_footer': 'Você não tem acesso ao rodapé.',
