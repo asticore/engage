@@ -52,3 +52,36 @@ describe('sanitize', () => {
     expect(out).not.toMatch(/doctype|xml/i)
   })
 })
+
+describe('sections and client rules', () => {
+  it('inserts a section after a given block as a copy', async () => {
+    const { blankPart: bp, applyPart: ap } = await import('@/features/emailAutomations/parts')
+    const sec = bp('section')
+    const base = [{ type: 'divider' }, { type: 'spacer', height: 8 }] as const
+    const out = ap([...base], sec, 1)
+    expect(out).toHaveLength(3)
+    expect(out[1]).toEqual(sec.blocks[0])
+    expect(out[1]).not.toBe(sec.blocks[0])
+    expect(ap([...base], sec)[2]).toEqual(sec.blocks[0])
+  })
+  it('accepts a saved section', () => {
+    expect(parsePart({ ...blankPart('section'), name: 'Promo' }).ok).toBe(true)
+  })
+  it('Outlook Windows runs mso parts, skips non-mso parts and drops unsupported css, and says so', async () => {
+    const { applyClientRules } = await import('@/features/emailAutomations/clients')
+    const html = '<html><head><style>.x{}</style></head><body><!--[if mso]><b>VML</b><![endif]--><!--[if !mso]><!--><a>web</a><!--<![endif]--><div style="max-width:600px;border-radius:8px;color:red">x</div></body></html>'
+    const r = applyClientRules(html, 'outlook-windows', false)
+    expect(r.html).toContain('<b>VML</b>')
+    expect(r.html).not.toContain('<a>web</a>')
+    expect(r.html).not.toMatch(/max-width|border-radius|<style/)
+    expect(r.html).toContain('color:red')
+    expect(r.notes.length).toBeGreaterThanOrEqual(3)
+    expect(applyClientRules(html, 'apple-mail', false).html).toContain('border-radius:8px')
+  })
+  it('Gmail clips past 102 KB and Yahoo drops classes', async () => {
+    const { applyClientRules } = await import('@/features/emailAutomations/clients')
+    const big = `<html><head></head><body>${'<p>x</p>'.repeat(20000)}</body></html>`
+    expect(applyClientRules(big, 'gmail', false).notes.join(' ')).toMatch(/102 KB/)
+    expect(applyClientRules('<p class="a">x</p>', 'yahoo', false).html).not.toContain('class=')
+  })
+})

@@ -34,7 +34,7 @@
 
 /* Left panel: a tab strip joined to a bordered panel, so the tabs read as tabs and not as buttons or blocks. */
 .eb-tabs { flex: none; display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--ed-line); scrollbar-width: thin; }
-.eb-tab { flex: 1 0 auto; padding: 9px 8px 8px; text-align: center; margin: 0 0 -1px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--ed-muted); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.eb-tab { flex: 1 0 auto; padding: 9px 6px 8px; text-align: center; margin: 0 0 -1px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--ed-muted); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; white-space: nowrap; }
 .eb-tab:hover { color: var(--ed-text); background: var(--ed-surface); }
 .eb-tab:focus-visible { outline: 2px solid var(--ed-focus); outline-offset: -2px; }
 .eb-tab--on, .eb-tab--on:hover { background: transparent; color: var(--ed-text); font-weight: 700; border-bottom-color: var(--ed-focus); }
@@ -73,3 +73,11 @@
 .mc-nav { display: flex; justify-content: space-between; padding: 8px 14px; color: #1a73e8; border-bottom: 1px solid var(--mc-line); }
 .mc-frame { display: block; width: 100%; height: 620px; border: 0; background: #fff; }
 .eb-file { cursor: pointer; display: inline-flex; align-items: center; }
+
+/* Navigator: every block in order, nested ones indented. */
+.eb-nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.eb-nav__line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.eb-nav__item { flex: 1; min-width: 0; text-align: left; padding: 6px 8px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eb-nav__item:hover { background: var(--ed-surface); }
+.eb-nav__item--on { border-color: var(--ed-focus); background: var(--ed-surface); }
+.eb-nav__tools { display: inline-flex; gap: 2px; }

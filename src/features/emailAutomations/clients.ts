@@ -63,22 +63,56 @@ export function clientReport(blocks: AutoBlock[], html: string): ClientIssue[] {
   return issues
 }
 
-/** What `clientPreviewHtml` removes for each app, so the preview matches the gaps listed above. */
-const stripRounding = (html: string): string => html.replace(/border-radius\s*:[^;"']*;?/gi, '')
-const stripMaxWidth = (html: string): string => html.replace(/max-width\s*:[^;"']*;?/gi, '')
-const stripStyleBlock = (html: string): string => html.replace(/<style[\s\S]*?<\/style>/gi, '')
+const count = (html: string, re: RegExp): number => (html.match(re) ?? []).length
+const GMAIL_CLIP_BYTES = 102 * 1024
 
-/** The email as a given app would show it: an approximation, built from the same HTML by removing what the app cannot do. */
-export function clientPreviewHtml(html: string, id: ClientId, dark: boolean): string {
+/** One removal rule: a CSS declaration a mail app drops from inline styles. Matches the declaration and its semicolon. */
+const dropDecl = (html: string, prop: string, notes: string[], label: string): string => {
+  const re = new RegExp(`${prop}\\s*:[^;"']*;?`, 'gi')
+  const n = count(html, re)
+  if (n > 0) notes.push(`${n} x ${label}`)
+  return n > 0 ? html.replace(re, '') : html
+}
+
+/**
+ * The email as a given app would show it, and a plain list of what that app removed. An approximation built from the
+ * same HTML: it takes out what the app cannot do. Code blocks were already cleaned for every app when they were
+ * added, so what shows here is the extra loss in this app.
+ */
+export function applyClientRules(html: string, id: ClientId, dark: boolean): { html: string; notes: string[] } {
+  const notes: string[] = []
   let out = html
-  if (id === 'outlook-windows') out = stripStyleBlock(stripMaxWidth(stripRounding(out)))
-  if (id === 'yahoo') out = out.replace(/\sclass="[^"]*"/gi, '')
+  if (id === 'outlook-windows') {
+    // Outlook runs the "if mso" parts (VML buttons, fixed-width wrapper) and skips the "not mso" parts.
+    const hidden = count(out, /<!--\[if !mso\]><!-->/g)
+    out = out.replace(/<!--\[if !mso\]><!-->[\s\S]*?<!--<!\[endif\]-->/g, '').replace(/<!--\[if mso\]>([\s\S]*?)<!\[endif\]-->/g, '$1')
+    if (hidden > 0) notes.push(`${hidden} x parts for other apps are replaced by Outlook-only versions (such as buttons)`)
+    if (/<style[\s\S]*?<\/style>/i.test(out)) {
+      out = out.replace(/<style[\s\S]*?<\/style>/gi, '')
+      notes.push('the style block, so columns do not stack on narrow screens')
+    }
+    for (const [prop, label] of [['max-width', 'max-width'], ['border-radius', 'rounded corner'], ['background-image', 'background image'], ['box-shadow', 'shadow'], ['opacity', 'opacity'], ['transform', 'transform'], ['position', 'position'], ['float', 'float']] as const) out = dropDecl(out, prop, notes, label)
+    const flex = count(out, /display\s*:\s*(?:inline-)?(?:flex|grid)\s*;?/gi)
+    if (flex > 0) { out = out.replace(/display\s*:\s*(?:inline-)?(?:flex|grid)\s*;?/gi, ''); notes.push(`${flex} x flex or grid layout`) }
+  } else {
+    out = dropDecl(out, 'position', notes, 'position')
+  }
+  if (id === 'yahoo') {
+    const n = count(out, /\sclass="[^"]*"/gi)
+    if (n > 0) { out = out.replace(/\sclass="[^"]*"/gi, ''); notes.push(`${n} x class names, so the phone layout rules do not apply`) }
+  }
+  if ((id === 'gmail' || id === 'android-gmail') && new TextEncoder().encode(out).length > GMAIL_CLIP_BYTES) {
+    out = `${out.slice(0, GMAIL_CLIP_BYTES)}</td></tr></table><p style="font:14px Arial;padding:12px;background:#eee;color:#222;">[Message clipped] <a href="#">View entire message</a></p>`
+    notes.push('everything after about 102 KB, hidden behind "View entire message"')
+  }
   if (dark && id !== 'outlook-windows') {
     const page = id === 'apple-mail' || id === 'ios-mail' ? '#000000' : '#1d1d1f'
     out = out.replace('</head>', `<style>body{background:${page} !important;}</style></head>`)
   }
-  return out
+  return { html: out, notes }
 }
+
+export const clientPreviewHtml = (html: string, id: ClientId, dark: boolean): string => applyClientRules(html, id, dark).html
 
 /** Text shown in a phone's message list and lock screen: the first part of a text message. */
 export const smsPreviewLines = (text: string, width = 32): string[] => {
