@@ -334,7 +334,7 @@ Pattern sources: Asana's celebration creatures (a unicorn, narwhal, yeti, phoeni
 - [ ] 63ax (Low) Settings: per user "Celebrations: All / Milestones only / Off" and "Show points and levels" switches in My preferences; site owner switch in Settings > System for the whole game layer (63ab). Respect `prefers-reduced-motion` with a still image instead of animation.
 - [ ] 63ay (Low) Data: one `eg_rewards_events` table (user, action, points, item id, day) with the once-a-day rule as a unique key, plus totals cached per user; add it to `CORE_TABLE_BASES` or a feature table set (agent-reference section 4) and wipe it on privacy erase.
 
-**Order suggested:** 63ac, 63al, 63ad and 63ae (bold colour and Home) first; then 63ap, 63ar and 63as (points and mascot memes); since every later item lands on them; then 63k and 63m (Automate area and recipes, the switching reason); then 63t and 63u (site path and score); then 63a to 63f (consolidation, after Matt agrees the sidebar behaviour in 44c); then the rest.
+**Order suggested:** 63ac, 63al, 63ad and 63ae (bold colour and Home) first; then 63ap, 63ar and 63as (points and mascot memes), since every later item lands on them; then 63k and 63m (Automate area and recipes, the switching reason); then 63t and 63u (site path and score); then 63a to 63f (consolidation, after Matt agrees the sidebar behaviour in 44c); then the rest.
 - [ ] Matt: mark each item Go, Change or Skip. Nothing is built until he does.
 - [ ] Build the approved items, High first. Each one ends with the security and PageSpeed steps and a live check line.
 
