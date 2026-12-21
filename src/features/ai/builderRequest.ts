@@ -5,6 +5,7 @@
  * and every prompt rule can be tested without a provider.
  */
 
+import { SHORT_WRITING_RULES } from './writing/rules'
 import { buildGuide, type BuilderMode, type GuideContext } from './builderGuide'
 import { cleanText, extractJson } from './builderValidate'
 import type { AiChatMessage } from './client'
@@ -250,7 +251,7 @@ export function planSystemPrompt(ctx: GuideContext): string {
 }
 
 export function buildSystemPrompt(ctx: GuideContext): string {
-  return `${buildGuide(ctx)}\n\n${BUILD_INSTRUCTIONS}`
+  return `${buildGuide(ctx)}\n\n${BUILD_INSTRUCTIONS}\n${SHORT_WRITING_RULES}`
 }
 
 /** The user turn for a request. Examples go in a delimited block and are labelled as reference data. */

@@ -1,4 +1,5 @@
 import { AiError, callAiDetailed } from '@/features/ai/client'
+import { cleanProse } from '@/features/ai/writing/slop'
 import { estimateTokensFromChars, readUsageSummary, recordUsage } from '@/features/ai/builderUsage'
 import { aiKeyAvailability, readAiKey, readBuilderSettings } from '@/features/ai/keys'
 import { AI_TIMEOUT_MS, estimateCostMicro, resolveBuilderModel, type AiProvider } from '@/features/ai/models'
@@ -157,7 +158,7 @@ export async function answerQuestion(input: AnswerInput, spend: Spend = { chatbo
       const cited = citedIndexes(result.text, ordered.length)
       if (cited.length === 0) return done(handoff(settings, 'handoff'), cost)
       const used = cited.map((n) => ordered[n - 1]!).map((s) => ({ title: s.title, url: s.url }))
-      return done({ via: 'ai', answer: stripCitations(result.text), sources: dedupeLinks(used), handoff: null }, cost)
+      return done({ via: 'ai', answer: cleanProse(stripCitations(result.text)), sources: dedupeLinks(used), handoff: null }, cost)
     } catch (error) {
       await recordUsage({ userId: input.user ? String(input.user.id) : null, provider, model, mode: 'chatbot', inputTokens: 0, outputTokens: 0, ok: false })
       if (!(error instanceof AiError)) throw error

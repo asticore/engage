@@ -1,3 +1,4 @@
+import { reviewProse } from '@/features/ai/writing/review'
 import { type AdminContext } from '@/admin/auth'
 import {
   AiError,
@@ -278,7 +279,15 @@ export async function POST(request: Request): Promise<Response> {
         (reply) => parseSectionText(reply, sources.length),
         emit,
       )
-      return { text, index }
+      // Review pass: clean the section, and ask for one rewrite only when it still reads generic.
+      // The rewrite counts as a call against this post's limit; if that limit is hit, the cleaned text is kept.
+      const reviewed = await reviewProse({
+        text,
+        brand: { siteName: site.siteName ?? '', tagline: site.tagline, brandVoice: settings.brandVoice ?? '', seed: draftKey ?? undefined },
+        recent: r.sections ?? [],
+        ask: (prompt) => ask({ provider, model, maxTokens: MAX_TOKENS.section, system, messages: [{ role: 'user', content: prompt }] }, emit),
+      })
+      return { text: reviewed.text, index, reviewed: reviewed.revised }
     }
     // details: the search details and the featured image prompt
     const details = await askParsed(

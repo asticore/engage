@@ -1,0 +1,7 @@
+export { cleanProse, scanSlop, slopDensity, repeatedPhrases, STOCK_PHRASES } from './slop'
+export type { SlopFinding, SlopKind } from './slop'
+export { brandHouseStyle } from './fingerprint'
+export type { BrandProfile } from './fingerprint'
+export { writingRules, SHORT_WRITING_RULES } from './rules'
+export { reviewProse, revisionIsSafe } from './review'
+export type { ReviewOptions, ReviewResult } from './review'
