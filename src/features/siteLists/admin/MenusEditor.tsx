@@ -2,10 +2,55 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
+import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+
 import { Icon, ICON_NAMES } from '@/components/blocks/elements/icons'
 import type { Menu, MenuRow } from '../sanitize'
+import { flattenMenu, insertRows, moveItem, type FlatItem } from './menuTree'
 
 type PageOption = { id: number; title: string }
+
+/** One row of the tree: sortable, with a handle to drag it (sideways to change level). */
+const SortableLi: React.FC<{ id: string; sub: boolean; children: (handle: React.ReactNode) => React.ReactNode }> = ({ id, sub, children }) => {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
+  const handle = (
+    <button type="button" className="menus-editor__handle" aria-label="Drag to move" title="Drag to move. Drag sideways to make it a sub-item." {...attributes} {...listeners}>
+      &#x2807;
+    </button>
+  )
+  return (
+    <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }} className={`menus-editor__item${sub ? ' menus-editor__item--sub' : ''}`}>
+      {children(handle)}
+    </li>
+  )
+}
+
+/** A chip that can be dragged from the "Add menu items" boxes onto the tree. */
+const DragChip: React.FC<{ id: string; disabled: boolean; children: React.ReactNode }> = ({ id, disabled, children }) => {
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id, disabled })
+  return (
+    <div
+      ref={setNodeRef}
+      className={`menus-editor__chip${disabled ? ' is-disabled' : ''}`}
+      style={{ transform: CSS.Translate.toString(transform), opacity: isDragging ? 0.7 : 1 }}
+      {...attributes}
+      {...listeners}
+    >
+      <span aria-hidden="true">&#x2807;</span> {children}
+    </div>
+  )
+}
+
+const EndDrop: React.FC<{ empty: boolean }> = ({ empty }) => {
+  const { setNodeRef, isOver } = useDroppable({ id: 'end' })
+  return (
+    <div ref={setNodeRef} className={`menus-editor__end${isOver ? ' is-over' : ''}`}>
+      {empty ? 'Drag items here, or use Add to menu' : 'Drop here to add at the end'}
+    </div>
+  )
+}
 
 const blankRow = (patch: Partial<MenuRow> = {}): MenuRow => ({ label: '', linkType: 'custom', customUrl: '', ...patch })
 
@@ -39,6 +84,7 @@ export const MenusEditor: React.FC<{ headerSettingsHref?: string }> = ({ headerS
       .catch(() => setPages([]))
   }, [])
 
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
   const shownPages = useMemo(() => {
     const q = pageSearch.trim().toLowerCase()
     return q ? pages.filter((p) => p.title.toLowerCase().includes(q)) : pages
@@ -115,20 +161,48 @@ export const MenusEditor: React.FC<{ headerSettingsHref?: string }> = ({ headerS
     if (rows.length > 0) patchMenu({ items: [...items, ...rows] })
   }
 
+  const pageRows = (): MenuRow[] => pages.filter((p) => picked.has(p.id)).map((p) => blankRow({ label: p.title, linkType: 'page', page: p.id, customUrl: undefined }))
+  const customRows = (): MenuRow[] => (custom.label.trim() ? [blankRow({ label: custom.label.trim(), customUrl: custom.url.trim() })] : [])
+  const anchorRows = (): MenuRow[] => {
+    const id = anchor.id.trim().replace(/^#/, '')
+    if (!anchor.label.trim() || !id) return []
+    return [blankRow({ label: anchor.label.trim(), linkType: 'anchor', anchor: id, customUrl: undefined, ...(anchor.page ? { page: Number(anchor.page) } : {}) })]
+  }
+  const clearForm = (kind: string) => {
+    if (kind === 'pages') setPicked(new Set())
+    if (kind === 'custom') setCustom({ label: '', url: '' })
+    if (kind === 'anchor') setAnchor({ label: '', id: '', page: '' })
+  }
+  const rowsFor = (kind: string): MenuRow[] => (kind === 'pages' ? pageRows() : kind === 'custom' ? customRows() : kind === 'anchor' ? anchorRows() : [])
   const addPages = () => {
-    append(pages.filter((p) => picked.has(p.id)).map((p) => blankRow({ label: p.title, linkType: 'page', page: p.id, customUrl: undefined })))
-    setPicked(new Set())
+    append(pageRows())
+    clearForm('pages')
   }
   const addCustom = () => {
-    if (!custom.label.trim()) return
-    append([blankRow({ label: custom.label.trim(), customUrl: custom.url.trim() })])
-    setCustom({ label: '', url: '' })
+    append(customRows())
+    clearForm('custom')
   }
   const addAnchor = () => {
-    const id = anchor.id.trim().replace(/^#/, '')
-    if (!anchor.label.trim() || !id) return
-    append([blankRow({ label: anchor.label.trim(), linkType: 'anchor', anchor: id, customUrl: undefined, ...(anchor.page ? { page: Number(anchor.page) } : {}) })])
-    setAnchor({ label: '', id: '', page: '' })
+    append(anchorRows())
+    clearForm('anchor')
+  }
+
+  const flat = flattenMenu(items)
+  const onDragEnd = (e: DragEndEvent) => {
+    const activeId = String(e.active.id)
+    if (!e.over) return
+    const overId = String(e.over.id)
+    if (activeId.startsWith('new:')) {
+      const kind = activeId.slice(4)
+      const rows = rowsFor(kind)
+      if (rows.length === 0) return
+      patchMenu({ items: insertRows(items, rows, overId === 'end' ? null : overId) })
+      clearForm(kind)
+      return
+    }
+    if (overId === 'end') return
+    setExpanded(new Set())
+    patchMenu({ items: moveItem(items, activeId, overId, e.delta.x) })
   }
 
   const save = async () => {
@@ -152,20 +226,26 @@ export const MenusEditor: React.FC<{ headerSettingsHref?: string }> = ({ headerS
 
   const iconChoices = ICON_NAMES.filter((n) => n.includes(iconSearch.trim().toLowerCase())).slice(0, 60)
 
-  const rowCard = (row: MenuRow, path: number[]) => {
+  const rowCard = (item: FlatItem) => {
+    const row = item.row
+    const path = item.id.split('-').map(Number)
     const isOpen = expanded.has(key(path))
     const top = path.length === 1
     const siblings = top ? items.length : (items[path[0]]?.children ?? []).length
     const idx = path[path.length - 1]
     return (
-      <li key={key(path)} className={`menus-editor__item${top ? '' : ' menus-editor__item--sub'}`}>
+      <SortableLi key={item.id} id={item.id} sub={!top}>
+        {(handle) => (
         <div className="menus-editor__card">
+          <div className="menus-editor__cardtop">
+          {handle}
           <button type="button" className="menus-editor__cardhead" aria-expanded={isOpen} onClick={() => toggle(path)}>
             {row.icon ? <Icon name={row.icon} size={16} /> : null}
             <strong>{row.label || 'Untitled link'}</strong>
             <span className="menus-editor__kind">{summary(row)}</span>
             <span aria-hidden="true">{isOpen ? '\u25B4' : '\u25BE'}</span>
           </button>
+          </div>
           {isOpen ? (
             <div className="menus-editor__fields">
               <label>
@@ -230,7 +310,7 @@ export const MenusEditor: React.FC<{ headerSettingsHref?: string }> = ({ headerS
                 <button type="button" onClick={() => moveRow(path, -1)} disabled={idx === 0}>Move up</button>
                 <button type="button" onClick={() => moveRow(path, 1)} disabled={idx >= siblings - 1}>Move down</button>
                 {top ? (
-                  <button type="button" onClick={() => indent(path[0])} disabled={path[0] === 0 || (row.children ?? []).length > 0}>Make sub-item</button>
+                  <button type="button" onClick={() => indent(path[0])} disabled={path[0] === 0 || (items[path[0]]?.children ?? []).length > 0}>Make sub-item</button>
                 ) : (
                   <button type="button" onClick={() => outdent(path[0], path[1])}>Make top-level</button>
                 )}
@@ -239,8 +319,8 @@ export const MenusEditor: React.FC<{ headerSettingsHref?: string }> = ({ headerS
             </div>
           ) : null}
         </div>
-        {top && (row.children ?? []).length > 0 ? <ul className="menus-editor__list">{(row.children ?? []).map((c, j) => rowCard(c, [path[0], j]))}</ul> : null}
-      </li>
+        )}
+      </SortableLi>
     )
   }
 
@@ -290,6 +370,7 @@ export const MenusEditor: React.FC<{ headerSettingsHref?: string }> = ({ headerS
         )}
       </p>
       {menu ? (
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <div className="menus-editor__cols">
           <aside className="menus-editor__add" aria-label="Add menu items">
             <h3>Add menu items</h3>
@@ -316,13 +397,15 @@ export const MenusEditor: React.FC<{ headerSettingsHref?: string }> = ({ headerS
                   </label>
                 ))}
               </div>
-              <button type="button" disabled={picked.size === 0} onClick={addPages}>Add to menu{picked.size > 0 ? ` (${picked.size})` : ''}</button>
+              <button type="button" className="btn btn--style-primary menus-editor__addbtn" disabled={picked.size === 0} onClick={addPages}>Add to menu{picked.size > 0 ? ` (${picked.size})` : ''}</button>
+              <DragChip id="new:pages" disabled={picked.size === 0}>Drag {picked.size || 'ticked'} page{picked.size === 1 ? '' : 's'} to the menu</DragChip>
             </details>
             <details>
               <summary>Custom link</summary>
               <input aria-label="Link text" placeholder="Link text" value={custom.label} onChange={(e) => setCustom({ ...custom, label: e.target.value })} />
               <input aria-label="Web address" placeholder="/shop or https://example.com" value={custom.url} onChange={(e) => setCustom({ ...custom, url: e.target.value })} />
-              <button type="button" disabled={!custom.label.trim()} onClick={addCustom}>Add to menu</button>
+              <button type="button" className="btn btn--style-primary menus-editor__addbtn" disabled={!custom.label.trim()} onClick={addCustom}>Add to menu</button>
+              <DragChip id="new:custom" disabled={!custom.label.trim()}>Drag link to the menu</DragChip>
             </details>
             <details>
               <summary>Anchor link</summary>
@@ -336,7 +419,8 @@ export const MenusEditor: React.FC<{ headerSettingsHref?: string }> = ({ headerS
                   </option>
                 ))}
               </select>
-              <button type="button" disabled={!anchor.label.trim() || !anchor.id.trim()} onClick={addAnchor}>Add to menu</button>
+              <button type="button" className="btn btn--style-primary menus-editor__addbtn" disabled={!anchor.label.trim() || !anchor.id.trim()} onClick={addAnchor}>Add to menu</button>
+              <DragChip id="new:anchor" disabled={!anchor.label.trim() || !anchor.id.trim()}>Drag anchor to the menu</DragChip>
             </details>
           </aside>
           <section className="menus-editor__structure" aria-label="Menu structure">
@@ -345,7 +429,10 @@ export const MenusEditor: React.FC<{ headerSettingsHref?: string }> = ({ headerS
               <input value={menu.name} onChange={(e) => patchMenu({ name: e.target.value })} />
             </label>
             <h3>Menu structure</h3>
-            {items.length === 0 ? <p>This menu is empty. Add pages, links or anchors from the left.</p> : <ul className="menus-editor__list">{items.map((row, i) => rowCard(row, [i]))}</ul>}
+            <SortableContext items={flat.map((f) => f.id)} strategy={verticalListSortingStrategy}>
+              <ul className="menus-editor__list">{flat.map((f) => rowCard(f))}</ul>
+            </SortableContext>
+            <EndDrop empty={items.length === 0} />
             <div className="menus-editor__actions">
               <button type="button" className="btn btn--style-primary" disabled={state === 'saving'} onClick={() => void save()}>
                 {state === 'saving' ? 'Saving...' : 'Save menu'}
@@ -365,6 +452,7 @@ export const MenusEditor: React.FC<{ headerSettingsHref?: string }> = ({ headerS
             </div>
           </section>
         </div>
+        </DndContext>
       ) : (
         <>
           <p>No menus yet. Type a name above and choose Create menu.</p>

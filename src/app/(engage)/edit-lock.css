@@ -214,3 +214,12 @@
 .logos-panel__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .logos-panel__row { display: flex; gap: 0.6rem; align-items: center; }
 .logos-panel__row img { height: 40px; width: auto; max-width: 140px; object-fit: contain; border: 1px solid var(--theme-elevation-200, #d1d5db); border-radius: 4px; background: #fff; padding: 2px; }
+
+.menus-editor__cardtop { display: flex; align-items: center; }
+.menus-editor__handle { cursor: grab; border: 0; background: none; padding: 0.4rem 0.5rem; font-size: 18px; line-height: 1; color: #64748b; touch-action: none; }
+.menus-editor__handle:hover { color: #3b82f6; }
+.menus-editor__chip { display: inline-flex; gap: 0.4rem; align-items: center; padding: 0.35rem 0.6rem; border: 1px dashed #3b82f6; border-radius: 6px; color: #1d4ed8; background: color-mix(in srgb, #3b82f6 8%, transparent); cursor: grab; font-size: 13px; touch-action: none; position: relative; z-index: 5; }
+.menus-editor__chip.is-disabled { opacity: 0.45; cursor: not-allowed; }
+.menus-editor__addbtn { width: 100%; margin-bottom: 0.4rem; }
+.menus-editor__end { border: 2px dashed var(--theme-elevation-200, #cbd5e1); border-radius: 6px; padding: 0.6rem; text-align: center; font-size: 13px; color: #64748b; }
+.menus-editor__end.is-over { border-color: #22c55e; background: color-mix(in srgb, #22c55e 10%, transparent); color: #15803d; }
