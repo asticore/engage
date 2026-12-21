@@ -349,6 +349,12 @@ html[data-theme='dark'] .ve-root {
   padding: 9px 0;
 }
 
+/* Insert slots inside a flowing column must not add the column gap, or the editor grows taller than the live page. */
+.ve-column > .ve-insert,
+.ve-section > .ve-insert {
+  margin-bottom: calc(-9px - var(--be-rg, var(--be-gap, 0px)));
+}
+
 .ve-insert::before {
   content: '';
   position: absolute;
