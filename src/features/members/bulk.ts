@@ -206,3 +206,38 @@ export function planTierMove(
   }
   return { move, skipped }
 }
+
+export type UserMembership = { id: number; userId: number; tierId: number }
+
+/**
+ * Moves the chosen users to a tier. Each user's newest membership (highest id) is the one that changes. A user with no
+ * membership gets a new one; a user already on the tier, or who holds it on an older membership, is skipped.
+ */
+export function planUserTierChange(
+  userIds: number[],
+  memberships: UserMembership[],
+  tierId: number,
+): { create: number[]; move: number[]; skipped: Array<{ userId: number; reason: string }> } {
+  const newest = newestByUser(memberships)
+  const create: number[] = []
+  const move: number[] = []
+  const skipped: Array<{ userId: number; reason: string }> = []
+  for (const userId of userIds) {
+    const latest = newest.get(userId)
+    if (!latest) create.push(userId)
+    else if (latest.tierId === tierId) skipped.push({ userId, reason: 'Already on this tier.' })
+    else if (memberships.some((m) => m.userId === userId && m.tierId === tierId)) skipped.push({ userId, reason: 'Already holds that tier on an older membership.' })
+    else move.push(latest.id)
+  }
+  return { create, move, skipped }
+}
+
+/** Each user's newest membership (highest id), for the users that have one. */
+export function newestByUser(memberships: UserMembership[]): Map<number, UserMembership> {
+  const out = new Map<number, UserMembership>()
+  for (const m of memberships) {
+    const have = out.get(m.userId)
+    if (!have || m.id > have.id) out.set(m.userId, m)
+  }
+  return out
+}

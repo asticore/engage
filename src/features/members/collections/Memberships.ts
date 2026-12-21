@@ -29,7 +29,7 @@ export const Memberships: CollectionConfig = {
   labels: { singular: 'Membership', plural: 'Memberships' },
   admin: {
     useAsTitle: 'id',
-    group: 'Members',
+    group: 'Users',
     defaultColumns: ['user', 'tier', 'status', 'startedAt', 'renewsAt'],
     description: 'Who is a member, at what level, and until when.',
   },

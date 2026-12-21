@@ -8,7 +8,7 @@ describe('navStructure', () => {
     const expectedGroups = [
       'Content',
       'Shop',
-      'Members',
+      'Users',
       'Courses',
       'Ads',
       'SEO',
@@ -26,12 +26,11 @@ describe('navStructure', () => {
     }
   })
 
-  it('Settings group lists the hub and the six settings pages, in order', () => {
+  it('Settings group lists the six settings pages, in order', () => {
     const settingsGroup = NAV_STRUCTURE.find((g) => g.label === 'Settings')
     expect(settingsGroup).toBeDefined()
 
     const expectedSlugs = [
-      'all-settings',
       'settings-site',
       'settings-design',
       'settings-content-commerce',
@@ -138,7 +137,6 @@ describe('navStructure', () => {
       'backup-settings',
       'database',
       'audit-log',
-      'users',
       'integrations',
     ]
 
@@ -183,7 +181,6 @@ describe('navStructure', () => {
       'backup-settings',
       'database',
       'audit-log',
-      'users',
       'integrations',
       'translations',
     ]
