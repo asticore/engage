@@ -95,7 +95,7 @@ describe('Settings Pages Configuration', () => {
     })
 
     it('System page tabs and sections', () => {
-      expect(keys('system')).toEqual(['integrations', 'advanced', 'backups', 'health'])
+      expect(keys('system')).toEqual(['integrations', 'ai-writing', 'advanced', 'backups', 'health'])
       expect(sectionsOf('system')).toContainEqual(expect.objectContaining({ kind: 'global', slug: 'integrations', key: 'integrations-google', onlyGroups: ['google'] }))
       expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'speed-settings' })
       expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'backup-settings' })
@@ -217,8 +217,9 @@ describe('Embedded section links', () => {
 describe('Integrations tab split by platform', () => {
   it('shows every visible Integrations field once, each platform as its own section', async () => {
     const { Integrations } = await import('@/globals/Integrations')
-    const tab = SETTINGS_PAGES.find((p) => p.key === 'system')!.tabs.find((t) => t.key === 'integrations')!
-    const parts = tab.sections.filter((s) => s.kind === 'global' && s.slug === 'integrations') as Array<{ key?: string; onlyGroups?: string[]; onlyFields?: string[] }>
+    // The brand voice field moved to the AI writing tab, so both tabs together show every field once.
+    const sections = SETTINGS_PAGES.find((p) => p.key === 'system')!.tabs.filter((t) => t.key === 'integrations' || t.key === 'ai-writing').flatMap((t) => t.sections)
+    const parts = sections.filter((s) => s.kind === 'global' && s.slug === 'integrations') as Array<{ key?: string; onlyGroups?: string[]; onlyFields?: string[] }>
     const shown = parts.flatMap((s) => [...(s.onlyGroups ?? []), ...(s.onlyFields ?? [])])
     const expected = (Integrations.fields as Array<{ name?: string; type: string; admin?: { hidden?: boolean } }>)
       .filter((f) => f.name && !f.admin?.hidden && f.type !== 'ui')

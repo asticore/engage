@@ -426,8 +426,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
           ig('clarity', 'Microsoft Clarity', 'Session recordings and heatmaps.', 'Analytics and ads'),
           ig('metaPixel', 'Meta Pixel', 'Facebook and Instagram ad events.', 'Analytics and ads'),
           ig('tiktokPixel', 'TikTok pixel', 'TikTok ad events.', 'Analytics and ads'),
-          g('integrations', { key: 'integrations-ai', onlyFields: ['claudeApiKey', 'openaiApiKey', 'checkAiKeys', 'aiClaudeModel', 'aiOpenaiModel', 'aiMonthlyCapUsd', 'blogBrandVoice', 'blogSavedPrompts'], title: 'AI (Claude and OpenAI)', description: 'Keys, models, the monthly spend cap, and the writing rules every AI task follows.', heading: 'AI and translation' }),
-          l('AI writing rules', { heading: 'AI and translation' }),
+          g('integrations', { key: 'integrations-ai', onlyFields: ['claudeApiKey', 'openaiApiKey', 'checkAiKeys', 'aiClaudeModel', 'aiOpenaiModel', 'aiMonthlyCapUsd', 'blogSavedPrompts'], title: 'AI (Claude and OpenAI)', description: 'Keys, models, the monthly spend cap, and the writing rules every AI task follows.', heading: 'AI and translation' }),
           ig('translation', 'Machine translation', 'Google Cloud Translation or DeepL, for translating pages.', 'AI and translation'),
           ig('communications', 'Email and text messages', 'The provider that sends email and texts from the site.', 'Email and text'),
           g('integrations', { key: 'integrations-social', onlyFields: ['socialAccounts'], title: 'Social feeds and reviews', description: 'Accounts the Social feed and Reviews elements show posts from.', heading: 'Social feeds' }),
@@ -443,6 +442,15 @@ export const SETTINGS_PAGES: SettingsPage[] = [
           l("AI agent access", { heading: 'Developers' }),
           l("Template libraries", { heading: 'Developers' }),
           ig('custom', 'Custom keys', 'Your own keys for custom code and embeds.', 'Developers'),
+        ],
+      },
+      {
+        key: 'ai-writing',
+        label: "AI writing",
+        description: "How every AI writing task sounds: the brand voice, words to avoid, house rules and real copy samples. Applies to the blog builder, chatbot, page builder, assistant and site planner. Keys, models and the spend cap are under Integrations.",
+        sections: [
+          g('integrations', { key: 'integrations-ai-voice', onlyFields: ['blogBrandVoice'], title: 'Brand voice', description: 'Up to 600 characters on how the site sounds. Sent with every AI writing request.', heading: 'Voice' }),
+          l('AI writing rules', { heading: 'Rules' }),
         ],
       },
       {
