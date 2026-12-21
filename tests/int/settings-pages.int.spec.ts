@@ -187,10 +187,8 @@ describe('Settings Pages Configuration', () => {
       expect(settingsOverview).toBeUndefined()
     })
 
-    it('does register headerFooter view', () => {
-      const headerFooter = CUSTOM_ADMIN_VIEWS.find((v) => v.key === 'headerFooter')
-      expect(headerFooter).toBeTruthy()
-      expect(headerFooter?.path).toBe('/header-footer')
+    it('no longer registers a headerFooter view (header and footer are templates)', () => {
+      expect(CUSTOM_ADMIN_VIEWS.find((v) => v.key === 'headerFooter')).toBeUndefined()
     })
   })
 })

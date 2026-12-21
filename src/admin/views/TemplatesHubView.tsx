@@ -153,7 +153,7 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
           <h1>Templates</h1>
         </div>
         <TemplatesHubTabs templatesHref={templatesHref} active="chrome" />
-        <MenusEditor headerSettingsHref={adminHref('/header-footer', root)} />
+        <MenusEditor />
       </div>
     )
   }

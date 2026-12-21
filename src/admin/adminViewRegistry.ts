@@ -34,7 +34,6 @@ function lazyView(load: () => Promise<unknown>): ComponentType<AdminViewServerPr
 
 const Dashboard = lazyView(() => import('@/views/dashboard/Dashboard').then((mod) => mod.Dashboard))
 const SettingsHubView = lazyView(() => import('@/admin/views/SettingsHubView').then((mod) => mod.SettingsHubView))
-const HeaderFooterView = lazyView(() => import('@/admin/views/HeaderFooterView').then((mod) => mod.HeaderFooterView))
 const TranslationsView = lazyView(() => import('@/features/multilingual/views/TranslationsView').then((mod) => mod.TranslationsView))
 const DatabaseView = lazyView(() => import('@/features/cleanup/DatabaseView').then((mod) => mod.DatabaseView))
 const ReferencesView = lazyView(() => import('@/features/references/ReferencesView').then((mod) => mod.ReferencesView))
@@ -169,15 +168,6 @@ export const CUSTOM_ADMIN_VIEWS = [
     key: 'dashboard',
     Component: Dashboard,
     path: '/',
-  },
-  {
-    key: 'headerFooter',
-    Component: HeaderFooterView,
-    path: '/header-footer',
-    meta: {
-      title: 'Header and footer',
-      description: 'Manage site header and footer content.',
-    },
   },
   {
     key: 'interfaceLanguages',

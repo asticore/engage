@@ -10,9 +10,9 @@ export async function GlobalEditView({ globalSlug }: { globalSlug: string }) {
   const context = await getAdminContext()
   if (!hasAdminPanelAccess(context.user)) redirect(adminHref('/login', await getAdminRoot()))
 
-  // Header and footer settings have one combined screen.
+  // Header and footer are templates now; the old global screens send you to the Templates hub.
   if (globalSlug === 'header' || globalSlug === 'footer') {
-    redirect(adminHref('/header-footer', await getAdminRoot()))
+    redirect(adminHref('/templates', await getAdminRoot()))
   }
 
   const global = getGlobalConfig(context.engine, globalSlug)

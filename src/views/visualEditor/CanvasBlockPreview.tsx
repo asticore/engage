@@ -1,6 +1,7 @@
 'use client'
 import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
 import { ElementIcon } from './elementIcons'
+import { SITE_CHROME_ELEMENTS } from '@/lib/elements/siteChromeDefs'
 import { SiteElementPreview } from './SiteElementPreview'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
@@ -179,9 +180,19 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
       // Site elements read live data on the server; the canvas shows a static placeholder and never queries.
       if (SITE_ELEMENT_TYPES.has(elementType)) {
         if (elementType === 'site-logo' || elementType === 'nav-menu') return <SiteElementPreview elementType={elementType} props={props} />
+        if (elementType === 'announcement-bar') {
+          return (
+            <div className="be-el-announce" style={{ display: 'flex', justifyContent: 'center', gap: 12, padding: '8px 16px', fontSize: 14, background: String(props.background || '#111827'), color: String(props.textColor || '#ffffff') }}>
+              <span className="be-el-announce__text">{String(props.text || '')}</span>
+              {props.dismissible !== false ? <span aria-hidden="true">&times;</span> : null}
+            </div>
+          )
+        }
+        if (elementType === 'site-copyright') return <p className="be-el-copyright">{String(props.text || '').replace(/\{year\}/g, String(new Date().getFullYear()))}</p>
+        if (elementType === 'built-with') return <p className="be-el-copyright" style={{ textAlign: 'center' }}>Built with Engage</p>
         const sample = previewTextFor(elementType, props, previewCtx)
         if (sample) return <div className="ve-sample-text">{sample}</div>
-        const site = [...WAVE38_ELEMENTS, ...LEGACY_REPLACEMENT_ELEMENTS].find((e) => e.type === elementType)
+        const site = [...WAVE38_ELEMENTS, ...SITE_CHROME_ELEMENTS, ...LEGACY_REPLACEMENT_ELEMENTS].find((e) => e.type === elementType)
         return <DynamicPlaceholder icon={<ElementIcon slug={`element:${elementType}`} category="el:siteMeta" size={28} />} label={site?.label ?? elementType} data={data} detail={t('ve.lit.sm_reads_live_site_data')} />
       }
       if (elementType === 'ad') return <AdPlaceholder label={t('ve.lit.sm_ad_label', { placement: String(props.placement || props.unit || t('ve.lit.sm_choose_placement')) })} />

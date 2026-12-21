@@ -33,6 +33,7 @@ import { EMBED_CODE_COMPONENTS } from './EmbedCodeServer'
 import { DROPDOWN_PANEL_COMPONENTS } from './DropdownPanelServer'
 import { TEMPLATE_PART_COMPONENTS } from './TemplatePartServer'
 import { COMING_SOON_COMPONENTS } from './ComingSoonServer'
+import { SITE_CHROME_COMPONENTS } from './SiteChromeElements'
 import { LEGACY_REPLACEMENT_COMPONENTS } from './LegacyReplacementServer'
 import { DynamicTextElement } from './DynamicText'
 import SearchSuggest from './SearchSuggest'
@@ -206,11 +207,11 @@ export async function readMenu(menuId = ''): Promise<NavItem[]> {
         return [{ href, label, newTab: flag(row.openInNewTab, false), ...(row.icon && /^[a-z0-9-]{1,30}$/.test(row.icon) ? { icon: row.icon } : {}), children }]
       })
 
-    if (menuId) {
-      // A named menu made under Templates > Menus. An id that no longer exists shows the main menu.
-      const named = (await loadMenus()).find((menu) => menu.id === menuId)
-      if (named) return build(named.items as unknown as LinkRow[], 1)
-    }
+    // A named menu made under Templates > Menus. No menu picked (or one that no longer exists) shows the "main-menu"
+    // menu that came from the old Header settings, then the old Header menu itself.
+    const menus = await loadMenus()
+    const named = menus.find((menu) => menu.id === menuId) ?? menus.find((menu) => menu.id === 'main-menu')
+    if (named) return build(named.items as unknown as LinkRow[], 1)
     return build(header?.menu, 1)
   } catch {
     return []
@@ -460,6 +461,7 @@ const SITE_RENDERERS: Record<string, React.ComponentType<P>> = {
   ...TEMPLATE_PART_COMPONENTS,
   ...DROPDOWN_PANEL_COMPONENTS,
   ...COMING_SOON_COMPONENTS,
+  ...SITE_CHROME_COMPONENTS,
   ...LEGACY_REPLACEMENT_COMPONENTS,
 }
 

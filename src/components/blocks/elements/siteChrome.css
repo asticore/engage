@@ -1,0 +1,19 @@
+.be-el-announce { display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.5rem 1rem; font-size: 0.875rem; text-align: center; }
+.be-el-announce__close { margin-left: auto; background: none; border: 0; font-size: 1.25rem; line-height: 1; cursor: pointer; opacity: 0.8; }
+.be-el-copyright { margin: 0; font-size: 0.85rem; opacity: 0.75; }
+
+header.hb { z-index: 50; }
+header.hb-sticky { position: sticky; top: 0; }
+header.hb-transparent { position: fixed; top: 0; left: 0; right: 0; }
+/* Transparent until the visitor scrolls: the header's own section wrappers lose their background. */
+header.hb-transparent:not(.hb-scrolled) > *,
+header.hb-transparent:not(.hb-scrolled) > * > *,
+header.hb-transparent:not(.hb-scrolled) .be-section { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
+header.hb-scrolled { background: var(--hb-bg, #fff); }
+header.hb-scrolled.hb-shadow { box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12); }
+header.hb-hidden { transform: translateY(-100%); }
+header.hb-shrink.hb-scrolled .be-section { padding-top: 0.25rem !important; padding-bottom: 0.25rem !important; }
+@media (prefers-reduced-motion: no-preference) {
+  header.hb { transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease; }
+  header.hb-shrink .be-section { transition: padding 0.25s ease; }
+}
