@@ -103,11 +103,9 @@
   .grid-cols-\[repeat\(auto-fill\,minmax\(140px\,1fr\)\)\]{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
   .grid-cols-\[repeat\(auto-fill\,minmax\(160px\,1fr\)\)\]{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
   .grid-cols-\[repeat\(auto-fill\,minmax\(180px\,1fr\)\)\]{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
-  .grid-cols-\[repeat\(auto-fill\,minmax\(210px\,1fr\)\)\]{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
   .grid-cols-\[repeat\(auto-fill\,minmax\(240px\,1fr\)\)\]{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
   .grid-cols-\[repeat\(auto-fit\,minmax\(180px\,1fr\)\)\]{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
   .h-7{height:calc(var(--sh-space) * 7)}
-  .h-\[0\.6rem\]{height:0.6rem}
   .h-\[12px\]{height:12px}
   .h-\[14px\]{height:14px}
   .h-\[18px\]{height:18px}
@@ -123,7 +121,6 @@
   .hover\:border-\[\#2e3192\]:hover{border-color:#2e3192}
   .hover\:border-\[var\(--ac-gold\)\]:hover{border-color:var(--ac-gold)}
   .hover\:border-\[var\(--color-gold\)\]:hover{border-color:var(--color-gold)}
-  .hover\:border-\[var\(--theme-elevation-300\)\]:hover{border-color:var(--theme-elevation-300)}
   .hover\:border-\[var\(--theme-elevation-400\)\]:hover{border-color:var(--theme-elevation-400)}
   .hover\:text-\[var\(--ac-gold\)\]:hover{color:var(--ac-gold)}
   .hover\:text-\[var\(--theme-elevation-0\)\]:hover{color:var(--theme-elevation-0)}
@@ -163,7 +160,6 @@
   .mb-\[6px\]{margin-bottom:6px}
   .mb-\[calc\(var\(--base\)\*0\.5\)\]{margin-bottom:calc(var(--base)*0.5)}
   .mb-\[calc\(var\(--base\)\*0\.6\)\]{margin-bottom:calc(var(--base)*0.6)}
-  .mb-\[calc\(var\(--base\)\*0\.75\)\]{margin-bottom:calc(var(--base)*0.75)}
   .mb-\[calc\(var\(--base\)\*0\.9\)\]{margin-bottom:calc(var(--base)*0.9)}
   .min-h-\[120px\]{min-height:120px}
   .min-h-\[4rem\]{min-height:4rem}
@@ -365,7 +361,6 @@
   .tracking-\[0\.08em\]{letter-spacing:0.08em}
   .tracking-\[0\.1em\]{letter-spacing:0.1em}
   .w-7{width:calc(var(--sh-space) * 7)}
-  .w-\[10rem\]{width:10rem}
   .w-\[12px\]{width:12px}
   .w-\[14px\]{width:14px}
   .w-\[16px\]{width:16px}
@@ -376,7 +371,6 @@
   .w-\[72px\]{width:72px}
   .w-\[7px\]{width:7px}
   .w-\[calc\(var\(--base\)\*0\.85\)\]{width:calc(var(--base)*0.85)}
-  .w-\[calc\(var\(--base\)\*2\)\]{width:calc(var(--base)*2)}
   .w-\[calc\(var\(--base\)\*2\.2\)\]{width:calc(var(--base)*2.2)}
   .w-\[min\(92vw\,380px\)\]{width:min(92vw,380px)}
   .whitespace-pre-line{white-space:pre-line}
