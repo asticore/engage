@@ -2,8 +2,6 @@
  * Utility classes the code uses that Shine CSS does not ship (arbitrary values,
  * admin semantic colours). Layer `utilities` sits above every shine.* layer. */
 @layer utilities {
-  .-right-4{right:calc(calc(var(--sh-space) * 4) * -1)}
-  .-top-2\.5{top:calc(calc(var(--sh-space) * 2.5) * -1)}
   .aspect-\[16\/6\]{aspect-ratio:16/6}
   .aspect-\[3\/2\]{aspect-ratio:3/2}
   .aspect-\[4\/3\]{aspect-ratio:4/3}
@@ -18,7 +16,6 @@
   .bg-\[var\(--color-bg\,\#fff\)\]{background-color:var(--color-bg,#fff)}
   .bg-\[var\(--color-cream\)\]{background-color:var(--color-cream)}
   .bg-\[var\(--color-cream-dim\)\]{background-color:var(--color-cream-dim)}
-  .bg-\[var\(--color-gold\)\]{background-color:var(--color-gold)}
   .bg-\[var\(--color-ink\)\]{background-color:var(--color-ink)}
   .bg-\[var\(--color-line\)\]{background-color:var(--color-line)}
   .bg-\[var\(--theme-elevation-0\)\]{background-color:var(--theme-elevation-0)}
@@ -40,7 +37,6 @@
   .bg-surface{background-color:var(--ac-surface)}
   .border-\[\#2e3192\]{border-color:#2e3192}
   .border-\[\#b3453a\]{border-color:#b3453a}
-  .border-\[rgba\(246\,241\,231\,0\.15\)\]{border-color:rgba(246,241,231,0.15)}
   .border-\[var\(--ac-gold\)\]{border-color:var(--ac-gold)}
   .border-\[var\(--color-gold\)\]{border-color:var(--color-gold)}
   .border-\[var\(--color-ink\)\]{border-color:var(--color-ink)}
@@ -102,7 +98,6 @@
   .gap-\[var\(--base\)\]{gap:var(--base)}
   .grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}
   .grid-cols-\[1\.1fr_0\.9fr\]{grid-template-columns:1.1fr 0.9fr}
-  .grid-cols-\[1\.4fr_1fr\]{grid-template-columns:1.4fr 1fr}
   .grid-cols-\[1fr_auto\]{grid-template-columns:1fr auto}
   .grid-cols-\[auto_1fr\]{grid-template-columns:auto 1fr}
   .grid-cols-\[repeat\(auto-fill\,minmax\(140px\,1fr\)\)\]{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
@@ -113,7 +108,6 @@
   .grid-cols-\[repeat\(auto-fit\,minmax\(180px\,1fr\)\)\]{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
   .h-7{height:calc(var(--sh-space) * 7)}
   .h-\[0\.6rem\]{height:0.6rem}
-  .h-\[1\.5px\]{height:1.5px}
   .h-\[12px\]{height:12px}
   .h-\[14px\]{height:14px}
   .h-\[18px\]{height:18px}
@@ -138,7 +132,6 @@
   .leading-\[1\.45\]{line-height:1.45}
   .left-3{left:calc(var(--sh-space) * 3)}
   .left-\[6px\]{left:6px}
-  .max-h-10{max-height:calc(var(--sh-space) * 10)}
   .max-h-\[180px\]{max-height:180px}
   .max-h-\[260px\]{max-height:260px}
   .max-h-\[80vh\]{max-height:80vh}
@@ -148,7 +141,6 @@
   .max-w-\[1600px\]{max-width:1600px}
   .max-w-\[320px\]{max-width:320px}
   .max-w-\[34rem\]{max-width:34rem}
-  .max-w-\[40ch\]{max-width:40ch}
   .max-w-\[420px\]{max-width:420px}
   .max-w-\[44rem\]{max-width:44rem}
   .max-w-\[60ch\]{max-width:60ch}
@@ -178,7 +170,6 @@
   .min-h-\[60vh\]{min-height:60vh}
   .min-h-\[calc\(var\(--base\)\*5\)\]{min-height:calc(var(--base)*5)}
   .min-w-\[160px\]{min-width:160px}
-  .min-w-\[180px\]{min-width:180px}
   .min-w-\[220px\]{min-width:220px}
   .min-w-\[260px\]{min-width:260px}
   .min-w-\[calc\(var\(--base\)\*7\)\]{min-width:calc(var(--base)*7)}
@@ -308,8 +299,6 @@
   .text-\[1\.25rem\]{font-size:1.25rem}
   .text-\[1\.4rem\]{font-size:1.4rem}
   .text-\[1\.5rem\]{font-size:1.5rem}
-  .text-\[1\.6rem\]{font-size:1.6rem}
-  .text-\[1\.75rem\]{font-size:1.75rem}
   .text-\[10px\]{font-size:10px}
   .text-\[11px\]{font-size:11px}
   .text-\[12px\]{font-size:12px}
@@ -337,12 +326,9 @@
   .text-\[calc\(var\(--base\)\*1\.5\)\]{font-size:calc(var(--base)*1.5)}
   .text-\[rgba\(20\,17\,15\,0\.6\)\]{color:rgba(20,17,15,0.6)}
   .text-\[rgba\(20\,17\,15\,0\.7\)\]{color:rgba(20,17,15,0.7)}
-  .text-\[rgba\(246\,241\,231\,0\.5\)\]{color:rgba(246,241,231,0.5)}
-  .text-\[rgba\(246\,241\,231\,0\.7\)\]{color:rgba(246,241,231,0.7)}
   .text-\[var\(--ac-gold\)\]{color:var(--ac-gold)}
   .text-\[var\(--color-cream\)\]{color:var(--color-cream)}
   .text-\[var\(--color-gold\)\]{color:var(--color-gold)}
-  .text-\[var\(--color-gold-light\)\]{color:var(--color-gold-light)}
   .text-\[var\(--color-ink\)\]{color:var(--color-ink)}
   .text-\[var\(--color-paper\,\#fff\)\]{color:var(--color-paper,#fff)}
   .text-\[var\(--color-warning\,\#8a5a00\)\]{color:var(--color-warning,#8a5a00)}
@@ -373,7 +359,6 @@
   .top-16{top:calc(var(--sh-space) * 16)}
   .top-3{top:calc(var(--sh-space) * 3)}
   .top-\[6px\]{top:6px}
-  .tracking-\[0\.02em\]{letter-spacing:0.02em}
   .tracking-\[0\.04em\]{letter-spacing:0.04em}
   .tracking-\[0\.05em\]{letter-spacing:0.05em}
   .tracking-\[0\.06em\]{letter-spacing:0.06em}
@@ -386,7 +371,6 @@
   .w-\[16px\]{width:16px}
   .w-\[18px\]{width:18px}
   .w-\[200px\]{width:200px}
-  .w-\[22px\]{width:22px}
   .w-\[38px\]{width:38px}
   .w-\[56px\]{width:56px}
   .w-\[72px\]{width:72px}
@@ -405,7 +389,6 @@
   }
   @media (max-width:900px) {
     .max-\[900px\]\:grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
-    .max-\[900px\]\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   @media (max-width:767.98px) {
     .max-md\:grid-cols-\[repeat\(auto-fill\,minmax\(120px\,1fr\)\)\]{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
