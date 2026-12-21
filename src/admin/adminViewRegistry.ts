@@ -104,6 +104,7 @@ const ProductFeedsView = lazyView(() => import('@/admin/views/ProductFeedsView')
 const SettingLocksView = lazyView(() => import('@/admin/views/SettingLocksView').then((mod) => mod.SettingLocksView))
 const PriceTiersView = lazyView(() => import('@/admin/views/PriceTiersView').then((mod) => mod.PriceTiersView))
 const DisplayCurrenciesView = lazyView(() => import('@/admin/views/DisplayCurrenciesView').then((mod) => mod.DisplayCurrenciesView))
+const SeoView = lazyView(() => import('@/admin/views/SeoView').then((mod) => mod.SeoView))
 const MonetizeView = lazyView(() => import('@/features/ads/admin/AdsViews').then((mod) => mod.MonetizeView))
 const OptionsView = lazyView(() => import('@/features/customFields/admin/OptionsView').then((mod) => mod.OptionsView))
 const TwoFactorView = lazyView(() => import('@/admin/views/TwoFactorView').then((mod) => mod.TwoFactorView))
@@ -313,6 +314,7 @@ export const CUSTOM_ADMIN_VIEWS = [
     path: '/shop-settings',
     meta: { title: 'Shop settings', description: 'Currency and units, payments, shipping, invoices, gift cards, checkout and emails.' },
   },
+  { key: 'seo', Component: SeoView, path: '/seo', meta: { title: 'SEO', description: 'Page audit, Google numbers, redirects and SEO settings, in tabs.' } },
   { key: 'monetize', Component: MonetizeView, path: '/monetize', meta: { title: 'Monetize', description: 'Ad overview, units, placements and the viewable-impressions report, in tabs.' } },
   { key: 'googleDashboard', Component: GoogleDashboardView, path: '/google-dashboard', meta: { title: 'Google dashboard', description: 'Search, visitors, PageSpeed and AdSense numbers from Google.' } },
   {

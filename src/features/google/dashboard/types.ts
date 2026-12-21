@@ -3,9 +3,9 @@
  * this file without pulling in any server code.
  */
 
-export type WidgetKind = 'search' | 'analytics' | 'speed' | 'adsense'
+export type WidgetKind = 'search' | 'analytics' | 'speed' | 'adsense' | 'month'
 
-export const WIDGET_KINDS: readonly WidgetKind[] = ['search', 'analytics', 'speed', 'adsense']
+export const WIDGET_KINDS: readonly WidgetKind[] = ['search', 'analytics', 'speed', 'adsense', 'month']
 
 export const isWidgetKind = (value: unknown): value is WidgetKind =>
   typeof value === 'string' && (WIDGET_KINDS as readonly string[]).includes(value)
@@ -56,6 +56,16 @@ export type AnalyticsData = {
   previous: AnalyticsTotals
   topPages: { path: string; views: number; users: number }[]
   sources: { channel: string; sessions: number; users: number }[]
+}
+
+/** One day of the home page charts: page views and the average time on a page, in seconds. */
+export type MonthDay = { day: string; views: number; avgSeconds: number }
+
+/** The last 30 days of visits and time on page, for the home page charts. */
+export type MonthData = {
+  range: DateRange
+  days: MonthDay[]
+  totals: { views: number; sessions: number; avgSeconds: number }
 }
 
 export type SpeedSummary = {

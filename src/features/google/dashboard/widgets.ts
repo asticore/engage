@@ -2,6 +2,7 @@ import type { Drizzle } from '@/localapi/migrate'
 
 import { loadAdSenseWidget } from './adsense'
 import { loadAnalyticsWidget } from './analytics'
+import { loadMonthWidget } from './monthTrend'
 import type { EngineArg } from './connection'
 import { loadSearchWidget } from './searchConsole'
 import { loadSpeedWidget } from './pagespeedSummary'
@@ -16,6 +17,8 @@ export async function loadWidget(kind: WidgetKind, engine: EngineArg, db: Drizzl
       return loadAnalyticsWidget(engine, today)
     case 'adsense':
       return loadAdSenseWidget(engine, today)
+    case 'month':
+      return loadMonthWidget(engine, today)
     case 'speed':
       return loadSpeedWidget(db)
   }

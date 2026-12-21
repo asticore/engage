@@ -2,77 +2,64 @@ import { describe, it, expect } from 'vitest'
 import { NAV_STRUCTURE } from '@/components/admin/nav/navStructure'
 import { resolveEntityGroups } from '@/components/admin/shared/resolveEntities'
 
-const SEO_SLUGS = ['seo-audit', 'google-dashboard', 'seo-settings', 'redirects']
-
 const engine = {
   config: {
     routes: { admin: '/admin' },
-    collections: [
-      { slug: 'redirects', labels: { plural: 'Redirects', singular: 'Redirect' } },
-    ],
-    globals: [{ slug: 'seo-settings', label: 'SEO & Analytics' }],
+    collections: [{ slug: 'redirects', labels: { plural: 'Redirects', singular: 'Redirect' } }],
+    globals: [] as never[],
   },
 } as never
 
 const baseArgs = {
   engine,
-  flags: { seo: true } as never,
+  flags: { seo: true, ads: true } as never,
   i18n: { language: 'en', t: (key: never) => key },
-  visibleEntities: { collections: ['redirects'], globals: ['seo-settings'] },
-  permissions: {
-    collections: { redirects: { read: true, create: true, update: true, delete: true } },
-    globals: { 'seo-settings': { read: true } },
-  },
+  visibleEntities: { collections: ['redirects'], globals: [] as string[] },
+  permissions: { collections: { redirects: { read: true, create: true, update: true, delete: true } }, globals: {} },
 }
 
-describe('SEO nav group (wave 14)', () => {
-  it('has one SEO group with the audit, SEO settings and redirects, in that order', () => {
-    const seoGroups = NAV_STRUCTURE.filter((g) => g.label === 'SEO')
-    expect(seoGroups).toHaveLength(1)
-    expect(seoGroups[0].entities.map((e) => e.slug)).toEqual(SEO_SLUGS)
-  })
-
-  it('places the SEO group before Settings', () => {
+describe('SEO and Monetize in the Content menu', () => {
+  it('has no SEO or Ads group of its own', () => {
     const labels = NAV_STRUCTURE.map((g) => g.label)
-    expect(labels.indexOf('SEO')).toBeLessThan(labels.indexOf('Settings'))
+    expect(labels).not.toContain('SEO')
+    expect(labels).not.toContain('Ads')
   })
 
-  it('points the audit entry at the custom screen and the SEO settings at the global', () => {
-    const seoGroup = NAV_STRUCTURE.find((g) => g.label === 'SEO')
-    const audit = seoGroup?.entities.find((e) => e.slug === 'seo-audit')
-    expect(audit).toEqual({ slug: 'seo-audit', type: 'view', href: '/seo-audit', label: 'SEO audit' })
-    expect(seoGroup?.entities.find((e) => e.slug === 'seo-settings')).toEqual({ slug: 'seo-settings', type: 'globals' })
-    expect(seoGroup?.entities.find((e) => e.slug === 'redirects')).toEqual({ slug: 'redirects', type: 'collections' })
+  it('lists one SEO screen and Monetize inside Content, each once', () => {
+    const content = NAV_STRUCTURE.find((g) => g.label === 'Content')
+    expect(content?.entities.find((e) => e.slug === 'seo')).toEqual({ slug: 'seo', type: 'view', href: '/seo', label: 'SEO' })
+    expect(content?.entities.find((e) => e.slug === 'monetize')).toEqual({ slug: 'monetize', type: 'view', href: '/monetize', label: 'Monetize' })
+    const all = NAV_STRUCTURE.flatMap((g) => g.entities.map((e) => e.slug))
+    for (const slug of ['seo', 'monetize']) expect(all.filter((s) => s === slug)).toHaveLength(1)
+    for (const slug of ['seo-audit', 'google-dashboard', 'seo-settings']) expect(all).not.toContain(slug)
   })
 
-  it('lists each SEO entry once and no longer shows the Marketing and SEO settings card', () => {
-    const allSlugs = NAV_STRUCTURE.flatMap((g) => g.entities.map((e) => e.slug))
-    for (const slug of SEO_SLUGS) {
-      expect(allSlugs.filter((s) => s === slug)).toHaveLength(1)
+  it('keeps redirects and the ad collections in Content, hidden from the sidebar', () => {
+    const content = NAV_STRUCTURE.find((g) => g.label === 'Content')
+    for (const slug of ['redirects', 'ad-units', 'ad-placements']) {
+      expect(content?.entities.find((e) => e.slug === slug)).toMatchObject({ type: 'collections', hidden: true })
     }
-    expect(allSlugs).not.toContain('settings-marketing-seo')
   })
 
-  it('shows the SEO group to an admin with the audit, SEO settings and redirects', () => {
-    const groups = resolveEntityGroups({ ...baseArgs, isAdmin: true, can: () => true })
-    const seo = groups.find((g) => g.label === 'SEO')
-    expect(seo?.entities.map((e) => e.slug)).toEqual(SEO_SLUGS)
-    expect(seo?.entities.find((e) => e.slug === 'seo-audit')?.href).toBe('/admin/seo-audit')
+  it('shows SEO and Monetize to an admin', () => {
+    const content = resolveEntityGroups({ ...baseArgs, isAdmin: true, can: () => true }).find((g) => g.label === 'Content')
+    const slugs = content?.entities.map((e) => e.slug)
+    expect(slugs).toContain('seo')
+    expect(slugs).toContain('monetize')
+    expect(content?.entities.find((e) => e.slug === 'seo')?.href).toBe('/admin/seo')
   })
 
-  it('hides the SEO audit from a user without SEO-editing permission, but keeps the rest', () => {
-    const groups = resolveEntityGroups({ ...baseArgs, isAdmin: false, can: () => false })
-    const seo = groups.find((g) => g.label === 'SEO')
-    expect(seo?.entities.map((e) => e.slug)).not.toContain('seo-audit')
+  it('hides SEO from a user without SEO-editing permission', () => {
+    const content = resolveEntityGroups({ ...baseArgs, isAdmin: false, can: () => false }).find((g) => g.label === 'Content')
+    expect(content?.entities.map((e) => e.slug)).not.toContain('seo')
   })
 
-  it('shows the SEO audit to a user with SEO-editing permission', () => {
-    const groups = resolveEntityGroups({
+  it('shows SEO to a user with SEO-editing permission', () => {
+    const content = resolveEntityGroups({
       ...baseArgs,
       isAdmin: false,
       can: (resource, action) => resource === 'content.editSeo' && action === 'update',
-    })
-    const seo = groups.find((g) => g.label === 'SEO')
-    expect(seo?.entities.map((e) => e.slug)).toContain('seo-audit')
+    }).find((g) => g.label === 'Content')
+    expect(content?.entities.map((e) => e.slug)).toContain('seo')
   })
 })

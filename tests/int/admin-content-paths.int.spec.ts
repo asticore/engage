@@ -14,8 +14,8 @@ describe('collectionGroup', () => {
     expect(collectionGroup('memberships')).toBe('users')
     expect(collectionGroup('courses')).toBe('courses')
     expect(collectionGroup('lessons')).toBe('courses')
-    expect(collectionGroup('ad-units')).toBe('ads')
-    expect(collectionGroup('redirects')).toBe('seo')
+    expect(collectionGroup('ad-units')).toBe('content')
+    expect(collectionGroup('redirects')).toBe('content')
   })
 
   it('falls back to other for collections in no group', () => {
@@ -30,7 +30,7 @@ describe('adminCollectionPath', () => {
     expect(adminCollectionPath('orders')).toBe('/admin/shop/orders')
     expect(adminCollectionPath('users')).toBe('/admin/users/users')
     expect(adminCollectionPath('posts', '/cms')).toBe('/cms/content/posts')
-    expect(collectionRoute('redirects')).toBe('/seo/redirects')
+    expect(collectionRoute('redirects')).toBe('/content/redirects')
   })
 })
 

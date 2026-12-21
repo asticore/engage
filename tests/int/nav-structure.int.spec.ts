@@ -10,8 +10,6 @@ describe('navStructure', () => {
       'Shop',
       'Users',
       'Courses',
-      'Ads',
-      'SEO',
       'Tools',
       'Settings',
     ]
@@ -83,7 +81,8 @@ describe('navStructure', () => {
     const slugs = contentGroup?.entities.map((e) => e.slug) || []
     expect(slugs).not.toContain('header-footer')
     expect(slugs).toContain('templates')
-    expect(slugs).not.toContain('redirects')
+    // Redirects keep their URLs here but are listed in the SEO screen, not the sidebar.
+    expect(contentGroup?.entities.find((e) => e.slug === 'redirects')?.hidden).toBe(true)
   })
 
   it('the standalone results pages are no longer in the nav (their tabs live on the edit pages)', () => {

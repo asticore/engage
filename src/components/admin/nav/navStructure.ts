@@ -66,6 +66,15 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
       { slug: 'data-views', type: 'collections' },
       { slug: 'review-queue', type: 'view', href: '/review-queue', label: 'Review queue' },
       { slug: 'content-calendar', type: 'view', href: '/content-calendar', label: 'Content calendar' },
+      // One Monetize screen with a tab for the overview, units, placements and report. The two collections stay in
+      // this group (hidden) for their URLs and edit pages. Ads settings live in Settings > Content and commerce.
+      { slug: 'monetize', type: 'view', href: '/monetize', label: 'Monetize' },
+      { slug: 'ad-units', type: 'collections', hidden: true },
+      { slug: 'ad-placements', type: 'collections', hidden: true },
+      // One SEO screen with tabs for the audit, Google numbers, redirects and not-found pages. SEO settings are on
+      // Settings > Marketing and messages > SEO. The redirects collection stays here (hidden) for its edit pages.
+      { slug: 'seo', type: 'view', href: '/seo', label: 'SEO' },
+      { slug: 'redirects', type: 'collections', hidden: true },
       { slug: 'media', type: 'collections', section: 'nav.sub.media' },
       { slug: 'media-tags', type: 'view', href: '/media-tags', label: 'Media tags', feature: 'mediatags', section: 'nav.sub.media' },
       { slug: 'asset-manager', type: 'view', href: '/asset-manager', label: 'Asset manager', feature: 'dam', section: 'nav.sub.media' },
@@ -124,25 +133,6 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
       { slug: 'enrolments', type: 'collections' },
       // Shown on each user's page (Users) instead of as a list of its own.
       { slug: 'lesson-progress', type: 'collections', hidden: true },
-    ],
-  },
-  {
-    label: 'Ads',
-    entities: [
-      // One Monetize screen with a tab for the overview, units, placements and report. The two collections stay in
-      // this group (hidden) for their URLs and edit pages. Ads settings live in Settings > Content and commerce.
-      { slug: 'monetize', type: 'view', href: '/monetize', label: 'Monetize' },
-      { slug: 'ad-units', type: 'collections', hidden: true },
-      { slug: 'ad-placements', type: 'collections', hidden: true },
-    ],
-  },
-  {
-    label: 'SEO',
-    entities: [
-      { slug: 'seo-audit', type: 'view', href: '/seo-audit', label: 'SEO audit' },
-      { slug: 'google-dashboard', type: 'view', href: '/google-dashboard', label: 'Google dashboard' },
-      { slug: 'seo-settings', type: 'globals' },
-      { slug: 'redirects', type: 'collections' },
     ],
   },
   {
