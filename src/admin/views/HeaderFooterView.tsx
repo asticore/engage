@@ -6,13 +6,12 @@ import { getAdminContext, hasAdminPanelAccess, getGlobalConfig } from '@/admin/a
 import { sanitizeFieldsForClient } from '@/admin/fields/shared'
 import { EditForm } from './EditForm'
 import { HeaderFooterTabs } from './HeaderFooterTabs'
-import { MenusEditor } from '@/features/siteLists/admin/MenusEditor'
 
 /**
- * The header and footer settings (logo, menu, announcement bar, socials, layout), shown as a tab of the Templates
- * hub (admin/templates?view=chrome). Server component: loads both globals and renders each one's normal edit form
- * (each saves its own global independently) inside a tab shell. The header and footer templates themselves are
- * edited in the hub's list; these globals are the settings the default header and footer and the menu use.
+ * The header and footer settings (logo, main menu, announcement bar, socials, layout) at /admin/header-footer.
+ * Server component: loads both globals and renders each one's normal edit form (each saves its own global
+ * independently) inside a tab shell. Header and footer designs are templates; named menus have their own Menus tab in
+ * the Templates hub.
  */
 export async function HeaderFooterSettings() {
   const context = await getAdminContext()
@@ -37,7 +36,6 @@ export async function HeaderFooterSettings() {
 
   return (
     <HeaderFooterTabs
-      menus={<MenusEditor />}
       footer={
         footerDoc ? (
           <EditForm doc={footerDoc} fields={sanitizeFieldsForClient(footerGlobal.fields)} globalSlug="footer" />
@@ -58,12 +56,9 @@ export async function HeaderFooterSettings() {
   )
 }
 
-/**
- * The old separate screen at /admin/header-footer. Header and footer now live in the Templates hub, under
- * "Header and footer", so this route only redirects there (old bookmarks keep working).
- */
+/** The screen at /admin/header-footer. */
 export async function HeaderFooterView() {
-  redirect(`${adminHref('/templates', await getAdminRoot())}?view=chrome`)
+  return <HeaderFooterSettings />
 }
 
 export default HeaderFooterView

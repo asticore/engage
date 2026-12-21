@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
-type Tab = 'header' | 'footer' | 'menus'
+type Tab = 'header' | 'footer'
 
 /**
  * Tab shell for the combined Header and footer screen. Both panels stay mounted
@@ -14,17 +14,15 @@ type Tab = 'header' | 'footer' | 'menus'
 export const HeaderFooterTabs: React.FC<{
   header: React.ReactNode
   footer: React.ReactNode
-  /** The named-menus editor (admins make menu lists to pick in the Menu element). */
-  menus?: React.ReactNode
   headerLabel?: string
   footerLabel?: string
-}> = ({ header, footer, menus, headerLabel, footerLabel }) => {
+}> = ({ header, footer, headerLabel, footerLabel }) => {
   const t = useAdminT()
   const [active, setActive] = useState<Tab>('header')
 
   useEffect(() => {
     const hash = window.location.hash.slice(1)
-    if (hash !== 'header' && hash !== 'footer' && hash !== 'menus') return
+    if (hash !== 'header' && hash !== 'footer') return
     // Deferred so the effect does not set state synchronously (and SSR markup matches the first render).
     const id = window.setTimeout(() => setActive(hash), 0)
     return () => window.clearTimeout(id)
@@ -38,7 +36,6 @@ export const HeaderFooterTabs: React.FC<{
   const tabs: { key: Tab; label: string }[] = [
     { key: 'header', label: headerLabel ?? t('mn.lit.header') },
     { key: 'footer', label: footerLabel ?? t('mn.lit.footer') },
-    ...(menus ? [{ key: 'menus' as const, label: t('mn.lit.menus') }] : []),
   ]
 
   return (
@@ -70,11 +67,6 @@ export const HeaderFooterTabs: React.FC<{
       <div aria-labelledby="footer-tab" className="header-footer-panel" hidden={active !== 'footer'} id="footer-panel" role="tabpanel">
         {footer}
       </div>
-      {menus ? (
-        <div aria-labelledby="menus-tab" className="header-footer-panel" hidden={active !== 'menus'} id="menus-panel" role="tabpanel">
-          {menus}
-        </div>
-      ) : null}
     </div>
   )
 }

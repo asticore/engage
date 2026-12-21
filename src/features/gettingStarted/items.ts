@@ -26,14 +26,14 @@ export const GETTING_STARTED_ITEMS: GettingStartedItem[] = [
     category: 'Site basics',
     title: 'Header',
     help: 'Customize the navigation header in Header/Footer settings.',
-    href: '/templates?view=chrome',
+    href: '/header-footer',
   },
   {
     id: 'footer',
     category: 'Site basics',
     title: 'Footer',
     help: 'Set up links and content in the footer in Header/Footer settings.',
-    href: '/templates?view=chrome',
+    href: '/header-footer',
   },
   {
     id: 'social-links',

@@ -12,6 +12,7 @@ import { orderBlogPosts } from '@/features/editScreens/blogOrder'
 import { getEngine } from '@/lib/engine'
 
 import { flag, linkHref, mediaOf, num, pick, str } from './elementUtil'
+import { Icon } from './icons'
 import { LoopElement } from './Wave50Server'
 import { WAVE63_COMPONENTS } from './Wave63Server'
 import { LoopGridElement } from './LoopGridServer'
@@ -140,9 +141,12 @@ type LinkRow = {
   page?: unknown
   customUrl?: string | null
   openInNewTab?: boolean | null
+  /** Named menus only: a jump point (no #) and an icon name. */
+  anchor?: string | null
+  icon?: string | null
   children?: LinkRow[] | null
 }
-type NavItem = { href: string | null; label: string; newTab: boolean; children: NavItem[] }
+type NavItem = { href: string | null; label: string; newTab: boolean; icon?: string; children: NavItem[] }
 type ResolvedRow = { page: { id?: unknown; isHomepage?: boolean | null }; path: string[] }
 
 /**
@@ -171,6 +175,15 @@ export async function readMenu(menuId = ''): Promise<NavItem[]> {
     const pathById = new Map(pages.map((entry) => [String(entry.page.id), entry]))
 
     const hrefOf = (row: LinkRow): string | null => {
+      if (row.linkType === 'anchor') {
+        const id = str(row.anchor).replace(/^#/, '')
+        if (!/^[A-Za-z][A-Za-z0-9_-]{0,59}$/.test(id)) return null
+        const pageId = row.page && typeof row.page === 'object' ? (row.page as { id?: unknown }).id : row.page
+        if (!pageId) return `#${id}`
+        const entry = pathById.get(String(pageId))
+        if (!entry) return null
+        return `${entry.page.isHomepage ? '/' : `/${entry.path.join('/')}`}#${id}`
+      }
       if (row.linkType === 'page') {
         const id = row.page && typeof row.page === 'object' ? (row.page as { id?: unknown }).id : row.page
         if (!id) return null
@@ -190,11 +203,11 @@ export async function readMenu(menuId = ''): Promise<NavItem[]> {
         const children = depth > 0 ? build(row.children, depth - 1) : []
         // A parent with no link of its own still shows, as long as it has items to open.
         if (href === null && children.length === 0) return []
-        return [{ href, label, newTab: flag(row.openInNewTab, false), children }]
+        return [{ href, label, newTab: flag(row.openInNewTab, false), ...(row.icon && /^[a-z0-9-]{1,30}$/.test(row.icon) ? { icon: row.icon } : {}), children }]
       })
 
     if (menuId) {
-      // A named menu made under Header and footer > Menus. An id that no longer exists shows the main menu.
+      // A named menu made under Templates > Menus. An id that no longer exists shows the main menu.
       const named = (await loadMenus()).find((menu) => menu.id === menuId)
       if (named) return build(named.items as unknown as LinkRow[], 1)
     }
@@ -207,10 +220,14 @@ export async function readMenu(menuId = ''): Promise<NavItem[]> {
 const NavAnchor: React.FC<{ item: NavItem; className: string }> = ({ item, className }) =>
   item.href ? (
     <a className={className} href={item.href} {...(item.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      {item.icon ? <Icon name={item.icon} size={16} className="be-el-nav__icon" /> : null}
       {item.label}
     </a>
   ) : (
-    <span className={className}>{item.label}</span>
+    <span className={className}>
+      {item.icon ? <Icon name={item.icon} size={16} className="be-el-nav__icon" /> : null}
+      {item.label}
+    </span>
   )
 
 /**

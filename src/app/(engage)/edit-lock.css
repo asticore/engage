@@ -180,14 +180,37 @@
 
 /* Menus tab (Header and footer) and the logos panel (Theme styles). */
 .menus-editor, .logos-panel { display: grid; gap: 0.75rem; max-width: 960px; }
-.menus-editor__tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.menus-editor__tabs button.is-active { border-color: #22c55e; font-weight: 700; }
-.menus-editor__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-.menus-editor__row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
-.menus-editor__row input:not([type='checkbox']) { min-width: 160px; }
+.menus-editor__bar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; padding: 0.75rem; border: 1px solid var(--theme-elevation-150, #e2e8f0); border-radius: 8px; }
+.menus-editor__bar label, .menus-editor__fields label, .menus-editor__name { display: grid; gap: 0.25rem; font-size: 13px; }
+.menus-editor__or { align-self: center; color: #64748b; }
+.menus-editor__help { margin: 0; font-size: 13px; color: #64748b; }
+.menus-editor__cols { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 1rem; align-items: start; }
+@media (max-width: 760px) { .menus-editor__cols { grid-template-columns: 1fr; } }
+.menus-editor__add, .menus-editor__structure { border: 1px solid var(--theme-elevation-150, #e2e8f0); border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.6rem; }
+.menus-editor__add h3, .menus-editor__structure h3 { margin: 0; font-size: 14px; }
+.menus-editor__add details { display: grid; gap: 0.4rem; border-top: 1px solid var(--theme-elevation-100, #eef2f7); padding-top: 0.5rem; }
+.menus-editor__add details[open] > summary { margin-bottom: 0.4rem; }
+.menus-editor__add summary { cursor: pointer; font-weight: 600; }
+.menus-editor__add input:not([type='checkbox']), .menus-editor__add select { width: 100%; box-sizing: border-box; margin-bottom: 0.4rem; }
+.menus-editor__pagelist { max-height: 220px; overflow: auto; display: grid; gap: 0.25rem; margin-bottom: 0.4rem; }
+.menus-editor__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.menus-editor__item--sub { margin-left: 28px; }
+.menus-editor__item > .menus-editor__list { margin-top: 0.4rem; }
+.menus-editor__card { border: 1px solid var(--theme-elevation-200, #cbd5e1); border-radius: 6px; background: var(--theme-elevation-0, #fff); }
+.menus-editor__cardhead { display: flex; gap: 0.5rem; align-items: center; width: 100%; text-align: left; background: none; border: 0; padding: 0.5rem 0.65rem; cursor: pointer; font: inherit; color: inherit; }
+.menus-editor__cardhead .menus-editor__kind { margin-left: auto; font-size: 12px; color: #64748b; }
+.menus-editor__fields { display: grid; gap: 0.6rem; padding: 0.65rem; border-top: 1px solid var(--theme-elevation-100, #eef2f7); }
+.menus-editor__fields input:not([type='checkbox']), .menus-editor__fields select { width: 100%; box-sizing: border-box; }
 .menus-editor__check { display: inline-flex; gap: 0.25rem; align-items: center; font-size: 13px; }
-.menus-editor__actions, .menus-editor__save { display: flex; gap: 0.5rem; align-items: center; }
-.menus-editor__name { display: grid; gap: 0.25rem; max-width: 320px; }
+.menus-editor__iconhead { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.menus-editor__iconhead input { max-width: 200px; }
+.menus-editor__icongrid { display: flex; flex-wrap: wrap; gap: 4px; max-height: 120px; overflow: auto; margin-top: 0.4rem; }
+.menus-editor__icongrid button { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 6px; background: none; cursor: pointer; color: inherit; }
+.menus-editor__icongrid button:hover { border-color: #3b82f6; }
+.menus-editor__icongrid button.is-active { border-color: #22c55e; background: color-mix(in srgb, #22c55e 14%, transparent); }
+.menus-editor__rowactions, .menus-editor__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.menus-editor__remove { color: #dc2626; }
+.menus-editor__name { max-width: 320px; }
 .logos-panel__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .logos-panel__row { display: flex; gap: 0.6rem; align-items: center; }
 .logos-panel__row img { height: 40px; width: auto; max-width: 140px; object-fit: contain; border: 1px solid var(--theme-elevation-200, #d1d5db); border-radius: 4px; background: #fff; padding: 2px; }
