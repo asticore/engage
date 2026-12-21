@@ -5434,7 +5434,7 @@ const id: UiDictionary = {
   "ve.lit.sm_fill_leftover": "Isi ruang sisa",
   "ve.lit.sm_custom_size": "Ukuran kustom",
   "ve.lit.sm_stretch_help": "Memungkinkan kolom ini mengambil ruang sisa di barisnya.",
-  "ve.lit.sm_align_column_help": "Posisi kolom saat barisnya memiliki ruang lebih — atau, di bagian bertumpuk, kiri, tengah, atau kanan.",
+  "ve.lit.sm_align_column_help": "Posisi kolom saat barisnya memiliki ruang lebih, atau, di bagian bertumpuk, kiri, tengah, atau kanan.",
   "ve.lit.sm_start_top_left": "Awal (atas atau kiri)",
   "ve.lit.sm_centre": "Tengah",
   "ve.lit.sm_end_bottom_right": "Akhir (bawah atau kanan)",

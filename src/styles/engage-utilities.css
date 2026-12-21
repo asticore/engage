@@ -197,12 +197,14 @@
   .opacity-65{opacity:0.65}
   .opacity-70{opacity:0.7}
   .opacity-85{opacity:0.85}
+  .order-confirmation{order:confirmation}
   .order-placed{order:placed}
   .order-refunds{order:refunds}
   .order-refunds__actions{order:refunds__actions}
   .order-refunds__options{order:refunds__options}
   .order-refunds__table{order:refunds__table}
   .order-refunds__total{order:refunds__total}
+  .order-shipped{order:shipped}
   .p-\[10px\]{padding:10px}
   .p-\[12px\]{padding:12px}
   .p-\[14px\]{padding:14px}
