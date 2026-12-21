@@ -1,3 +1,5 @@
+import { customWritingBlock } from '@/features/ai/writing/rules'
+import { readBrandProfile } from '@/features/ai/writing/settings'
 import { NextResponse } from 'next/server'
 
 import { getAdminContext, type AdminContext } from '@/admin/auth'
@@ -206,7 +208,7 @@ export async function POST(request: Request): Promise<Response> {
       return out({ ok: true, explanation, model, usage: await usageNow(), usageEstimated: estimated })
     }
 
-    const system = buildSystemPrompt(guide)
+    const system = [buildSystemPrompt(guide), customWritingBlock(await readBrandProfile(guide))].filter(Boolean).join('\n')
     const messages: AiChatMessage[] = firstMessages(req, 'build')
     let reply = await ask({ ...common, system, messages }, emit)
     let result = validateBuilderOutput(reply, { mode: req.mode })

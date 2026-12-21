@@ -45,6 +45,7 @@ const VisualEditorView = lazyView(() => import('@/admin/ui/NoSsrVisualEditor').t
 const RolesView = lazyView(() => import('@/admin/views/RolesView').then((mod) => mod.RolesView))
 const SettingsTransferView = lazyView(() => import('@/admin/views/SettingsTransferView').then((mod) => mod.SettingsTransferView))
 const InterfaceLanguagesView = lazyView(() => import('@/admin/views/InterfaceLanguagesView').then((mod) => mod.InterfaceLanguagesView))
+const AiWritingView = lazyView(() => import('@/admin/views/AiWritingView').then((mod) => mod.AiWritingView))
 const FindReplaceView = lazyView(() => import('@/admin/views/FindReplaceView').then((mod) => mod.FindReplaceView))
 const SeoAuditView = lazyView(() => import('@/admin/views/SeoAuditView').then((mod) => mod.SeoAuditView))
 const ImportContentView = lazyView(() => import('@/admin/views/ImportContentView').then((mod) => mod.ImportContentView))
@@ -333,6 +334,15 @@ export const CUSTOM_ADMIN_VIEWS = [
     meta: {
       title: 'Export and import',
       description: 'Export settings, content and users, or import them from another site.',
+    },
+  },
+  {
+    key: 'aiWriting',
+    Component: AiWritingView,
+    path: '/ai-writing',
+    meta: {
+      title: 'AI writing rules',
+      description: 'Words to avoid, house rules and real copy samples that every AI writing task follows.',
     },
   },
   {
