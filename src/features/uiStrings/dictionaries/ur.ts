@@ -1998,6 +1998,7 @@ const ur: UiDictionary = {
   'media.tagsNone': 'ابھی کوئی ٹیگ نہیں۔ میڈیا ٹیگز صفحے پر ٹیگ بنائیں۔',
   'media.title': 'میڈیا',
   'mn.lit.footer': 'فوٹر',
+  'mn.lit.menus': 'مینیو',
   'mn.lit.header': 'ہیڈر',
   'mn.lit.header_and_footer': 'ہیڈر اور فوٹر',
   'mn.lit.no_access_footer': 'آپ کو فوٹر تک رسائی حاصل نہیں ہے۔',

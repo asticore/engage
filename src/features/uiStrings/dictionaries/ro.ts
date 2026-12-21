@@ -1998,6 +1998,7 @@ const ro: UiDictionary = {
   'media.tagsNone': 'Încă nu există etichete. Creează etichete pe pagina Etichete media.',
   'media.title': 'Media',
   'mn.lit.footer': 'Subsol',
+  'mn.lit.menus': 'Meniuri',
   'mn.lit.header': 'Antet',
   'mn.lit.header_and_footer': 'Antet și subsol',
   'mn.lit.no_access_footer': 'Nu ai acces la subsol.',

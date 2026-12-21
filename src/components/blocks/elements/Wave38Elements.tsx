@@ -1,4 +1,5 @@
 import { blogPath, shopPath } from '@/features/seo/permalinks'
+import { loadLogos, loadMenus } from '@/features/siteLists/store'
 import { readBlogBase, readShopBase } from '@/features/seo/permalinkStore'
 import { requestDomain } from '@/features/domains/request'
 import { domainTagline } from '@/features/domains/brand'
@@ -91,6 +92,9 @@ async function readSite(): Promise<SiteRead> {
 export const SiteLogoElement: React.FC<P> = async (p) => {
   const width = Math.round(num(p.width, 160, 40, 400))
   const site = await readSite()
+  // One of the extra logos from the theme builder, when the element picks one that still exists.
+  const picked = str(p.logoId) ? (await loadLogos()).find((logo) => logo.id === str(p.logoId)) : undefined
+  if (picked) site.logo = { url: picked.url, width: picked.width ?? 0, height: picked.height ?? 0 }
   if (!site.logo && !site.siteName) return null
   const alt = str(p.alt).trim() || site.siteName
   const inner = site.logo ? (
@@ -146,7 +150,7 @@ type ResolvedRow = { page: { id?: unknown; isHomepage?: boolean | null }; path: 
  * their path, links to features that are switched off are dropped, and dropdowns go two levels deep. Empty when
  * unreadable.
  */
-async function readMenu(): Promise<NavItem[]> {
+export async function readMenu(menuId = ''): Promise<NavItem[]> {
   try {
     const engine = await getEngine()
     const [header, settings, pages] = (await Promise.all([
@@ -189,6 +193,11 @@ async function readMenu(): Promise<NavItem[]> {
         return [{ href, label, newTab: flag(row.openInNewTab, false), children }]
       })
 
+    if (menuId) {
+      // A named menu made under Header and footer > Menus. An id that no longer exists shows the main menu.
+      const named = (await loadMenus()).find((menu) => menu.id === menuId)
+      if (named) return build(named.items as unknown as LinkRow[], 1)
+    }
     return build(header?.menu, 1)
   } catch {
     return []
@@ -219,7 +228,7 @@ const NavAnchor: React.FC<{ item: NavItem; className: string }> = ({ item, class
  * - onePage: enables smooth scrolling for #anchor links on pages that contain this menu (see navMenu.css).
  */
 export const NavMenuElement: React.FC<P> = async (p) => {
-  const items = await readMenu()
+  const items = await readMenu(str(p.menuId))
   if (items.length === 0) return null
   const vertical = pick(p.layout, ['horizontal', 'vertical'] as const, 'horizontal') === 'vertical'
   const label = str(p.label).trim() || 'Main menu'

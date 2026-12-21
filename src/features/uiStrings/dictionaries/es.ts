@@ -2632,6 +2632,7 @@ const es: UiDictionary = {
   'mn.lit.header_and_footer': 'Encabezado y pie de página',
   'mn.lit.header': 'Encabezado',
   'mn.lit.footer': 'Pie de página',
+  'mn.lit.menus': 'Menús',
   'mn.lit.no_access_header_footer': 'No tienes acceso a la configuración de encabezado y pie de página.',
   'mn.lit.no_access_header': 'No tienes acceso al encabezado.',
   'mn.lit.no_access_footer': 'No tienes acceso al pie de página.',

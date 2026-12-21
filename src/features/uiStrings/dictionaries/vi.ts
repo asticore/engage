@@ -1998,6 +1998,7 @@ const vi: UiDictionary = {
   'media.tagsNone': 'Chưa có thẻ nào. Tạo thẻ ở trang Thẻ phương tiện.',
   'media.title': 'Phương tiện',
   'mn.lit.footer': 'Chân trang',
+  'mn.lit.menus': 'Menu',
   'mn.lit.header': 'Đầu trang',
   'mn.lit.header_and_footer': 'Đầu trang và chân trang',
   'mn.lit.no_access_footer': 'Bạn không có quyền truy cập chân trang.',

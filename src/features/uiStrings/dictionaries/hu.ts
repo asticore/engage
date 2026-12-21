@@ -1998,6 +1998,7 @@ const hu: UiDictionary = {
   'media.tagsNone': 'Még nincsenek címkék. Hozzon létre címkéket a Média-címkék oldalon.',
   'media.title': 'Média',
   'mn.lit.footer': 'Lábléc',
+  'mn.lit.menus': 'Menük',
   'mn.lit.header': 'Fejléc',
   'mn.lit.header_and_footer': 'Fejléc és lábléc',
   'mn.lit.no_access_footer': 'Nincs hozzáférése a lábléchez.',

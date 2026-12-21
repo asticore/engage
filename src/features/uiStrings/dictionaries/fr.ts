@@ -2632,6 +2632,7 @@ const fr: UiDictionary = {
   'mn.lit.header_and_footer': 'En-tête et pied de page',
   'mn.lit.header': 'En-tête',
   'mn.lit.footer': 'Pied de page',
+  'mn.lit.menus': 'Menus',
   'mn.lit.no_access_header_footer': 'Vous n’avez pas accès aux réglages de l’en-tête et du pied de page.',
   'mn.lit.no_access_header': 'Vous n’avez pas accès à l’en-tête.',
   'mn.lit.no_access_footer': 'Vous n’avez pas accès au pied de page.',

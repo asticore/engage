@@ -2632,6 +2632,7 @@ const ja: UiDictionary = {
   'mn.lit.header_and_footer': 'ヘッダーとフッター',
   'mn.lit.header': 'ヘッダー',
   'mn.lit.footer': 'フッター',
+  'mn.lit.menus': 'メニュー',
   'mn.lit.no_access_header_footer': 'ヘッダーとフッターの設定へのアクセス権がありません。',
   'mn.lit.no_access_header': 'ヘッダーへのアクセス権がありません。',
   'mn.lit.no_access_footer': 'フッターへのアクセス権がありません。',

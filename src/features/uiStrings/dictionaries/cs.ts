@@ -1998,6 +1998,7 @@ const cs: UiDictionary = {
   'media.tagsNone': 'Zatím žádné štítky. Vytvořte je na stránce Štítky médií.',
   'media.title': 'Média',
   'mn.lit.footer': 'Zápatí',
+  'mn.lit.menus': 'Menu',
   'mn.lit.header': 'Záhlaví',
   'mn.lit.header_and_footer': 'Záhlaví a zápatí',
   'mn.lit.no_access_footer': 'Nemáte přístup k zápatí.',

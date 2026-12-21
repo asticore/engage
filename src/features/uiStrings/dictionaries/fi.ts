@@ -1998,6 +1998,7 @@ const fi: UiDictionary = {
   'media.tagsNone': 'Tunnisteita ei ole vielä. Luo tunnisteita Media-tunnisteet-sivulla.',
   'media.title': 'Media',
   'mn.lit.footer': 'Alatunniste',
+  'mn.lit.menus': 'Valikot',
   'mn.lit.header': 'Ylätunniste',
   'mn.lit.header_and_footer': 'Ylätunniste ja alatunniste',
   'mn.lit.no_access_footer': 'Sinulla ei ole pääsyä alatunnisteeseen.',

@@ -1998,6 +1998,7 @@ const ms: UiDictionary = {
   'media.tagsNone': 'Belum ada tag. Cipta tag pada halaman tag Media.',
   'media.title': 'Media',
   'mn.lit.footer': 'Pengaki',
+  'mn.lit.menus': 'Menu',
   'mn.lit.header': 'Pengepala',
   'mn.lit.header_and_footer': 'Pengepala dan pengaki',
   'mn.lit.no_access_footer': 'Anda tidak mempunyai akses kepada pengaki.',

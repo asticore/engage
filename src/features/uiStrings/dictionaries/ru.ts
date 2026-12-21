@@ -2632,6 +2632,7 @@ const ru: UiDictionary = {
   'mn.lit.header_and_footer': 'Шапка и подвал',
   'mn.lit.header': 'Шапка',
   'mn.lit.footer': 'Подвал',
+  'mn.lit.menus': 'Меню',
   'mn.lit.no_access_header_footer': 'У вас нет доступа к настройкам шапки и подвала.',
   'mn.lit.no_access_header': 'У вас нет доступа к шапке.',
   'mn.lit.no_access_footer': 'У вас нет доступа к подвалу.',

@@ -1998,6 +1998,7 @@ const fa: UiDictionary = {
   'media.tagsNone': 'هنوز برچسبی وجود ندارد. برچسب‌ها را در صفحه برچسب‌های رسانه بسازید.',
   'media.title': 'رسانه',
   'mn.lit.footer': 'پاصفحه',
+  'mn.lit.menus': 'منوها',
   'mn.lit.header': 'سرصفحه',
   'mn.lit.header_and_footer': 'سرصفحه و پاصفحه',
   'mn.lit.no_access_footer': 'شما به پاصفحه دسترسی ندارید.',

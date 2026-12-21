@@ -6,6 +6,7 @@ import { getAdminContext, hasAdminPanelAccess, getGlobalConfig } from '@/admin/a
 import { sanitizeFieldsForClient } from '@/admin/fields/shared'
 import { EditForm } from './EditForm'
 import { HeaderFooterTabs } from './HeaderFooterTabs'
+import { MenusEditor } from '@/features/siteLists/admin/MenusEditor'
 
 /**
  * The header and footer settings (logo, menu, announcement bar, socials, layout), shown as a tab of the Templates
@@ -36,6 +37,7 @@ export async function HeaderFooterSettings() {
 
   return (
     <HeaderFooterTabs
+      menus={<MenusEditor />}
       footer={
         footerDoc ? (
           <EditForm doc={footerDoc} fields={sanitizeFieldsForClient(footerGlobal.fields)} globalSlug="footer" />

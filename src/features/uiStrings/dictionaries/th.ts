@@ -1998,6 +1998,7 @@ const th: UiDictionary = {
   'media.tagsNone': 'ยังไม่มีแท็ก สร้างแท็กได้ที่หน้าแท็กสื่อ',
   'media.title': 'สื่อ',
   'mn.lit.footer': 'ส่วนท้าย',
+  'mn.lit.menus': 'เมนู',
   'mn.lit.header': 'ส่วนหัว',
   'mn.lit.header_and_footer': 'ส่วนหัวและส่วนท้าย',
   'mn.lit.no_access_footer': 'คุณไม่มีสิทธิ์เข้าถึงส่วนท้าย',

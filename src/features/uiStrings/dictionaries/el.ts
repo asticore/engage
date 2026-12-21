@@ -1998,6 +1998,7 @@ const el: UiDictionary = {
   'media.tagsNone': 'Δεν υπάρχουν ακόμη ετικέτες. Δημιουργήστε ετικέτες στη σελίδα Ετικέτες πολυμέσων.',
   'media.title': 'Πολυμέσα',
   'mn.lit.footer': 'Υποσέλιδο',
+  'mn.lit.menus': 'Μενού',
   'mn.lit.header': 'Κεφαλίδα',
   'mn.lit.header_and_footer': 'Κεφαλίδα και υποσέλιδο',
   'mn.lit.no_access_footer': 'Δεν έχετε πρόσβαση στο υποσέλιδο.',

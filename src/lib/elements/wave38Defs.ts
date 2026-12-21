@@ -40,10 +40,11 @@ export const WAVE38_ELEMENTS: ElementDef[] = [
     type: 'site-logo', label: 'Site logo', icon: String.fromCodePoint(0x25c9), category: 'siteMeta',
     description: 'The logo from Settings > General, linked to the home page. Shows the site name instead when no logo is set.',
     fields: [
+      { name: 'logoId', label: 'Logo', type: 'select', optionsUrl: '/api/site-logos?options=1', options: [], helpText: 'Add more logos under Theme styles > Logos.' },
       slider('width', 'Width (px)', 40, 400),
       text('alt', 'Alt text', { helpText: 'Leave empty to use the site name.' }),
     ],
-    defaultProps: () => ({ width: 160, alt: '' }),
+    defaultProps: () => ({ logoId: '', width: 160, alt: '' }),
   },
   {
     type: 'site-title', label: 'Site title', icon: String.fromCodePoint(0x2261), category: 'siteMeta',
@@ -58,6 +59,7 @@ export const WAVE38_ELEMENTS: ElementDef[] = [
     type: 'nav-menu', label: 'Menu', icon: String.fromCodePoint(0x25be), category: 'siteMeta',
     description: 'The main menu from Header, with its dropdown items. Dropdowns open on hover or keyboard focus.',
     fields: [
+      { name: 'menuId', label: 'Menu', type: 'select', optionsUrl: '/api/site-menus?options=1', options: [], helpText: 'Make more menus under Header and footer > Menus.' },
       select('layout', 'Layout', [{ label: 'Horizontal', value: 'horizontal' }, { label: 'Vertical', value: 'vertical' }]),
       text('label', 'Accessible name', { helpText: 'Read out by screen readers, for example "Main menu".' }),
       select('mobileBreakpoint', 'Collapse to a menu button below', [
@@ -77,6 +79,7 @@ export const WAVE38_ELEMENTS: ElementDef[] = [
       check('onePage', 'One-page mode (smooth scroll to #anchor links)'),
     ],
     defaultProps: () => ({
+      menuId: '',
       layout: 'horizontal',
       label: 'Main menu',
       mobileBreakpoint: 'never',

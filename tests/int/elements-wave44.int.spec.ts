@@ -193,7 +193,7 @@ describe('page effects: all on, escaping and source hygiene', () => {
   it('shows a canvas placeholder for the element', () => {
     const src = fs.readFileSync(CANVAS, 'utf8')
     expect(src).toContain("elementType === 'page-effects'")
-    expect(src).toContain('Page effects (live page only)')
+    expect(src).toContain('ve.lit.sm_page_effects_title')
   })
 
   it('keeps the new source files ASCII only', () => {
