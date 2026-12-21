@@ -29,6 +29,17 @@ const TAG_ONLY = /^\{\{\s*\w+\s*\}\}$/
 
 export type CleanedHtml = { html: string; removed: string[] }
 
+/** Undoes the HTML escapes in an attribute value, so escaping it again on output does not double them (&amp;amp;). */
+const decodeEntities = (value: string): string =>
+  value
+    .replace(/&#x([0-9a-f]{1,6});/gi, (_m, h: string) => String.fromCodePoint(Math.min(parseInt(h, 16), 0x10ffff)))
+    .replace(/&#(\d{1,7});/g, (_m, d: string) => String.fromCodePoint(Math.min(Number(d), 0x10ffff)))
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+
 const cleanStyle = (value: string, note: (s: string) => void): string => {
   const out: string[] = []
   for (const part of value.split(';')) {
@@ -58,7 +69,7 @@ const cleanAttrs = (tag: string, raw: string, note: (s: string) => void): string
   const out: string[] = []
   for (const match of raw.matchAll(ATTR_RE)) {
     const name = (match[1] ?? '').toLowerCase()
-    const value = (match[2] ?? match[3] ?? match[4] ?? '').trim()
+    const value = decodeEntities((match[2] ?? match[3] ?? match[4] ?? '').trim())
     if (!name) continue
     if (name.startsWith('on')) {
       note('Event handlers such as onclick are removed. Mail apps never run scripts.')
@@ -101,6 +112,8 @@ export function sanitizeEmailHtml(input: string): CleanedHtml {
   const removed = new Set<string>()
   const note = (s: string) => removed.add(s)
   let html = input.replace(/\r\n?/g, '\n').slice(0, 20_000)
+  // Doctype, CDATA and XML declarations would show as text.
+  html = html.replace(/<![^>]*>|<\?[^>]*>/g, (m) => (m.startsWith('<!--') ? m : ''))
   // Whole elements that are never allowed, with what is inside them.
   for (const tag of DROP_WITH_CONTENT) {
     const re = new RegExp(`<${tag}\\b[\\s\\S]*?(?:</${tag}\\s*>|$)`, 'gi')

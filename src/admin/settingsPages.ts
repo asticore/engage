@@ -158,7 +158,6 @@ const LINKS: Record<string, LinkSection> = {
   "Legacy blocks": { kind: 'link', label: 'Legacy blocks', href: '/legacy-blocks', description: 'Count the first-generation blocks still on pages and convert them to editable sections, with a backup and undo.', type: 'view', embed: true },
   "Single sign-on": { kind: 'link', label: 'Single sign-on', href: '/sso', description: 'Let an organisation sign in with its own OpenID Connect provider, with verified email domains and an option to require it. Switch the feature on in Site Settings.', type: 'view', embed: true },
   "AI agent access": { kind: 'link', label: 'AI agent access', href: '/agent-access', description: 'Scoped, capped, revocable tokens for connected AI tools, with a log of everything they do. Switch the feature on in Site Settings.', type: 'view', embed: true },
-  "Bulk members": { kind: 'link', label: 'Bulk members', href: '/member-bulk', description: 'Filter and sort memberships, move many to a tier or status at once, or upload a CSV of members with a plan shown first. Switch the feature on in Site Settings.', type: 'view', embed: true },
   "Past due members": { kind: 'link', label: 'Past due members', href: '/past-due-members', description: 'Members whose renewal payment failed, with retry now and end now. Retry days and grace period are in Members settings. Switch the feature on in Site Settings.', type: 'view', embed: true },
   "Unused tables": { kind: 'link', label: 'Unused tables', href: '/unused-tables', description: 'Super admin: tables of sections that are switched off, with row counts and size. Export, then delete one at a time.', type: 'view', embed: true },
   "Reference sources": { kind: 'link', label: 'Reference sources', href: '/references', description: 'Shine and Spark: pinned versions and whether a newer one exists.', type: 'view', embed: true },
@@ -301,8 +300,8 @@ export const SETTINGS_PAGES: SettingsPage[] = [
       {
         key: 'members',
         label: "Members",
-        description: "Membership options, bulk changes and failed renewals.",
-        sections: [g('member-settings'), l("Bulk members"), l("Past due members")],
+        description: "Membership options and failed renewals. Add and change members in bulk on the Users page.",
+        sections: [g('member-settings'), l("Past due members")],
       },
     ],
   },

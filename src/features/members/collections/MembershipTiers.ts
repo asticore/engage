@@ -24,7 +24,7 @@ export const MembershipTiers: CollectionConfig = {
   labels: { singular: 'Membership tier', plural: 'Membership tiers' },
   admin: {
     useAsTitle: 'name',
-    group: 'Members',
+    group: 'Users',
     defaultColumns: ['name', 'rank', 'price', 'interval', 'active'],
     description: 'The levels people can join at, what each costs, and what each unlocks.',
   },

@@ -16,7 +16,7 @@ import { isDefaultAdminEmail, DEFAULT_ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD } from
 import { getSecuritySettings } from '@/features/security/settings'
 import { assertTwoFactorSatisfied } from '@/features/security/twoFactor'
 
-const PROFILE = '/other/users/'
+const PROFILE = '/users/users/'
 const TWO_FACTOR = '/security/two-factor'
 
 // Leaves the start login as it found it, for other specs sharing the database.

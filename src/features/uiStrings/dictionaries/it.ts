@@ -5544,7 +5544,7 @@ const it: UiDictionary = {
   "ve.lit.sm_fill_leftover": "Riempi lo spazio rimanente",
   "ve.lit.sm_custom_size": "Dimensione personalizzata",
   "ve.lit.sm_stretch_help": "Permette a questa colonna di occupare lo spazio rimasto nella sua riga.",
-  "ve.lit.sm_align_column_help": "Dove si trova la colonna quando la riga ha spazio libero — oppure, in una sezione impilata, a sinistra, al centro o a destra.",
+  "ve.lit.sm_align_column_help": "Dove si trova la colonna quando la riga ha spazio libero, oppure, in una sezione impilata, a sinistra, al centro o a destra.",
   "ve.lit.sm_start_top_left": "Inizio (in alto o a sinistra)",
   "ve.lit.sm_centre": "Centro",
   "ve.lit.sm_end_bottom_right": "Fine (in basso o a destra)",
