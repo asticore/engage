@@ -42,3 +42,28 @@ describe('extra logos', () => {
     expect(safeUrl('#top')).toBe('#top')
   })
 })
+
+describe('anchor links and icons', () => {
+  it('keeps a valid anchor (with or without a page) and drops a bad one', () => {
+    const [menu] = sanitizeMenus({
+      menus: [
+        {
+          name: 'A',
+          items: [
+            { label: 'Pricing', linkType: 'anchor', anchor: '#pricing' },
+            { label: 'Team', linkType: 'anchor', anchor: 'team', page: 4 },
+            { label: 'Bad', linkType: 'anchor', anchor: 'x y"><script>' },
+          ],
+        },
+      ],
+    })
+    expect(menu.items[0]).toMatchObject({ linkType: 'anchor', anchor: 'pricing' })
+    expect(menu.items[1]).toMatchObject({ linkType: 'anchor', anchor: 'team', page: 4 })
+    expect(menu.items[2].linkType).toBe('custom')
+  })
+  it('keeps only a plain icon name', () => {
+    const [menu] = sanitizeMenus({ menus: [{ name: 'I', items: [{ label: 'Home', linkType: 'custom', customUrl: '/', icon: 'home' }, { label: 'Evil', linkType: 'custom', customUrl: '/', icon: '"><img>' }] }] })
+    expect(menu.items[0].icon).toBe('home')
+    expect(menu.items[1].icon).toBeUndefined()
+  })
+})

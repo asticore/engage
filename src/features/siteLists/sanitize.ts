@@ -5,10 +5,14 @@
 
 export type MenuRow = {
   label: string
-  linkType: 'page' | 'custom'
-  /** Page id when linkType is "page". */
+  linkType: 'page' | 'custom' | 'anchor'
+  /** Page id when linkType is "page" (and optionally "anchor": a jump point on that page). */
   page?: number
   customUrl?: string
+  /** Anchor id (no #) when linkType is "anchor". */
+  anchor?: string
+  /** Name of a built-in icon shown before the link text. */
+  icon?: string
   openInNewTab?: boolean
   children?: MenuRow[]
 }
@@ -40,8 +44,18 @@ function cleanRows(raw: unknown, depth: number): MenuRow[] {
     const label = text(item.label, 80)
     if (!label) continue
     const page = Number(item.page)
-    const linkType = item.linkType === 'page' && Number.isInteger(page) && page > 0 ? 'page' : 'custom'
-    const row: MenuRow = { label, linkType, ...(linkType === 'page' ? { page } : { customUrl: safeUrl(item.customUrl) }), ...(item.openInNewTab === true ? { openInNewTab: true } : {}) }
+    const hasPage = Number.isInteger(page) && page > 0
+    const anchor = text(item.anchor, 60).replace(/^#/, '')
+    const anchorOk = /^[A-Za-z][A-Za-z0-9_-]{0,59}$/.test(anchor)
+    const linkType: MenuRow['linkType'] = item.linkType === 'anchor' && anchorOk ? 'anchor' : item.linkType === 'page' && hasPage ? 'page' : 'custom'
+    const icon = typeof item.icon === 'string' && /^[a-z0-9-]{1,30}$/.test(item.icon) ? item.icon : ''
+    const row: MenuRow = {
+      label,
+      linkType,
+      ...(linkType === 'page' ? { page } : linkType === 'anchor' ? { anchor, ...(hasPage ? { page } : {}) } : { customUrl: safeUrl(item.customUrl) }),
+      ...(icon ? { icon } : {}),
+      ...(item.openInNewTab === true ? { openInNewTab: true } : {}),
+    }
     if (depth > 0) {
       const children = cleanRows(item.children, depth - 1)
       if (children.length > 0) row.children = children

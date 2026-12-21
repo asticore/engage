@@ -17,7 +17,7 @@ export const TemplatesHubTabs: React.FC<{ templatesHref: string; active: 'templa
     <nav aria-label={t('templateLibraries.title')} style={{ display: 'flex', gap: 6, margin: '0 0 12px', flexWrap: 'wrap' }}>
       {tab('templates', t('templateLibraries.tabTemplates'), templatesHref)}
       {tab('library', t('templateLibraries.tabLibrary'), `${templatesHref}?view=library`)}
-      {tab('chrome', t('siteTemplates.tabChrome'), `${templatesHref}?view=chrome`)}
+      {tab('chrome', t('mn.lit.menus'), `${templatesHref}?view=chrome`)}
       {tab('email', 'Email parts', `${templatesHref}?view=email`)}
     </nav>
   )

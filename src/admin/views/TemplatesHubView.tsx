@@ -31,7 +31,7 @@ import {
   type HubSourceDoc,
 } from '@/features/templatesHub/rows'
 import { ListToolbar } from './ListToolbar.nossr'
-import { HeaderFooterSettings } from './HeaderFooterView'
+import { MenusEditor } from '@/features/siteLists/admin/MenusEditor'
 import { EmailPartsPanel } from '@/features/templatesHub/admin/EmailPartsPanel'
 import { readParts } from '@/features/emailAutomations/store'
 
@@ -153,7 +153,7 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
           <h1>Templates</h1>
         </div>
         <TemplatesHubTabs templatesHref={templatesHref} active="chrome" />
-        <HeaderFooterSettings />
+        <MenusEditor headerSettingsHref={adminHref('/header-footer', root)} />
       </div>
     )
   }
