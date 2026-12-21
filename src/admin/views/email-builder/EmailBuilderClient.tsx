@@ -9,10 +9,10 @@ import {
   type AutoBlock, type ColumnsBlock, type CoreBlock, type HtmlBlock, type Path, type SectionBlock, type Slot, type TableBlock,
 } from '@/features/emailAutomations/blocks'
 import { sanitizeEmailHtml } from '@/features/emailAutomations/sanitize'
-import { CLIENTS, SAMPLE_VALUES, clientById, clientPreviewHtml, clientReport, htmlKb, type ClientId } from '@/features/emailAutomations/clients'
+import { CLIENTS, SAMPLE_VALUES, applyClientRules, clientById, clientReport, htmlKb, type ClientId } from '@/features/emailAutomations/clients'
 import { AUTOMATION_EVENTS, eventByKey, tagsInBlocks, type Automation } from '@/features/emailAutomations/model'
 import { EMAIL_EXAMPLES, type EmailExample } from '@/features/emailAutomations/examples'
-import { PART_LABELS, applyPart, newPartId, type EmailPart, type PartKind } from '@/features/emailAutomations/parts'
+import { PART_KINDS, PART_LABELS, applyPart, newPartId, type EmailPart, type PartKind } from '@/features/emailAutomations/parts'
 import { BlockFields } from '../email-designer/BlockFields'
 import { ColorField, NumberField } from '../email-designer/fieldControls'
 import { createBlock } from '../email-designer/designerModel'
@@ -24,7 +24,7 @@ import '../email-builder.css'
 
 /** `partKind` set: the builder is editing a saved header or footer (item holds its id, name and blocks), not an email. */
 type Props = { item: Automation; brand: EmailBrand; parts?: EmailPart[]; partKind?: PartKind }
-type LeftTab = 'blocks' | 'examples' | 'parts' | 'tags' | 'edit' | 'checks' | 'html'
+type LeftTab = 'blocks' | 'navigator' | 'examples' | 'parts' | 'tags' | 'edit' | 'checks' | 'html'
 const COMMON_TAGS = ['name', 'email', 'siteName']
 type Drag = { kind: 'new'; make: () => AutoBlock } | { kind: 'move'; path: Path } | null
 
@@ -196,6 +196,7 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
   const tags = partKind ? COMMON_TAGS : (event?.tags ?? [])
   const unknown = [...new Set(tagsInBlocks(blocks))].filter((t) => !tags.includes(t))
   const client = clientById(clientId)
+  const preview = useMemo(() => applyClientRules(html, clientId, dark), [html, clientId, dark])
   const sel = selected ? getAt(blocks, selected) : undefined
 
   const insertTag = (tag: string) => {
@@ -220,11 +221,12 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
   }
 
   const insertPart = (part: EmailPart) => {
-    const checked = validateAutoBlocks(applyPart(blocks, part))
+    const at = selected ? selected[0]! + 1 : blocks.length
+    const checked = validateAutoBlocks(applyPart(blocks, part, at))
     if (checked.ok === false) return setNotice({ tone: 'error', text: checked.error })
     edit(checked.blocks)
     setSelected(null)
-    setNotice({ tone: 'ok', text: `${PART_LABELS[part.kind]} "${part.name}" added at the ${part.kind === 'header' ? 'top' : 'end'}.` })
+    setNotice({ tone: 'ok', text: `${PART_LABELS[part.kind]} "${part.name}" added ${part.kind === 'header' ? 'at the top' : part.kind === 'footer' ? 'at the end' : selected ? 'after the selected block' : 'at the end'}.` })
   }
 
   const savePartFromEmail = async () => {
@@ -308,6 +310,36 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
     )
   }
 
+  const navLabel = (b: AutoBlock): string => {
+    const raw = 'text' in b ? b.text : 'label' in b ? b.label : b.type === 'html' ? b.html.replace(/<[^>]*>/g, ' ') : b.type === 'table' ? (b.rows[0] ?? []).join(' ') : ''
+    const t = String(raw).replace(/\s+/g, ' ').trim()
+    return t.length > 24 ? `${t.slice(0, 24)}\u2026` : t
+  }
+  const navRows = (items: AutoBlock[], base: Path, depth = 0): React.ReactNode[] =>
+    items.flatMap((b, i) => {
+      const path = [...base, i]
+      const on = same(selected, path)
+      const kids = childLists(b)
+      const row = (
+        <li key={`nav-${path.join('.')}`} role="treeitem" aria-selected={on} className="eb-nav__row">
+          <span className="eb-nav__line" style={{ paddingLeft: depth * 14 }}>
+            <button type="button" className={`eb-nav__item${on ? ' eb-nav__item--on' : ''}`} onClick={() => { setSelected(path) }}>
+              <strong>{AUTO_LABELS[b.type] ?? b.type}</strong> <span className="ed-muted">{navLabel(b)}</span>
+            </button>
+            {on && (
+              <span className="eb-nav__tools">
+                <button type="button" className="ed-button ed-button--quiet" aria-label="Move up" onClick={() => edit(nudgeBlock(blocks, path, -1))}>Up</button>
+                <button type="button" className="ed-button ed-button--quiet" aria-label="Move down" onClick={() => edit(nudgeBlock(blocks, path, 1))}>Down</button>
+                <button type="button" className="ed-button ed-button--quiet" onClick={() => setLeft('edit')}>Edit</button>
+              </span>
+            )}
+          </span>
+        </li>
+      )
+      const nested = kids.flatMap((list, c) => (list.length > 0 ? navRows(list, [...path, c], depth + 1) : []))
+      return [row, ...nested]
+    })
+
   const tabButton = (key: LeftTab, label: string) => (
     <button key={key} type="button" role="tab" id={`eb-tab-${key}`} aria-selected={left === key} aria-controls={`eb-panel-${key}`} className={`eb-tab${left === key ? ' eb-tab--on' : ''}`} onClick={() => setLeft(key)}>{label}</button>
   )
@@ -320,7 +352,7 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
       {tags.map((t) => <button key={t} type="button" className="ed-tag ea-tag" onClick={() => insertTag(t)} title={`Adds {{${t}}} where you last typed. Example: ${SAMPLE_VALUES[t] ?? t}`}>{`{{${t}}}`}</button>)}
     </div>
   )
-  const tabKeys: Array<[LeftTab, string]> = [['blocks', 'Blocks'], ...(partKind ? [] : ([['examples', 'Examples'], ['parts', 'Parts']] as Array<[LeftTab, string]>)), ['tags', 'Tags'], ['edit', sel ? 'Edit \u2022' : 'Edit'], ['checks', `Checks (${warnCount})`], ['html', 'HTML']]
+  const tabKeys: Array<[LeftTab, string]> = [['blocks', 'Blocks'], ['navigator', 'Navigator'], ...(partKind ? [] : ([['examples', 'Examples'], ['parts', 'Parts']] as Array<[LeftTab, string]>)), ['tags', 'Tags'], ['edit', sel ? 'Edit \u2022' : 'Edit'], ['checks', `Checks (${warnCount})`], ['html', 'HTML']]
 
   return (
     <div
@@ -387,6 +419,12 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
               ))}
             </>
           ))}
+          {panel('navigator', (
+            <>
+              <p className="ed-muted">Every block in the email, in order. Click one to select it.</p>
+              {blocks.length === 0 ? <p className="ed-muted">The email is empty.</p> : <ul className="eb-nav" role="tree">{navRows(blocks, [])}</ul>}
+            </>
+          ))}
           {!partKind && panel('examples', (
             <>
               <p className="ed-muted">Ready-made layouts for common emails. Add one to the end, or start from it. Start from replaces the design, and Undo brings it back.</p>
@@ -411,8 +449,8 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
           ))}
           {!partKind && panel('parts', (
             <>
-              <p className="ed-muted">Saved headers and footers. A header goes at the top of the email, a footer at the end. Manage them under <a className="ea-link" href={adminHref('/templates?view=email')}>Templates</a>.</p>
-              {(['header', 'footer'] as const).map((kind) => (
+              <p className="ed-muted">Saved headers, footers and sections. A header goes at the top of the email, a footer at the end, a section after the selected block (or at the end). To save a section: click it, then choose Section and The selected block below. Manage them under <a className="ea-link" href={adminHref('/templates?view=email')}>Templates</a>.</p>
+              {PART_KINDS.map((kind) => (
                 <div key={kind}>
                   <h3 className="eb-group">{PART_LABELS[kind]}s</h3>
                   {parts.filter((p) => p.kind === kind).length === 0 && <p className="ed-muted">None saved yet.</p>}
@@ -421,7 +459,7 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
                       <li key={p.id} className="eb-card">
                         <strong>{p.name}</strong>
                         <span className="ed-actions">
-                          <button type="button" className="ed-button ed-button--quiet" onClick={() => insertPart(p)}>{kind === 'header' ? 'Insert at top' : 'Insert at end'}</button>
+                          <button type="button" className="ed-button ed-button--quiet" onClick={() => insertPart(p)}>{kind === 'header' ? 'Insert at top' : kind === 'footer' ? 'Insert at end' : selected ? 'Insert after selected' : 'Insert at end'}</button>
                           <a className="ed-button ed-button--quiet" href={`${adminHref('/email-builder')}?part=${encodeURIComponent(p.id)}`}>Edit</a>
                         </span>
                       </li>
@@ -432,7 +470,7 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
               <h3 className="eb-group">Save from this email</h3>
               <label className="ed-field"><span className="ed-field__label">Name</span><input className="ed-input" value={partName} maxLength={80} onChange={(e) => setPartName(e.target.value)} /></label>
               <label className="ed-field"><span className="ed-field__label">Save as</span>
-                <select className="ed-input" value={partSave} onChange={(e) => setPartSave(e.target.value as PartKind)}><option value="header">Header</option><option value="footer">Footer</option></select>
+                <select className="ed-input" value={partSave} onChange={(e) => setPartSave(e.target.value as PartKind)}><option value="header">Header</option><option value="footer">Footer</option><option value="section">Section (insert anywhere)</option></select>
               </label>
               <label className="ed-field"><span className="ed-field__label">What to save</span>
                 <select className="ed-input" value={partSource} onChange={(e) => setPartSource(e.target.value as 'selected' | 'all')}><option value="all">The whole email</option><option value="selected" disabled={!sel}>The selected block{sel ? '' : ' (click one first)'}</option></select>
@@ -511,9 +549,10 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
                 </div>
               </div>
               <MailChrome client={client} subject={item.subject || name} preheader={item.subject || name} dark={dark} senderName="Your site">
-                <iframe title={`Preview in ${client.label}`} sandbox="" srcDoc={clientPreviewHtml(html, clientId, dark)} className="mc-frame" />
+                <iframe title={`Preview in ${client.label}`} sandbox="" srcDoc={preview.html} className="mc-frame" />
               </MailChrome>
               <p className="ed-muted">An approximation of {client.label}, {htmlKb(html)} KB. Real apps can differ a little.</p>
+              {preview.notes.length > 0 && <p className="ed-notice ed-notice--error" role="status">{client.label} removes from this email: {preview.notes.join('; ')}.</p>}
               <ul className="ed-checks">{client.gaps.map((g) => <li key={g}>{g}</li>)}{issues.filter((i) => i.clientId === clientId).map((i) => <li key={i.message} className={i.level === 'warn' ? 'ea-warn' : undefined}>{i.message}</li>)}</ul>
             </div>
           )}

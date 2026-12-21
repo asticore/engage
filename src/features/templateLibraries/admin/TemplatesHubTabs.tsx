@@ -18,7 +18,7 @@ export const TemplatesHubTabs: React.FC<{ templatesHref: string; active: 'templa
       {tab('templates', t('templateLibraries.tabTemplates'), templatesHref)}
       {tab('library', t('templateLibraries.tabLibrary'), `${templatesHref}?view=library`)}
       {tab('chrome', t('siteTemplates.tabChrome'), `${templatesHref}?view=chrome`)}
-      {tab('email', 'Email headers & footers', `${templatesHref}?view=email`)}
+      {tab('email', 'Email parts', `${templatesHref}?view=email`)}
     </nav>
   )
 }

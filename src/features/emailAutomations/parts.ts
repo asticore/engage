@@ -10,11 +10,12 @@ export const PARTS_KEY = 'email-parts'
 export const MAX_PARTS = 40
 export const MAX_PART_NAME = 80
 
-export type PartKind = 'header' | 'footer'
+export type PartKind = 'header' | 'footer' | 'section'
+export const PART_KINDS: PartKind[] = ['header', 'footer', 'section']
 
 export type EmailPart = { id: string; name: string; kind: PartKind; blocks: AutoBlock[]; updatedAt: string }
 
-export const PART_LABELS: Record<PartKind, string> = { header: 'Header', footer: 'Footer' }
+export const PART_LABELS: Record<PartKind, string> = { header: 'Header', footer: 'Footer', section: 'Section' }
 
 export const blankPart = (kind: PartKind): EmailPart => ({
   id: newId(),
@@ -24,7 +25,9 @@ export const blankPart = (kind: PartKind): EmailPart => ({
   blocks:
     kind === 'header'
       ? [{ type: 'heading', text: '{{siteName}}', level: 2, align: 'center' }, { type: 'divider' }]
-      : [{ type: 'divider' }, { type: 'footerNote', text: 'You are receiving this because of your account with {{siteName}}.' }],
+      : kind === 'section'
+        ? [{ type: 'section', background: '#f6f6f6', padding: 16, children: [{ type: 'text', text: 'Write your text here.', align: 'left' }] }]
+        : [{ type: 'divider' }, { type: 'footerNote', text: 'You are receiving this because of your account with {{siteName}}.' }],
 })
 
 export type ParsedPart = { ok: true; part: EmailPart } | { ok: false; error: string }
@@ -37,8 +40,8 @@ export function parsePart(input: unknown): ParsedPart {
   if (!id) return { ok: false, error: 'The item has no valid id.' }
   const name = (typeof raw.name === 'string' ? raw.name.replace(/\u0000/g, '').slice(0, MAX_PART_NAME) : '').trim()
   if (!name) return { ok: false, error: 'Give it a name.' }
-  const kind: PartKind | null = raw.kind === 'header' || raw.kind === 'footer' ? raw.kind : null
-  if (!kind) return { ok: false, error: 'Choose header or footer.' }
+  const kind = PART_KINDS.find((k) => k === raw.kind)
+  if (!kind) return { ok: false, error: 'Choose header, footer or section.' }
   const blocks = validateAutoBlocks(raw.blocks)
   if (blocks.ok === false) return { ok: false, error: blocks.error }
   if (blocks.blocks.length === 0) return { ok: false, error: 'Add at least one block.' }
@@ -69,10 +72,16 @@ export function parsePartList(value: unknown): EmailPart[] {
   return out
 }
 
-/** Copies of a part's blocks, added to an email: a header goes first, a footer goes last. Does not check the block limit. */
-export const applyPart = (blocks: AutoBlock[], part: Pick<EmailPart, 'kind' | 'blocks'>): AutoBlock[] => {
+/**
+ * Copies of a part's blocks, added to an email: a header goes first, a footer goes last, a section goes at `at`
+ * (default the end). Does not check the block limit.
+ */
+export const applyPart = (blocks: AutoBlock[], part: Pick<EmailPart, 'kind' | 'blocks'>, at: number = blocks.length): AutoBlock[] => {
   const copy = JSON.parse(JSON.stringify(part.blocks)) as AutoBlock[]
-  return part.kind === 'header' ? [...copy, ...blocks] : [...blocks, ...copy]
+  if (part.kind === 'header') return [...copy, ...blocks]
+  if (part.kind === 'footer') return [...blocks, ...copy]
+  const index = Math.max(0, Math.min(at, blocks.length))
+  return [...blocks.slice(0, index), ...copy, ...blocks.slice(index)]
 }
 
 export const newPartId = (): string => newId()

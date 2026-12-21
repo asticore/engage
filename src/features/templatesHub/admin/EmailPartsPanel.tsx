@@ -54,12 +54,12 @@ export function EmailPartsPanel({ initial }: { initial: EmailPart[] }) {
 
   return (
     <div className="ed-page" style={{ display: 'grid', gap: 12, maxWidth: 820 }}>
-      <p className="ed-muted">Headers and footers you save here can be added to any automated email from the Parts tab of the email builder. Inserting copies the blocks, so changing a saved one later does not change emails that already use it.</p>
+      <p className="ed-muted">Headers, footers and sections you save here can be added to any automated email from the Parts tab of the email builder. A header goes at the top, a footer at the end, a section anywhere. Inserting copies the blocks, so changing a saved one later does not change emails that already use it.</p>
       {notice && <p className={`ed-notice ed-notice--${notice.tone}`} role="status">{notice.text}</p>}
       <div className="ed-actions" style={{ alignItems: 'end' }}>
         <label className="ed-field"><span className="ed-field__label">Name</span><input className="ed-input" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
         <label className="ed-field"><span className="ed-field__label">Kind</span>
-          <select className="ed-input" value={kind} onChange={(e) => setKind(e.target.value as PartKind)}><option value="header">Header</option><option value="footer">Footer</option></select>
+          <select className="ed-input" value={kind} onChange={(e) => setKind(e.target.value as PartKind)}><option value="header">Header</option><option value="footer">Footer</option><option value="section">Section</option></select>
         </label>
         <button type="button" className="ed-button ed-button--primary" disabled={busy} onClick={create}>Create and design</button>
       </div>

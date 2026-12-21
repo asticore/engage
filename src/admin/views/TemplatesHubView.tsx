@@ -165,7 +165,7 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
           <h1>Templates</h1>
         </div>
         <TemplatesHubTabs templatesHref={templatesHref} active="email" />
-        {context.isAdmin ? <EmailPartsPanel initial={await readParts()} /> : <p role="status">Only admins can manage email headers and footers.</p>}
+        {context.isAdmin ? <EmailPartsPanel initial={await readParts()} /> : <p role="status">Only admins can manage saved email parts.</p>}
       </div>
     )
   }
