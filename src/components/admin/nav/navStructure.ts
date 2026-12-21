@@ -129,11 +129,11 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
   {
     label: 'Ads',
     entities: [
-      { slug: 'ads-overview', type: 'view', href: '/ads-overview', label: 'Overview' },
-      { slug: 'ad-units', type: 'collections' },
-      { slug: 'ad-placements', type: 'collections' },
-      { slug: 'ads-report', type: 'view', href: '/ads-report', label: 'Report' },
-      { slug: 'ad-settings', type: 'globals' },
+      // One Monetize screen with a tab for the overview, units, placements and report. The two collections stay in
+      // this group (hidden) for their URLs and edit pages. Ads settings live in Settings > Content and commerce.
+      { slug: 'monetize', type: 'view', href: '/monetize', label: 'Monetize' },
+      { slug: 'ad-units', type: 'collections', hidden: true },
+      { slug: 'ad-placements', type: 'collections', hidden: true },
     ],
   },
   {

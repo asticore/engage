@@ -67,6 +67,8 @@ const LEGACY_LIST_TABS: Record<string, { collection: string; tab: string }> = {
   'event-rsvps': { collection: 'events', tab: 'rsvps' },
   'form-submissions': { collection: 'forms', tab: 'submissions' },
 }
+/** Ads lists, and the Monetize tab that replaces each one. */
+const MONETIZE_LIST_TABS: Record<string, string> = { 'ad-units': 'units', 'ad-placements': 'placements' }
 /** Collections that carry "Available on domains", so the site switcher narrows them. */
 const SITE_FILTERED_COLLECTIONS = new Set(['pages', 'posts', 'products'])
 
@@ -84,6 +86,10 @@ export async function ListView({
   // Forms lists. Old links go to the tab; the per-entry edit pages are unchanged.
   const legacy = LEGACY_LIST_TABS[collectionSlug]
   if (legacy) redirect(`${adminCollectionPath(legacy.collection, await getAdminRoot())}?tab=${legacy.tab}`)
+
+  // Ad units and placements are tabs on the Monetize screen now. Edit pages are unchanged.
+  const monetizeTab = MONETIZE_LIST_TABS[collectionSlug]
+  if (monetizeTab) redirect(`${adminHref('/monetize', await getAdminRoot())}?tab=${monetizeTab}`)
 
   const collection = getCollectionConfig(context.engine, collectionSlug)
   if (!collection) notFound()
