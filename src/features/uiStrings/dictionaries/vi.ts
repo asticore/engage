@@ -5345,7 +5345,7 @@ const vi: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Không có ví dụ khớp. Hãy thử tìm kiếm, danh mục hoặc bộ lọc khác.",
   "ve.lit.fs_suggested": "Gợi ý",
   "ve.lit.fs_all": "Tất cả",
-  "ve.lit.fs_my_examples": "Ví dụ của tôi",
+  "ve.lit.fs_my_examples": "Đã lưu",
   "ve.lit.fs_example_type": "Loại ví dụ",
   "ve.lit.fs_search_examples_ph": "Tìm ví dụ...",
   "ve.lit.fs_search_examples": "Tìm ví dụ",

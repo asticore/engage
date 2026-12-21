@@ -5455,7 +5455,7 @@ const fr: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Aucun exemple ne correspond. Essayez une autre recherche, catégorie ou un autre filtre.",
   "ve.lit.fs_suggested": "Suggérés",
   "ve.lit.fs_all": "Tous",
-  "ve.lit.fs_my_examples": "Mes exemples",
+  "ve.lit.fs_my_examples": "Enregistrés",
   "ve.lit.fs_example_type": "Type d'exemple",
   "ve.lit.fs_search_examples_ph": "Rechercher des exemples...",
   "ve.lit.fs_search_examples": "Rechercher des exemples",

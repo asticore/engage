@@ -6,8 +6,9 @@ import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import React from 'react'
 import { useDraggable, useDroppable } from '@dnd-kit/core'
 
+import { columnHasFit } from '@/lib/fitBlocks'
 import { asBlockStyle, hasVisibilityRules, blockFxClasses, blockFxVars, blockStyleCss, blockStyleToCss, hasFxLayer, kenBurnsLayer, overlayStyle } from '@/lib/blockStyle'
-import { carouselStyle, gridStyle, parseSectionLayout, resolveDirections, sectionLayoutProps, type SectionLayout } from '@/lib/sectionLayout'
+import { carouselStyle, gridStyle, parseSectionLayout, percentBasisWithGap, resolveDirections, sectionLayoutProps, type SectionLayout } from '@/lib/sectionLayout'
 import { columnWidthVars, type SectionColumn, type SectionNode } from '@/lib/sectionTree'
 
 import { ShapeDivider } from '@/components/blocks/StyledBlock'
@@ -450,6 +451,8 @@ type ResizeDrag = {
   cols: HTMLElement[]
   prop: string
   saved: string[]
+  /** The gap-adjusted basis variable (`<prop>-b`), which the flex layout reads before the plain width. */
+  savedBasis: string[]
   last: number[]
   moved: boolean
 }
@@ -493,6 +496,7 @@ const ColumnResizeHandle: React.FC<{
       cols: pair,
       prop,
       saved: pair.map((col) => col.style.getPropertyValue(prop)),
+      savedBasis: pair.map((col) => col.style.getPropertyValue(`${prop}-b`)),
       last: widths,
       moved: false,
     }
@@ -504,7 +508,12 @@ const ColumnResizeHandle: React.FC<{
     const next = resizeAdjacent(d.start, index, ((event.clientX - d.startX) / d.inner) * 100)
     d.last = next
     d.moved = next.some((w, i) => w !== d.start[i])
-    d.cols.forEach((col, k) => col.style.setProperty(d.prop, `${next[index + k]}%`))
+    d.cols.forEach((col, k) => {
+      const w = next[index + k]
+      col.style.setProperty(d.prop, `${w}%`)
+      // Percent columns size from the gap-adjusted basis, so it moves with the width or the drag would not show.
+      col.style.setProperty(`${d.prop}-b`, percentBasisWithGap(w) ?? `${w}%`)
+    })
     setTip([next[index], next[index + 1]])
   }
 
@@ -522,6 +531,8 @@ const ColumnResizeHandle: React.FC<{
     d.cols.forEach((col, k) => {
       if (d.saved[k]) col.style.setProperty(d.prop, d.saved[k])
       else col.style.removeProperty(d.prop)
+      if (d.savedBasis[k]) col.style.setProperty(`${d.prop}-b`, d.savedBasis[k])
+      else col.style.removeProperty(`${d.prop}-b`)
     })
   }
 
@@ -859,7 +870,7 @@ const CanvasColumn: React.FC<{
   return (
     <div
       id={scopeId}
-      className={`ve-column ${selected ? 've-column--selected' : ''} ${count === 1 ? 've-column--only' : ''} ${blockFxClasses(design)}`}
+      className={`ve-column ${columnHasFit(column.blocks) ? 've-column--fit-row' : ''} ${selected ? 've-column--selected' : ''} ${count === 1 ? 've-column--only' : ''} ${blockFxClasses(design)}`}
       data-ve-column={JSON.stringify(columnPath)}
       style={{ ...((column.blocks || []).some((n) => { const d = asBlockStyle(n.design); return typeof d.order === 'number' || typeof d.tablet?.order === 'number' || typeof d.mobile?.order === 'number' }) ? { display: 'flex', flexDirection: 'column' as const } : {}), ...columnWidthVars(column), ...blockStyleToCss(design) }}
       onClick={(event) => {

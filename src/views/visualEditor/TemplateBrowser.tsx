@@ -10,7 +10,7 @@ import { TEMPLATE_CATEGORY_OPTIONS, TEMPLATE_PRESETS, type TemplateKind } from '
 import { renderTemplateThumbnail, type ThumbnailPalette } from './templateThumbnail'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
-import { VE_TEMPLATE_LOCKS_TYPE, startLibraryDrag } from './dropSlot'
+import { VE_TEMPLATE_LOCKS_TYPE, registerDeferredDrag, startLibraryDrag } from './dropSlot'
 import { fillEmptyForms } from './libraryFormPresets'
 import type { SiteLook } from '@/features/templateLibraries/siteLook'
 
@@ -397,6 +397,34 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
     [loadingKey, onPickTemplate, insertMode, shade, t],
   )
 
+  /** Dragging a library example: it is fetched (and its pictures saved) when it is dropped, with form questions answered by their defaults. */
+  const dragRepo = (e: React.DragEvent, card: Card) => {
+    if (!card.repo) return
+    const repo = card.repo
+    registerDeferredDrag(card.key, async () => {
+      const call = async (values?: Record<string, string>) => {
+        const res = await fetch('/api/template-libraries/use', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ library: repo.libraryId, item: repo.slug, prefer: shade, ...(values ? { values } : {}) }),
+        })
+        return (await res.json().catch((): null => null)) as { ok?: boolean; tree?: unknown; needsValues?: boolean; parameters?: TemplateParameter[] } | null
+      }
+      let json = await call()
+      if (json?.needsValues && Array.isArray(json.parameters)) {
+        const start: Record<string, string> = {}
+        for (const p of json.parameters) start[p.name] = p.default === undefined ? '' : String(p.default)
+        json = await call(start)
+      }
+      const tree = asNodes(json?.tree)
+      if (!json || json.ok === false || tree.length === 0) return null
+      const filled = await fillEmptyForms(tree, `${card.name} ${card.tags.join(' ')}`)
+      return { blocks: filled.tree }
+    })
+    startLibraryDrag(e.dataTransfer, { kind: 'template', blocksJson: '[]', pending: card.key })
+  }
+
   const onPick = (card: Card) => {
     if (card.disabled) return
     if (card.repo) {
@@ -552,8 +580,8 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
                 role="button"
                 tabIndex={card.disabled ? -1 : 0}
                 className="ve-tpl__card"
-                draggable={Boolean(card.blocks) && !card.disabled}
-                onDragStart={(e) => card.blocks && dragTemplate(e, card.blocks(), card.locks)}
+                draggable={(Boolean(card.blocks) || Boolean(card.repo)) && !card.disabled}
+                onDragStart={(e) => (card.blocks ? dragTemplate(e, card.blocks(), card.locks) : dragRepo(e, card))}
                 onClick={() => {
                   if (!(card.disabled || (loadingKey !== null && !loading))) onPick(card)
                 }}

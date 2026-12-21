@@ -5345,7 +5345,7 @@ const fa: UiDictionary = {
   "ve.lit.fs_no_examples_match": "هیچ نمونه‌ای مطابقت ندارد. جستجو، دسته‌بندی یا فیلتر دیگری امتحان کنید.",
   "ve.lit.fs_suggested": "پیشنهادی",
   "ve.lit.fs_all": "همه",
-  "ve.lit.fs_my_examples": "نمونه‌های من",
+  "ve.lit.fs_my_examples": "ذخیره‌شده",
   "ve.lit.fs_example_type": "نوع نمونه",
   "ve.lit.fs_search_examples_ph": "جستجوی نمونه‌ها...",
   "ve.lit.fs_search_examples": "جستجوی نمونه‌ها",

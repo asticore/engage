@@ -5345,7 +5345,7 @@ const uk: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Жоден приклад не відповідає. Спробуйте інший пошук, категорію або фільтр.",
   "ve.lit.fs_suggested": "Пропоновані",
   "ve.lit.fs_all": "Усі",
-  "ve.lit.fs_my_examples": "Мої приклади",
+  "ve.lit.fs_my_examples": "Збережені",
   "ve.lit.fs_example_type": "Тип прикладу",
   "ve.lit.fs_search_examples_ph": "Пошук прикладів...",
   "ve.lit.fs_search_examples": "Шукати приклади",

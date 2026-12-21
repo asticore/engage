@@ -5345,7 +5345,7 @@ const cs: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Žádné příklady neodpovídají. Zkuste jiné hledání, kategorii nebo filtr.",
   "ve.lit.fs_suggested": "Doporučené",
   "ve.lit.fs_all": "Vše",
-  "ve.lit.fs_my_examples": "Moje příklady",
+  "ve.lit.fs_my_examples": "Uložené",
   "ve.lit.fs_example_type": "Typ příkladu",
   "ve.lit.fs_search_examples_ph": "Hledat příklady...",
   "ve.lit.fs_search_examples": "Hledat příklady",

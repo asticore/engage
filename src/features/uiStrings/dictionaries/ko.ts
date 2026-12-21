@@ -5455,7 +5455,7 @@ const ko: UiDictionary = {
   "ve.lit.fs_no_examples_match": "일치하는 예시가 없습니다. 다른 검색어, 카테고리 또는 필터를 시도해 보세요.",
   "ve.lit.fs_suggested": "추천",
   "ve.lit.fs_all": "전체",
-  "ve.lit.fs_my_examples": "내 예시",
+  "ve.lit.fs_my_examples": "저장됨",
   "ve.lit.fs_example_type": "예시 유형",
   "ve.lit.fs_search_examples_ph": "예시 검색...",
   "ve.lit.fs_search_examples": "예시 검색",

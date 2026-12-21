@@ -5345,7 +5345,7 @@ const el: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Δεν βρέθηκαν παραδείγματα. Δοκιμάστε άλλη αναζήτηση, κατηγορία ή φίλτρο.",
   "ve.lit.fs_suggested": "Προτεινόμενα",
   "ve.lit.fs_all": "Όλα",
-  "ve.lit.fs_my_examples": "Τα παραδείγματά μου",
+  "ve.lit.fs_my_examples": "Αποθηκευμένα",
   "ve.lit.fs_example_type": "Τύπος παραδείγματος",
   "ve.lit.fs_search_examples_ph": "Αναζήτηση παραδειγμάτων...",
   "ve.lit.fs_search_examples": "Αναζήτηση παραδειγμάτων",

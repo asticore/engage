@@ -5455,7 +5455,7 @@ const hi: UiDictionary = {
   "ve.lit.fs_no_examples_match": "कोई उदाहरण मेल नहीं खाता। कोई अलग खोज, श्रेणी या फ़िल्टर आज़माएँ।",
   "ve.lit.fs_suggested": "सुझाए गए",
   "ve.lit.fs_all": "सभी",
-  "ve.lit.fs_my_examples": "मेरे उदाहरण",
+  "ve.lit.fs_my_examples": "सहेजे गए",
   "ve.lit.fs_example_type": "उदाहरण प्रकार",
   "ve.lit.fs_search_examples_ph": "उदाहरण खोजें...",
   "ve.lit.fs_search_examples": "उदाहरण खोजें",

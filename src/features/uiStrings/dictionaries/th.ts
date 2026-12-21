@@ -5345,7 +5345,7 @@ const th: UiDictionary = {
   "ve.lit.fs_no_examples_match": "ไม่มีตัวอย่างที่ตรงกัน ลองค้นหา หมวดหมู่ หรือตัวกรองอื่น",
   "ve.lit.fs_suggested": "แนะนำ",
   "ve.lit.fs_all": "ทั้งหมด",
-  "ve.lit.fs_my_examples": "ตัวอย่างของฉัน",
+  "ve.lit.fs_my_examples": "บันทึกแล้ว",
   "ve.lit.fs_example_type": "ประเภทตัวอย่าง",
   "ve.lit.fs_search_examples_ph": "ค้นหาตัวอย่าง...",
   "ve.lit.fs_search_examples": "ค้นหาตัวอย่าง",

@@ -5345,7 +5345,7 @@ const zhHant: UiDictionary = {
   "ve.lit.fs_no_examples_match": "沒有符合的範例。請嘗試其他搜尋詞、分類或篩選條件。",
   "ve.lit.fs_suggested": "建議",
   "ve.lit.fs_all": "全部",
-  "ve.lit.fs_my_examples": "我的範例",
+  "ve.lit.fs_my_examples": "已儲存",
   "ve.lit.fs_example_type": "範例類型",
   "ve.lit.fs_search_examples_ph": "搜尋範例...",
   "ve.lit.fs_search_examples": "搜尋範例",

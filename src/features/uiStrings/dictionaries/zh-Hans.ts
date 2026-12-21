@@ -5454,7 +5454,7 @@ const zhHans: UiDictionary = {
   "ve.lit.fs_no_examples_match": "没有匹配的示例。请尝试其他搜索词、分类或筛选条件。",
   "ve.lit.fs_suggested": "推荐",
   "ve.lit.fs_all": "全部",
-  "ve.lit.fs_my_examples": "我的示例",
+  "ve.lit.fs_my_examples": "已保存",
   "ve.lit.fs_example_type": "示例类型",
   "ve.lit.fs_search_examples_ph": "搜索示例...",
   "ve.lit.fs_search_examples": "搜索示例",

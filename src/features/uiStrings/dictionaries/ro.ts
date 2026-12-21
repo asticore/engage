@@ -5345,7 +5345,7 @@ const ro: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Niciun exemplu nu se potrivește. Încearcă o altă căutare, categorie sau filtru.",
   "ve.lit.fs_suggested": "Sugerate",
   "ve.lit.fs_all": "Toate",
-  "ve.lit.fs_my_examples": "Exemplele mele",
+  "ve.lit.fs_my_examples": "Salvate",
   "ve.lit.fs_example_type": "Tipul exemplului",
   "ve.lit.fs_search_examples_ph": "Caută exemple...",
   "ve.lit.fs_search_examples": "Caută exemple",

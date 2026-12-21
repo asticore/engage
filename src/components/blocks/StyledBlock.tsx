@@ -72,6 +72,7 @@ export const StyledBlock: React.FC<{
     <div
       {...customAttrProps(parsed)}
       id={scopeId}
+      data-self-fit={parsed.selfWidth === 'auto' && !parsed.selfAlign ? '' : undefined}
       className={[blockStyleClasses(parsed), blockFxClasses(parsed)].filter(Boolean).join(' ')}
       style={{ ...blockStyleToCss(parsed), ...blockFxVars(parsed) }}
       data-eg-cond={rules ? JSON.stringify(rules) : undefined}
