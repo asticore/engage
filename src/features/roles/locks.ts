@@ -12,15 +12,20 @@
  * LockEntry.mode:
  *   'full'      - nothing inside may change.
  *   'structure' - structure and styling are fixed (blocks, order, columns, design); only the props named
- *                 in `editableProps` (text fields such as "text" or "heading") may change.
+ *                 in `editableProps` (text fields such as "text" or "heading") may change. Showing or hiding
+ *                 a block (the per-device hide flags in its design) is always allowed, so someone who may only
+ *                 edit text or images can still "delete" what they do not need: it stays saved but is not shown.
+ *   'saved'     - everything inside may be edited, moved and removed, but the only new things that may be
+ *                 added are saved sections (reusableSection references).
  * `unlockRoles` are role slugs (built-in or custom) that may edit through the lock. Admins always may.
  * Adding a lock needs admin or the `locks` permission; changing or removing an existing lock needs admin or being named in that lock's unlockRoles.
  *
  * Everything fails closed: malformed JSON, an unknown mode, or a tree too large to compare is treated as
  * a full lock that only admins can pass.
  */
+import { readFlatDesign } from '@/lib/design/upgrade'
 
-export type LockMode = 'structure' | 'full'
+export type LockMode = 'structure' | 'full' | 'saved'
 
 export type LockEntry = {
   mode: LockMode
@@ -38,6 +43,12 @@ export type Locks = {
   malformed?: boolean
 }
 
+/** Block type of a reference to a saved (reusable) section: the only thing a 'saved' lock lets people add. */
+export const SAVED_SECTION_TYPE = 'reusableSection'
+
+/** Pseudo editable prop: the hide flags of a block's design may change under a 'structure' lock. */
+export const HIDE_PROP = '$hide'
+
 export const MAX_LOCK_NODES = 500
 /** Upper bound on nodes visited per tree comparison; beyond it the save is refused. */
 export const MAX_TREE_NODES = 5000
@@ -54,7 +65,7 @@ const stringList = (v: unknown, max = 50): string[] =>
 
 function parseEntry(raw: unknown): LockEntry {
   if (!isPlainObject(raw)) return MALFORMED_ENTRY
-  if (raw.mode !== 'full' && raw.mode !== 'structure') return MALFORMED_ENTRY
+  if (raw.mode !== 'full' && raw.mode !== 'structure' && raw.mode !== 'saved') return MALFORMED_ENTRY
   if (raw.unlockRoles !== undefined && !Array.isArray(raw.unlockRoles)) return MALFORMED_ENTRY
   if (raw.editableProps !== undefined && !Array.isArray(raw.editableProps)) return MALFORMED_ENTRY
   return {
@@ -238,6 +249,25 @@ function childrenOf(column: Node): Node[] {
 function comparable(node: Node, editable: ReadonlySet<string>): string {
   const { _id: _a, id: _b, columns: _c, ...rest } = node
   for (const name of editable) delete rest[name]
+  if (editable.has(HIDE_PROP) && isPlainObject(rest.design)) {
+    const flat = readFlatDesign(rest.design)
+    // Only when the design could be read; otherwise compare it untouched (fails closed).
+    if (Object.keys(flat).length > 0) {
+      const next: Record<string, unknown> = { ...flat }
+      delete next.hide
+      delete next.hideOnDesktop
+      delete next.hideOnMobile
+      for (const device of ['tablet', 'mobile']) {
+        if (isPlainObject(next[device])) {
+          const { hide: _h, ...others } = next[device]
+          if (Object.keys(others).length > 0) next[device] = others
+          else delete next[device]
+        }
+      }
+      if (Object.keys(next).length > 0) rest.design = next
+      else delete rest.design
+    }
+  }
   if (isPlainObject(rest.props) && editable.size > 0) {
     const props = { ...rest.props }
     for (const name of editable) delete props[name]
@@ -347,11 +377,46 @@ export function lockLabel(entry: LockEntry, node?: Node): string {
   return 'section'
 }
 
+/** Every key found in a list of nodes and all their descendants. */
+function keysIn(nodes: Node[], into: Set<string>, budget: Budget, depth = 0): void {
+  if (depth > MAX_DEPTH) throw new LockBudgetError()
+  for (const node of nodes) {
+    spend(budget)
+    const key = nodeKey(node)
+    if (key !== undefined) into.add(key)
+    for (const column of columnsOf(node)) keysIn(childrenOf(column), into, budget, depth + 1)
+  }
+}
+
+/**
+ * For a 'saved' lock: true when everything new in `incoming` is a saved-section reference. A node is
+ * "not new" when its key exists somewhere in `original` (it was edited or moved, not added).
+ * Nodes without a key are new. Saved-section references may be added anywhere.
+ */
+export function onlySavedAdded(original: unknown, incoming: unknown, budget: Budget = { left: MAX_TREE_NODES }): boolean {
+  const known = new Set<string>()
+  keysIn(Array.isArray(original) ? original.filter(isPlainObject) : [], known, budget)
+  const walk = (nodes: Node[], depth: number): boolean => {
+    if (depth > MAX_DEPTH) throw new LockBudgetError()
+    for (const node of nodes) {
+      spend(budget)
+      const key = nodeKey(node)
+      if (key !== undefined && known.has(key)) {
+        for (const column of columnsOf(node)) if (!walk(childrenOf(column), depth + 1)) return false
+        continue
+      }
+      if (node.blockType !== SAVED_SECTION_TYPE) return false
+    }
+    return true
+  }
+  return walk(Array.isArray(incoming) ? incoming.filter(isPlainObject) : [], 0)
+}
+
 const whoMay = (entry: LockEntry): string =>
   entry.unlockRoles.length > 0 ? ` Ask someone with the ${entry.unlockRoles.join(' or ')} role, or an admin, to unlock it.` : ' Only an admin can unlock it.'
 
 const modeText = (entry: LockEntry): string =>
-  entry.malformed ? 'locked (its lock settings are unreadable)' : entry.mode === 'full' ? 'fully locked' : 'locked: only its text can be changed'
+  entry.malformed ? 'locked (its lock settings are unreadable)' : entry.mode === 'full' ? 'fully locked' : entry.mode === 'saved' ? 'locked: only saved sections can be added' : 'locked: only its text can be changed, and parts can be hidden'
 
 export type LockCheck = { ok: true } | { ok: false; message: string }
 
@@ -378,11 +443,17 @@ export function checkLockedTree({
 
     const doc = locks.document
     if (doc && !canBypassLock(user, doc)) {
-      const editable = new Set(doc.editableProps)
-      if (!sameTree(original, incoming, editable, budget)) {
-        return {
-          ok: false,
-          message: `This ${noun} is ${modeText(doc)}. ${doc.mode === 'structure' && !doc.malformed ? 'You can edit its text but not its structure or styling.' : `You cannot change its sections.`}${whoMay(doc)}`,
+      if (doc.mode === 'saved' && !doc.malformed) {
+        if (!onlySavedAdded(original, incoming, budget)) {
+          return { ok: false, message: `This ${noun} is ${modeText(doc)}. Add a saved section instead.${whoMay(doc)}` }
+        }
+      } else {
+        const editable = new Set(doc.mode === 'structure' ? [...doc.editableProps, HIDE_PROP] : doc.editableProps)
+        if (!sameTree(original, incoming, editable, budget)) {
+          return {
+            ok: false,
+            message: `This ${noun} is ${modeText(doc)}. ${doc.mode === 'structure' && !doc.malformed ? 'You can edit its text and hide parts, but not change its structure or styling.' : `You cannot change its sections.`}${whoMay(doc)}`,
+          }
         }
       }
     }
@@ -400,11 +471,18 @@ export function checkLockedTree({
         if (!samePlace(was, now)) {
           return { ok: false, message: `Section "${label}" is locked and cannot be moved or reordered.${whoMay(entry)}` }
         }
-        const editable = new Set(entry.mode === 'structure' ? entry.editableProps : [])
+        if (entry.mode === 'saved' && !entry.malformed) {
+          const inner = (n: Node) => columnsOf(n).flatMap(childrenOf)
+          if (!onlySavedAdded(inner(was.node), inner(now.node), budget)) {
+            return { ok: false, message: `Section "${label}" is ${modeText(entry)}. Add a saved section instead.${whoMay(entry)}` }
+          }
+          continue
+        }
+        const editable = new Set(entry.mode === 'structure' ? [...entry.editableProps, HIDE_PROP] : [])
         if (!sameStructure(was.node, now.node, editable, budget)) {
           return {
             ok: false,
-            message: `Section "${label}" is ${modeText(entry)}.${entry.mode === 'structure' && !entry.malformed ? ' You can edit its text but not its structure or styling.' : ''}${whoMay(entry)}`,
+            message: `Section "${label}" is ${modeText(entry)}.${entry.mode === 'structure' && !entry.malformed ? ' You can edit its text and hide parts, but not change its structure or styling.' : ''}${whoMay(entry)}`,
           }
         }
       }

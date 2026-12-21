@@ -95,6 +95,7 @@ import { ContextMenu, type ContextMenuItem } from './visualEditor/ContextMenu'
 import { ShortcutsHelp } from './visualEditor/ShortcutsHelp'
 import { SaveStatusChip } from './visualEditor/SaveStatusChip'
 import { toStoredDesign } from '@/lib/design/storeDesign'
+import { hideEverywhere } from './visualEditor/navigatorOps'
 import { CoEditAvatars, EditLockBanner } from '@/admin/views/EditLockBanner'
 import { useCoEditing } from '@/features/coEditing/useCoEditing'
 import { applyBlockOps, diffBlocks, type BlockOp } from '@/features/coEditing/blockSync'
@@ -123,7 +124,7 @@ function parsePath(): { mode: 'collection' | 'global'; slug: string; id?: string
 import { copyNodeLocks, nodeKey, pairLockKeys, parseLocks, serializeLocks, type LockEntry, type Locks, type LockUser } from '@/features/roles/locks'
 import { applyInlineEdit, inlineCandidate } from './visualEditor/inlineEdit'
 import { CONVERT_LABELS, convertNode, convertibleKinds, type ConvertKind } from './visualEditor/convertText'
-import { canInsertInto, effectiveLock, lockedKeySet, lockKeyOf, lockMapForCanvas, withNodeLock } from './visualEditor/lockState'
+import { canInsertInto, effectiveLock, savedOnlyHere, lockedKeySet, lockKeyOf, lockMapForCanvas, withNodeLock } from './visualEditor/lockState'
 import { canConvertLegacy, convertLegacyBlock } from './visualEditor/convertLegacy'
 import type { LockUi } from './visualEditor/LockControls'
 import { SettingLockCtx } from './visualEditor/settingLockContext'
@@ -628,15 +629,15 @@ export const VisualEditorView: React.FC = () => {
     }
     return false
   }, [])
-  const insertBlocked = useCallback((containerPath: NodePath): boolean => {
+  const insertBlocked = useCallback((containerPath: NodePath, adding?: string[]): boolean => {
     if (translateRef.current.translating) {
       setLockNotice(translateRef.current.lockedText)
       setTimeout(() => setLockNotice(null), 5000)
       return true
     }
     const { blocks: b, locks: l, lockUser: u } = lockCtx.current
-    if (canInsertInto(b, containerPath, l, u)) return false
-    setLockNotice('This part of the page is locked, so nothing can be added here.')
+    if (canInsertInto(b, containerPath, l, u, adding)) return false
+    setLockNotice(savedOnlyHere(b, containerPath, l, u) ? 'This part of the page only accepts saved sections. Add one from the Saved tab.' : 'This part of the page is locked, so nothing can be added here.')
     setTimeout(() => setLockNotice(null), 5000)
     return true
   }, [])
@@ -817,7 +818,7 @@ export const VisualEditorView: React.FC = () => {
         setTimeout(() => setLockNotice(null), 5000)
         return true
       }
-      if (insertBlocked(containerPath)) return true
+      if (insertBlocked(containerPath, [blockType])) return true
       setStructureTarget({ containerPath, at })
       return true
     },
@@ -838,7 +839,7 @@ export const VisualEditorView: React.FC = () => {
       const node = buildNode(blockType)
       if (!node) return
       const { containerPath, at } = insertTarget
-      if (insertBlocked(containerPath)) return
+      if (insertBlocked(containerPath, [node.blockType])) return
 
       applyBlocks((prev) => insertNode(prev, containerPath, at, node), undefined, `Added ${typeLabel(node)}`)
       setSelectedPath([...containerPath, at])
@@ -853,7 +854,7 @@ export const VisualEditorView: React.FC = () => {
       if (requestSection(blockType, containerPath, at)) return
       const node = buildNode(blockType)
       if (!node) return
-      if (insertBlocked(containerPath)) return
+      if (insertBlocked(containerPath, [node.blockType])) return
 
       applyBlocks((prev) => insertNode(prev, containerPath, at, node), undefined, `Added ${typeLabel(node)}`)
       setSelectedPath([...containerPath, at])
@@ -868,7 +869,7 @@ export const VisualEditorView: React.FC = () => {
     (structure: Structure) => {
       const target = structureTarget
       setStructureTarget(null)
-      if (!target || insertBlocked(target.containerPath)) return
+      if (!target || insertBlocked(target.containerPath, ['section'])) return
       const node = buildSectionNode(structure.widths, nextId)
       applyBlocks((prev) => insertNode(prev, target.containerPath, target.at, node), undefined, 'Added Section')
       setSelectedPath([...target.containerPath, target.at])
@@ -882,7 +883,7 @@ export const VisualEditorView: React.FC = () => {
   const insertTemplateAt = useCallback(
     (templateBlocks: SectionNode[], containerPath: NodePath, at: number, templateLocks?: Locks, label = 'Example inserted') => {
       if (templateBlocks.length === 0) return
-      if (insertBlocked(containerPath)) return
+      if (insertBlocked(containerPath, templateBlocks.map((n) => n.blockType))) return
       const withFreshIds = templateBlocks.map((node) => cloneNode({ ...node, _id: undefined }, nextId))
 
       applyBlocks((prev) => insertNodes(prev, containerPath, at, uniquifyAnchors(prev, withFreshIds)), undefined, label)
@@ -909,7 +910,7 @@ export const VisualEditorView: React.FC = () => {
       if (mode === 'replace' && path && path.length > 0 && templateBlocks.length > 0 && !lockedOut(path)) {
         const containerPath = path.slice(0, -1)
         const at = path[path.length - 1] as number
-        if (insertBlocked(containerPath)) return
+        if (insertBlocked(containerPath, templateBlocks.map((n) => n.blockType))) return
         const fresh = templateBlocks.map((node) => cloneNode({ ...node, _id: undefined }, nextId))
         applyBlocks((prev) => insertNodes(updateNode(prev, path, () => null), containerPath, at, uniquifyAnchors(prev, fresh)), undefined, 'Replaced with example')
         setSelectedPath([...containerPath, at])
@@ -922,11 +923,34 @@ export const VisualEditorView: React.FC = () => {
     [insertTarget, insertTemplateAt, lockedOut, insertBlocked, applyBlocks],
   )
 
+  /** A structure lock keeps blocks in place, so Delete hides the block instead (it stays saved but is not shown). */
+  const isHideOnly = useCallback((path: NodePath): boolean => {
+    if (path.length % 2 === 0) return false
+    const lock = effectiveLock(lockCtx.current.blocks, path, lockCtx.current.locks, lockCtx.current.lockUser)
+    return Boolean(lock?.blocked && lock.mode === 'structure')
+  }, [])
+  const hideNodes = useCallback((paths: NodePath[]): boolean => {
+    const changed = applyBlocks(
+      (prev) => paths.reduce((acc, path) => updateNode(acc, path, (n) => ({ ...n, design: toStoredDesign(hideEverywhere(n.design) as unknown as BlockStyle) as typeof n.design })), prev),
+      undefined,
+      paths.length === 1 ? `Hid ${typeLabel(getNode(blocksRef.current, paths[0]))}` : `Hid ${paths.length} elements`,
+    )
+    if (changed) {
+      setLockNotice(t('ve.lock.hiddenInstead'))
+      setTimeout(() => setLockNotice(null), 6000)
+    }
+    return changed
+  }, [applyBlocks, t])
+
   const deleteBlock = useCallback((path: NodePath) => {
+    if (isHideOnly(path) && !translateRef.current.translating) {
+      hideNodes([path])
+      return
+    }
     if (lockedOut(path)) return
     applyBlocks((prev) => updateNode(prev, path, () => null), undefined, `Deleted ${typeLabel(getNode(blocksRef.current, path))}`)
     setSelectedPath(null)
-  }, [lockedOut, applyBlocks])
+  }, [lockedOut, applyBlocks, isHideOnly, hideNodes])
 
   const duplicateBlock = useCallback((path: NodePath) => {
     if (lockedOut(path)) return
@@ -1259,8 +1283,8 @@ export const VisualEditorView: React.FC = () => {
   }, [toggleMulti])
 
   /** The selected blocks a lock does not stop (top-level only); tells the person how many were skipped. */
-  const editableMulti = useCallback((): NodePath[] => {
-    const { allowed, skipped } = splitLocked(topLevelPaths(multiRef.current), (path) => {
+  const editableMulti = useCallback((only?: NodePath[]): NodePath[] => {
+    const { allowed, skipped } = splitLocked(only ?? topLevelPaths(multiRef.current), (path) => {
       const lock = effectiveLock(lockCtx.current.blocks, path, lockCtx.current.locks, lockCtx.current.lockUser)
       return Boolean(lock?.blocked)
     })
@@ -1272,14 +1296,17 @@ export const VisualEditorView: React.FC = () => {
   }, [t])
 
   const deleteMulti = useCallback(() => {
-    const paths = editableMulti()
+    const top = topLevelPaths(multiRef.current)
+    const hideOnly = top.filter(isHideOnly)
+    const paths = editableMulti(top.filter((path) => !isHideOnly(path)))
+    if (hideOnly.length > 0) hideNodes(hideOnly)
     if (paths.length === 0) return
     const changed = applyBlocks((prev) => deleteNodes(prev, paths), undefined, `Deleted ${paths.length} elements`)
     if (changed) {
       setMulti(null)
       setSelectedPath(null)
     }
-  }, [editableMulti, applyBlocks, setMulti])
+  }, [editableMulti, applyBlocks, setMulti, isHideOnly, hideNodes])
 
   const duplicateMulti = useCallback(() => {
     const paths = editableMulti()
@@ -1973,7 +2000,9 @@ export const VisualEditorView: React.FC = () => {
   const menuItems = (path: NodePath): ContextMenuItem[] => {
     const { containerPath, index } = splitPath(path)
     const list = getList(blocks, containerPath) ?? []
-    const locked = Boolean(effectiveLock(blocks, path, locks, lockUser)?.blocked)
+    const menuLock = effectiveLock(blocks, path, locks, lockUser)
+    const locked = Boolean(menuLock?.blocked)
+    const hideOnly = Boolean(menuLock?.blocked && menuLock.mode === 'structure' && path.length % 2 === 1)
     const canEditStyle = Boolean(userPermissions?.canEditStyle)
     return [
       { id: 'edit', label: 'Edit' },
@@ -1989,7 +2018,7 @@ export const VisualEditorView: React.FC = () => {
       { id: 'up', label: 'Move up', hint: 'Alt+Up', disabled: locked || index <= 0 },
       { id: 'down', label: 'Move down', hint: 'Alt+Down', disabled: locked || index >= list.length - 1 },
       ...(formMode ? [] : [{ id: 'template', label: 'Save as example' }]),
-      { id: 'delete', label: 'Delete', hint: 'Del', disabled: locked, danger: true },
+      { id: 'delete', label: hideOnly ? 'Hide' : 'Delete', hint: 'Del', disabled: locked && !hideOnly, danger: true },
     ]
   }
 

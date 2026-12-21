@@ -34,6 +34,11 @@ export function toggleHideEverywhere(design: unknown): Design {
   return d
 }
 
+/** Design with the block hidden on every device (left as stored when it already is). */
+export function hideEverywhere(design: unknown): Design {
+  return isHiddenEverywhere(design) ? (design as Design) : toggleHideEverywhere(design)
+}
+
 export type DropZone = 'before' | 'after' | 'inside'
 export type DropPlan = { containerPath: NodePath; at: number }
 

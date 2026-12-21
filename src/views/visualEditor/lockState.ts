@@ -4,7 +4,7 @@
  * this only decides what to show and which actions to disable.
  */
 import type { SectionNode } from '@/lib/sectionTree'
-import { canBypassLock, nodeKey, type LockEntry, type LockMode, type LockUser, type Locks } from '@/features/roles/locks'
+import { canBypassLock, nodeKey, SAVED_SECTION_TYPE, type LockEntry, type LockMode, type LockUser, type Locks } from '@/features/roles/locks'
 
 import { pathKey, type NodePath } from './treeOps'
 
@@ -40,7 +40,8 @@ function combine(found: EffectiveLock[]): EffectiveLock | null {
 /** The lock that applies to the node at `path` (its own, an ancestor's, or the document's). */
 export function effectiveLock(blocks: SectionNode[], path: NodePath, locks: Locks, user: LockUser): EffectiveLock | null {
   const found: EffectiveLock[] = []
-  if (locks.document) {
+  // A 'saved' lock never stops editing, moving or removing: it only limits what may be added (see savedOnlyHere).
+  if (locks.document && locks.document.mode !== 'saved') {
     found.push({
       mode: locks.document.mode,
       editableProps: locks.document.editableProps,
@@ -56,7 +57,7 @@ export function effectiveLock(blocks: SectionNode[], path: NodePath, locks: Lock
     if (!node) break
     const key = nodeKey(node)
     const entry = key ? locks.nodes[key] : undefined
-    if (entry) {
+    if (entry && entry.mode !== 'saved') {
       found.push({
         mode: entry.mode,
         editableProps: entry.editableProps,
@@ -89,9 +90,30 @@ export function lockMapForCanvas(blocks: SectionNode[], locks: Locks, user: Lock
   return out
 }
 
-/** May a block be put into this container (path [] = the page, otherwise a column path)? */
-export function canInsertInto(blocks: SectionNode[], containerPath: NodePath, locks: Locks, user: LockUser): boolean {
-  if (containerPath.length === 0) return !(locks.document && !canBypassLock(user, locks.document))
+/** True when a lock the person cannot pass limits this container to saved sections (path [] = the page). */
+export function savedOnlyHere(blocks: SectionNode[], containerPath: NodePath, locks: Locks, user: LockUser): boolean {
+  if (locks.document?.mode === 'saved' && !canBypassLock(user, locks.document)) return true
+  let list: SectionNode[] = blocks
+  // The container itself (a column path ends on a column; its section sits one step up) and every section above it.
+  for (let i = 0; i < containerPath.length - 1; i += 2) {
+    const node = list[containerPath[i]]
+    if (!node) break
+    const key = nodeKey(node)
+    const entry = key ? locks.nodes[key] : undefined
+    if (entry && entry.mode === 'saved' && !canBypassLock(user, entry)) return true
+    list = (Array.isArray(node.columns) ? node.columns[containerPath[i + 1]]?.blocks : undefined) ?? []
+  }
+  return false
+}
+
+/**
+ * May a block be put into this container (path [] = the page, otherwise a column path)?
+ * `adding` lists the block types being added; a 'saved' lock lets through only saved-section references.
+ * Leave it out for moves of existing blocks (the server still checks what came from outside).
+ */
+export function canInsertInto(blocks: SectionNode[], containerPath: NodePath, locks: Locks, user: LockUser, adding?: string[]): boolean {
+  if (savedOnlyHere(blocks, containerPath, locks, user) && adding && !adding.every((type) => type === SAVED_SECTION_TYPE)) return false
+  if (containerPath.length === 0) return !(locks.document && locks.document.mode !== 'saved' && !canBypassLock(user, locks.document))
   const owner = effectiveLock(blocks, containerPath.slice(0, -1), locks, user)
   return !(owner && owner.blocked)
 }
