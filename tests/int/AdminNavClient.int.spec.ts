@@ -17,25 +17,24 @@ describe('AdminNavClient with flat rendering', () => {
   it('should have exactly 8 top-level groups', () => {
     expect(NAV_STRUCTURE.length).toBe(8)
     const labels = NAV_STRUCTURE.map((g) => g.label)
-    expect(labels).toEqual(['Content', 'Shop', 'Members', 'Courses', 'Ads', 'SEO', 'Tools', 'Settings'])
+    expect(labels).toEqual(['Content', 'Shop', 'Users', 'Courses', 'Ads', 'SEO', 'Tools', 'Settings'])
   })
 
   it('Settings group should be rendered as a regular NavGroup like others', () => {
     const settingsGroup = NAV_STRUCTURE.find((g) => g.label === 'Settings')
     expect(settingsGroup).toBeDefined()
     expect(Object.keys(settingsGroup || {}).includes('section')).toBe(false)
-    expect(settingsGroup?.entities.length).toBe(7)
+    expect(settingsGroup?.entities.length).toBe(6)
   })
 
-  it('Settings group should list the settings hub and the six settings pages', () => {
+  it('Settings group should list the six settings pages', () => {
     const settingsGroup = NAV_STRUCTURE.find((g) => g.label === 'Settings')
-    expect(settingsGroup?.entities.length).toBe(7)
+    expect(settingsGroup?.entities.length).toBe(6)
     const viewEntities = settingsGroup?.entities.filter((e) => e.type === 'view') || []
-    expect(viewEntities.length).toBe(7)
+    expect(viewEntities.length).toBe(6)
 
-    // The settings hub (#196) lists All settings and the six settings pages.
+    // The sidebar lists the six settings pages (the All settings overview is reached by its address only).
     const expectedLabels = [
-      'All settings',
       'Site',
       'Design',
       'Content and commerce',

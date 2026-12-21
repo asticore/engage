@@ -4433,7 +4433,25 @@ Matt (13 Dec): make settings easy to understand, well structured, modern but the
 
 **Where to find it:** Settings in the sidebar; live checks in `live-checks.md`
 
+<a id="adm-052"></a>
+#### ADM-052 · One Users screen: members, tiers, bulk tools and user details (built 21 Dec 2026)
+
+_Date: 21 Dec 2026 · Original group: Task 61 follow-up_
+
+Matt (21 Dec): consolidate pages. No All settings overview, Bulk members as a popup plus a dropdown on the membership page, Membership tiers as a tab, lesson progress shown only on a user's page, Membership renamed Users, and the admin must appear in the list.
+- Sidebar group "Users" (was Members) has one entry, Users (`/admin/users/users`, the real Users collection, so admins and customers both show). The Membership tiers, Memberships and Lesson progress collections stay in their groups as hidden nav entries (edit pages and URLs work; the old admin URLs `/admin/other/users` and `/admin/members/...` are a clean break, no redirects, per Matt 19 Dec).
+- Users list: tab bar Users | Membership tiers (tab only while Members is on, `SECTION_TABS.users`), a Membership column ("Tier (status)") with Members on, an "Add members in bulk" button that opens a native `<dialog>` with the CSV import and plan (`MemberImportDialog`), and the bulk bar gets Set membership tier and Set membership status (new `admin-member-bulk` actions `setTierForUsers`, `setStatusForUsers`: newest membership changes, a user with none gets one for a tier).
+- A user's own page shows Membership and, with Courses on, Lesson progress cards (per course: enrolment, lessons done of total, last ticked), each only when the viewer may read it (`userDetailCards`).
+- Removed: sidebar All settings (the `/settings` hub still opens by address), Bulk members screen and Settings link, Lesson progress and Bulk members sidebar entries. Tour steps for settings now point at Site.
+- Process step 10 security check: no new public endpoint; `admin-member-bulk` keeps the admin and origin guard. Step 11 PageSpeed skipped (admin only).
+
+**Where to find it:** Users in the sidebar; live check in `live-checks.md`
+
 ## Part 2: Log by date
+
+### 21 Dec 2026
+
+- [ADM-052](#adm-052) One Users screen: tiers tab, bulk add popup and bulk change dropdown, user detail cards
 
 ### 15 Dec 2026
 

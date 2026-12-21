@@ -26,14 +26,14 @@ test.describe('Admin Panel', () => {
   })
 
   test('can navigate to list view', async () => {
-    await page.goto('http://localhost:3000/admin/other/users')
-    await expect(page).toHaveURL('http://localhost:3000/admin/other/users')
+    await page.goto('http://localhost:3000/admin/users/users')
+    await expect(page).toHaveURL('http://localhost:3000/admin/users/users')
     const listViewArtifact = page.locator('h1', { hasText: 'Users' }).first()
     await expect(listViewArtifact).toBeVisible()
   })
 
   test('can navigate to edit view', async () => {
-    await page.goto('http://localhost:3000/admin/other/users/create')
+    await page.goto('http://localhost:3000/admin/users/users/create')
     await expect(page).toHaveURL(/\/admin\/collections\/users\/[a-zA-Z0-9-_]+/)
     const editViewArtifact = page.locator('input[name="email"]')
     await expect(editViewArtifact).toBeVisible()

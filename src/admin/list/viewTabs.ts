@@ -75,6 +75,8 @@ export type SectionTab = {
   collection?: string
   /** Shown instead of the panel (and as the tab's tooltip) when the signed-in user may not open it. */
   deniedReason: string
+  /** The tab is left out while this feature is switched off (a key of FEATURES in `@/features/registry`). */
+  feature?: string
 }
 
 export const SECTION_TABS: Record<string, SectionTab[]> = {
@@ -105,6 +107,17 @@ export const SECTION_TABS: Record<string, SectionTab[]> = {
       deniedReason: 'Your role cannot read redirects. Ask an administrator to give your role Read on Redirects.',
     },
   ],
+  // Users: everyone with an account. Membership tiers sit beside the list while the Members feature is on.
+  users: [
+    { key: 'users', label: 'Users', deniedReason: '' },
+    {
+      key: 'tiers',
+      label: 'Membership tiers',
+      collection: 'membership-tiers',
+      feature: 'members',
+      deniedReason: 'Your role cannot read membership tiers. Ask an administrator to give your role Read on Membership tiers.',
+    },
+  ],
   'ab-tests': [
     { key: 'tests', label: 'Tests', deniedReason: '' },
     {
@@ -121,6 +134,8 @@ export type SectionAccess = {
   isAdmin: boolean
   canRead: (collection: string) => boolean
   canUpdate: (collection: string) => boolean
+  /** Feature switches (key to on or off). A tab that names a feature is left out when it is not on. Omit to show every tab. */
+  features?: Record<string, boolean>
 }
 
 export type ResolvedSectionTab = SectionTab & {
@@ -134,7 +149,8 @@ export type ResolvedSectionTab = SectionTab & {
 export function resolveSectionTabs(slug: string, access: SectionAccess): ResolvedSectionTab[] {
   const tabs = Object.prototype.hasOwnProperty.call(SECTION_TABS, slug) ? SECTION_TABS[slug] : undefined
   if (!tabs) return []
-  return tabs.map((tab, index) => {
+  const shown = tabs.filter((tab) => !tab.feature || !access.features || access.features[tab.feature] === true)
+  return shown.map((tab, index) => {
     let allowed = true
     if (!access.isAdmin) {
       if (tab.collection && !access.canRead(tab.collection)) allowed = false

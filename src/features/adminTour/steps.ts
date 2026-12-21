@@ -38,8 +38,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { id: 'pages', target: '#nav-pages', titleKey: 'tour.pages.title', bodyKey: 'tour.pages.body' },
   { id: 'visualEditor', target: '#nav-pages', titleKey: 'tour.visualEditor.title', bodyKey: 'tour.visualEditor.body' },
   { id: 'templates', target: '#nav-view-templates', titleKey: 'tour.templates.title', bodyKey: 'tour.templates.body' },
-  { id: 'settings', target: '#nav-view-all-settings', titleKey: 'tour.settings.title', bodyKey: 'tour.settings.body' },
-  { id: 'features', target: '#nav-view-all-settings', titleKey: 'tour.features.title', bodyKey: 'tour.features.body' },
+  { id: 'settings', target: '#nav-view-settings-site', titleKey: 'tour.settings.title', bodyKey: 'tour.settings.body' },
+  { id: 'features', target: '#nav-view-settings-site', titleKey: 'tour.features.title', bodyKey: 'tour.features.body' },
   { id: 'done', target: null, titleKey: 'tour.done.title', bodyKey: 'tour.done.body' },
 ]
 
