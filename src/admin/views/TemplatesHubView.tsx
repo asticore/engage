@@ -32,6 +32,8 @@ import {
 } from '@/features/templatesHub/rows'
 import { ListToolbar } from './ListToolbar.nossr'
 import { HeaderFooterSettings } from './HeaderFooterView'
+import { EmailPartsPanel } from '@/features/templatesHub/admin/EmailPartsPanel'
+import { readParts } from '@/features/emailAutomations/store'
 
 const HUB_READ_LIMIT = 1000
 const libraryLink = '/settings/template-libraries'
@@ -152,6 +154,18 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
         </div>
         <TemplatesHubTabs templatesHref={templatesHref} active="chrome" />
         <HeaderFooterSettings />
+      </div>
+    )
+  }
+
+  if (searchParams.view === 'email') {
+    return (
+      <div className="list-view">
+        <div className="list-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+          <h1>Templates</h1>
+        </div>
+        <TemplatesHubTabs templatesHref={templatesHref} active="email" />
+        {context.isAdmin ? <EmailPartsPanel initial={await readParts()} /> : <p role="status">Only admins can manage email headers and footers.</p>}
       </div>
     )
   }

@@ -6,6 +6,8 @@
  * fits, the visitor is handed off to the contact page or email.
  */
 
+import { SHORT_WRITING_RULES } from '../ai/writing/rules'
+
 export const TONES = ['friendly', 'professional', 'concise', 'playful'] as const
 export type Tone = (typeof TONES)[number]
 export const PROVIDER_CHOICES = ['auto', 'claude', 'openai'] as const
@@ -256,7 +258,7 @@ const TONE_TEXT: Record<Tone, string> = {
   playful: 'Light and playful, but never at the visitor’s expense.',
 }
 
-export function buildSystemPrompt(s: ChatbotSettings, siteName: string): string {
+export function buildSystemPrompt(s: ChatbotSettings, siteName: string, custom = ''): string {
   const rules = [
     `You are ${s.name}, the website assistant for ${siteName || 'this site'}.`,
     `Tone: ${TONE_TEXT[s.tone]}`,
@@ -270,6 +272,8 @@ export function buildSystemPrompt(s: ChatbotSettings, siteName: string): string 
     s.blockedTopics ? `Never discuss: ${lines(s.blockedTopics).join('; ')}.` : '',
     s.instructions ? `Extra rules from the site owner:\n${s.instructions}` : '',
     'Keep answers under 120 words. Plain text only, no markdown headings.',
+    SHORT_WRITING_RULES,
+    custom,
   ]
   return rules.filter(Boolean).join('\n')
 }

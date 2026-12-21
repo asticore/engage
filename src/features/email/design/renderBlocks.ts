@@ -124,10 +124,10 @@ const row = (inner: string, ctx: RenderContext, align: EmailAlign = 'left'): str
 export const renderRows = (block: EmailBlock, ctx: RenderContext): string => {
   if (block.type === 'spacer') {
     const height = Math.min(200, Math.max(4, Math.round(block.height)))
-    return `<tr><td style="height:${height}px;line-height:${height}px;font-size:1px;">&#160;</td></tr>`
+    return `<tr><td style="height:${height}px;line-height:${height}px;font-size:1px;mso-line-height-rule:exactly;">&#160;</td></tr>`
   }
   if (block.type === 'divider') {
-    return `<tr><td class="pad" style="padding:0 24px 16px 24px;"><div style="height:1px;line-height:1px;font-size:1px;background-color:#dddddd;">&#160;</div></td></tr>`
+    return `<tr><td class="pad" style="padding:0 24px 16px 24px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td style="border-top:1px solid #dddddd;font-size:0;line-height:0;mso-line-height-rule:exactly;">&#160;</td></tr></table></td></tr>`
   }
   if (block.type === 'columns2') {
     const column = (blocks: ColumnBlock[], pad: string) =>

@@ -5485,7 +5485,7 @@ const ro: UiDictionary = {
   "ve.lit.sm_loop": "Buclă",
   "ve.lit.sm_loop_one_card": "Câte un card pentru fiecare element din {source}, folosind șablonul ales.",
   "ve.lit.sm_loop_pick_template": "Alege un șablon de card din panou ca să termini configurarea.",
-  "ve.lit.sm_dynamic_default_detail": "Afișează date live pe pagina reală — acest canvas arată doar unde se află blocul.",
+  "ve.lit.sm_dynamic_default_detail": "Afișează date live pe pagina reală, acest canvas arată doar unde se află blocul.",
   "ve.lit.sm_new_heading": "Titlu nou",
   "ve.lit.sm_bold_shortcut": "Bold (Ctrl+B)",
   "ve.lit.sm_italic_shortcut": "Italic (Ctrl+I)",

@@ -106,11 +106,14 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
     ],
   },
   {
-    label: 'Members',
+    label: 'Users',
     entities: [
-      { slug: 'membership-tiers', type: 'collections' },
-      { slug: 'memberships', type: 'collections' },
-      { slug: 'member-bulk', type: 'view', href: '/member-bulk', label: 'Bulk members' },
+      // One Users screen: everyone with an account (admins included). Membership tiers are a tab on it, the bulk
+      // add is a popup and the bulk change a dropdown on it, and a user's memberships and lesson progress show on
+      // that user's own page. The two membership collections stay in this group for their URLs and edit pages.
+      { slug: 'users', type: 'collections' },
+      { slug: 'membership-tiers', type: 'collections', hidden: true },
+      { slug: 'memberships', type: 'collections', hidden: true },
     ],
   },
   {
@@ -119,7 +122,8 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
       { slug: 'courses', type: 'collections' },
       { slug: 'lessons', type: 'collections' },
       { slug: 'enrolments', type: 'collections' },
-      { slug: 'lesson-progress', type: 'collections' },
+      // Shown on each user's page (Users) instead of as a list of its own.
+      { slug: 'lesson-progress', type: 'collections', hidden: true },
     ],
   },
   {
@@ -162,7 +166,6 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
   {
     label: 'Settings',
     entities: [
-      { slug: 'all-settings', type: 'view', href: '/settings', label: 'All settings' },
       { slug: 'settings-site', type: 'view', href: '/settings/site', label: 'Site' },
       { slug: 'settings-design', type: 'view', href: '/settings/design', label: 'Design' },
       { slug: 'settings-content-commerce', type: 'view', href: '/settings/content-commerce', label: 'Content and commerce' },
@@ -219,7 +222,6 @@ export const HIDDEN_FROM_NAV = new Set<string>([
   'audit-log',
   'email-log',
   'error-log',
-  'users',
   'integrations',
   // Reached from Settings tabs (Marketing > Email designer, System > Integrations, Design > Theming, Marketing > Tracking).
   'email-brand',

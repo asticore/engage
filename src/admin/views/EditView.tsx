@@ -31,6 +31,8 @@ import { summariseFormLayout } from '@/features/forms/layoutSummary'
 import { pageLiveHref, loadFormUsage, withUsageLinks } from '@/features/forms/pageUsageServer'
 import { FormPagesCard } from './FormUsage'
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
+import { userDetailCards } from '@/features/members/admin/UserDetailCards'
+import { getFeatureFlags } from '@/utilities/features'
 import { readBlogBase } from '@/features/seo/permalinkStore'
 import { blogPath } from '@/features/seo/permalinks'
 
@@ -250,6 +252,22 @@ export async function EditView({ collectionSlug, id }: { collectionSlug: string;
         })()
       : null
 
+  // Users: this person's memberships and (with Courses on) lesson progress, each only when the viewer may read it.
+  const userDetail =
+    collectionSlug === 'users' && id !== undefined && docRecord
+      ? await (async () => {
+          const flags = await getFeatureFlags()
+          return userDetailCards({
+            engine: context.engine as never,
+            user: context.user,
+            userId: Number(id),
+            isAdmin: context.isAdmin,
+            canRead: (slug) => Boolean(context.permissions.collections?.[slug]?.read),
+            features: { members: flags.members === true, lms: flags.lms === true },
+          })
+        })()
+      : null
+
   // Own profile: login details live in their own dropdowns (and the first-login popup), not in the general form.
   const ownProfile = collectionSlug === 'users' && id !== undefined && Number(id) === Number((context.user as { id?: unknown } | null)?.id)
   const profileRecord = (docRecord ?? {}) as { email?: unknown; username?: unknown }
@@ -269,12 +287,13 @@ export async function EditView({ collectionSlug, id }: { collectionSlug: string;
   const editForm = (
     <EditForm
       beforeFields={
-        formSummary || formPagesCard || lastLoginCard || accountCredentials ? (
+        formSummary || formPagesCard || lastLoginCard || accountCredentials || userDetail ? (
           <>
             {accountCredentials}
             {formSummary}
             {formPagesCard}
             {lastLoginCard}
+            {userDetail}
           </>
         ) : undefined
       }

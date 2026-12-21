@@ -5594,7 +5594,7 @@ const zhHans: UiDictionary = {
   "ve.lit.sm_loop": "Loop",
   "ve.lit.sm_loop_one_card": "每个来自 {source} 的项目对应一张卡片，使用所选模板。",
   "ve.lit.sm_loop_pick_template": "在面板中选择卡片模板以完成设置。",
-  "ve.lit.sm_dynamic_default_detail": "在真实页面上显示实时数据——此画布仅显示该区块的位置。",
+  "ve.lit.sm_dynamic_default_detail": "在真实页面上显示实时数据--此画布仅显示该区块的位置。",
   "ve.lit.sm_new_heading": "新标题",
   "ve.lit.sm_bold_shortcut": "粗体 (Ctrl+B)",
   "ve.lit.sm_italic_shortcut": "斜体 (Ctrl+I)",

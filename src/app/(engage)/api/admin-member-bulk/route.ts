@@ -8,7 +8,10 @@ import {
   isStatus,
   parseMemberCsv,
   planImport,
+  newestByUser,
   planTierMove,
+  planUserTierChange,
+  type UserMembership,
   SORT_KEYS,
   type ExistingMembership,
   type ListRow,
@@ -63,6 +66,7 @@ export async function GET(request: Request): Promise<Response> {
   const g = await guard(request, false)
   if ('response' in g) return g.response
   const params = new URL(request.url).searchParams
+  if (params.get('tiersOnly') === '1') return json({ tiers: await loadTiers(g.engine) })
   const [tiers, memberships] = await Promise.all([loadTiers(g.engine), loadMemberships(g.engine)])
   const rows: ListRow[] = memberships.map((m) => {
     const user = (m.user && typeof m.user === 'object' ? m.user : {}) as { email?: string; name?: string }
@@ -90,8 +94,21 @@ export async function GET(request: Request): Promise<Response> {
   return json({ tiers, total: rows.length, rows: sorted.slice(0, 1000) })
 }
 
+const userIdOf = (m: Record<string, unknown>): number => num((m.user && typeof m.user === 'object' ? (m.user as { id?: unknown }).id : m.user) ?? 0)
+
+async function membershipsOfUsers(engine: Engine, userIds: number[]): Promise<Array<Record<string, unknown>>> {
+  const out: Array<Record<string, unknown>> = []
+  for (let i = 0; i < userIds.length; i += 100) {
+    const { docs } = await engine.find({ collection: MEMBERSHIPS_SLUG, where: { user: { in: userIds.slice(i, i + 100) } }, limit: 1000, depth: 0, overrideAccess: true })
+    out.push(...docs)
+  }
+  return out
+}
+
 /**
  * POST one of:
+ *  { action: 'setTierForUsers', userIds, tier }     move each user's newest membership to a tier (adds one for a user with none)
+ *  { action: 'setStatusForUsers', userIds, status } set the status of each user's newest membership
  *  { action: 'setTier', ids, tier }       move the chosen memberships to a tier
  *  { action: 'setStatus', ids, status }   set the status of the chosen memberships
  *  { action: 'import', csv, dryRun?, defaultTier? }  add or update memberships from a CSV (dryRun returns the plan only)
@@ -103,6 +120,47 @@ export async function POST(request: Request): Promise<Response> {
   const body = (await request.json().catch((): null => null)) as Record<string, unknown> | null
   if (!body) return json({ error: 'Send a JSON body.' }, 400)
   const { engine } = g
+
+  if (body.action === 'setTierForUsers' || body.action === 'setStatusForUsers') {
+    const userIds = Array.isArray(body.userIds) ? [...new Set(body.userIds.map(Number).filter((n) => Number.isInteger(n) && n > 0))] : []
+    if (userIds.length === 0) return json({ error: 'Choose at least one user.' }, 400)
+    if (userIds.length > MAX_BULK_MEMBERSHIPS) return json({ error: `Choose at most ${MAX_BULK_MEMBERSHIPS} at a time.` }, 400)
+    const docs = await membershipsOfUsers(engine, userIds)
+    const have: UserMembership[] = docs.map((m) => ({ id: num(m.id), userId: userIdOf(m), tierId: num((m.tier && typeof m.tier === 'object' ? (m.tier as { id?: unknown }).id : m.tier) ?? 0) }))
+    const results: Array<{ id: number; ok: boolean; error?: string }> = []
+    const fail = (id: number, error: unknown): void => { results.push({ id, ok: false, error: error instanceof Error ? error.message.slice(0, 160) : 'Could not save.' }) }
+    if (body.action === 'setTierForUsers') {
+      const tier = (await loadTiers(engine)).find((t) => t.id === Number(body.tier))
+      if (!tier) return json({ error: 'Choose a tier.' }, 400)
+      const plan = planUserTierChange(userIds, have, tier.id)
+      for (const s of plan.skipped) results.push({ id: s.userId, ok: false, error: s.reason })
+      for (const userId of plan.create) {
+        try {
+          await engine.create({ collection: MEMBERSHIPS_SLUG, data: { user: userId, tier: tier.id, status: 'active', startedAt: new Date().toISOString() }, overrideAccess: true })
+          results.push({ id: userId, ok: true })
+        } catch (error) { fail(userId, error) }
+      }
+      for (const membershipId of plan.move) {
+        const userId = have.find((m) => m.id === membershipId)?.userId ?? membershipId
+        try {
+          await engine.update({ collection: MEMBERSHIPS_SLUG, id: membershipId, data: { tier: tier.id }, overrideAccess: true })
+          results.push({ id: userId, ok: true })
+        } catch (error) { fail(userId, error) }
+      }
+    } else {
+      if (!isStatus(body.status)) return json({ error: 'Choose a status.' }, 400)
+      const newest = newestByUser(have)
+      for (const userId of userIds) {
+        const latest = newest.get(userId)
+        if (!latest) { results.push({ id: userId, ok: false, error: 'No membership to change.' }); continue }
+        try {
+          await engine.update({ collection: MEMBERSHIPS_SLUG, id: latest.id, data: { status: body.status }, overrideAccess: true })
+          results.push({ id: userId, ok: true })
+        } catch (error) { fail(userId, error) }
+      }
+    }
+    return json({ ok: true, done: results.filter((r) => r.ok).length, results })
+  }
 
   if (body.action === 'setTier' || body.action === 'setStatus') {
     const ids = Array.isArray(body.ids) ? [...new Set(body.ids.map(Number).filter((n) => Number.isInteger(n) && n > 0))] : []

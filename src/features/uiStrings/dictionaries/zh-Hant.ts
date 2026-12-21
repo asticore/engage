@@ -5485,7 +5485,7 @@ const zhHant: UiDictionary = {
   "ve.lit.sm_loop": "Loop",
   "ve.lit.sm_loop_one_card": "每個來自 {source} 的項目對應一張卡片，使用所選範本。",
   "ve.lit.sm_loop_pick_template": "在面板中選擇卡片範本以完成設定。",
-  "ve.lit.sm_dynamic_default_detail": "在真實頁面上顯示即時資料——此畫布只顯示該區塊的位置。",
+  "ve.lit.sm_dynamic_default_detail": "在真實頁面上顯示即時資料--此畫布只顯示該區塊的位置。",
   "ve.lit.sm_new_heading": "新標題",
   "ve.lit.sm_bold_shortcut": "粗體 (Ctrl+B)",
   "ve.lit.sm_italic_shortcut": "斜體 (Ctrl+I)",

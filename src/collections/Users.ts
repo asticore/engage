@@ -91,7 +91,7 @@ export const Users: CollectionConfig = {
   dbName: 'eg_users',
   admin: {
     useAsTitle: 'email',
-    group: 'Settings',
+    group: 'Users',
   },
   // Without these the engine falls back to "anyone signed in", and this
   // collection is not admins-only - the shop plugin maps every customer onto

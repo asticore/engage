@@ -3,7 +3,7 @@ import { FALLBACK_GROUP_LABEL, NAV_STRUCTURE } from '@/components/admin/nav/navS
 /**
  * Admin URLs for collections. A collection lives under the admin menu group it
  * sits in (NAV_STRUCTURE), named in lower case: /admin/content/pages,
- * /admin/shop/orders, /admin/other/users. Collections in no group use `other`.
+ * /admin/shop/orders, /admin/users/users. Collections in no group use `other`.
  * The old /admin/collections/<slug> prefix is gone; those URLs answer with a
  * permanent (308) redirect, see legacyCollectionRedirect.
  *
@@ -21,7 +21,7 @@ export function collectionGroup(slug: string): string {
   return GROUP_BY_SLUG.get(slug) ?? FALLBACK_GROUP_LABEL.toLowerCase()
 }
 
-/** A collection's route below the admin root: `/content/pages`, `/other/users`. For callers that pass it to formatAdminURL. */
+/** A collection's route below the admin root: `/content/pages`, `/users/users`. For callers that pass it to formatAdminURL. */
 export function collectionRoute(slug: string): string {
   return `/${collectionGroup(slug)}/${slug}`
 }

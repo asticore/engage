@@ -1,3 +1,5 @@
+import { writingRules } from '@/features/ai/writing/rules'
+import { readBrandProfile } from '@/features/ai/writing/settings'
 import { NextResponse } from 'next/server'
 
 import { accountContext } from '@/features/accounts/session'
@@ -97,13 +99,14 @@ export async function POST(request: Request): Promise<Response> {
   const model = resolveBuilderModel(provider, settings.models[provider])
   const guide = clampGuide((await readSavedGuide()) ?? (await generateGuide(me.engine, me.ctx.flags)))
   const { allowed, denied } = permissionPhrases(me.user, me.matrix)
+  const brand = await readBrandProfile()
   const system = assistantSystemPrompt({
     guide,
     userName: String((me.user as { name?: string }).name ?? me.user.email ?? ''),
     roles: me.user.roles ?? [],
     allowed,
     denied,
-  })
+  }) + `\n\n${writingRules(brand)}`
 
   let text: string
   try {
