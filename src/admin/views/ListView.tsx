@@ -694,6 +694,7 @@ export async function ListView({
       {activeTab.view === 'tree' && (
         <PagesTreeView
           engine={context.engine}
+          user={context.user}
           hasCreatePermission={canCreate}
           newDocumentURL={`${adminCollectionPath(collectionSlug)}/create`}
           searchParams={searchParams}

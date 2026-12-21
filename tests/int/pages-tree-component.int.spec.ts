@@ -66,6 +66,13 @@ describe('PagesTreeClient component', () => {
     },
   ]
 
+  it('gives every row an Edit link and a visual editor link', () => {
+    const { container } = render(h(PagesTreeClient, { pages: createTestPages(), canEdit: false, newDocumentURL: '/admin/content/pages/create' }))
+    const hrefs = [...container.querySelectorAll('.pages-tree__links a')].map((a) => a.getAttribute('href') ?? '')
+    expect(hrefs.some((x) => x.endsWith('/content/pages/1'))).toBe(true)
+    expect(hrefs.some((x) => x.endsWith('/visual-editor/collection/pages/1'))).toBe(true)
+  })
+
   // Test 1: renders a nested tree with proper structure
   it('renders a nested tree with correct structure and badges', () => {
     const pages = createTestPages()

@@ -563,6 +563,11 @@ function TreeNodeItem({
           {page.isHomepage && <span className="pages-tree__badge pages-tree__badge--homepage">Homepage</span>}
 
           {children.length > 0 && <span className="pages-tree__count">({children.length})</span>}
+
+          <span className="pages-tree__links">
+            <AdminLink path={`/content/pages/${page.id}`} className="pages-tree__link">{t('common.edit')}</AdminLink>
+            <AdminLink path={`/visual-editor/collection/pages/${page.id}`} className="pages-tree__link">{t('editor.editInVisual')}</AdminLink>
+          </span>
         </div>
       </div>
 
