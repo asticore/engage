@@ -5455,7 +5455,7 @@ const nl: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Geen voorbeelden gevonden. Probeer een andere zoekterm, categorie of filter.",
   "ve.lit.fs_suggested": "Voorgesteld",
   "ve.lit.fs_all": "Alle",
-  "ve.lit.fs_my_examples": "Mijn voorbeelden",
+  "ve.lit.fs_my_examples": "Opgeslagen",
   "ve.lit.fs_example_type": "Voorbeeldtype",
   "ve.lit.fs_search_examples_ph": "Voorbeelden zoeken...",
   "ve.lit.fs_search_examples": "Voorbeelden zoeken",

@@ -5345,7 +5345,7 @@ const id: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Tidak ada contoh yang cocok. Coba pencarian, kategori, atau filter lain.",
   "ve.lit.fs_suggested": "Disarankan",
   "ve.lit.fs_all": "Semua",
-  "ve.lit.fs_my_examples": "Contoh saya",
+  "ve.lit.fs_my_examples": "Tersimpan",
   "ve.lit.fs_example_type": "Jenis contoh",
   "ve.lit.fs_search_examples_ph": "Cari contoh...",
   "ve.lit.fs_search_examples": "Cari contoh",

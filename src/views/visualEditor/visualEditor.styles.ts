@@ -973,6 +973,10 @@ html[data-theme='dark'] .ve-root {
 .ve-node--selected[data-ve-clash]::before {
   border-color: var(--ve-frame-clash);
 }
+/* A column holding a Fit-to-content block flows in a wrapping row (same rule as the live page's .be-column--fit-row). */
+.ve-column--fit-row { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: flex-start !important; }
+.ve-column--fit-row > .ve-node:not(.ve-node--fit),
+.ve-column--fit-row > .ve-insert:not(.ve-node--fit + .ve-insert):not(:has(+ .ve-node--fit)) { flex: 0 0 100%; max-width: 100%; }
 /* A block set to "Fit to content" sits beside its neighbours; the thin insert slots between them stay out of the row. */
 .ve-node--fit + .ve-insert,
 .ve-insert:has(+ .ve-node--fit) {
@@ -1119,7 +1123,8 @@ html[data-theme='dark'] .ve-root {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 22px 10px 10px;
+  /* No padding: the editor's own chrome must not add height or width, so the canvas is the size of the real page. */
+  padding: 0;
 }
 
 .ve-column {
@@ -1128,10 +1133,14 @@ html[data-theme='dark'] .ve-root {
   min-height: 70px;
   flex: 1 1 var(--be-col-d, 100%);
   max-width: var(--be-col-d, 100%);
-  border: 1px dashed var(--ve-border-strong);
+  /* The dashed box is an inset outline, so it takes no space (a border and padding made columns taller and narrower than the live page). */
+  outline: 1px dashed var(--ve-border-strong);
+  outline-offset: -1px;
   border-radius: 4px;
-  padding: 18px 6px 6px;
+  padding: 0;
 }
+/* A column with something in it is only as tall as that; an empty one keeps a drop area. */
+.ve-column:has(> .ve-node) { min-height: 0; }
 
 /* This CSS is injected into the canvas iframe's own document (CanvasFrame.tsx),
    which has its own viewport - shrinking it via .ve-canvas--tablet/--mobile
@@ -1162,7 +1171,12 @@ html[data-theme='dark'] .ve-root {
   text-transform: uppercase;
   color: var(--ve-text-faint);
   pointer-events: none;
+  z-index: 5;
+  opacity: 0;
 }
+.ve-column:hover > .ve-column__tag,
+.ve-column--selected > .ve-column__tag,
+.ve-column:not(:has(> .ve-node)) > .ve-column__tag { opacity: 1; }
 
 .ve-section-empty {
   padding: 30px 20px;
@@ -2312,12 +2326,13 @@ html[data-theme='dark'] .ve-root {
 /* Columns get a blue DASHED outline - blocks keep their own solid indigo / green one. */
 .ve-column { cursor: pointer; }
 .ve-column:hover:not(:has(.ve-node:hover)) {
-  border: 1px dashed var(--ve-frame-hover);
+  outline: 1px dashed var(--ve-frame-hover);
   background: var(--ve-column-soft);
 }
 .ve-column--selected,
 .ve-column--selected:hover {
-  border: 2px dashed var(--ve-frame-active);
+  outline: 2px dashed var(--ve-frame-active);
+  outline-offset: -2px;
   background: var(--ve-column-soft);
 }
 .ve-column--selected > .ve-column__tag { color: var(--ve-column); font-weight: 700; }

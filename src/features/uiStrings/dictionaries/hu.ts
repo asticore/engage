@@ -5345,7 +5345,7 @@ const hu: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Nincs egyező példa. Próbáljon másik keresést, kategóriát vagy szűrőt.",
   "ve.lit.fs_suggested": "Javasolt",
   "ve.lit.fs_all": "Mind",
-  "ve.lit.fs_my_examples": "Példáim",
+  "ve.lit.fs_my_examples": "Mentettek",
   "ve.lit.fs_example_type": "Példa típusa",
   "ve.lit.fs_search_examples_ph": "Példák keresése...",
   "ve.lit.fs_search_examples": "Példák keresése",

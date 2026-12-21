@@ -292,7 +292,7 @@ export const UI_STRING_SOURCE = {
   "ve.lit.fs_no_examples_match": "No examples match. Try a different search, category or filter.",
   "ve.lit.fs_suggested": "Suggested",
   "ve.lit.fs_all": "All",
-  "ve.lit.fs_my_examples": "My examples",
+  "ve.lit.fs_my_examples": "Saved",
   "ve.lit.fs_example_type": "Example type",
   "ve.lit.fs_search_examples_ph": "Search examples...",
   "ve.lit.fs_search_examples": "Search examples",

@@ -127,7 +127,18 @@ export function trackLibraryDrag(doc: Document, onActive: (active: boolean) => v
 /** What a library card carries while it is dragged. Kept in memory as well as in the DataTransfer. */
 export type LibraryDragPayload =
   | { kind: 'block'; slug: string }
-  | { kind: 'template'; blocksJson: string; locksJson?: string }
+  | { kind: 'template'; blocksJson: string; locksJson?: string; pending?: string }
+
+/**
+ * An example from a library is fetched when it is dropped (its pictures are saved then), so its card registers a
+ * loader under a key and the drag carries only that key. The drop awaits it.
+ */
+const deferredDrags = new Map<string, () => Promise<{ blocks: unknown[] } | null>>()
+export const registerDeferredDrag = (key: string, load: () => Promise<{ blocks: unknown[] } | null>): void => {
+  deferredDrags.clear()
+  deferredDrags.set(key, load)
+}
+export const resolveDeferredDrag = (key: string): Promise<{ blocks: unknown[] } | null> => deferredDrags.get(key)?.() ?? Promise.resolve(null)
 
 /**
  * The drag in flight, held in module memory. Safari hides custom types (and getData) from dragover and, in
@@ -178,6 +189,7 @@ export const readLibraryDrag = (dt: Pick<DataTransfer, 'getData'> | null | undef
     // Protected mode (Safari during dragover): fall through to the in-memory payload.
   }
   if (block) return { kind: 'block', slug: block }
+  if (activeDrag?.kind === 'template' && activeDrag.pending) return activeDrag
   if (template) return { kind: 'template', blocksJson: template, locksJson: locks || undefined }
   return activeDrag
 }

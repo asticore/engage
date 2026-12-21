@@ -5345,7 +5345,7 @@ const ur: UiDictionary = {
   "ve.lit.fs_no_examples_match": "کوئی مثال مماثل نہیں۔ مختلف تلاش، زمرہ یا فلٹر آزمائیں۔",
   "ve.lit.fs_suggested": "تجویز کردہ",
   "ve.lit.fs_all": "سب",
-  "ve.lit.fs_my_examples": "میری مثالیں",
+  "ve.lit.fs_my_examples": "محفوظ شدہ",
   "ve.lit.fs_example_type": "مثال کی قسم",
   "ve.lit.fs_search_examples_ph": "مثالیں تلاش کریں...",
   "ve.lit.fs_search_examples": "مثالیں تلاش کریں",

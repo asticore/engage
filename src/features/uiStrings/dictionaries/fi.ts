@@ -5345,7 +5345,7 @@ const fi: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Esimerkit eivät täsmää. Kokeile toista hakua, kategoriaa tai suodatinta.",
   "ve.lit.fs_suggested": "Ehdotetut",
   "ve.lit.fs_all": "Kaikki",
-  "ve.lit.fs_my_examples": "Omat esimerkit",
+  "ve.lit.fs_my_examples": "Tallennetut",
   "ve.lit.fs_example_type": "Esimerkkityyppi",
   "ve.lit.fs_search_examples_ph": "Hae esimerkkejä...",
   "ve.lit.fs_search_examples": "Hae esimerkkejä",

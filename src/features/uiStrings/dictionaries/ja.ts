@@ -5455,7 +5455,7 @@ const ja: UiDictionary = {
   "ve.lit.fs_no_examples_match": "一致する例がありません。別の検索、カテゴリー、またはフィルターをお試しください。",
   "ve.lit.fs_suggested": "おすすめ",
   "ve.lit.fs_all": "すべて",
-  "ve.lit.fs_my_examples": "マイ例",
+  "ve.lit.fs_my_examples": "保存済み",
   "ve.lit.fs_example_type": "例の種類",
   "ve.lit.fs_search_examples_ph": "例を検索...",
   "ve.lit.fs_search_examples": "例を検索",

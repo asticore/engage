@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { columnHasFit } from '@/lib/fitBlocks'
 import { asBlockStyle, blockFxClasses, blockStyleClasses, blockStyleCss, blockStyleToCss } from '@/lib/blockStyle'
 import {
   carouselStyle,
@@ -332,7 +333,7 @@ const SectionColumnView: React.FC<{
       id={design.anchorId || (columnCss ? columnScope : panel?.id)}
       role={panel?.role}
       aria-labelledby={panel?.labelledBy}
-      className={`be-column ${blockStyleClasses(design)} ${blockFxClasses(design)}`}
+      className={`be-column ${columnHasFit(column.blocks) ? 'be-column--fit-row' : ''} ${blockStyleClasses(design)} ${blockFxClasses(design)}`}
       style={{ ...(usesOrder ? { display: 'flex', flexDirection: 'column' as const } : {}), ...columnWidthVars(column), ...blockStyleToCss(design), ...extraStyle }}
     >
       {columnCss && <style dangerouslySetInnerHTML={{ __html: columnCss }} />}

@@ -5455,7 +5455,7 @@ const ar: UiDictionary = {
   "ve.lit.fs_no_examples_match": "لا توجد أمثلة مطابقة. جرّب بحثًا أو فئة أو فلترًا آخر.",
   "ve.lit.fs_suggested": "مقترح",
   "ve.lit.fs_all": "الكل",
-  "ve.lit.fs_my_examples": "أمثلتي",
+  "ve.lit.fs_my_examples": "المحفوظة",
   "ve.lit.fs_example_type": "نوع المثال",
   "ve.lit.fs_search_examples_ph": "البحث في الأمثلة...",
   "ve.lit.fs_search_examples": "البحث في الأمثلة",

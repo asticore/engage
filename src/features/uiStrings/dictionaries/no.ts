@@ -5345,7 +5345,7 @@ const no: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Ingen eksempler passer. Prøv et annet søk, en annen kategori eller et annet filter.",
   "ve.lit.fs_suggested": "Foreslått",
   "ve.lit.fs_all": "Alle",
-  "ve.lit.fs_my_examples": "Mine eksempler",
+  "ve.lit.fs_my_examples": "Lagret",
   "ve.lit.fs_example_type": "Eksempeltype",
   "ve.lit.fs_search_examples_ph": "Søk i eksempler...",
   "ve.lit.fs_search_examples": "Søk i eksempler",

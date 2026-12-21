@@ -5345,7 +5345,7 @@ const tr: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Hiçbir örnek eşleşmiyor. Farklı bir arama, kategori veya filtre deneyin.",
   "ve.lit.fs_suggested": "Önerilenler",
   "ve.lit.fs_all": "Tümü",
-  "ve.lit.fs_my_examples": "Örneklerim",
+  "ve.lit.fs_my_examples": "Kaydedilenler",
   "ve.lit.fs_example_type": "Örnek türü",
   "ve.lit.fs_search_examples_ph": "Örnekleri ara...",
   "ve.lit.fs_search_examples": "Örnekleri ara",

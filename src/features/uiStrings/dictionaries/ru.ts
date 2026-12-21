@@ -5455,7 +5455,7 @@ const ru: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Ни один пример не подходит. Попробуйте другой запрос, категорию или фильтр.",
   "ve.lit.fs_suggested": "Рекомендуемые",
   "ve.lit.fs_all": "Все",
-  "ve.lit.fs_my_examples": "Мои примеры",
+  "ve.lit.fs_my_examples": "Сохранённые",
   "ve.lit.fs_example_type": "Тип примера",
   "ve.lit.fs_search_examples_ph": "Поиск примеров...",
   "ve.lit.fs_search_examples": "Искать примеры",

@@ -5345,7 +5345,7 @@ const sv: UiDictionary = {
   "ve.lit.fs_no_examples_match": "Inga exempel matchar. Prova en annan sökning, kategori eller filter.",
   "ve.lit.fs_suggested": "Föreslagna",
   "ve.lit.fs_all": "Alla",
-  "ve.lit.fs_my_examples": "Mina exempel",
+  "ve.lit.fs_my_examples": "Sparade",
   "ve.lit.fs_example_type": "Exempeltyp",
   "ve.lit.fs_search_examples_ph": "Sök exempel ...",
   "ve.lit.fs_search_examples": "Sök exempel",

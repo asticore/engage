@@ -5345,7 +5345,7 @@ const bn: UiDictionary = {
   "ve.lit.fs_no_examples_match": "কোনো উদাহরণ মেলেনি। অন্য অনুসন্ধান, বিভাগ বা ফিল্টার চেষ্টা করুন।",
   "ve.lit.fs_suggested": "প্রস্তাবিত",
   "ve.lit.fs_all": "সব",
-  "ve.lit.fs_my_examples": "আমার উদাহরণ",
+  "ve.lit.fs_my_examples": "সংরক্ষিত",
   "ve.lit.fs_example_type": "উদাহরণের ধরন",
   "ve.lit.fs_search_examples_ph": "উদাহরণ খুঁজুন...",
   "ve.lit.fs_search_examples": "উদাহরণ খুঁজুন",

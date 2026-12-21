@@ -5351,7 +5351,7 @@ const he: UiDictionary = {
   "ve.lit.fs_no_examples_match": "אין דוגמאות תואמות. נסו חיפוש, קטגוריה או מסנן אחרים.",
   "ve.lit.fs_suggested": "מוצעות",
   "ve.lit.fs_all": "הכול",
-  "ve.lit.fs_my_examples": "הדוגמאות שלי",
+  "ve.lit.fs_my_examples": "שמורים",
   "ve.lit.fs_example_type": "סוג דוגמה",
   "ve.lit.fs_search_examples_ph": "חיפוש דוגמאות...",
   "ve.lit.fs_search_examples": "חיפוש דוגמאות",

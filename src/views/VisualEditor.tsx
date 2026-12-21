@@ -107,7 +107,7 @@ import { TopBarMore } from './visualEditor/TopBarMore'
 import './visualEditor/topbar.css'
 import './visualEditor/veShell.css'
 import { blockDraftKey, clearBlockDraft, comparableTree, draftNeedsOffer, readBlockDraft, writeBlockDraft, type BlockDraft } from './visualEditor/blockDraft'
-import { clientToFrame, createDragFallback, currentLibraryDrag, endLibraryDrag, isLibraryDragTypes, readLibraryDrag, resolveDropSlotInDoc, trackLibraryDrag, type DropSlot, type LibraryDragPayload } from './visualEditor/dropSlot'
+import { clientToFrame, createDragFallback, currentLibraryDrag, endLibraryDrag, isLibraryDragTypes, readLibraryDrag, resolveDeferredDrag, resolveDropSlotInDoc, trackLibraryDrag, type DropSlot, type LibraryDragPayload } from './visualEditor/dropSlot'
 
 let idCounter = 0
 const nextId = () => `ve-${Date.now()}-${idCounter++}`
@@ -1608,6 +1608,19 @@ export const VisualEditorView: React.FC = () => {
         addBlockAt(payload.slug, slot.containerPath, slot.at)
         return
       }
+      if (payload.pending) {
+        // A library example is fetched as it is dropped.
+        setTemplateToast('Loading the example...')
+        void resolveDeferredDrag(payload.pending).then((loaded) => {
+          setTemplateToast(null)
+          if (loaded && Array.isArray(loaded.blocks) && loaded.blocks.length > 0) insertTemplateAt(loaded.blocks as SectionNode[], slot.containerPath, slot.at)
+          else {
+            setLockNotice('That example could not be dropped.')
+            setTimeout(() => setLockNotice(null), 4000)
+          }
+        })
+        return
+      }
       try {
         const parsed: unknown = JSON.parse(payload.blocksJson)
         const templateLocks = payload.locksJson ? parseLocks(JSON.parse(payload.locksJson)) : undefined
@@ -2325,7 +2338,16 @@ export const VisualEditorView: React.FC = () => {
           }
         />
 
-        <div className={`ve-canvas-wrap${translation && editLocale ? ' ve-canvas-wrap--translating' : ''}`} role="presentation">
+        <div
+          className={`ve-canvas-wrap${translation && editLocale ? ' ve-canvas-wrap--translating' : ''}`}
+          role="presentation"
+          // A click on the grey area around the page (not on the page itself) lets go of the selection.
+          onClick={(event) => {
+            if (event.target === event.currentTarget || (event.target as HTMLElement).classList?.contains('ve-canvas')) {
+              setSelectedPath(null)
+            }
+          }}
+        >
           {translation && editLocale ? <TranslateBanner languageLabel={localeLabel(editLocale)} onExit={exitTranslate} /> : null}
           {draftOffer && (
             <div className="ve-error" role="status" style={{ padding: 12, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -2442,7 +2464,7 @@ export const VisualEditorView: React.FC = () => {
           onClose={() => setSaveTemplateOpen(false)}
           onSaved={() => {
             setSaveTemplateOpen(false)
-            setTemplateToast('Saved to My examples')
+            setTemplateToast(t('ve.lit.fs_my_examples'))
             setTimeout(() => setTemplateToast(null), 4000)
           }}
         />
