@@ -68,7 +68,7 @@ export function AiWritingClient() {
       </p>
       <p>
         Use these headings, each on its own line: <code>[avoid]</code> words never to use, one per line. <code>[allow]</code> built-in words that suit your brand.{' '}
-        <code>[rules]</code> house rules. <code>[samples]</code> real copy the AI should sound like, never copy. Your brand voice (Settings, AI) still applies.
+        <code>[rules]</code> house rules. <code>[samples]</code> real copy the AI should sound like, never copy. Your brand voice (on this tab, above) still applies.
       </p>
       <label htmlFor="ai-writing-rules">Rules</label>
       <textarea

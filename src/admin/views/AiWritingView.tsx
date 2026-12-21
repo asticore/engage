@@ -6,7 +6,7 @@ import { getAdminRoot } from '@/features/security/settings'
 
 import { AiWritingClient } from './AiWritingClient.nossr'
 
-/** Server wrapper for Settings, Integrations, AI writing rules. Admins only. */
+/** Server wrapper for Settings, System, AI writing tab. Admins only. */
 export async function AiWritingView() {
   const context = await getAdminContext()
   if (!isAdminUser(context.user)) redirect(adminHref('/login', await getAdminRoot()))
