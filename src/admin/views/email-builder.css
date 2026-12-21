@@ -1,7 +1,7 @@
 /* Email builder screen. Classes are prefixed eb-; shares the ed- and ea- look. */
 .eb-top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
 .eb-layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
-@media (min-width: 1000px) { .eb-layout { grid-template-columns: 340px minmax(0, 1fr); } .eb-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); } }
+@media (min-width: 1000px) { .eb-layout { grid-template-columns: 390px minmax(0, 1fr); } .eb-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); } }
 .eb-side { min-width: 0; display: flex; flex-direction: column; }
 .eb-main { min-width: 0; }
 .eb-group { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ed-muted); }
@@ -34,7 +34,7 @@
 
 /* Left panel: a tab strip joined to a bordered panel, so the tabs read as tabs and not as buttons or blocks. */
 .eb-tabs { display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--ed-line); scrollbar-width: thin; }
-.eb-tab { flex: none; padding: 9px 12px 8px; margin: 0 0 -1px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--ed-muted); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.eb-tab { flex: 1 0 auto; padding: 9px 8px 8px; text-align: center; margin: 0 0 -1px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--ed-muted); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
 .eb-tab:hover { color: var(--ed-text); background: var(--ed-surface); }
 .eb-tab:focus-visible { outline: 2px solid var(--ed-focus); outline-offset: -2px; }
 .eb-tab--on, .eb-tab--on:hover { background: transparent; color: var(--ed-text); font-weight: 700; border-bottom-color: var(--ed-focus); }
