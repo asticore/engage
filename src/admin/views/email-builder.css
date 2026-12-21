@@ -33,7 +33,7 @@
 .eb-col > .eb-zone--tall { height: 44px; }
 
 /* Left panel: a tab strip joined to a bordered panel, so the tabs read as tabs and not as buttons or blocks. */
-.eb-tabs { display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--ed-line); scrollbar-width: thin; }
+.eb-tabs { flex: none; display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--ed-line); scrollbar-width: thin; }
 .eb-tab { flex: 1 0 auto; padding: 9px 8px 8px; text-align: center; margin: 0 0 -1px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--ed-muted); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
 .eb-tab:hover { color: var(--ed-text); background: var(--ed-surface); }
 .eb-tab:focus-visible { outline: 2px solid var(--ed-focus); outline-offset: -2px; }
