@@ -112,17 +112,6 @@ export const Integrations: GlobalConfig = {
       },
     },
     {
-      name: 'aiWritingRules',
-      type: 'textarea',
-      label: 'AI writing rules',
-      maxLength: 7000,
-      admin: {
-        description:
-          'Every AI writing task (blog builder, chatbot, page builder, assistant) follows these on top of the built-in rules, which are updated with each release. Use these section headings, each on its own line: [avoid] words or phrases never to use, one per line. [allow] built-in avoided words that suit this brand, one per line. [rules] extra house rules, for example "Say customers, never users". [samples] one to three short passages the brand really wrote; the AI matches their rhythm and never copies them.',
-        rows: 12,
-      },
-    },
-    {
       // Saved prompts for Write with AI: a JSON list kept by /api/admin-blog-builder/prompts. Not edited here.
       name: 'blogSavedPrompts',
       type: 'text',

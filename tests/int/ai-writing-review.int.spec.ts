@@ -113,13 +113,11 @@ describe('reviewProse', () => {
 })
 
 describe('editable writing settings', () => {
-  const g = {
-    blogBrandVoice: 'Dry and plain.',
-    aiWritingRules: '[avoid]\nsynergy-ish\n  best-in-class \n\nx\n[allow]\nSeamless\nrobust\n[rules]\nSay customers, never users.\n[samples]\nWe fix bikes. Fast.',
-  }
+  const g = { blogBrandVoice: 'Dry and plain.' }
+  const raw = '[avoid]\nsynergy-ish\n  best-in-class \n\nx\n[allow]\nSeamless\nrobust\n[rules]\nSay customers, never users.\n[samples]\nWe fix bikes. Fast.'
   it('reads lines, trims, drops junk', async () => {
     const { brandProfileFrom } = await import('@/features/ai/writing/profile')
-    const p = brandProfileFrom({ siteName: 'Leeds Bikes' }, g)
+    const p = brandProfileFrom({ siteName: 'Leeds Bikes' }, g, raw)
     expect(p.avoid).toEqual(['synergy-ish', 'best-in-class'])
     expect(p.allow).toEqual(['Seamless', 'robust'])
     expect(p.houseRules).toBe('Say customers, never users.')
@@ -143,7 +141,7 @@ describe('editable writing settings', () => {
   it('puts custom rules and samples into prompts, as description', async () => {
     const { brandProfileFrom } = await import('@/features/ai/writing/profile')
     const { customWritingBlock } = await import('@/features/ai/writing/rules')
-    const p = brandProfileFrom({ siteName: 'Leeds Bikes' }, g)
+    const p = brandProfileFrom({ siteName: 'Leeds Bikes' }, g, raw)
     const block = customWritingBlock(p)
     expect(block).toContain('best-in-class')
     expect(block).toContain('<house_rules>')

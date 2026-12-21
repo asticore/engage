@@ -26,8 +26,8 @@ export function parseWritingRules(raw: unknown): WritingSections {
 }
 
 /** Builds the profile from the Integrations global's values. */
-export function brandProfileFrom(site: { siteName?: string; tagline?: string }, g: Record<string, unknown> | null): BrandProfile {
-  const w = parseWritingRules(g?.aiWritingRules)
+export function brandProfileFrom(site: { siteName?: string; tagline?: string }, g: Record<string, unknown> | null, rawRules: unknown = ''): BrandProfile {
+  const w = parseWritingRules(rawRules)
   return {
     siteName: site.siteName ?? '',
     tagline: site.tagline,
