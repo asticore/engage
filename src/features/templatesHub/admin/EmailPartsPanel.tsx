@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 
 import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
+import '@/admin/views/email-designer.css'
 import { PART_LABELS, blankPart, type EmailPart, type PartKind } from '@/features/emailAutomations/parts'
 
 /**
