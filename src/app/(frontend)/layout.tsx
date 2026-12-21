@@ -2,18 +2,14 @@
 // imported here: its files are served from jsDelivr at the version pinned in builtIn.ts.
 import { traceMark } from '@/features/speed/d1Timing'
 import { requestDomain } from '@/features/domains/request'
-import { domainBrand, domainSocials } from '@/features/domains/brand'
 import React from 'react'
 import { cookies, headers } from 'next/headers'
 
-import { Footer } from '@/components/Footer'
-import { BuiltWithEngage } from '@/components/BuiltWithEngage'
-import { Header, type NavLink } from '@/components/Header'
+import { ensureChromeTemplates } from '@/features/siteTemplates/chromeSeed'
 import { Providers } from '@/components/Providers'
 import { StoreTextsProvider } from '@/features/uiStrings/StoreTextsContext'
 import { ShopBaseProvider } from '@/features/seo/ShopBaseContext'
-import { readBlogBase, readShopBase } from '@/features/seo/permalinkStore'
-import { blogPath, shopPath } from '@/features/seo/permalinks'
+import { readShopBase } from '@/features/seo/permalinkStore'
 import { publicLocale } from '@/features/uiStrings/storeTextsServer'
 import { storeTexts } from '@/features/uiStrings/storeTextsServer'
 import { ShopCurrencyProvider } from '@/components/ShopCurrencyContext'
@@ -21,10 +17,7 @@ import { DisplayCurrencyProvider } from '@/components/DisplayCurrencyContext'
 import { DISPLAY_CURRENCY_COOKIE } from '@/features/ecommerce/lib/displayCurrency'
 import { loadDisplayState } from '@/features/ecommerce/server/displayState'
 import { shopCurrency } from '@/features/ecommerce/server/pricing'
-import { getAllResolvedPages, getAllResolvedPagesAnyDomain, type ResolvedPage } from '@/utilities/pagePaths'
-import { requestHost } from '@/features/domains/request'
-import { menuPageEntry, menuPageOtherDomain } from '@/features/domains/menu'
-import type { Media } from '@/engage-types'
+
 
 import { SeoBodyScripts, SeoJsonLd, SeoScripts } from '@/features/seo'
 import { AdsRoot } from '@/features/ads/components/AdsRoot'
@@ -64,7 +57,7 @@ import { DemoBanner } from '@/features/demos/components/DemoBanner'
 import { directionFor } from '@/features/multilingual/detect'
 import { LOCALE_HEADER, requestLocale } from '@/features/multilingual/routing'
 import { isPortalPath } from '@/features/multilingual/portal'
-import { localizeForRequest, setRequestLinkLocale } from '@/features/multilingual/requestLinkLocale'
+import { setRequestLinkLocale } from '@/features/multilingual/requestLinkLocale'
 import { localeLinkPaths } from '@/features/multilingual/slugIndex'
 import { currentPortalLocale } from '@/features/multilingual/portalLocaleServer'
 import { readMultilingualSettingsFromD1 } from '@/features/multilingual/settings'
@@ -97,8 +90,6 @@ export { generateSeoMetadata as generateMetadata } from '@/features/seo'
 // access).
 export const dynamic = 'force-dynamic'
 
-type LinkSource = { label?: string | null; linkType?: string | null; page?: unknown; customUrl?: string | null; openInNewTab?: boolean | null }
-
 /** Mark a promise as handled now so an early failure waits for its own `await` instead of raising a warning. */
 function early<T>(promise: Promise<T>): Promise<T> {
   promise.catch((): void => undefined)
@@ -108,13 +99,11 @@ function early<T>(promise: Promise<T>): Promise<T> {
 export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
   await traceMark('layout start')
-  const [shopBase, blogBase] = await Promise.all([readShopBase(), readBlogBase()])
+  const shopBase = await readShopBase()
   // Cloudflare's two-letter country for the visitor; drives the cookie banner's opt-in rule.
   const country = (await headers()).get('cf-ipcountry')
   // Every read below is independent, so start them together instead of one after another: each is a D1 round
   // trip, and the layout used to spend most of its time waiting for them in a chain.
-  const pagesRead = early(getAllResolvedPages().catch((): ResolvedPage[] => []))
-  const anyDomainPagesRead = early(getAllResolvedPagesAnyDomain().catch((): ResolvedPage[] => []))
   const domainRead = early(requestDomain())
   const selfHostRead = early(readSelfHostBuiltInFonts())
   const themeStylesRead = early(loadThemeStyles())
@@ -131,72 +120,11 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
 
   // Site name, tagline, menu and footer text in the visitor's language (features/multilingual/globalText.ts). Identity on a single-language site.
   const textLocale = await currentRequestLocale()
-  const [settings, header, footer] = await Promise.all([
+  const [settings] = await Promise.all([
     applyGlobalTranslations(snapshot.settings, 'site-settings', textLocale),
-    applyGlobalTranslations(snapshot.header, 'header', textLocale),
-    applyGlobalTranslations(snapshot.footer, 'footer', textLocale),
   ])
   await traceMark('layout pages')
-  const resolvedPages = await pagesRead
 
-  // Menu links store a page id; see features/domains/menu.ts for a page scoped to another domain.
-  const host = await requestHost()
-  const anyDomainPages = await anyDomainPagesRead
-
-  const resolveHref = (item: LinkSource): string | null => {
-    if (item.linkType === 'page') {
-      const pageId = item.page && typeof item.page === 'object' ? (item.page as { id?: unknown }).id : item.page
-      if (!pageId) return null
-      const entry = menuPageEntry(pageId as number | string, host, resolvedPages, anyDomainPages)
-      if (!entry) {
-        // Scoped only to another domain: link to its address there (absolute), instead of dropping the link.
-        const other = menuPageOtherDomain(pageId as number | string, host, anyDomainPages)
-        return other ? `https://${other.host}${other.path}` : null
-      }
-      return entry.page.isHomepage ? '/' : `/${entry.path.join('/')}`
-    }
-    return item.customUrl || null
-  }
-
-  const features = settings?.features
-  const disabledPrefixes = [
-    features?.ecommerce === false ? shopPath(shopBase) : null,
-    features?.ecommerce === false ? '/cart' : null,
-    features?.events === false ? '/events' : null,
-    features?.blog === false ? blogPath(blogBase) : null,
-    features?.faq === false ? '/faq' : null,
-  ].filter((v): v is string => Boolean(v))
-
-  const isAllowed = (href: string) => !disabledPrefixes.some((prefix) => href === prefix || href.startsWith(`${prefix}/`))
-
-  const buildLinks = (items: LinkSource[] | null | undefined): NavLink[] =>
-    (items || [])
-      .map((item): NavLink | null => {
-        const href = resolveHref(item)
-        if (!href || !item.label || !isAllowed(href)) return null
-        const children = buildLinks((item as { children?: LinkSource[] }).children)
-        return { href, label: item.label, newTab: Boolean(item.openInNewTab), children: children.length ? children : undefined }
-      })
-      .filter((link): link is NavLink => Boolean(link))
-
-  const navLinks = buildLinks(header?.menu)
-
-
-  // The account area adds one header link of its own, only while it is on.
-
-  if (features?.accounts) navLinks.push({ href: '/account', label: 'Account' })
-  const footerColumns = (footer?.columns || []).map((column) => ({
-    title: column.title,
-    links: buildLinks(column.links).map((l) => ({ href: l.href, label: l.label })),
-  }))
-  // Menus are built from stored hrefs; on a locale page their internal links get the locale prefix.
-  const localNav = (links: NavLink[]): NavLink[] =>
-    links.map((link) => ({ ...link, href: localizeForRequest(link.href), children: link.children && localNav(link.children) }))
-
-  // The domain this request arrived on can override the name, logo, contact and social links (features/domains).
-  const domain = await domainRead
-  const brand = domainBrand(settings, domain)
-  const logo = brand?.logo && typeof brand.logo === 'object' ? (brand.logo as Media) : null
   const theme = settings?.theme
 
   // Only the installed fonts actually picked for heading or body get CSS,
@@ -297,6 +225,8 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   // Conditions can scope a template by host and language too: the host without its port, and the page's language (the default one when the site is not multilingual).
   const hostName = ((await headers()).get('host') ?? '').split(':')[0].toLowerCase() || null
   const chromeScope: ChromeScope = { domain: hostName, language: locale ?? multilingual.defaultLocale ?? null }
+  // The site has no built-in header or footer: the first request after the update turns the old settings into templates.
+  await ensureChromeTemplates()
   const chrome = await renderChromeTemplates(requestPathOf(await headers()), chromeScope)
   // Sidebars are for the public site: not the maintenance screen and not the customer portal.
   const sidebars = showMaintenance || portal ? { left: null, right: null } : await renderSidebarTemplates(requestPathOf(await headers()), chromeScope)
@@ -357,54 +287,14 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         <ShopBaseProvider base={shopBase}>
         <StoreTextsProvider value={storeDict} locale={await publicLocale()}>
         <LabelTextsProvider value={await currentLabelDictionary()}>
-          {chrome.header ? (
-            <header>{chrome.header}</header>
-          ) : (
-          <Header
-            siteName={brand?.siteName || undefined}
-            logoUrl={logo?.url || undefined}
-            logoWidth={logo?.width || undefined}
-            logoHeight={logo?.height || undefined}
-            showLogo={header?.showLogo !== false}
-            navLinks={localNav(navLinks)}
-            sticky={header?.sticky !== false}
-            desktopLayout={(header?.desktopLayout as 'logo-left' | 'logo-center' | 'logo-right') || 'logo-left'}
-            mobileLayout={(header?.mobileLayout as 'slide-in' | 'fullscreen') || 'slide-in'}
-            showCart={features?.ecommerce !== false && header?.showCart !== false}
-            shopEnabled={features?.ecommerce === true}
-            eventsEnabled={features?.events === true}
-            announcementBar={header?.announcementBar}
-            socials={domainSocials(header?.socials, domain)}
-            homeHref={localizeForRequest('/')}
-            cartHref={localizeForRequest('/cart')}
-          />
-          )}
+          {chrome.header ? <header>{chrome.header}</header> : null}
           <AdPlacements position="header" />
           <RpcProvider />
           <main>
             {showMaintenance ? screen : <SidebarLayout left={sidebars.left} right={rightSidebar}>{children}</SidebarLayout>}
           </main>
           <AdPlacements position="footer" />
-          {chrome.footer ? (
-            <footer>{chrome.footer}</footer>
-          ) : (
-          <Footer
-            siteName={brand?.siteName || undefined}
-            logoUrl={logo?.url || undefined}
-            logoWidth={logo?.width || undefined}
-            logoHeight={logo?.height || undefined}
-            showLogo={footer?.showLogo !== false}
-            bottomText={footer?.bottomText || undefined}
-            columns={footerColumns.map((column) => ({ ...column, links: column.links.map((l) => ({ ...l, href: localizeForRequest(l.href) })) }))}
-            contactEmail={domain?.overrides.contactEmail || footer?.contact?.email}
-            contactPhone={domain?.overrides.contactPhone || footer?.contact?.phone}
-            address={footer?.contact?.address || undefined}
-            socials={domainSocials(footer?.socials, domain)}
-            layout={(footer?.layout as 'columns-3' | 'columns-4' | 'stacked') || 'columns-3'}
-            copyrightText={footer?.copyrightText}
-          />
-          )}
-          {footer?.showBuiltWith !== false ? <BuiltWithEngage /> : null}
+          {chrome.footer ? <footer>{chrome.footer}</footer> : null}
         </LabelTextsProvider>
         </StoreTextsProvider>
         </ShopBaseProvider>

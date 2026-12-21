@@ -44,3 +44,25 @@ export async function saveLogos(input: unknown): Promise<Logo[]> {
   await write('logos', { logos })
   return logos
 }
+
+/** True when the flag was already set. Otherwise sets it and returns false, so only one request does a one-time job. */
+export async function claimFlag(key: string): Promise<boolean> {
+  try {
+    const d1 = await db()
+    await d1.prepare('CREATE TABLE IF NOT EXISTS eg_site_lists (key TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at TEXT)').bind().run()
+    const existing = (await d1.prepare('SELECT key FROM eg_site_lists WHERE key = ?1').bind(key).all<{ key: string }>()).results
+    if (existing.length > 0) return true
+    await d1.prepare('INSERT OR IGNORE INTO eg_site_lists (key, data, updated_at) VALUES (?1, ?2, ?3)').bind(key, '{}', new Date().toISOString()).run()
+    return false
+  } catch {
+    return true
+  }
+}
+
+export async function hasFlag(key: string): Promise<boolean> {
+  try {
+    return (await (await db()).prepare('SELECT key FROM eg_site_lists WHERE key = ?1').bind(key).all<{ key: string }>()).results.length > 0
+  } catch {
+    return true
+  }
+}

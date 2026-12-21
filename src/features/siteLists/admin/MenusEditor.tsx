@@ -58,9 +58,9 @@ const blankRow = (patch: Partial<MenuRow> = {}): MenuRow => ({ label: '', linkTy
  * Menus screen, laid out like the WordPress menu editor. Pick a menu (or make a new one), add pages (searchable),
  * custom links or anchor links from the left, and shape the tree on the right: open an item to edit its text, link,
  * icon and new-tab setting, and move, indent or remove it. Items go two levels deep. Pick a menu in the Menu element
- * of any page. The main menu is edited under Header settings.
+ * of any template or page.
  */
-export const MenusEditor: React.FC<{ headerSettingsHref?: string }> = ({ headerSettingsHref }) => {
+export const MenusEditor: React.FC = () => {
   const [menus, setMenus] = useState<Menu[] | null>(null)
   const [pages, setPages] = useState<PageOption[]>([])
   const [open, setOpen] = useState(0)
@@ -359,16 +359,7 @@ export const MenusEditor: React.FC<{ headerSettingsHref?: string }> = ({ headerS
         </label>
         <button type="button" onClick={createMenu}>Create menu</button>
       </div>
-      <p className="menus-editor__help">
-        Pick a menu in the Menu element of any page.{' '}
-        {headerSettingsHref ? (
-          <>
-            The main menu is edited in <a href={headerSettingsHref}>Header settings</a>.
-          </>
-        ) : (
-          'The main menu is edited in Header settings.'
-        )}
-      </p>
+      <p className="menus-editor__help">Pick a menu in the Menu element of any template or page.</p>
       {menu ? (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <div className="menus-editor__cols">

@@ -21,7 +21,7 @@ export async function GET(request: Request): Promise<Response> {
   }
   const menus = await loadMenus()
   if (params.get('options') === '1') {
-    return NextResponse.json({ options: [{ value: '', label: 'Main menu (Header settings)' }, ...menus.map((m) => ({ value: m.id, label: m.name }))] }, { headers: NO_STORE })
+    return NextResponse.json({ options: [{ value: '', label: 'Default menu' }, ...menus.map((m) => ({ value: m.id, label: m.name }))] }, { headers: NO_STORE })
   }
   return NextResponse.json({ menus }, { headers: NO_STORE })
 }
