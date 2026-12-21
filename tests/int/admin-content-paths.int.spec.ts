@@ -11,7 +11,7 @@ describe('collectionGroup', () => {
     expect(collectionGroup('forms')).toBe('content')
     expect(collectionGroup('products')).toBe('shop')
     expect(collectionGroup('orders')).toBe('shop')
-    expect(collectionGroup('memberships')).toBe('members')
+    expect(collectionGroup('memberships')).toBe('users')
     expect(collectionGroup('courses')).toBe('courses')
     expect(collectionGroup('lessons')).toBe('courses')
     expect(collectionGroup('ad-units')).toBe('ads')
@@ -19,7 +19,6 @@ describe('collectionGroup', () => {
   })
 
   it('falls back to other for collections in no group', () => {
-    expect(collectionGroup('users')).toBe('other')
     expect(collectionGroup('audit-log')).toBe('other')
     expect(collectionGroup('no-such-collection')).toBe('other')
   })
@@ -29,7 +28,7 @@ describe('adminCollectionPath', () => {
   it('builds the list path under the group, with an optional admin base', () => {
     expect(adminCollectionPath('pages')).toBe('/admin/content/pages')
     expect(adminCollectionPath('orders')).toBe('/admin/shop/orders')
-    expect(adminCollectionPath('users')).toBe('/admin/other/users')
+    expect(adminCollectionPath('users')).toBe('/admin/users/users')
     expect(adminCollectionPath('posts', '/cms')).toBe('/cms/content/posts')
     expect(collectionRoute('redirects')).toBe('/seo/redirects')
   })
@@ -38,7 +37,7 @@ describe('adminCollectionPath', () => {
 describe('isCollectionSegments', () => {
   it('matches only when the first segment is the collection own group', () => {
     expect(isCollectionSegments(['content', 'pages', '3'])).toBe(true)
-    expect(isCollectionSegments(['other', 'users'])).toBe(true)
+    expect(isCollectionSegments(['users', 'users'])).toBe(true)
     expect(isCollectionSegments(['shop', 'pages'])).toBe(false)
     expect(isCollectionSegments(['collections', 'pages'])).toBe(false)
   })
@@ -57,7 +56,7 @@ describe('legacyCollectionRedirect', () => {
     expect(legacyCollectionRedirect('/admin/collections/pages')).toBe('/admin/content/pages')
     expect(legacyCollectionRedirect('/admin/collections/posts/12')).toBe('/admin/content/posts/12')
     expect(legacyCollectionRedirect('/admin/collections/products/9/versions')).toBe('/admin/shop/products/9/versions')
-    expect(legacyCollectionRedirect('/admin/collections/users/1')).toBe('/admin/other/users/1')
+    expect(legacyCollectionRedirect('/admin/collections/users/1')).toBe('/admin/users/users/1')
     expect(legacyCollectionRedirect('/admin/collections/events/create', '?draft=1')).toBe('/admin/content/events/create?draft=1')
     expect(legacyCollectionRedirect('/admin/collections/media/3/')).toBe('/admin/content/media/3/')
   })

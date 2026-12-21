@@ -4,6 +4,10 @@ import { crawlOverviewFor, type CrawlOverview } from '@/features/seo/crawl/store
 import { SNIPPET_BY_ID } from '@/features/seo/snippets'
 import { AddSeveralPages } from '@/features/bulkCreate/AddSeveralPages.nossr'
 import { UsersBulkBar } from './UsersBulkBar.nossr'
+import { MemberImportDialog } from '@/features/members/MemberImportDialog.nossr'
+import { MembershipTiersTab } from '@/features/members/admin/MembershipTiersTab'
+import { MEMBERSHIP_TIERS_SLUG, MEMBERSHIPS_SLUG } from '@/features/members/slugs'
+import { getFeatureFlags } from '@/utilities/features'
 import { BAN_MARKER } from '@/features/security/userBans'
 import type { Where } from '@/engine'
 import { adminHref } from '@/features/security/adminPath'
@@ -87,8 +91,12 @@ export async function ListView({
     return <p>You don&apos;t have access to {collectionSlug}.</p>
   }
 
+  // Users: the Membership tiers tab and the membership column and bulk tools need the Members feature on.
+  const membersOn = collectionSlug === 'users' ? (await getFeatureFlags()).members === true : false
+
   // Section tabs (Forms | Submissions, Events | RSVPs, Tests | Results): the tab bar sits above everything.
   const sectionTabs = resolveSectionTabs(collectionSlug, {
+    features: { members: membersOn },
     isAdmin: context.isAdmin,
     canRead: (slug) => (slug === 'event-rsvps' ? context.isAdmin || context.can('event-rsvps', 'read') : Boolean(context.permissions.collections?.[slug]?.read)),
     canUpdate: (slug) => Boolean(context.permissions.collections?.[slug]?.update),
@@ -115,6 +123,9 @@ export async function ListView({
     } else if (collectionSlug === 'events') {
       const events = await context.engine.find({ collection: 'events', depth: 0, limit: 200, sort: '-startDate', lite: true, user: context.user }).catch(() => ({ docs: [] as unknown[] }))
       panel = <AllRsvpsTab events={events.docs.map((doc) => ({ id: (doc as { id: number }).id, title: String((doc as { title?: unknown }).title ?? `Event #${(doc as { id: number }).id}`) }))} />
+    } else if (collectionSlug === 'users') {
+      const tiers = await context.engine.find({ collection: MEMBERSHIP_TIERS_SLUG, depth: 0, limit: 200, sort: 'rank', user: context.user }).catch(() => ({ docs: [] as unknown[] }))
+      panel = <MembershipTiersTab canCreate={Boolean(context.permissions.collections?.[MEMBERSHIP_TIERS_SLUG]?.create)} tiers={tiers.docs as never} />
     } else if (collectionSlug === 'redirects') {
       const canReadPages = context.isAdmin || context.can('pages', 'read')
       panel = <NotFoundsTab rows={await loadNotFoundTab(context.engine as unknown as PageFinder, canReadPages)} />
@@ -300,6 +311,28 @@ export async function ListView({
   const hasPrevPage = effectiveState.page > 1
   const hasNextPage = effectiveState.page < totalPages
 
+  // Users (Members on, admins): each shown user's newest membership as "Tier (status)", for a Membership column.
+  const bulkTiers: Array<{ id: number; name: string }> = []
+  const membershipByUser = new Map<string, string>()
+  const showMembershipColumn = collectionSlug === 'users' && membersOn && context.isAdmin
+  if (showMembershipColumn) {
+    const tierDocs = await context.engine.find({ collection: MEMBERSHIP_TIERS_SLUG, depth: 0, limit: 200, sort: 'rank', overrideAccess: true }).catch(() => ({ docs: [] as unknown[] }))
+    for (const t of tierDocs.docs as Array<{ id: number; name?: unknown }>) bulkTiers.push({ id: Number(t.id), name: String(t.name ?? `Tier #${t.id}`) })
+  }
+  if (showMembershipColumn && result.docs.length > 0) {
+    const ids = result.docs.map((doc) => Number((doc as { id?: unknown }).id)).filter((n) => Number.isInteger(n))
+    const found = await context.engine
+      .find({ collection: MEMBERSHIPS_SLUG, where: { user: { in: ids } } as Where, sort: '-id', limit: 500, depth: 1, overrideAccess: true })
+      .catch(() => ({ docs: [] as unknown[] }))
+    for (const raw of found.docs) {
+      const m = raw as { user?: unknown; tier?: unknown; status?: unknown }
+      const userId = String(m.user && typeof m.user === 'object' ? (m.user as { id?: unknown }).id : m.user)
+      if (membershipByUser.has(userId)) continue
+      const tierName = m.tier && typeof m.tier === 'object' ? String((m.tier as { name?: unknown }).name ?? '') : ''
+      membershipByUser.set(userId, `${tierName || 'Member'} (${String(m.status ?? '')})`)
+    }
+  }
+
   // Forms: which pages use each form, as a "Used on" column in the list, and a warning on forms that share a name.
   let formUsage: { byId: Map<string, FormUsageLink[]>; duplicateTitles: Set<string> } | null = null
   if (collectionSlug === 'forms') {
@@ -327,6 +360,7 @@ export async function ListView({
         {collectionSlug === 'forms' && context.permissions.collections?.forms?.create && (
           <NewFormButton label={ui.t('formEl.newForm')} title={ui.t('formEl.newForm')} editorBase={adminHref('/visual-editor/collection/forms/', await getAdminRoot())} />
         )}
+        {collectionSlug === 'users' && membersOn && context.isAdmin && <MemberImportDialog />}
         {/* The media gallery adds files with its Upload files button and drop zone, so a second "Create new" there would be the same job twice. */}
         {canCreate && !(collectionSlug === 'media' && activeTab.view === 'gallery') && (
           <Link className="btn btn--primary" href={`${adminCollectionPath(collectionSlug)}/create`}>
@@ -445,7 +479,7 @@ export async function ListView({
       {/* List view (or other tab view) */}
       {activeTab.view === 'list' && (
         <>
-          {showUserBulk && <UsersBulkBar />}
+          {showUserBulk && <UsersBulkBar tiers={membersOn ? bulkTiers : undefined} />}
           {showBulk && bulkCollection && bulkPerms && (
             <BulkActionsBar
               canChangeAuthor={actionRefusal('changeAuthor', bulkPerms) === null}
@@ -490,6 +524,11 @@ export async function ListView({
                         </a>
                       </th>
                     ))}
+                    {showMembershipColumn && (
+                      <th key="membership" className="list-th">
+                        Membership
+                      </th>
+                    )}
                     {formUsage && (
                       <th key="used-on" className="list-th">
                         {ui.t('formUsage.colPages')}
@@ -596,6 +635,7 @@ export async function ListView({
                           </td>
                         )
                       })}
+                      {showMembershipColumn && <td className="list-td">{membershipByUser.get(String(doc.id)) ?? '-'}</td>}
                       {formUsage && (
                         <td key="used-on" className="list-td">
                           <FormUsageCell pages={formUsage.byId.get(String(doc.id)) ?? []} strings={{ none: ui.t('formUsage.none'), view: ui.t('formUsage.view') }} />

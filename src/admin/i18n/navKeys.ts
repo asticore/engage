@@ -9,6 +9,7 @@ export const NAV_GROUP_KEYS: Record<string, UiStringKey> = {
   Content: 'nav.group.content',
   Shop: 'nav.group.shop',
   Members: 'nav.group.members',
+  Users: 'label.collection.users',
   Courses: 'nav.group.courses',
   Ads: 'nav.group.ads',
   SEO: 'nav.group.seo',
