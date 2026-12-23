@@ -2,6 +2,13 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## 1.5.33
+
+- **Update tables is much faster.** It asks the database far fewer questions, so a site with nothing to change no longer spends about a minute on it.
+- **Update check.** The latest version is read from the release itself, so GitHub's rate limit can no longer offer a version that has not been released.
+- **Update window.** It waits for the new version after Update and says when the build did not finish. Sites deployed straight from the Engage repository are no longer asked for a GitHub token. Forks can now connect.
+- **Also new.** Homepage checklist tasks you can assign, Settings, Automations, approving from the task list, a Monetize page, menu drag and drop, and a reworked dashboard.
+
 ## 1.5.32
 
 - **Settings pages hold more.** Theming is now Settings, Design, Theme, with a Template libraries tab beside it. Tracking connections, Email testing, Categories, pricing screens (display currencies, price tiers, wholesale, product feeds, pricing preview) and bulk or past due members open inside their own tabs. The sidebar Settings group is now All settings plus the six pages. Roles and Interface languages are reached from Security and access and Site, Languages. Ctrl+K lists every settings tab.

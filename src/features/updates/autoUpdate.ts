@@ -90,7 +90,7 @@ export async function fetchLatestRelease(source: string, fetcher: Fetcher = fetc
     const body = (await res.json().catch((): null => null)) as { published_at?: unknown } | null
     const found = latestFrom(body)
     if (!found) return null
-    const manifest = await readManifest(source, found.tag, fetcher)
+    const manifest = await readManifest(`https://github.com/${source}/releases/download/${encodeURIComponent(found.tag)}/manifest.json`, fetcher)
     return {
       version: found.version,
       tag: found.tag,

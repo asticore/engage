@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { adminRequestRefusal } from '@/features/forms/origin'
 import { clearConnection, saveConnection, verifyConnection } from '@/features/updates/connection'
+import { isLeanInstall } from '@/features/updates/oneClick'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,7 +24,7 @@ export async function POST(request: Request): Promise<Response> {
   const denied = await guard(request)
   if (denied) return denied
   const body = (await request.json().catch((): Record<string, unknown> => ({}))) as { repo?: unknown; token?: unknown }
-  const checked = await verifyConnection(body.repo, typeof body.token === 'string' ? body.token : '')
+  const checked = await verifyConnection(body.repo, typeof body.token === 'string' ? body.token : '', fetch, isLeanInstall(process.env.ENGAGE_INSTALL))
   if (!checked.ok || !('repo' in checked)) return NextResponse.json({ ok: false, message: 'message' in checked ? checked.message : 'Could not check the token.' }, { status: 400 })
   const { env } = await getCloudflareContext({ async: true })
   if (!env.D1) return NextResponse.json({ ok: false, message: 'No database available.' }, { status: 500 })
