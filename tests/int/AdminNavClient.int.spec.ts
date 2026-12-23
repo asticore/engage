@@ -15,7 +15,7 @@ describe('AdminNavClient with flat rendering', () => {
   })
 
   it('should have exactly 6 top-level groups', () => {
-    expect(NAV_STRUCTURE.length).toBe(7)
+    expect(NAV_STRUCTURE.length).toBe(6)
     const labels = NAV_STRUCTURE.map((g) => g.label)
     expect(labels).toEqual(['Content', 'Shop', 'Users', 'Courses', 'Tools', 'Settings'])
   })
@@ -81,7 +81,7 @@ describe('AdminNavClient with flat rendering', () => {
   it('should have no nested accordion structure', () => {
     // All groups are at the root level
     const topLevelCount = NAV_STRUCTURE.length
-    expect(topLevelCount).toBe(7)
+    expect(topLevelCount).toBe(6)
 
     // No group has children that are themselves groups
     for (const group of NAV_STRUCTURE) {
