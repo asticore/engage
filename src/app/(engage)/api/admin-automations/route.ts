@@ -41,7 +41,7 @@ async function needApprovalFeature(engine: Engine, user: unknown): Promise<void>
 }
 
 const CANNOT_APPROVE = 'That person is not allowed to approve content. Give them review and publish rights under Roles, or pick someone else.'
-const mayApprove = async (engine: Engine, collection: ApprovalCollection, id: number): Promise<boolean> => (await reviewerUsers(engine, collection, null)).some((p) => p.id === id)
+const mayApprove = async (engine: Engine, collection: ApprovalCollection, id: number): Promise<boolean> => (await reviewerUsers(engine as unknown as Parameters<typeof reviewerUsers>[0], collection, null)).some((p) => p.id === id)
 
 /** Turns the content approval switch on, keeping every other approval setting as it is. */
 async function turnApprovalOn(engine: Engine, user: unknown): Promise<void> {
