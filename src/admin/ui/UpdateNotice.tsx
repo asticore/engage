@@ -12,12 +12,19 @@ type Check = {
   missing?: ('repo' | 'token')[]
   repo?: string | null
   lean?: boolean
+  links?: { sameRepo: boolean }
   manifest?: { notes: string; requiresMigration: boolean; requiresWorkerUpdate?: boolean; destructive: boolean }
 }
 
 const SEEN_KEY = 'engage-update-dismissed'
 const post = (url: string, body: unknown = {}): Promise<Response> =>
   fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+
+/** Deployed straight from the Engage repository: every deploy brings the new code, so there is nothing to connect or press. */
+const selfUpdating = (c: Check): boolean => c.lean === false && c.links?.sameRepo === true
+
+const BUILD_POLL_MS = 20_000
+const BUILD_POLLS = 30
 
 /** A new Worker release needs action only when the manifest says the Worker changed. No manifest: unknown, so ask. */
 const needsWorker = (c: Check): boolean => c.updateAvailable && Boolean(c.latest) && c.manifest?.requiresWorkerUpdate !== false
@@ -126,6 +133,21 @@ export function UpdateNotice() {
     setApplying(false)
   }
 
+  /** The commit only starts a build. Watch for the new version so a build that fails is not mistaken for a finished update. */
+  const watchBuild = async (from: string): Promise<void> => {
+    for (let i = 0; i < BUILD_POLLS; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, BUILD_POLL_MS))
+      const now = await fetch('/api/admin-update-check?refresh=1', { cache: 'no-store', credentials: 'same-origin' })
+        .then((res) => (res.ok ? (res.json() as Promise<Check>) : null))
+        .catch((): null => null)
+      if (now && now.current !== from) {
+        setCodeMsg({ ok: true, text: `Updated to ${now.current}. Reload the page. If tables need updating, this window will say so.` })
+        return
+      }
+    }
+    setCodeMsg({ ok: false, text: `This site still runs ${from}. The build may have failed: in the Cloudflare dashboard open Workers, this site, Builds, and read the latest log.` })
+  }
+
   const updateCode = async (skipBackup = false, force = false): Promise<void> => {
     setApplying(true)
     setCodeMsg(null)
@@ -133,7 +155,10 @@ export function UpdateNotice() {
       const res = await post('/api/admin-update-apply', { skipBackup, confirmDestructive, force })
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; needsBackupChoice?: boolean }
       if (!res.ok && body.needsBackupChoice) setCodeMsg({ ok: false, text: `${body.message ?? 'The safety backup did not finish.'} Fix the backup destination in Settings, or press Update again to continue without one.` })
-      else setCodeMsg({ ok: res.ok && body.ok === true, text: body.message ?? 'The update did not start.' })
+      else {
+        setCodeMsg({ ok: res.ok && body.ok === true, text: body.message ?? 'The update did not start.' })
+        if (res.ok && body.ok && !force && check && needsWorker(check)) void watchBuild(check.current)
+      }
       if (!res.ok && body.needsBackupChoice) setCodeMsg((m) => (m ? { ...m, ok: false } : m))
     } catch {
       setCodeMsg({ ok: false, text: 'Could not reach the site. Try again.' })
@@ -158,7 +183,7 @@ export function UpdateNotice() {
         {check ? (
           <div className="stack" data-testid="update-code">
             <strong>{needsWorker(check) ? `Engage ${check.latest} is ready for this site` : 'Site updates'}</strong>
-            <span className="text-muted">{needsWorker(check) || !forced ? `This site runs ${check.current}. Updating changes the code of this site; tables are updated separately.` : `This site runs ${check.current}, the latest version. Connect GitHub now and later updates take one click.`}</span>
+            <span className="text-muted">{selfUpdating(check) ? `This site runs ${check.current}. It is deployed straight from the Engage repository, so each deploy updates it. There is nothing to connect.` : needsWorker(check) || !forced ? `This site runs ${check.current}. Updating changes the code of this site; tables are updated separately.` : `This site runs ${check.current}, the latest version.${connected ? '' : ' Connect GitHub now and later updates take one click.'}`}</span>
             {check.manifest?.notes ? <span className="text-muted" data-testid="update-notice-notes" style={{ whiteSpace: 'pre-wrap' }}>{check.manifest.notes.slice(0, 400)}</span> : null}
             {destructive ? (
               <label className="cluster" data-testid="update-notice-destructive">
@@ -166,7 +191,7 @@ export function UpdateNotice() {
                 <span>This release changes existing data. A backup is taken first. I understand.</span>
               </label>
             ) : null}
-            {!connected ? (
+            {selfUpdating(check) ? null : !connected ? (
               <div className="stack" data-testid="update-connect">
                 <span className="text-muted">One time setup, two things. {check.missing?.includes('repo') === false && check.repo ? <>Your install repository is already set: <strong>{check.repo}</strong>. </> : 'Your install repository (owner/name) is not set yet; type it below or limit the token to that one repository. '}Now paste a GitHub token: fine-grained, this repository only, <strong>Contents: Read and write</strong> (read only will not work). It is stored encrypted on this site.</span>
                 <details data-testid="update-token-help">

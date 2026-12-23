@@ -55,7 +55,7 @@ const headers = (token: string) => ({ Accept: 'application/vnd.github+json', Aut
  * Checks a token before it is kept: with a repository given it must be able to read engage.config.json there; with none given the token's
  * only reachable repository is used (a fine-grained token limited to the install repository reaches exactly one).
  */
-export async function verifyConnection(repoInput: unknown, token: string, fetcher: Fetcher = fetch): Promise<{ ok: true; repo: string } | { ok: false; message: string }> {
+export async function verifyConnection(repoInput: unknown, token: string, fetcher: Fetcher = fetch, lean = true): Promise<{ ok: true; repo: string } | { ok: false; message: string }> {
   const secret = token.trim()
   if (!secret) return { ok: false, message: 'Paste the GitHub token.' }
   try {
@@ -67,8 +67,9 @@ export async function verifyConnection(repoInput: unknown, token: string, fetche
       if (repos.length !== 1) return { ok: false, message: repos.length === 0 ? 'The token reaches no repository. Give it access to your install repository.' : 'The token reaches several repositories. Enter the install repository as owner/name.' }
       repo = repos[0]
     }
-    const res = await fetcher(`https://api.github.com/repos/${repo}/contents/engage.config.json`, { headers: headers(secret) })
-    if (res.status === 404) return { ok: false, message: `${repo} has no engage.config.json, so it is not an Engage install repository.` }
+    // A fork has no engage.config.json: it is updated by syncing with upstream, so only the repository itself has to be readable.
+    const res = await fetcher(`https://api.github.com/repos/${repo}${lean ? '/contents/engage.config.json' : ''}`, { headers: headers(secret) })
+    if (res.status === 404 && lean) return { ok: false, message: `${repo} has no engage.config.json, so it is not an Engage install repository.` }
     if (!res.ok) return { ok: false, message: 'GitHub refused the token for that repository. It needs Contents read and write.' }
     // A fine-grained token with Contents read only passes the read above but fails on save. GitHub reports what it may do.
     const info = await fetcher(`https://api.github.com/repos/${repo}`, { headers: headers(secret) })

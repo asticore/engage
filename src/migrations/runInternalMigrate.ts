@@ -228,8 +228,8 @@ export async function runInternalMigrate(
     return (result.results?.length ?? 0) > 0
   }
 
+  // PRAGMA table_info answers with no rows for a missing table, so no existence check first (each query is a round trip to D1).
   const columnsOf = async (table: string): Promise<string[]> => {
-    if (!(await tableExists(table))) return []
     const result = await rawDb.prepare(`PRAGMA table_info(\`${table}\`)`).all()
     return (result.results as { name: string }[]).map((row) => row.name)
   }
@@ -290,8 +290,10 @@ export async function runInternalMigrate(
   }
 
   // Step 2: the foundation migrations.
+  let foundationRan = true
   try {
     const early = await runMigrations({ db, engineDb, logger, migrations: named(EARLY_MIGRATIONS, replaySet), replay: Boolean(options.onlyFeature) })
+    foundationRan = early.ran.length > 0
     results['foundation-migrations'] = { applied: early.ran, alreadyApplied: early.skipped.length }
   } catch (err) {
     errorCount += 1
@@ -309,7 +311,8 @@ export async function runInternalMigrate(
     // exactly as it does on an all-at-once install, and no other table is touched.
     // Not when the tables were just created from the baseline: they already have their final column names,
     // and this pass would rename the media and FAQ relationship columns the baseline keeps as they are.
-    if (!options.tablesFromBaseline) {
+    // Also not when the foundation created nothing: the first pass already saw every table.
+    if (!options.tablesFromBaseline && (foundationRan || only)) {
       const scoped: EngineDb = only ? { ...engineDb, listTables: async () => (await engineDb.listTables()).filter(mine) } : engineDb
       const engineReportPassB = await bootstrapEngineTables(scoped)
       errorCount += engineReportPassB.columns.errors.length
@@ -345,6 +348,9 @@ export async function runInternalMigrate(
     errorCount += blocksErrors.length
     results['blocks-tables'] = { applied: blocksApplied, errors: blocksErrors }
 
+    // One read instead of a CREATE ... IF NOT EXISTS round trip per table and index that is already there.
+    const existing = new Set((await rawDb.prepare(`SELECT name FROM sqlite_master WHERE type IN ('table','index')`).all()).results.map((row) => (row as { name: string }).name))
+
     for (const rawSet of SCHEMA_SETS) {
       const unfiltered = withoutRenamedTables(rawSet, renamedAwayBeforeRename)
       const set = only
@@ -355,9 +361,9 @@ export async function runInternalMigrate(
           }
         : unfiltered
       const report = await applySchemaAdditions({
-        tables: set.tables,
+        tables: set.tables.filter((entry) => !existing.has(entry.table)),
         columns: set.columns,
-        indexes: set.indexes,
+        indexes: set.indexes.filter((entry) => !existing.has(entry.index)),
         run: (statement) => rawDb.prepare(statement).run(),
         columnsOf,
       })
@@ -367,10 +373,16 @@ export async function runInternalMigrate(
 
     // Step 5: rename the content tables to the `eg_` prefix - has to run AFTER
     // `SCHEMA_SETS` so it carries those additions over under the new names.
+    // One table list for every pair: asking D1 twice per pair made "Update tables" take over a minute.
+    const names = new Set(await listTables())
     const renameReport = await renameTables({
       renames: TABLE_RENAMES.filter((entry) => mine(entry.from)),
-      exists: tableExists,
-      rename: (from, to) => rawDb.prepare(`ALTER TABLE \`${from}\` RENAME TO \`${to}\``).run(),
+      exists: async (table) => names.has(table),
+      rename: async (from, to) => {
+        await rawDb.prepare(`ALTER TABLE \`${from}\` RENAME TO \`${to}\``).run()
+        names.delete(from)
+        names.add(to)
+      },
     })
     errorCount += renameReport.errors.length
     results['table-renames'] = renameReport

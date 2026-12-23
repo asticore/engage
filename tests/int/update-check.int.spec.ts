@@ -47,3 +47,16 @@ describe('update check', () => {
     expect(seen.every((u) => /asticore\/engage/.test(u) && !u.includes('acme'))).toBe(true)
   })
 })
+
+describe('update check without the GitHub API', () => {
+  it('reads the latest release manifest, so a rate limit cannot offer an unreleased version', async () => {
+    const limited = (async (url: string) => {
+      if (url.includes('releases/latest/download/manifest.json')) return reply({ version: '1.5.0', requiresWorkerUpdate: true })
+      if (url.includes('api.github.com')) return reply({}, 403)
+      return reply({ version: '9.9.9' })
+    }) as never
+    expect(await checkForUpdate('1.0.0', undefined, limited)).toMatchObject({ latest: '1.5.0', updateAvailable: true, links: { changelog: 'https://github.com/asticore/engage/releases/tag/v1.5.0' } })
+    const allDown = (async (url: string) => (url.includes('raw.githubusercontent') ? reply({ version: '9.9.9' }) : reply({}, 403))) as never
+    expect(await checkForUpdate('1.0.0', undefined, allDown)).toMatchObject({ latest: null, updateAvailable: false })
+  })
+})
