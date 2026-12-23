@@ -1,17 +1,10 @@
 import type { Engine } from '@/engine'
 
 /**
- * The admin dashboard notice "Review your privacy policy and cookie notice".
- *
- * Shown until the admin dismisses it (remembered in this browser, see
- * PolicyReviewNotice.tsx), or until the linked privacy policy page has been
- * changed after it was first created. A page that was only seeded and never
- * touched keeps the notice up. Pages that are not linked from Site pages
- * cannot be checked, so the notice stays until it is dismissed.
+ * Whether the starter privacy policy was read and changed. The homepage setup task "Check your privacy policy and
+ * cookie notice" is added already complete on a site whose linked policy page was changed after it was created.
+ * A page that was only seeded, or one that is not linked from Site pages, leaves the task open.
  */
-
-export const POLICY_REVIEW_TEXT = 'Review your privacy policy and cookie notice'
-export const POLICY_REVIEW_STORAGE_KEY = 'eg-admin-notice-policy-review-dismissed'
 
 /** A change this many milliseconds after creation counts as a real edit (saving a page the moment it is made does not). */
 export const POLICY_EDIT_GRACE_MS = 60 * 1000
@@ -44,7 +37,7 @@ export async function loadPolicyPageTimes(engine: Engine): Promise<PolicyPageTim
   }
 }
 
-/** Whether the notice may show for this site. The dismissal is checked in the browser. */
-export async function policyReviewCanShow(engine: Engine): Promise<boolean> {
+/** Whether the policy still needs a look. */
+export async function policyNeedsReview(engine: Engine): Promise<boolean> {
   return !policyPageEdited(await loadPolicyPageTimes(engine))
 }

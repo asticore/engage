@@ -1,7 +1,7 @@
 import { getAdminRoot } from '@/features/security/settings'
 import React from 'react'
 import Link from 'next/link'
-import type { AdminViewServerProps, Engine } from '@/engine'
+import type { AdminViewServerProps, Engine, TypedUser } from '@/engine'
 
 import {
   readFeatureFlags,
@@ -21,7 +21,6 @@ import {
 import { AdminBarChart, type AdminBarDatum } from '@/admin/charts/AdminBarChart'
 import type { AdminUiServer } from '@/admin/i18n/serverUi'
 
-import { loadGettingStartedProgress } from '@/features/gettingStarted/load'
 import { getAdminContext } from '@/admin/auth'
 import { loadApprovalSettings } from '@/features/approval/settings'
 import { loadReviewQueue, type ReviewEngine } from '@/features/approval/handlers'
@@ -29,9 +28,8 @@ import { viewerFromContext } from '@/features/approval/viewer'
 import { ReviewQueueTable } from '@/features/approval/views/ReviewQueueTable'
 import { getAdminUi } from '@/admin/i18n/serverUi'
 import { GoogleMonthCharts } from '@/features/google/dashboard/GoogleMonthCharts.nossr'
-import { GettingStartedCard } from '@/features/gettingStarted/GettingStartedCard.nossr'
-import { policyReviewCanShow } from '@/features/privacy/notice/policyReview'
-import { PolicyReviewNotice } from '@/features/privacy/notice/PolicyReviewNotice'
+import { loadHomeTasks } from '@/features/gettingStarted/homeTasks'
+import { HomeTaskList } from '@/features/taskboard/HomeTaskList'
 import { SetupQuestionnaireHost } from '@/admin/views/setup/SetupQuestionnaireHost'
 import { setupQuestionnairePending } from '@/features/setup/load'
 
@@ -123,14 +121,11 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
   })
 
   // Both are read-only and independent, so there is no reason to wait for one
-  // before starting the other. Also load getting-started progress.
-  const [stats, recent, gettingStartedResult, policyReviewVisible] = await Promise.all([
+  // before starting the other.
+  const [stats, recent] = await Promise.all([
     getStatTiles(engine, groups, req),
     getRecentActivity(engine, groups, RECENT_LIMIT, req),
-    loadGettingStartedProgress(engine, user),
-    policyReviewCanShow(engine),
   ])
-  const { progress: gettingStartedProgress, manualDoneIds } = gettingStartedResult
 
   // The review card appears only while content approval is on, and only for people who can read the queue.
   const reviewContext = await getAdminContext()
@@ -140,6 +135,8 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
     reviewViewer && reviewSettings.enabled && (reviewViewer.isAdmin || reviewViewer.can('review', 'read'))
       ? await loadReviewQueue({ engine: engine as unknown as ReviewEngine, viewer: reviewViewer, settings: reviewSettings, limit: 6 })
       : null
+
+  const homeTasks = await loadHomeTasks({ engine, user: user as TypedUser | null, isAdmin: Boolean(reviewContext.isAdmin), flags })
 
   // Fresh-install questions: admins only. Pending until answered or skipped; ?setup=1 runs them again.
   const showSetup = Boolean(reviewContext.isAdmin)
@@ -227,9 +224,16 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
         </section>
       )}
 
-      {reviewRows !== null && (
+      {homeTasks && (
         <section>
           <h2 className={sectionTitleClassName}>Tasks</h2>
+          <HomeTaskList {...homeTasks} />
+        </section>
+      )}
+
+      {reviewRows !== null && (
+        <section>
+          <h2 className={sectionTitleClassName}>Waiting for approval</h2>
           <ReviewQueueTable now={now.getTime()} rows={reviewRows} t={ui.t} />
         </section>
       )}
@@ -315,11 +319,7 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
         )}
       </section>
 
-      <PolicyReviewNotice visible={policyReviewVisible} />
-
       {showSetup && <SetupQuestionnaireHost currentFlags={flags} pending={setupPending} requested={setupRequested} />}
-
-      <GettingStartedCard progress={gettingStartedProgress} initialDoneIds={manualDoneIds} />
 
       {isAdmin && (
         <section>
