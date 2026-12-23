@@ -9,6 +9,7 @@
  * a custom role on the Roles page. Admins are always allowed at every step and may always submit.
  */
 
+import { userName } from './userLabel'
 import { BUILT_IN_ROLES } from '@/features/roles/permissions'
 
 /** Built-in role slugs. These need no row on the Roles page, so they are always valid in a workflow. */
@@ -464,7 +465,7 @@ export async function loadUserNames(engine: EngineLike, ids: number[]): Promise<
     const { docs } = await engine.find({ collection: 'users', where: { id: { in: wanted } }, limit: wanted.length, depth: 0, overrideAccess: true })
     for (const user of docs) {
       const id = Number(user.id)
-      const label = asString(user.name).trim() || asString(user.email)
+      const label = userName(user) || asString(user.email)
       if (Number.isInteger(id) && label) names.set(id, label)
     }
   } catch {

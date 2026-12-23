@@ -101,8 +101,7 @@ export async function POST(request: Request): Promise<Response> {
   if (body?.action === 'quick-approval') {
     const approverId = Number(body.approverId)
     if (!isApprovalCollection(body.collection)) return json({ error: 'Choose what needs approval.' }, 400)
-    const approver = (await listPeople(d1 as never)).find((p) => p.id === approverId)
-    if (!approver) return json({ error: 'Choose who approves.' }, 400)
+    if (!Number.isInteger(approverId) || approverId < 1) return json({ error: 'Choose who approves.' }, 400)
     if (!(await mayApprove(engine, body.collection, approverId))) return json({ error: CANNOT_APPROVE }, 400)
     try {
       await needApprovalFeature(engine, ctx.user)

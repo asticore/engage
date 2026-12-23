@@ -22,7 +22,7 @@ export async function loadApprovalFlowData(context: Context) {
   const people: Array<{ id: number; name: string }> = []
   try {
     for (let page = 1; page <= 10; page++) {
-      const result = await engine.find({ collection: 'users', limit: 500, page, depth: 0, sort: 'name', overrideAccess: true })
+      const result = await engine.find({ collection: 'users', limit: 500, page, depth: 0, sort: 'email', overrideAccess: true })
       people.push(...approverCandidates((result.docs || []) as unknown as Parameters<typeof approverCandidates>[0]))
       if (!result.hasNextPage) break
     }

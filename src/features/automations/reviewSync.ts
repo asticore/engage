@@ -3,6 +3,7 @@ import { approversFor, primaryApprovers } from '@/features/approval/approvers'
 import { sectionKeyOf } from '@/features/approval/sections'
 import { activeWorkflowFor, APPROVAL_SINGULAR, isApprovalCollection, loadApprovalSettings, type ApprovalCollection } from '@/features/approval/settings'
 import { parseStatus, parseStoredReview, type ReviewAction } from '@/features/approval/stateMachine'
+import { userLabel } from '@/features/approval/userLabel'
 import { addHomeTask, getTaskByKey, setTaskDone } from '@/features/taskboard/homeTasks'
 
 import { dispatchAutomationEvent } from './events'
@@ -33,7 +34,7 @@ const titleOf = (doc: Record<string, unknown>, fallback: string): string => [doc
 const personName = async (engine: EngineLike, id: number | null): Promise<string> => {
   if (id === null) return ''
   const user = await engine.findByID({ collection: 'users', id, depth: 0, overrideAccess: true }).catch((): null => null)
-  return typeof user?.name === 'string' && user.name.trim() ? user.name.trim() : ''
+  return userLabel(user)
 }
 
 export const taskPrefix = (collection: string, id: number): string => `approval:${collection}:${id}:`

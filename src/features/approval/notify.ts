@@ -1,3 +1,4 @@
+import { userLabel } from './userLabel'
 import { getAdminRoot } from '@/features/security/settings'
 import { adminCollectionPath } from '@/admin/adminPaths'
 import { can } from '@/features/roles/permissions'
@@ -96,7 +97,7 @@ export async function reviewerUsers(
         const slugs = roleSlugsFor(account, customRoles)
         if (!isAdmin && !stepRoles.some((slug) => slugs.includes(slug))) continue
       }
-      const label = typeof (user as { name?: unknown }).name === 'string' ? String((user as { name?: unknown }).name).trim() : ''
+      const label = userLabel(user)
       addresses.set(Number(user.id), { id: Number(user.id), name: label || 'Unnamed user', email })
     }
     scanned += docs.length

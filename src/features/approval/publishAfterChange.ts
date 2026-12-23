@@ -1,3 +1,4 @@
+import { userLabel } from './userLabel'
 import type { CollectionAfterChangeHook } from '@/engine'
 
 import type { ReviewEventAction } from './stateMachine'
@@ -32,7 +33,7 @@ export const publishAfterChange =
     const request = req as unknown as HookRequest | undefined
     if (!record || typeof record.id !== 'number' || !request?.engine) return doc
     const id = record.id
-    const user = (req as unknown as { user?: { id?: unknown; name?: unknown } } | undefined)?.user
+    const user = (req as unknown as { user?: { id?: unknown; displayName?: unknown; name?: unknown; email?: unknown } } | undefined)?.user
 
     const wasReset = Boolean(request.reviewReset)
     if (request.reviewReset) {
@@ -47,7 +48,7 @@ export const publishAfterChange =
             docTitle: String((record as { title?: unknown }).title ?? ''),
             action: reset.action,
             note: reset.note,
-            ...(typeof user?.id === 'number' ? { actor: user.id, actorName: typeof user.name === 'string' ? user.name : '' } : {}),
+            ...(typeof user?.id === 'number' ? { actor: user.id, actorName: userLabel(user) } : {}),
           },
           overrideAccess: true,
         })
@@ -63,7 +64,7 @@ export const publishAfterChange =
     if (user && (wasReset || wentLive)) {
       try {
         const [{ resolveD1Binding }, { afterReviewChange }] = await Promise.all([import('@/cms/db/connect'), import('@/features/automations/reviewSync')])
-        await afterReviewChange(request.engine as never, (await resolveD1Binding()) as never, collection, id, { action: wentLive ? 'published' : 'saved', published: wentLive, actorId: Number(user.id) || null, actorName: typeof user.name === 'string' ? user.name : '' })
+        await afterReviewChange(request.engine as never, (await resolveD1Binding()) as never, collection, id, { action: wentLive ? 'published' : 'saved', published: wentLive, actorId: Number(user.id) || null, actorName: userLabel(user) })
       } catch (error) {
         console.error('approval tasks could not follow the save', error)
       }

@@ -42,7 +42,7 @@ type Props = {
   /** Sections that can be given their own approvers: top-level pages and post categories. */
   sections?: SectionOptions
   canEdit: boolean
-  /** The master switch under Settings > Security. Workflows do nothing while it is off. */
+  /** The master switch in the Content approval rules. Workflows do nothing while it is off. */
   approvalEnabled: boolean
 }
 
@@ -163,7 +163,7 @@ function WorkflowForm({
       <label className="rw-check">
         <input type="checkbox" checked={draft.active} disabled={disabled} onChange={(event) => onChange({ ...draft, active: event.target.checked })} />
         <span>
-          Active. Replaces the approvals count in Security settings for {COLLECTION_LABELS[draft.collection].toLowerCase()}. Only one workflow can be active per content type.
+          Active. Replaces the approvals count in the Content approval rules for {COLLECTION_LABELS[draft.collection].toLowerCase()}. Only one workflow can be active per content type.
         </span>
       </label>
 
@@ -509,11 +509,11 @@ export function ApprovalWorkflowsPanel({ workflows: initial, roles, people = [],
     <div className="rw-panel">
       <div className="rw-intro">
         <p>
-          An approval workflow sends content through named steps, each approved by the roles you choose. A content type with an active workflow uses it instead of the single approvals count in Security settings.
+          An approval workflow sends content through named steps, each approved by the roles you choose. A content type with an active workflow uses it instead of the single approvals count in the Content approval rules.
         </p>
         {!approvalEnabled && (
           <p className="rw-warning" role="note">
-            Content approval is switched off, so workflows are not applied yet. Turn it on under Settings, Security.
+            Content approval is switched off, so workflows are not applied yet. Turn it on with the form above.
           </p>
         )}
         {canEdit && !creating && (
@@ -547,7 +547,7 @@ export function ApprovalWorkflowsPanel({ workflows: initial, roles, people = [],
         </section>
       )}
 
-      {workflows.length === 0 && !creating && <p className="rw-empty">No approval workflows yet. Content types without one use the approvals count in Security settings.</p>}
+      {workflows.length === 0 && !creating && <p className="rw-empty">No approval workflows yet. Content types without one use the approvals count in the Content approval rules.</p>}
 
       {workflows.map((workflow) => {
         const draft = drafts[workflow.id] ?? draftFromRecord(workflow)

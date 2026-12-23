@@ -1,6 +1,7 @@
 import { collectionRoute } from '@/admin/adminPaths'
 import type { ReviewEngine } from '@/features/approval/handlers'
 import { isApprovalCollection } from '@/features/approval/settings'
+import { userLabel } from '@/features/approval/userLabel'
 import { fillTemplate } from '@/features/email/renderTemplate'
 
 import { nextRunAt, type AutomationStep } from './model'
@@ -194,7 +195,7 @@ async function runStep(work: Work, automation: Automation, step: AutomationStep,
       const current = await engine.findByID({ collection: doc.collection, id: doc.id, depth: 0, overrideAccess: true }).catch((): null => null)
       if (!current) throw new Error('The content was deleted before it could be approved.')
       if (current._status === 'published') return 'next'
-      const ownerName = typeof owner.name === 'string' ? owner.name : ''
+      const ownerName = userLabel(owner)
       context.vars = { ...context.vars, requester: context.vars.requester || ownerName }
       context.requesterId = context.requesterId ?? ownerId
       // Wait first, then ask: an answer that comes back at once then always finds this run waiting.

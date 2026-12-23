@@ -4,6 +4,7 @@
  * answers. Client-safe (no engine or database imports) so it can be tested on its own.
  */
 
+import { userName } from './userLabel'
 import {
   APPROVAL_COLLECTIONS,
   BUILT_IN_ROLE_SLUGS,
@@ -165,7 +166,7 @@ export function setAuthorRoute(routes: AuthorRoutes, author: number, approvers: 
  * People who can be named as approvers or stand-ins: anyone with a staff role, and anyone with a custom role
  * (which can carry its own approval rights even when their built-in role is only customer). Plain customers are left out.
  */
-export function approverCandidates(users: ReadonlyArray<{ id: number | string; name?: string | null; email?: string | null; roles?: unknown; customRole?: unknown }>): Array<{ id: number; name: string }> {
+export function approverCandidates(users: ReadonlyArray<{ id: number | string; displayName?: string | null; name?: string | null; email?: string | null; roles?: unknown; customRole?: unknown }>): Array<{ id: number; name: string }> {
   const out: Array<{ id: number; name: string }> = []
   for (const user of users) {
     const id = Number(user.id)
@@ -174,7 +175,7 @@ export function approverCandidates(users: ReadonlyArray<{ id: number | string; n
     const rawCustom = typeof user.customRole === 'object' && user.customRole !== null ? (user.customRole as { id?: unknown }).id : user.customRole
     const custom = Number.isInteger(Number(rawCustom)) && Number(rawCustom) > 0
     if (!staff && !custom) continue
-    out.push({ id, name: user.name?.trim() || user.email || `User ${id}` })
+    out.push({ id, name: userName(user) || user.email || `User ${id}` })
   }
   return out
 }

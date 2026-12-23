@@ -1,3 +1,4 @@
+import { userName as nameOf } from './userLabel'
 import { approversFor } from './approvers'
 import { isOverdue } from './overdue'
 import { getAdminRoot } from '@/features/security/settings'
@@ -69,8 +70,7 @@ const userName = async (engine: ReviewEngine, id: number | null): Promise<string
   if (id === null) return null
   const user = await engine.findByID({ collection: 'users', id, depth: 0, overrideAccess: true }).catch((): null => null)
   if (!user) return null
-  if (typeof user.name === 'string' && user.name.trim()) return user.name
-  return null
+  return nameOf(user) || null
 }
 
 export const parseDocRef = (collection: unknown, id: unknown): { collection: ApprovalCollection; id: number } | null => {
@@ -577,8 +577,8 @@ export async function loadReviewQueue({
         const mayAct = viewer.isAdmin || handedToViewer || step.approverRoles.some((slug) => [...(roleSlugs ?? []), ...(cover?.roleSlugs ?? [])].includes(slug))
         if (!mayAct && !ownSubmission) continue
       }
-      const requester = doc.reviewRequestedBy as { name?: unknown } | number | null | undefined
-      const requestedBy = requester && typeof requester === 'object' && typeof requester.name === 'string' && requester.name ? requester.name : UNKNOWN_USER
+      const requester = doc.reviewRequestedBy as { displayName?: unknown; name?: unknown; email?: unknown } | number | null | undefined
+      const requestedBy = (requester && typeof requester === 'object' && nameOf(requester)) || UNKNOWN_USER
       const requestedAt = typeof doc.reviewRequestedAt === 'string' ? doc.reviewRequestedAt : null
       rows.push({
         collection,

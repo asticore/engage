@@ -57,7 +57,7 @@ function fakeEngine(over: { flows?: Doc[]; approval?: Doc } = {}) {
     users: [
       { id: ADMIN, name: 'Ada', email: 'ada@x.test', roles: ['admin'] },
       { id: EDITOR, name: 'Ed', email: 'ed@x.test', roles: ['author'] },
-      { id: SAM, name: 'Sam', email: 'sam@x.test', roles: ['admin'] },
+      { id: SAM, displayName: 'Sam', email: 'sam@x.test', roles: ['admin'] },
     ],
     posts: [{ id: 5, title: 'Hello', _status: 'draft', reviewStatus: 'none' }],
     'approval-workflows': over.flows ?? [],
