@@ -278,7 +278,8 @@ export const FEATURES: FeatureDef[] = [
     defaultEnabled: false,
     collections: [],
     globals: [],
-    tables: ['task_boards', 'task_columns', 'task_cards', 'task_comments', 'task_activity'],
+    // The tables are core: the homepage task list uses them with this section off.
+    tables: [],
     implemented: true,
   },
   {

@@ -4,7 +4,7 @@ import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { loadOrgAccess } from '@/features/organizations/access'
 import { adminRequestRefusal } from '@/features/forms/origin'
-import { runAction } from '@/features/taskboard/actions'
+import { HOME_ACTIONS, runAction } from '@/features/taskboard/actions'
 import { canAccessBoard, assignablePeople } from '@/features/taskboard/logic'
 import * as store from '@/features/taskboard/store'
 import { getFeatureFlags } from '@/utilities/features'
@@ -13,10 +13,11 @@ export const dynamic = 'force-dynamic'
 
 const json = (body: unknown, status = 200): Response => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 
-async function guard() {
+async function guard(action?: unknown) {
   const ctx = await getAdminContext()
   if (!hasAdminPanelAccess(ctx.user)) return { response: json({ error: 'Unauthorised' }, 401) }
-  if (!(await getFeatureFlags()).taskboard) return { response: json({ error: 'Switch the Taskboard on in Site Settings first.' }, 409) }
+  // The homepage task list works on every site; the boards need the section on.
+  if (!(typeof action === 'string' && HOME_ACTIONS.includes(action)) && !(await getFeatureFlags()).taskboard) return { response: json({ error: 'Switch the Taskboard on in Site Settings first.' }, 409) }
   const user = ctx.user as { id: number | string; email?: string; displayName?: string }
   const orgAccess = await loadOrgAccess((await rawD1()) as never, Number(user.id))
   return { ctx, orgAccess, me: { id: Number(user.id), isAdmin: ctx.isAdmin, label: user.displayName || user.email || '', orgAccess } }
@@ -32,10 +33,11 @@ export async function GET(request: Request): Promise<Response> {
   if (!access.ctx) return access.response!
   const d1 = (await rawD1()) as never as store.D1
   const url = new URL(request.url)
-  const boards = (await store.listBoards(d1)).filter((b) => canAccessBoard(b, access.me, access.orgAccess))
+  const allBoards = await store.listBoards(d1)
+  const boards = allBoards.filter((b) => canAccessBoard(b, access.me, access.orgAccess))
   const people = await store.listPeople(d1)
   if (url.searchParams.get('mine') === '1') {
-    const cards = await store.cardsForPerson(d1, access.me.id, boards.map((b) => b.id))
+    const cards = await store.cardsForPerson(d1, access.me.id, allBoards.filter((b) => b.systemKey || boards.includes(b)).map((b) => b.id))
     return json({ me: { id: access.me.id, isAdmin: access.me.isAdmin }, cards })
   }
   const boardId = Number(url.searchParams.get('board'))
@@ -54,9 +56,9 @@ export async function GET(request: Request): Promise<Response> {
 export async function POST(request: Request): Promise<Response> {
   const refusal = adminRequestRefusal(request)
   if (refusal) return json({ error: refusal }, 403)
-  const access = await guard()
-  if (!access.ctx) return access.response!
   const body = (await request.json().catch((): null => null)) as Record<string, unknown> | null
+  const access = await guard(body?.action)
+  if (!access.ctx) return access.response!
   if (!body) return json({ error: 'Send the details as JSON.' }, 400)
   const d1 = (await rawD1()) as never as store.D1
   const { getEngine } = await import('@/engine')

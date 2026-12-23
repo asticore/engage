@@ -127,9 +127,9 @@ describe('list toolbar and Getting started card contrast (resting)', () => {
     }
   }
 
-  it('GettingStartedCard styles use theme tokens, no hard-coded dark fill', () => {
+  it('homepage task list styles use theme tokens, no hard-coded dark fill', () => {
     const all = readFileSync(join(process.cwd(), 'src/app/(engage)/module-styles.css'), 'utf8')
-    const src = all.slice(all.indexOf('---- GettingStartedCard'))
+    const src = all.slice(all.indexOf('---- Homepage task list'))
     expect(src).not.toMatch(/data-theme/)
     expect(src).not.toMatch(/#1a1a1a|#2a2a2a|#ffffff|#000000/i)
     expect(src).toMatch(/\.eg-gs-card\s*\{[^}]*background:\s*var\(--ac-surface\)/)

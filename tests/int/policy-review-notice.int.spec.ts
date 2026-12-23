@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 
-import { policyPageEdited, policyReviewCanShow } from '@/features/privacy/notice/policyReview'
+import { policyPageEdited, policyNeedsReview } from '@/features/privacy/notice/policyReview'
 import { errorAlertSettingsFrom } from '@/features/errors/spikeAlert'
 
 describe('policy review notice rule', () => {
@@ -23,7 +23,7 @@ describe('policy review notice rule', () => {
 
   it('is shown when no page is linked (the engine lookup fails soft)', async () => {
     const engine = { findGlobal: async (): Promise<null> => null, findByID: async (): Promise<null> => null }
-    expect(await policyReviewCanShow(engine as never)).toBe(true)
+    expect(await policyNeedsReview(engine as never)).toBe(true)
   })
 
   it('is hidden when the linked page was edited', async () => {
@@ -31,7 +31,7 @@ describe('policy review notice rule', () => {
       findGlobal: async (): Promise<{ privacyPolicyPage: number }> => ({ privacyPolicyPage: 5 }),
       findByID: async (): Promise<{ createdAt: string; updatedAt: string }> => ({ createdAt: '2026-11-01T10:00:00.000Z', updatedAt: '2026-11-02T10:00:00.000Z' }),
     }
-    expect(await policyReviewCanShow(engine as never)).toBe(false)
+    expect(await policyNeedsReview(engine as never)).toBe(false)
   })
 
   it('keeps the error alert threshold to whole numbers from 1 to 1000', () => {

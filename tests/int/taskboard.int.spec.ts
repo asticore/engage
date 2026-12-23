@@ -9,9 +9,9 @@ import { taskboardAuditEntry } from '@/features/taskboard/activityLog'
 import { dueSoonCutoff, runTaskDueReminders } from '@/features/taskboard/dueReminders'
 import { TASKBOARD_STATEMENTS } from '@/migrations/20270316_100000_taskboard'
 import { FEATURES } from '@/features/registry'
-import { ownerOfTable } from '@/features/featureTables'
+import { isCoreTable, ownerOfTable } from '@/features/featureTables'
 
-const card = (id: number, columnId: number, position: number): Card => ({ id, boardId: 1, columnId, title: `c${id}`, description: '', assigneeId: null, dueDate: null, labels: [], priority: 'normal', position, archived: false })
+const card = (id: number, columnId: number, position: number): Card => ({ id, boardId: 1, columnId, title: `c${id}`, description: '', assigneeId: null, dueDate: null, labels: [], priority: 'normal', position, archived: false, kind: 'task', key: null, href: null, meta: {} })
 
 describe('taskboard rules', () => {
   it('moves a card between and within columns with a consistent order', () => {
@@ -49,9 +49,9 @@ describe('taskboard rules', () => {
   it('keeps line breaks out of the email subject', () => {
     expect(assignmentEmail({ siteName: 'S', boardName: 'B', card: { title: 'a\nb', dueDate: null, priority: 'high' }, assignedBy: 'Sam' }).subject).toBe('New task: a b')
   })
-  it('is a lazy section that owns its tables', () => {
+  it('is off by default, and its tables are core because the homepage task list uses them', () => {
     expect(FEATURES.find((f) => f.key === 'taskboard')?.defaultEnabled).toBe(false)
-    for (const t of ['eg_task_boards', 'eg_task_columns', 'eg_task_cards', 'eg_task_comments', 'eg_task_activity']) expect(ownerOfTable(t)).toBe('taskboard')
+    for (const t of ['eg_task_boards', 'eg_task_columns', 'eg_task_cards', 'eg_task_comments', 'eg_task_activity']) expect([ownerOfTable(t), isCoreTable(t)]).toEqual(['core', true])
   })
 })
 

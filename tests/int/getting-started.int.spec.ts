@@ -1,169 +1,132 @@
+// @vitest-environment node
+import { DatabaseSync } from 'node:sqlite'
 import { describe, expect, it } from 'vitest'
-import { computeProgress, type GetStartedData } from '@/features/gettingStarted/compute'
 
-describe('getting-started compute', () => {
-  it('returns 0% when no data and no manual done', () => {
-    const progress = computeProgress({})
-    expect(progress.percent).toBe(0)
-    expect(progress.done).toBe(0)
+import type { MigrateUpArgs } from '@/engine/db'
+import { detectDoneIds } from '@/features/gettingStarted/detect'
+import { seedSetupTasks, visibleHomeTasks } from '@/features/gettingStarted/homeTasks'
+import { GETTING_STARTED_ITEMS } from '@/features/gettingStarted/items'
+import { runAction, type Actor, type Deps } from '@/features/taskboard/actions'
+import { addHomeTask, closeHomeTasksByPrefix, ensureHomeBoard, getTaskByKey, readHomeCards, setTaskDone } from '@/features/taskboard/homeTasks'
+import { canAccessBoard } from '@/features/taskboard/logic'
+import * as store from '@/features/taskboard/store'
+import { SQLiteSyncDialect } from 'drizzle-orm/sqlite-core'
+import { up } from '@/migrations/20270416_100000_home_tasks'
+
+const NOW = '2027-04-16T10:00:00.000Z'
+const admin: Actor = { id: 1, isAdmin: true, label: 'Ada' }
+const editor: Actor = { id: 2, isAdmin: false, label: 'Ed' }
+
+async function setup() {
+  const raw = new DatabaseSync(':memory:')
+  raw.exec('CREATE TABLE eg_users (id integer primary key, email text, display_name text); CREATE TABLE eg_users_roles (id integer primary key, parent_id integer, value text);')
+  raw.exec("INSERT INTO eg_users VALUES (1,'admin@x.test','Ada'),(2,'ed@x.test','Ed'),(3,'cust@x.test',NULL); INSERT INTO eg_users_roles VALUES (1,1,'admin'),(2,2,'editor'),(3,3,'customer');")
+  const dialect = new SQLiteSyncDialect()
+  const text = (query: unknown): string => dialect.sqlToQuery(query as never).sql
+  const db = { run: async (q: unknown) => raw.exec(text(q)), all: async (q: unknown) => raw.prepare(text(q)).all() }
+  // Twice: the migration has to be safe to repeat.
+  await up({ db } as unknown as MigrateUpArgs)
+  await up({ db } as unknown as MigrateUpArgs)
+  const d1: store.D1 = {
+    prepare: (query) => ({
+      bind: (...args) => ({
+        all: async <T,>() => ({ results: raw.prepare(query).all(...(args as never[])) as T[] }),
+        run: async () => ({ meta: { last_row_id: Number(raw.prepare(query).run(...(args as never[])).lastInsertRowid) } }),
+      }),
+    }),
+  }
+  const sent: string[] = []
+  const deps: Deps = { d1, nowIso: NOW, siteName: async () => 'Site', textToHtml: (t) => t, sendEmail: async (a) => { sent.push(a.to) } }
+  const seed = async (flags: Record<string, boolean> = {}, done: string[] = []) =>
+    seedSetupTasks(d1, { flags, existingKeys: new Set(((await readHomeCards(d1)) ?? []).map((c) => c.key ?? '')), doneIds: async () => new Set(done), nowIso: NOW })
+  return { raw, d1, deps, sent, seed }
+}
+
+describe('setup tasks on the homepage', () => {
+  it('starts with the tasks given to the admin, and the privacy, header, footer and approval steps among them', async () => {
+    const { d1, seed } = await setup()
+    await seed()
+    const cards = (await readHomeCards(d1))!
+    expect(cards.every((c) => c.assigneeId === 1 && c.kind === 'setup' && !c.done && c.href)).toBe(true)
+    expect(cards.map((c) => c.key)).toEqual(expect.arrayContaining(['setup:privacy-policy', 'setup:header', 'setup:footer', 'setup:first-approval']))
   })
-
-  it('returns 100% when all items are manually marked', () => {
-    const manualIds = new Set([
-      'site-name-logo',
-      'header',
-      'footer',
-      'social-links',
-      'first-page',
-      'seo-basics',
-      'connect-google',
-      'social-login',
-      'email-provider',
-      'payments',
-      'security',
-      'backups-enabled',
-      'custom-domain',
-      'redirects',
-    ])
-    const progress = computeProgress({}, manualIds)
-    expect(progress.percent).toBe(100)
-    expect(progress.done).toBe(progress.total)
+  it('adds the shop tasks only once the shop is chosen, and never adds a task twice', async () => {
+    const { d1, seed } = await setup()
+    await seed()
+    expect((await readHomeCards(d1))!.some((c) => c.key === 'setup:shop-details')).toBe(false)
+    expect(await seed({ ecommerce: true })).toBe(3)
+    expect(await seed({ ecommerce: true })).toBe(0)
+    // Two people opening the homepage at the same moment.
+    await seedSetupTasks(d1, { flags: { ecommerce: true }, existingKeys: new Set(), doneIds: async () => new Set(), nowIso: NOW })
+    const cards = (await readHomeCards(d1))!
+    expect(cards).toHaveLength(GETTING_STARTED_ITEMS.length)
+    expect(visibleHomeTasks(cards, admin, {}).some((c) => c.key === 'setup:shop-details')).toBe(false)
   })
-
-  it('computes partial progress from mixed auto and manual', () => {
-    const data: GetStartedData = {
-      siteName: 'My Site',
-      logo: { id: '1' },
-      headerSocials: [{ url: 'https://x.com' }],
-      pagesPublished: 1,
-    }
-    const manualDoneIds = new Set(['email-provider'])
-    const progress = computeProgress(data, manualDoneIds)
-
-    expect(progress.percent).toBeGreaterThan(0)
-    expect(progress.percent).toBeLessThan(100)
-    expect(progress.done).toBeGreaterThanOrEqual(4)
+  it('adds a step the site has already done as complete', async () => {
+    const { d1, seed } = await setup()
+    await seed({}, ['seo-basics'])
+    expect((await readHomeCards(d1))!.filter((c) => c.done).map((c) => c.key)).toEqual(['setup:seo-basics'])
   })
-
-  it('detects site-name-logo from BOTH siteName and logo', () => {
-    const data: GetStartedData = { siteName: 'My Site', logo: { url: 'logo.png' } }
-    const progress = computeProgress(data)
-    expect(progress.byCategory['Site basics']?.done).toBeGreaterThanOrEqual(1)
+  it('does not bring back a setup task that was deleted on the board', async () => {
+    const { d1, deps, seed } = await setup()
+    await seed()
+    const { boardId } = await ensureHomeBoard(d1, NOW)
+    const card = (await getTaskByKey(d1, 'setup:redirects'))!
+    expect((await runAction(deps, admin, { action: 'delete-card', boardId, cardId: card.id })).status).toBe(200)
+    expect(await seed()).toBe(0)
+    expect(visibleHomeTasks((await readHomeCards(d1))!, admin, {}).some((c) => c.id === card.id)).toBe(false)
   })
-
-  it('does NOT detect site-name-logo from siteName alone', () => {
-    const data: GetStartedData = { siteName: 'My Site' }
-    const progress = computeProgress(data)
-    expect(progress.byCategory['Site basics']?.done).toBe(0)
+  it('reads finished steps from the settings, and does not count the templates every site starts with', () => {
+    expect([...detectDoneIds({ siteName: 'Test' })]).toEqual([])
+    expect([...detectDoneIds({ siteName: 'Test', logo: 4 })]).toEqual(['site-name-logo'])
+    expect([...detectDoneIds({ headerSocials: [{ url: 'https://x.com' }], stripeEnabled: true, policyReviewed: true })].sort()).toEqual(['payments', 'privacy-policy', 'social-links'])
   })
+})
 
-  it('detects header and footer separately from socials', () => {
-    const data: GetStartedData = {
-      headerSocials: [{ url: 'https://twitter.com/example' }],
-      footerSocials: [{ url: 'https://twitter.com/example' }],
-    }
-    const progress = computeProgress(data)
-    const basicsDone = progress.byCategory['Site basics']?.done ?? 0
-    expect(basicsDone).toBeGreaterThanOrEqual(2)
+describe('homepage task actions', () => {
+  it('lets an admin give a task to staff, who then see it, finish it and open it again', async () => {
+    const { d1, deps, sent, seed } = await setup()
+    await seed()
+    const id = (await getTaskByKey(d1, 'setup:header'))!.id
+    expect((await runAction(deps, editor, { action: 'complete-task', cardId: id })).status).toBe(404)
+    expect((await runAction(deps, admin, { action: 'assign-task', cardId: id, assigneeId: 3 })).status).toBe(400)
+    expect((await runAction(deps, admin, { action: 'assign-task', cardId: id, assigneeId: '2' })).status).toBe(200)
+    expect(sent).toEqual(['ed@x.test'])
+    const mine = async () => visibleHomeTasks((await readHomeCards(d1))!, editor, {})
+    expect((await mine()).map((c) => [c.key, c.done])).toEqual([['setup:header', false]])
+    expect((await runAction(deps, editor, { action: 'complete-task', cardId: id })).status).toBe(200)
+    expect((await mine())[0].done).toBe(true)
+    expect((await runAction(deps, editor, { action: 'reopen-task', cardId: id })).status).toBe(200)
+    expect((await mine())[0].done).toBe(false)
+    expect((await runAction(deps, editor, { action: 'assign-task', cardId: id, assigneeId: 1 })).status).toBe(403)
   })
-
-  it('detects social-links from header or footer socials', () => {
-    const data: GetStartedData = {
-      headerSocials: [{ url: 'https://twitter.com/example' }],
-    }
-    const progress = computeProgress(data)
-    expect(progress.byCategory['Site basics']?.done).toBeGreaterThanOrEqual(1)
+  it('only works on homepage tasks, not on cards of other boards', async () => {
+    const { d1, deps } = await setup()
+    const boardId = await store.createBoard(d1, 'Private', [1], 1, NOW)
+    const [column] = (await store.boardData(d1, boardId)).columns
+    const cardId = Number((await runAction(deps, admin, { action: 'save-card', boardId, columnId: column.id, card: { title: 'x' } })).body.id)
+    expect((await runAction(deps, admin, { action: 'complete-task', cardId })).status).toBe(404)
   })
-
-  it('does not detect social-links from empty arrays', () => {
-    const data: GetStartedData = { headerSocials: [], footerSocials: [] }
-    const progress = computeProgress(data)
-    const basicsDone = progress.byCategory['Site basics']?.done ?? 0
-    expect(basicsDone).toBe(0)
+  it('refuses to tick off or hand over an approval, and closes every approver at once', async () => {
+    const { d1, deps } = await setup()
+    const ids = [1, 2].map((user) => addHomeTask(d1, { key: `approval:posts:7:a:${user}`, kind: 'approval', title: 'Approve', assigneeId: user, meta: { docId: 7 } }, NOW))
+    const [first, second] = await Promise.all(ids)
+    const { boardId, columns } = await ensureHomeBoard(d1, NOW)
+    expect((await store.getCard(d1, first))?.meta).toEqual({ docId: 7 })
+    expect((await runAction(deps, admin, { action: 'complete-task', cardId: first })).status).toBe(409)
+    expect((await runAction(deps, admin, { action: 'assign-task', cardId: first, assigneeId: 2 })).status).toBe(409)
+    expect((await runAction(deps, admin, { action: 'move-card', boardId, cardId: first, columnId: columns.done, index: 0 })).status).toBe(409)
+    await closeHomeTasksByPrefix(d1, 'approval:posts:7:a:', NOW)
+    expect((await readHomeCards(d1))!.filter((c) => c.done).map((c) => c.id).sort()).toEqual([first, second].sort())
+    await setTaskDone(d1, first, false, NOW)
+    expect((await getTaskByKey(d1, 'approval:posts:7:a:1'))?.columnId).toBe(columns.first)
   })
-
-  it('detects first-page from pagesPublished count', () => {
-    const data: GetStartedData = { pagesPublished: 5 }
-    const progress = computeProgress(data)
-    expect(progress.byCategory['Content']?.done).toBeGreaterThanOrEqual(1)
-  })
-
-  it('detects connect-google from GA4, GTM, or Meta pixel', () => {
-    const data: GetStartedData = { ga4MeasurementId: 'G-1234567890' }
-    const progress = computeProgress(data)
-    expect(progress.byCategory['Connect services']?.done).toBeGreaterThanOrEqual(1)
-  })
-
-  it('detects email-provider field', () => {
-    const data: GetStartedData = { emailProvider: 'sendgrid' }
-    const progress = computeProgress(data)
-    expect(progress.byCategory['Communication']?.done).toBeGreaterThanOrEqual(1)
-  })
-
-  it('detects payments from stripe.enabled', () => {
-    const data: GetStartedData = { stripeEnabled: true }
-    const progress = computeProgress(data)
-    expect(progress.byCategory['Shop']?.done).toBeGreaterThanOrEqual(1)
-  })
-
-  it('detects security from twoFactorEnabled', () => {
-    const data: GetStartedData = { twoFactorEnabled: true }
-    const progress = computeProgress(data)
-    expect(progress.byCategory['Security']?.done).toBeGreaterThanOrEqual(1)
-  })
-
-  it('detects backups-enabled field', () => {
-    const data: GetStartedData = { backupsEnabled: true }
-    const progress = computeProgress(data)
-    expect(progress.byCategory['Security']?.done).toBeGreaterThanOrEqual(1)
-  })
-
-  it('detects custom-domain field', () => {
-    const data: GetStartedData = { customDomain: 'example.com' }
-    const progress = computeProgress(data)
-    expect(progress.byCategory['Go live']?.done).toBeGreaterThanOrEqual(1)
-  })
-
-  it('handles missing data gracefully', () => {
-    const data: GetStartedData = {
-      siteName: undefined,
-      logo: null,
-      headerSocials: null,
-      pagesPublished: undefined,
-    }
-    const progress = computeProgress(data)
-    expect(progress.percent).toBe(0)
-    expect(progress.done).toBe(0)
-  })
-
-  it('provides category breakdown', () => {
-    const data: GetStartedData = {
-      siteName: 'Test',
-      logo: { id: '1' },
-      headerSocials: [{ url: 'https://x.com' }],
-      pagesPublished: 1,
-    }
-    const progress = computeProgress(data)
-
-    expect(progress.byCategory['Site basics']).toBeDefined()
-    expect(progress.byCategory['Site basics']?.total).toBeGreaterThan(0)
-    expect(progress.byCategory['Content']).toBeDefined()
-    expect(progress.byCategory['Go live']).toBeDefined()
-  })
-
-  it('never goes above 100%', () => {
-    const manualIds = new Set(Array.from({ length: 100 }, (_, i) => `item-${i}`))
-    const progress = computeProgress({}, manualIds)
-    expect(progress.percent).toBeLessThanOrEqual(100)
-  })
-
-  it('needs both siteName and logo for site-name-logo task', () => {
-    const onlySiteName: GetStartedData = { siteName: 'Test' }
-    const onlyLogo: GetStartedData = { logo: { id: '1' } }
-    const both: GetStartedData = { siteName: 'Test', logo: { id: '1' } }
-
-    expect(computeProgress(onlySiteName).byCategory['Site basics']?.done).toBe(0)
-    expect(computeProgress(onlyLogo).byCategory['Site basics']?.done).toBe(0)
-    expect(computeProgress(both).byCategory['Site basics']?.done).toBeGreaterThanOrEqual(1)
+  it('keeps the homepage board: admin only on the Taskboard, not deletable, at least two columns', async () => {
+    const { d1, deps } = await setup()
+    const { boardId } = await ensureHomeBoard(d1, NOW)
+    const board = (await store.getBoard(d1, boardId))!
+    expect(canAccessBoard(board, { id: 2, isAdmin: false })).toBe(false)
+    expect((await runAction(deps, admin, { action: 'delete-board', boardId })).status).toBe(409)
+    expect((await runAction(deps, admin, { action: 'update-board', boardId, name: 'Site tasks', columns: [{ name: 'All' }] })).status).toBe(400)
   })
 })

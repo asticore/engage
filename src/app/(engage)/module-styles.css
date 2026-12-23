@@ -660,33 +660,14 @@
 }
 
 
-/* ---- GettingStartedCard (moved from a CSS module; global eg-gs- classes) ---- */
-/* Getting-started card: theme tokens only, so it follows light/dark/auto. */
+/* ---- Homepage task list (HomeTaskList.tsx; global eg-gs- classes) ---- */
+/* Homepage task list: theme tokens only, so it follows light/dark/auto. */
 
 .eg-gs-card {
   background: var(--ac-surface);
   border: 1px solid var(--theme-elevation-200);
   border-radius: 8px;
   padding: 20px;
-  margin-bottom: 24px;
-}
-
-.eg-gs-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 16px;
-}
-
-.eg-gs-titleArea {
-  flex: 1;
-}
-
-.eg-gs-title {
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0 0 4px 0;
-  color: var(--theme-text);
 }
 
 .eg-gs-subtitle {
@@ -695,28 +676,11 @@
   margin: 0;
 }
 
-.eg-gs-controls {
-  display: flex;
-  gap: 8px;
-}
-
-.eg-gs-collapseBtn,
-.eg-gs-dismissBtn {
-  background: none;
-  border: 1px solid var(--theme-elevation-200);
-  color: var(--theme-text);
-  cursor: pointer;
-  padding: 6px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  transition: background-color 0.2s;
-}
-
 .eg-gs-progressContainer {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 16px;
+  margin: 8px 0 16px;
 }
 
 .eg-gs-progressBar {
@@ -741,32 +705,10 @@
   text-align: right;
 }
 
-.eg-gs-content {
-  margin-top: 16px;
-}
-
-.eg-gs-category {
-  margin-bottom: 20px;
-}
-
-.eg-gs-categoryTitle {
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--theme-elevation-700);
-  margin: 0 0 12px 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.eg-gs-categoryCount {
-  font-size: 11px;
-  color: var(--theme-elevation-700);
-}
-
 .eg-gs-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -815,6 +757,46 @@
   font-size: 12px;
   color: var(--theme-elevation-700);
   margin: 0;
+}
+
+.eg-gs-itemActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.eg-gs-itemAssignee {
+  max-width: 200px;
+  min-height: 28px;
+  padding: 2px 6px;
+  font-size: 12px;
+  color: var(--theme-text);
+  background: var(--ac-surface);
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 4px;
+}
+
+.eg-gs-done {
+  margin-top: 16px;
+}
+
+.eg-gs-done > summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--theme-elevation-700);
+  padding: 4px 0;
+}
+
+.eg-gs-done > ul {
+  margin-top: 8px;
+}
+
+.eg-gs-error {
+  font-size: 13px;
+  color: var(--theme-error-700, #b42318);
+  margin: 0 0 12px 0;
 }
 
 .eg-gs-itemLink {
