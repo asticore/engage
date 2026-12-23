@@ -564,6 +564,8 @@ _Batch 4 (8 Dec 2026, Claude): all need Matt (DevTools and build log). The cloud
 - With "clear saved copies on publish" on, publish a page from the editor: the public page shows the change within seconds.
 - In a workflow with a document in review, change the workflow steps and save: the offer to move the document to step 1 appears; accept it and check the history row.
 - Edit an approved page as an editor: it goes back to review and the history shows "Edited after approval. Review starts again."
+- Settings > Automations: make a weekly article with a real AI key and press Run now. Within about 10 minutes the draft is written, the approver has a task on Home, and Approve and publish puts it live.
+- Set an automation for a few minutes ahead and wait: it runs by itself at that time in the site's time zone, and the approver gets the email.
 
 #### 32. Media SVG, Openverse hosts and RSVP guest details (PR #210)
 

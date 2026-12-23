@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
-import { isApprovalCollection, loadApprovalSettings } from '@/features/approval/settings'
+import { reviewerUsers } from '@/features/approval/notify'
+import { isApprovalCollection, loadApprovalSettings, type ApprovalCollection } from '@/features/approval/settings'
 import { WORKFLOWS_SLUG } from '@/features/approval/workflows'
 import { nextRunAt, parseAutomation } from '@/features/automations/model'
 import { processRuns } from '@/features/automations/runner'
@@ -38,6 +39,9 @@ async function needApprovalFeature(engine: Engine, user: unknown): Promise<void>
   const features = site.features && typeof site.features === 'object' ? (site.features as Record<string, unknown>) : {}
   if (features.approval !== true) await engine.updateGlobal({ slug: 'site-settings', data: { features: { ...features, approval: true } }, user })
 }
+
+const CANNOT_APPROVE = 'That person is not allowed to approve content. Give them review and publish rights under Roles, or pick someone else.'
+const mayApprove = async (engine: Engine, collection: ApprovalCollection, id: number): Promise<boolean> => (await reviewerUsers(engine, collection, null)).some((p) => p.id === id)
 
 /** Turns the content approval switch on, keeping every other approval setting as it is. */
 async function turnApprovalOn(engine: Engine, user: unknown): Promise<void> {
@@ -99,6 +103,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!isApprovalCollection(body.collection)) return json({ error: 'Choose what needs approval.' }, 400)
     const approver = (await listPeople(d1 as never)).find((p) => p.id === approverId)
     if (!approver) return json({ error: 'Choose who approves.' }, 400)
+    if (!(await mayApprove(engine, body.collection, approverId))) return json({ error: CANNOT_APPROVE }, 400)
     try {
       await needApprovalFeature(engine, ctx.user)
       await engine.create({
@@ -123,7 +128,10 @@ export async function POST(request: Request): Promise<Response> {
       const person = step.type === 'request_approval' ? step.approverId : step.type === 'create_task' ? step.assigneeId : step.type === 'send_email' ? step.personId : null
       if (person !== null && !known.has(person)) return json({ error: `Step ${index + 1}: that person is not on the team any more. Pick someone else.` }, 400)
     }
-    if (automation.steps.some((s) => s.type === 'request_approval')) {
+    const ask = automation.steps.find((s) => s.type === 'request_approval')
+    if (ask) {
+      const collection = automation.trigger.kind === 'event' && automation.trigger.collection ? automation.trigger.collection : 'posts'
+      if (ask.approverId !== null && !(await mayApprove(engine, collection, ask.approverId))) return json({ error: CANNOT_APPROVE }, 400)
       await needApprovalFeature(engine, ctx.user)
       const approval = await loadApprovalSettings(engine)
       if (!approval.enabled) {
@@ -159,6 +167,7 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (body?.action === 'run') {
     if (automation.trigger.kind === 'event') return json({ error: 'This one starts by itself when its event happens.' }, 400)
+    if (await store.isWorking(d1, id)) return json({ error: 'It is already running. Wait for it to finish.' }, 409)
     await store.startRun(d1, id, { vars: {} }, nowIso)
     after(processRuns(engine as never, d1, now, { budgetMs: 15_000, writing: false }).catch((): number => 0))
     return json({ ok: true })

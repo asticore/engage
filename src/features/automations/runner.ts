@@ -13,7 +13,8 @@ import { SetupError, type Writer, type Writing } from './writePost'
  * piece, so one that is cut off is picked up again, and two ticks never work on the same run.
  */
 
-const LEASE_MS = 4 * 60_000
+/** Longer than the slowest piece of work: a section of an article is up to three model calls of 90 seconds. */
+const LEASE_MS = 10 * 60_000
 const MAX_ATTEMPTS = 3
 /** An automation that fails this many times in a row is switched off, and its owner is told. */
 export const PAUSE_AFTER = 3
@@ -121,12 +122,12 @@ async function advance(work: Work): Promise<void> {
     if (run.attempts >= MAX_ATTEMPTS) throw new SetupError('It was cut off three times at the same step.')
     while (run.step < automation.steps.length) {
       const step = automation.steps[run.step]
-      if (step.type === 'write_post' && !work.writing) return await saveRun(d1, { ...run, status: 'queued' }, stamp())
+      if (step.type === 'write_post' && !work.writing) return void (await saveRun(d1, { ...run, status: 'queued' }, stamp()))
       const result = await runStep(work, automation, step, owner)
       if (result === 'again') {
         // One piece of an article was written. Keep the lease and go on, or leave the rest for the next tick.
         run.attempts = 0
-        if (clock() >= work.stopAt) return await saveRun(d1, { ...run, status: 'queued' }, stamp())
+        if (clock() >= work.stopAt) return void (await saveRun(d1, { ...run, status: 'queued' }, stamp()))
         await saveRun(d1, { ...run, status: 'running' }, stamp(), { lockedUntil: new Date(clock() + LEASE_MS).toISOString() })
         continue
       }
@@ -141,7 +142,7 @@ async function advance(work: Work): Promise<void> {
     const message = (error instanceof Error ? error.message : 'Something went wrong.').slice(0, 500)
     run.attempts += 1
     // Only article writing is tried again: a repeat of the other steps could send an email or create a task twice.
-    if (!(error instanceof SetupError) && automation.steps[run.step]?.type === 'write_post' && run.attempts < MAX_ATTEMPTS) return saveRun(d1, { ...run, status: 'queued', error: message }, stamp())
+    if (!(error instanceof SetupError) && automation.steps[run.step]?.type === 'write_post' && run.attempts < MAX_ATTEMPTS) return void (await saveRun(d1, { ...run, status: 'queued', error: message }, stamp()))
     await finish('failed', message)
     const failures = await recordResult(d1, automation.id, false)
     const paused = failures >= PAUSE_AFTER
@@ -240,14 +241,16 @@ async function runStep(work: Work, automation: Automation, step: AutomationStep,
 /** A review ended: runs waiting on that document go on (approved) or end (withdrawn). Returns how many are ready to go on. */
 export async function resumeForReview(d1: D1, collection: string, id: number, result: 'approved' | 'withdrawn', by: { actorId: number | null; actorName: string; note?: string | null }, nowIso: string): Promise<number> {
   const runs = await waitingRuns(d1, refKeyOf(collection, id))
+  let ready = 0
   for (const run of runs) {
     if (result === 'withdrawn') {
-      await saveRun(d1, { ...run, status: 'stopped', error: 'The request for approval was withdrawn.', finishedAt: nowIso }, nowIso)
+      await saveRun(d1, { ...run, status: 'stopped', error: 'The request for approval was withdrawn.', finishedAt: nowIso }, nowIso, { onlyWaiting: true })
       continue
     }
     run.context.vars = { ...run.context.vars, approver: by.actorName, note: by.note ?? '' }
     if (by.actorId) run.context.approverId = by.actorId
-    await saveRun(d1, { ...run, status: 'queued' }, nowIso)
+    // Someone may have stopped it a moment ago: a stopped run stays stopped.
+    if (await saveRun(d1, { ...run, status: 'queued' }, nowIso, { onlyWaiting: true })) ready += 1
   }
-  return result === 'approved' ? runs.length : 0
+  return ready
 }

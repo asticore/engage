@@ -86,6 +86,11 @@ export async function startRun(d1: D1, automationId: number, context: RunContext
   return Number((await run(d1, "INSERT INTO eg_automation_runs (automation_id, status, step, context, attempts, started_at, updated_at) VALUES (?1,'queued',0,?2,0,?3,?3)", automationId, JSON.stringify(context), nowIso)).last_row_id)
 }
 
+/** True while a run of this automation is starting or working. */
+export async function isWorking(d1: D1, automationId: number): Promise<boolean> {
+  return (await all(d1, "SELECT 1 AS x FROM eg_automation_runs WHERE automation_id = ?1 AND status IN ('queued','running') LIMIT 1", automationId)).length > 0
+}
+
 export async function runsSince(d1: D1, automationId: number, sinceIso: string): Promise<number> {
   return Number((await all(d1, 'SELECT COUNT(*) AS n FROM eg_automation_runs WHERE automation_id = ?1 AND started_at >= ?2', automationId, sinceIso))[0]?.n ?? 0)
 }
@@ -100,8 +105,9 @@ export async function claimRun(d1: D1, id: number, nowIso: string, lockedUntil: 
   return ((await run(d1, "UPDATE eg_automation_runs SET attempts = attempts + (status = 'running'), status = 'running', locked_until = ?1, updated_at = ?2 WHERE id = ?3 AND (status = 'queued' OR (status = 'running' AND locked_until <= ?2))", lockedUntil, nowIso, id)).changes ?? 0) > 0
 }
 
-export async function saveRun(d1: D1, r: Run, nowIso: string, extra: { lockedUntil?: string | null; refKey?: string | null } = {}): Promise<void> {
-  await run(d1, 'UPDATE eg_automation_runs SET status=?1, step=?2, context=?3, error=?4, attempts=?5, locked_until=?6, ref_key=?7, updated_at=?8, finished_at=?9 WHERE id=?10', r.status, r.step, JSON.stringify(r.context), r.error, r.attempts, extra.lockedUntil ?? null, extra.refKey ?? null, nowIso, r.finishedAt, r.id)
+export async function saveRun(d1: D1, r: Run, nowIso: string, extra: { lockedUntil?: string | null; refKey?: string | null; onlyWaiting?: boolean } = {}): Promise<boolean> {
+  const meta = await run(d1, 'UPDATE eg_automation_runs SET status=?1, step=?2, context=?3, error=?4, attempts=?5, locked_until=?6, ref_key=?7, updated_at=?8, finished_at=?9 WHERE id=?10' + (extra.onlyWaiting ? " AND status = 'waiting'" : ''), r.status, r.step, JSON.stringify(r.context), r.error, r.attempts, extra.lockedUntil ?? null, extra.refKey ?? null, nowIso, r.finishedAt, r.id)
+  return meta.changes !== 0
 }
 
 /** Runs waiting on the approval of one document. */

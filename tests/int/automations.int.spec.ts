@@ -257,6 +257,16 @@ describe('approval from the task list', () => {
     await afterReviewChange(engine as never, d1, 'posts', 5, { action: 'withdraw', status: 'none', actorId: ADMIN, actorName: 'Ada' }, NOW)
     expect((await store.recentRuns(d1))[0].status).toBe('stopped')
   })
+  it('an approval that arrives after someone stopped the run does not start it again', async () => {
+    const { d1 } = await database()
+    const id = (await store.saveAutomation(d1, askSam, null, ADMIN, NOW.toISOString()))!
+    const runId = await store.startRun(d1, id, { vars: {} }, NOW.toISOString())
+    const [run] = await store.readyRuns(d1, NOW.toISOString())
+    await store.saveRun(d1, { ...run, status: 'waiting' }, NOW.toISOString(), { refKey: 'posts:5' })
+    expect(await store.stopRun(d1, runId, NOW.toISOString())).toBe(true)
+    expect(await store.saveRun(d1, { ...run, status: 'queued' }, NOW.toISOString(), { onlyWaiting: true })).toBe(false)
+    expect((await store.recentRuns(d1))[0].status).toBe('stopped')
+  })
   it('does not ask for approval of something created already live', async () => {
     const { d1 } = await database()
     await store.saveAutomation(d1, askSam, null, ADMIN, NOW.toISOString())
