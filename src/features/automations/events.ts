@@ -53,7 +53,8 @@ export async function automateEvent(event: string, data: Record<string, unknown>
     if ((await dispatchAutomationEvent(d1, event, data)) === 0) return
     const [{ getEngine }, { processRuns }] = await Promise.all([import('@/engine'), import('./runner')])
     await processRuns((await getEngine()) as never, d1, new Date(), { budgetMs: 15_000, writing: false })
-  } catch {
-    // Automations are best effort here; anything queued is picked up by the timer.
+  } catch (error) {
+    // Best effort here; anything queued is picked up by the timer.
+    console.error('automations could not follow an event', error)
   }
 }

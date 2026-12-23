@@ -19,9 +19,9 @@ const contentEvent = (operation: string, doc: Doc, previous: Doc | null): Webhoo
   return 'content.updated'
 }
 
-/** Pages, posts, products and events: created, updated, published and unpublished. */
+/** Pages, posts, products, events and courses: created, updated, published and unpublished. */
 export const webhookContentAfterChange =
-  (collection: 'pages' | 'posts' | 'products' | 'events'): CollectionAfterChangeHook =>
+  (collection: 'pages' | 'posts' | 'products' | 'events' | 'courses'): CollectionAfterChangeHook =>
   async (args) => {
     try {
       const { doc, previousDoc, operation } = args as unknown as { doc: Doc | null; previousDoc: Doc | null; operation: string }

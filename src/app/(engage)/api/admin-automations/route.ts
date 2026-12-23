@@ -33,11 +33,11 @@ async function guard() {
   return { ctx, me: Number((ctx.user as { id: unknown }).id), engine: ctx.engine as unknown as Engine }
 }
 
-/** Switches the Content approval feature on, which creates its tables on a site that never used it. Flows cannot be read or saved before that. */
-async function needApprovalFeature(engine: Engine, user: unknown): Promise<void> {
+/** Switches a feature on, which creates its tables on a site that never used it: flows need Content approval, articles need the blog. */
+async function needFeature(engine: Engine, user: unknown, key: 'approval' | 'blog'): Promise<void> {
   const site = (await engine.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })) as Record<string, unknown>
   const features = site.features && typeof site.features === 'object' ? (site.features as Record<string, unknown>) : {}
-  if (features.approval !== true) await engine.updateGlobal({ slug: 'site-settings', data: { features: { ...features, approval: true } }, user })
+  if (features[key] !== true) await engine.updateGlobal({ slug: 'site-settings', data: { features: { ...features, [key]: true } }, user })
 }
 
 const CANNOT_APPROVE = 'That person is not allowed to approve content. Give them review and publish rights under Roles, or pick someone else.'
@@ -104,7 +104,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!Number.isInteger(approverId) || approverId < 1) return json({ error: 'Choose who approves.' }, 400)
     if (!(await mayApprove(engine, body.collection, approverId))) return json({ error: CANNOT_APPROVE }, 400)
     try {
-      await needApprovalFeature(engine, ctx.user)
+      await needFeature(engine, ctx.user, 'approval')
       await engine.create({
         collection: WORKFLOWS_SLUG,
         data: { name: `Approve ${body.collection}`, collection: body.collection, active: true, submitterRoles: [], steps: [{ name: 'Approval', approverRoles: [], approverUsers: [approverId], alsoRoles: false, approvalsNeeded: 1 }] },
@@ -131,7 +131,7 @@ export async function POST(request: Request): Promise<Response> {
     if (ask) {
       const collection = automation.trigger.kind === 'event' && automation.trigger.collection ? automation.trigger.collection : 'posts'
       if (ask.approverId !== null && !(await mayApprove(engine, collection, ask.approverId))) return json({ error: CANNOT_APPROVE }, 400)
-      await needApprovalFeature(engine, ctx.user)
+      await needFeature(engine, ctx.user, 'approval')
       const approval = await loadApprovalSettings(engine)
       if (!approval.enabled) {
         // Switching approval on is safe while no content type needs it: nothing is held back that was not before.
@@ -140,6 +140,7 @@ export async function POST(request: Request): Promise<Response> {
         await turnApprovalOn(engine, ctx.user)
       }
     }
+    if (automation.steps.some((s) => s.type === 'write_post')) await needFeature(engine, ctx.user, 'blog')
     const next = nextRunAt(automation.trigger, now, (await loadSiteDetails()).timezone)
     const id = await store.saveAutomation(d1, automation, next?.toISOString() ?? null, me, nowIso)
     if (id === null) return json({ error: 'That automation was deleted.' }, 404)
