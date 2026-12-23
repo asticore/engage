@@ -4522,7 +4522,26 @@ _Date: 19 Dec 2026 · Original group: Task 62_
 
 **Where to find it:** Settings and the sidebar; Forms (`/admin/content/forms`); Media; live checks in `live-checks.md`
 
+<a id="adm-054"></a>
+#### ADM-054 · Homepage task list: setup steps as assignable tasks (built 23 Dec 2026)
+
+_Date: 23 Dec 2026 · Original group: Taskboard_
+
+Matt (23 Dec): put the setup to-dos in a database table made at the outset, give them to the admin, let people complete and assign them.
+- The five taskboard tables existed but were made only when the Taskboard section was switched on. They are core tables now (`CORE_TABLE_BASES`), on every install. Migration `20270416_100000_home_tasks` adds `system_key` to boards and `task_key`, `kind`, `href`, `meta` to cards.
+- The list is one board with `system_key = 'home'`. A task is open until it is in the board's last column. Store: `src/features/taskboard/homeTasks.ts` (`addHomeTask`, `setTaskDone`, `closeHomeTasksByPrefix`); a used `task_key` is never added twice.
+- Setup tasks: `src/features/gettingStarted/items.ts`. They are added when an admin opens the homepage, because no admin exists while the tables are made, and are given to the first admin. An item with `feature` (the three shop tasks) is added and shown only while that section is on. Links are read from the file, not the database.
+- `/api/admin-taskboard` takes `complete-task`, `reopen-task` and `assign-task` with the Taskboard section off. Only the assignee or an admin can complete; only an admin can assign. `approval` tasks refuse all three.
+- Removed: the Getting started card, its `/api/admin-getting-started` route and the privacy policy notice. Old ticks carry over.
+- Security: no new endpoint, the route keeps the admin panel and origin guards, no dependency changes. PageSpeed skipped (admin only).
+
+**Where to find it:** the admin homepage, Tasks; live check in `live-checks.md`
+
 ## Part 2: Log by date
+
+### 23 Dec 2026
+
+- [ADM-054](#adm-054) Homepage task list: setup steps as assignable tasks
 
 ### 21 Dec 2026
 

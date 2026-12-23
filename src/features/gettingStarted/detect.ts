@@ -9,13 +9,11 @@ export type SetupFacts = {
   customDomain?: unknown
   headerSocials?: unknown
   footerSocials?: unknown
-  seoTitleTemplate?: unknown
   seoDescription?: unknown
   seoOgImage?: unknown
   ga4MeasurementId?: unknown
   gtmContainerId?: unknown
   metaPixelId?: unknown
-  emailProvider?: unknown
   stripeEnabled?: unknown
   policyReviewed?: boolean
 }
@@ -24,16 +22,16 @@ const filled = (value: unknown): boolean => Array.isArray(value) && value.length
 
 /**
  * The setup tasks the site has already finished. The header and footer templates and the home page are made for
- * every new site, so having them does not count as the owner having done the task.
+ * every new site, and the email provider and the SEO title pattern have a default, so having them does not count as
+ * the owner having done the task.
  */
 export function detectDoneIds(facts: SetupFacts): Set<string> {
   const done = new Set<string>()
   if (facts.siteName && facts.logo) done.add('site-name-logo')
   if (filled(facts.headerSocials) || filled(facts.footerSocials)) done.add('social-links')
   if (facts.policyReviewed) done.add('privacy-policy')
-  if (facts.seoTitleTemplate || facts.seoDescription || facts.seoOgImage) done.add('seo-basics')
+  if (facts.seoDescription || facts.seoOgImage) done.add('seo-basics')
   if (facts.ga4MeasurementId || facts.gtmContainerId || facts.metaPixelId) done.add('connect-google')
-  if (facts.emailProvider) done.add('email-provider')
   if (facts.stripeEnabled) done.add('payments')
   if (facts.customDomain) done.add('custom-domain')
   return done
@@ -45,10 +43,9 @@ const group = (doc: Rec | null, key: string): Rec => (doc?.[key] && typeof doc[k
 /** Setup tasks finished before the homepage list existed: found in the settings, or ticked on the old checklist. */
 export async function loadDoneIds(engine: Engine, user: TypedUser | null): Promise<Set<string>> {
   const read = (slug: string): Promise<Rec | null> => (engine.findGlobal({ slug, depth: 0 } as never) as Promise<unknown>).then((doc) => doc as Rec | null).catch((): null => null)
-  const [site, seo, email, payment, header, footer, needsReview, prefs] = await Promise.all([
+  const [site, seo, payment, header, footer, needsReview, prefs] = await Promise.all([
     read('site-settings'),
     read('seo-settings'),
-    read('email-settings'),
     read('payment-settings'),
     read('header'),
     read('footer'),
@@ -63,13 +60,11 @@ export async function loadDoneIds(engine: Engine, user: TypedUser | null): Promi
     customDomain: site?.customDomain,
     headerSocials: header?.socials,
     footerSocials: footer?.socials,
-    seoTitleTemplate: defaults.titleTemplate,
     seoDescription: defaults.metaDescription,
     seoOgImage: defaults.defaultOgImage,
     ga4MeasurementId: analytics.ga4MeasurementId,
     gtmContainerId: analytics.gtmContainerId,
     metaPixelId: analytics.metaPixelId,
-    emailProvider: email?.provider,
     stripeEnabled: group(payment, 'stripe').enabled === true,
     policyReviewed: !needsReview,
   })
