@@ -161,6 +161,7 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
       { slug: 'settings-content-commerce', type: 'view', href: '/settings/content-commerce', label: 'Content and commerce' },
       { slug: 'settings-marketing', type: 'view', href: '/settings/marketing', label: 'Marketing and messages' },
       { slug: 'settings-security', type: 'view', href: '/settings/security', label: 'Security and access' },
+      { slug: 'settings-automations', type: 'view', href: '/settings/automations', label: 'Automations' },
       { slug: 'settings-system', type: 'view', href: '/settings/system', label: 'System' },
     ],
   },

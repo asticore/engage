@@ -127,6 +127,7 @@ const LINKS: Record<string, LinkSection> = {
   "Pricing preview": { kind: 'link', label: 'Pricing preview', href: '/pricing-preview', description: 'See what a customer would pay for a cart, with the tiers and pricing rules that apply.', type: 'view', embed: true },
   "Email and text connections": { kind: 'link', label: 'Email and text connections', href: '/settings/system#integrations/integrations-communications', description: 'Email and text providers are connected under System > Integrations. Keys are never shown here.', type: 'view', },
     "Abandoned cart emails": { kind: 'link', label: 'Abandoned cart emails', href: '/shop-settings', description: 'Sent to shoppers who leave items in their cart. Their delays are set under Shop settings > Emails.', type: 'view', },
+  "Automations": { kind: 'link', label: 'Automations', href: '/automations', description: 'Recurring tasks and flows, such as a weekly article that someone approves.', type: 'view', embed: true, adminOnly: true },
   "Notifications": { kind: 'link', label: 'Notifications', href: '/notifications', description: 'Send an email or push when an order is paid, a form is sent, a booking is made and more.', type: 'view', embed: true },
   "Email testing": { kind: 'link', label: 'Email testing', href: '/email-testing', description: 'Check the email connection, send test copies of each email and check the sending domain.', type: 'view', embed: true, adminOnly: true },
   "Suppression list": { kind: 'link', label: 'Suppression list', href: '/email-suppressions', description: 'Addresses that get no bulk or reminder email. Search the list and remove an address.', type: 'view' },
@@ -372,12 +373,6 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         sections: [l("Rate limit rules"), l("IP lists"), l("Content-Security-Policy builder"), l("Password groups")],
       },
       {
-        key: 'approvals',
-        label: "Approval flows",
-        description: "Flows that ask someone to approve before an action goes ahead, such as publishing a page.",
-        sections: [l("Approval flows")],
-      },
-      {
         key: 'privacy',
         label: "Privacy",
         description: "Customer privacy requests and data erasure.",
@@ -400,6 +395,32 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         label: "Audit log",
         description: "A record of every admin change.",
         sections: [l("Audit log")],
+      },
+    ],
+  },
+  {
+    key: 'automations',
+    path: '/settings/automations',
+    title: "Automations",
+    description: "Recurring tasks, approvals, and everything the site does by itself.",
+    tabs: [
+      {
+        key: 'flows',
+        label: "Automations",
+        description: "Pick what starts it, then what happens next: write an article, ask someone to approve, create a task, send an email.",
+        sections: [l("Automations", { bare: true })],
+      },
+      {
+        key: 'approvals',
+        label: "Approvals",
+        description: "Ask someone to approve a draft before it goes live. They approve it from their task list.",
+        sections: [l("Approval flows", { bare: true })],
+      },
+      {
+        key: 'more',
+        label: "Alerts and jobs",
+        description: "Other things the site does by itself: alerts, webhooks and timed jobs.",
+        sections: [l("Notifications"), l("Webhooks"), l("Scheduled tasks")],
       },
     ],
   },

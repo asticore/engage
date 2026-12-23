@@ -3,6 +3,8 @@ import { getAdminContext } from '@/admin/auth'
 import { handleReviewGet, handleReviewPost } from '@/features/approval/handlers'
 import { viewerFromContext } from '@/features/approval/viewer'
 import { claimDocumentWrite } from '@/features/approval/claim'
+import { isApprovalCollection } from '@/features/approval/settings'
+import type { ReviewAction } from '@/features/approval/stateMachine'
 import { assertDocAccess, docAccessDenied } from '@/features/roles/docAccess'
 
 export const dynamic = 'force-dynamic'
@@ -56,6 +58,8 @@ export async function POST(request: Request): Promise<Response> {
       const access = await assertDocAccess(context, target.collection, targetId, 'read')
       if (!access.ok) return docAccessDenied(access)
     }
+    const { resolveD1Binding } = await import('@/cms/db/connect')
+    const { afterReviewChange, syncApprovalTasks } = await import('@/features/automations/reviewSync')
     const result = await handleReviewPost({
       engine: context.engine as never,
       viewer,
@@ -63,6 +67,23 @@ export async function POST(request: Request): Promise<Response> {
       body,
       claim: claimDocumentWrite,
     })
+    // The task list and any automation waiting on this document follow the step. A refused step means the list was out of date, so it is put right.
+    const step = (body ?? {}) as { action?: unknown; note?: unknown }
+    if (isApprovalCollection(target.collection) && Number.isInteger(targetId) && targetId > 0 && step.action !== 'comment') {
+      const d1 = (await resolveD1Binding().catch((): null => null)) as never
+      if (d1 && result.status === 200) {
+        await afterReviewChange(context.engine as never, d1, target.collection, targetId, {
+          action: step.action as ReviewAction,
+          status: String(result.body.status ?? ''),
+          published: result.body.published === true,
+          actorId: viewer.id,
+          actorName: viewer.name,
+          note: typeof step.note === 'string' ? step.note : null,
+        })
+      } else if (d1 && (result.status === 404 || result.status === 409)) {
+        await syncApprovalTasks(context.engine as never, d1, target.collection, targetId, new Date().toISOString()).catch((): void => undefined)
+      }
+    }
     return NextResponse.json(result.body, { status: result.status, headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
     console.error('admin-review POST error:', error)

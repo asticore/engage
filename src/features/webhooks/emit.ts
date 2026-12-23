@@ -47,6 +47,9 @@ export async function emitWebhookEvent(event: WebhookEvent, data: Record<string,
     // The same event also starts any notification rule set up in Email > Notifications.
     const { notifyEvent } = await import('@/features/notifications/runtime')
     after(notifyEvent(event, data).catch((): void => undefined))
+    // And any automation that starts with it (Settings > Automations).
+    const { automateEvent } = await import('@/features/automations/events')
+    after(automateEvent(event, data))
   } catch {
     // An event that cannot be queued never fails the save that caused it.
   }

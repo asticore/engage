@@ -27,13 +27,14 @@ type HookRequest = {
 
 export const publishAfterChange =
   (collection: string): CollectionAfterChangeHook =>
-  async ({ doc, req }) => {
+  async ({ doc, previousDoc, req }) => {
     const record = doc as { id?: unknown; _status?: unknown } | null
     const request = req as unknown as HookRequest | undefined
     if (!record || typeof record.id !== 'number' || !request?.engine) return doc
     const id = record.id
     const user = (req as unknown as { user?: { id?: unknown; name?: unknown } } | undefined)?.user
 
+    const wasReset = Boolean(request.reviewReset)
     if (request.reviewReset) {
       const reset = request.reviewReset
       request.reviewReset = undefined
@@ -52,6 +53,19 @@ export const publishAfterChange =
         })
       } catch (error) {
         console.error('review reset history could not be written', error)
+      }
+    }
+
+    // The task list follows a save that restarted a review, or that put a waiting document live around it. Review steps have
+    // no user on the write and do this themselves (see the admin-review route).
+    const before = (previousDoc as { reviewStatus?: unknown } | null | undefined)?.reviewStatus
+    const wentLive = record._status === 'published' && (before === 'in_review' || before === 'changes_requested')
+    if (user && (wasReset || wentLive)) {
+      try {
+        const [{ resolveD1Binding }, { afterReviewChange }] = await Promise.all([import('@/cms/db/connect'), import('@/features/automations/reviewSync')])
+        await afterReviewChange(request.engine as never, (await resolveD1Binding()) as never, collection, id, { action: wentLive ? 'published' : 'saved', published: wentLive, actorId: Number(user.id) || null, actorName: typeof user.name === 'string' ? user.name : '' })
+      } catch (error) {
+        console.error('approval tasks could not follow the save', error)
       }
     }
 

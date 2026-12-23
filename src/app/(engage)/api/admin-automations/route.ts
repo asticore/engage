@@ -1,0 +1,158 @@
+import { NextResponse } from 'next/server'
+
+import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
+import { isApprovalCollection, loadApprovalSettings } from '@/features/approval/settings'
+import { WORKFLOWS_SLUG } from '@/features/approval/workflows'
+import { nextRunAt, parseAutomation } from '@/features/automations/model'
+import { processRuns } from '@/features/automations/runner'
+import * as store from '@/features/automations/store'
+import { rawD1 } from '@/features/ecommerce/server/db'
+import { adminRequestRefusal } from '@/features/forms/origin'
+import { audit, auditContext } from '@/features/security/auditLog'
+import { getSecuritySettings } from '@/features/security/settings'
+import { loadSiteDetails } from '@/features/site/details'
+import { listPeople } from '@/features/taskboard/store'
+import { after } from '@/features/webhooks/after'
+
+export const dynamic = 'force-dynamic'
+
+const json = (body: unknown, status = 200): Response => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
+
+type Engine = Parameters<typeof loadApprovalSettings>[0] & {
+  find: (args: Record<string, unknown>) => Promise<{ docs: Array<Record<string, unknown>> }>
+  findGlobal: (args: Record<string, unknown>) => Promise<Record<string, unknown>>
+  updateGlobal: (args: Record<string, unknown>) => Promise<unknown>
+  create: (args: Record<string, unknown>) => Promise<unknown>
+}
+
+async function guard() {
+  const ctx = await getAdminContext()
+  if (!hasAdminPanelAccess(ctx.user)) return { response: json({ error: 'Unauthorised' }, 401) }
+  if (!ctx.isAdmin) return { response: json({ error: 'Forbidden' }, 403) }
+  return { ctx, me: Number((ctx.user as { id: unknown }).id), engine: ctx.engine as unknown as Engine }
+}
+
+/** Turns the content approval switch on, keeping every other approval setting as it is. */
+async function turnApprovalOn(engine: Engine, user: unknown): Promise<void> {
+  const current = await engine.findGlobal({ slug: 'security-settings', depth: 0, overrideAccess: true })
+  const approval = current.approval && typeof current.approval === 'object' ? (current.approval as Record<string, unknown>) : {}
+  await engine.updateGlobal({ slug: 'security-settings', data: { approval: { ...approval, enabled: true } }, user })
+}
+
+/**
+ * Settings > Automations. Admin only.
+ * GET: the automations, the latest runs, who can be picked, and whether content approval is on.
+ * POST: { action: 'save', automation } | { action: 'toggle' | 'delete' | 'run', id } | { action: 'stop', id: <run id> }
+ *   | { action: 'quick-approval', collection, approverId } (turns approval on with a one-step flow for one content type).
+ */
+export async function GET(): Promise<Response> {
+  const access = await guard()
+  if (!access.ctx) return access.response!
+  const d1 = (await rawD1()) as unknown as store.D1
+  const [automations, runs, people, approval, details, flows] = await Promise.all([
+    store.listAutomations(d1),
+    store.recentRuns(d1),
+    listPeople(d1 as never),
+    loadApprovalSettings(access.engine),
+    loadSiteDetails(),
+    access.engine.find({ collection: WORKFLOWS_SLUG, where: { active: { equals: true } }, limit: 20, depth: 0, overrideAccess: true }).catch((): { docs: Array<Record<string, unknown>> } => ({ docs: [] })),
+  ])
+  return json({
+    automations,
+    runs: runs.map((r) => ({ id: r.id, automationId: r.automationId, status: r.status, step: r.step, error: r.error, title: r.context.vars.title ?? '', startedAt: r.startedAt, finishedAt: r.finishedAt })),
+    people: people.map((p) => ({ id: p.id, name: p.name || p.email })),
+    me: access.me,
+    timeZone: details.timezone,
+    approval: { enabled: approval.enabled, collections: flows.docs.map((f) => String(f.collection)) },
+  })
+}
+
+export async function POST(request: Request): Promise<Response> {
+  const refusal = adminRequestRefusal(request)
+  if (refusal) return json({ error: refusal }, 403)
+  const access = await guard()
+  if (!access.ctx) return access.response!
+  const { ctx, engine, me } = access
+  const body = (await request.json().catch((): null => null)) as Record<string, unknown> | null
+  const d1 = (await rawD1()) as unknown as store.D1
+  const now = new Date()
+  const nowIso = now.toISOString()
+
+  const log = async (action: 'create' | 'update' | 'delete', detail: string): Promise<void> => {
+    try {
+      const settings = await getSecuritySettings(engine as unknown as Parameters<typeof getSecuritySettings>[0])
+      await audit({ action, actorId: me, actorEmail: (ctx.user as { email?: string }).email ?? null, detail, ...auditContext(request) }, settings)
+    } catch {
+      // Best effort.
+    }
+  }
+
+  if (body?.action === 'quick-approval') {
+    const approverId = Number(body.approverId)
+    if (!isApprovalCollection(body.collection)) return json({ error: 'Choose what needs approval.' }, 400)
+    const approver = (await listPeople(d1 as never)).find((p) => p.id === approverId)
+    if (!approver) return json({ error: 'Choose who approves.' }, 400)
+    try {
+      await engine.create({
+        collection: WORKFLOWS_SLUG,
+        data: { name: `Approve ${body.collection}`, collection: body.collection, active: true, submitterRoles: [], steps: [{ name: 'Approval', approverRoles: [], approverUsers: [approverId], alsoRoles: false, approvalsNeeded: 1 }] },
+        user: ctx.user,
+      })
+    } catch (error) {
+      return json({ error: error instanceof Error && error.message ? error.message : 'The approval could not be set up.' }, 400)
+    }
+    await turnApprovalOn(engine, ctx.user)
+    await log('create', `Approval turned on for ${body.collection}`)
+    return json({ ok: true })
+  }
+
+  if (body?.action === 'save') {
+    const parsed = parseAutomation(body.automation)
+    if (parsed.ok === false) return json({ error: parsed.error }, 400)
+    const automation = parsed.value
+    const known = new Set((await listPeople(d1 as never)).map((p) => p.id))
+    for (const [index, step] of automation.steps.entries()) {
+      const person = step.type === 'request_approval' ? step.approverId : step.type === 'create_task' ? step.assigneeId : step.type === 'send_email' ? step.personId : null
+      if (person !== null && !known.has(person)) return json({ error: `Step ${index + 1}: that person is not on the team any more. Pick someone else.` }, 400)
+    }
+    if (automation.steps.some((s) => s.type === 'request_approval')) {
+      const approval = await loadApprovalSettings(engine)
+      if (!approval.enabled) {
+        // Switching approval on is safe while no content type needs it: nothing is held back that was not before.
+        const flows = await engine.find({ collection: WORKFLOWS_SLUG, where: { active: { equals: true } }, limit: 1, depth: 0, overrideAccess: true })
+        if (flows.docs.length > 0 || Object.values(approval.requiredApprovals).some((n) => n > 0)) return json({ error: 'Content approval is switched off but has rules saved. Switch it on under Settings > Security first, then save this.' }, 409)
+        await turnApprovalOn(engine, ctx.user)
+      }
+    }
+    const next = nextRunAt(automation.trigger, now, (await loadSiteDetails()).timezone)
+    const id = await store.saveAutomation(d1, automation, next?.toISOString() ?? null, me, nowIso)
+    if (id === null) return json({ error: 'That automation was deleted.' }, 404)
+    await log(automation.id ? 'update' : 'create', `Automation ${id}: ${automation.name}`)
+    return json({ ok: true, id })
+  }
+
+  const id = Number(body?.id)
+  if (!Number.isInteger(id) || id < 1) return json({ error: 'Unknown automation.' }, 400)
+  if (body?.action === 'stop') return (await store.stopRun(d1, id, nowIso)) ? json({ ok: true }) : json({ error: 'That run is not waiting any more.' }, 409)
+
+  const automation = await store.getAutomation(d1, id)
+  if (!automation) return json({ error: 'That automation was deleted.' }, 404)
+  if (body?.action === 'delete') {
+    await store.deleteAutomation(d1, id)
+    await log('delete', `Automation ${id}: ${automation.name}`)
+    return json({ ok: true })
+  }
+  if (body?.action === 'toggle') {
+    const next = nextRunAt(automation.trigger, now, (await loadSiteDetails()).timezone)
+    await store.setEnabled(d1, id, !automation.enabled, next?.toISOString() ?? null, nowIso)
+    await log('update', `Automation ${id} switched ${automation.enabled ? 'off' : 'on'}: ${automation.name}`)
+    return json({ ok: true })
+  }
+  if (body?.action === 'run') {
+    if (automation.trigger.kind === 'event') return json({ error: 'This one starts by itself when its event happens.' }, 400)
+    await store.startRun(d1, id, { vars: {} }, nowIso)
+    after(processRuns(engine as never, d1, now, { budgetMs: 15_000, writing: false }).catch((): number => 0))
+    return json({ ok: true })
+  }
+  return json({ error: 'Unknown action.' }, 400)
+}

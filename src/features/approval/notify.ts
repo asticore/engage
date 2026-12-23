@@ -141,6 +141,21 @@ async function stepAddresses(engine: EngineLike, collection: ApprovalCollection,
   return [...addresses]
 }
 
+/** Someone was picked to approve a draft: tell them. */
+export async function notifyAsked({ engine, collection, id, title, approverId, byName, note, origin }: { engine: EngineLike; collection: ApprovalCollection; id: number; title: string; approverId: number; byName: string; note: string | null; origin: string }): Promise<void> {
+  const adminRoot = await getAdminRoot()
+  const user = await engine.findByID({ collection: 'users', id: approverId, depth: 0, overrideAccess: true }).catch((): null => null)
+  const email = typeof user?.email === 'string' ? user.email : ''
+  if (!email) return
+  const sendEmail = await loadSender()
+  await sendEmail({
+    to: email,
+    template: 'approval.step-ready',
+    subject: `Please approve: ${title}`,
+    text: `${byName} asked you to approve this ${APPROVAL_SINGULAR[collection]}: ${title}${note ? `\n\nTheir note:\n${note}` : ''}\n\nApprove it from your task list, or open it first:\n${origin}${adminCollectionPath(collection, adminRoot)}/${id}`,
+  })
+}
+
 /** A review was handed to someone: tell them. */
 export async function notifyReassigned({
   engine,

@@ -3,6 +3,7 @@
 import React from 'react'
 import type { WorkflowRecord } from '@/features/approval/workflowForm'
 import type { ComingSoonState } from '@/features/saas/availability'
+import { QuickApproval } from '@/features/automations/ui/QuickApproval'
 import { ApprovalWorkflowsPanel, type Person, type SectionOptions } from './ApprovalWorkflowsPanel'
 import './roles-workflows.css'
 
@@ -49,6 +50,7 @@ export function ApprovalFlowsClient({ leaverCover, ...panel }: Props) {
           </span>
         </div>
       )}
+      {panel.canEdit && (!panel.approvalEnabled || !panel.workflows.some((flow) => flow.active)) && <QuickApproval people={panel.people} />}
       <ApprovalWorkflowsPanel {...panel} />
     </div>
   )

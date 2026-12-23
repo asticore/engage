@@ -1,3 +1,4 @@
+import { approversFor } from './approvers'
 import { isOverdue } from './overdue'
 import { getAdminRoot } from '@/features/security/settings'
 import { adminCollectionPath } from '@/admin/adminPaths'
@@ -24,7 +25,7 @@ import {
   type ReviewActor,
 } from './stateMachine'
 import { reviewPermissions, type ReviewViewer } from './permissions'
-import { notifyReassigned, notifyRequester, notifyStepReady, notifySubmitted, reviewerUsers } from './notify'
+import { notifyAsked, notifyReassigned, notifyRequester, notifyStepReady, notifySubmitted, reviewerUsers } from './notify'
 import { clampStep, coveredBy, describeAwaiting, type ApprovalWorkflow } from './workflows'
 import { roleSlugsOfUser } from './roleSlugs'
 import { sectionKeyOf } from './sections'
@@ -278,8 +279,16 @@ export async function handleReviewGet(args: {
     ? (await reviewerUsers(args.engine, ref.collection, loaded.state.requestedBy).catch((): Array<{ id: number; name: string; email: string }> => [])).filter((person) => person.id !== args.viewer.id).slice(0, 200).map((person) => ({ id: person.id, name: person.name }))
     : []
 
+  // Who can be asked, offered before the document is sent for review. Names only.
+  const canAsk = settings.enabled && allowed.submit && loaded.doc._status !== 'published'
+  const approverChoices = canAsk
+    ? (await approversFor({ engine: args.engine, settings, collection: ref.collection, workflow, step: 0, requesterId: args.viewer.id, section: loaded.state.section ?? null }).catch((): Array<{ id: number; name: string }> => [])).slice(0, 200).map((person) => ({ id: person.id, name: person.name }))
+    : []
+
   return json(200, {
     enabled: settings.enabled,
+    isAdmin: args.viewer.isAdmin,
+    approverChoices,
     collection: ref.collection,
     id: ref.id,
     status: loaded.state.status,
@@ -361,6 +370,15 @@ export async function handleReviewPost(args: {
     }
   }
 
+  // Asking one person: only someone who may approve this step can be picked, so a pick never gets around the flow.
+  if (action === 'submit' && body.assignTo !== null && body.assignTo !== undefined) {
+    const targetId = relationId(body.assignTo)
+    const people = await approversFor({ engine: args.engine, settings, collection: ref.collection, workflow, step: 0, requesterId: args.viewer.id, section: loaded.state.section ?? null })
+    const target = people.find((person) => person.id === targetId)
+    if (!target) return json(400, { error: 'That person cannot approve this. Pick someone else.' })
+    assignTo = { userId: target.id, name: target.name }
+  }
+
   const result = transition({
     state: loaded.state,
     action,
@@ -435,7 +453,9 @@ export async function handleReviewPost(args: {
   if (action === 'reassign' && assignTo) {
     await notifyReassigned({ engine: args.engine, collection: ref.collection, id: ref.id, title, assigneeId: assignTo.userId, byName: args.viewer.name, note: note ?? null, origin: args.origin })
   }
-  if (action === 'submit') {
+  if (action === 'submit' && assignTo) {
+    if (assignTo.userId !== args.viewer.id) await notifyAsked({ engine: args.engine, collection: ref.collection, id: ref.id, title, approverId: assignTo.userId, byName: args.viewer.name, note: note ?? null, origin: args.origin })
+  } else if (action === 'submit') {
     await notifySubmitted({
       engine: args.engine,
       settings,

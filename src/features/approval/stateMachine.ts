@@ -99,7 +99,7 @@ export type TransitionInput = {
    * admins are exempt. Absent means none.
    */
   priorApprovers?: number[]
-  /** For 'reassign': the person to hand the review to, or null to hand it back to the usual approvers. */
+  /** For 'reassign': the person to hand the review to, or null to hand it back to the usual approvers. For 'submit': who is asked to approve (the route checks they may). */
   assignTo?: ReviewAssignee | null
 }
 
@@ -178,8 +178,8 @@ export function transition(input: TransitionInput): TransitionResult {
       return {
         ok: true,
         state: workflow
-          ? { status: 'in_review', requestedBy: actor.id, approvals: [], step: 0 }
-          : { status: 'in_review', requestedBy: actor.id, approvals: [] },
+          ? { status: 'in_review', requestedBy: actor.id, approvals: [], step: 0, ...(input.assignTo ? { assignee: input.assignTo } : {}) }
+          : { status: 'in_review', requestedBy: actor.id, approvals: [], ...(input.assignTo ? { assignee: input.assignTo } : {}) },
         publish: false,
         events: [withStep({ action: 'submitted', note }, first)],
       }

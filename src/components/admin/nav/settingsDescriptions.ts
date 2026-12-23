@@ -8,6 +8,7 @@ export const SETTINGS_DESCRIPTIONS: Record<string, string> = {
   'settings-content-commerce': 'Blog, FAQ, forms, media, shop, payments, shipping, pricing and members.',
   'settings-marketing': 'SEO, tracking, ads, email and text, and delivery.',
   'settings-security': 'Sign-in, people and roles, protection, API access and privacy.',
+  'settings-automations': 'Recurring tasks, approvals, and everything the site does by itself.',
   'settings-system': 'Speed, advanced tools, backups, health and feature screens.',
   'site-settings': 'Site name, logo, colours, fonts and basic brand settings.',
   'site-pages': 'Special pages (404, privacy policy, terms) and maintenance mode.',

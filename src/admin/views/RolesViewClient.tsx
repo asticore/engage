@@ -283,7 +283,7 @@ export function RolesViewClient({ roles: initialRoles, canEdit, workflows = [], 
       {tab === 'workflows' && (
         <div role="tabpanel" id="roles-panel-workflows" aria-labelledby="roles-tab-workflows">
           <p className="rw-hint">
-            Approval flows now have their own tab under Security. <AdminLink path="/settings/security#approvals">Open Approval flows</AdminLink>
+            Approval flows are under Automations. <AdminLink path="/settings/automations#approvals">Open Approval flows</AdminLink>
           </p>
         </div>
       )}
