@@ -24,7 +24,7 @@ describe('navStructure', () => {
     }
   })
 
-  it('Settings group lists the six settings pages, in order', () => {
+  it('Settings group lists the seven settings pages, in order', () => {
     const settingsGroup = NAV_STRUCTURE.find((g) => g.label === 'Settings')
     expect(settingsGroup).toBeDefined()
 
@@ -34,6 +34,7 @@ describe('navStructure', () => {
       'settings-content-commerce',
       'settings-marketing',
       'settings-security',
+      'settings-automations',
       'settings-system',
     ]
 
@@ -63,6 +64,7 @@ describe('navStructure', () => {
       'settings-content-commerce': { href: '/settings/content-commerce', label: 'Content and commerce' },
       'settings-marketing': { href: '/settings/marketing', label: 'Marketing and messages' },
       'settings-security': { href: '/settings/security', label: 'Security and access' },
+      'settings-automations': { href: '/settings/automations', label: 'Automations' },
       'settings-system': { href: '/settings/system', label: 'System' },
     }
 
@@ -151,6 +153,7 @@ describe('navStructure', () => {
       'settings-content-commerce',
       'settings-marketing',
       'settings-security',
+      'settings-automations',
       'settings-system',
     ]
 

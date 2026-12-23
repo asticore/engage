@@ -95,8 +95,9 @@ export async function readyRuns(d1: D1, nowIso: string, limit = 20): Promise<Run
   return (await all(d1, "SELECT * FROM eg_automation_runs WHERE status = 'queued' OR (status = 'running' AND locked_until <= ?1) ORDER BY id LIMIT ?2", nowIso, limit)).map(toRun)
 }
 
+/** Taking over a run whose lease ran out counts as an attempt, so one that keeps dying is given up. */
 export async function claimRun(d1: D1, id: number, nowIso: string, lockedUntil: string): Promise<boolean> {
-  return ((await run(d1, "UPDATE eg_automation_runs SET status = 'running', locked_until = ?1, updated_at = ?2 WHERE id = ?3 AND (status = 'queued' OR (status = 'running' AND locked_until <= ?2))", lockedUntil, nowIso, id)).changes ?? 0) > 0
+  return ((await run(d1, "UPDATE eg_automation_runs SET attempts = attempts + (status = 'running'), status = 'running', locked_until = ?1, updated_at = ?2 WHERE id = ?3 AND (status = 'queued' OR (status = 'running' AND locked_until <= ?2))", lockedUntil, nowIso, id)).changes ?? 0) > 0
 }
 
 export async function saveRun(d1: D1, r: Run, nowIso: string, extra: { lockedUntil?: string | null; refKey?: string | null } = {}): Promise<void> {

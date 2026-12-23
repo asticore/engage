@@ -358,7 +358,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         key: 'sign-in',
         label: "Sign-in",
         description: "Password rules and every way people can sign in. Social login, single sign-on and more providers are under System > Integrations.",
-        sections: [g('security-settings', { excludeGroups: ['socialLogin'] }), l("Authentication overview"), l("Sign-up by email domain")],
+        sections: [g('security-settings', { excludeGroups: ['socialLogin', 'approval'] }), l("Authentication overview"), l("Sign-up by email domain")],
       },
       {
         key: 'people-roles',
@@ -414,7 +414,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         key: 'approvals',
         label: "Approvals",
         description: "Ask someone to approve a draft before it goes live. They approve it from their task list.",
-        sections: [l("Approval flows", { bare: true })],
+        sections: [l("Approval flows", { bare: true }), g('security-settings', { key: 'security-settings-approval', onlyGroups: ['approval'], title: 'Content approval rules', description: 'Switch approval on or off, set how many approvals each content type needs without a flow, and choose who may approve their own work.' })],
       },
       {
         key: 'more',

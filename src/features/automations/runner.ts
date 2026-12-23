@@ -95,6 +95,7 @@ export async function processRuns(engine: Engine, d1: D1, now: Date, options: Op
     if (options.writing === false && automation?.steps[run.step]?.type === 'write_post') continue
     const at = clock()
     if (!(await claimRun(d1, run.id, new Date(at).toISOString(), new Date(at + LEASE_MS).toISOString()))) continue
+    if (run.status === 'running') run.attempts += 1
     await advance({ engine, d1, run, automation, deps, clock, stopAt, writing: options.writing !== false })
     moved += 1
   }
@@ -117,6 +118,7 @@ async function advance(work: Work): Promise<void> {
   try {
     // Runs act with the rights of the person who made the automation, so they stop when that person is no longer an admin.
     if (!owner || !Array.isArray(owner.roles) || !owner.roles.includes('admin')) throw new SetupError('The admin who made this automation has left or is no longer an admin. Open it and save it again to take it over.')
+    if (run.attempts >= MAX_ATTEMPTS) throw new SetupError('It was cut off three times at the same step.')
     while (run.step < automation.steps.length) {
       const step = automation.steps[run.step]
       if (step.type === 'write_post' && !work.writing) return await saveRun(d1, { ...run, status: 'queued' }, stamp())

@@ -5,6 +5,7 @@ import { useState, type ComponentType } from 'react'
 
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { ApprovalTaskActions } from '@/features/automations/ui/ApprovalTaskActions'
 
 import type { HomeTask } from './homeTasks'
 import { isOverdue, type CardKind, type Person } from './logic'
@@ -12,7 +13,7 @@ import { isOverdue, type CardKind, type Person } from './logic'
 export type TaskActionsProps = { task: Pick<HomeTask, 'id' | 'title' | 'href' | 'meta'>; onDone: () => void }
 
 /** Kinds of task that are answered with their own buttons instead of a "complete" tick box. */
-const ACTIONS_BY_KIND: Partial<Record<CardKind, ComponentType<TaskActionsProps>>> = {}
+const ACTIONS_BY_KIND: Partial<Record<CardKind, ComponentType<TaskActionsProps>>> = { approval: ApprovalTaskActions }
 
 type Props = { tasks: HomeTask[]; people: Person[]; me: { id: number; isAdmin: boolean }; taskboardOn: boolean }
 

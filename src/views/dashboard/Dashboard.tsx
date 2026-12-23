@@ -137,6 +137,9 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
       : null
 
   const homeTasks = await loadHomeTasks({ engine, user: user as TypedUser | null, isAdmin: Boolean(reviewContext.isAdmin), flags })
+  // A review this person has a task for is answered from that task, so it is not listed twice.
+  const myApprovals = new Set((homeTasks?.tasks ?? []).filter((task) => task.kind === 'approval' && task.assigneeId === homeTasks?.me.id).map((task) => `${task.meta.collection}:${task.meta.docId}`))
+  const otherReviews = reviewRows?.filter((row) => !myApprovals.has(`${row.collection}:${row.id}`)) ?? null
 
   // Fresh-install questions: admins only. Pending until answered or skipped; ?setup=1 runs them again.
   const showSetup = Boolean(reviewContext.isAdmin)
@@ -231,10 +234,10 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
         </section>
       )}
 
-      {reviewRows !== null && (
+      {otherReviews !== null && (otherReviews.length > 0 || myApprovals.size === 0) && (
         <section>
           <h2 className={sectionTitleClassName}>Waiting for approval</h2>
-          <ReviewQueueTable now={now.getTime()} rows={reviewRows} t={ui.t} />
+          <ReviewQueueTable now={now.getTime()} rows={otherReviews} t={ui.t} />
         </section>
       )}
 

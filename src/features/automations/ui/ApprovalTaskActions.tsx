@@ -2,14 +2,12 @@
 
 import React, { useState } from 'react'
 
-import { AdminLink } from '@/admin/adminRoute/AdminLink'
-
 import './automations.css'
 
 type Props = { task: { id: number; title: string; href?: string | null; meta?: Record<string, unknown> | null }; onDone: () => void }
 
 /**
- * The buttons of an approval on a task list: open it, approve it (which puts it live), or send it back with a note.
+ * The buttons of an approval on a task list, next to its Open link: approve it (which puts it live), or send it back with a note.
  * The review route decides who may do this and closes the task, so nothing is ticked off from here.
  */
 export function ApprovalTaskActions({ task, onDone }: Props) {
@@ -38,7 +36,6 @@ export function ApprovalTaskActions({ task, onDone }: Props) {
   return (
     <div className="au-approve">
       <div className="au-approve__buttons">
-        {task.href ? <AdminLink path={task.href} className="btn">Open</AdminLink> : null}
         <button type="button" className="btn btn--primary" disabled={busy} aria-label={`Approve and publish: ${task.title}`} onClick={() => void act({ action: 'approve', alsoPublish: true })}>{busy && !asking ? 'Approving...' : 'Approve and publish'}</button>
         <button type="button" className="btn" disabled={busy} aria-expanded={asking} onClick={() => setAsking((v) => !v)}>Request changes</button>
       </div>

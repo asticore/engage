@@ -32,9 +32,16 @@ async function guard() {
   return { ctx, me: Number((ctx.user as { id: unknown }).id), engine: ctx.engine as unknown as Engine }
 }
 
+/** Switches the Content approval feature on, which creates its tables on a site that never used it. Flows cannot be read or saved before that. */
+async function needApprovalFeature(engine: Engine, user: unknown): Promise<void> {
+  const site = (await engine.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })) as Record<string, unknown>
+  const features = site.features && typeof site.features === 'object' ? (site.features as Record<string, unknown>) : {}
+  if (features.approval !== true) await engine.updateGlobal({ slug: 'site-settings', data: { features: { ...features, approval: true } }, user })
+}
+
 /** Turns the content approval switch on, keeping every other approval setting as it is. */
 async function turnApprovalOn(engine: Engine, user: unknown): Promise<void> {
-  const current = await engine.findGlobal({ slug: 'security-settings', depth: 0, overrideAccess: true })
+  const current = (await engine.findGlobal({ slug: 'security-settings', depth: 0, overrideAccess: true })) as Record<string, unknown>
   const approval = current.approval && typeof current.approval === 'object' ? (current.approval as Record<string, unknown>) : {}
   await engine.updateGlobal({ slug: 'security-settings', data: { approval: { ...approval, enabled: true } }, user })
 }
@@ -93,6 +100,7 @@ export async function POST(request: Request): Promise<Response> {
     const approver = (await listPeople(d1 as never)).find((p) => p.id === approverId)
     if (!approver) return json({ error: 'Choose who approves.' }, 400)
     try {
+      await needApprovalFeature(engine, ctx.user)
       await engine.create({
         collection: WORKFLOWS_SLUG,
         data: { name: `Approve ${body.collection}`, collection: body.collection, active: true, submitterRoles: [], steps: [{ name: 'Approval', approverRoles: [], approverUsers: [approverId], alsoRoles: false, approvalsNeeded: 1 }] },
@@ -116,11 +124,12 @@ export async function POST(request: Request): Promise<Response> {
       if (person !== null && !known.has(person)) return json({ error: `Step ${index + 1}: that person is not on the team any more. Pick someone else.` }, 400)
     }
     if (automation.steps.some((s) => s.type === 'request_approval')) {
+      await needApprovalFeature(engine, ctx.user)
       const approval = await loadApprovalSettings(engine)
       if (!approval.enabled) {
         // Switching approval on is safe while no content type needs it: nothing is held back that was not before.
         const flows = await engine.find({ collection: WORKFLOWS_SLUG, where: { active: { equals: true } }, limit: 1, depth: 0, overrideAccess: true })
-        if (flows.docs.length > 0 || Object.values(approval.requiredApprovals).some((n) => n > 0)) return json({ error: 'Content approval is switched off but has rules saved. Switch it on under Settings > Security first, then save this.' }, 409)
+        if (flows.docs.length > 0 || Object.values(approval.requiredApprovals).some((n) => n > 0)) return json({ error: 'Content approval is switched off but has rules saved. Switch it on under Approvals first, then save this.' }, 409)
         await turnApprovalOn(engine, ctx.user)
       }
     }

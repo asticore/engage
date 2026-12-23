@@ -28,7 +28,8 @@ export async function seedSetupTasks(d1: D1, args: { flags: Partial<FeatureFlags
 export function visibleHomeTasks(cards: (HomeTask & { archived: boolean })[], viewer: { id: number; isAdmin: boolean }, flags: Partial<FeatureFlags>): HomeTask[] {
   return cards.flatMap(({ archived, ...task }) => {
     const item = itemFor(task.key)
-    if (archived || (!viewer.isAdmin && task.assigneeId !== viewer.id) || (item && !applies(item, flags))) return []
+    // A finished approval is history, not progress: it would bury the setup steps.
+    if (archived || (task.kind === 'approval' && task.done) || (!viewer.isAdmin && task.assigneeId !== viewer.id) || (item && !applies(item, flags))) return []
     return [item ? { ...task, href: item.href } : task]
   })
 }
