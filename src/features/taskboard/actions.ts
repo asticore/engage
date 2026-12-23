@@ -1,5 +1,6 @@
 import { assignablePeople, assignmentEmail, canAccessBoard, moveCard, parseBoardName, parseCardInput, parseColumns, parseComment, parseMemberIds, type Board } from './logic'
 import type { OrgAccess } from '@/features/organizations/access'
+import { homeColumns, setTaskDone } from './homeTasks'
 import * as store from './store'
 
 export type Actor = { id: number; isAdmin: boolean; label: string; orgAccess?: OrgAccess }
@@ -36,6 +37,33 @@ async function notifyAssignee(deps: Deps, actor: Actor, board: Board, card: { id
   }
 }
 
+/** The homepage task list's writes. They work while the Taskboard section is off. */
+export const HOME_ACTIONS: readonly string[] = ['complete-task', 'reopen-task', 'assign-task']
+
+const APPROVAL_REFUSAL = 'Approve this or ask for changes from the task itself.'
+
+/** Mark a homepage task complete or open again (an admin, or the person it is given to), or give it to someone (admin only). */
+async function runHomeAction(deps: Deps, actor: Actor, action: string, body: Record<string, unknown>): Promise<Result> {
+  const { d1, nowIso } = deps
+  const card = await store.getCard(d1, Number(body.cardId))
+  const board = card ? await store.getBoard(d1, card.boardId) : null
+  if (!card || !board?.systemKey || card.archived || (!actor.isAdmin && card.assigneeId !== actor.id)) return fail(404, 'That task is not available to you.')
+  if (action === 'assign-task') {
+    if (!actor.isAdmin) return fail(403, 'Only an admin can give this task to someone else.')
+    // An approval belongs to the approver its flow picked.
+    if (card.kind === 'approval') return fail(409, APPROVAL_REFUSAL)
+    const assigneeId = body.assigneeId === null || body.assigneeId === '' || body.assigneeId === undefined ? null : Number(body.assigneeId)
+    if (assigneeId !== null && !(await store.listPeople(d1)).some((p) => p.id === assigneeId)) return fail(400, 'Pick a person from the list.')
+    if (assigneeId === card.assigneeId) return ok({ id: card.id })
+    await store.updateCard(d1, card.id, { ...card, assigneeId }, nowIso)
+    await notifyAssignee(deps, actor, board, card, assigneeId)
+    return ok({ id: card.id })
+  }
+  if (card.kind === 'approval') return fail(409, APPROVAL_REFUSAL)
+  await setTaskDone(d1, card.id, action === 'complete-task', nowIso, actor.id)
+  return ok({ id: card.id })
+}
+
 /** Every write the taskboard accepts. Checks board access first, then does the one thing asked. */
 export async function runAction(deps: Deps, actor: Actor, body: Record<string, unknown>): Promise<Result> {
   const { d1, nowIso } = deps
@@ -50,6 +78,8 @@ export async function runAction(deps: Deps, actor: Actor, body: Record<string, u
     return ok({ id: await store.createBoard(d1, name, parseMemberIds(body.memberIds), actor.id, nowIso, scope) })
   }
 
+  if (HOME_ACTIONS.includes(action)) return runHomeAction(deps, actor, action, body)
+
   const boardId = Number(body.boardId)
   if (!Number.isInteger(boardId) || boardId < 1) return fail(400, 'Pick a board.')
   const board = await store.getBoard(d1, boardId)
@@ -62,6 +92,7 @@ export async function runAction(deps: Deps, actor: Actor, body: Record<string, u
       if (!name) return fail(400, 'Give the board a name.')
       const columns = parseColumns(body.columns)
       if (columns.ok === false) return fail(400, columns.error)
+      if (board.systemKey && columns.columns.length < 2) return fail(400, 'This board needs a first column for open tasks and a last one for finished tasks.')
       const scope = 'organizationId' in body || 'teamId' in body ? await store.validScope(d1, body.organizationId, body.teamId) : undefined
       if (scope === null) return fail(400, 'Pick a team that belongs to the chosen company.')
       await store.updateBoard(d1, boardId, name, parseMemberIds(body.memberIds), nowIso, scope)
@@ -70,6 +101,7 @@ export async function runAction(deps: Deps, actor: Actor, body: Record<string, u
     }
     case 'delete-board':
       if (!actor.isAdmin) return fail(403, 'Only an admin can delete a board.')
+      if (board.systemKey) return fail(409, 'This board holds the homepage tasks and cannot be deleted.')
       await store.deleteBoard(d1, boardId)
       return ok()
     case 'save-card': {
@@ -100,6 +132,10 @@ export async function runAction(deps: Deps, actor: Actor, body: Record<string, u
       const card = data.cards.find((c) => c.id === cardId)
       const column = data.columns.find((c) => c.id === toColumn)
       if (!card || !column) return fail(404, 'That task or column is not on this board.')
+      if (card.kind === 'approval' && card.columnId !== toColumn) {
+        const done = (await homeColumns(d1, boardId))?.done
+        if (toColumn === done || card.columnId === done) return fail(409, APPROVAL_REFUSAL)
+      }
       await store.applyMoves(d1, moveCard(data.cards, cardId, toColumn, Number(body.index)), nowIso)
       if (card.columnId !== toColumn) {
         const from = data.columns.find((c) => c.id === card.columnId)?.name ?? ''
@@ -110,7 +146,9 @@ export async function runAction(deps: Deps, actor: Actor, body: Record<string, u
     case 'delete-card': {
       const card = await store.getCard(d1, Number(body.cardId))
       if (!card || card.boardId !== boardId) return fail(404, 'That task is not on this board.')
-      await store.deleteCard(d1, card.id)
+      // A deleted setup task would be seeded again, so it is put away instead.
+      if (card.kind === 'setup') await store.setArchived(d1, card.id, nowIso)
+      else await store.deleteCard(d1, card.id)
       await store.logActivity(d1, { boardId, userId: actor.id, action: 'card.deleted', detail: card.title }, nowIso)
       return ok()
     }

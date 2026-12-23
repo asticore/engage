@@ -1,4 +1,4 @@
-import { DEFAULT_COLUMNS, isPriority, type Board, type Card, type CardInput, type ColumnInput, type Person } from './logic'
+import { DEFAULT_COLUMNS, isCardKind, isPriority, type Board, type Card, type CardInput, type ColumnInput, type Person } from './logic'
 
 type Stmt = { bind: (...args: unknown[]) => { all: <T>() => Promise<{ results: T[] }>; run: () => Promise<{ meta?: { last_row_id?: number } }> } }
 export type D1 = { prepare: (sql: string) => Stmt }
@@ -16,9 +16,18 @@ const json = <T>(value: unknown, fallback: T): T => {
   }
 }
 
-const toBoard = (r: Row): Board => ({ id: Number(r.id), name: String(r.name ?? ''), memberIds: json<unknown[]>(r.member_ids, []).map(Number).filter((n) => Number.isInteger(n) && n > 0), organizationId: r.organization_id ? String(r.organization_id) : null, teamId: r.team_id ? String(r.team_id) : null, createdBy: r.created_by === null || r.created_by === undefined ? null : Number(r.created_by) })
+const toBoard = (r: Row): Board => ({ id: Number(r.id), name: String(r.name ?? ''), memberIds: json<unknown[]>(r.member_ids, []).map(Number).filter((n) => Number.isInteger(n) && n > 0), organizationId: r.organization_id ? String(r.organization_id) : null, teamId: r.team_id ? String(r.team_id) : null, createdBy: r.created_by === null || r.created_by === undefined ? null : Number(r.created_by), systemKey: r.system_key ? String(r.system_key) : null })
 
-const toCard = (r: Row): Card => ({
+const toMeta = (value: unknown): Record<string, unknown> => {
+  try {
+    const parsed: unknown = JSON.parse(String(value ?? ''))
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {}
+  } catch {
+    return {}
+  }
+}
+
+export const toCard = (r: Row): Card => ({
   id: Number(r.id),
   boardId: Number(r.board_id),
   columnId: Number(r.column_id),
@@ -30,6 +39,10 @@ const toCard = (r: Row): Card => ({
   priority: isPriority(r.priority) ? r.priority : 'normal',
   position: Number(r.position ?? 0),
   archived: Boolean(r.archived_at),
+  kind: isCardKind(r.kind) ? r.kind : 'task',
+  key: r.task_key ? String(r.task_key) : null,
+  href: r.href ? String(r.href) : null,
+  meta: toMeta(r.meta),
 })
 
 export type Column = { id: number; boardId: number; name: string; position: number }
@@ -46,11 +59,11 @@ export async function listPeople(d1: D1): Promise<Person[]> {
 }
 
 export async function listBoards(d1: D1): Promise<Board[]> {
-  return (await all(d1, 'SELECT id, name, member_ids, organization_id, team_id, created_by FROM eg_task_boards ORDER BY id')).map(toBoard)
+  return (await all(d1, 'SELECT * FROM eg_task_boards ORDER BY id')).map(toBoard)
 }
 
 export async function getBoard(d1: D1, id: number): Promise<Board | null> {
-  const rows = await all(d1, 'SELECT id, name, member_ids, organization_id, team_id, created_by FROM eg_task_boards WHERE id = ?1', id)
+  const rows = await all(d1, 'SELECT * FROM eg_task_boards WHERE id = ?1', id)
   return rows[0] ? toBoard(rows[0]) : null
 }
 

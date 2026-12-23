@@ -8,6 +8,13 @@ import { mayAccessRecord, type OrgAccess } from '@/features/organizations/access
 export const PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const
 export type Priority = (typeof PRIORITIES)[number]
 
+export const CARD_KINDS = ['task', 'setup', 'approval'] as const
+export type CardKind = (typeof CARD_KINDS)[number]
+export const isCardKind = (value: unknown): value is CardKind => typeof value === 'string' && (CARD_KINDS as readonly string[]).includes(value)
+
+/** The `system_key` of the board behind the homepage task list. */
+export const HOME_BOARD_KEY = 'home'
+
 export const DEFAULT_COLUMNS = ['To do', 'In progress', 'Review', 'Done'] as const
 
 export type Card = {
@@ -23,9 +30,17 @@ export type Card = {
   position: number
   /** Hidden from the board once archived; kept so it can be restored. */
   archived: boolean
+  /** Where the task came from. `setup` tasks are seeded, `approval` tasks are answered with their own buttons. */
+  kind: CardKind
+  /** Stable name of a seeded or system task (`setup:header`), null for a task a person made. */
+  key: string | null
+  /** Admin path the task opens, relative to the admin root. */
+  href: string | null
+  /** Extra facts for the task's kind, such as the document an approval is about. */
+  meta: Record<string, unknown>
 }
 
-export type Board = { id: number; name: string; memberIds: number[]; organizationId: string | null; teamId: string | null; createdBy: number | null }
+export type Board = { id: number; name: string; memberIds: number[]; organizationId: string | null; teamId: string | null; createdBy: number | null; systemKey: string | null }
 
 export type Person = { id: number; email: string; name: string }
 
@@ -62,10 +77,12 @@ export function parseCardInput(raw: unknown): { ok: true; card: CardInput } | { 
  * Admins always get in. A board that names a company or team follows the organisation access helper (its
  * creator, company owners and admins, team members, or company members when no team is named); without
  * `access` such a board is closed to non-admins. Any other board with no members listed is open to every
- * admin and staff user.
+ * admin and staff user. The homepage board is admin only here: staff see their own tasks from it on the
+ * homepage and under My tasks.
  */
-export function canAccessBoard(board: Pick<Board, 'memberIds'> & Partial<Pick<Board, 'organizationId' | 'teamId' | 'createdBy'>>, user: { id: number; isAdmin: boolean }, access?: OrgAccess): boolean {
+export function canAccessBoard(board: Pick<Board, 'memberIds'> & Partial<Pick<Board, 'organizationId' | 'teamId' | 'createdBy' | 'systemKey'>>, user: { id: number; isAdmin: boolean }, access?: OrgAccess): boolean {
   if (user.isAdmin) return true
+  if (board.systemKey) return false
   if (board.organizationId || board.teamId) return access ? mayAccessRecord(access, { organizationId: board.organizationId, teamId: board.teamId, ownerUserId: board.createdBy ?? null }) === true : false
   return board.memberIds.length === 0 || board.memberIds.includes(user.id)
 }
