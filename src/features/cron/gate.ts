@@ -149,6 +149,16 @@ export const GATES: Record<string, (db: GateDb, now: Date) => Promise<Gate>> = {
       ]),
     )
   },
+  // A schedule that is due, or a run to move on. Runs waiting for approval are resumed by the approval itself, so they stay quiet.
+  automations: async (db, now) => {
+    const iso = now.toISOString()
+    return combine(
+      await Promise.all([
+        rowExists(db, 'SELECT 1 AS x FROM eg_automations WHERE enabled = 1 AND next_run_at <= ?1 LIMIT 1', [iso], 'eg_automations'),
+        rowExists(db, "SELECT 1 AS x FROM eg_automation_runs WHERE status = 'queued' OR (status = 'running' AND locked_until <= ?1) LIMIT 1", [iso], 'eg_automation_runs'),
+      ]),
+    )
+  },
   pagespeed: (db) => rowExists(db, 'SELECT 1 AS x FROM eg_pagespeed_queue LIMIT 1', []),
 }
 

@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 30 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 87 |
-| [ADM](#cat-adm) | Admin and settings | 49 |
+| [ADM](#cat-adm) | Admin and settings | 50 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4537,11 +4537,28 @@ Matt (23 Dec): put the setup to-dos in a database table made at the outset, give
 
 **Where to find it:** the admin homepage, Tasks; live check in `live-checks.md`
 
+<a id="adm-055"></a>
+#### ADM-055 · Settings > Automations: flows, approval requests and approving from the task list (built 23 Dec 2026)
+
+_Date: 23 Dec 2026 · Original group: Task 63k, 63l and 63m (first parts)_
+
+Matt (23 Dec): build out an Automations section in the settings, like Microsoft Flow. Recurring tasks such as writing a blog article and having it checked, requesting approval of a draft from a chosen person, and approving from the task list so it goes live.
+- New Settings page Automations with tabs Automations, Approvals (moved from Security, with the Content approval rules) and Alerts and jobs (notifications, webhooks, scheduled tasks).
+- An automation is one trigger (daily, weekly or monthly in the site's time zone, nine events, or by hand) and up to 10 steps: write a blog article with AI, ask someone to approve, create a task, send an email, publish. Merge tags carry the title, link, requester, approver and note between steps. Four ready-made recipes. Code: `src/features/automations/` (rules in `model.ts`, runs in `runner.ts`); tables `eg_automations` and `eg_automation_runs`.
+- Runs use the 5-minute timer behind an SQL gate, so idle ticks cost nothing. Each run holds a lease and saves after every piece. A run waiting for approval is woken by the answer. Articles share the AI spend cap. An automation switches itself off after three failures in a row and its owner gets a task. Runs act with the rights of the admin who last saved it. Runs are kept for 90 days.
+- Request approval on a draft now has a picker of the people who may approve it, plus a note. The approver gets a task on Home with Approve and publish, and Request changes. Asking for changes gives the writer a task.
+- "Set up your first approval" is one form (what needs approval, who approves). It switches the Content approval feature on, so it works on a fresh install.
+- Fixed on the way: work after the response (webhooks, notification rules, IndexNow, A/B counts, automatic translation drafts) was not kept alive on Workers because `waitUntil` was called without its context; approval screens showed no names because they read `name` instead of `displayName`; courses now send content events.
+- Process step 10 security check: new `/api/admin-automations` is admin only with the origin guard and audit entries; a picked approver must be allowed to approve; bound SQL only; no new packages. Step 11 PageSpeed skipped (admin only).
+
+**Where to find it:** `/admin/settings/automations`; approval tasks on Home; live checks in `live-checks.md`
+
 ## Part 2: Log by date
 
 ### 23 Dec 2026
 
 - [ADM-054](#adm-054) Homepage task list: setup steps as assignable tasks
+- [ADM-055](#adm-055) Settings > Automations: flows, approval requests and approving from the task list
 
 ### 21 Dec 2026
 

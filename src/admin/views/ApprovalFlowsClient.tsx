@@ -3,6 +3,7 @@
 import React from 'react'
 import type { WorkflowRecord } from '@/features/approval/workflowForm'
 import type { ComingSoonState } from '@/features/saas/availability'
+import { QuickApproval } from '@/features/automations/ui/QuickApproval'
 import { ApprovalWorkflowsPanel, type Person, type SectionOptions } from './ApprovalWorkflowsPanel'
 import './roles-workflows.css'
 
@@ -25,10 +26,11 @@ const STEPS = [
   { title: '3. What happens next', text: 'Each step moves on once it has its approvals. When the last step is approved the content can go live. Anyone asked is told, reminded when late, and can be covered by a stand-in while away.' },
 ]
 
-/** The Approval flows tab of Security: a short explainer, the flows themselves, and the cover-for-leavers button. */
+/** The Approvals tab of Settings > Automations: the quick first approval, a short explainer, the flows themselves, and the cover-for-leavers button. */
 export function ApprovalFlowsClient({ leaverCover, ...panel }: Props) {
   return (
     <div className="rw-flows">
+      {panel.canEdit && (!panel.approvalEnabled || !panel.workflows.some((flow) => flow.active)) && <QuickApproval people={panel.people} />}
       <ol className="rw-flow-steps">
         {STEPS.map((step) => (
           <li key={step.title} className="rw-flow-step">

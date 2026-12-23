@@ -24,22 +24,23 @@ describe('AdminNavClient with flat rendering', () => {
     const settingsGroup = NAV_STRUCTURE.find((g) => g.label === 'Settings')
     expect(settingsGroup).toBeDefined()
     expect(Object.keys(settingsGroup || {}).includes('section')).toBe(false)
-    expect(settingsGroup?.entities.length).toBe(6)
+    expect(settingsGroup?.entities.length).toBe(7)
   })
 
-  it('Settings group should list the six settings pages', () => {
+  it('Settings group should list the seven settings pages', () => {
     const settingsGroup = NAV_STRUCTURE.find((g) => g.label === 'Settings')
-    expect(settingsGroup?.entities.length).toBe(6)
+    expect(settingsGroup?.entities.length).toBe(7)
     const viewEntities = settingsGroup?.entities.filter((e) => e.type === 'view') || []
-    expect(viewEntities.length).toBe(6)
+    expect(viewEntities.length).toBe(7)
 
-    // The sidebar lists the six settings pages (the All settings overview is reached by its address only).
+    // The sidebar lists the seven settings pages (the All settings overview is reached by its address only).
     const expectedLabels = [
       'Site',
       'Design',
       'Content and commerce',
       'Marketing and messages',
       'Security and access',
+      'Automations',
       'System',
     ]
 

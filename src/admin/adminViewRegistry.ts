@@ -66,6 +66,7 @@ const ShopSettingsView = lazyView(() => import('@/admin/views/ShopSettingsView')
 const StoreCreditView = lazyView(() => import('@/admin/views/StoreCreditView').then((mod) => mod.StoreCreditView))
 const OutboundClicksView = lazyView(() => import('@/admin/views/OutboundClicksView').then((mod) => mod.OutboundClicksView))
 const ShopReportsView = lazyView(() => import('@/admin/views/ShopReportsView').then((mod) => mod.ShopReportsView))
+const AutomationsView = lazyView(() => import('@/admin/views/AutomationsView').then((mod) => mod.AutomationsView))
 const NotificationsView = lazyView(() => import('@/admin/views/NotificationsView').then((mod) => mod.NotificationsView))
 const TaskboardView = lazyView(() => import('@/admin/views/TaskboardView').then((mod) => mod.TaskboardView))
 const MyTasksView = lazyView(() => import('@/admin/views/MyTasksView').then((mod) => mod.MyTasksView))
@@ -271,6 +272,7 @@ export const CUSTOM_ADMIN_VIEWS = [
   { key: 'outboundClicks', Component: OutboundClicksView, path: '/outbound-clicks', meta: { title: 'Outbound clicks', description: 'Clicks on external and affiliate product buttons.' } },
   { key: 'shopReports', Component: ShopReportsView, path: '/shop-reports', meta: { title: 'Shop reports', description: 'Sales, refunds, customers, products, coupons, payments, locations, low stock and abandoned carts.' } },
   { key: 'displayCurrencies', Component: DisplayCurrenciesView, path: '/display-currencies', meta: { title: 'Display currencies', description: 'Show prices in other currencies. Shoppers always pay in the shop currency.' } },
+  { key: 'automations', Component: AutomationsView, path: '/automations', meta: { title: 'Automations', description: 'Recurring tasks and flows: write an article, ask for approval, create a task, send an email.' } },
   { key: 'notifications', Component: NotificationsView, path: '/notifications', meta: { title: 'Notifications', description: 'Send an email or push when an order is paid, a form is sent, a booking is made and more.' } },
   { key: 'taskboard', Component: TaskboardView, path: '/taskboard', meta: { title: 'Taskboard', description: 'Kanban boards where tasks are given to admin and staff users.' } },
   { key: 'my-tasks', Component: MyTasksView, path: '/my-tasks', meta: { title: 'My tasks', description: 'Open tasks given to you on every taskboard you can open.' } },

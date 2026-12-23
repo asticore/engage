@@ -1,0 +1,55 @@
+/* Settings > Automations and the approval buttons on task lists. Classes are prefixed `au-`. */
+.au, .au-builder { display: grid; gap: 1.25rem; min-width: 0; }
+.au-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.au-heading { margin: 0 0 0.6rem; font-size: 1rem; }
+
+.au-list, .au-runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.au-item { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; justify-content: space-between; padding: 0.9rem 1rem; border: 1px solid var(--theme-elevation-150); border-left: 4px solid var(--theme-success-500, #2f9e44); border-radius: 8px; background: var(--ac-surface, transparent); }
+.au-item--off { border-left-color: var(--theme-elevation-300); }
+.au-item__text { display: grid; gap: 0.2rem; flex: 1 1 20rem; min-width: 0; overflow-wrap: anywhere; }
+.au-item__buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.au-recipes { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+.au-recipe { display: grid; gap: 0.35rem; align-content: start; padding: 0.9rem 1rem; text-align: left; font: inherit; color: inherit; background: var(--ac-surface, transparent); border: 1px solid var(--theme-elevation-150); border-radius: 8px; cursor: pointer; }
+.au-recipe:hover { border-color: var(--ac-gold, currentColor); }
+.au-recipe:focus-visible { outline: 2px solid var(--ac-gold, currentColor); outline-offset: 2px; }
+.au-recipe span { color: var(--theme-elevation-700); font-size: 0.85rem; }
+
+.au-runs li { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--theme-elevation-100); }
+.au-runs__text { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+.au-runs__error { display: block; color: var(--theme-error-600, #b91c1c); font-size: 0.85rem; }
+.au-status { padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.78rem; border: 1px solid var(--theme-elevation-200); }
+.au-status--done { background: #dcfce7; border-color: #86efac; color: #14532d; }
+.au-status--waiting { background: #fef3c7; border-color: #fcd34d; color: #78350f; }
+.au-status--failed { background: #fee2e2; border-color: #fca5a5; color: #7f1d1d; }
+
+/* The flow: cards joined by a line from top to bottom. */
+.au-flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
+.au-node { position: relative; display: grid; gap: 0.8rem; padding: 1rem; border: 1px solid var(--theme-elevation-150); border-top: 3px solid var(--ac-gold, currentColor); border-radius: 8px; background: var(--ac-surface, transparent); min-width: 0; }
+.au-flow .au-node + .au-node::before { content: ''; position: absolute; left: 50%; bottom: 100%; margin-bottom: 3px; width: 2px; height: 1.75rem; background: var(--theme-elevation-300); }
+.au-node--trigger { border-top-color: var(--theme-success-500, #2f9e44); }
+.au-node__head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
+.au-node__title { margin: 0; font-size: 1rem; }
+.au-node__tools { display: flex; gap: 0.3rem; }
+.au-node p { margin: 0; }
+.au-add { justify-self: center; }
+.au-row { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); align-items: start; }
+.au-field { display: grid; gap: 0.3rem; min-width: 0; }
+.au-field > span { font-weight: 600; font-size: 0.85rem; }
+.au-field .input, .au-field .select, .au-field .textarea { width: 100%; box-sizing: border-box; }
+.au-choice { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+.au-choice label { display: inline-flex; gap: 0.4rem; align-items: center; min-height: 28px; }
+.au-tagged { display: grid; gap: 0.4rem; }
+.au-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.au-tag { min-height: 24px; padding: 0.1rem 0.55rem; font: inherit; font-size: 0.78rem; color: inherit; background: var(--theme-elevation-50); border: 1px solid var(--theme-elevation-200); border-radius: 999px; cursor: pointer; }
+.au-tag:focus-visible { outline: 2px solid var(--ac-gold, currentColor); outline-offset: 1px; }
+.au-summary { margin: 0; padding: 0.75rem 1rem; border-radius: 8px; background: var(--theme-elevation-50); overflow-wrap: anywhere; }
+.au-notice { margin: 0; }
+.au-notice--error { color: var(--theme-error-600, #b91c1c); }
+[data-theme='dark'] .au-notice--error, [data-theme='dark'] .au-runs__error { color: #fca5a5; }
+.au-quick { margin-bottom: 1rem; }
+
+.au-approve, .au-approve__note { display: grid; gap: 0.5rem; }
+.au-approve__buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.au-approve__note .btn { justify-self: start; }
+@media (pointer: coarse) { .au-tag { min-height: 44px; } .au-choice label { min-height: 44px; } }

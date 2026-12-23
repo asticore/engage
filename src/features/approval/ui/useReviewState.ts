@@ -24,6 +24,10 @@ export type ReviewWorkflowInfo = {
 
 export type ReviewState = {
   enabled: boolean
+  /** The viewer is an admin, who can set approvals up. */
+  isAdmin?: boolean
+  /** Who can be asked to approve (names only). Filled before the document is sent. */
+  approverChoices?: Array<{ id: number; name: string }>
   status: 'none' | 'in_review' | 'changes_requested' | 'approved'
   /** Approvals the current step needs (the global count when there is no workflow). */
   requiredApprovals: number

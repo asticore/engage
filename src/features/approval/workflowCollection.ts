@@ -1,4 +1,4 @@
-import type { CollectionConfig, CollectionBeforeChangeHook } from '@/engine'
+import type { CollectionAfterChangeHook, CollectionConfig, CollectionBeforeChangeHook } from '@/engine'
 
 import { isAdmin, roleAccess } from '@/access/ecommerceAccess'
 
@@ -51,6 +51,20 @@ export const validateWorkflowBeforeChange: CollectionBeforeChangeHook = async (a
   }
 }
 
+/** The first flow someone sets up ticks off "Set up your first approval" on the homepage. Never fails the save. */
+const finishSetupTask: CollectionAfterChangeHook = async ({ doc, req }) => {
+  if (!(req as { user?: unknown } | undefined)?.user) return doc
+  try {
+    const [{ resolveD1Binding }, { getTaskByKey, setTaskDone }] = await Promise.all([import('@/cms/db/connect'), import('@/features/taskboard/homeTasks')])
+    const d1 = (await resolveD1Binding()) as never
+    const task = await getTaskByKey(d1, 'setup:first-approval')
+    if (task) await setTaskDone(d1, task.id, true, new Date().toISOString())
+  } catch {
+    // The task can still be ticked off by hand.
+  }
+  return doc
+}
+
 /**
  * Named multi-step approval flows, one active per content type. Managed from the Roles page and
  * hidden from the nav; nothing here is public. Only admins may write, and only people who can
@@ -73,7 +87,7 @@ export const ApprovalWorkflows: CollectionConfig = {
     update: isAdmin,
     delete: isAdmin,
   },
-  hooks: { beforeChange: [validateWorkflowBeforeChange] },
+  hooks: { beforeChange: [validateWorkflowBeforeChange], afterChange: [finishSetupTask] },
   fields: [
     { name: 'name', type: 'text', required: true },
     {

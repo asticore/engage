@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import type { ReviewState, UseReviewState } from './useReviewState'
 
@@ -47,12 +48,12 @@ function formatDate(value: string | null | undefined): string {
 }
 
 export const ReviewStatusPill: React.FC<{ state: ReviewState | null | undefined }> = ({ state }) => {
-  if (!isGated(state) || !state) return null
+  if (!state?.enabled || (!isGated(state) && state.status === 'none')) return null
   const step = state.status === 'in_review' ? state.workflow?.step : null
   const label = step
     ? `${STATUS_LABELS.in_review}: step ${step.index + 1} of ${step.total} (${state.approvals.length}/${state.requiredApprovals})`
     : state.status === 'approved' || state.status === 'in_review'
-      ? `${STATUS_LABELS[state.status]} (${state.approvals.length}/${state.requiredApprovals})`
+      ? `${STATUS_LABELS[state.status]} (${state.approvals.length}/${Math.max(1, state.requiredApprovals)})`
       : STATUS_LABELS[state.status]
   return <span className={state.status === 'none' ? 'pill' : 'pill pill--accent'}>{label}</span>
 }
@@ -67,8 +68,17 @@ export const ReviewActions: React.FC<{
 }> = ({ review, isPublished, modified, busy, onSaveDraft }) => {
   const [askingChanges, setAskingChanges] = useState(false)
   const [changesNote, setChangesNote] = useState('')
+  const [approver, setApprover] = useState('')
+  const [note, setNote] = useState('')
   const state = review.state
-  if (!isGated(state) || !state) return null
+  if (!state) return null
+  if (!state.enabled) {
+    return state.isAdmin && !isPublished ? (
+      <p className="doc-secondary">
+        <AdminLink path="/settings/automations#approvals" className="doc-link">Set up approvals</AdminLink>
+      </p>
+    ) : null
+  }
 
   const allowed = state.allowed
   const pending = review.pending
@@ -127,17 +137,25 @@ export const ReviewActions: React.FC<{
       {state.status === 'approved' && modified && <p className="doc-muted">Publishes the saved version. Save or discard your changes first if they should be included.</p>}
 
       {(state.status === 'none' || state.status === 'changes_requested') && allowed.submit && !isPublished && (
-        <div className="doc-buttons">
+        <div className="doc-review-note">
+          <label className="doc-muted" htmlFor="doc-review-approver">Who should approve this?</label>
+          <select id="doc-review-approver" value={approver} onChange={(event) => setApprover(event.target.value)} style={{ width: '100%', font: 'inherit' }}>
+            <option value="">Anyone who can approve</option>
+            {(state.approverChoices ?? []).map((person) => (
+              <option key={person.id} value={person.id}>{person.name}</option>
+            ))}
+          </select>
+          <textarea aria-label="Note for the approver" onChange={(event) => setNote(event.target.value)} placeholder="Note for the approver (optional)" rows={2} style={{ width: '100%', font: 'inherit' }} value={note} />
           <button
-            className="btn btn--primary"
+            className={isGated(state) ? 'btn btn--primary' : 'btn'}
             disabled={busy || pending !== null}
             onClick={async () => {
               if (modified && !(await onSaveDraft())) return
-              void review.act('submit')
+              if (await review.act('submit', { assignTo: approver ? Number(approver) : null, ...(note.trim() ? { note: note.trim() } : {}) })) setNote('')
             }}
             type="button"
           >
-            {pending === 'submit' ? 'Sending…' : modified ? 'Save and submit for review' : 'Submit for review'}
+            {pending === 'submit' ? 'Sending…' : modified ? 'Save and request approval' : 'Request approval'}
           </button>
         </div>
       )}
@@ -172,12 +190,12 @@ export const ReviewBox: React.FC<{ review: UseReviewState }> = ({ review }) => {
 
   if (review.loadError) return <p className="doc-muted">{review.loadError}</p>
   if (!state) return <p className="doc-muted">Loading…</p>
-  if (!state.enabled) return <p className="doc-muted">Content approval is off. Turn it on under Settings &gt; Security.</p>
+  if (!state.enabled) return <p className="doc-muted">Content approval is off. Set it up under Settings &gt; Automations.</p>
 
   return (
     <>
       <p className="doc-line">
-        <ReviewStatusPill state={state} /> {isGated(state) ? '' : 'Not required for this content type.'}
+        <ReviewStatusPill state={state} /> {isGated(state) ? '' : 'Optional for this content type.'}
       </p>
       {state.requestedBy && state.status !== 'none' && (
         <p className="doc-muted">
@@ -224,9 +242,9 @@ export const ReviewBox: React.FC<{ review: UseReviewState }> = ({ review }) => {
           )}
         </div>
       )}
-      {isGated(state) && state.status === 'in_review' && (
+      {state.status === 'in_review' && (
         <p className="doc-muted">
-          Approvals{state.workflow?.step ? ` for ${state.workflow.step.name}` : ''}: {state.approvals.length} of {state.requiredApprovals}
+          Approvals{state.workflow?.step ? ` for ${state.workflow.step.name}` : ''}: {state.approvals.length} of {Math.max(1, state.requiredApprovals)}
           {state.approvals.length > 0 && `: ${state.approvals.map((approval) => approval.name).join(', ')}`}
         </p>
       )}

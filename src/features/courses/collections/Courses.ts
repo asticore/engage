@@ -1,3 +1,4 @@
+import { webhookContentAfterChange } from '@/features/webhooks/hooks'
 import type { CollectionConfig } from '@/engine'
 
 import { adminOrPublishedStatus, isAdmin } from '@/access/ecommerceAccess'
@@ -131,6 +132,6 @@ export const Courses: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [authorshipBeforeChange, publishGuard],
-    afterChange: [publishAfterChange('courses'), slugRedirectAfterChange('courses')],
+    afterChange: [publishAfterChange('courses'), slugRedirectAfterChange('courses'), webhookContentAfterChange('courses')],
   },
 }

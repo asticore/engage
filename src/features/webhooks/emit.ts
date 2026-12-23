@@ -39,7 +39,14 @@ export async function notifyWebhookAdmins(subject: string, text: string): Promis
   }
 }
 
-export async function emitWebhookEvent(event: WebhookEvent, data: Record<string, unknown>): Promise<void> {
+/** Queues an event for webhooks, notification rules and automations. Callers do not wait for it, so the request is kept open for the whole of it: without that, the Worker can stop before the queueing itself is done. */
+export function emitWebhookEvent(event: WebhookEvent, data: Record<string, unknown>): Promise<void> {
+  const work = startEvent(event, data)
+  after(work)
+  return work
+}
+
+async function startEvent(event: WebhookEvent, data: Record<string, unknown>): Promise<void> {
   try {
     const { resolveD1Binding } = await import('@/cms/db/connect')
     const store: WebhookStore = createD1WebhookStore(async () => (await resolveD1Binding()) as unknown as D1Like)
@@ -47,6 +54,9 @@ export async function emitWebhookEvent(event: WebhookEvent, data: Record<string,
     // The same event also starts any notification rule set up in Email > Notifications.
     const { notifyEvent } = await import('@/features/notifications/runtime')
     after(notifyEvent(event, data).catch((): void => undefined))
+    // And any automation that starts with it (Settings > Automations).
+    const { automateEvent } = await import('@/features/automations/events')
+    after(automateEvent(event, data))
   } catch {
     // An event that cannot be queued never fails the save that caused it.
   }

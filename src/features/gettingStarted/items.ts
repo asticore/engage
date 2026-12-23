@@ -77,7 +77,7 @@ export const GETTING_STARTED_ITEMS: GettingStartedItem[] = [
     category: 'Content',
     title: 'Set up your first approval',
     help: 'Choose who must approve an article or page before it goes live.',
-    href: '/settings/security#approvals',
+    href: '/settings/automations#approvals',
   },
 
   // Connect services

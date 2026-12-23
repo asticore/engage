@@ -244,7 +244,7 @@ export const FEATURES: FeatureDef[] = [
   {
     key: 'approval',
     label: 'Content approval',
-    description: 'Require a second person to approve pages, posts, events, courses and products before they publish. The rules themselves are set under Settings > Security.',
+    description: 'Require a second person to approve pages, posts, events, courses and products before they publish. The rules themselves are set under Settings > Automations > Approvals.',
     defaultEnabled: false,
     collections: ['review-events', 'approval-workflows'],
     globals: [],

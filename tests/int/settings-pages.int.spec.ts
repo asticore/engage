@@ -4,8 +4,8 @@ import { CUSTOM_ADMIN_VIEWS } from '@/admin/adminViewRegistry'
 
 describe('Settings Pages Configuration', () => {
   describe('SETTINGS_PAGES structure', () => {
-    it('exports exactly 6 pages', () => {
-      expect(SETTINGS_PAGES).toHaveLength(6)
+    it('exports exactly 7 pages', () => {
+      expect(SETTINGS_PAGES).toHaveLength(7)
     })
 
     it('has unique keys for each page', () => {
@@ -39,8 +39,8 @@ describe('Settings Pages Configuration', () => {
     const sectionsOf = (key: string) => pageSections(SETTINGS_PAGES.find((p) => p.key === key)!)
     const linkLabels = (key: string) => sectionsOf(key).filter((s) => s.kind === 'link').map((s) => (s as { label: string }).label)
 
-    it('has the six pages in order', () => {
-      expect(SETTINGS_PAGES.map((p) => p.key)).toEqual(['site', 'design', 'content-commerce', 'marketing', 'security', 'system'])
+    it('has the seven pages in order', () => {
+      expect(SETTINGS_PAGES.map((p) => p.key)).toEqual(['site', 'design', 'content-commerce', 'marketing', 'security', 'automations', 'system'])
     })
 
     it('every page has tabs with unique keys, a label and a description', () => {
@@ -89,9 +89,15 @@ describe('Settings Pages Configuration', () => {
     })
 
     it('Security page tabs and sections', () => {
-      expect(keys('security')).toEqual(['sign-in', 'people-roles', 'protection', 'approvals', 'privacy', 'activity-log', 'security-audit', 'audit-log'])
-      expect(sectionsOf('security')).toContainEqual({ kind: 'global', slug: 'security-settings', excludeGroups: ['socialLogin'] })
-      expect(linkLabels('security')).toEqual(expect.arrayContaining(['Roles', 'IP lists', 'Approval flows', 'Activity log', 'Security audit', 'Audit log']))
+      expect(keys('security')).toEqual(['sign-in', 'people-roles', 'protection', 'privacy', 'activity-log', 'security-audit', 'audit-log'])
+      expect(sectionsOf('security')).toContainEqual({ kind: 'global', slug: 'security-settings', excludeGroups: ['socialLogin', 'approval'] })
+      expect(linkLabels('security')).toEqual(expect.arrayContaining(['Roles', 'IP lists', 'Activity log', 'Security audit', 'Audit log']))
+    })
+
+    it('Automations page holds the automations, the approval flows and everything else that runs by itself', () => {
+      expect(keys('automations')).toEqual(['flows', 'approvals', 'more'])
+      expect(linkLabels('automations')).toEqual(['Automations', 'Approval flows', 'Notifications', 'Webhooks', 'Scheduled tasks'])
+      expect(sectionsOf('automations')).toContainEqual(expect.objectContaining({ kind: 'global', slug: 'security-settings', onlyGroups: ['approval'] }))
     })
 
     it('System page tabs and sections', () => {
@@ -157,9 +163,9 @@ describe('Settings Pages Configuration', () => {
   })
 
   describe('Admin view registry', () => {
-    it('registers all 6 settings pages, plus a redirect for each old page path', () => {
+    it('registers all 7 settings pages, plus a redirect for each old page path', () => {
       const settingsViews = CUSTOM_ADMIN_VIEWS.filter((v) => v.key.startsWith('settings-') && !v.key.startsWith('settings-legacy-'))
-      expect(settingsViews).toHaveLength(6)
+      expect(settingsViews).toHaveLength(7)
       expect(CUSTOM_ADMIN_VIEWS.filter((v) => v.key.startsWith('settings-legacy-'))).toHaveLength(Object.keys(LEGACY_SETTINGS_PATHS).length)
     })
 

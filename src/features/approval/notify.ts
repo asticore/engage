@@ -1,3 +1,4 @@
+import { userLabel } from './userLabel'
 import { getAdminRoot } from '@/features/security/settings'
 import { adminCollectionPath } from '@/admin/adminPaths'
 import { can } from '@/features/roles/permissions'
@@ -96,7 +97,7 @@ export async function reviewerUsers(
         const slugs = roleSlugsFor(account, customRoles)
         if (!isAdmin && !stepRoles.some((slug) => slugs.includes(slug))) continue
       }
-      const label = typeof (user as { name?: unknown }).name === 'string' ? String((user as { name?: unknown }).name).trim() : ''
+      const label = userLabel(user)
       addresses.set(Number(user.id), { id: Number(user.id), name: label || 'Unnamed user', email })
     }
     scanned += docs.length
@@ -139,6 +140,21 @@ async function stepAddresses(engine: EngineLike, collection: ApprovalCollection,
   if (step.alsoRoles) for (const address of await reviewerAddresses(engine, collection, requesterId, step.approverRoles)) addresses.add(address)
   await withStandIns(engine, workflow, addresses)
   return [...addresses]
+}
+
+/** Someone was picked to approve a draft: tell them. */
+export async function notifyAsked({ engine, collection, id, title, approverId, byName, note, origin }: { engine: EngineLike; collection: ApprovalCollection; id: number; title: string; approverId: number; byName: string; note: string | null; origin: string }): Promise<void> {
+  const adminRoot = await getAdminRoot()
+  const user = await engine.findByID({ collection: 'users', id: approverId, depth: 0, overrideAccess: true }).catch((): null => null)
+  const email = typeof user?.email === 'string' ? user.email : ''
+  if (!email) return
+  const sendEmail = await loadSender()
+  await sendEmail({
+    to: email,
+    template: 'approval.step-ready',
+    subject: `Please approve: ${title}`,
+    text: `${byName} asked you to approve this ${APPROVAL_SINGULAR[collection]}: ${title}${note ? `\n\nTheir note:\n${note}` : ''}\n\nApprove it from your task list, or open it first:\n${origin}${adminCollectionPath(collection, adminRoot)}/${id}`,
+  })
 }
 
 /** A review was handed to someone: tell them. */
