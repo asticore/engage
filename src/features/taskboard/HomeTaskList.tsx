@@ -40,7 +40,9 @@ export function HomeTaskList({ tasks, people, me, taskboardOn }: Props) {
     }
   }
 
-  const open = tasks.filter((task) => !task.done)
+  // Someone is waiting on an approval, so the ones for this person come first.
+  const waitingOnMe = (task: HomeTask) => Number(task.kind === 'approval' && task.assigneeId === me.id)
+  const open = tasks.filter((task) => !task.done).sort((a, b) => waitingOnMe(b) - waitingOnMe(a))
   const done = tasks.filter((task) => task.done)
   const percent = Math.round((done.length / tasks.length) * 100)
 
