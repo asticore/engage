@@ -7,8 +7,9 @@ import { getCloudflareContext } from '@opennextjs/cloudflare'
 export const after = (work: Promise<unknown>): void => {
   void getCloudflareContext({ async: true })
     .then(({ ctx }) => {
-      const waitUntil = (ctx as { waitUntil?: (promise: Promise<unknown>) => void } | undefined)?.waitUntil
-      if (waitUntil) waitUntil(work)
+      // Called as a method: Workers' waitUntil throws "Illegal invocation" when detached from ctx.
+      const worker = ctx as { waitUntil?: (promise: Promise<unknown>) => void } | undefined
+      if (typeof worker?.waitUntil === 'function') worker.waitUntil(work)
       else void work
     })
     .catch(() => {
