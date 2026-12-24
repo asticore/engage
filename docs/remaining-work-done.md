@@ -4629,6 +4629,7 @@ Task 63ae. Home opens with a gradient band (greeting, View site), then one "Your
 - Weeks are counted in 24-hour steps back from now, so a half-finished day does not look like a drop. A tile whose dates cannot be read, or with 300 or more new items in two weeks (bulk import), shows its total alone.
 - The band shows the weekly streak (63s) to people who have the game layer on. Site score, time saved and weekly goals have empty places in `homeSlots.tsx` that draw nothing until filled.
 - Fixed: the numbers, recent activity and 30-day charts were read as an anonymous visitor, so drafts were left out and the orders tile and both charts never showed. They are now read with the signed-in person's access.
+- The greeting follows the site's time zone (Site details), not the server's UTC.
 - Dashboard styles moved from Tailwind classes to `home.css` with the palette colours. Tests: `tests/int/admin-home.int.spec.ts`. PageSpeed check skipped: admin only.
 
 <a id="adm-062"></a>

@@ -187,9 +187,14 @@ export function formatRelativeTime(value: string | null, now: number): string {
   return `${years} ${years === 1 ? 'year' : 'years'} ago`
 }
 
-/** Time-of-day greeting, so the first line of the portal is not a static label. */
-export function greetingFor(date: Date): string {
-  const hour = date.getHours()
+/** Time-of-day greeting in the site's time zone. The server runs on UTC, which is also the fallback for a missing or unknown zone. */
+export function greetingFor(date: Date, timeZone?: string | null): string {
+  let hour = date.getUTCHours()
+  try {
+    if (timeZone) hour = Number(new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', hourCycle: 'h23' }).format(date))
+  } catch {
+    // Unknown zone name: keep UTC.
+  }
   if (hour < 12) return 'Good morning'
   if (hour < 18) return 'Good afternoon'
   return 'Good evening'

@@ -6,7 +6,7 @@ import type { ResolvedGroup } from '@/components/admin/shared/resolveEntities'
 import { sparklinePoints } from '@/admin/charts/Sparkline'
 import type { HomeTask } from '@/features/taskboard/homeTasks'
 import { t, type UiStringKey, type UiStringVars } from '@/features/uiStrings'
-import { countByDay, getCreatedTimes, getStatTiles, startOfDays, weekTrend } from '@/views/dashboard/dashboardData'
+import { countByDay, getCreatedTimes, getStatTiles, greetingFor, startOfDays, weekTrend } from '@/views/dashboard/dashboardData'
 import { pickNextStep } from '@/views/dashboard/nextStep'
 import { describeChange } from '@/views/dashboard/StatTileLink'
 
@@ -101,5 +101,15 @@ describe('next step', () => {
     expect(pick([task({ done: true }), task({ href: null }), task({ assigneeId: 2 })])).toBeNull()
     expect(pick([task({ assigneeId: null })])).toBe('x')
     expect(pick([task({ assigneeId: null })], { id: 1, isAdmin: false })).toBeNull()
+  })
+})
+
+describe('greeting', () => {
+  it("follows the site's time zone, and falls back to UTC", () => {
+    expect(greetingFor(NOW, 'Australia/Sydney')).toBe('Good evening')
+    expect(greetingFor(NOW, 'America/New_York')).toBe('Good morning')
+    expect(greetingFor(new Date('2026-12-24T13:30:00.000Z'), 'Australia/Sydney')).toBe('Good morning')
+    expect(greetingFor(NOW, null)).toBe('Good morning')
+    expect(greetingFor(NOW, 'Not/AZone')).toBe('Good morning')
   })
 })

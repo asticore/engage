@@ -34,6 +34,7 @@ import { HomeTaskList } from '@/features/taskboard/HomeTaskList'
 import { SetupQuestionnaireHost } from '@/admin/views/setup/SetupQuestionnaireHost'
 import { setupQuestionnairePending } from '@/features/setup/load'
 import { areaForSlug } from '@/admin/adminArea'
+import { loadSiteDetails } from '@/features/site/details'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 
 import { HomeIcon } from './HomeIcon'
@@ -132,12 +133,13 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
   // All read-only and independent, so there is no reason to wait for one
   // before starting the other. The 30-day trend exists only while its feature
   // is on, and is left out when the read is refused.
-  const [stats, recent, orderTimes, submissionTimes, slots] = await Promise.all([
+  const [stats, recent, orderTimes, submissionTimes, slots, timeZone] = await Promise.all([
     getStatTiles(engine, groups, now, ordersCreated, req),
     getRecentActivity(engine, groups, RECENT_LIMIT, req),
     ordersCreated,
     flags.forms ? getCreatedTimes(engine, 'form-submissions', trendSince, req) : Promise.resolve(null),
     loadHomeSlots({ engine, user: user as TypedUser | null, flags }),
+    loadSiteDetails().then((details) => details.timezone, (): null => null),
   ])
   const ordersTrend = countByDay(orderTimes, TREND_DAYS, now)
   const submissionsTrend = countByDay(submissionTimes, TREND_DAYS, now)
@@ -180,7 +182,7 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
       <header className="eg-home__band">
         <div className="eg-home__greeting">
           <h1>
-            {greetingFor(now)}, {displayName}
+            {greetingFor(now, timeZone)}, {displayName}
           </h1>
           <p>Here is what is happening across your site.</p>
         </div>
