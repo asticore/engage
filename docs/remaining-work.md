@@ -207,7 +207,6 @@ Pattern sources: Asana's celebration creatures (a unicorn, narwhal, yeti, phoeni
 - [ ] 63au (Medium) Rewards shop: spend points on admin themes (Sunset, Ocean, Neon, Forest palettes for the admin, each passing the contrast check), mascot outfits shown in celebrations, profile frames, and a streak pause week. Makes the points mean something without touching billing.
 - [ ] 63av (Medium) Trophy room on the profile and Home: badges (63x), level, points this week, longest streak, a wall of earned stickers and the meme cards unlocked so far, plus "Next up" with a progress bar.
 - [ ] 63aw (Medium) Points recap in the weekly email and on Monday's Home: "You earned 340 points, 3 badges and saved 2 h 10 min" with that week's best meme card.
-- [ ] 63ax (Low) Settings: per user "Celebrations: All / Milestones only / Off" in My preferences. The personal on/off switch (My preferences, ADM-063) and the site owner switch (Settings > System > Rewards) are built. Respect `prefers-reduced-motion` with a still image instead of animation. The on/off part "Celebrate my milestones" is built (63w); left: the "All" choice once the random meme cards (63ar) are merged.
 
 **Order suggested:** 63ar (mascot memes) first, since every later item lands on them; then 63k and 63m (Automate area and recipes, the switching reason); then 63t and 63u (site path and score); then 63a to 63f (consolidation, after Matt agrees the sidebar behaviour in 44c); then the rest.
 - [ ] Matt: mark each item Go, Change or Skip. Nothing is built until he does.

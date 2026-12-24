@@ -1550,6 +1550,16 @@ button {
   gap: calc(var(--base) * 0.9);
 }
 
+.my-prefs__levels {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .my-prefs__choice {
   display: inline-flex;
   align-items: center;
