@@ -54,7 +54,7 @@ const colour = (p: Page, token: string) =>
   p.evaluate((name) => {
     const probe = document.createElement('i')
     probe.style.backgroundColor = `var(${name}, rgb(255, 0, 254))`
-    document.body.append(probe)
+    document.body.appendChild(probe)
     const ctx = document.createElement('canvas').getContext('2d')!
     ctx.fillStyle = getComputedStyle(probe).backgroundColor
     ctx.fillRect(0, 0, 1, 1)
@@ -103,7 +103,7 @@ describe('forced colors', () => {
       const canvas = await page.evaluate(() => {
         const probe = document.createElement('i')
         probe.style.color = 'Canvas'
-        document.body.append(probe)
+        document.body.appendChild(probe)
         const value = getComputedStyle(probe).color
         probe.remove()
         return value
