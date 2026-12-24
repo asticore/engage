@@ -201,7 +201,6 @@ Rules taken from the sources: keep the daily goal small and simple (Duolingo fou
 **E. Platform hygiene found along the way (Modern Web Guidance)**
 - [ ] 63am (Medium) Toasts for every save, publish and automation result through one `popover="manual"` stack (Toasts guide), not inline status lines that push content (the two-factor notice in `RootPage.tsx` is an inline bordered box above the page).
 - [ ] 63an (Medium) Defer heavy Home parts (charts, sign-in stats, review queue) with `content-visibility: auto` or streaming, so Home paints fast even on big sites (Defer rendering heavy content guide; Home runs many reads in `Dashboard.tsx`).
-- [ ] 63ao (Low) Tables on hubs use the Responsive table pattern (header semantics, card layout on phones) and sort as progressive enhancement.
 
 **F. Points, rewards and memes (Matt, 21 Dec 2026: people should feel they are getting things done)**
 Pattern sources: Asana's celebration creatures (a unicorn, narwhal, yeti, phoenix or otter flies across the screen on task completion, only some of the time, a variable reward; a Display setting "Show occasional celebrations" turns it off); Duolingo's XP, gems, chests and quests (rewards given at random after lessons; a daily chest that must be claimed later brings people back). Earlier rule still holds: reward real outcomes only (agent-reference section 7).

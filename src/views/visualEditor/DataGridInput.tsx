@@ -74,7 +74,7 @@ export const DataGridInput: React.FC<{ label: string; helpText?: string; value: 
         <textarea rows={8} value={text} onChange={(e) => onChange(e.target.value)} aria-label={label} />
       ) : (
         <div style={{ maxHeight: 260, overflow: 'auto', border: '1px solid rgba(0,0,0,0.15)' }}>
-          <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+          <table data-no-cards style={{ borderCollapse: 'collapse', width: '100%' }}>
             <thead>
               <tr>
                 <th />
