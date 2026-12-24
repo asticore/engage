@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useState } from 'react'
 
+import { toast } from '@/admin/ui/toast'
 import { applyClonedTheme, type ClonedTheme, type ClonePick } from '@/features/themeStyles/cloneSite'
 import type { ThemeStyles } from '@/features/themeStyles/types'
 
 type Props = {
   styles: ThemeStyles
   onChange: (next: ThemeStyles) => void
-  onNotice: (text: string) => void
   /** Shows the proposed theme in the live preview while the owner reviews it; null clears it. */
   onProposal?: (proposal: ThemeStyles | null) => void
 }
@@ -24,14 +24,13 @@ const PROVIDER_NAMES = { claude: 'Claude', openai: 'OpenAI', gemini: 'Google Gem
  * colour, form field look, chart colours and corner radius. The proposal shows in the live preview with a tick box for each
  * group; nothing changes until Apply, and nothing is saved until Save changes. A style guide file is read in memory and never stored.
  */
-export function CloneThemeControls({ styles, onChange, onNotice, onProposal }: Props) {
+export function CloneThemeControls({ styles, onChange, onProposal }: Props) {
   const [source, setSource] = useState<Source>('site')
   const [url, setUrl] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [provider, setProvider] = useState('')
   const [providers, setProviders] = useState<Providers>({})
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
   const [found, setFound] = useState<Found | null>(null)
   const [colours, setColours] = useState<string[]>([])
   const [groups, setGroups] = useState({ radius: true, typeScale: true, button: true, links: true, fields: true, charts: true })
@@ -62,7 +61,6 @@ export function CloneThemeControls({ styles, onChange, onNotice, onProposal }: P
 
   const read = async () => {
     setBusy(true)
-    setError('')
     setFound(null)
     try {
       let res: Response
@@ -75,10 +73,10 @@ export function CloneThemeControls({ styles, onChange, onNotice, onProposal }: P
         res = await fetch('/api/admin-theme-styleguide', { method: 'POST', credentials: 'include', body: form })
       }
       const body = (await res.json().catch((): { ok?: boolean; error?: string } => ({}))) as { ok?: boolean; error?: string; host?: string; theme?: ClonedTheme }
-      if (!res.ok || body.ok === false || !body.theme) setError(body.error || (source === 'site' ? 'The site could not be read.' : 'The file could not be read.'))
+      if (!res.ok || body.ok === false || !body.theme) toast({ text: body.error || (source === 'site' ? 'The site could not be read.' : 'The file could not be read.'), error: true })
       else accept(body.host ?? '', body.theme)
     } catch {
-      setError(source === 'site' ? 'The site could not be read.' : 'The file could not be read.')
+      toast({ text: source === 'site' ? 'The site could not be read.' : 'The file could not be read.', error: true })
     }
     setBusy(false)
   }
@@ -87,7 +85,7 @@ export function CloneThemeControls({ styles, onChange, onNotice, onProposal }: P
     if (!found || !proposal) return
     onChange(proposal)
     onProposal?.(null)
-    onNotice(`Look from ${found.host} applied to the editor. Review the preview, then choose Save changes.`)
+    toast({ text: `Look from ${found.host} applied to the editor. Review the preview, then choose Save changes.` })
     setFound(null)
   }
 
@@ -126,7 +124,6 @@ export function CloneThemeControls({ styles, onChange, onNotice, onProposal }: P
           </div>
         </>
       )}
-      {error ? <p role="alert">{error}</p> : null}
       {found && t ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <p role="status">{t.note} The preview on the right shows the proposal; untick anything you do not want.</p>

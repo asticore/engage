@@ -122,7 +122,7 @@ function PreviewTable({ rows, header }: { rows: string[][]; header: string[] }) 
   const cols = Array.from({ length: width }, (_, i) => i)
   return (
     <div className="ssi-scroll" tabIndex={0} role="region" aria-label="Preview of the first rows">
-      <table className="ssi-table">
+      <table data-no-cards className="ssi-table">
         <thead>
           <tr>
             {cols.map((i) => (
@@ -416,7 +416,7 @@ function HeaderDialog({
             )}
           </div>
           <div className="ssi-scroll">
-            <table className="ssi-table">
+            <table data-no-cards className="ssi-table">
               <thead>
                 <tr>
                   <th scope="col">Add</th>

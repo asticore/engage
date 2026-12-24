@@ -1,4 +1,5 @@
 import { adminHref } from '@/features/security/adminPath'
+import { StickyToast } from '@/admin/ui/ToastHost'
 import { getAdminRoot } from '@/features/security/settings'
 import type { Metadata } from 'next'
 import type { ComponentType, ReactNode } from 'react'
@@ -132,7 +133,7 @@ function buildViewProps(context: AdminContext, searchParams: Record<string, stri
 }
 
 /**
- * "Two-factor required in N days" above the admin views, while this admin is inside the grace
+ * "Two-factor required in N days" as a toast on the admin views, while this admin is inside the grace
  * period and has not set two-step up. Nothing on the sign-in or setup screens.
  */
 async function twoFactorGraceNotice(pathname: string): Promise<ReactNode> {
@@ -143,11 +144,7 @@ async function twoFactorGraceNotice(pathname: string): Promise<ReactNode> {
   const settings = await getSecuritySettings(context.engine as never).catch((): null => null)
   const notice = settings ? graceNoticeFor(twoFactorStatus(context.user as never, settings)) : null
   if (!notice) return null
-  return (
-    <div role="status" style={{ padding: '8px 12px', margin: '0 0 12px', border: '1px solid currentColor', borderRadius: 'var(--style-radius-m, 8px)' }}>
-      <a href={notice.href}>{notice.text}</a>
-    </div>
-  )
+  return <StickyToast href={notice.href} text={notice.text} />
 }
 
 export async function RootPage(args: Args) {

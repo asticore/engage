@@ -150,7 +150,7 @@ export async function ListView({
         </AreaHeader>
         {tabBar}
 
-        <div aria-labelledby={sectionTabId(activeSection.key)} className="lst-panel" id={SECTION_PANEL_ID} role="tabpanel">
+        <div key={activeSection.key} aria-labelledby={sectionTabId(activeSection.key)} className="lst-panel ac-enter" id={SECTION_PANEL_ID} role="tabpanel">
           {panel}
         </div>
       </div>

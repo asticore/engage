@@ -3,12 +3,9 @@
 import { useState } from 'react'
 
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
+import { toast } from '@/admin/ui/toast'
 
 import './cache-tools.css'
-
-type Tone = 'ok' | 'error'
-
-type Notice = { tone: Tone; text: string } | null
 
 type DevModeState = { value: 'on' | 'off' | null; minutes: number | null }
 
@@ -22,13 +19,10 @@ type DevModeResponse = { ok?: boolean; message?: string; value?: 'on' | 'off' | 
  */
 export function CacheToolsClient() {
   const [busy, setBusy] = useState<string | null>(null)
-  const [clearNotice, setClearNotice] = useState<Notice>(null)
-  const [devNotice, setDevNotice] = useState<Notice>(null)
   const [devState, setDevState] = useState<DevModeState>({ value: null, minutes: null })
 
   const clearCache = async () => {
     setBusy('clear')
-    setClearNotice(null)
     try {
       const response = await fetch('/api/admin-cache-clear', { method: 'POST', credentials: 'include' })
       const body = (await response.json().catch(() => ({}))) as ClearResponse
@@ -36,13 +30,13 @@ export function CacheToolsClient() {
         const cloudflareNote = body.cloudflare?.ran
           ? ' Cloudflare was asked to clear its copies too.'
           : ''
-        setClearNotice({ tone: 'ok', text: `Saved copies cleared. Visitors see the latest pages within about 10 seconds.${cloudflareNote}` })
+        toast({ text: `Saved copies cleared. Visitors see the latest pages within about 10 seconds.${cloudflareNote}` })
       } else {
         const errors = body.cloudflare?.errors?.join(' ') || ''
-        setClearNotice({ tone: 'error', text: [body.error || 'The cache could not be cleared.', errors].filter(Boolean).join(' ') })
+        toast({ text: [body.error || 'The cache could not be cleared.', errors].filter(Boolean).join(' '), error: true })
       }
     } catch {
-      setClearNotice({ tone: 'error', text: 'The cache could not be cleared. Check the connection and try again.' })
+      toast({ text: 'The cache could not be cleared. Check the connection and try again.', error: true })
     } finally {
       setBusy(null)
     }
@@ -50,17 +44,16 @@ export function CacheToolsClient() {
 
   const applyDevResponse = (body: DevModeResponse) => {
     setDevState({ value: body.value ?? null, minutes: body.minutesRemaining ?? null })
-    setDevNotice({ tone: body.ok ? 'ok' : 'error', text: body.message || 'Development mode could not be read.' })
+    toast({ text: body.message || 'Development mode could not be read.', error: !body.ok })
   }
 
   const checkDevMode = async () => {
     setBusy('check')
-    setDevNotice(null)
     try {
       const response = await fetch('/api/admin-cloudflare-dev-mode', { credentials: 'include' })
       applyDevResponse((await response.json().catch(() => ({}))) as DevModeResponse)
     } catch {
-      setDevNotice({ tone: 'error', text: 'Development mode could not be read. Check the connection and try again.' })
+      toast({ text: 'Development mode could not be read. Check the connection and try again.', error: true })
     } finally {
       setBusy(null)
     }
@@ -68,7 +61,6 @@ export function CacheToolsClient() {
 
   const setDevMode = async (value: 'on' | 'off') => {
     setBusy(value)
-    setDevNotice(null)
     try {
       const response = await fetch('/api/admin-cloudflare-dev-mode', {
         method: 'POST',
@@ -78,7 +70,7 @@ export function CacheToolsClient() {
       })
       applyDevResponse((await response.json().catch(() => ({}))) as DevModeResponse)
     } catch {
-      setDevNotice({ tone: 'error', text: 'Development mode could not be changed. Check the connection and try again.' })
+      toast({ text: 'Development mode could not be changed. Check the connection and try again.', error: true })
     } finally {
       setBusy(null)
     }
@@ -96,7 +88,6 @@ export function CacheToolsClient() {
         <button type="button" className="btn btn--style-secondary cache-tools__button" disabled={busy !== null} onClick={clearCache}>
           {busy === 'clear' ? 'Clearing...' : 'Clear cache now'}
         </button>
-        {clearNotice && <p role="status" className={`cache-tools__notice cache-tools__notice--${clearNotice.tone}`}>{clearNotice.text}</p>}
       </CollapsibleCard>
 
       <CollapsibleCard id="cache-tools-dev" title="Cloudflare development mode">
@@ -117,7 +108,6 @@ export function CacheToolsClient() {
         <button type="button" className="btn btn--style-secondary cache-tools__button" disabled={busy !== null} onClick={() => setDevMode('off')}>
           {busy === 'off' ? 'Turning off...' : 'Turn development mode off'}
         </button>
-        {devNotice && <p role="status" className={`cache-tools__notice cache-tools__notice--${devNotice.tone}`}>{devNotice.text}</p>}
       </CollapsibleCard>
     </div>
   )

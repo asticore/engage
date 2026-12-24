@@ -122,7 +122,7 @@ export async function SeoView({ searchParams }: { searchParams?: Record<string, 
     <div className="list-view" style={{ padding: 24, maxWidth: 1200 }}>
       <AreaHeader slug="seo"><h1>SEO</h1></AreaHeader>
       <ListSectionTabs activeKey={active.key} label="SEO sections" tabs={tabs} />
-      <div aria-labelledby={sectionTabId(active.key)} className="lst-panel" id={SECTION_PANEL_ID} role="tabpanel">
+      <div key={active.key} aria-labelledby={sectionTabId(active.key)} className="lst-panel ac-enter" id={SECTION_PANEL_ID} role="tabpanel">
         {panel}
       </div>
     </div>

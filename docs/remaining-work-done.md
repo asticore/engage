@@ -10,7 +10,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 
 | Code | Category | Entries |
 |---|---|---|
-| [SPD](#cat-spd) | Speed, builds and updates | 21 |
+| [SPD](#cat-spd) | Speed, builds and updates | 23 |
 | [STY](#cat-sty) | Spark, Shine and fonts | 22 |
 | [SEC](#cat-sec) | Security, sign-in and privacy | 61 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 30 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 87 |
-| [ADM](#cat-adm) | Admin and settings | 53 |
+| [ADM](#cat-adm) | Admin and settings | 54 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -237,6 +237,16 @@ _Date: 5 Dec 2026 · Original group: Task 2 (was Task 39, then Task 1)_
 Shipped: page snapshot documents for anonymous visitors. Publish clears the stored R2 page copies (PR 828). Site settings, header, footer and shop settings, the published page list, the homepage per host, the theme styles and the site-pages global are each one R2 document under `_eg-page-snapshots/data/` (PRs 828, 840, 846), dropped by publish, Clear cache and their own save, and ignored after 10 minutes (`src/features/speed/siteDoc.ts`). The page access check and every grid and list filter answer from one protected-documents list per request (`src/features/visibility/protectedList.ts`, PRs 852 and 856); a page not on the list is open, a page on it runs the unchanged full check, and a failed read or more than 5000 rows falls back to the earlier queries. Measured live on `gracengatsby.com` with a cache-busting query and `x-eg-timing: 2`: an uncached home page ran 113 statements and 10 s at the start, 49 after PR 828, 28 after 846, 15 statements and about 0.15 s of D1 time after 856. Static admin pilot Cache tools plus `/api/admin-shell` (one session lookup and one settings read, 12 down to 7 D1 statements, about 350 ms warm), static Find and replace, Categories and Email testing, static Site health (#847) after the server page 500 was fixed (#839), table counts in one batch (#834). Static screens linked from the menu cards (#851) and load the person's language as JSON (#853). Cold instance: setup wait polls with one statement instead of six (#830, max cold statements 193 to 163). PageSpeed: Shine and Spark pinned to exact tags (#835); `cssChunking: 'loose'` tried and removed (#837). CPU baseline 4 Dec on the `gracengatsby` Worker: median 419 ms, no Exceeded CPU errors. Static SEO audit with its broken links and site audit panels (#855), measured live 5 Dec 2026: opening it cost about 288 D1 statements (server page 92 to 113, 349 KB, plus the data call at 172 to 175), now about 180 (static file 0 statements and 1 KB, shell 7 to 8 warm, data call 172). The data call (about 40 block-type tables per collection, 6.9 s of D1 time) is unchanged by choice. Left: the page snapshot leftovers listed in `remaining-work.md` Task 2. Live checks in `remaining-work.md` Task 6.
 
 **Where to find it:** `/admin-static/cache-tools.html`, `find-replace.html`, `categories.html`, `email-testing.html`, `/admin-static/site-health`, `/admin-static/seo-audit`; `/api/admin-shell`; response header `x-eg-timing`; R2 objects `_eg-page-snapshots/data/*.json`
+
+<a id="spd-023"></a>
+#### SPD-023 · Home paints before its heavy parts (63an)
+
+_Date: 24 Dec 2026 · Original group: Task 63_
+
+- Next step, Tasks, the review queue and the trend charts stream in with Suspense, so their reads no longer hold back the first paint.
+- Both chart sections use `content-visibility: auto`, so the browser skips them until they are near. Home has no sign-in stats part to defer.
+
+**Where to find it:** `/admin` (Home)
 
 <a id="cat-sty"></a>
 ### STY: Spark, Shine and fonts
@@ -4810,7 +4820,16 @@ Eight badges: first page, 10 posts, first sale, 100 orders, 1,000 visitors, 5 au
 **Where to find it:** Home, under Tasks; My preferences > Badges
 
 <a id="adm-073"></a>
-#### ADM-073 · Site health score (63u, built 24 Dec 2026)
+#### ADM-073 · Motion with purpose (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63ah)_
+
+Settings, product and Edit/Results tabs cross-fade with a same-document view transition (`src/admin/ui/viewTransition.ts`). Server-rendered tabs (list sections, SEO, ads, Templates hub) fade the new panel in instead, because their content arrives after the navigation. Home's stat tiles and recent activity, and settings screens still loading, show skeletons (`src/admin/ui/Skeleton.tsx`). Progress bars and rings fill when the page opens. All off under `prefers-reduced-motion`. Ring fill animates the SVG stroke (paint only, not compositor). Security: no new endpoint or package. PageSpeed skipped: admin only.
+
+**Where to find it:** admin Home; any Settings page with tabs
+
+<a id="adm-074"></a>
+#### ADM-074 · Site health score (63u, built 24 Dec 2026)
 
 - One 0 to 100 score from stored facts only (SEO audit, broken links, PageSpeed, security, site health, alt text, page freshness, automations). A part whose feature is off is left out; a check never run earns nothing until it is run.
 - Screen `/admin/site-score` lists each point lost with the fix; Home shows the score. Worked out hourly by the `site-score` job and when the screen is opened with a score over an hour old.
@@ -4821,6 +4840,8 @@ Eight badges: first page, 10 posts, first sale, 100 orders, 1,000 visitors, 5 au
 
 ### 24 Dec 2026
 
+- [SPD-023](#spd-023) Home paints before its heavy parts (63an)
+- [ADM-073](#adm-073) Motion with purpose (63ah)
 - [ADM-072](#adm-072) Admin colour from the brand colour (63ak)
 - [ADM-068](#adm-068) Weekly team board (63y)
 - [ADM-069](#adm-069) Milestone celebrations (63w)
@@ -6346,3 +6367,6 @@ Built: Notifications screen (Email settings, `/notifications`) with rules for or
 - Task 32 Memberships and shipping follow-ups (closed 1 Dec 2026): 13a dunning and 13b carrier tracking built earlier, live checks sit in Task 47. 13c (StarTrack, Couriers Please, Shippit rates and labels) parked in Future ideas: needs carrier test accounts from Matt.
 - Task 2 speed work (closed 4 Dec 2026, PRs 522, 529, 537, 541, 545, 547, 548, 556, 819, 820, 821): replica reads for signed-in requests, permission checks together, one read per global per render, D1 bookmark cookie, page snapshots in R2, Places script and map on demand, merged stylesheets, site globals and every global read shared across requests per cache epoch (saving a global starts a new cache version), translation rows kept behind a table stamp (`localeRows.ts`), ad units and placements behind a table stamp (`tableStamp.ts`). Live: warm uncached home page 97 to 51 D1 statements and 6.7 s to about 1.0 s cumulative D1 time; PageSpeed mobile 89 to 96 (22 Nov). Checked and left alone: security headers (live site already sends HSTS, CSP, XFO, COOP, nosniff, Referrer-Policy); passwords and company visibility reads (they read live on purpose); islands (the largest block client file is 12 KB source and maps and 3D load from a CDN, so the React and Next runtime dominates the page script and islands would not remove it). Open items moved to Task 2 in `docs/remaining-work.md`.
 - Task 1 setup wizard (built 29 Nov to 5 Dec 2026, PR 857): `eg_site_setup`, `/admin/setup` flow (account, connections, company, images, references, content, style, generate, review and build), add-website flow `?site=<host>`; update popup hidden while setup is open; Cloudflare and GitHub required, each with a pre-filled create-token link and steps, Cloudflare zone picker; build-pages step makes draft pages from the confirmed list. Leftovers built 5 Dec 2026 (Matt asked for them): the company step opens the full feature questionnaire (turns sections on, can install a starter page; `onDone` prop on `SetupQuestionnaire`); Gemini is now a first-class provider in the shared list (`AI_PROVIDERS` claude, openai, gemini; text, pictures, usage; no streaming, answers in one piece) used by builder, assistant, alt text, tags, design help and the page plan, its key is still saved only in the wizard (`eg_engage_meta`); inline image, document and style guide upload (media folder `setup`); liked example pages ticked from the template libraries in the references step; Domains lists a link per extra website to `/admin/setup?site=<host>`. Only the live check remains, now Task 1.
+- [x] 63ao (Low) Admin tables show as cards on phones, with header roles kept and existing sort controls still usable (`src/admin/ui/ResponsiveTables.tsx`). Opt a grid editor out with `data-no-cards`.
+
+- [x] 63am Save, publish and automation results show as toasts in one `popover="manual"` stack (`src/admin/ui/ToastHost.tsx`, call `toast()` from `src/admin/ui/toast.ts`); milestone cards share the stack; the two-factor deadline notice is a sticky toast. Errors stay until closed. Load errors, field validation and progress text stay inline.

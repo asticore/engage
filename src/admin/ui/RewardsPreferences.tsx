@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { toast } from '@/admin/ui/toast'
 import type { Holiday } from '@/features/rewards/streak'
 
 export type OwnRewards = { on: boolean; celebrate: boolean; holidays: Holiday[] }
@@ -16,23 +17,21 @@ export function RewardsPreferences({ initial }: { initial: OwnRewards }) {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [saving, setSaving] = useState(false)
-  const [message, setMessage] = useState('')
 
   const send = async (body: unknown): Promise<boolean> => {
     setSaving(true)
-    setMessage('')
     try {
       const res = await fetch('/api/admin-rewards-streak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       if (!res.ok) {
-        setMessage(t(res.status === 400 ? 'rewards.holidayError' : 'profile.nameError'))
+        toast({ text: t(res.status === 400 ? 'rewards.holidayError' : 'profile.nameError'), error: true })
         return false
       }
       setRewards((await res.json()) as OwnRewards)
-      setMessage(t('profile.nameSaved'))
+      toast({ text: t('profile.nameSaved') })
       router.refresh()
       return true
     } catch {
-      setMessage(t('profile.nameError'))
+      toast({ text: t('profile.nameError'), error: true })
       return false
     } finally {
       setSaving(false)
@@ -90,7 +89,6 @@ export function RewardsPreferences({ initial }: { initial: OwnRewards }) {
           </form>
         </>
       ) : null}
-      <p role="status">{message}</p>
     </section>
   )
 }

@@ -23,8 +23,14 @@ import type { TreePage, TreeNode, PlannedMove, PlanError } from '@/features/page
 import { buildTree, planMoves, pagePath } from '@/features/pagesTree/plan'
 import { applyDrop, dropZone, type ArrangementEntry } from './pagesTreeArrangement'
 import { EmptyState } from '@/admin/ui/EmptyState'
+import { toast } from '@/admin/ui/toast'
 
 type Arrangement = Map<number, ArrangementEntry>
+
+/** Shows the first problem with a move or save as a toast. */
+const showFirstError = (list: Array<{ message: string }>): void => {
+  if (list[0]) toast({ text: list[0].message, error: true })
+}
 
 interface PagesTreeClientProps {
   pages: TreePage[]
@@ -39,7 +45,6 @@ interface PagesTreeClientProps {
 export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeClientProps) {
   const router = useRouter()
   const [arrangement, setArrangement] = useState<Arrangement>(new Map())
-  const [errors, setErrors] = useState<Array<{ id?: number; message: string }>>([])
   // Everything starts expanded, so track what the user collapsed instead of what they opened.
   const [collapsedIds, setCollapsedIds] = useState<Set<number>>(new Set())
   const expandedIds = useMemo(
@@ -64,11 +69,6 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
   }, [pages, arrangement])
 
   const tree = useMemo(() => buildTree(currentPages), [currentPages])
-
-  // Auto-clear errors on next action
-  const clearErrors = useCallback(() => {
-    setErrors([])
-  }, [])
 
   // Toggle expand for a tree item
   const toggleExpanded = useCallback((id: number) => {
@@ -95,8 +95,6 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
   // Apply a drop and validate
   const handleDrop = useCallback(
     (draggedId: number, targetId: number, zone: 'before' | 'after' | 'inside') => {
-      clearErrors()
-
       if (!canEdit) return
 
       const newArrangement = applyDrop(pages, arrangement, draggedId, targetId, zone)
@@ -111,13 +109,13 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
       const result = planMoves(pages, moves)
 
       if (!result.ok) {
-        setErrors((result as { errors: PlanError[] }).errors.map((e) => ({ id: e.id, message: e.message })))
+        showFirstError((result as { errors: PlanError[] }).errors)
         return
       }
 
       setArrangement(newArrangement)
     },
-    [pages, arrangement, canEdit, clearErrors]
+    [pages, arrangement, canEdit]
   )
 
   // Keyboard handlers for tree items. Plain arrows, Home and End move focus (and expand or collapse);
@@ -136,7 +134,6 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
       switch (e.key) {
         case 'ArrowUp': {
           e.preventDefault()
-          clearErrors()
           if (pageIndex > 0) {
             const prevId = siblingIds[pageIndex - 1]
             handleDrop(pageId, prevId, 'before')
@@ -145,7 +142,6 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
         }
         case 'ArrowDown': {
           e.preventDefault()
-          clearErrors()
           if (pageIndex < siblingIds.length - 1) {
             const nextId = siblingIds[pageIndex + 1]
             handleDrop(pageId, nextId, 'after')
@@ -154,7 +150,6 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
         }
         case 'ArrowRight': {
           e.preventDefault()
-          clearErrors()
           if (pageIndex > 0) {
             const prevId = siblingIds[pageIndex - 1]
             handleDrop(pageId, prevId, 'inside')
@@ -163,7 +158,6 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
         }
         case 'ArrowLeft': {
           e.preventDefault()
-          clearErrors()
           const currentPage = currentPages.find(p => p.id === pageId)
           if (currentPage && currentPage.parent !== null) {
             handleDrop(pageId, currentPage.parent, 'after')
@@ -172,13 +166,12 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
         }
       }
     },
-    [canEdit, currentPages, handleDrop, clearErrors, toggleExpanded]
+    [canEdit, currentPages, handleDrop, toggleExpanded]
   )
 
   // Save changes: post preview
   const handleSave = async () => {
     if (savingState !== 'idle') return
-    clearErrors()
 
     const moves = Array.from(arrangement.entries()).map(([id, entry]) => ({
       id,
@@ -198,13 +191,13 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
       const data = (await response.json()) as { errors?: PlanError[]; plan?: { ok?: boolean; errors?: PlanError[]; moves: PlannedMove[] } }
 
       if (!response.ok) {
-        setErrors(data.errors || [{ message: 'Failed to preview changes' }])
+        showFirstError(data.errors || [{ message: 'Failed to preview changes' }])
         setSavingState('idle')
         return
       }
 
       if (!data.plan?.ok) {
-        setErrors(data.plan?.errors || [{ message: 'Invalid move' }])
+        showFirstError(data.plan?.errors || [{ message: 'Invalid move' }])
         setSavingState('idle')
         return
       }
@@ -215,7 +208,7 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
       setSavingState('confirm')
       setShowDialog(true)
     } catch (err) {
-      setErrors([{ message: String(err) }])
+      showFirstError([{ message: String(err) }])
       setSavingState('idle')
     }
   }
@@ -240,7 +233,7 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
       const data = (await response.json()) as { error?: string }
 
       if (!response.ok) {
-        setErrors([{ message: data.error || 'Failed to save changes' }])
+        showFirstError([{ message: data.error || 'Failed to save changes' }])
         setSavingState('idle')
         return
       }
@@ -251,7 +244,7 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
       setSavingState('idle')
       router.refresh()
     } catch (err) {
-      setErrors([{ message: String(err) }])
+      showFirstError([{ message: String(err) }])
       setSavingState('idle')
     }
   }
@@ -264,7 +257,6 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
 
   // Discard changes
   const handleDiscard = () => {
-    clearErrors()
     setArrangement(new Map())
   }
 
@@ -341,12 +333,6 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
 
   return (
     <div className="pages-tree">
-      {errors.length > 0 && (
-        <div className="pages-tree__alert" role="alert">
-          {errors[0].message}
-        </div>
-      )}
-
       {parentIds.length > 0 && (
         <div className="pages-tree__toolbar" role="group" aria-label="Tree controls">
           <button type="button" className="pages-tree__btn pages-tree__btn--secondary" onClick={() => setCollapsedIds(new Set())}>

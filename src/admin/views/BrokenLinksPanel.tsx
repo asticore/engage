@@ -1,5 +1,6 @@
 'use client'
 
+import { toast } from '@/admin/ui/toast'
 import React, { useState } from 'react'
 
 import type { CollectedLink } from '@/features/seo/linkCheck'
@@ -12,12 +13,10 @@ export function BrokenLinksPanel(): React.ReactElement {
   const [rows, setRows] = useState<Row[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState('')
-  const [message, setMessage] = useState('')
   const [fixes, setFixes] = useState<Record<string, string>>({})
 
   const run = async () => {
     setBusy(true)
-    setMessage('')
     try {
       const res = await fetch('/api/admin-seo-links', { cache: 'no-store' })
       if (!res.ok) throw new Error('load')
@@ -35,7 +34,7 @@ export function BrokenLinksPanel(): React.ReactElement {
       }
       setProgress(`Checked ${all.length} of ${all.length}`)
     } catch {
-      setMessage('The check could not finish. Try again.')
+      toast({ text: 'The check could not finish. Try again.', error: true })
     } finally {
       setBusy(false)
     }
@@ -45,7 +44,7 @@ export function BrokenLinksPanel(): React.ReactElement {
     const toPath = (fixes[row.href] ?? '').trim()
     const res = await fetch('/api/admin-seo-links', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fromPath: row.href, toPath }) })
     const data = (await res.json().catch(() => ({}))) as { error?: string }
-    setMessage(res.ok ? `Redirect added from ${row.href}.` : data.error ?? 'The redirect could not be added.')
+    toast(res.ok ? { text: `Redirect added from ${row.href}.` } : { text: data.error ?? 'The redirect could not be added.', error: true })
   }
 
   const results = (rows ?? []).filter((r) => r.result).map((r) => r.result as LinkResult)
@@ -60,7 +59,6 @@ export function BrokenLinksPanel(): React.ReactElement {
       <div className="sa-savebar">
         <button type="button" onClick={run} disabled={busy}>{busy ? 'Checking...' : rows ? 'Check again' : 'Check links'}</button>
         {progress && <span role="status">{progress}</span>}
-        {message && <span role="status">{message}</span>}
       </div>
       {rows && (
         <p>{summary.checked} checked, {summary.broken} broken, {summary.redirects} redirecting, {summary.unknown} unsure.</p>

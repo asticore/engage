@@ -13,18 +13,12 @@ const BURST: CSSProperties[] = Array.from({ length: 12 }, (_, i) => ({ rotate: `
 /** A small card in the corner. It never takes focus, and waits while the pointer or the focus is on it. */
 export function MilestoneToast({ title, onDone }: { title: string; onDone: () => void }) {
   const t = useAdminT()
-  const card = useRef<HTMLDivElement>(null)
   const done = useRef(onDone)
   const [held, setHeld] = useState(false)
 
   useEffect(() => {
     done.current = onDone
   }, [onDone])
-
-  useEffect(() => {
-    // The top layer keeps the card above menus. Without popover support it is a plain fixed box.
-    card.current?.showPopover?.()
-  }, [])
 
   useEffect(() => {
     if (held) return
@@ -39,8 +33,6 @@ export function MilestoneToast({ title, onDone }: { title: string; onDone: () =>
       onFocus={() => setHeld(true)}
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
-      popover="manual"
-      ref={card}
     >
       {/* The picture. The mascot (63ar) goes here in place of the star. */}
       <div aria-hidden="true" className="milestone__art">
