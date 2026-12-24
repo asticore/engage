@@ -103,7 +103,7 @@ export const CORE_TABLE_BASES = [
   'media_settings', 'member_settings', 'migrations', 'navigation', 'not_found_log', 'number_counters',
   'organization_invitations', 'organization_members', 'organization_roles', 'organization_team_members',
   'organization_teams', 'organizations', 'org_delegations', 'org_transfers', 'outbound_clicks', 'page_templates', 'pages', 'pagespeed_queue', 'pagespeed_results', 'passkeys',
-  'password_groups', 'payment_settings', 'preferences', 'privacy_requests', 'product_templates', 'rate_limits', 'reusable_sections', 'rewards_events', 'rewards_totals', 'roles',
+  'password_groups', 'payment_settings', 'preferences', 'privacy_requests', 'product_templates', 'rate_limits', 'reusable_sections', 'roles',
   'scheduled_publishes', 'security_settings', 'seo_settings', 'seo_crawl_runs', 'seo_crawl_pages', 'seo_crawl_config', 'seo_snippet_targets', 'shipping_settings', 'shop_extra_settings', 'shop_settings',
   'site_details', 'site_pages', 'site_settings', 'site_setup', 'site_templates', 'social_accounts', 'speed_settings', 'task_activity', 'task_boards', 'task_cards', 'task_columns', 'task_comments',
   'template_libraries', 'theme_styles', 'tracking_connections', 'trusted_devices', 'two_factor_email_codes',

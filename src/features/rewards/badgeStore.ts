@@ -15,7 +15,7 @@ import { after } from '@/features/webhooks/after'
 import { BADGE_IDS, badgeAction, measureBadges, newlyEarned, visibleBadges, type Badge, type Earned, type Measures, type SiteFacts, type WorkCounts } from './badges'
 import { siteToday } from './breaks'
 import { rewardsOn } from './gate'
-import { recordReward, type RewardsD1 } from './store'
+import { recordReward, REWARD_EVENTS, type RewardsD1 } from './store'
 import { loadStreak } from './streakStore'
 
 const FACTS_KEY = 'rewards_facts'
@@ -37,7 +37,7 @@ async function fromEvents(db: D1Database, userId: number): Promise<Saved> {
     .prepare(
       `SELECT CASE WHEN action IN ('page.publish', 'page.update') THEN 'pages' WHEN action IN ('post.publish', 'post.update') THEN 'posts' WHEN action = 'automation.on' THEN 'automations' ELSE action END AS name,
               COUNT(DISTINCT item_id) AS n, MIN(day) AS day
-       FROM eg_rewards_events
+       FROM ${REWARD_EVENTS}
        WHERE user_id = ?1 AND (action IN ('page.publish', 'page.update', 'post.publish', 'post.update', 'automation.on') OR action LIKE 'badge.%')
        GROUP BY name`,
     )

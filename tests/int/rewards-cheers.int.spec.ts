@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { markSeen, setCheers, waitingCheers } from '@/features/rewards/cheers'
 import { cheerCount, newestPerAction, scoreAwards, streakAwards } from '@/features/rewards/milestones'
 import { recordReward, type RewardsD1 } from '@/features/rewards/store'
-import { up } from '@/migrations/20270418_100000_rewards_events'
+
+import { rewardsTables } from '../helpers/rewardsTables'
 
 const NOW = new Date('2026-12-24T12:00:00Z')
 
@@ -38,8 +39,7 @@ describe('waiting celebrations', () => {
 
   beforeEach(async () => {
     const raw = new DatabaseSync(':memory:')
-    const text = (query: unknown): string => (query as { queryChunks: { value: string[] }[] }).queryChunks.map((c) => c.value.join('')).join('')
-    await up({ db: { run: async (q: unknown) => raw.exec(text(q)) } } as never)
+    await rewardsTables(raw)
     db = {
       exec: async (query: string) => raw.exec(query),
       prepare: (query: string) => ({

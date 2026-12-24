@@ -2,6 +2,8 @@ import type { CollectionConfig } from '@/engine'
 
 import { isAdmin } from '@/access/ecommerceAccess'
 
+import { REWARD_PREFIX } from './auditConstants'
+
 /**
  * The read-only view over `eg_audit_log`.
  *
@@ -28,7 +30,8 @@ export const AuditLog: CollectionConfig = {
       'A record of sign-ins and changes. Entries cannot be edited or removed here - they age out on their own once past the retention period set on the Security screen.',
   },
   access: {
-    read: isAdmin,
+    // Points and badges share the table; they are not log entries.
+    read: (args) => (isAdmin(args) ? { action: { not_like: REWARD_PREFIX } } : false),
     create: () => false,
     update: () => false,
     delete: () => false,

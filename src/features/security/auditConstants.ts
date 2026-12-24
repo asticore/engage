@@ -3,6 +3,12 @@ import type { AuditAction } from './auditLog'
 /** Pure audit constants, kept apart from the writer so client screens can use them without pulling in server code. */
 export const AUDIT_TABLE = 'eg_audit_log'
 
+/** Points and badges are kept in the same table, as `reward.<action>` rows (features/rewards/store.ts). */
+export const REWARD_PREFIX = 'reward.'
+
+/** Leaves reward rows out: they are not log entries to read, and retention or a clear must not take anyone's points. */
+export const NOT_REWARD_SQL = `action NOT LIKE '${REWARD_PREFIX}%'`
+
 /**
  * Entries the activity log's clear never removes: consent decisions are the
  * proof a visitor agreed (kept for the cookie consent screen and its own
