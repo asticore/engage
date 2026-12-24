@@ -4349,6 +4349,8 @@ const zhHans: UiDictionary = {
   'home.teamYou': '{name}（你）',
   'home.teamEmpty': '本周还没有发布或改进任何内容。',
   'home.teamLeave': '要退出列表，请在我的偏好设置中关闭积分。',
+  'home.recap': '上周',
+  'home.recapLine': '你获得了 {points} 积分。新徽章：{badges}。',
   'label.field.metaPixel.enabled': '向 Meta 发送事件',
   'label.field.metaPixel.consentCategory': '同意类别',
   'label.field.metaPixel.pixelId': 'Meta 像素 ID',

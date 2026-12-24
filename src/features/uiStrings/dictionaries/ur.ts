@@ -838,6 +838,8 @@ const ur: UiDictionary = {
   'home.teamYou': '{name} (آپ)',
   'home.teamEmpty': 'اس ہفتے ابھی تک کچھ بھی شائع یا بہتر نہیں کیا گیا۔',
   'home.teamLeave': 'فہرست سے نکلنے کے لیے، میری ترجیحات میں پوائنٹس بند کریں۔',
+  'home.recap': 'پچھلا ہفتہ',
+  'home.recapLine': 'آپ نے {points} پوائنٹس کمائے۔ نئے بیجز: {badges}۔',
   'chart.trendOrders': 'آرڈرز',
   'chart.trendSubmissions': 'فارم جمع کرانے',
   'chart.trendTip': '{day}: {count}',

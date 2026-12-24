@@ -838,6 +838,8 @@ const pl: UiDictionary = {
   'home.teamYou': '{name} (ty)',
   'home.teamEmpty': 'Na razie w tym tygodniu nic nie zostało opublikowane ani ulepszone.',
   'home.teamLeave': 'Aby opuścić listę, wyłącz punkty w sekcji Moje preferencje.',
+  'home.recap': 'W zeszłym tygodniu',
+  'home.recapLine': 'Zdobyłeś {points} punktów. Nowe odznaki: {badges}.',
   'chart.trendOrders': 'Zamówienia',
   'chart.trendSubmissions': 'Wysłane formularze',
   'chart.trendTip': '{day}: {count}',

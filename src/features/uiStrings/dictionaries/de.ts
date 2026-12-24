@@ -4351,6 +4351,8 @@ const de: UiDictionary = {
   'home.teamYou': '{name} (Sie)',
   'home.teamEmpty': 'In dieser Woche wurde noch nichts veröffentlicht oder verbessert.',
   'home.teamLeave': 'Um die Liste zu verlassen, deaktivieren Sie Punkte unter Meine Einstellungen.',
+  'home.recap': 'Letzte Woche',
+  'home.recapLine': 'Du hast {points} Punkte verdient. Neue Abzeichen: {badges}.',
   'label.field.metaPixel.enabled': 'Ereignisse an Meta senden',
   'label.field.metaPixel.consentCategory': 'Einwilligungskategorie',
   'label.field.metaPixel.pixelId': 'Meta-Pixel-ID',

@@ -838,6 +838,8 @@ const ro: UiDictionary = {
   'home.teamYou': '{name} (tu)',
   'home.teamEmpty': 'Nimic nu a fost publicat sau îmbunătățit încă în această săptămână.',
   'home.teamLeave': 'Pentru a ieși din listă, dezactivează punctele din Preferințele mele.',
+  'home.recap': 'Săptămâna trecută',
+  'home.recapLine': 'Ai câștigat {points} puncte. Insigne noi: {badges}.',
   'chart.trendOrders': 'Comenzi',
   'chart.trendSubmissions': 'Trimiteri de formulare',
   'chart.trendTip': '{day}: {count}',
