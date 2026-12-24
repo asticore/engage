@@ -6021,6 +6021,12 @@ const ms: UiDictionary = {
   "rewards.holidayAdd": "Tambah cuti",
   "rewards.holidayRemove": "Alih keluar cuti: {from} hingga {to}",
   "rewards.holidayError": "Pilih hari pertama dari hari ini dan hari terakhir paling lewat 60 hari selepas itu.",
+  "rewards.cheer.page": "Halaman anda sudah aktif",
+  "rewards.cheer.sale": "Pesanan pertama anda telah masuk",
+  "rewards.cheer.streak": "{count} minggu berturut-turut",
+  "rewards.cheer.stage": "Tahap {count} selesai",
+  "rewards.cheer.score": "Skor tapak melepasi {count}",
+  "rewards.prefsCelebrate": "Raikan pencapaian saya",
 }
 
 export default ms

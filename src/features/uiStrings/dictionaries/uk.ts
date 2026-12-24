@@ -6021,6 +6021,12 @@ const uk: UiDictionary = {
   "rewards.holidayAdd": "Додати відпустку",
   "rewards.holidayRemove": "Видалити відпустку: з {from} по {to}",
   "rewards.holidayError": "Оберіть перший день від сьогодні і останній день не пізніше ніж через 60 днів.",
+  "rewards.cheer.page": "Вашу сторінку опубліковано",
+  "rewards.cheer.sale": "Ваше перше замовлення надійшло",
+  "rewards.cheer.streak": "Тижнева серія: {count}",
+  "rewards.cheer.stage": "Етап {count} пройдено",
+  "rewards.cheer.score": "Оцінка сайту перевищила {count}",
+  "rewards.prefsCelebrate": "Святкувати мої досягнення",
 }
 
 export default uk

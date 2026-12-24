@@ -6021,6 +6021,12 @@ const fa: UiDictionary = {
   "rewards.holidayAdd": "افزودن تعطیلی",
   "rewards.holidayRemove": "حذف تعطیلی: از {from} تا {to}",
   "rewards.holidayError": "روز اول را از امروز به بعد و روز آخر را حداکثر ۶۰ روز بعد انتخاب کنید.",
+  "rewards.cheer.page": "صفحه شما فعال شد",
+  "rewards.cheer.sale": "اولین سفارش شما رسید",
+  "rewards.cheer.streak": "{count} هفته پشت‌سرهم",
+  "rewards.cheer.stage": "مرحلهٔ {count} تمام شد",
+  "rewards.cheer.score": "امتیاز سایت از {count} گذشت",
+  "rewards.prefsCelebrate": "جشن گرفتن دستاوردهایم",
 }
 
 export default fa

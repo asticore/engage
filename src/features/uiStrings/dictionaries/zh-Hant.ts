@@ -6021,6 +6021,12 @@ const zhHant: UiDictionary = {
   "rewards.holidayAdd": "新增假期",
   "rewards.holidayRemove": "刪除假期：{from} 至 {to}",
   "rewards.holidayError": "請選擇從今天起的第一天，以及不超過 60 天後的最後一天。",
+  "rewards.cheer.page": "你的頁面已上線",
+  "rewards.cheer.sale": "你的第一筆訂單來了",
+  "rewards.cheer.streak": "連續{count}週",
+  "rewards.cheer.stage": "第{count}階段已完成",
+  "rewards.cheer.score": "網站評分超過{count}",
+  "rewards.prefsCelebrate": "慶祝我的里程碑",
 }
 
 export default zhHant

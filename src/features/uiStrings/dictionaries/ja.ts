@@ -6131,6 +6131,12 @@ const ja: UiDictionary = {
   "rewards.holidayAdd": "休暇を追加",
   "rewards.holidayRemove": "休暇を削除: {from} から {to}",
   "rewards.holidayError": "開始日は今日以降、終了日は開始日から60日以内で選んでください。",
+  "rewards.cheer.page": "ページが公開されました",
+  "rewards.cheer.sale": "初めての注文が入りました",
+  "rewards.cheer.streak": "{count}週間連続",
+  "rewards.cheer.stage": "ステージ{count}達成",
+  "rewards.cheer.score": "サイトスコアが{count}を超えました",
+  "rewards.prefsCelebrate": "マイルストーンをお祝いする",
 }
 
 export default ja

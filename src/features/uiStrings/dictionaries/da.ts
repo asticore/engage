@@ -6021,6 +6021,12 @@ const da: UiDictionary = {
   "rewards.holidayAdd": "Tilføj ferie",
   "rewards.holidayRemove": "Fjern ferie: {from} til {to}",
   "rewards.holidayError": "Vælg en første dag fra i dag og en sidste dag højst 60 dage senere.",
+  "rewards.cheer.page": "Din side er live",
+  "rewards.cheer.sale": "Din første ordre er kommet",
+  "rewards.cheer.streak": "{count} uger i træk",
+  "rewards.cheer.stage": "Trin {count} er gennemført",
+  "rewards.cheer.score": "Webstedets score har passeret {count}",
+  "rewards.prefsCelebrate": "Fejr mine milepæle",
 }
 
 export default da

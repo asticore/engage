@@ -6021,6 +6021,12 @@ const pl: UiDictionary = {
   "rewards.holidayAdd": "Dodaj urlop",
   "rewards.holidayRemove": "Usuń urlop: od {from} do {to}",
   "rewards.holidayError": "Wybierz pierwszy dzień od dziś i ostatni dzień najpóźniej 60 dni później.",
+  "rewards.cheer.page": "Twoja strona jest już online",
+  "rewards.cheer.sale": "Twoje pierwsze zamówienie wpłynęło",
+  "rewards.cheer.streak": "Seria tygodniowa: {count}",
+  "rewards.cheer.stage": "Etap {count} ukończony",
+  "rewards.cheer.score": "Wynik strony przekroczył {count}",
+  "rewards.prefsCelebrate": "Świętuj moje kamienie milowe",
 }
 
 export default pl

@@ -6021,6 +6021,12 @@ const el: UiDictionary = {
   "rewards.holidayAdd": "Προσθήκη διακοπών",
   "rewards.holidayRemove": "Αφαίρεση διακοπών: από {from} έως {to}",
   "rewards.holidayError": "Επιλέξτε πρώτη ημέρα από σήμερα και τελευταία ημέρα το αργότερο 60 ημέρες μετά.",
+  "rewards.cheer.page": "Η σελίδα σου είναι online",
+  "rewards.cheer.sale": "Η πρώτη σου παραγγελία έφτασε",
+  "rewards.cheer.streak": "{count} συνεχόμενες εβδομάδες",
+  "rewards.cheer.stage": "Το στάδιο {count} ολοκληρώθηκε",
+  "rewards.cheer.score": "Η βαθμολογία του ιστότοπου ξεπέρασε το {count}",
+  "rewards.prefsCelebrate": "Γιόρτασε τα ορόσημά μου",
 }
 
 export default el

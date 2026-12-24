@@ -4745,11 +4745,27 @@ Home lists who published or improved the most since Monday. Off until the owner 
 
 **Where to find it:** Settings > System > Rewards; Home, below Tasks
 
+<a id="adm-069"></a>
+#### ADM-069 · Milestone celebrations (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63w)_
+
+A small card in the corner with a burst of the accent colours for: a page first published, the site's first paid order, a site path stage finished, a weekly streak of 4, 12, 26 or 52 weeks, and a site score of 80 or 90.
+- Never a dialog, takes no focus, closes after 6 seconds (waits while the pointer or focus is on it) or with the close button. Only transform and opacity move; with reduced motion the card shows still, with no burst.
+- Milestones that happen while the person is away (first order, stage, score, streak) show on their next admin page, within 14 days. "Your page is live" shows only at the time.
+- My preferences > Points and streak > "Celebrate my milestones" turns them off. The game layer switch and roles also apply.
+- Milestones are 0 point rows in the rewards events table (`streak.reach`, `stage.finish`, `score.reach`), so each shows once. The streak rows are written by `award.ts`. Stage and score rows are written when 63t and 63u call `award`.
+- Code: `src/features/rewards/{milestones,cheers}.ts`, `ui/MilestoneHost.tsx`, `ui/MilestoneToast.tsx` (the mascot replaces the star there when 63ar lands), `POST /api/admin-rewards`.
+- Security: the new writes need a signed-in person and only touch their own record; the browser sends only an event id. Privacy erasure deletes both new keys. PageSpeed skipped: admin only.
+
+**Where to find it:** any admin page at the moment of a milestone; My preferences > Points and streak
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
 - [ADM-068](#adm-068) Weekly team board (63y)
+- [ADM-069](#adm-069) Milestone celebrations (63w)
 - [ADM-066](#adm-066) Points for real actions (63ap)
 - [ADM-068](#adm-068) Rounder, warmer admin cards (63ag)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)

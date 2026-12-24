@@ -6021,6 +6021,12 @@ const bn: UiDictionary = {
   "rewards.holidayAdd": "ছুটি যোগ করুন",
   "rewards.holidayRemove": "ছুটি সরান: {from} থেকে {to}",
   "rewards.holidayError": "আজ বা তারপর থেকে একটি প্রথম দিন এবং সর্বোচ্চ 60 দিন পরের একটি শেষ দিন বেছে নিন।",
+  "rewards.cheer.page": "আপনার পেজ চালু হয়েছে",
+  "rewards.cheer.sale": "আপনার প্রথম অর্ডার এসেছে",
+  "rewards.cheer.streak": "{count} সপ্তাহ ধরে টানা",
+  "rewards.cheer.stage": "পর্যায় {count} সম্পন্ন",
+  "rewards.cheer.score": "সাইটের স্কোর {count} ছাড়িয়েছে",
+  "rewards.prefsCelebrate": "আমার মাইলফলক উদযাপন করুন",
 }
 
 export default bn

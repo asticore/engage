@@ -6021,6 +6021,12 @@ const ro: UiDictionary = {
   "rewards.holidayAdd": "Adaugă vacanță",
   "rewards.holidayRemove": "Șterge vacanța: de la {from} până la {to}",
   "rewards.holidayError": "Alege o primă zi de la azi încolo și o ultimă zi de cel mult 60 de zile mai târziu.",
+  "rewards.cheer.page": "Pagina ta este live",
+  "rewards.cheer.sale": "Prima ta comandă a sosit",
+  "rewards.cheer.streak": "{count} săptămâni la rând",
+  "rewards.cheer.stage": "Etapa {count} finalizată",
+  "rewards.cheer.score": "Scorul site-ului a trecut de {count}",
+  "rewards.prefsCelebrate": "Sărbătorește reperele mele",
 }
 
 export default ro

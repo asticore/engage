@@ -6131,6 +6131,12 @@ const ru: UiDictionary = {
   "rewards.holidayAdd": "Добавить отпуск",
   "rewards.holidayRemove": "Удалить отпуск: с {from} по {to}",
   "rewards.holidayError": "Выберите первый день не раньше сегодняшнего и последний день не позже чем через 60 дней.",
+  "rewards.cheer.page": "Ваша страница опубликована",
+  "rewards.cheer.sale": "Ваш первый заказ поступил",
+  "rewards.cheer.streak": "Серия недель: {count}",
+  "rewards.cheer.stage": "Этап {count} пройден",
+  "rewards.cheer.score": "Оценка сайта превысила {count}",
+  "rewards.prefsCelebrate": "Праздновать мои достижения",
 }
 
 export default ru

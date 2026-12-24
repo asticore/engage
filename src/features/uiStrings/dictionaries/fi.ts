@@ -6021,6 +6021,12 @@ const fi: UiDictionary = {
   "rewards.holidayAdd": "Lisää loma",
   "rewards.holidayRemove": "Poista loma: {from} ja {to} välillä",
   "rewards.holidayError": "Valitse ensimmäinen päivä tästä päivästä alkaen ja viimeinen päivä enintään 60 päivää myöhemmin.",
+  "rewards.cheer.page": "Sivusi on julkaistu",
+  "rewards.cheer.sale": "Ensimmäinen tilauksesi on tullut",
+  "rewards.cheer.streak": "{count} viikkoa putkeen",
+  "rewards.cheer.stage": "Vaihe {count} valmis",
+  "rewards.cheer.score": "Sivuston pistemäärä ylitti {count}",
+  "rewards.prefsCelebrate": "Juhli virstanpylväitäni",
 }
 
 export default fi

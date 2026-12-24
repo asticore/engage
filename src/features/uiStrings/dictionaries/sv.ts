@@ -6021,6 +6021,12 @@ const sv: UiDictionary = {
   "rewards.holidayAdd": "Lägg till semester",
   "rewards.holidayRemove": "Ta bort semester: {from} till {to}",
   "rewards.holidayError": "Välj en första dag från och med idag och en sista dag som högst är 60 dagar senare.",
+  "rewards.cheer.page": "Din sida är live",
+  "rewards.cheer.sale": "Din första order har kommit in",
+  "rewards.cheer.streak": "{count} veckor i rad",
+  "rewards.cheer.stage": "Steg {count} klart",
+  "rewards.cheer.score": "Webbplatsens poäng har passerat {count}",
+  "rewards.prefsCelebrate": "Fira mina milstolpar",
 }
 
 export default sv

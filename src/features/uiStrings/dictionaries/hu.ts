@@ -6021,6 +6021,12 @@ const hu: UiDictionary = {
   "rewards.holidayAdd": "Szabadság hozzáadása",
   "rewards.holidayRemove": "Szabadság eltávolítása: {from} és {to} között",
   "rewards.holidayError": "Válasszon első napot a mai naptól, és utolsó napot legfeljebb 60 nappal később.",
+  "rewards.cheer.page": "Az oldalad elérhető",
+  "rewards.cheer.sale": "Megjött az első rendelésed",
+  "rewards.cheer.streak": "{count} hét egymás után",
+  "rewards.cheer.stage": "{count}. szakasz befejezve",
+  "rewards.cheer.score": "Az oldal pontszáma átlépte a {count}-t",
+  "rewards.prefsCelebrate": "Mérföldköveim ünneplése",
 }
 
 export default hu

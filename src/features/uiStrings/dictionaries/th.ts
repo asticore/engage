@@ -6021,6 +6021,12 @@ const th: UiDictionary = {
   "rewards.holidayAdd": "เพิ่มวันหยุด",
   "rewards.holidayRemove": "ลบวันหยุด: {from} ถึง {to}",
   "rewards.holidayError": "เลือกวันแรกตั้งแต่วันนี้เป็นต้นไป และวันสุดท้ายที่ไม่เกิน 60 วันหลังจากนั้น",
+  "rewards.cheer.page": "หน้าของคุณเผยแพร่แล้ว",
+  "rewards.cheer.sale": "ออเดอร์แรกของคุณเข้ามาแล้ว",
+  "rewards.cheer.streak": "ต่อเนื่อง {count} สัปดาห์",
+  "rewards.cheer.stage": "ขั้นที่ {count} สำเร็จแล้ว",
+  "rewards.cheer.score": "คะแนนเว็บไซต์ผ่าน {count} แล้ว",
+  "rewards.prefsCelebrate": "ฉลองทุกความสำเร็จของฉัน",
 }
 
 export default th
