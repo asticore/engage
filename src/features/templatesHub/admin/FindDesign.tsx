@@ -8,7 +8,6 @@ type Taste = { notes: string[]; liked: Array<{ key: string; title: string; kind:
 type Suggestion = { key: string; library: string; slug: string; title: string; theme: string; previewUrl: string; reason: string }
 type Info = { taste: Taste; providers: Record<string, boolean>; kinds: string[] }
 
-const panel = 'rounded-[6px] border border-[var(--theme-elevation-150,#cac7d1)] p-[12px]'
 const KIND_LABELS: Record<string, string> = {
   header: 'Header',
   footer: 'Footer',
@@ -113,7 +112,7 @@ export const FindDesign: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const field = (label: string, node: React.ReactNode) => <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>{label}{node}</label>
 
   return (
-    <section aria-label="Find a design" className={panel} style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 680 }}>
+    <section aria-label="Find a design" className="eg-hub-panel" style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 680 }}>
       <strong>Find a design</strong>
       <p style={{ margin: 0, fontSize: 13 }}>
         Tell the assistant what you need and what you like. It picks the closest ready-made examples from your template libraries. A pick becomes a switched-off draft in the visual builder, using your theme, ready to change.
@@ -143,7 +142,7 @@ export const FindDesign: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       {results.length > 0 ? (
         <ul aria-label="Suggested designs" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
           {results.map((item) => (
-            <li key={item.key} className={panel} style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <li key={item.key} className="eg-hub-panel" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               {/* The preview is served by our own library route, never straight from GitHub. */}
               <img src={item.previewUrl} alt="" width={160} style={{ maxWidth: '100%', height: 'auto', alignSelf: 'flex-start' }} />
               <div style={{ flex: 1, minWidth: 180, display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
