@@ -4620,10 +4620,15 @@ Matt (24 Dec): finish the Task 61 leftovers, and keep the customer portal custom
 
 Settings > System > AI writing has an AI skills list: up to 10 named instructions with an on/off box, saved in `eg_engage_meta` key `ai_skills` through `/api/admin-ai-skills` (admin only, rate limited). They join every prompt that already carries the writing rules (`src/features/ai/writing/skills.ts`), 6000 characters at most. PageSpeed check skipped: admin only.
 
-<a id="adm-060"></a>
-#### ADM-060 · Bold admin colour system (24 Dec 2026)
+<a id="adm-062"></a>
+#### ADM-062 · Bold admin colour system (24 Dec 2026)
 
 Task 63ac. `src/app/(engage)/palette.css` holds Sky, Leaf, Sun, Flame, Berry, Coral and Navy, each with a base, a darker bottom-edge shade, a strong fill for white text, a text colour for the base, a coloured text shade, a page tint and a chip background. `data-area` on the admin shell (from `src/admin/adminArea.ts`) tints the page behind each area; the sidebar stays neutral. Dark surfaces moved to a `#131f24` ramp. Coral is for errors only; a streak at risk uses Flame (63ab). `tests/int/admin-palette.int.spec.ts` checks every pair in both themes. PageSpeed check skipped: admin only.
+
+<a id="adm-061"></a>
+#### ADM-061 · Admin colour roles (24 Dec 2026)
+
+Task 63ad. `--ac-gold` is now `--ac-accent` everywhere (PR 1052). `src/app/(engage)/tokens.css` names what each colour is for: primary (the brand accent), reward (Sun), success (Leaf) and one set per area (Create Sky, Shop Leaf, People Coral, Grow Sun, Automate Berry), each with a fill, text on the fill, a darker shade, a tint and a text colour. All point at `palette.css`. Chart series are `--ac-chart-1` to `--ac-chart-4` (Sky, Flame, Berry, Leaf); Coral is left out because it cannot be told from Leaf with red-green colour blindness and means an error. Tab underlines and single-series charts take the colour of the area the page is in. In Forced Colors only the selected tab shows an underline, and chart bars stay visible. `tests/int/admin-role-tokens.int.spec.ts` checks every pair in both themes. PageSpeed check skipped: admin only.
 
 <a id="bld-103"></a>
 #### BLD-103 · Task 62 leftovers: translated builder and menus, removed people locked out, clearer sidebar (built 24 Dec 2026)
@@ -4667,11 +4672,12 @@ Storage for points and streaks. Nothing writes to it yet; the points (63ap) and 
 
 ### 24 Dec 2026
 
+- [ADM-061](#adm-061) Admin colour roles (63ad)
 - [ADM-060](#adm-060) Rewards event table
 - [ADM-059](#adm-059) 63ab Guard rails for the admin game layer
 - [BLD-103](#bld-103) Task 62 leftovers: translated builder and menus, removed people locked out, clearer sidebar
 - [BLD-102](#bld-102) Live check page fixes
-- [ADM-060](#adm-060) Bold admin colour system (63ac)
+- [ADM-062](#adm-062) Bold admin colour system (63ac)
 - [ADM-058](#adm-058) AI skills
 - [COM-064](#com-064) Coupon limits and verified buyers fixed, failing int specs back in CI
 - [ADM-057](#adm-057) Task 61 leftovers: embedded lists, one Google connect card and a separate customer portal look
