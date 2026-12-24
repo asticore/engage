@@ -4704,9 +4704,11 @@ Rules for streaks, points, badges and celebrations, written before any of them i
 _Date: 24 Dec 2026 · Original group: Task 63 (63ay)_
 
 Storage for points and streaks. Nothing writes to it yet; the points (63ap) and streak (63s) items do.
-- `eg_rewards_events` holds one row per user, action, item and day. The unique key means the same action on the same item counts once a day. A "first" award (`once`) is stored a single time per user, and an optional daily cap limits one action. All three are decided inside one INSERT, so two requests at once cannot both earn.
-- `eg_rewards_totals` caches the points total per user and is worked out again from the events after each award.
-- Both are core tables, created on every install, and a privacy erasure deletes both.
+- No tables of its own (Matt, 24 Dec: use existing tables). An award is a row in the audit log `eg_audit_log`, action `reward.<action>`, with `reward_day` and `reward_points` filled in. A partial unique index means the same action on the same item counts once a day. A "first" award (`once`) is stored a single time per user, and an optional daily cap limits one action. All three are decided inside one INSERT, so two requests at once cannot both earn.
+- `eg_users.reward_points` caches the points total and is worked out again from the awards after each one.
+- The audit log's retention, scheduled cleanup and "Clear" never remove award rows, and the log screens do not list them. A privacy erasure deletes them.
+- Migration `20270419_100000_rewards_in_existing_tables` adds the columns on every site, moves the awards of a site that already had `eg_rewards_events` and `eg_rewards_totals`, and drops both.
+- Other SQL that reads awards uses `REWARD_EVENTS` from the store, which gives them as `id, user_id, action, item_id, points, day`.
 - Code: `src/features/rewards/store.ts` (`recordReward`, `totalPoints`, `pointsBetween`, `activeDays`). The day comes from the caller, in the site's time zone.
 - The shared gate `rewardsOn(user)` in `src/features/rewards/gate.ts` answers "is the game layer on for this person?": site switch, then role, then their own choice (`setOwnRewards`; the switch in My preferences comes with 63ax). On for Admin and Editor by default, off for Viewer and custom roles, never for customers, and off when the setting cannot be read. The switch and roles are saved in `eg_engage_meta` key `rewards_settings` through `/api/admin-rewards-settings`.
 - Security: the only endpoint is admin only and its POST is rate limited; no dependency changes; every value is a bound parameter. PageSpeed skipped: admin only.

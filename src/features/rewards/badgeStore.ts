@@ -17,7 +17,7 @@ import { siteToday } from './breaks'
 import { rewardsOn } from './gate'
 import { levelOf, type Level } from './levels'
 import { weekOf } from './streak'
-import { pointsBetween, recordReward, totalPoints, type RewardsD1 } from './store'
+import { pointsBetween, recordReward, REWARD_EVENTS, totalPoints, type RewardsD1 } from './store'
 import { loadStreak } from './streakStore'
 
 const FACTS_KEY = 'rewards_facts'
@@ -39,7 +39,7 @@ async function fromEvents(db: D1Database, userId: number): Promise<Saved> {
     .prepare(
       `SELECT CASE WHEN action IN ('page.publish', 'page.update') THEN 'pages' WHEN action IN ('post.publish', 'post.update') THEN 'posts' WHEN action = 'automation.on' THEN 'automations' ELSE action END AS name,
               COUNT(DISTINCT item_id) AS n, MIN(day) AS day
-       FROM eg_rewards_events
+       FROM ${REWARD_EVENTS}
        WHERE user_id = ?1 AND (action IN ('page.publish', 'page.update', 'post.publish', 'post.update', 'automation.on') OR action LIKE 'badge.%')
        GROUP BY name`,
     )

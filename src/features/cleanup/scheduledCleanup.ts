@@ -12,6 +12,7 @@ import type { CleanupDb } from './db'
 import { isBookkeepingTable } from './protectedTables'
 import { CLEANUP_BATCH, cleanupPolicyFrom, isOlderThan, isSafeIsoStamp, planCleanup, versionTablesFrom, type CleanupStep } from './schedulePlan'
 import { AUDIT_TABLE } from '@/features/security/auditLog'
+import { NOT_REWARD_SQL } from '@/features/security/auditConstants'
 import { SUBMISSIONS_SLUG } from '@/features/forms/slugs'
 import { deleteEntryFiles } from '@/features/forms/maintenance'
 
@@ -107,7 +108,7 @@ async function pruneAudit(db: CleanupDb, cutoff: string, budget: number, errors:
   }
   try {
     const result = await db.run(
-      `DELETE FROM \`${AUDIT_TABLE}\` WHERE id IN (SELECT id FROM \`${AUDIT_TABLE}\` WHERE created_at < '${cutoff}' ORDER BY created_at LIMIT ${budget})`,
+      `DELETE FROM \`${AUDIT_TABLE}\` WHERE id IN (SELECT id FROM \`${AUDIT_TABLE}\` WHERE created_at < '${cutoff}' AND ${NOT_REWARD_SQL} ORDER BY created_at LIMIT ${budget})`,
     )
     return changesOf(result)
   } catch (error) {

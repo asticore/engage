@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ownRewardsChoice, saveRewardsSettings, setOwnRewards } from '@/features/rewards/gate'
 import { recordReward, type RewardsD1 } from '@/features/rewards/store'
 import { addHoliday, loadStreak, readHolidays, removeHoliday } from '@/features/rewards/streakStore'
-import { up } from '@/migrations/20270418_100000_rewards_events'
+
+import { rewardsTables } from '../helpers/rewardsTables'
 
 const db = vi.hoisted(() => ({ current: null as unknown }))
 vi.mock('@/cms/db/connect', () => ({ resolveD1Binding: async () => db.current }))
@@ -21,8 +22,7 @@ describe('streak store', () => {
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     raw = new DatabaseSync(':memory:')
-    const text = (query: unknown): string => (query as { queryChunks: { value: string[] }[] }).queryChunks.map((c) => c.value.join('')).join('')
-    await up({ db: { run: async (q: unknown) => raw.exec(text(q)) } } as never)
+    await rewardsTables(raw)
     db.current = {
       exec: async (query: string) => raw.exec(query),
       prepare: (query: string) => ({

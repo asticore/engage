@@ -10,11 +10,12 @@ import { measureBadges, nextBadge, visibleBadges, type Badge } from '@/features/
 import { loadBadges, noteSiteFacts } from '@/features/rewards/badgeStore'
 import { levelOf } from '@/features/rewards/levels'
 import { saveRewardsSettings } from '@/features/rewards/gate'
-import { eventsAfter, recordReward, totalPoints, type RewardsD1 } from '@/features/rewards/store'
+import { eventsAfter, recordReward, REWARD_EVENTS, totalPoints, type RewardsD1 } from '@/features/rewards/store'
 import { loadStreak } from '@/features/rewards/streakStore'
 import { BadgeSection } from '@/features/rewards/ui/BadgeSection'
 import { UI_STRING_SOURCE, type UiStringKey } from '@/features/uiStrings/keys'
-import { up } from '@/migrations/20270418_100000_rewards_events'
+
+import { rewardsTables } from '../helpers/rewardsTables'
 
 const state = vi.hoisted(() => ({ db: null as unknown, work: [] as Promise<unknown>[] }))
 vi.mock('@/cms/db/connect', () => ({ resolveD1Binding: async () => state.db }))
@@ -51,7 +52,7 @@ describe('badge rules', () => {
 describe('badge store', () => {
   let raw: DatabaseSync
   let queries: string[]
-  const actions = () => raw.prepare("SELECT user_id, action FROM eg_rewards_events WHERE action LIKE 'badge.%' ORDER BY id").all().map((r) => `${String(r.user_id)} ${String(r.action)}`)
+  const actions = () => raw.prepare(`SELECT user_id, action FROM ${REWARD_EVENTS} WHERE action LIKE 'badge.%' ORDER BY id`).all().map((r) => `${String(r.user_id)} ${String(r.action)}`)
   const settled = async () => {
     await Promise.all(state.work.splice(0))
   }
@@ -60,8 +61,7 @@ describe('badge store', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-24T10:00:00Z') })
     raw = new DatabaseSync(':memory:')
     queries = []
-    const text = (query: unknown): string => (query as { queryChunks: { value: string[] }[] }).queryChunks.map((c) => c.value.join('')).join('')
-    await up({ db: { run: async (q: unknown) => raw.exec(text(q)) } } as never)
+    await rewardsTables(raw)
     raw.exec('CREATE TABLE eg_orders (id INTEGER PRIMARY KEY, paid_at TEXT)')
     const bound = (query: string, args: never[]) => ({
       all: async () => (queries.push(query), { results: raw.prepare(query).all(...args) }),

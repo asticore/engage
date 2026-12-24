@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { saveRewardsSettings, setOwnRewards } from '@/features/rewards/gate'
 import { loadTeamBoard, rankBoard } from '@/features/rewards/teamBoard'
-import { up } from '@/migrations/20270418_100000_rewards_events'
+
+import { rewardsTables } from '../helpers/rewardsTables'
 
 const db = vi.hoisted(() => ({ current: null as unknown }))
 vi.mock('@/cms/db/connect', () => ({ resolveD1Binding: async () => db.current }))
@@ -26,7 +27,7 @@ const person = (id: number, name: string | null, email: string, roles: string[],
 /** One event. Each gets its own item, so the once-a-day rule never drops it. */
 const event = (userId: number, action: string, day: string, points = 5): void => {
   counter += 1
-  raw.prepare('INSERT INTO eg_rewards_events (user_id, action, item_id, points, day, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(userId, action, `${action}:${counter}`, points, day, `${day}T09:00:00Z`)
+  raw.prepare("INSERT INTO eg_audit_log (actor_id, action, document_id, reward_points, reward_day, created_at, updated_at) VALUES (?1, 'reward.' || ?2, ?3, ?4, ?5, ?6, ?6)").run(userId, action, `${action}:${counter}`, points, day, `${day}T09:00:00Z`)
 }
 
 const board = (viewer: { id: number; roles: string[]; customRole?: unknown; customRoleSlug?: string }) => loadTeamBoard(viewer as never)
@@ -38,9 +39,7 @@ describe('team board', () => {
     vi.setSystemTime(new Date(NOW))
     counter = 0
     raw = new DatabaseSync(':memory:')
-    const text = (query: unknown): string => (query as { queryChunks: { value: string[] }[] }).queryChunks.map((c) => c.value.join('')).join('')
-    await up({ db: { run: async (q: unknown) => raw.exec(text(q)) } } as never)
-    raw.exec('CREATE TABLE eg_users (id INTEGER PRIMARY KEY, email TEXT, display_name TEXT, custom_role_id INTEGER)')
+    await rewardsTables(raw, [])
     raw.exec('CREATE TABLE eg_users_roles (parent_id INTEGER NOT NULL, value TEXT NOT NULL)')
     raw.exec('CREATE TABLE eg_roles (id INTEGER PRIMARY KEY, slug TEXT NOT NULL)')
     raw.exec('CREATE TABLE eg_engage_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
