@@ -8,8 +8,9 @@ import { GOAL_KEYS, parseGoalWeek, pickGoals, updateGoals, type GoalWeek } from 
 import { loadGoals } from '@/features/rewards/goalStore'
 import { recordReward, type RewardsD1 } from '@/features/rewards/store'
 import type { ScoreGap, ScorePart, SiteScore } from '@/features/siteScore/model'
-import { up } from '@/migrations/20270418_100000_rewards_events'
 import { up as upAutomations } from '@/migrations/20270417_100000_automations'
+
+import { rewardsTables } from '../helpers/rewardsTables'
 
 const db = vi.hoisted(() => ({ current: null as unknown, score: null as unknown }))
 vi.mock('@/cms/db/connect', () => ({ resolveD1Binding: async () => db.current }))
@@ -81,7 +82,7 @@ describe('goal store', () => {
     const raw = new DatabaseSync(':memory:')
     const text = (query: unknown): string => (query as { queryChunks: { value: string[] }[] }).queryChunks.map((c) => c.value.join('')).join('')
     const migrate = { db: { run: async (q: unknown) => raw.exec(text(q)) } } as never
-    await up(migrate)
+    await rewardsTables(raw)
     await upAutomations(migrate)
     // The homepage task tables are stubbed; only the archive step writes to them directly.
     raw.exec('CREATE TABLE IF NOT EXISTS eg_engage_meta (key text PRIMARY KEY, value text)')

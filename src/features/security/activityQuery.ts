@@ -1,11 +1,11 @@
-import { ACTIVITY_HIDDEN_ACTIONS, AUDIT_TABLE, PROTECTED_AUDIT_ACTIONS } from './auditConstants'
+import { ACTIVITY_HIDDEN_ACTIONS, AUDIT_TABLE, NOT_REWARD_SQL, PROTECTED_AUDIT_ACTIONS } from './auditConstants'
 
 /**
  * The query behind the activity log (/security/activity): everything people do
  * (sign-ins, edits, publishes, setting changes, exports), not only the account
  * security events the older Security audit screen lists. Pure: it builds SQL and
  * bound values, the store runs them. The clear statement lives here too so the
- * rule "consent, privacy and clear records are never removed" is tested in one place.
+ * rule "consent, privacy and clear records and rewards are never removed" is tested in one place.
  */
 
 export const ACTIVITY_PAGE_SIZE = 50
@@ -52,7 +52,7 @@ type Where = { clauses: string[]; binds: unknown[] }
 
 /** The shared WHERE: hidden noise out, then the reader's filters. */
 function activityWhere(filter: ActivityFilter): Where {
-  const clauses: string[] = [`action NOT IN (${ACTIVITY_HIDDEN_ACTIONS.map(() => '?').join(', ')})`]
+  const clauses: string[] = [NOT_REWARD_SQL, `action NOT IN (${ACTIVITY_HIDDEN_ACTIONS.map(() => '?').join(', ')})`]
   const binds: unknown[] = [...ACTIVITY_HIDDEN_ACTIONS]
   if (filter.action) {
     clauses.push('action = ?')
@@ -139,7 +139,7 @@ export function describeScope(scope: ClearScope): string {
 }
 
 function scopeWhere(scope: ClearScope, now: Date): Where {
-  const clauses = [protectedClause]
+  const clauses = [NOT_REWARD_SQL, protectedClause]
   const binds: unknown[] = [...PROTECTED_AUDIT_ACTIONS]
   if (scope.mode === 'older') {
     clauses.push('created_at < ?')

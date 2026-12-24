@@ -18,7 +18,7 @@ import type { SecuritySettings } from './settings'
  */
 
 export { AUDIT_TABLE, PROTECTED_AUDIT_ACTIONS, ACTIVITY_HIDDEN_ACTIONS } from './auditConstants'
-import { ACTIVITY_HIDDEN_ACTIONS, AUDIT_TABLE } from './auditConstants'
+import { ACTIVITY_HIDDEN_ACTIONS, AUDIT_TABLE, NOT_REWARD_SQL } from './auditConstants'
 
 export type AuditAction =
   | 'login.success'
@@ -351,7 +351,7 @@ export async function pruneAuditLog(settings: SecuritySettings): Promise<number>
     if (!db) return 0
 
     const cutoff = new Date(Date.now() - settings.auditLog.retentionDays * 86_400_000).toISOString()
-    await db.prepare(`DELETE FROM \`${AUDIT_TABLE}\` WHERE created_at < ?`).bind(cutoff).run()
+    await db.prepare(`DELETE FROM \`${AUDIT_TABLE}\` WHERE created_at < ? AND ${NOT_REWARD_SQL}`).bind(cutoff).run()
     return 1
   } catch (error) {
     console.error(JSON.stringify({ level: 'warn', msg: 'Audit prune failed', error: String(error) }))

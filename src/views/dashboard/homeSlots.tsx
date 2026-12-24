@@ -12,7 +12,7 @@ import type { Can } from '@/features/rewards/goals'
 import { loadGoals } from '@/features/rewards/goalStore'
 import { loadMondayRecap } from '@/features/rewards/recap'
 import { loadTeamBoard } from '@/features/rewards/teamBoard'
-import { loadBadges } from '@/features/rewards/badgeStore'
+import { loadBadges, loadTrophyStats } from '@/features/rewards/badgeStore'
 import { loadStreak } from '@/features/rewards/streakStore'
 import { BadgeSection } from '@/features/rewards/ui/BadgeSection'
 import type { LockUser } from '@/features/roles/locks'
@@ -50,13 +50,14 @@ export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<H
     loadHomeScore().catch((): null => null),
     loadMondayRecap(person).catch((): null => null),
   ])
+  const trophies = badges ? await loadTrophyStats(person) : null
   return {
     ...(streak ? { streak: <StreakChip initial={streak} /> } : {}),
     ...(goals ? { goals } : {}),
     ...(score ? { score: <SiteScoreChip score={score.score} /> } : {}),
     ...(recap ? { recap: <RecapCard recap={recap} t={t} /> } : {}),
     ...(board ? { team: <TeamBoard rows={board} me={Number((user as { id?: unknown } | null)?.id)} t={t} /> } : {}),
-    ...(badges ? { badges: <BadgeSection badges={badges} ui={ui} /> } : {}),
+    ...(badges ? { badges: <BadgeSection badges={badges} stats={trophies} ui={ui} /> } : {}),
   }
 }
 

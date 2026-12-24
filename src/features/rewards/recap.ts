@@ -6,6 +6,7 @@ import type { LockUser } from '@/features/roles/locks'
 
 import { siteToday } from './breaks'
 import { rewardsOn } from './gate'
+import { REWARD_EVENTS } from './store'
 import { weekOf } from './streak'
 
 export type Recap = { points: number; badges: number }
@@ -18,7 +19,7 @@ export async function loadRecap(user: LockUser): Promise<Recap | null> {
   const row = await db
     .prepare(
       `SELECT COALESCE(SUM(points), 0) AS points, COALESCE(SUM(action LIKE 'badge.%'), 0) AS badges
-       FROM eg_rewards_events WHERE user_id = ?1 AND day BETWEEN ?2 AND ?3`,
+       FROM ${REWARD_EVENTS} WHERE user_id = ?1 AND day BETWEEN ?2 AND ?3`,
     )
     .bind(Number(user.id), addDays(monday, -7), addDays(monday, -1))
     .first<Recap>()

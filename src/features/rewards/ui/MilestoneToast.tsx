@@ -11,7 +11,8 @@ const COLOURS = ['sky', 'leaf', 'sun', 'flame', 'berry', 'coral']
 const BURST: CSSProperties[] = Array.from({ length: 12 }, (_, i) => ({ rotate: `${i * 30}deg`, color: `var(--ac-${COLOURS[i % COLOURS.length]})` }))
 
 /** A small card in the corner. It never takes focus, and waits while the pointer or the focus is on it. */
-export function MilestoneToast({ title, onDone }: { title: string; onDone: () => void }) {
+/** `download` is given for a level-up: the biggest card, which stays longer and offers the picture. */
+export function MilestoneToast({ title, onDone, download }: { title: string; onDone: () => void; download?: () => void }) {
   const t = useAdminT()
   const done = useRef(onDone)
   const [held, setHeld] = useState(false)
@@ -22,13 +23,13 @@ export function MilestoneToast({ title, onDone }: { title: string; onDone: () =>
 
   useEffect(() => {
     if (held) return
-    const timer = window.setTimeout(() => done.current(), SHOW_MS)
+    const timer = window.setTimeout(() => done.current(), download ? SHOW_MS * 2 : SHOW_MS)
     return () => window.clearTimeout(timer)
-  }, [held])
+  }, [download, held])
 
   return (
     <div
-      className="milestone"
+      className={download ? 'milestone milestone--big' : 'milestone'}
       onBlur={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onPointerEnter={() => setHeld(true)}
@@ -43,7 +44,14 @@ export function MilestoneToast({ title, onDone }: { title: string; onDone: () =>
           <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.4 1.3-6.6L2.5 9.4l6.6-.8z" fill="currentColor" />
         </svg>
       </div>
-      <p className="milestone__title">{title}</p>
+      <div className="milestone__body">
+        <p className="milestone__title">{title}</p>
+        {download ? (
+          <button className="milestone__download" onClick={download} type="button">
+            {t('rewards.level.download')}
+          </button>
+        ) : null}
+      </div>
       <button aria-label={t('common.close')} className="milestone__close" onClick={() => done.current()} type="button">
         <svg aria-hidden="true" height="12" viewBox="0 0 16 16" width="12">
           <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeLinecap="round" strokeWidth="2.5" />

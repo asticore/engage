@@ -8,12 +8,14 @@ import type { AdminUiServer } from '@/admin/i18n/serverUi'
 import { giveAwards } from '@/features/rewards/award'
 import { measureBadges, nextBadge, visibleBadges, type Badge } from '@/features/rewards/badges'
 import { loadBadges, noteSiteFacts } from '@/features/rewards/badgeStore'
+import { levelOf } from '@/features/rewards/levels'
 import { saveRewardsSettings } from '@/features/rewards/gate'
-import { eventsAfter, recordReward, totalPoints, type RewardsD1 } from '@/features/rewards/store'
+import { eventsAfter, recordReward, REWARD_EVENTS, totalPoints, type RewardsD1 } from '@/features/rewards/store'
 import { loadStreak } from '@/features/rewards/streakStore'
 import { BadgeSection } from '@/features/rewards/ui/BadgeSection'
 import { UI_STRING_SOURCE, type UiStringKey } from '@/features/uiStrings/keys'
-import { up } from '@/migrations/20270418_100000_rewards_events'
+
+import { rewardsTables } from '../helpers/rewardsTables'
 
 const state = vi.hoisted(() => ({ db: null as unknown, work: [] as Promise<unknown>[] }))
 vi.mock('@/cms/db/connect', () => ({ resolveD1Binding: async () => state.db }))
@@ -50,7 +52,7 @@ describe('badge rules', () => {
 describe('badge store', () => {
   let raw: DatabaseSync
   let queries: string[]
-  const actions = () => raw.prepare("SELECT user_id, action FROM eg_rewards_events WHERE action LIKE 'badge.%' ORDER BY id").all().map((r) => `${String(r.user_id)} ${String(r.action)}`)
+  const actions = () => raw.prepare(`SELECT user_id, action FROM ${REWARD_EVENTS} WHERE action LIKE 'badge.%' ORDER BY id`).all().map((r) => `${String(r.user_id)} ${String(r.action)}`)
   const settled = async () => {
     await Promise.all(state.work.splice(0))
   }
@@ -59,8 +61,7 @@ describe('badge store', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-24T10:00:00Z') })
     raw = new DatabaseSync(':memory:')
     queries = []
-    const text = (query: unknown): string => (query as { queryChunks: { value: string[] }[] }).queryChunks.map((c) => c.value.join('')).join('')
-    await up({ db: { run: async (q: unknown) => raw.exec(text(q)) } } as never)
+    await rewardsTables(raw)
     raw.exec('CREATE TABLE eg_orders (id INTEGER PRIMARY KEY, paid_at TEXT)')
     const bound = (query: string, args: never[]) => ({
       all: async () => (queries.push(query), { results: raw.prepare(query).all(...args) }),
@@ -158,5 +159,14 @@ describe('badge grid', () => {
     expect(html.match(/<li/g)).toHaveLength(8)
     expect(html).toContain('640 of 1,000 visitors')
     expect(html).not.toContain('are green')
+  })
+})
+
+describe('trophy room', () => {
+  it('shows the numbers, the earned badges and what comes next', () => {
+    const ui = { locale: 'en', t: (key: string, v?: Record<string, string>) => (UI_STRING_SOURCE[key as UiStringKey] ?? key).replace(/\{(\w+)\}/g, (_, n: string) => String(v?.[n])) } as unknown as AdminUiServer
+    const badges = measureBadges({ 'first-page': '2026-12-24' }, { counts: { pages: 1, posts: 7, automations: 0 } })
+    const html = renderToStaticMarkup(createElement(BadgeSection, { badges, stats: { weekPoints: 340, longest: 6, total: 700, level: levelOf(700) }, ui }))
+    for (const text of ['Trophy room', 'Launcher', 'Points this week', '340', 'Longest streak (weeks)', 'First page', 'Next up', '10 posts']) expect(html).toContain(text)
   })
 })
