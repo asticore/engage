@@ -2630,3 +2630,49 @@ button {
   color: var(--theme-elevation-500);
 }
 .nav__subhead:first-child { margin-top: 2px; }
+
+/* Rewards shop (My preferences) and the profile frames it sells. */
+.my-prefs__shop {
+  display: grid;
+  gap: calc(var(--base) * 0.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-prefs__shop li {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--base) * 0.5);
+}
+
+.my-prefs__shop button {
+  margin: 0 0 0 auto;
+  min-height: 24px;
+}
+
+.my-prefs__swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 3px solid var(--eg-item);
+}
+
+.my-prefs__swatch[data-item^='theme:'] {
+  background: var(--eg-item);
+}
+
+[data-item='theme:sunset'] { --eg-item: #e06a35; }
+[data-item='theme:ocean'] { --eg-item: #1f97bd; }
+[data-item='theme:neon'] { --eg-item: #d63fc9; }
+[data-item='theme:forest'] { --eg-item: #46924f; }
+[data-item='frame:bronze'],
+body[data-frame='bronze'] .nav__avatar { --eg-item: #b0713a; }
+[data-item='frame:silver'],
+body[data-frame='silver'] .nav__avatar { --eg-item: #9aa4ad; }
+[data-item='frame:gold'],
+body[data-frame='gold'] .nav__avatar { --eg-item: #d9a81c; }
+
+body[data-frame] .nav__avatar {
+  box-shadow: 0 0 0 2px var(--eg-item);
+}

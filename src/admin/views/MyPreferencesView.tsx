@@ -13,6 +13,8 @@ import { cheerLevel } from '@/features/rewards/cheers'
 import { readFeatureFlags } from '@/components/admin/shared/resolveEntities'
 import { loadBadges } from '@/features/rewards/badgeStore'
 import { ownRewardsChoice } from '@/features/rewards/gate'
+import { readInventory } from '@/features/rewards/inventory'
+import { totalPoints, type RewardsD1 } from '@/features/rewards/store'
 import { readHolidays } from '@/features/rewards/streakStore'
 import { BadgeSection } from '@/features/rewards/ui/BadgeSection'
 import type { LockUser } from '@/features/roles/locks'
@@ -63,13 +65,20 @@ export async function MyPreferencesView() {
   const rewards = choice && person?.id ? { on: choice.on, celebrate: await cheerLevel(await resolveD1Binding(), person.id).catch((): 'all' => 'all'), holidays: await readHolidays(person.id).catch((): [] => []) } : undefined
   const badges = choice?.on ? await loadBadges(person, Boolean((await readFeatureFlags(context.engine as never)).ecommerce)) : null
 
+  let shop
+  if (choice?.on && person?.id) {
+    const db = await resolveD1Binding()
+    const [total, inventory] = await Promise.all([totalPoints(db as unknown as RewardsD1, person.id), readInventory(db, person.id)])
+    shop = { total, inventory }
+  }
+
   return (
     <div className="list-view">
       <div className="list-header">
         <h1>{ui.t('profile.title')}</h1>
       </div>
       <p>{ui.t('profile.description')}</p>
-      <MyPreferencesClient adminLanguage={user?.adminLanguage} badges={badges ? <BadgeSection all badges={badges} ui={ui} /> : null} displayName={user?.displayName} photoUrl={photoUrl} rewards={rewards} sidebar={sidebar} userId={user?.id} />
+      <MyPreferencesClient adminLanguage={user?.adminLanguage} badges={badges ? <BadgeSection all badges={badges} ui={ui} /> : null} displayName={user?.displayName} photoUrl={photoUrl} rewards={rewards} shop={shop} sidebar={sidebar} userId={user?.id} />
       <section className="settings-page__links" aria-label="Your sign-in and security">
         {MY_SECURITY_LINKS.map((link) => (
           <AdminLink key={link.href} path={link.href} className="settings-page__link-card">
