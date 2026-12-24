@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 30 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 87 |
-| [ADM](#cat-adm) | Admin and settings | 52 |
+| [ADM](#cat-adm) | Admin and settings | 53 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4779,10 +4779,20 @@ A small card in the corner with a burst of the accent colours for: a page first 
 
 **Where to find it:** any admin page at the moment of a milestone; My preferences > Points and streak
 
+<a id="adm-072"></a>
+#### ADM-072 · Motion with purpose (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63ah)_
+
+Settings, product and Edit/Results tabs cross-fade with a same-document view transition (`src/admin/ui/viewTransition.ts`). Server-rendered tabs (list sections, SEO, ads, Templates hub) fade the new panel in instead, because their content arrives after the navigation. Home's stat tiles and recent activity, and settings screens still loading, show skeletons (`src/admin/ui/Skeleton.tsx`). Progress bars and rings fill when the page opens. All off under `prefers-reduced-motion`. Ring fill animates the SVG stroke (paint only, not compositor). Security: no new endpoint or package. PageSpeed skipped: admin only.
+
+**Where to find it:** admin Home; any Settings page with tabs
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-072](#adm-072) Motion with purpose (63ah)
 - [ADM-068](#adm-068) Weekly team board (63y)
 - [ADM-069](#adm-069) Milestone celebrations (63w)
 - [ADM-071](#adm-071) Friendly empty states (63af)
