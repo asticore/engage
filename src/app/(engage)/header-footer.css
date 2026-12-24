@@ -60,7 +60,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--ac-gold, #c7a86a);
+  background: var(--ac-accent, #c7a86a);
 }
 
 

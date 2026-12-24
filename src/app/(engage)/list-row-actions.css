@@ -161,7 +161,7 @@
 .list-quick-edit-input:focus,
 .list-quick-edit-select:focus {
   outline: none;
-  border-color: var(--ac-gold);
+  border-color: var(--ac-accent);
   box-shadow: 0 0 0 3px rgba(218, 165, 32, 0.1);
 }
 
@@ -174,7 +174,7 @@
 
 [data-theme='dark'] .list-quick-edit-input:focus,
 [data-theme='dark'] .list-quick-edit-select:focus {
-  border-color: var(--ac-gold);
+  border-color: var(--ac-accent);
 }
 
 .list-quick-edit-error {
@@ -236,8 +236,8 @@
 }
 
 .list-quick-edit-save-btn {
-  background-color: var(--ac-gold);
-  color: var(--ac-gold-contrast);
+  background-color: var(--ac-accent);
+  color: var(--ac-accent-contrast);
 }
 
 .list-quick-edit-save-btn:hover:not(:disabled) {
@@ -255,8 +255,8 @@
   bottom: 16px;
   right: 16px;
   padding: 12px 16px;
-  background-color: var(--ac-gold);
-  color: var(--ac-gold-contrast);
+  background-color: var(--ac-accent);
+  color: var(--ac-accent-contrast);
   border-radius: var(--style-radius-s);
   font-size: 13px;
   font-weight: 500;
@@ -267,7 +267,7 @@
 
 .list-row-action-toast-link {
   margin-left: 8px;
-  color: var(--ac-gold-contrast);
+  color: var(--ac-accent-contrast);
   text-decoration: underline;
   cursor: pointer;
 }

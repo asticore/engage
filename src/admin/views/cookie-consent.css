@@ -8,7 +8,7 @@
   --cc-surface: var(--theme-elevation-50, #f7f7f7);
   --cc-bar: #52525b;
   --cc-bar-empty: #a1a1aa;
-  --cc-focus: var(--ac-gold, #8a6d1d);
+  --cc-focus: var(--ac-accent, #8a6d1d);
   --cc-error: #b42318;
 }
 

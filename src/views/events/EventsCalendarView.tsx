@@ -122,7 +122,7 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
   const tabClass = (active: boolean) =>
     `rounded-[4px] border px-[calc(var(--base)*0.7)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.78)] font-medium no-underline [transition:border-color_0.15s_ease,color_0.15s_ease] ${
       active
-        ? 'border-[var(--ac-gold)] text-[var(--ac-gold)]'
+        ? 'border-[var(--ac-accent)] text-[var(--ac-accent)]'
         : 'border-[var(--theme-elevation-200)] text-[var(--theme-elevation-600)] hover:border-[var(--theme-elevation-400)]'
     }`
 
@@ -137,7 +137,7 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
       {hasCreatePermission && newDocumentURL ? (
         <Link
           href={newDocumentURL}
-          className="inline-flex items-center gap-[calc(var(--base)*0.35)] rounded-[4px] border border-[var(--ac-gold)] px-[calc(var(--base)*0.9)] py-[calc(var(--base)*0.5)] text-[calc(var(--base)*0.82)] font-medium text-[var(--ac-gold)] no-underline [transition:background-color_0.15s_ease,color_0.15s_ease] hover:bg-[var(--ac-gold)] hover:text-[var(--theme-elevation-0)]"
+          className="inline-flex items-center gap-[calc(var(--base)*0.35)] rounded-[4px] border border-[var(--ac-accent)] px-[calc(var(--base)*0.9)] py-[calc(var(--base)*0.5)] text-[calc(var(--base)*0.82)] font-medium text-[var(--ac-accent)] no-underline [transition:background-color_0.15s_ease,color_0.15s_ease] hover:bg-[var(--ac-accent)] hover:text-[var(--theme-elevation-0)]"
         >
           Add new
         </Link>
@@ -214,14 +214,14 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
           <div className="flex items-center gap-[calc(var(--base)*0.5)]">
             <Link
               href={buildHref({ view: 'calendar', month: monthKey(prevMonth) })}
-              className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.3)] text-[calc(var(--base)*0.8)] text-[var(--theme-elevation-700)] no-underline hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)]"
+              className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.3)] text-[calc(var(--base)*0.8)] text-[var(--theme-elevation-700)] no-underline hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)]"
             >
               ← Prev
             </Link>
             <span className="min-w-[calc(var(--base)*7)] text-center text-[calc(var(--base)*0.9)] font-medium">{monthLabel}</span>
             <Link
               href={buildHref({ view: 'calendar', month: monthKey(nextMonth) })}
-              className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.3)] text-[calc(var(--base)*0.8)] text-[var(--theme-elevation-700)] no-underline hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)]"
+              className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.3)] text-[calc(var(--base)*0.8)] text-[var(--theme-elevation-700)] no-underline hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)]"
             >
               Next →
             </Link>
@@ -248,7 +248,7 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
                 <span
                   className={`text-[calc(var(--base)*0.72)] ${
                     key === todayKey
-                      ? 'font-semibold text-[var(--ac-gold)]'
+                      ? 'font-semibold text-[var(--ac-accent)]'
                       : inMonth
                         ? 'text-[var(--theme-elevation-700)]'
                         : 'text-[var(--theme-elevation-400)]'
@@ -263,7 +263,7 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
                     className={`truncate rounded-[3px] px-[calc(var(--base)*0.25)] py-[calc(var(--base)*0.1)] text-[calc(var(--base)*0.65)] no-underline ${
                       ev.status === 'draft'
                         ? 'bg-[var(--theme-elevation-100)] text-[var(--theme-elevation-600)]'
-                        : 'bg-[var(--ac-gold)] text-[var(--theme-elevation-0)]'
+                        : 'bg-[var(--ac-accent)] text-[var(--theme-elevation-0)]'
                     }`}
                     title={ev.title}
                   >
@@ -309,16 +309,16 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
             name="search"
             defaultValue={currentSearch}
             placeholder="Search title..."
-            className="rounded-[4px] border border-[var(--theme-elevation-200)] bg-transparent px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.82)] text-[var(--theme-elevation-900)] outline-none focus:border-[var(--ac-gold)]"
+            className="rounded-[4px] border border-[var(--theme-elevation-200)] bg-transparent px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.82)] text-[var(--theme-elevation-900)] outline-none focus:border-[var(--ac-accent)]"
           />
           <button
             type="submit"
-            className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-700)] hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)]"
+            className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-700)] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)]"
           >
             Search
           </button>
           {currentSearch ? (
-            <Link href={buildHref({ search: undefined })} className="text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-500)] no-underline hover:text-[var(--ac-gold)]">
+            <Link href={buildHref({ search: undefined })} className="text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-500)] no-underline hover:text-[var(--ac-accent)]">
               Clear
             </Link>
           ) : null}
@@ -336,7 +336,7 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
               <tr className="border-b border-[var(--theme-elevation-150)] bg-[var(--theme-elevation-50)] text-left">
                 {SORTABLE_COLUMNS.map(({ field, label }) => (
                   <th key={field} className="px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.5)] font-medium text-[var(--theme-elevation-600)]">
-                    <Link href={sortHref(field)} className="no-underline hover:text-[var(--ac-gold)]">
+                    <Link href={sortHref(field)} className="no-underline hover:text-[var(--ac-accent)]">
                       {label}
                       {sortIndicator(field)}
                     </Link>
@@ -353,7 +353,7 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
                 return (
                   <tr key={id} className="border-b border-[var(--theme-elevation-100)] last:border-b-0 hover:bg-[var(--theme-elevation-50)]">
                     <td className="px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.4)]">
-                      <Link href={editHref} className="font-medium text-[var(--theme-elevation-900)] no-underline hover:text-[var(--ac-gold)]">
+                      <Link href={editHref} className="font-medium text-[var(--theme-elevation-900)] no-underline hover:text-[var(--ac-accent)]">
                         {typeof doc.title === 'string' ? doc.title : id}
                       </Link>
                     </td>
@@ -377,7 +377,7 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
             aria-disabled={!data?.hasPrevPage}
             className={`rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.7)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.8)] no-underline ${
               data?.hasPrevPage
-                ? 'text-[var(--theme-elevation-700)] hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)]'
+                ? 'text-[var(--theme-elevation-700)] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)]'
                 : 'pointer-events-none text-[var(--theme-elevation-300)]'
             }`}
           >
@@ -391,7 +391,7 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
             aria-disabled={!data?.hasNextPage}
             className={`rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.7)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.8)] no-underline ${
               data?.hasNextPage
-                ? 'text-[var(--theme-elevation-700)] hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)]'
+                ? 'text-[var(--theme-elevation-700)] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)]'
                 : 'pointer-events-none text-[var(--theme-elevation-300)]'
             }`}
           >

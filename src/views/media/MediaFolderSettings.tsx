@@ -64,7 +64,7 @@ export function MediaFolderSettings({ record, roles, companies, isAdmin, onSaved
             ) : null}
           </>
         ) : null}
-        <button type="button" className="self-start rounded-[3px] border border-[var(--theme-elevation-200)] px-[8px] py-[3px] hover:border-[var(--ac-gold)]" onClick={() => void save()}>Save folder</button>
+        <button type="button" className="self-start rounded-[3px] border border-[var(--theme-elevation-200)] px-[8px] py-[3px] hover:border-[var(--ac-accent)]" onClick={() => void save()}>Save folder</button>
         {message ? <p role="status" className="m-0 text-[calc(var(--base)*0.7)]">{message}</p> : null}
       </div>
     </details>

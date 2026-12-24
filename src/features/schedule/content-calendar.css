@@ -6,8 +6,8 @@
 .cc-modes { display: flex; gap: 4px; }
 .cc-btn { padding: 6px 12px; border: 1px solid var(--theme-elevation-200); background: var(--theme-elevation-0, transparent); color: var(--theme-elevation-800); border-radius: 6px; cursor: pointer; font: inherit; min-height: 36px; }
 .cc-btn:hover:not(:disabled) { background: var(--theme-elevation-100); }
-.cc-btn--on { border-color: var(--ac-gold); color: var(--ac-gold); }
-.cc-btn:focus-visible, .cc-chip:focus-visible { outline: 2px solid var(--ac-gold); outline-offset: 2px; }
+.cc-btn--on { border-color: var(--ac-accent); color: var(--ac-accent); }
+.cc-btn:focus-visible, .cc-chip:focus-visible { outline: 2px solid var(--ac-accent); outline-offset: 2px; }
 .cc-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
 .cc-fs { border: 1px solid var(--theme-elevation-200); border-radius: 6px; padding: 4px 10px 6px; margin: 0; font-size: 0.85rem; }
 .cc-fs legend { padding: 0 4px; color: var(--theme-elevation-600); }
@@ -21,8 +21,8 @@
 .cc-day { min-height: 104px; padding: 4px; border-top: 1px solid var(--theme-elevation-200); border-inline-start: 1px solid var(--theme-elevation-200); display: flex; flex-direction: column; gap: 3px; }
 .cc-row .cc-day:first-child { border-inline-start: 0; }
 .cc-day--out { background: var(--theme-elevation-50); opacity: 0.65; }
-.cc-day--today .cc-day__num { background: var(--ac-gold); color: #fff; border-radius: 10px; padding: 0 6px; }
-.cc-day--over { outline: 2px dashed var(--ac-gold); outline-offset: -2px; }
+.cc-day--today .cc-day__num { background: var(--ac-accent); color: #fff; border-radius: 10px; padding: 0 6px; }
+.cc-day--over { outline: 2px dashed var(--ac-accent); outline-offset: -2px; }
 .cc-day__num { font-size: 0.8rem; color: var(--theme-elevation-600); align-self: flex-start; }
 .cc-chip { font-size: 0.78rem; padding: 2px 6px; border-radius: 4px; border-inline-start: 4px solid var(--cc-c, #6b7a90); background: var(--theme-elevation-100); color: var(--theme-elevation-900); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; touch-action: none; }
 .cc-chip--scheduled, .cc-chip--unpublish { cursor: grab; }

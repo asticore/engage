@@ -37,7 +37,7 @@ const adminHtml = `<!doctype html><html><head><style>${shineCss}
 ${adminCss}
 body { margin: 20px; background: var(--ac-ground); color: var(--theme-text); }
 button, a, input { margin: 6px; }
-.focus-probe:focus-visible { outline: 2px solid var(--ac-gold); outline-offset: 2px; }
+.focus-probe:focus-visible { outline: 2px solid var(--ac-accent); outline-offset: 2px; }
 </style></head><body>
 <button id="a-btn" class="btn">Cancel</button>
 <button id="a-btn-primary" class="btn btn--primary">Save</button>

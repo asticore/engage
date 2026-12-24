@@ -12,7 +12,7 @@
 .admin-progress__bar {
   height: 100%;
   width: 100%;
-  background: var(--ac-gold);
+  background: var(--ac-accent);
   transform-origin: 0 50%;
   transform: scaleX(0);
   opacity: 0;

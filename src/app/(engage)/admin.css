@@ -43,9 +43,9 @@
   --color-border-strong: var(--theme-elevation-250);
   --color-ink: var(--theme-elevation-900);
   --color-ink-muted: var(--theme-elevation-600);
-  --color-accent: var(--ac-gold);
-  --color-accent-soft: var(--ac-gold-soft);
-  --color-accent-contrast: var(--ac-gold-contrast);
+  --color-accent: var(--ac-accent);
+  --color-accent-soft: var(--ac-accent-soft);
+  --color-accent-contrast: var(--ac-accent-contrast);
   --color-danger: var(--theme-error-500, #b3261e);
 
   --radius-s: var(--style-radius-s);
