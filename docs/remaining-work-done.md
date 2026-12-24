@@ -4909,10 +4909,15 @@ On Thursday at 9:00 (site time) each person with points and streaks on gets one 
 
 **Where to find it:** My preferences > Points and streak > Your site this week
 
+#### ADM-091 · Recipe gallery (built 24 Dec 2026)
+
+- [x] 63m Twenty recipes on Settings > Automations in four groups (Sell more, Save time, Stay safe, Grow), each with an on/off switch, off until switched on. Code: `src/features/automations/recipes.ts`, `recipeState.ts`, `checks.ts`; new `site_check` step; emails can go to the paying customer or new member. No new tables. Admin-only, so PageSpeed was skipped.
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-091](#adm-091) Automation recipe gallery (63m)
 - [ADM-078](#adm-078) Trophy room (63av)
 - [ADM-079](#adm-079) Automations conditions and new steps (63l)
 - [ADM-076](#adm-076) Rewards shop (63au)

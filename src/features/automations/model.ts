@@ -44,7 +44,7 @@ export type AutomationTrigger = ScheduleTrigger | EventTrigger | { kind: 'manual
 export type WritePostStep = { type: 'write_post'; topics: string[]; audience: string; tone: BlogTone; length: BlogLength; keywords: string; callToAction: string }
 export type ApprovalStep = { type: 'request_approval'; approverId: number | null; note: string }
 export type TaskStep = { type: 'create_task'; title: string; description: string; assigneeId: number | null; dueDays: number | null }
-export type EmailStep = { type: 'send_email'; to: 'person' | 'requester' | 'approver' | 'custom'; personId: number | null; customTo: string; subject: string; body: string }
+export type EmailStep = { type: 'send_email'; to: 'person' | 'requester' | 'approver' | 'customer' | 'member' | 'custom'; personId: number | null; customTo: string; subject: string; body: string }
 export type PublishStep = { type: 'publish' }
 export type PushStep = { type: 'send_push'; personId: number | null; title: string; body: string }
 export type WebhookStep = { type: 'call_webhook'; webhookId: number | null }
@@ -56,7 +56,11 @@ export const TAGGABLE: readonly string[] = ['posts', 'events']
 export type GoalStep = { type: 'weekly_goal'; goal: GoalKey }
 /** The built-in step of the weekly note automation (features/rewards/noteAutomation.ts). */
 export type NoteStep = { type: 'weekly_note' }
-export type AutomationStep = WritePostStep | ApprovalStep | TaskStep | EmailStep | PublishStep | PushStep | WebhookStep | TagStep | UnpublishStep | GoalStep | NoteStep
+/** A built-in check (checks.ts): looks for a problem and gives the owner a task when it finds one. */
+export const SITE_CHECKS = ['content_report', 'alt_text', 'seo_titles', 'broken_links', 'backup', 'failed_signins', 'stale_content'] as const
+export type SiteCheck = (typeof SITE_CHECKS)[number]
+export type CheckStep = { type: 'site_check'; check: SiteCheck }
+export type AutomationStep = CheckStep | WritePostStep | ApprovalStep | TaskStep | EmailStep | PublishStep | PushStep | WebhookStep | TagStep | UnpublishStep | GoalStep | NoteStep
 export type StepType = AutomationStep['type']
 
 export type AutomationInput = { id?: number; name: string; enabled: boolean; trigger: AutomationTrigger; steps: AutomationStep[] }
@@ -78,6 +82,7 @@ export const STEP_LABELS: Record<StepType, string> = {
   call_webhook: 'Call a webhook',
   weekly_goal: 'Add a weekly goal to tasks',
   weekly_note: 'Send "Your site this week"',
+  site_check: 'Check the site',
 }
 
 export const blankStep = (type: StepType): AutomationStep => {
@@ -103,6 +108,8 @@ export const blankStep = (type: StepType): AutomationStep => {
       return { type, goal: 'post' }
     case 'weekly_note':
       return { type }
+    case 'site_check':
+      return { type, check: 'content_report' }
   }
 }
 
@@ -173,7 +180,7 @@ function parseStep(input: unknown): Result<AutomationStep> {
       return { ok: true, value: { type: 'create_task', title, description: block(s.description, 2000), assigneeId, dueDays: s.dueDays === null || s.dueDays === undefined || s.dueDays === '' ? null : whole(s.dueDays, 0, 365, 0) } }
     }
     case 'send_email': {
-      const to = s.to === 'requester' || s.to === 'approver' || s.to === 'custom' ? s.to : 'person'
+      const to = s.to === 'requester' || s.to === 'approver' || s.to === 'customer' || s.to === 'member' || s.to === 'custom' ? s.to : 'person'
       const personId = id(s.personId)
       const customTo = line(s.customTo, 200)
       if (to === 'person' && !personId) return no('choose who gets the email.')
@@ -210,6 +217,9 @@ function parseStep(input: unknown): Result<AutomationStep> {
       return { ok: true, value: { type: 'weekly_goal', goal: s.goal } }
     case 'weekly_note':
       return { ok: true, value: { type: 'weekly_note' } }
+    case 'site_check':
+      if (!(SITE_CHECKS as readonly unknown[]).includes(s.check)) return no('that check does not exist.')
+      return { ok: true, value: { type: 'site_check', check: s.check as SiteCheck } }
     default:
       return no('choose what this step does.')
   }
@@ -243,6 +253,10 @@ export function parseAutomation(input: unknown): Result<AutomationInput> {
       if (askedApproval) return no(`Step ${index + 1}: ask for approval once. For several approvers in a row, add steps to the approval flow.`)
       if (trigger.value.kind === 'event' && trigger.value.event !== 'content.created') return no(`Step ${index + 1}: only a new draft can be sent for approval.`)
       askedApproval = true
+    }
+    if (step.value.type === 'send_email' && (step.value.to === 'customer' || step.value.to === 'member')) {
+      const needs = step.value.to === 'customer' ? 'order.paid' : 'user.registered'
+      if (trigger.value.kind !== 'event' || trigger.value.event !== needs) return no(`Step ${index + 1}: emailing the ${step.value.to === 'customer' ? 'customer works after a paid order' : 'new member works after someone signs up'} only.`)
     }
     steps.push(step.value)
   }
@@ -311,6 +325,16 @@ export function triggerSentence(trigger: AutomationTrigger): string {
   return `When ${event ? event.label.charAt(0).toLowerCase() + event.label.slice(1) : trigger.event}${trigger.collection ? ` (${trigger.collection})` : ''}${only ? `, only if ${only}` : ''}`
 }
 
+export const CHECK_LABELS: Record<SiteCheck, string> = {
+  content_report: 'sum up the week',
+  alt_text: 'write missing picture descriptions',
+  seo_titles: 'look for pages with no search title',
+  broken_links: 'look for broken links',
+  backup: 'check the last backup',
+  failed_signins: 'count failed sign-ins',
+  stale_content: 'look for pages not updated for six months',
+}
+
 export function stepSentence(step: AutomationStep, people: readonly Person[]): string {
   const who = (personId: number | null): string => people.find((p) => p.id === personId)?.name ?? 'someone who has left'
   switch (step.type) {
@@ -336,41 +360,11 @@ export function stepSentence(step: AutomationStep, people: readonly Person[]): s
       return "put this week's goal on the task list of the people who have it"
     case 'weekly_note':
       return 'send each person their weekly note and put their next step on their task list'
+    case 'site_check':
+      return `${CHECK_LABELS[step.check]} and give you a task if something needs you`
   }
 }
 
 /** "Every Monday at 09:00: write a blog article, then ask Sam to approve it, then put it live." */
 export const automationSentence = (automation: Pick<AutomationInput, 'trigger' | 'steps'>, people: readonly Person[]): string =>
   `${triggerSentence(automation.trigger)}: ${automation.steps.map((s) => stepSentence(s, people)).join(', then ')}.`
-
-export type Recipe = { key: string; title: string; text: string; build: (me: number) => AutomationInput }
-
-const weekly: ScheduleTrigger = { kind: 'schedule', every: 'week', weekday: 1, day: 1, time: '09:00' }
-
-/** Ready-made starting points. Each opens in the builder filled in, and nothing runs until it is saved. */
-export const RECIPES: Recipe[] = [
-  {
-    key: 'weekly-article',
-    title: 'Weekly blog article, checked by a person',
-    text: 'AI writes a draft every Monday. The approver gets a task, and approving it puts the article live.',
-    build: (me) => ({ name: 'Weekly blog article', enabled: true, trigger: weekly, steps: [blankStep('write_post'), { type: 'request_approval', approverId: me, note: 'New article ready to check.' }] }),
-  },
-  {
-    key: 'recurring-task',
-    title: 'Recurring task',
-    text: 'Puts the same task on someone’s list every day, week or month.',
-    build: (me) => ({ name: 'Monthly site check', enabled: true, trigger: { ...weekly, every: 'month' }, steps: [{ type: 'create_task', title: 'Check the site: forms, prices and contact details', description: '', assigneeId: me, dueDays: 3 }] }),
-  },
-  {
-    key: 'new-draft-approval',
-    title: 'Send every new post for approval',
-    text: 'As soon as a post is created as a draft, the approver gets a task to check it.',
-    build: (me) => ({ name: 'New posts need a check', enabled: true, trigger: { kind: 'event', event: 'content.created', collection: 'posts' }, steps: [{ type: 'request_approval', approverId: me, note: '' }] }),
-  },
-  {
-    key: 'form-follow-up',
-    title: 'Follow up every form',
-    text: 'Creates a task to reply whenever a form is submitted.',
-    build: (me) => ({ name: 'Follow up form entries', enabled: true, trigger: { kind: 'event', event: 'form.submitted', collection: '' }, steps: [{ type: 'create_task', title: 'Reply to {{form_title}} entry {{submission_id}}', description: '', assigneeId: me, dueDays: 1 }] }),
-  },
-]

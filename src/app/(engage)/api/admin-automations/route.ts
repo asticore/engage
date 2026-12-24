@@ -5,6 +5,8 @@ import { reviewerUsers } from '@/features/approval/notify'
 import { isApprovalCollection, loadApprovalSettings, type ApprovalCollection } from '@/features/approval/settings'
 import { WORKFLOWS_SLUG } from '@/features/approval/workflows'
 import { nextRunAt, parseAutomation, isBuiltInStep } from '@/features/automations/model'
+import { RECIPES } from '@/features/automations/recipes'
+import { markRecipe, recipeAutomation, recipeStates, setShopRecipe } from '@/features/automations/recipeState'
 import { processRuns } from '@/features/automations/runner'
 import * as store from '@/features/automations/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
@@ -79,6 +81,7 @@ export async function GET(): Promise<Response> {
   ])
   return json({
     automations,
+    recipes: await recipeStates(access.engine, d1, automations),
     runs: runs.map((r) => ({ id: r.id, automationId: r.automationId, status: r.status, step: r.step, error: r.error, title: r.context.vars.title ?? '', startedAt: r.startedAt, finishedAt: r.finishedAt })),
     people: people.map((p) => ({ id: p.id, name: p.name || p.email })),
     me: access.me,
@@ -128,8 +131,8 @@ export async function POST(request: Request): Promise<Response> {
     return json({ ok: true })
   }
 
-  if (body?.action === 'save') {
-    const parsed = parseAutomation(body.automation)
+  const save = async (input: unknown): Promise<Response> => {
+    const parsed = parseAutomation(input)
     if (parsed.ok === false) return json({ error: parsed.error }, 400)
     const automation = parsed.value
     const known = new Set((await listPeople(d1 as never)).map((p) => p.id))
@@ -158,6 +161,35 @@ export async function POST(request: Request): Promise<Response> {
     if (automation.enabled && !stored?.enabled && automation.steps.some((s) => !isBuiltInStep(s))) award(ctx.user, { action: 'automation.on', itemId: `automations:${id}` })
     await log(automation.id ? 'update' : 'create', `Automation ${id}: ${automation.name}`)
     return json({ ok: true, id })
+  }
+
+  if (body?.action === 'save') return save(body.automation)
+
+  if (body?.action === 'recipe') {
+    const recipe = RECIPES.find((r) => r.key === body.key)
+    if (!recipe) return json({ error: 'Unknown recipe.' }, 400)
+    const on = body.on === true
+    if (recipe.kind === 'shop') {
+      try {
+        await setShopRecipe(engine, ctx.user, recipe.key, on)
+      } catch (error) {
+        return json({ error: error instanceof Error && error.message ? error.message : 'That could not be changed.' }, 400)
+      }
+      await log('update', `Recipe ${recipe.key} switched ${on ? 'on' : 'off'}`)
+      return json({ ok: true })
+    }
+    const existing = await recipeAutomation(d1, recipe.key)
+    if (existing) {
+      const next = nextRunAt(existing.trigger, now, (await loadSiteDetails()).timezone)
+      await store.setEnabled(d1, existing.id, on, next?.toISOString() ?? null, nowIso)
+      if (on && !existing.enabled) award(ctx.user, { action: 'automation.on', itemId: `automations:${existing.id}` })
+      await log('update', `Automation ${existing.id} switched ${on ? 'on' : 'off'}: ${existing.name}`)
+      return json({ ok: true })
+    }
+    if (!on) return json({ ok: true })
+    const response = await save(recipe.build(me))
+    if (response.ok) await markRecipe(d1, recipe.key, ((await response.clone().json()) as { id: number }).id)
+    return response
   }
 
   const id = Number(body?.id)

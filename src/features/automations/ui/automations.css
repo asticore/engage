@@ -12,8 +12,9 @@
 .au-recipes { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
 .au-recipe { display: grid; gap: 0.35rem; align-content: start; padding: 0.9rem 1rem; text-align: left; font: inherit; color: inherit; background: var(--ac-surface, transparent); border: 1px solid var(--theme-elevation-150); border-radius: 8px; cursor: pointer; }
 .au-recipe:hover { border-color: var(--ac-accent, currentColor); }
-.au-recipe:focus-visible { outline: 2px solid var(--ac-accent, currentColor); outline-offset: 2px; }
-.au-recipe span { color: var(--theme-elevation-700); font-size: 0.85rem; }
+.au-recipe__head { display: flex; gap: 0.75rem; justify-content: space-between; align-items: start; }
+.au-recipe__head strong { color: inherit; font-size: 1rem; }
+.au-recipe > span:last-child { color: var(--theme-elevation-700); font-size: 0.85rem; }
 
 .au-runs li { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--theme-elevation-100); }
 .au-runs__text { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }

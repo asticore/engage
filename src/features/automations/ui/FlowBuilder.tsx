@@ -4,7 +4,7 @@ import React, { useRef } from 'react'
 
 import { BLOG_LENGTH_WORDS, BLOG_TONES, type BlogLength, type BlogTone } from '@/features/blogBuilder/request'
 
-import { AUTOMATION_EVENTS, automationSentence, blankStep, CONDITION_OPS, MAX_CONDITIONS, MAX_STEPS, STEP_LABELS, tagsFor, WEEKDAYS, type AutomationEvent, type AutomationInput, type AutomationStep, type AutomationTrigger, type Condition, type EmailStep, type EventTrigger, type Person, type ScheduleTrigger, type StepType } from '../model'
+import { AUTOMATION_EVENTS, CHECK_LABELS, automationSentence, blankStep, CONDITION_OPS, MAX_CONDITIONS, MAX_STEPS, STEP_LABELS, tagsFor, WEEKDAYS, type AutomationEvent, type AutomationInput, type AutomationStep, type AutomationTrigger, type Condition, type EmailStep, type EventTrigger, type Person, type ScheduleTrigger, type StepType } from '../model'
 
 type Props = {
   draft: AutomationInput
@@ -200,6 +200,8 @@ const StepFields: React.FC<{ step: AutomationStep; people: Person[]; webhooks: P
                 <option value="person">Someone on the team</option>
                 <option value="requester">Whoever asked for approval</option>
                 <option value="approver">Whoever approved it</option>
+                <option value="customer">The customer who paid</option>
+                <option value="member">The new member</option>
                 <option value="custom">Another address</option>
               </select>
             </Field>
@@ -236,6 +238,8 @@ const StepFields: React.FC<{ step: AutomationStep; people: Person[]; webhooks: P
       return <Field label="Tag"><input className="input" value={step.tag} maxLength={60} onChange={(e) => onChange({ ...step, tag: e.target.value })} /></Field>
     case 'unpublish':
       return <p className="text-muted">Takes it off the live site and keeps it as a draft.</p>
+    case 'site_check':
+      return <p className="text-muted">Built in. It will {CHECK_LABELS[step.check]}, and gives you a task only when something needs you.</p>
     case 'weekly_goal':
       return <p className="text-muted">Built in. When this goal is one of someone&apos;s three for the week, it goes on their task list. Turn the automation off to stop offering the goal.</p>
     case 'publish':
@@ -282,7 +286,7 @@ export function FlowBuilder({ draft, people, webhooks, me, timeZone, busy, onCha
             </div>
             <Field label="Do this">
               <select className="select" value={step.type} onChange={(e) => replace(index, fresh(e.target.value as StepType))}>
-                {STEP_TYPES.filter((type) => (type !== 'weekly_goal' && type !== 'weekly_note') || step.type === type).map((type) => <option key={type} value={type}>{STEP_LABELS[type]}</option>)}
+                {STEP_TYPES.filter((type) => (type !== 'weekly_goal' && type !== 'weekly_note' && type !== 'site_check') || step.type === type).map((type) => <option key={type} value={type}>{STEP_LABELS[type]}</option>)}
               </select>
             </Field>
             <StepFields step={step} people={people} webhooks={webhooks} tags={tagsFor(draft.trigger, draft.steps, index)} onChange={(next) => replace(index, next)} />

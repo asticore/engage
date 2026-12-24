@@ -4,6 +4,7 @@ Moved out of `remaining-work.md` on 7 Dec 2026, every line unchanged. These are 
 
 #### 1. Open task checks (newest first)
 
+- [ ] 63m recipes: Settings > Automations shows four groups of switches, all off on a site that never used them. Switch on Thank every customer and Tell me about sign-ups, place a test order and sign up, check both emails arrive; switch off and check they stop. Switch Abandoned cart emails and check the shop setting follows.
 - [ ] Live check weekly goals (63v, ADM-075; on gracengatsby after deploy): open Home. Pass = "This week's goals" shows three goals with an empty ring, the homepage task list holds the same three, and Settings > Automations lists the "Weekly goal" automations switched on. Do one goal (publish a post) and reload Home: that goal says Done, its task is ticked and the ring shows 1/3. Turn that automation off and reload: the goal is gone.
 - [ ] Live check trophy room (63av, ADM-078): open Home on gracengatsby. Pass = "Trophy room" shows level, points this week, longest streak, earned badges and "Next up" with a progress line, readable in light, dark and at phone width. It replaces the "Badges" heading in the badges check below.
 - [ ] Live check weekly note (63z, ADM-090): on gracengatsby open My preferences. Pass = "Your site this week" offers email and do not send, and the choice survives a reload. On a Thursday after 9:00 one email arrives, its "Stop these notes" link asks first and then stops, and My preferences shows "Do not send it".
