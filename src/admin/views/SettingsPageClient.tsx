@@ -37,8 +37,11 @@ export type SettingsPageSection =
       heading?: string
       /** One part of a global that was split into several dropdowns: the first part shows the global's status chip. */
       statusChip?: boolean
+      /** This part's own On or Off label, worked out on the server. */
+      status?: SectionStatus
     }
-  | (LinkSection & { node?: React.ReactNode })
+  // `pendingKey`: a heavy embedded screen that is not loaded yet; opening its card asks the server for it.
+  | (LinkSection & { node?: React.ReactNode; pendingKey?: string })
 
 /** A tab the signed-in user can see: its sections already filtered by permission and feature flags. */
 export type SettingsPageTab = Pick<SettingsTab, 'key' | 'label' | 'description' | 'topCard'> & {
@@ -113,20 +116,6 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
   const { tab: activeKey, section: hashSection } = parseSettingsHash(hash, tabKeys)
   const activeTab = tabs.find((tab) => tab.key === activeKey) ?? tabs[0]
 
-  // Embedded screens load when their tab opens: ask the server for this tab (`?tabs=`), keeping the hash and scroll.
-  const router = useRouter()
-  const pathname = usePathname()
-  const requestedTabs = useRef(new Set<string>())
-  useEffect(() => {
-    if (!activeTab?.lazy || requestedTabs.current.has(activeTab.key)) return
-    requestedTabs.current.add(activeTab.key)
-    const url = new URL(window.location.href)
-    const loaded = new Set((url.searchParams.get('tabs') ?? '').split(',').filter(Boolean))
-    loaded.add(activeTab.key)
-    url.searchParams.set('tabs', [...loaded].join(','))
-    router.replace(`${pathname}${url.search}${url.hash}`, { scroll: false })
-  }, [activeTab, router, pathname])
-
   // Old links used a global's slug as the hash (`#integrations`). Send them to the tab and section that hold it now,
   // on this page or on the page it moved to.
   useEffect(() => {
@@ -186,6 +175,27 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
     const timer = window.setTimeout(() => document.getElementById(linkedId)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 50)
     return () => window.clearTimeout(timer)
   }, [linkedId])
+
+  // Embedded screens load when their tab opens, and heavy ones when their card opens: ask the server for them
+  // (`?tabs=`), keeping the hash and scroll.
+  const router = useRouter()
+  const pathname = usePathname()
+  const requested = useRef(new Set<string>())
+  useEffect(() => {
+    if (!activeTab) return
+    const wanted = activeTab.lazy ? [activeTab.key] : []
+    for (const section of activeTab.sections) {
+      if (section.kind === 'link' && section.pendingKey && openSections.has(sectionId(activeTab.key, section.pendingKey))) wanted.push(activeTab.key, section.pendingKey)
+    }
+    const fresh = wanted.filter((key) => !requested.current.has(key))
+    if (fresh.length === 0) return
+    for (const key of fresh) requested.current.add(key)
+    const url = new URL(window.location.href)
+    const loaded = new Set((url.searchParams.get('tabs') ?? '').split(',').filter(Boolean))
+    for (const key of fresh) loaded.add(key)
+    url.searchParams.set('tabs', [...loaded].join(','))
+    router.replace(`${pathname}${url.search}${url.hash}`, { scroll: false })
+  }, [activeTab, openSections, router, pathname])
 
   // Search: one box over this page's tabs, sections, link cards and field labels. A hit jumps to its tab and section.
   const [query, setQuery] = useState('')
@@ -410,7 +420,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                         <button type="button" className="settings-card__toggle" aria-expanded={open} aria-controls={`${id}-body`} onClick={() => toggleSection(id)}>
                           <span className="settings-card__chevron" aria-hidden="true" />
                           <span className="settings-card__text">
-                            <span className="settings-card__title">{sectionLabel}<Chip status={!section.statusChip && (section.onlyGroups || section.excludeGroups || section.onlyFields) ? undefined : statuses[`global:${section.slug}`]} /></span>
+                            <span className="settings-card__title">{sectionLabel}<Chip status={section.status ?? (!section.statusChip && (section.onlyGroups || section.excludeGroups || section.onlyFields) ? undefined : statuses[`global:${section.slug}`])} /></span>
                             {description && <span className="settings-card__description">{description}</span>}
                           </span>
                         </button>

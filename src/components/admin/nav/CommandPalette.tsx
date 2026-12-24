@@ -1,6 +1,6 @@
 'use client'
 
-import { SETTINGS_PAGES } from '@/admin/settingsPages'
+import { SETTINGS_PAGES, embeddedScreens } from '@/admin/settingsPages'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 
@@ -23,6 +23,8 @@ type Props = {
   /** Create links the person may use, by kind. */
   create: { page?: string; post?: string; product?: string }
   sites: { host: string; label: string }[]
+  /** Admins also get every screen that opens inside a settings tab. */
+  isAdmin?: boolean
 }
 
 const RECENT_KEY = 'admin-palette-recent'
@@ -42,7 +44,7 @@ function readRecent(): Recent[] {
  * Opens from the sidebar Search button too, so it works on touch. Not opened by the shortcut inside the visual
  * editor, where Ctrl+K is the link button.
  */
-export const CommandPalette: React.FC<Props> = ({ groups, create, sites }) => {
+export const CommandPalette: React.FC<Props> = ({ groups, create, sites, isAdmin = false }) => {
   const router = useRouter()
   const pathname = usePathname()
   const adminHref = useAdminHref()
@@ -141,8 +143,19 @@ export const CommandPalette: React.FC<Props> = ({ groups, create, sites }) => {
     for (const page of SETTINGS_PAGES)
       for (const tab of page.tabs)
         out.push({ id: `t:${page.key}:${tab.key}`, group: 'screens', label: `${page.title}: ${tab.label}`, hint: tab.description, keywords: `settings ${tab.key}`, href: adminHref(`${page.path}#${tab.key}`) })
+    // The screens inside those tabs (Theming, Roles, Interface languages and the rest), unless the sidebar already lists them by that name.
+    if (isAdmin) {
+      const listed = new Set(groups.flatMap((group) => group.entities.map((entity) => entity.label.toLowerCase())))
+      const seen = new Set<string>()
+      for (const screen of embeddedScreens()) {
+        const name = screen.label.toLowerCase()
+        if (listed.has(name) || seen.has(name)) continue
+        seen.add(name)
+        out.push({ id: `e:${screen.key}`, group: 'screens', label: screen.label, hint: `Settings, ${screen.where}`, keywords: `settings ${screen.description}`, href: adminHref(screen.path) })
+      }
+    }
     return [...out, ...docs]
-  }, [create, sites, theme, adminHref, recent, groups, docs])
+  }, [create, sites, theme, adminHref, recent, groups, docs, isAdmin])
 
   // With no query show actions and recent only; typing searches everything.
   const results = useMemo(() => {
