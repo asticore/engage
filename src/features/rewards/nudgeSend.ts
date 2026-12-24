@@ -30,6 +30,7 @@ import { readRewardsSettings, rewardsOn } from './gate'
 import { buildNudge, nudgeEmail, type NudgeFacts } from './nudge'
 import { addNoteTask } from './noteAutomation'
 import { claimNudge, peopleToNudge } from './nudgeStore'
+import { loadRecap } from './recap'
 import { weekOf } from './streak'
 import { loadStreak } from './streakStore'
 
@@ -97,7 +98,8 @@ export async function sendSiteNudges(engine: Engine, d1: D1Database, now: Date):
       const dict = await loadStrings(user.adminLanguage)
       const t: Translate = (key, vars) => translateWith(dict, key, vars)
       const step = nextStepFor(visibleHomeTasks(cards ?? [], me, flags), score, me, today, t)
-      const nudge = buildNudge({ streak: await loadStreak(user), score: scoreFacts, step }, t)
+      const recap = await loadRecap(user).catch((): null => null)
+      const nudge = buildNudge({ streak: await loadStreak(user), score: scoreFacts, step, recap }, t)
       if (!nudge) continue
 
       // The chosen phone or computer, else email: never both.

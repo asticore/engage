@@ -29,6 +29,11 @@ describe('weekly note words', () => {
     expect(buildNudge({ streak: null, score: { now: 80, before: null }, step: null }, t)).toBeNull()
   })
 
+  it('adds last week’s recap as a line', () => {
+    const nudge = buildNudge({ streak, score: null, step, recap: { points: 40, badges: 1 } }, t)!
+    expect(nudge.lines).toContain('You earned 40 points. New badges: 1.')
+  })
+
   it('keeps task text from becoming a link and carries the stop link', () => {
     const nudge = buildNudge({ streak, score: null, step }, t)!
     const { blocks, vars } = nudgeEmail(nudge, { step: 'https://site.example/admin/media', stop: 'https://site.example/stop' }, t)

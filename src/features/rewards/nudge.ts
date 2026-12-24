@@ -6,6 +6,7 @@
 import type { EmailBlock } from '@/features/email/design/types'
 import type { UiStringKey, UiStringVars } from '@/features/uiStrings'
 
+import type { Recap } from './recap'
 import type { Streak } from './streak'
 import { streakWords } from './streakWords'
 
@@ -17,6 +18,8 @@ export type NudgeFacts = {
   /** `before` is the reading from a week ago, null when there is none. */
   score: { now: number; before: number | null } | null
   step: { title: string; description: string; href: string } | null
+  /** Last week's points and badges, left out when nothing was earned. */
+  recap?: Recap | null
 }
 
 type Translate = (key: UiStringKey, vars?: UiStringVars) => string
@@ -24,13 +27,14 @@ type Translate = (key: UiStringKey, vars?: UiStringVars) => string
 export type Nudge = { subject: string; lines: string[]; step: NudgeFacts['step'] }
 
 /** The words of one note. Null when there is nothing worth a message. */
-export function buildNudge({ streak, score, step }: NudgeFacts, t: Translate): Nudge | null {
+export function buildNudge({ streak, score, step, recap }: NudgeFacts, t: Translate): Nudge | null {
   if (!step && !streak?.weeks) return null
   const lines: string[] = []
   if (streak) {
     const { count, hint } = streakWords(streak, t)
     lines.push(streak.weeks > 0 ? `${count}. ${hint}` : count)
   }
+  if (recap) lines.push(t('home.recapLine', { points: recap.points, badges: recap.badges }))
   if (score) {
     const change = score.before === null ? 0 : score.now - score.before
     lines.push(t(change > 0 ? 'nudge.scoreUp' : change < 0 ? 'nudge.scoreDown' : 'nudge.score', { score: score.now, count: Math.abs(change) }))
