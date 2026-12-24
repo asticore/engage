@@ -11,7 +11,7 @@ import './automations.css'
 
 type RunRow = { id: number; automationId: number; status: 'queued' | 'running' | 'waiting' | 'done' | 'failed' | 'stopped'; step: number; error: string; title: string; startedAt: string; finishedAt: string | null }
 type Saved = AutomationInput & { id: number; nextRunAt: string | null; failures: number }
-type Data = { automations: Saved[]; runs: RunRow[]; people: Person[]; me: number; timeZone: string }
+type Data = { automations: Saved[]; runs: RunRow[]; people: Person[]; webhooks: Person[]; me: number; timeZone: string }
 
 const STATUS: Record<RunRow['status'], string> = { queued: 'Starting', running: 'Working', waiting: 'Waiting for approval', done: 'Done', failed: 'Failed', stopped: 'Stopped' }
 const ACTIVE: RunRow['status'][] = ['queued', 'running']
@@ -75,12 +75,13 @@ export function AutomationsPanel() {
         <FlowBuilder
           draft={draft}
           people={data.people}
+          webhooks={data.webhooks}
           me={data.me}
           timeZone={data.timeZone}
           busy={busy}
           onChange={setDraft}
           onCancel={() => setDraft(null)}
-          onSave={async () => { if (await post({ action: 'save', automation: draft }, 'Saved.')) setDraft(null) }}
+          onSave={async () => { if (await post({ action: 'save', automation: draft }, draft.enabled ? 'Saved.' : 'Saved. Turn it on in the list when you are ready.')) setDraft(null) }}
         />
       </div>
     )
@@ -90,7 +91,7 @@ export function AutomationsPanel() {
   return (
     <div className="au">
       <div className="au-bar">
-        <button type="button" className="btn btn--primary" onClick={() => setDraft({ name: '', enabled: true, trigger: { kind: 'schedule', every: 'week', weekday: 1, day: 1, time: '09:00' }, steps: [blankStep('create_task')] })}>New automation</button>
+        <button type="button" className="btn btn--primary" onClick={() => setDraft({ name: '', enabled: false, trigger: { kind: 'schedule', every: 'week', weekday: 1, day: 1, time: '09:00' }, steps: [blankStep('create_task')] })}>New automation</button>
       </div>
 
       {data.automations.length > 0 && (
@@ -119,7 +120,7 @@ export function AutomationsPanel() {
         <h3 className="au-heading">{data.automations.length > 0 ? 'Add a ready-made one' : 'Start with a ready-made one'}</h3>
         <div className="au-recipes">
           {RECIPES.map((r) => (
-            <button key={r.key} type="button" className="au-recipe" onClick={() => setDraft(r.build(data.me))}>
+            <button key={r.key} type="button" className="au-recipe" onClick={() => setDraft({ ...r.build(data.me), enabled: false })}>
               <strong>{r.title}</strong>
               <span>{r.text}</span>
             </button>

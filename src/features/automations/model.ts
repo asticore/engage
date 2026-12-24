@@ -30,7 +30,15 @@ export type AutomationEvent = (typeof AUTOMATION_EVENTS)[number]['key']
 export const isAutomationEvent = (value: unknown): value is AutomationEvent => AUTOMATION_EVENTS.some((e) => e.key === value)
 
 export type ScheduleTrigger = { kind: 'schedule'; every: 'day' | 'week' | 'month'; weekday: number; day: number; time: string }
-export type EventTrigger = { kind: 'event'; event: AutomationEvent; collection: ApprovalCollection | '' }
+export const CONDITION_OPS = [
+  { key: 'is', label: 'is' },
+  { key: 'not', label: 'is not' },
+  { key: 'contains', label: 'contains' },
+  { key: 'over', label: 'is more than' },
+] as const
+export type Condition = { tag: string; op: (typeof CONDITION_OPS)[number]['key']; value: string }
+export const MAX_CONDITIONS = 5
+export type EventTrigger = { kind: 'event'; event: AutomationEvent; collection: ApprovalCollection | ''; conditions?: Condition[] }
 export type AutomationTrigger = ScheduleTrigger | EventTrigger | { kind: 'manual' }
 
 export type WritePostStep = { type: 'write_post'; topics: string[]; audience: string; tone: BlogTone; length: BlogLength; keywords: string; callToAction: string }
@@ -38,11 +46,17 @@ export type ApprovalStep = { type: 'request_approval'; approverId: number | null
 export type TaskStep = { type: 'create_task'; title: string; description: string; assigneeId: number | null; dueDays: number | null }
 export type EmailStep = { type: 'send_email'; to: 'person' | 'requester' | 'approver' | 'custom'; personId: number | null; customTo: string; subject: string; body: string }
 export type PublishStep = { type: 'publish' }
+export type PushStep = { type: 'send_push'; personId: number | null; title: string; body: string }
+export type WebhookStep = { type: 'call_webhook'; webhookId: number | null }
+export type TagStep = { type: 'add_tag'; tag: string }
+export type UnpublishStep = { type: 'unpublish' }
+/** Content that has a tags list. */
+export const TAGGABLE: readonly string[] = ['posts', 'events']
 /** The built-in step of a weekly goal automation (features/rewards/goalAutomations.ts). */
 export type GoalStep = { type: 'weekly_goal'; goal: GoalKey }
 /** The built-in step of the weekly note automation (features/rewards/noteAutomation.ts). */
 export type NoteStep = { type: 'weekly_note' }
-export type AutomationStep = WritePostStep | ApprovalStep | TaskStep | EmailStep | PublishStep | GoalStep | NoteStep
+export type AutomationStep = WritePostStep | ApprovalStep | TaskStep | EmailStep | PublishStep | PushStep | WebhookStep | TagStep | UnpublishStep | GoalStep | NoteStep
 export type StepType = AutomationStep['type']
 
 export type AutomationInput = { id?: number; name: string; enabled: boolean; trigger: AutomationTrigger; steps: AutomationStep[] }
@@ -58,6 +72,10 @@ export const STEP_LABELS: Record<StepType, string> = {
   create_task: 'Create a task',
   send_email: 'Send an email',
   publish: 'Publish it',
+  unpublish: 'Change it back to draft',
+  add_tag: 'Add a tag to it',
+  send_push: 'Send a push notification',
+  call_webhook: 'Call a webhook',
   weekly_goal: 'Add a weekly goal to tasks',
   weekly_note: 'Send "Your site this week"',
 }
@@ -73,7 +91,14 @@ export const blankStep = (type: StepType): AutomationStep => {
     case 'send_email':
       return { type, to: 'person', personId: null, customTo: '', subject: '', body: '' }
     case 'publish':
+    case 'unpublish':
       return { type }
+    case 'add_tag':
+      return { type, tag: '' }
+    case 'send_push':
+      return { type, personId: null, title: '', body: '' }
+    case 'call_webhook':
+      return { type, webhookId: null }
     case 'weekly_goal':
       return { type, goal: 'post' }
     case 'weekly_note':
@@ -106,7 +131,12 @@ export function parseTrigger(input: unknown): Result<AutomationTrigger> {
   if (t.kind === 'event') {
     if (!isAutomationEvent(t.event)) return no('Choose what starts it.')
     const collection = (APPROVAL_COLLECTIONS as readonly unknown[]).includes(t.collection) ? (t.collection as ApprovalCollection) : ''
-    return { ok: true, value: { kind: 'event', event: t.event, collection: triggerHasDoc(t.event) ? collection : '' } }
+    const conditions = (Array.isArray(t.conditions) ? t.conditions : []).slice(0, MAX_CONDITIONS).map((entry) => {
+      const c = record(entry)
+      return { tag: line(c.tag, 60), op: CONDITION_OPS.find((o) => o.key === c.op)?.key ?? 'is', value: line(c.value, 200) }
+    })
+    if (conditions.some((c) => !c.tag || !c.value)) return no('Fill in each condition, or remove it.')
+    return { ok: true, value: { kind: 'event', event: t.event, collection: triggerHasDoc(t.event) ? collection : '', ...(conditions.length ? { conditions } : {}) } }
   }
   return no('Choose what starts it.')
 }
@@ -156,6 +186,25 @@ function parseStep(input: unknown): Result<AutomationStep> {
     }
     case 'publish':
       return { ok: true, value: { type: 'publish' } }
+    case 'unpublish':
+      return { ok: true, value: { type: 'unpublish' } }
+    case 'add_tag': {
+      const tag = line(s.tag, 60)
+      if (!tag) return no('enter the tag.')
+      return { ok: true, value: { type: 'add_tag', tag } }
+    }
+    case 'send_push': {
+      const personId = id(s.personId)
+      const title = line(s.title, 120)
+      if (!personId) return no('choose who gets the notification.')
+      if (!title) return no('give the notification a title.')
+      return { ok: true, value: { type: 'send_push', personId, title, body: block(s.body, 400) } }
+    }
+    case 'call_webhook': {
+      const webhookId = id(s.webhookId)
+      if (!webhookId) return no('choose a webhook.')
+      return { ok: true, value: { type: 'call_webhook', webhookId } }
+    }
     case 'weekly_goal':
       if (!isGoalKey(s.goal)) return no('that goal does not exist.')
       return { ok: true, value: { type: 'weekly_goal', goal: s.goal } }
@@ -187,7 +236,9 @@ export function parseAutomation(input: unknown): Result<AutomationInput> {
     if (type === 'write_post' && trigger.value.kind === 'event') return no(`Step ${index + 1}: writing an article works on a schedule or when you run it yourself, not after an event.`)
     if (type === 'write_post' && steps.some((s) => s.type === 'write_post')) return no(`Step ${index + 1}: one automation writes one article. Make a second automation for another.`)
     if (type === 'write_post') hasDoc = true
-    if ((type === 'request_approval' || type === 'publish') && !hasDoc) return no(`Step ${index + 1}: there is no content to ${type === 'publish' ? 'publish' : 'approve'} yet. Add "${STEP_LABELS.write_post}" first, or start from a content event.`)
+    const collection = trigger.value.kind === 'event' ? trigger.value.collection : ''
+    if (type === 'add_tag' && collection && !TAGGABLE.includes(collection)) return no(`Step ${index + 1}: only posts and events have tags.`)
+    if ((type === 'request_approval' || type === 'publish' || type === 'add_tag' || type === 'unpublish') && !hasDoc) return no(`Step ${index + 1}: there is no content to ${type === 'request_approval' ? 'approve' : type === 'publish' ? 'publish' : 'change'} yet. Add "${STEP_LABELS.write_post}" first, or start from a content event.`)
     if (type === 'request_approval') {
       if (askedApproval) return no(`Step ${index + 1}: ask for approval once. For several approvers in a row, add steps to the approval flow.`)
       if (trigger.value.kind === 'event' && trigger.value.event !== 'content.created') return no(`Step ${index + 1}: only a new draft can be sent for approval.`)
@@ -197,6 +248,18 @@ export function parseAutomation(input: unknown): Result<AutomationInput> {
   }
   const automationId = id(a.id)
   return { ok: true, value: { ...(automationId ? { id: automationId } : {}), name, enabled: a.enabled !== false, trigger: trigger.value, steps } }
+}
+
+/** True when every condition holds for the event's values. Text is compared without case. */
+export function conditionsMet(conditions: readonly Condition[] | undefined, vars: Record<string, string>): boolean {
+  return (conditions ?? []).every((c) => {
+    const have = (vars[c.tag] ?? '').trim().toLowerCase()
+    const want = c.value.toLowerCase()
+    if (c.op === 'is') return have === want
+    if (c.op === 'not') return have !== want
+    if (c.op === 'contains') return have.includes(want)
+    return have !== '' && Number(have) > Number(want)
+  })
 }
 
 /** The next time a schedule is due after `after`, in the site's time zone. A day the month does not have runs on its last day. */
@@ -244,7 +307,8 @@ export function triggerSentence(trigger: AutomationTrigger): string {
     return `Every month on day ${trigger.day} at ${trigger.time}`
   }
   const event = AUTOMATION_EVENTS.find((e) => e.key === trigger.event)
-  return `When ${event ? event.label.charAt(0).toLowerCase() + event.label.slice(1) : trigger.event}${trigger.collection ? ` (${trigger.collection})` : ''}`
+  const only = (trigger.conditions ?? []).map((c) => `${c.tag.replace(/_/g, ' ')} ${CONDITION_OPS.find((o) => o.key === c.op)?.label} "${c.value}"`).join(' and ')
+  return `When ${event ? event.label.charAt(0).toLowerCase() + event.label.slice(1) : trigger.event}${trigger.collection ? ` (${trigger.collection})` : ''}${only ? `, only if ${only}` : ''}`
 }
 
 export function stepSentence(step: AutomationStep, people: readonly Person[]): string {
@@ -260,6 +324,14 @@ export function stepSentence(step: AutomationStep, people: readonly Person[]): s
       return `email ${step.to === 'custom' ? step.customTo : step.to === 'person' ? who(step.personId) : `the ${step.to}`}`
     case 'publish':
       return 'publish it'
+    case 'unpublish':
+      return 'change it back to draft'
+    case 'add_tag':
+      return `tag it "${step.tag}"`
+    case 'send_push':
+      return `send ${who(step.personId)} a notification`
+    case 'call_webhook':
+      return 'call a webhook'
     case 'weekly_goal':
       return "put this week's goal on the task list of the people who have it"
     case 'weekly_note':

@@ -1,6 +1,6 @@
 import { notificationValues, isNotificationTrigger } from '@/features/notifications/triggers'
 
-import { isAutomationEvent, type AutomationEvent } from './model'
+import { conditionsMet, isAutomationEvent, type AutomationEvent } from './model'
 import { automationsForEvent, runsSince, startRun, type D1, type RunContext } from './store'
 
 /** One automation starts at most this many runs an hour from events, so a flood of events cannot flood people. */
@@ -35,10 +35,12 @@ export async function dispatchAutomationEvent(d1: D1, event: string, data: Recor
   for (const automation of await automationsForEvent(d1, event)) {
     if (automation.trigger.kind !== 'event') continue
     if (automation.trigger.collection && automation.trigger.collection !== data.collection) continue
+    const context = contextFor(event, data)
+    if (!conditionsMet(automation.trigger.conditions, context.vars)) continue
     // A document that was created already live has nothing to approve.
     if (event === 'content.created' && data.status === 'published' && automation.steps.some((s) => s.type === 'request_approval')) continue
     if ((await runsSince(d1, automation.id, new Date(now.getTime() - 3_600_000).toISOString())) >= MAX_EVENT_RUNS_PER_HOUR) continue
-    await startRun(d1, automation.id, contextFor(event, data), now.toISOString())
+    await startRun(d1, automation.id, context, now.toISOString())
     started += 1
   }
   return started

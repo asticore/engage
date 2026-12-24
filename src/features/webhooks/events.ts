@@ -39,6 +39,9 @@ export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number]
 /** Sent only by the Test button. Never offered as a subscription. */
 export const TEST_EVENT = 'webhook.test' as const
 
+/** Sent by an automation's "Call a webhook" step to the one webhook it names. Never offered as a subscription. */
+export const AUTOMATION_STEP_EVENT = 'automation.step' as const
+
 export const isWebhookEvent = (value: unknown): value is WebhookEvent => typeof value === 'string' && (WEBHOOK_EVENTS as readonly string[]).includes(value)
 
 /** Admin label keys (uiStrings) for each event, in the order the editor lists them. */

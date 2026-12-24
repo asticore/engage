@@ -1,5 +1,5 @@
 import { auditActionMatches, redactAuditData, checkWebhookUrl, DELIVERY_RETENTION_DAYS, FAILURE_ALERT_THRESHOLD, isFailingStreak, isOverRate, nextAttemptAt, REQUEST_TIMEOUT_MS, renderBody, signatureHeader, SIGNATURE_HEADER, type DeliveryStatus } from './core'
-import { pickEventFields, TEST_EVENT, type WebhookEvent } from './events'
+import { AUTOMATION_STEP_EVENT, pickEventFields, TEST_EVENT, type WebhookEvent } from './events'
 import { isStaging } from '@/features/site/staging'
 import { checkDeliveryTarget } from './outbound'
 import { redactBody } from './redact'
@@ -63,11 +63,11 @@ export const TEST_DATA: Record<string, unknown> = {
  * Writes one pending row for one webhook. A body that cannot be built, or a webhook over its rate
  * limit, is written as skipped with the reason, so the log shows what did not go out.
  */
-export async function queueFor(deps: DeliveryDeps, hook: WebhookRecord, event: WebhookEvent | typeof TEST_EVENT, data: Record<string, unknown>, options: { test?: boolean } = {}): Promise<number> {
+export async function queueFor(deps: DeliveryDeps, hook: WebhookRecord, event: WebhookEvent | typeof TEST_EVENT | typeof AUTOMATION_STEP_EVENT, data: Record<string, unknown>, options: { test?: boolean } = {}): Promise<number> {
   const nowMs = clock(deps)
   const at = new Date(nowMs).toISOString()
   const deliveryId = deps.newId ? deps.newId() : newDeliveryId()
-  const payload = event === TEST_EVENT ? data : pickEventFields(event, event === 'audit.recorded' ? redactAuditData(data, hook.auditRedact) : data)
+  const payload = event === TEST_EVENT || event === AUTOMATION_STEP_EVENT ? data : pickEventFields(event, event === 'audit.recorded' ? redactAuditData(data, hook.auditRedact) : data)
   const rendered = renderBody(hook.template, { event, id: deliveryId, occurredAt: at, data: payload })
   if (rendered.ok === false) {
     return deps.store.insertDelivery({ webhookId: hook.id, deliveryId, event, body: '', redacted: false, status: 'skipped', attempts: 0, nextAttemptAt: null, lastStatusCode: null, lastError: rendered.error }, at)

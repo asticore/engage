@@ -610,6 +610,7 @@ _Batch 4 (8 Dec 2026, Claude): all need Matt (DevTools and build log). The cloud
 - Settings > Automations: make a weekly article with a real AI key and press Run now. Within about 10 minutes the draft is written, the approver has a task on Home, and Approve and publish puts it live.
 - Home > Tasks: try each filter, open a task, pick another person, then Approve the change. Content waiting for approval shows in the same list.
 - Set an automation for a few minutes ahead and wait: it runs by itself at that time in the site's time zone, and the approver gets the email.
+- Automations: make "When an order is paid, only if amount is more than 1, send me a push notification and call a webhook", turn it on and place a test order. Pass = the notification arrives and the webhook log shows an automation.step delivery. Publish a post with an "Add a tag to it" automation on: the post gets the tag.
 
 #### 32. Media SVG, Openverse hosts and RSVP guest details (PR #210)
 
