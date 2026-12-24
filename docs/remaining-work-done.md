@@ -4704,9 +4704,11 @@ Rules for streaks, points, badges and celebrations, written before any of them i
 _Date: 24 Dec 2026 · Original group: Task 63 (63ay)_
 
 Storage for points and streaks. Nothing writes to it yet; the points (63ap) and streak (63s) items do.
-- `eg_rewards_events` holds one row per user, action, item and day. The unique key means the same action on the same item counts once a day. A "first" award (`once`) is stored a single time per user, and an optional daily cap limits one action. All three are decided inside one INSERT, so two requests at once cannot both earn.
-- `eg_rewards_totals` caches the points total per user and is worked out again from the events after each award.
-- Both are core tables, created on every install, and a privacy erasure deletes both.
+- No tables of its own (Matt, 24 Dec: use existing tables). An award is a row in the audit log `eg_audit_log`, action `reward.<action>`, with `reward_day` and `reward_points` filled in. A partial unique index means the same action on the same item counts once a day. A "first" award (`once`) is stored a single time per user, and an optional daily cap limits one action. All three are decided inside one INSERT, so two requests at once cannot both earn.
+- `eg_users.reward_points` caches the points total and is worked out again from the awards after each one.
+- The audit log's retention, scheduled cleanup and "Clear" never remove award rows, and the log screens do not list them. A privacy erasure deletes them.
+- Migration `20270419_100000_rewards_in_existing_tables` adds the columns on every site, moves the awards of a site that already had `eg_rewards_events` and `eg_rewards_totals`, and drops both.
+- Other SQL that reads awards uses `REWARD_EVENTS` from the store, which gives them as `id, user_id, action, item_id, points, day`.
 - Code: `src/features/rewards/store.ts` (`recordReward`, `totalPoints`, `pointsBetween`, `activeDays`). The day comes from the caller, in the site's time zone.
 - The shared gate `rewardsOn(user)` in `src/features/rewards/gate.ts` answers "is the game layer on for this person?": site switch, then role, then their own choice (`setOwnRewards`; the switch in My preferences comes with 63ax). On for Admin and Editor by default, off for Viewer and custom roles, never for customers, and off when the setting cannot be read. The switch and roles are saved in `eg_engage_meta` key `rewards_settings` through `/api/admin-rewards-settings`.
 - Security: the only endpoint is admin only and its POST is rate limited; no dependency changes; every value is a bound parameter. PageSpeed skipped: admin only.
@@ -4856,6 +4858,7 @@ Points buy admin palettes (Sunset, Ocean, Neon, Forest; each passes the admin ac
 
 **Where to find it:** My preferences > Rewards shop
 
+<a id="adm-075"></a>
 #### ADM-075 · Weekly goals (built 24 Dec 2026)
 
 _Date: 24 Dec 2026 · Original group: Task 63 (63v)_
@@ -4870,10 +4873,33 @@ Three small goals each Monday (site time zone), picked from the largest gaps in 
 
 **Where to find it:** Home, "This week's goals"; Settings > Automations; the homepage task list
 
+<a id="adm-077"></a>
+#### ADM-077 · Site-owner levels (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63aq)_
+
+Points add up to seven levels: Spark (0), Builder (100), Maker (300), Launcher (600), Grower (1,000), Automator (1,750), Legend (3,000).
+- The level is worked out from the points total, so there is no new table or column. Code: `src/features/rewards/levels.ts` (`levelOf`).
+- A level-up writes one 0 point `level.reach` reward event and shows the biggest milestone card, with "Download card" (a picture drawn in the browser, `ui/levelCard.ts`).
+- The points popover shows the level, the points to the next one and the same download.
+- Security: no new request or input; the server decides the level. PageSpeed skipped: admin only.
+
+**Where to find it:** the points number in the admin sidebar; the card at the moment of a level-up
+
+<a id="adm-078"></a>
+#### ADM-078 · Trophy room (63av, built 24 Dec 2026)
+
+- The Badges section is now the trophy room: level and points, points this week, longest streak, earned badges, and the next badge with its progress. My preferences also lists the badges still open.
+- Earned badges are the sticker wall. There are no separate stickers, and meme cards wait for 63ar.
+- No new table or endpoint. Security: only the signed-in person's own figures are read. PageSpeed skipped: admin only.
+
+**Where to find it:** Home, under Tasks; My preferences
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-078](#adm-078) Trophy room (63av)
 - [ADM-076](#adm-076) Rewards shop (63au)
 - [ADM-075](#adm-075) Weekly goals (63v)
 - [SPD-023](#spd-023) Home paints before its heavy parts (63an)
@@ -4887,6 +4913,7 @@ Three small goals each Monday (site time zone), picked from the largest gaps in 
 - [ADM-071](#adm-071) Badges and milestones (63x)
 - [ADM-074](#adm-074) Site health score (63u)
 - [ADM-066](#adm-066) Points for real actions (63ap)
+- [ADM-077](#adm-077) Site-owner levels (63aq)
 - [ADM-068](#adm-068) Rounder, warmer admin cards (63ag)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)
 - [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)

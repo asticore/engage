@@ -10,6 +10,7 @@ import { siteToday } from './breaks'
 import { readRewardsSettings, rewardsOn } from './gate'
 import type { RewardAction } from './rewardActions'
 import { rewardsAllowed, type RewardsSettings } from './settings'
+import { REWARD_EVENTS } from './store'
 import { weekOf } from './streak'
 
 /** The only actions the board counts. Automations, replies and sales are not publishing or improving. */
@@ -62,7 +63,7 @@ export async function loadTeamBoard(user: LockUser): Promise<BoardRow[] | null> 
     const { results } = await db
       .prepare(
         `SELECT user_id AS id, SUM(action IN (SELECT value FROM json_each(?2))) AS published, SUM(action IN (SELECT value FROM json_each(?3))) AS improved
-         FROM eg_rewards_events WHERE user_id IN (SELECT value FROM json_each(?4)) AND day >= ?1 AND points > 0 GROUP BY user_id`,
+         FROM ${REWARD_EVENTS} WHERE user_id IN (SELECT value FROM json_each(?4)) AND day >= ?1 AND points > 0 GROUP BY user_id`,
       )
       .bind(weekOf(await siteToday()), JSON.stringify(PUBLISHED), JSON.stringify(IMPROVED), JSON.stringify(people.map((p) => p.id)))
       .all<{ id: number; published: number; improved: number }>()

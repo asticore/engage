@@ -2,6 +2,8 @@ import type { AdminUiServer } from '@/admin/i18n/serverUi'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { badgeRule, nextBadge, type Badge, type BadgeId } from '@/features/rewards/badges'
 
+import type { Level } from '@/features/rewards/levels'
+
 import './badges.css'
 
 /** Drawn for Engage, on a 24 by 24 grid. */
@@ -46,24 +48,62 @@ function BadgeCard({ badge, ui }: { badge: Badge; ui: AdminUiServer }) {
   )
 }
 
+export type TrophyStats = { weekPoints: number; longest: number; total: number; level: Level }
+
 /**
- * The badge grid. Home shows the earned ones and the next one (`all` off); My preferences shows every badge.
- * Rendered on the server, no script in the browser.
+ * The trophy room: this week's numbers, the earned badges and the next one with its progress. Home shows that much;
+ * My preferences (`all`) lists the badges still open too. Rendered on the server, no script in the browser.
  */
-export function BadgeSection({ all = false, badges, ui }: { all?: boolean; badges: Badge[]; ui: AdminUiServer }) {
+export function BadgeSection({ all = false, badges, stats, ui }: { all?: boolean; badges: Badge[]; stats?: TrophyStats | null; ui: AdminUiServer }) {
   const earned = badges.filter((b) => b.earnedOn)
   const next = nextBadge(badges)
-  const shown = all ? [...earned, ...badges.filter((b) => !b.earnedOn)] : next ? [...earned, next] : earned
-  if (shown.length === 0) return null
+  const later = all ? badges.filter((b) => !b.earnedOn && b !== next) : []
+  if (!stats && earned.length === 0 && !next) return null
+  const grid = (list: Badge[]) => (
+    <ul className="badge-grid">
+      {list.map((badge) => (
+        <BadgeCard badge={badge} key={badge.id} ui={ui} />
+      ))}
+    </ul>
+  )
   return (
     <section className={all ? 'my-prefs__card' : undefined}>
-      <h2 className={all ? undefined : 'eg-home__heading'}>{ui.t('rewards.badge.title')}</h2>
+      <h2 className={all ? undefined : 'eg-home__heading'}>{ui.t('rewards.trophy.title')}</h2>
       {all ? <p>{ui.t('rewards.badge.help')}</p> : null}
-      <ul className="badge-grid">
-        {shown.map((badge) => (
-          <BadgeCard badge={badge} key={badge.id} ui={ui} />
-        ))}
-      </ul>
+      {stats ? (
+        <dl className="trophy-stats">
+          <div>
+            <dt>{ui.t('rewards.level.current', { count: stats.level.level.toLocaleString(ui.locale), name: ui.t(stats.level.name) })}</dt>
+            <dd>{ui.t('rewards.pointsCount', { count: stats.total.toLocaleString(ui.locale) })}</dd>
+            {stats.level.next ? (
+              <dd className="trophy-stats__next">
+                {ui.t('rewards.level.next', { count: (stats.level.next.at - stats.total).toLocaleString(ui.locale), name: ui.t(stats.level.next.name) })}
+              </dd>
+            ) : null}
+          </div>
+          <div>
+            <dt>{ui.t('rewards.trophy.weekPoints')}</dt>
+            <dd>{stats.weekPoints.toLocaleString(ui.locale)}</dd>
+          </div>
+          <div>
+            <dt>{ui.t('rewards.trophy.longest')}</dt>
+            <dd>{stats.longest.toLocaleString(ui.locale)}</dd>
+          </div>
+        </dl>
+      ) : null}
+      {earned.length > 0 ? (
+        <>
+          <h3 className="trophy-heading">{ui.t('rewards.badge.title')}</h3>
+          {grid(earned)}
+        </>
+      ) : null}
+      {next ? (
+        <>
+          <h3 className="trophy-heading">{ui.t('rewards.trophy.next')}</h3>
+          {grid([next])}
+        </>
+      ) : null}
+      {later.length > 0 ? <div className="trophy-later">{grid(later)}</div> : null}
       {all ? null : (
         <AdminLink className="badge-all" path="/settings/my-preferences" prefetch={false}>
           {ui.t('rewards.badge.all')}

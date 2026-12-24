@@ -13,8 +13,8 @@ import { CHEST_SOURCES, openChest } from './chest'
 import { PASSIVE_ACTIONS, ruleOf, type RewardAction } from './rewardActions'
 import { siteToday } from './breaks'
 import { readRewardsSettings, rewardsOn } from './gate'
-import { streakAwards } from './milestones'
-import { recordReward, type RewardsD1 } from './store'
+import { levelAwards, streakAwards } from './milestones'
+import { recordReward, totalPoints, type RewardsD1 } from './store'
 import { streakNow, type Person } from './streakStore'
 
 export type Award = { action: RewardAction; itemId: string }
@@ -30,11 +30,14 @@ export async function giveAwards(user: LockUser, awards: Award[]): Promise<void>
     return (await recordReward(d1, { userId: Number(user.id), action, itemId, points, day, dailyCap, once })).recorded
   }
   let active = false
+  let recorded = false
   for (const item of awards) {
     if (!(await give(item))) continue
+    recorded = true
     if (!PASSIVE_ACTIONS.includes(item.action)) active = true
     if (CHEST_SOURCES.includes(item.action)) await openChest(d1 as unknown as D1Database, Number(user.id), item.itemId, day)
   }
+  if (recorded) for (const item of levelAwards(await totalPoints(d1, Number(user.id)))) await give(item)
   if (awards.some(({ action }) => /^(page|post|automation)\.(publish|update|on)$/.test(action))) await settleWorkBadges(Number(user.id))
   if (!active) return
   const { streak, week } = await streakNow(user as Person)
