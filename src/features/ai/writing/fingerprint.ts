@@ -4,6 +4,8 @@
  * only fill the gaps it leaves. Pure.
  */
 
+import type { AiSkill } from './skills'
+
 export type BrandProfile = {
   siteName: string
   tagline?: string
@@ -14,6 +16,8 @@ export type BrandProfile = {
   allow?: string[]
   houseRules?: string
   samples?: string
+  /** Named instructions added in Settings. */
+  skills?: AiSkill[]
 }
 
 const fnv1a = (s: string): number => {

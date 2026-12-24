@@ -1,6 +1,7 @@
 /** Pure: turns the Integrations global's writing fields into a brand profile. */
 
 import type { BrandProfile } from './fingerprint'
+import { cleanSkills } from './skills'
 
 const lines = (value: string, max = 60): string[] =>
   [...new Set(value.split('\n').map((l) => l.trim()).filter((l) => l.length >= 2 && l.length <= 80))].slice(0, max)
@@ -26,7 +27,7 @@ export function parseWritingRules(raw: unknown): WritingSections {
 }
 
 /** Builds the profile from the Integrations global's values. */
-export function brandProfileFrom(site: { siteName?: string; tagline?: string }, g: Record<string, unknown> | null, rawRules: unknown = ''): BrandProfile {
+export function brandProfileFrom(site: { siteName?: string; tagline?: string }, g: Record<string, unknown> | null, rawRules: unknown = '', rawSkills: unknown = ''): BrandProfile {
   const w = parseWritingRules(rawRules)
   return {
     siteName: site.siteName ?? '',
@@ -36,5 +37,6 @@ export function brandProfileFrom(site: { siteName?: string; tagline?: string }, 
     allow: w.allow,
     houseRules: w.rules,
     samples: w.samples,
+    skills: cleanSkills(rawSkills),
   }
 }

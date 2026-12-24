@@ -6,7 +6,7 @@
 import { getEngine } from '@/lib/engine'
 
 import { brandProfileFrom } from './profile'
-import { readWritingRules } from './store'
+import { readSkills, readWritingRules } from './store'
 import type { BrandProfile } from './fingerprint'
 
 /** The brand profile for any AI copy task. Falls back to defaults when settings cannot be read. */
@@ -14,7 +14,7 @@ export async function readBrandProfile(site: { siteName?: string; tagline?: stri
   try {
     const engine = await getEngine()
     const g = (await engine.findGlobal({ slug: 'integrations', depth: 0, overrideAccess: true })) as Record<string, unknown> | null
-    return brandProfileFrom(site, g, await readWritingRules())
+    return brandProfileFrom(site, g, await readWritingRules(), await readSkills())
   } catch {
     return brandProfileFrom(site, null)
   }
