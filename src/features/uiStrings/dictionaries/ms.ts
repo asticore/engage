@@ -838,6 +838,8 @@ const ms: UiDictionary = {
   'home.teamYou': '{name} (anda)',
   'home.teamEmpty': 'Belum ada yang diterbitkan atau ditingkatkan minggu ini.',
   'home.teamLeave': 'Untuk keluar daripada senarai, matikan mata dalam Pilihan saya.',
+  'home.recap': 'Minggu lepas',
+  'home.recapLine': 'Anda memperoleh {points} mata. Lencana baharu: {badges}.',
   'chart.trendOrders': 'Pesanan',
   'chart.trendSubmissions': 'Penyerahan borang',
   'chart.trendTip': '{day}: {count}',

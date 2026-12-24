@@ -4350,6 +4350,8 @@ const ko: UiDictionary = {
   'home.teamYou': '{name} (나)',
   'home.teamEmpty': '이번 주에는 아직 게시하거나 개선한 항목이 없습니다.',
   'home.teamLeave': '목록에서 나가려면 내 환경설정에서 포인트를 끄세요.',
+  'home.recap': '지난주',
+  'home.recapLine': '{points} 포인트를 획득했습니다. 새 배지: {badges}.',
   'label.field.metaPixel.enabled': 'Meta로 이벤트 보내기',
   'label.field.metaPixel.consentCategory': '동의 범주',
   'label.field.metaPixel.pixelId': 'Meta 픽셀 ID',

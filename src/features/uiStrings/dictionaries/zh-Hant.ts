@@ -838,6 +838,8 @@ const zhHant: UiDictionary = {
   'home.teamYou': '{name}（你）',
   'home.teamEmpty': '本週還沒有發布或改進任何內容。',
   'home.teamLeave': '要退出列表，請在我的偏好設定中關閉點數。',
+  'home.recap': '上週',
+  'home.recapLine': '你獲得了 {points} 點數。新徽章：{badges}。',
   'chart.trendOrders': '訂單',
   'chart.trendSubmissions': '表單提交',
   'chart.trendTip': '{day}: {count}',

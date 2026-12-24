@@ -4350,6 +4350,8 @@ const fr: UiDictionary = {
   'home.teamYou': '{name} (vous)',
   'home.teamEmpty': 'Rien n\'a encore été publié ni amélioré cette semaine.',
   'home.teamLeave': 'Pour quitter la liste, désactivez les points dans Mes préférences.',
+  'home.recap': 'La semaine dernière',
+  'home.recapLine': 'Vous avez gagné {points} points. Nouveaux badges : {badges}.',
   'label.field.metaPixel.enabled': 'Envoyer les événements à Meta',
   'label.field.metaPixel.consentCategory': 'Catégorie de consentement',
   'label.field.metaPixel.pixelId': 'ID du pixel Meta',

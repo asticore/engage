@@ -65,6 +65,7 @@
 .eg-home__table tbody tr:last-child td { border-bottom: 0; }
 .eg-home__table tbody tr:hover { background: var(--theme-elevation-50); }
 .eg-home__team-help { margin: 0 0 calc(var(--base) * 0.7); color: var(--theme-elevation-700); }
+.eg-home__recap { margin: 0; padding: calc(var(--base) * 1.25); border-radius: 12px; background: var(--ac-sun); color: var(--ac-on-sun); font-weight: 600; }
 .eg-home__team td { font-variant-numeric: tabular-nums; }
 .eg-home__team-help:last-child { margin: calc(var(--base) * 0.5) 0 0; }
 @media (max-width: 30rem) { .eg-home__team th, .eg-home__team td { padding-inline: 6px; font-size: 0.9em; } }

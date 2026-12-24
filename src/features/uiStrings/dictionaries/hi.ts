@@ -4350,6 +4350,8 @@ const hi: UiDictionary = {
   'home.teamYou': '{name} (आप)',
   'home.teamEmpty': 'इस सप्ताह अभी तक कुछ भी प्रकाशित या सुधारा नहीं गया है।',
   'home.teamLeave': 'सूची से बाहर निकलने के लिए, मेरी प्राथमिकताएँ में पॉइंट्स बंद करें।',
+  'home.recap': 'पिछले हफ़्ते',
+  'home.recapLine': 'आपने {points} पॉइंट्स कमाए। नए बैज: {badges}।',
   'label.field.metaPixel.enabled': 'Meta को इवेंट भेजें',
   'label.field.metaPixel.consentCategory': 'सहमति श्रेणी',
   'label.field.metaPixel.pixelId': 'Meta पिक्सेल ID',

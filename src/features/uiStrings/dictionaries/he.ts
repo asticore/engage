@@ -688,6 +688,8 @@ const he: UiDictionary = {
   'home.teamYou': '{name} (אתה)',
   'home.teamEmpty': 'עדיין לא פורסם או שופר שום דבר השבוע.',
   'home.teamLeave': 'כדי לצאת מהרשימה, כבו את הנקודות ב"ההעדפות שלי".',
+  'home.recap': 'בשבוע שעבר',
+  'home.recapLine': 'צברת {points} נקודות. תגים חדשים: {badges}.',
   'chart.trendOrders': 'הזמנות',
   'chart.trendSubmissions': 'הגשות טפסים',
   'chart.trendTip': '{day}: {count}',

@@ -838,6 +838,8 @@ const no: UiDictionary = {
   'home.teamYou': '{name} (deg)',
   'home.teamEmpty': 'Ingenting er publisert eller forbedret ennå denne uken.',
   'home.teamLeave': 'For å forlate listen, slå av poeng under Mine innstillinger.',
+  'home.recap': 'Forrige uke',
+  'home.recapLine': 'Du tjente {points} poeng. Nye merker: {badges}.',
   'chart.trendOrders': 'Bestillinger',
   'chart.trendSubmissions': 'Skjemainnsendinger',
   'chart.trendTip': '{day}: {count}',

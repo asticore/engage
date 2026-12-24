@@ -203,7 +203,7 @@ Pattern sources: Asana's celebration creatures (a unicorn, narwhal, yeti, phoeni
 - [ ] 63as leftovers (Low, optional, only if Matt asks): a GIF picker (GIPHY or Tenor) for the team board (ADM-068) only. It needs an API key and their terms, so it goes behind a setting and into Task 2c live checks. The rule and its test are built (ADM-067).
 - [ ] 63at leftovers (Medium): the chest is built (see done file) and opens on a finished site-path stage or a week with all goals finished. Left: live check in Task 2. Stickers, library layouts and mascot outfits are not in the chest: there is no art or lock for them yet.
 - [ ] 63au (Low) Rewards shop leftover: mascot outfits shown in celebrations, parked with 63ar. Add them to `src/features/rewards/catalogue.ts`.
-- [ ] 63aw (Medium) Points recap in the weekly email and on Monday's Home: "You earned 340 points, 3 badges and saved 2 h 10 min" with that week's best meme card.
+- [ ] 63aw leftovers (Medium; Monday's Home card built): add the recap (`loadRecap`, strings `home.recapLine`) to the weekly email once 63z is merged; time saved (63n) and the week's meme card (63ar) when those are built.
 
 **Order suggested:** 63ar (mascot memes) first, since every later item lands on them; then 63k and 63m (Automate area and recipes, the switching reason); then 63t and 63u (site path and score); then 63a to 63f (consolidation, after Matt agrees the sidebar behaviour in 44c); then the rest.
 - [ ] Matt: mark each item Go, Change or Skip. Nothing is built until he does.

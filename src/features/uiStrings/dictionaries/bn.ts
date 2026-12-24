@@ -838,6 +838,8 @@ const bn: UiDictionary = {
   'home.teamYou': '{name} (আপনি)',
   'home.teamEmpty': 'এই সপ্তাহে এখনও কিছু প্রকাশ বা উন্নত করা হয়নি।',
   'home.teamLeave': 'তালিকা থেকে সরে যেতে, আমার পছন্দসমূহে পয়েন্ট বন্ধ করুন।',
+  'home.recap': 'গত সপ্তাহ',
+  'home.recapLine': 'আপনি {points} পয়েন্ট অর্জন করেছেন। নতুন ব্যাজ: {badges}।',
   'chart.trendOrders': 'অর্ডার',
   'chart.trendSubmissions': 'ফর্ম জমা',
   'chart.trendTip': '{day}: {count}',

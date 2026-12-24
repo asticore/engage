@@ -4350,6 +4350,8 @@ const ru: UiDictionary = {
   'home.teamYou': '{name} (вы)',
   'home.teamEmpty': 'На этой неделе пока ничего не опубликовано и не улучшено.',
   'home.teamLeave': 'Чтобы выйти из списка, отключите баллы в разделе «Мои настройки».',
+  'home.recap': 'Прошлая неделя',
+  'home.recapLine': 'Вы заработали {points} баллов. Новые значки: {badges}.',
   'label.field.metaPixel.enabled': 'Отправлять события в Meta',
   'label.field.metaPixel.consentCategory': 'Категория согласия',
   'label.field.metaPixel.pixelId': 'ID пикселя Meta',

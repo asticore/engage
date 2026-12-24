@@ -838,6 +838,8 @@ const el: UiDictionary = {
   'home.teamYou': '{name} (εσείς)',
   'home.teamEmpty': 'Δεν έχει δημοσιευθεί ή βελτιωθεί τίποτα ακόμη αυτή την εβδομάδα.',
   'home.teamLeave': 'Για να φύγετε από τη λίστα, απενεργοποιήστε τους πόντους στο «Οι προτιμήσεις μου».',
+  'home.recap': 'Την περασμένη εβδομάδα',
+  'home.recapLine': 'Κερδίσατε {points} πόντους. Νέα εμβλήματα: {badges}.',
   'chart.trendOrders': 'Παραγγελίες',
   'chart.trendSubmissions': 'Υποβολές φορμών',
   'chart.trendTip': '{day}: {count}',

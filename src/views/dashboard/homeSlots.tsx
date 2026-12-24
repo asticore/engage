@@ -10,6 +10,7 @@ import type { FeatureFlags } from '@/features/registry'
 import { goalRights } from '@/features/rewards/goalAutomations'
 import type { Can } from '@/features/rewards/goals'
 import { loadGoals } from '@/features/rewards/goalStore'
+import { loadMondayRecap } from '@/features/rewards/recap'
 import { loadTeamBoard } from '@/features/rewards/teamBoard'
 import { loadBadges, loadTrophyStats } from '@/features/rewards/badgeStore'
 import { loadStreak } from '@/features/rewards/streakStore'
@@ -18,6 +19,7 @@ import type { LockUser } from '@/features/roles/locks'
 import { canSeeScore } from '@/features/siteScore/model'
 import { loadSiteScore } from '@/features/siteScore/store'
 
+import { RecapCard } from './RecapCard'
 import { TeamBoard } from './TeamBoard'
 import { WeeklyGoals } from './WeeklyGoals'
 
@@ -27,30 +29,33 @@ import { WeeklyGoals } from './WeeklyGoals'
  *
  * `streak`, `score` and `timeSaved` sit in the top band, which is always dark, so they need light text.
  * `goals` is a full-width section between the next step and the numbers.
+ * `recap` is a section above the goals, on Mondays only.
  * `team` and `badges` are sections after the tasks: this week's team board and the badge grid.
  *
  * Streak, goals, badges and the team board belong to the game layer: ask `src/features/rewards/gate.ts` before filling them.
  */
-export type HomeSlots = { streak?: ReactNode; score?: ReactNode; timeSaved?: ReactNode; goals?: ReactNode; team?: ReactNode; badges?: ReactNode }
+export type HomeSlots = { streak?: ReactNode; score?: ReactNode; timeSaved?: ReactNode; recap?: ReactNode; goals?: ReactNode; team?: ReactNode; badges?: ReactNode }
 
 export type HomeSlotArgs = { engine: Engine; user: TypedUser | null; flags: Partial<FeatureFlags>; t: AdminUiServer['t'] }
 
 export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<HomeSlots> {
   // The gate is asked inside, and the read is shared with the sidebar's chip. A failure must not take Home down.
   const person = user as unknown as LockUser
-  const [streak, goals, board, badges, ui, score] = await Promise.all([
+  const [streak, goals, board, badges, ui, score, recap] = await Promise.all([
     loadStreak(person).catch((): null => null),
     loadGoalsSlot(person, flags).catch((): null => null),
     user ? loadTeamBoard(person) : null,
     loadBadges(person, Boolean(flags.ecommerce)),
     getAdminUi(),
     loadHomeScore().catch((): null => null),
+    loadMondayRecap(person).catch((): null => null),
   ])
   const trophies = badges ? await loadTrophyStats(person) : null
   return {
     ...(streak ? { streak: <StreakChip initial={streak} /> } : {}),
     ...(goals ? { goals } : {}),
     ...(score ? { score: <SiteScoreChip score={score.score} /> } : {}),
+    ...(recap ? { recap: <RecapCard recap={recap} t={t} /> } : {}),
     ...(board ? { team: <TeamBoard rows={board} me={Number((user as { id?: unknown } | null)?.id)} t={t} /> } : {}),
     ...(badges ? { badges: <BadgeSection badges={badges} stats={trophies} ui={ui} /> } : {}),
   }
