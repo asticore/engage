@@ -897,3 +897,7 @@ _Moved here 8 Dec 2026. "(was H.I)" is the item number before the move._
 - [ ] (was 12.16) Visual editor draft recovery (#155): after a real session expiry, the unsaved tree is offered back and never applied automatically.
 - [ ] (was 13.3) Lighthouse on a page with three effects.
 - [ ] (was 13.5) README deploy checklist (#180): follow it on a clean copy; check each step.
+
+## Draft with AI (63p)
+
+- With an AI key: empty excerpt, short description, meta title, meta description and automation email fields show Draft with AI, and the text lands in the field. Home shows Make a whole section. Automations > "Draft missing descriptions" is off until switched on, then Run now fills empty ones.

@@ -1,4 +1,4 @@
-/** The recipe gallery on Settings > Automations: twenty ready-made automations, each with an on/off switch. Pure. */
+/** The recipe gallery on Settings > Automations: ready-made automations, each with an on/off switch. Pure. */
 
 import { blankStep, type AutomationInput, type AutomationStep, type AutomationTrigger, type EventTrigger, type SiteCheck } from './model'
 
@@ -36,6 +36,7 @@ export const RECIPES: Recipe[] = [
   flow('weekly-article', 'Save time', 'Weekly blog article, checked by a person', 'AI writes a draft every Monday, and approving it puts it live.', timer('week'), (me) => [{ ...blankStep('write_post'), type: 'write_post', topics: ['A helpful tip for our customers'] } as AutomationStep, { type: 'request_approval', approverId: me, note: 'New article ready to check.' }]),
   check('content-report', 'Save time', 'Weekly content report', 'Every Monday: what was published and changed in the last week.', 'week', 'content_report'),
   check('alt-text', 'Save time', 'Describe new pictures', 'AI writes missing picture descriptions, up to 10 a day. Needs an AI key.', 'day', 'alt_text'),
+  check('draft-copy', 'Save time', 'Draft missing descriptions', 'AI writes missing search descriptions and product summaries, up to 10 a day. Needs an AI key. Read them over afterwards.', 'day', 'draft_copy'),
   flow('new-draft-approval', 'Save time', 'Send every new post for approval', 'As soon as a post is created as a draft, you get a task to check it.', on('content.created', 'posts'), (me) => [{ type: 'request_approval', approverId: me, note: '' }]),
   flow('monthly-check', 'Save time', 'Monthly site check', 'Reminds you to check forms, prices and contact details.', timer('month'), (me) => [task('Check the site: forms, prices and contact details', me, 3)]),
 

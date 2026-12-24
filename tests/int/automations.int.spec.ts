@@ -97,9 +97,9 @@ const viewer = (id: number, name: string, isAdmin: boolean) => ({ id, name, emai
 beforeEach(() => resetApprovalSettingsCacheForTests())
 
 describe('automation rules', () => {
-  it('has twenty recipes, and every flow recipe saves as it is', () => {
-    expect(RECIPES).toHaveLength(20)
-    expect(new Set(RECIPES.map((r) => r.key)).size).toBe(20)
+  it('has twenty-one recipes, and every flow recipe saves as it is', () => {
+    expect(RECIPES).toHaveLength(21)
+    expect(new Set(RECIPES.map((r) => r.key)).size).toBe(21)
     for (const recipe of RECIPES) {
       if (recipe.kind === 'flow') expect(parseAutomation(recipe.build(ADMIN)), recipe.key).toMatchObject({ ok: true })
     }

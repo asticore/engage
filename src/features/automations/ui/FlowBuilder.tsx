@@ -5,6 +5,7 @@ import React, { useRef } from 'react'
 import { BLOG_LENGTH_WORDS, BLOG_TONES, type BlogLength, type BlogTone } from '@/features/blogBuilder/request'
 
 import { AUTOMATION_EVENTS, CHECK_LABELS, automationSentence, blankStep, CONDITION_OPS, MAX_CONDITIONS, MAX_STEPS, STEP_LABELS, tagsFor, WEEKDAYS, type AutomationEvent, type AutomationInput, type AutomationStep, type AutomationTrigger, type Condition, type EmailStep, type EventTrigger, type Person, type ScheduleTrigger, type StepType } from '../model'
+import { DraftButton } from '@/admin/fields/DraftWithAi'
 
 type Props = {
   draft: AutomationInput
@@ -145,7 +146,10 @@ const TriggerFields: React.FC<{ trigger: AutomationTrigger; timeZone: string; on
   </>
 )
 
-const StepFields: React.FC<{ step: AutomationStep; people: Person[]; webhooks: Person[]; tags: { tag: string; label: string }[]; onChange: (step: AutomationStep) => void }> = ({ step, people, webhooks, tags, onChange }) => {
+const emailNotes = (about: string, step: EmailStep, tags: { tag: string }[]): string =>
+  `An automated email for the automation "${about}", sent to ${step.to === 'custom' ? 'a chosen address' : step.to}. Subject so far: ${step.subject}. Message so far: ${step.body}. Merge tags you may use: ${tags.map((t) => `{{${t.tag}}}`).join(' ')}`
+
+const StepFields: React.FC<{ about: string; step: AutomationStep; people: Person[]; webhooks: Person[]; tags: { tag: string; label: string }[]; onChange: (step: AutomationStep) => void }> = ({ about, step, people, webhooks, tags, onChange }) => {
   switch (step.type) {
     case 'write_post':
       return (
@@ -209,7 +213,9 @@ const StepFields: React.FC<{ step: AutomationStep; people: Person[]; webhooks: P
             {step.to === 'custom' && <Field label="Email address"><input className="input" type="email" value={step.customTo} onChange={(e) => onChange({ ...step, customTo: e.target.value })} /></Field>}
           </div>
           <TaggedText label="Subject" value={step.subject} tags={tags} onChange={(subject) => onChange({ ...step, subject })} />
+          {!step.subject && <DraftButton kind="emailSubject" context={() => emailNotes(about, step, tags)} onDraft={(subject) => onChange({ ...step, subject })} />}
           <TaggedText label="Message" rows={4} value={step.body} tags={tags} onChange={(body) => onChange({ ...step, body })} />
+          {!step.body && <DraftButton kind="emailBody" context={() => emailNotes(about, step, tags)} onDraft={(body) => onChange({ ...step, body })} />}
         </>
       )
     case 'weekly_note':
@@ -289,7 +295,7 @@ export function FlowBuilder({ draft, people, webhooks, me, timeZone, busy, onCha
                 {STEP_TYPES.filter((type) => (type !== 'weekly_goal' && type !== 'weekly_note' && type !== 'site_check') || step.type === type).map((type) => <option key={type} value={type}>{STEP_LABELS[type]}</option>)}
               </select>
             </Field>
-            <StepFields step={step} people={people} webhooks={webhooks} tags={tagsFor(draft.trigger, draft.steps, index)} onChange={(next) => replace(index, next)} />
+            <StepFields about={draft.name} step={step} people={people} webhooks={webhooks} tags={tagsFor(draft.trigger, draft.steps, index)} onChange={(next) => replace(index, next)} />
           </li>
         ))}
       </ol>
