@@ -473,6 +473,7 @@ _Date: 24 Dec 2026 · Original group: Task 60_
 - rgb() and hsl() theme colours are converted to plain hex for email apps; see-through ones fall back to the built-in colour.
 - Dark themes: small print, light table headers and light sections switch text colour when it would not be readable.
 - The Roundness select staying on the old value after Undo (live check batch 8) was already fixed in PR 992.
+- Live check follow-up (24 Dec 2026): the style guide upload in Theming works again (the JSON-only guard refused every file; uploads now have their own same-site guard, `adminUploadRefusal`), and reading a website ignores heading sizes that belong to one component or a flat reset.
 - Process step 10 security check: no new endpoint, the brand save stays admin only with the origin guard, and every colour is checked as a hex code before it reaches an email. No new packages. Step 11 PageSpeed skipped (admin and email only).
 
 **Where to find it:** Email designer > Brand look; `src/features/email/themeColours.ts`; tests `email-theme-colours`, `email-brand-panel`; live check in `live-checks.md`

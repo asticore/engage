@@ -108,3 +108,14 @@ export function adminRequestRefusal(request: Request): string | null {
   if (origin && origin !== new URL(request.url).origin) return 'Cross-site requests are not allowed.'
   return null
 }
+
+/**
+ * The same guard for admin file uploads. A cross-site HTML form can send multipart
+ * without a preflight, so here the Origin must be present and must be this site.
+ */
+export function adminUploadRefusal(request: Request): string | null {
+  const type = (request.headers.get('content-type') || '').toLowerCase()
+  if (!type.startsWith('multipart/form-data')) return 'Send the file as a form upload.'
+  if (request.headers.get('origin') !== new URL(request.url).origin) return 'Cross-site requests are not allowed.'
+  return null
+}

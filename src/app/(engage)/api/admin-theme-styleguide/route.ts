@@ -5,7 +5,7 @@ import { callAi } from '@/features/ai/client'
 import { estimateTokensFromChars, recordUsage } from '@/features/ai/builderUsage'
 import { readAiKey } from '@/features/ai/keys'
 import { AI_MODELS, AI_PROVIDERS, type AiProvider } from '@/features/ai/models'
-import { adminRequestRefusal } from '@/features/forms/origin'
+import { adminUploadRefusal } from '@/features/forms/origin'
 import { clientKey, hitShared } from '@/features/security/rateLimit'
 import { parseAiStyleGuide, parseStyleGuideText, pdfToText, STYLE_GUIDE_PROMPT } from '@/features/themeStyles/styleGuide'
 
@@ -36,7 +36,7 @@ function sniff(bytes: Uint8Array): Kind | null {
  */
 export async function POST(request: NextRequest): Promise<Response> {
   try {
-    const refusal = adminRequestRefusal(request)
+    const refusal = adminUploadRefusal(request)
     if (refusal) return json({ ok: false, error: refusal }, 403)
     const context = await getAdminContext()
     if (!context.user) return json({ ok: false, error: 'Unauthorized' }, 401)
