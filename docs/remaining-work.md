@@ -34,7 +34,7 @@ Full text: [docs/future-ideas.md](future-ideas.md). Rule: ask Matt before buildi
 - **Remove or shrink the cold Next start on Workers Free (idea, Matt 7 Dec 2026).**
 
 ## Tasks
-6 open. Finished tasks live in `remaining-work-done.md`.
+7 open. Finished tasks live in `remaining-work-done.md`.
 
 ### Task 2. Live checks (Matt, with his own accounts)
 All live checks are kept whole in [docs/live-checks.md](live-checks.md) (626 unchecked items; 19 passed 8 Dec 2026 and moved to the done file). Add a new live check there. Sections:
@@ -208,3 +208,16 @@ Pattern sources: Asana's celebration creatures (a unicorn, narwhal, yeti, phoeni
 **Order suggested:** 63ar (mascot memes) first, since every later item lands on them; then 63k and 63m (Automate area and recipes, the switching reason); then 63t and 63u (site path and score); then 63a to 63f (consolidation, after Matt agrees the sidebar behaviour in 44c); then the rest.
 - [ ] Matt: mark each item Go, Change or Skip. Nothing is built until he does.
 - [ ] Build the approved items, High first. Each one ends with the security and PageSpeed steps and a live check line.
+
+### Task 64. Built-in writing checker, like Grammarly (Matt, 24 Dec 2026; planned, not started)
+Our own checker, built into Engage, that works like Grammarly, has all its features and checks everything written. Build on `src/features/ai/writing/` (`reviewProse`, `cleanProse`, house style, `ai_writing_rules`).
+- [ ] 64a Feature list: compare against Grammarly's current features before building, and record which run without an AI key or paid service.
+- [ ] 64b Checks everywhere text is typed: pages, posts, products, emails, SEO fields, forms, builder and admin text boxes. Underlines in place, a suggestion card, accept, dismiss, accept all.
+- [ ] 64c Correctness: spelling, grammar and punctuation, per language, with a personal and site dictionary.
+- [ ] 64d Clarity and style: concision, readability score, passive voice, word choice and synonyms, repetition, consistency, inclusive language, tone detection, goals (audience, formality, intent), site style guide and brand voice, snippets, an overall writing score.
+- [ ] 64e AI help: rewrite, shorten, expand, change tone, draft, reply and brainstorm.
+- [ ] 64f Originality: plagiarism check and citations (needs an outside search or plagiarism service).
+- [ ] 64g On content: an AI-level score, and a paraphrase action that removes AI-slop patterns so the copy reads as useful human writing and is not treated as AI slop by Google. Quality rewrite only: no homoglyph or invisible-character tricks (agent-reference section 5).
+- [ ] Add a live check when done.
+
+Note: Google's published guidance targets low-quality, mass-produced pages ("scaled content abuse"), not AI use itself ([guidance](https://developers.google.com/search/docs/fundamentals/using-gen-ai-content), [spam policies](https://developers.google.com/search/docs/essentials/spam-policies)). AI detectors are unreliable, so the AI score is a guide only.
