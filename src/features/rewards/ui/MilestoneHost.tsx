@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { cheerCount, cheerKey, LATE_CHEERS, type Cheer } from '@/features/rewards/milestones'
+import { levelName } from '@/features/rewards/levels'
+import { downloadLevelCard } from './levelCard'
 import { MilestoneToast } from './MilestoneToast'
 
 /**
@@ -40,13 +42,16 @@ export function MilestoneHost({ waiting }: { waiting: Cheer[] }) {
   }, [shown])
 
   const key = shown && cheerKey(shown.action)
-  const title = key ? t(key, { count: cheerCount(shown.itemId) }) : ''
+  const count = shown ? cheerCount(shown.itemId) : 0
+  const level = shown?.action === 'level.reach' ? levelName(count) : undefined
+  const name = level ? t(level) : ''
+  const title = key ? t(key, { count, name }) : ''
   return (
     <>
       <div className="points-sr" role="status">
         {title}
       </div>
-      {shown ? <MilestoneToast key={shown.id} title={title} onDone={() => setQueue((list) => list.filter((item) => item.id !== shown.id))} /> : null}
+      {shown ? <MilestoneToast download={level ? () => downloadLevelCard(count, t('rewards.level.share', { name }), name) : undefined} key={shown.id} title={title} onDone={() => setQueue((list) => list.filter((item) => item.id !== shown.id))} /> : null}
     </>
   )
 }
