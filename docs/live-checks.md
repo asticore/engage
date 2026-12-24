@@ -21,6 +21,7 @@ _Task 2b re-checks (added 24 Dec 2026, run on gracengatsby after the deploy that
 - [ ] A right sidebar template does not show on the maintenance screen (it does show on `/blog` unless a condition excludes it).
 - [ ] PageSpeed on a product page after the deploy, compared with the last recorded scores (BLD-102 changed its stock text and add to cart element).
 - [ ] Fresh install: the update window finds the site's own repository (Workers Builds may not expose it), else it can be typed in the window.
+- [ ] Coupon limit per customer (24 Dec 2026, COM-064): set a coupon to one use per customer, pay for an order with it, then try it again with the same email. Pass = the second use is refused. Then review the bought product with that email. Pass = the review shows as a verified buyer.
 
 _Batch 11 (21 Dec 2026, Claude, gracengatsby, PR 1020 AI writing rules, test rule cleared afterwards): PASS `/admin/ai-writing` loads, saves and reads back a rule (`[avoid]` and `[rules]` sections), clears with empty text, lists 72 built-in phrases. NOT RUN: end to end check that a blog builder post and a chatbot answer follow the rules, because gracengatsby has no AI key (Integrations). Open item: add a Claude or OpenAI key, write a short post with Write with AI, confirm no stock phrases or long dashes, add an avoid word and confirm it is respected._
 

@@ -6,8 +6,7 @@
  * (engine.auth is replaced; everything past authentication is the real code).
  */
 
-import { drizzle } from 'drizzle-orm/d1'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { getPlatformProxy } from 'wrangler'
 
 import { loadEditPrefs, saveEditPrefs } from '@/admin/editPrefs'
@@ -15,11 +14,18 @@ import type { TypedUser } from '@/engine'
 import { loadTourPref, saveTourPref } from '@/features/adminTour/preference'
 import { createEngine, type Engine } from '@/localapi/engine'
 import { consoleLogger } from '@/localapi/logger'
-import { runMigrations, type Drizzle, type MigrationEntry } from '@/localapi/migrate'
 import { handleRestRequest } from '@/localapi/rest'
-import { migrations } from '@/migrations'
-import type { EngineDb } from '@/migrations/schema/engineBootstrap'
-import { applyRelsColumnRenames, ensureMigrationsTable } from '@/migrations/schema/engineBootstrap'
+import { runInternalMigrate } from '@/migrations/runInternalMigrate'
+
+// Route the engine's D1 to this file's own in-memory database, so specs never share local wrangler state.
+const d1Holder = vi.hoisted(() => ({ d1: undefined as D1Database | undefined }))
+vi.mock('@/cms/db/d1Binding', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/cms/db/d1Binding')>()),
+  resolveD1Binding: async () => {
+    if (!d1Holder.d1) throw new Error('The test D1 is not ready yet.')
+    return d1Holder.d1
+  },
+}))
 
 type Who = 'a' | 'b' | 'admin' | 'anon'
 type Json = Record<string, unknown>
@@ -61,19 +67,13 @@ describe('preferences REST access', () => {
     })) as unknown as { id: number }
 
   beforeAll(async () => {
-    proxy = await getPlatformProxy<{ D1: D1Database }>()
+    // A genuinely empty in-memory D1 for this file; the engine reads it through d1Holder.
+    proxy = await getPlatformProxy<{ D1: D1Database }>({ persist: false })
     const d1 = proxy.env.D1
-    const db = drizzle(d1) as unknown as Drizzle
-    const engineDb: EngineDb = {
-      exists: async (table) => ((await d1.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name=?`).bind(table).all()).results?.length ?? 0) > 0,
-      listTables: async () => (((await d1.prepare(`SELECT name FROM sqlite_master WHERE type='table'`).all()).results ?? []) as { name: string }[]).map((r) => r.name),
-      columnsOf: async (table) => (((await d1.prepare(`PRAGMA table_info(\`${table}\`)`).all()).results ?? []) as { name: string }[]).map((r) => r.name),
-      run: (statement) => d1.prepare(statement).run(),
-      countRows: async (table) => ((await d1.prepare(`SELECT COUNT(*) AS n FROM \`${table}\``).all()).results?.[0] as { n: number } | undefined)?.n ?? 0,
-    }
-    await ensureMigrationsTable(engineDb)
-    await runMigrations({ db, engineDb, logger: consoleLogger, migrations: migrations as unknown as MigrationEntry[] })
-    await applyRelsColumnRenames(engineDb)
+    d1Holder.d1 = d1
+    // Build the schema the way a fresh install does: base tables first, then every migration.
+    const outcome = await runInternalMigrate(d1, consoleLogger, { provisionAll: true })
+    expect(outcome.errorCount).toBe(0)
     real = createEngine()
     const stamp = Date.now()
     for (const who of ['a', 'b', 'admin'] as const) {

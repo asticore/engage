@@ -3,7 +3,7 @@ import type { Endpoint, EngineRequest } from '@/engine'
 import { DEFAULT_FORM_SETTINGS, getFormSettings } from '@/features/forms/settings'
 import { checkAkismet } from '@/features/forms/akismet'
 import { checkSpamRules } from '@/features/forms/spamRules'
-import { normalizeEmail } from './lib/email'
+import { emailCandidatesWhere, normalizeEmail } from './lib/email'
 import { PAID_STATUSES } from './lib/orderStatus'
 import { checkReview, REVIEW_RATE_LIMIT_PER_MINUTE, type ReviewInput } from './reviews'
 
@@ -40,7 +40,7 @@ export async function isVerifiedOwner(engine: EngineLike, email: string, product
   try {
     const target = normalizeEmail(email)
     if (!target) return false
-    const { docs } = await engine.find({ collection: 'orders', where: { customerEmail: { like: `${target.slice(0, 1)}%` } }, limit: 200, depth: 0, sort: '-createdAt', overrideAccess: true })
+    const { docs } = await engine.find({ collection: 'orders', where: emailCandidatesWhere('customerEmail', target), limit: 200, depth: 0, sort: '-createdAt', overrideAccess: true })
     return docs.some((order) => {
       if (!PAID_STATUSES.includes(order.status as never) || normalizeEmail(order.customerEmail) !== target) return false
       const items = (order.items as Array<{ product?: number | { id: number } | null }> | undefined) ?? []
