@@ -6027,6 +6027,12 @@ const he: UiDictionary = {
   "rewards.holidayAdd": "הוסף חופשה",
   "rewards.holidayRemove": "הסר חופשה: מ-{from} עד {to}",
   "rewards.holidayError": "בחר יום התחלה מהיום והלאה ויום סיום עד 60 ימים אחרי ההתחלה לכל היותר.",
+  "rewards.cheer.page": "העמוד שלך פעיל",
+  "rewards.cheer.sale": "ההזמנה הראשונה שלך הגיעה",
+  "rewards.cheer.streak": "{count} שבועות ברצף",
+  "rewards.cheer.stage": "שלב {count} הושלם",
+  "rewards.cheer.score": "ציון האתר עבר את {count}",
+  "rewards.prefsCelebrate": "לחגוג את אבני הדרך שלי",
 }
 
 export default he

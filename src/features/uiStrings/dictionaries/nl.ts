@@ -6131,6 +6131,12 @@ const nl: UiDictionary = {
   "rewards.holidayAdd": "Vakantie toevoegen",
   "rewards.holidayRemove": "Vakantie verwijderen: {from} tot {to}",
   "rewards.holidayError": "Kies een eerste dag vanaf vandaag en een laatste dag die uiterlijk 60 dagen later valt.",
+  "rewards.cheer.page": "Je pagina staat online",
+  "rewards.cheer.sale": "Je eerste bestelling is binnen",
+  "rewards.cheer.streak": "{count} weken op rij",
+  "rewards.cheer.stage": "Fase {count} voltooid",
+  "rewards.cheer.score": "Sitescore is boven {count} gekomen",
+  "rewards.prefsCelebrate": "Mijn mijlpalen vieren",
 }
 
 export default nl

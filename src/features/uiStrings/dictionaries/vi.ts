@@ -6021,6 +6021,12 @@ const vi: UiDictionary = {
   "rewards.holidayAdd": "Thêm kỳ nghỉ",
   "rewards.holidayRemove": "Xóa kỳ nghỉ: từ {from} đến {to}",
   "rewards.holidayError": "Chọn ngày đầu từ hôm nay trở đi và ngày cuối tối đa 60 ngày sau đó.",
+  "rewards.cheer.page": "Trang của bạn đã được xuất bản",
+  "rewards.cheer.sale": "Đơn hàng đầu tiên của bạn đã về",
+  "rewards.cheer.streak": "{count} tuần liên tiếp",
+  "rewards.cheer.stage": "Hoàn thành giai đoạn {count}",
+  "rewards.cheer.score": "Điểm trang web đã vượt {count}",
+  "rewards.prefsCelebrate": "Ăn mừng các cột mốc của tôi",
 }
 
 export default vi

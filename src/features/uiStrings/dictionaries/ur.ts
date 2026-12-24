@@ -6021,6 +6021,12 @@ const ur: UiDictionary = {
   "rewards.holidayAdd": "چھٹی شامل کریں",
   "rewards.holidayRemove": "چھٹی ہٹائیں: {from} سے {to}",
   "rewards.holidayError": "آج سے شروع ہونے والا پہلا دن اور زیادہ سے زیادہ 60 دن بعد کا آخری دن منتخب کریں۔",
+  "rewards.cheer.page": "آپ کا صفحہ لائیو ہے",
+  "rewards.cheer.sale": "آپ کا پہلا آرڈر آ گیا",
+  "rewards.cheer.streak": "لگاتار {count} ہفتے",
+  "rewards.cheer.stage": "مرحلہ {count} مکمل",
+  "rewards.cheer.score": "سائٹ کا اسکور {count} سے بڑھ گیا",
+  "rewards.prefsCelebrate": "میرے سنگ میل کا جشن منائیں",
 }
 
 export default ur

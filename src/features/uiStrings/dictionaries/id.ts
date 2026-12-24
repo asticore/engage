@@ -6021,6 +6021,12 @@ const id: UiDictionary = {
   "rewards.holidayAdd": "Tambah libur",
   "rewards.holidayRemove": "Hapus libur: {from} sampai {to}",
   "rewards.holidayError": "Pilih hari pertama mulai hari ini dan hari terakhir paling lambat 60 hari setelahnya.",
+  "rewards.cheer.page": "Halaman Anda sudah aktif",
+  "rewards.cheer.sale": "Pesanan pertama Anda telah masuk",
+  "rewards.cheer.streak": "{count} minggu berturut-turut",
+  "rewards.cheer.stage": "Tahap {count} selesai",
+  "rewards.cheer.score": "Skor situs melewati {count}",
+  "rewards.prefsCelebrate": "Rayakan pencapaian saya",
 }
 
 export default id

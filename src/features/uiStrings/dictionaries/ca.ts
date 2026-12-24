@@ -6021,6 +6021,12 @@ const ca: UiDictionary = {
   "rewards.holidayAdd": "Afegeix vacances",
   "rewards.holidayRemove": "Elimina vacances: del {from} al {to}",
   "rewards.holidayError": "Tria un primer dia a partir d'avui i un últim dia com a màxim 60 dies després.",
+  "rewards.cheer.page": "La teva pàgina ja està en línia",
+  "rewards.cheer.sale": "Ha arribat la teva primera comanda",
+  "rewards.cheer.streak": "{count} setmanes seguides",
+  "rewards.cheer.stage": "Etapa {count} completada",
+  "rewards.cheer.score": "La puntuació del lloc ha superat {count}",
+  "rewards.prefsCelebrate": "Celebra els meus fites",
 }
 
 export default ca

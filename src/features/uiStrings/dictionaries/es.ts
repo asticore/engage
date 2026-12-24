@@ -6131,6 +6131,12 @@ const es: UiDictionary = {
   "rewards.holidayAdd": "Añadir vacaciones",
   "rewards.holidayRemove": "Quitar vacaciones: de {from} a {to}",
   "rewards.holidayError": "Elige un primer día a partir de hoy y un último día como máximo 60 días después.",
+  "rewards.cheer.page": "Tu página ya está en línea",
+  "rewards.cheer.sale": "Llegó tu primer pedido",
+  "rewards.cheer.streak": "{count} semanas seguidas",
+  "rewards.cheer.stage": "Etapa {count} completada",
+  "rewards.cheer.score": "La puntuación del sitio superó {count}",
+  "rewards.prefsCelebrate": "Celebrar mis logros",
 }
 
 export default es

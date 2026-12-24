@@ -6130,6 +6130,12 @@ const zhHans: UiDictionary = {
   "rewards.holidayAdd": "添加假期",
   "rewards.holidayRemove": "删除假期：{from} 至 {to}",
   "rewards.holidayError": "请选择从今天起的第一天，以及不超过 60 天后的最后一天。",
+  "rewards.cheer.page": "你的页面已上线",
+  "rewards.cheer.sale": "你的第一笔订单来了",
+  "rewards.cheer.streak": "连续{count}周",
+  "rewards.cheer.stage": "第{count}阶段已完成",
+  "rewards.cheer.score": "网站评分超过{count}",
+  "rewards.prefsCelebrate": "庆祝我的里程碑",
 }
 
 export default zhHans

@@ -6131,6 +6131,12 @@ const ar: UiDictionary = {
   "rewards.holidayAdd": "أضف إجازة",
   "rewards.holidayRemove": "احذف الإجازة: من {from} إلى {to}",
   "rewards.holidayError": "اختر أول يوم من اليوم فصاعدًا، وآخر يوم بعد 60 يومًا على الأكثر.",
+  "rewards.cheer.page": "صفحتك منشورة الآن",
+  "rewards.cheer.sale": "وصل أول طلب لك",
+  "rewards.cheer.streak": "{count} أسابيع متتالية",
+  "rewards.cheer.stage": "اكتملت المرحلة {count}",
+  "rewards.cheer.score": "تجاوزت درجة الموقع {count}",
+  "rewards.prefsCelebrate": "احتفل بإنجازاتي",
 }
 
 export default ar

@@ -6131,6 +6131,12 @@ const hi: UiDictionary = {
   "rewards.holidayAdd": "छुट्टी जोड़ें",
   "rewards.holidayRemove": "छुट्टी हटाएँ: {from} से {to}",
   "rewards.holidayError": "आज से या उसके बाद का पहला दिन चुनें, और अधिकतम 60 दिन बाद तक का आख़िरी दिन चुनें।",
+  "rewards.cheer.page": "आपका पेज लाइव है",
+  "rewards.cheer.sale": "आपका पहला ऑर्डर आ गया है",
+  "rewards.cheer.streak": "लगातार {count} सप्ताह",
+  "rewards.cheer.stage": "चरण {count} पूरा हुआ",
+  "rewards.cheer.score": "साइट स्कोर {count} से आगे निकला",
+  "rewards.prefsCelebrate": "मेरी उपलब्धियों का जश्न मनाएँ",
 }
 
 export default hi

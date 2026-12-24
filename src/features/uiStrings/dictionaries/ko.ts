@@ -6131,6 +6131,12 @@ const ko: UiDictionary = {
   "rewards.holidayAdd": "휴가 추가",
   "rewards.holidayRemove": "휴가 삭제: {from}부터 {to}까지",
   "rewards.holidayError": "시작일은 오늘 이후로, 종료일은 시작일로부터 최대 60일 이내로 선택하세요.",
+  "rewards.cheer.page": "페이지가 공개되었습니다",
+  "rewards.cheer.sale": "첫 주문이 들어왔습니다",
+  "rewards.cheer.streak": "{count}주 연속",
+  "rewards.cheer.stage": "{count}단계 완료",
+  "rewards.cheer.score": "사이트 점수가 {count}점을 넘었습니다",
+  "rewards.prefsCelebrate": "내 마일스톤 축하하기",
 }
 
 export default ko

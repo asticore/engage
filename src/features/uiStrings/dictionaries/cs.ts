@@ -6021,6 +6021,12 @@ const cs: UiDictionary = {
   "rewards.holidayAdd": "Přidat dovolenou",
   "rewards.holidayRemove": "Odebrat dovolenou: {from} až {to}",
   "rewards.holidayError": "Vyberte první den od dneška a poslední den nejpozději 60 dní poté.",
+  "rewards.cheer.page": "Vaše stránka je online",
+  "rewards.cheer.sale": "Přišla vaše první objednávka",
+  "rewards.cheer.streak": "{count} týdnů v řadě",
+  "rewards.cheer.stage": "Etapa {count} dokončena",
+  "rewards.cheer.score": "Skóre webu překročilo {count}",
+  "rewards.prefsCelebrate": "Oslavovat mé milníky",
 }
 
 export default cs

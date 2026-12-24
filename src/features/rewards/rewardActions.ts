@@ -30,12 +30,16 @@ export const REWARD_ACTIONS = {
   'link.fix': { points: 10, label: 'rewards.action.linkFix', dailyCap: 50, once: 'item' },
   'content.bulk': { points: 20, label: 'rewards.action.contentBulk' },
   'sale.first': { points: 100, label: 'rewards.action.saleFirst', once: true },
+  // Milestones: worth no points of their own, recorded so that each is celebrated once (./milestones.ts).
+  'streak.reach': { points: 0, label: 'rewards.cheer.streak', once: 'item' },
+  'stage.finish': { points: 0, label: 'rewards.cheer.stage', once: 'item' },
+  'score.reach': { points: 0, label: 'rewards.cheer.score', once: 'item' },
 } as const satisfies Record<string, RewardRule>
 
 export type RewardAction = keyof typeof REWARD_ACTIONS
 
-/** Things that happen without the person doing anything. They earn, but do not keep a streak alive or set off a celebration by themselves. */
-export const PASSIVE_ACTIONS: readonly RewardAction[] = ['automation.run', 'sale.first']
+/** Things that happen without the person doing anything, or because of something already counted. They do not keep a streak alive. */
+export const PASSIVE_ACTIONS: readonly RewardAction[] = ['automation.run', 'sale.first', 'streak.reach', 'stage.finish', 'score.reach']
 
 export const ruleOf = (action: RewardAction): RewardRule => REWARD_ACTIONS[action]
 

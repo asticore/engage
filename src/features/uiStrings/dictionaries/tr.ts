@@ -6021,6 +6021,12 @@ const tr: UiDictionary = {
   "rewards.holidayAdd": "Tatil ekle",
   "rewards.holidayRemove": "Tatili kaldır: {from} ile {to} arası",
   "rewards.holidayError": "Bugünden itibaren bir ilk gün, en fazla 60 gün sonrası için bir son gün seçin.",
+  "rewards.cheer.page": "Sayfanız yayında",
+  "rewards.cheer.sale": "İlk siparişiniz geldi",
+  "rewards.cheer.streak": "{count} hafta üst üste",
+  "rewards.cheer.stage": "{count}. aşama tamamlandı",
+  "rewards.cheer.score": "Site puanı {count} puanı geçti",
+  "rewards.prefsCelebrate": "Kilometre taşlarımı kutla",
 }
 
 export default tr

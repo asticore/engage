@@ -85,8 +85,8 @@ describe('rewards store', () => {
     await recordReward(d1, event({ itemId: 'pages:14', action: 'page.update', points: 5 }))
     expect(await lastEventId(d1, 1)).toBeGreaterThan(mark)
     expect(await eventsAfter(d1, 1, mark)).toEqual([
-      { id: expect.any(Number), action: 'page.publish', points: 20 },
-      { id: expect.any(Number), action: 'page.update', points: 5 },
+      { id: expect.any(Number), action: 'page.publish', itemId: 'pages:13', points: 20 },
+      { id: expect.any(Number), action: 'page.update', itemId: 'pages:14', points: 5 },
     ])
     expect(await lastEventId(d1, 3)).toBe(0)
   })
