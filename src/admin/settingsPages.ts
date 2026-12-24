@@ -172,6 +172,7 @@ const LINKS: Record<string, LinkSection> = {
   "Error log": { kind: 'link', label: 'Error log', href: collectionRoute('error-log'), description: 'Errors the site ran into, with repeats counted once.', type: 'collection', embed: true },
   "Roles": { kind: 'link', label: 'Roles', href: '/roles', description: 'Manage role permissions with a matrix grid.', type: 'view', embed: true },
   "Export and import": { kind: 'link', label: 'Export and import', href: '/settings-transfer', description: 'Export settings, content and users, or import them from another site.', type: 'view', embed: true },
+  "Admin colour": { kind: 'link', label: 'Admin colour', href: '/admin-accent', description: 'The admin accent picked from a brand colour, used only where it passes the contrast check.', type: 'view', embed: true, adminOnly: true },
   "AI writing rules": { kind: 'link', label: 'AI writing rules', href: '/ai-writing', description: 'AI skills, words to avoid, house rules and real copy samples that every AI writing task follows.', type: 'view', embed: true, adminOnly: true },
   "Points and streaks": { kind: 'link', label: 'Points and streaks', href: '/rewards-settings', description: 'Switch points, streaks and badges on or off, and choose the roles that take part.', type: 'view', embed: true, adminOnly: true },
   "Find and replace": { kind: 'link', label: 'Find and replace', href: '/find-replace', description: 'Change a word or phrase across pages, posts, products and events. Preview first.', type: 'view', embed: true },
@@ -241,7 +242,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         key: 'theme',
         label: "Theme",
         description: "Colours, text, buttons, tables, forms and layout for the whole site, and the fonts you can pick from.",
-        sections: [l("Theming"), g('site-settings', { key: 'fonts', onlyGroups: ['theme'], title: 'Installed fonts and basic look', description: 'Install fonts here, then use them under Theming. Also the site heading and body font, button style, corners and hover effect.' })],
+        sections: [l("Theming"), l("Admin colour"), g('site-settings', { key: 'fonts', onlyGroups: ['theme'], title: 'Installed fonts and basic look', description: 'Install fonts here, then use them under Theming. Also the site heading and body font, button style, corners and hover effect.' })],
       },
       {
         key: 'portal',

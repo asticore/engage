@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 30 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 87 |
-| [ADM](#cat-adm) | Admin and settings | 53 |
+| [ADM](#cat-adm) | Admin and settings | 54 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4645,6 +4645,11 @@ Task 63ae. Home opens with a gradient band (greeting, View site), then one "Your
 
 Task 63al. `src/app/(engage)/bold-chrome.css` holds the styles. Every screen in the sidebar (lists, Settings, Templates, SEO, Monetize, reports and tools) opens with a solid band in its area colour with a large icon (`AreaHeader`). The band shows one key number where one is cheap to read: orders today on Orders, the size of an unfiltered list, templates, items waiting in the review queue, and clicks in 30 days. The sidebar has a coloured icon chip per group and a coloured pill on the open item. Primary buttons are at least 44 px high with 12 px corners and a darker bottom edge that presses in on click; smaller primary buttons in lists, the Site planner, Theming and the tour share the colour and edge. `ProgressBar` and `ProgressRing` (`src/admin/ui/ProgressMeter.tsx`) are 9 to 10 px thick in Leaf, with Sun sparkles at 100%. Score rings keep amber and red for low scores. No gradients. The visual builder and the thin page-loading line are unchanged. The hubs from 63a to 63f are not built yet; they use `AreaHeader` when they are. `tests/int/bold-chrome.int.spec.tsx` checks contrast in both themes. PageSpeed check skipped: admin only.
 
+<a id="adm-072"></a>
+#### ADM-072 · Admin colour from the brand colour (24 Dec 2026)
+
+Task 63ak. Settings > Design > Theme > Admin colour: the owner picks primary, secondary, accent or a custom theme colour as the admin accent, or the default (navy). `src/features/themeStyles/adminAccent.ts` checks the pick per theme: 4.5:1 against the card, the page ground and a 12% tint of the accent on the card, and white or `#0f0f14` text on it. A theme that fails keeps the built-in navy (light) or cyan (dark). The pick is key `admin_accent` in `eg_engage_meta`; the admin layout (`src/app/(engage)/layout.tsx`) emits the CSS only when a pick is saved, and never throws. Without a saved theme, primary and accent read the site settings colours. Selectors are (0,3,0) so they beat `custom.css`, and a light pick never reaches dark. `tests/int/admin-accent.int.spec.ts` covers the check, non-hex input, the light and dark split and the selectors. The admin area tint behind each screen is not part of the check. PageSpeed check skipped: admin only.
+
 <a id="adm-062"></a>
 #### ADM-062 · Bold admin colour system (24 Dec 2026)
 
@@ -4784,8 +4789,23 @@ A small card in the corner with a burst of the accent colours for: a page first 
 
 **Where to find it:** any admin page at the moment of a milestone; My preferences > Points and streak
 
-<a id="adm-072"></a>
-#### ADM-072 · Motion with purpose (built 24 Dec 2026)
+<a id="adm-071"></a>
+#### ADM-071 · Badges and milestones (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63x)_
+
+Eight badges: first page, 10 posts, first sale, 100 orders, 1,000 visitors, 5 automations, a perfect SEO audit, a full year streak.
+- Home shows the earned badges in colour and the one closest to done, greyed, with a progress line. My preferences ("See all badges") shows all eight. My preferences stands in for "the profile": the admin has no other profile page.
+- Pages, posts, automations and the year streak count the person's own work. Sales, visitors, automations and the SEO audit are shown to admins only, because only admins see those numbers. Sales badges need the shop on. An earned badge is never taken away.
+- A badge is a 0-point reward event (`badge.<id>`, stored once) and does not count for the streak. A new badge sends `engage:celebrate` as a milestone when it is given right after a save.
+- Visitors come from Google Analytics (30-day total) and are noted when an admin opens Home. The SEO badge is noted when an admin opens the SEO audit; pages set to noindex do not count. Badges never start a slow request of their own.
+- Code: `src/features/rewards/{badges,badgeStore}.ts`, `src/features/rewards/ui/BadgeSection.tsx`. Personal data is in `eg_engage_meta` key `rewards_badges:<id>`, deleted by a privacy erasure. Site results are in key `rewards_facts`.
+- Security: no new endpoint or package; values are bound parameters; site results are written only from admin requests. PageSpeed skipped: admin only.
+
+**Where to find it:** Home, under Tasks; My preferences > Badges
+
+<a id="adm-073"></a>
+#### ADM-073 · Motion with purpose (built 24 Dec 2026)
 
 _Date: 24 Dec 2026 · Original group: Task 63 (63ah)_
 
@@ -4793,15 +4813,18 @@ Settings, product and Edit/Results tabs cross-fade with a same-document view tra
 
 **Where to find it:** admin Home; any Settings page with tabs
 
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
-- [ADM-072](#adm-072) Motion with purpose (63ah)
+- [ADM-073](#adm-073) Motion with purpose (63ah)
+- [ADM-072](#adm-072) Admin colour from the brand colour (63ak)
 - [ADM-068](#adm-068) Weekly team board (63y)
 - [ADM-069](#adm-069) Milestone celebrations (63w)
 - [ADM-071](#adm-071) Friendly empty states (63af)
 - [ADM-070](#adm-070) Site path on Home (63t)
+- [ADM-071](#adm-071) Badges and milestones (63x)
 - [ADM-066](#adm-066) Points for real actions (63ap)
 - [ADM-068](#adm-068) Rounder, warmer admin cards (63ag)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)
