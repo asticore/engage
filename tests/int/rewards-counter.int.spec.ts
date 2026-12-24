@@ -83,6 +83,15 @@ describe('watchedSave', () => {
 })
 
 describe('PointsListener', () => {
+  it('updates the total without the flying number when celebrations are not "all"', async () => {
+    fetchMock.mockImplementationOnce(async () => serverAnswer(publish))
+    render(React.createElement(React.Fragment, null, React.createElement(PointsListener, { total: 100, lastId: 5, fly: false }), counter()))
+    save('/api/pages')
+    await settle(1200)
+    expect(screen.getByRole('button', { name: '120 points' })).toBeTruthy()
+    expect(document.querySelector('.points-fly')).toBeNull()
+  })
+
   it('sends one check after a save, updates the total and celebrates a publish', async () => {
     fetchMock.mockImplementationOnce(async () => serverAnswer(publish))
     const celebrate = vi.fn()

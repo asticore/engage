@@ -9,7 +9,7 @@ import { applyNavLayout } from '@/features/adminNav/navLayout'
 import { readNavLayout } from '@/features/adminNav/store'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { resolveD1Binding } from '@/cms/db/connect'
-import { cheersOn } from '@/features/rewards/cheers'
+import { cheerLevel } from '@/features/rewards/cheers'
 import { readFeatureFlags } from '@/components/admin/shared/resolveEntities'
 import { loadBadges, loadTrophyStats } from '@/features/rewards/badgeStore'
 import { ownRewardsChoice } from '@/features/rewards/gate'
@@ -62,7 +62,7 @@ export async function MyPreferencesView() {
 
   const person = context.user as LockUser
   const choice = await ownRewardsChoice(person)
-  const rewards = choice && person?.id ? { on: choice.on, celebrate: await cheersOn(await resolveD1Binding(), person.id).catch((): boolean => true), holidays: await readHolidays(person.id).catch((): [] => []) } : undefined
+  const rewards = choice && person?.id ? { on: choice.on, celebrate: await cheerLevel(await resolveD1Binding(), person.id).catch((): 'all' => 'all'), holidays: await readHolidays(person.id).catch((): [] => []) } : undefined
   const badges = choice?.on ? await loadBadges(person, Boolean((await readFeatureFlags(context.engine as never)).ecommerce)) : null
   const trophies = badges ? await loadTrophyStats(person) : null
 

@@ -7,6 +7,12 @@ import { levelOf } from './levels'
 import type { RewardAction } from './rewardActions'
 import type { Streak } from './streak'
 
+/** How much a person wants celebrated (My preferences). `all` adds the small moments, such as points flying to the counter. */
+export const CELEBRATE_LEVELS = ['all', 'milestones', 'off'] as const
+export type CelebrateLevel = (typeof CELEBRATE_LEVELS)[number]
+
+export const isCelebrateLevel = (value: unknown): value is CelebrateLevel => (CELEBRATE_LEVELS as readonly unknown[]).includes(value)
+
 /** An award to celebrate. `id` is its event id. */
 export type Cheer = { id: number; action: string; itemId: string }
 

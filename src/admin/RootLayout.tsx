@@ -94,8 +94,8 @@ export async function RootLayout({ children }: { children: ReactNode; config?: u
                   {/* The person's own palette from the rewards shop. Outranks the owner's accent. */}
                   {rewards?.theme ? <style dangerouslySetInnerHTML={{ __html: rewardThemeCss(rewards.theme) }} /> : null}
                   <AdminProgressBar />
-                  {rewards ? <PointsListener total={rewards.total} lastId={rewards.lastId} /> : null}
-                  <ToastHost>{rewards?.cheers ? <MilestoneHost waiting={rewards.cheers} /> : null}</ToastHost>
+                  {rewards ? <PointsListener total={rewards.total} lastId={rewards.lastId} fly={rewards.celebrate === 'all'} /> : null}
+                  <ToastHost>{rewards && rewards.celebrate !== 'off' ? <MilestoneHost waiting={rewards.cheers} /> : null}</ToastHost>
                   <AdminTour autoStart={tourAutoStart} />
                   <AdminShell>
                     <AdminNav i18n={context.i18n} engine={context.engine} permissions={context.permissions} visibleEntities={context.visibleEntities} user={context.user} siteName={siteName} points={rewards?.total ?? null} />
