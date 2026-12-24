@@ -15,7 +15,9 @@ import { after } from '@/features/webhooks/after'
 import { BADGE_IDS, badgeAction, measureBadges, newlyEarned, visibleBadges, type Badge, type Earned, type Measures, type SiteFacts, type WorkCounts } from './badges'
 import { siteToday } from './breaks'
 import { rewardsOn } from './gate'
-import { recordReward, type RewardsD1 } from './store'
+import { levelOf, type Level } from './levels'
+import { weekOf } from './streak'
+import { pointsBetween, recordReward, REWARD_EVENTS, totalPoints, type RewardsD1 } from './store'
 import { loadStreak } from './streakStore'
 
 const FACTS_KEY = 'rewards_facts'
@@ -37,7 +39,7 @@ async function fromEvents(db: D1Database, userId: number): Promise<Saved> {
     .prepare(
       `SELECT CASE WHEN action IN ('page.publish', 'page.update') THEN 'pages' WHEN action IN ('post.publish', 'post.update') THEN 'posts' WHEN action = 'automation.on' THEN 'automations' ELSE action END AS name,
               COUNT(DISTINCT item_id) AS n, MIN(day) AS day
-       FROM eg_rewards_events
+       FROM ${REWARD_EVENTS}
        WHERE user_id = ?1 AND (action IN ('page.publish', 'page.update', 'post.publish', 'post.update', 'automation.on') OR action LIKE 'badge.%')
        GROUP BY name`,
     )
@@ -125,4 +127,18 @@ export function noteSiteFacts(user: unknown, facts: SiteFacts): void {
       console.error('badge progress could not be saved', error)
     }),
   )
+}
+
+/** The numbers at the top of the trophy room. The caller has asked the gate (`loadBadges` returned a list). */
+export async function loadTrophyStats(user: LockUser): Promise<{ weekPoints: number; longest: number; total: number; level: Level } | null> {
+  try {
+    if (!user?.id) return null
+    const [db, today, streak] = await Promise.all([resolveD1Binding(), siteToday(), loadStreak(user)])
+    const d1 = db as unknown as RewardsD1
+    const [weekPoints, total] = await Promise.all([pointsBetween(d1, Number(user.id), weekOf(today), today), totalPoints(d1, Number(user.id))])
+    return { weekPoints, longest: streak?.longest ?? 0, total, level: levelOf(total) }
+  } catch (error) {
+    console.error('Could not read the trophy room:', error)
+    return null
+  }
 }

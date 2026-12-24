@@ -6,10 +6,11 @@ import { useRouter } from 'next/navigation'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { toast } from '@/admin/ui/toast'
 import type { NudgeChoice } from '@/features/rewards/nudge'
+import { CELEBRATE_LEVELS, type CelebrateLevel } from '@/features/rewards/milestones'
 import type { Holiday } from '@/features/rewards/streak'
 
 /** `canPush`: this person has switched notifications on in a browser. */
-export type OwnRewards = { on: boolean; celebrate: boolean; holidays: Holiday[]; nudge: NudgeChoice; canPush: boolean }
+export type OwnRewards = { on: boolean; celebrate: CelebrateLevel; holidays: Holiday[]; nudge: NudgeChoice; canPush: boolean }
 
 /** My preferences > Points and streak: the person's own on/off switch, the holidays that pause their streak and the weekly note. */
 export function RewardsPreferences({ initial }: { initial: OwnRewards }) {
@@ -59,10 +60,15 @@ export function RewardsPreferences({ initial }: { initial: OwnRewards }) {
       </label>
       {rewards.on ? (
         <>
-          <label className="my-prefs__choice">
-            <input checked={rewards.celebrate} disabled={saving} onChange={(e) => void send({ celebrate: e.target.checked })} type="checkbox" />
-            {t('rewards.prefsCelebrate')}
-          </label>
+          <fieldset className="my-prefs__levels" disabled={saving}>
+            <legend>{t('rewards.prefsCelebrate')}</legend>
+            {CELEBRATE_LEVELS.map((level) => (
+              <label className="my-prefs__choice" key={level}>
+                <input checked={rewards.celebrate === level} name="celebrate" onChange={() => void send({ celebrate: level })} type="radio" />
+                {t(`rewards.celebrate.${level}`)}
+              </label>
+            ))}
+          </fieldset>
           <h3>{t('rewards.holidayTitle')}</h3>
           <p>{t('rewards.holidayHelp')}</p>
           {rewards.holidays.length > 0 ? (

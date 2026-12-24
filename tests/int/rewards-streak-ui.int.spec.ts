@@ -52,10 +52,10 @@ describe('streak chip', () => {
 
 describe('My preferences: points and streak', () => {
   it('switches off for this person and hides the holidays', async () => {
-    const fetchMock = reply({ on: false, celebrate: true, holidays: [] })
+    const fetchMock = reply({ on: false, celebrate: 'all' as const, holidays: [] })
     vi.stubGlobal('fetch', fetchMock)
     render(h(ToastHost))
-    render(h(RewardsPreferences, { initial: { on: true, celebrate: true, holidays: [], nudge: 'email', canPush: false } }))
+    render(h(RewardsPreferences, { initial: { on: true, celebrate: 'all' as const, holidays: [], nudge: 'email', canPush: false } }))
     await act(async () => void fireEvent.click(screen.getByRole('checkbox', { name: 'Show my points and streak' })))
     expect(fetchMock).toHaveBeenCalledWith('/api/admin-rewards-streak', expect.objectContaining({ method: 'POST', body: '{"on":false}' }))
     expect(screen.queryByLabelText('First day')).toBeNull()
@@ -64,9 +64,9 @@ describe('My preferences: points and streak', () => {
 
   it('adds and removes a holiday, and explains dates that cannot be used', async () => {
     const holiday = { from: '2027-01-04', to: '2027-01-15' }
-    vi.stubGlobal('fetch', reply({ on: true, celebrate: true, holidays: [holiday] }))
+    vi.stubGlobal('fetch', reply({ on: true, celebrate: 'all' as const, holidays: [holiday] }))
     render(h(ToastHost))
-    render(h(RewardsPreferences, { initial: { on: true, celebrate: true, holidays: [], nudge: 'email', canPush: false } }))
+    render(h(RewardsPreferences, { initial: { on: true, celebrate: 'all' as const, holidays: [], nudge: 'email', canPush: false } }))
     const fill = () => {
       fireEvent.change(screen.getByLabelText('First day'), { target: { value: holiday.from } })
       fireEvent.change(screen.getByLabelText('Last day'), { target: { value: holiday.to } })

@@ -8,10 +8,11 @@ import type { LockUser } from '@/features/roles/locks'
 import { loadSiteScore } from '@/features/siteScore/store'
 import { getMeta, setMeta } from '@/features/updates/state'
 
+import { award } from './award'
 import { siteToday } from './breaks'
 import { rewardsOn } from './gate'
 import { ensureGoalAutomations, offeredGoals, syncGoalTasks } from './goalAutomations'
-import { parseGoalWeek, pickGoals, updateGoals, type Can, type SavedGoal } from './goals'
+import { isFinished, parseGoalWeek, pickGoals, updateGoals, type Can, type SavedGoal } from './goals'
 import { actionCounts, lastEventId, type RewardsD1 } from './store'
 import { weekOf } from './streak'
 
@@ -36,6 +37,8 @@ export const loadGoals = cache(async (user: LockUser, isAdmin: boolean, can: Can
       // Tasks first: if adding them fails, the next look tries again.
       await syncGoalTasks(db as unknown as D1, userId, current)
       await setMeta(db, goalsKey(userId), JSON.stringify(current))
+      // All of this week's goals finished: recorded once a week, and that opens the reward chest.
+      if (current.goals.length > 0 && current.goals.every(isFinished)) award(user, { action: 'goals.finish', itemId: `goals:${current.week}` })
     }
     const shown = current.goals.filter((goal) => offered.has(goal.key))
     return shown.length > 0 ? shown : null

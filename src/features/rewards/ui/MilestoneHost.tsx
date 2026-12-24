@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { cheerCount, cheerKey, LATE_CHEERS, type Cheer } from '@/features/rewards/milestones'
+import { levelName } from '@/features/rewards/levels'
+import { downloadLevelCard } from './levelCard'
 import { MilestoneToast } from './MilestoneToast'
 
 /**
@@ -16,7 +18,7 @@ export function MilestoneHost({ waiting }: { waiting: Cheer[] }) {
   const known = useRef(new Set<number>())
 
   const add = useCallback((cheer: Cheer) => {
-    if (known.current.has(cheer.id) || !cheerKey(cheer.action)) return
+    if (known.current.has(cheer.id) || !cheerKey(cheer.action, cheer.itemId)) return
     known.current.add(cheer.id)
     // The one on screen stays. A waiting one of the same kind makes way for the newer one.
     setQueue((list) => [...list.filter((item, i) => i === 0 || item.action !== cheer.action), cheer])
@@ -39,14 +41,17 @@ export function MilestoneHost({ waiting }: { waiting: Cheer[] }) {
     fetch('/api/admin-rewards', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seen: shown.id }) }).catch((): void => undefined)
   }, [shown])
 
-  const key = shown && cheerKey(shown.action)
-  const title = key ? t(key, { count: cheerCount(shown.itemId) }) : ''
+  const key = shown && cheerKey(shown.action, shown.itemId)
+  const count = shown ? cheerCount(shown.itemId) : 0
+  const level = shown?.action === 'level.reach' ? levelName(count) : undefined
+  const name = level ? t(level) : ''
+  const title = key ? t(key, { count, name }) : ''
   return (
     <>
       <div className="points-sr" role="status">
         {title}
       </div>
-      {shown ? <MilestoneToast key={shown.id} title={title} onDone={() => setQueue((list) => list.filter((item) => item.id !== shown.id))} /> : null}
+      {shown ? <MilestoneToast download={level ? () => downloadLevelCard(count, t('rewards.level.share', { name }), name) : undefined} key={shown.id} title={title} onDone={() => setQueue((list) => list.filter((item) => item.id !== shown.id))} /> : null}
     </>
   )
 }

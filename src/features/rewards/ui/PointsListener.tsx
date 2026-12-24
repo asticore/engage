@@ -63,10 +63,15 @@ const moveTo = (point: Point): string => `translate(${point.x}px, ${point.y}px)`
  * Mounted once in the admin layout. Watches successful saves, asks the server what they earned, updates the
  * points counter and fires `engage:celebrate`. It never sends a point value to the server.
  */
-export function PointsListener({ total, lastId }: { total: number; lastId: number }) {
+export function PointsListener({ total, lastId, fly: flies = true }: { total: number; lastId: number; fly?: boolean }) {
   const t = useAdminT()
   const [earned, setEarned] = useState(0)
   const lastIdRef = useRef(lastId)
+  const fliesRef = useRef(flies)
+
+  useEffect(() => {
+    fliesRef.current = flies
+  }, [flies])
 
   useEffect(() => {
     setTotal(total)
@@ -156,11 +161,11 @@ export function PointsListener({ total, lastId }: { total: number; lastId: numbe
       let sum = 0
       for (const award of awards) {
         sum += award.points
-        const milestone = cheerKey(award.action) !== undefined || award.action.startsWith('badge.')
+        const milestone = cheerKey(award.action, award.itemId) !== undefined || award.action.startsWith('badge.')
         if (milestone || !(PASSIVE_ACTIONS as readonly string[]).includes(award.action)) celebrate(award, milestone)
       }
       setEarned(sum)
-      if (sum > 0) fly(sum)
+      if (sum > 0 && fliesRef.current) fly(sum)
     }
 
     const onClick = (event: MouseEvent) => {

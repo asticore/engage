@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 30 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 87 |
-| [ADM](#cat-adm) | Admin and settings | 54 |
+| [ADM](#cat-adm) | Admin and settings | 56 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4704,9 +4704,11 @@ Rules for streaks, points, badges and celebrations, written before any of them i
 _Date: 24 Dec 2026 · Original group: Task 63 (63ay)_
 
 Storage for points and streaks. Nothing writes to it yet; the points (63ap) and streak (63s) items do.
-- `eg_rewards_events` holds one row per user, action, item and day. The unique key means the same action on the same item counts once a day. A "first" award (`once`) is stored a single time per user, and an optional daily cap limits one action. All three are decided inside one INSERT, so two requests at once cannot both earn.
-- `eg_rewards_totals` caches the points total per user and is worked out again from the events after each award.
-- Both are core tables, created on every install, and a privacy erasure deletes both.
+- No tables of its own (Matt, 24 Dec: use existing tables). An award is a row in the audit log `eg_audit_log`, action `reward.<action>`, with `reward_day` and `reward_points` filled in. A partial unique index means the same action on the same item counts once a day. A "first" award (`once`) is stored a single time per user, and an optional daily cap limits one action. All three are decided inside one INSERT, so two requests at once cannot both earn.
+- `eg_users.reward_points` caches the points total and is worked out again from the awards after each one.
+- The audit log's retention, scheduled cleanup and "Clear" never remove award rows, and the log screens do not list them. A privacy erasure deletes them.
+- Migration `20270419_100000_rewards_in_existing_tables` adds the columns on every site, moves the awards of a site that already had `eg_rewards_events` and `eg_rewards_totals`, and drops both.
+- Other SQL that reads awards uses `REWARD_EVENTS` from the store, which gives them as `id, user_id, action, item_id, points, day`.
 - Code: `src/features/rewards/store.ts` (`recordReward`, `totalPoints`, `pointsBetween`, `activeDays`). The day comes from the caller, in the site's time zone.
 - The shared gate `rewardsOn(user)` in `src/features/rewards/gate.ts` answers "is the game layer on for this person?": site switch, then role, then their own choice (`setOwnRewards`; the switch in My preferences comes with 63ax). On for Admin and Editor by default, off for Viewer and custom roles, never for customers, and off when the setting cannot be read. The switch and roles are saved in `eg_engage_meta` key `rewards_settings` through `/api/admin-rewards-settings`.
 - Security: the only endpoint is admin only and its POST is rate limited; no dependency changes; every value is a bound parameter. PageSpeed skipped: admin only.
@@ -4790,6 +4792,12 @@ _Date: 24 Dec 2026 · Original group: Task 63 (63af)_
 
 Empty lists and hubs show a small drawing in the area colour, one sentence and, where there is a next step, one action (`src/admin/ui/EmptyState.tsx`). Collection lists tell apart nothing added yet, no search match and an empty trash. Products mention CSV import. Admin only, so no PageSpeed check.
 
+#### ADM-075 · Reward chest (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63at)_
+
+Finishing a site-path stage, or all of a week's goals, opens a chest once: 25 or 50 bonus points, an admin colour theme not yet owned, or an extra streak pause week (`src/features/rewards/chest.ts`). The result is a `chest.open` reward event and shows as a celebration. No new tables. Admin only, so no PageSpeed check.
+
 #### ADM-069 · Milestone celebrations (built 24 Dec 2026)
 
 _Date: 24 Dec 2026 · Original group: Task 63 (63w)_
@@ -4797,7 +4805,7 @@ _Date: 24 Dec 2026 · Original group: Task 63 (63w)_
 A small card in the corner with a burst of the accent colours for: a page first published, the site's first paid order, a site path stage finished, a weekly streak of 4, 12, 26 or 52 weeks, and a site score of 80 or 90.
 - Never a dialog, takes no focus, closes after 6 seconds (waits while the pointer or focus is on it) or with the close button. Only transform and opacity move; with reduced motion the card shows still, with no burst.
 - Milestones that happen while the person is away (first order, stage, score, streak) show on their next admin page, within 14 days. "Your page is live" shows only at the time.
-- My preferences > Points and streak > "Celebrate my milestones" turns them off. The game layer switch and roles also apply.
+- My preferences > Points and streak > "Celebrations" (63ax) has three choices: All (milestone cards and the "+N" points flying to the counter), Milestones only (cards, no flight) and Off (neither; the points total still updates). The choice is one `eg_engage_meta` row, no new table; an earlier "off" stays off. Random meme cards (63ar) belong under All when they are merged. With reduced motion the card and the "+N" show still. The game layer switch and roles also apply.
 - Milestones are 0 point rows in the rewards events table (`streak.reach`, `stage.finish`, `score.reach`), so each shows once. The streak rows are written by `award.ts`. Stage and score rows are written when 63t and 63u call `award`.
 - Code: `src/features/rewards/{milestones,cheers}.ts`, `ui/MilestoneHost.tsx`, `ui/MilestoneToast.tsx` (the mascot replaces the star there when 63ar lands), `POST /api/admin-rewards`.
 - Security: the new writes need a signed-in person and only touch their own record; the browser sends only an event id. Privacy erasure deletes both new keys. PageSpeed skipped: admin only.
@@ -4836,6 +4844,20 @@ Settings, product and Edit/Results tabs cross-fade with a same-document view tra
 - Others read it with `loadSiteScore()` (`src/features/siteScore/store.ts`) and `scoreDaysAgo`.
 - PageSpeed check skipped: admin only.
 
+<a id="adm-076"></a>
+#### ADM-076 · Rewards shop (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63au)_
+
+Points buy admin palettes (Sunset, Ocean, Neon, Forest; each passes the admin accent contrast check), bronze, silver and gold photo frames, and streak pause weeks (up to 4 saved). Spending never lowers the points total.
+- A palette changes the accent colour for that person only, over the owner's accent. A pause week is used only for a missed week that the free monthly pause does not cover.
+- No new table: `eg_engage_meta` key `rewards_inventory:<id>`, deleted by a privacy erasure. The reward chest (63at) writes to the same record.
+- Code: `src/features/rewards/{catalogue,inventory,shop,themes}.ts`, `src/admin/ui/RewardsShop.tsx`, `POST /api/admin-rewards-shop`.
+- Security: signed-in person only, rate limited, prices held on the server. PageSpeed skipped: admin only.
+- Left out: mascot outfits (parked with 63ar).
+
+**Where to find it:** My preferences > Rewards shop
+
 <a id="adm-075"></a>
 #### ADM-075 · Weekly goals (built 24 Dec 2026)
 
@@ -4851,7 +4873,29 @@ Three small goals each Monday (site time zone), picked from the largest gaps in 
 
 **Where to find it:** Home, "This week's goals"; Settings > Automations; the homepage task list
 
-#### ADM-076 · Weekly note "Your site this week" (built 24 Dec 2026)
+<a id="adm-077"></a>
+#### ADM-077 · Site-owner levels (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63aq)_
+
+Points add up to seven levels: Spark (0), Builder (100), Maker (300), Launcher (600), Grower (1,000), Automator (1,750), Legend (3,000).
+- The level is worked out from the points total, so there is no new table or column. Code: `src/features/rewards/levels.ts` (`levelOf`).
+- A level-up writes one 0 point `level.reach` reward event and shows the biggest milestone card, with "Download card" (a picture drawn in the browser, `ui/levelCard.ts`).
+- The points popover shows the level, the points to the next one and the same download.
+- Security: no new request or input; the server decides the level. PageSpeed skipped: admin only.
+
+**Where to find it:** the points number in the admin sidebar; the card at the moment of a level-up
+
+<a id="adm-078"></a>
+#### ADM-078 · Trophy room (63av, built 24 Dec 2026)
+
+- The Badges section is now the trophy room: level and points, points this week, longest streak, earned badges, and the next badge with its progress. My preferences also lists the badges still open.
+- Earned badges are the sticker wall. There are no separate stickers, and meme cards wait for 63ar.
+- No new table or endpoint. Security: only the signed-in person's own figures are read. PageSpeed skipped: admin only.
+
+**Where to find it:** Home, under Tasks; My preferences
+
+#### ADM-090 · Weekly note "Your site this week" (built 24 Dec 2026)
 
 _Date: 24 Dec 2026 · Original group: Task 63 (63z)_
 
@@ -4869,18 +4913,22 @@ On Thursday at 9:00 (site time) each person with points and streaks on gets one 
 
 ### 24 Dec 2026
 
+- [ADM-078](#adm-078) Trophy room (63av)
+- [ADM-076](#adm-076) Rewards shop (63au)
 - [ADM-075](#adm-075) Weekly goals (63v)
-- [ADM-076](#adm-076) Weekly note "Your site this week" (63z)
+- [ADM-090](#adm-090) Weekly note "Your site this week" (63z)
 - [SPD-023](#spd-023) Home paints before its heavy parts (63an)
 - [ADM-073](#adm-073) Motion with purpose (63ah)
 - [ADM-072](#adm-072) Admin colour from the brand colour (63ak)
 - [ADM-068](#adm-068) Weekly team board (63y)
+- [ADM-075](#adm-075) Reward chest (63at)
 - [ADM-069](#adm-069) Milestone celebrations (63w)
 - [ADM-071](#adm-071) Friendly empty states (63af)
 - [ADM-070](#adm-070) Site path on Home (63t)
 - [ADM-071](#adm-071) Badges and milestones (63x)
 - [ADM-074](#adm-074) Site health score (63u)
 - [ADM-066](#adm-066) Points for real actions (63ap)
+- [ADM-077](#adm-077) Site-owner levels (63aq)
 - [ADM-068](#adm-068) Rounder, warmer admin cards (63ag)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)
 - [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)

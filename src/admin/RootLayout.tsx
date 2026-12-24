@@ -47,6 +47,7 @@ import { getAdminRoot } from '@/features/security/settings'
 import { isDefaultAdminEmail } from '@/features/security/defaultAdmin'
 import { getAdminUi } from './i18n/serverUi'
 import { loadRewardsState } from '@/features/rewards/state'
+import { rewardThemeCss } from '@/features/rewards/themes'
 import { ToastHost } from '@/admin/ui/ToastHost'
 import { MilestoneHost } from '@/features/rewards/ui/MilestoneHost'
 import { PointsCounter } from '@/features/rewards/ui/PointsCounter'
@@ -77,7 +78,7 @@ export async function RootLayout({ children }: { children: ReactNode; config?: u
         {/* Sets data-theme before first paint; see themeScript.ts. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body>
+      <body data-frame={rewards?.frame || undefined}>
         <AdminRouteProvider root={adminRoot}>
         <AdminUiProvider locale={ui.locale} dir={ui.dir} dict={ui.dict}>
         <DocumentEventsProvider>
@@ -90,9 +91,11 @@ export async function RootLayout({ children }: { children: ReactNode; config?: u
                 // the vendor package's own CSS-grid rules. See AdminShell.tsx.
                 <>
                   <SessionWatch />
+                  {/* The person's own palette from the rewards shop. Outranks the owner's accent. */}
+                  {rewards?.theme ? <style dangerouslySetInnerHTML={{ __html: rewardThemeCss(rewards.theme) }} /> : null}
                   <AdminProgressBar />
-                  {rewards ? <PointsListener total={rewards.total} lastId={rewards.lastId} /> : null}
-                  <ToastHost>{rewards?.cheers ? <MilestoneHost waiting={rewards.cheers} /> : null}</ToastHost>
+                  {rewards ? <PointsListener total={rewards.total} lastId={rewards.lastId} fly={rewards.celebrate === 'all'} /> : null}
+                  <ToastHost>{rewards && rewards.celebrate !== 'off' ? <MilestoneHost waiting={rewards.cheers} /> : null}</ToastHost>
                   <AdminTour autoStart={tourAutoStart} />
                   <AdminShell>
                     <AdminNav i18n={context.i18n} engine={context.engine} permissions={context.permissions} visibleEntities={context.visibleEntities} user={context.user} siteName={siteName} points={rewards?.total ?? null} />

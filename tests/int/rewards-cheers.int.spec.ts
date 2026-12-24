@@ -2,10 +2,11 @@
 import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { markSeen, setCheers, waitingCheers } from '@/features/rewards/cheers'
+import { markSeen, setCheerLevel, waitingCheers } from '@/features/rewards/cheers'
 import { cheerCount, newestPerAction, scoreAwards, streakAwards } from '@/features/rewards/milestones'
 import { recordReward, type RewardsD1 } from '@/features/rewards/store'
-import { up } from '@/migrations/20270418_100000_rewards_events'
+
+import { rewardsTables } from '../helpers/rewardsTables'
 
 const NOW = new Date('2026-12-24T12:00:00Z')
 
@@ -38,8 +39,7 @@ describe('waiting celebrations', () => {
 
   beforeEach(async () => {
     const raw = new DatabaseSync(':memory:')
-    const text = (query: unknown): string => (query as { queryChunks: { value: string[] }[] }).queryChunks.map((c) => c.value.join('')).join('')
-    await up({ db: { run: async (q: unknown) => raw.exec(text(q)) } } as never)
+    await rewardsTables(raw)
     db = {
       exec: async (query: string) => raw.exec(query),
       prepare: (query: string) => ({
@@ -59,16 +59,24 @@ describe('waiting celebrations', () => {
     await add('sale.first', 'orders:0', '2026-11-01')
     await add('sale.first', 'orders:1')
     const waiting = await waitingCheers(db, 7, NOW)
-    expect(waiting?.map((c) => c.itemId)).toEqual(['orders:1'])
-    await markSeen(db, 7, waiting![0]!.id)
-    expect(await waitingCheers(db, 7, NOW)).toEqual([])
+    expect(waiting.cheers.map((c) => c.itemId)).toEqual(['orders:1'])
+    await markSeen(db, 7, waiting.cheers[0]!.id)
+    expect((await waitingCheers(db, 7, NOW)).cheers).toEqual([])
   })
 
-  it('is null when switched off and starts from now when switched on again', async () => {
-    await setCheers(db, 7, false)
+  it('shows nothing when off and starts from now when switched on again', async () => {
+    await setCheerLevel(db, 7, 'off')
     await add('score.reach', 'score:80')
-    expect(await waitingCheers(db, 7, NOW)).toBeNull()
-    await setCheers(db, 7, true)
-    expect(await waitingCheers(db, 7, NOW)).toEqual([])
+    expect(await waitingCheers(db, 7, NOW)).toEqual({ level: 'off', cheers: [] })
+    await setCheerLevel(db, 7, 'all')
+    expect((await waitingCheers(db, 7, NOW)).cheers).toEqual([])
+  })
+
+  it('keeps unseen milestones when going from all to milestones only', async () => {
+    await add('sale.first', 'orders:1')
+    await setCheerLevel(db, 7, 'milestones')
+    const waiting = await waitingCheers(db, 7, NOW)
+    expect(waiting.level).toBe('milestones')
+    expect(waiting.cheers).toHaveLength(1)
   })
 })

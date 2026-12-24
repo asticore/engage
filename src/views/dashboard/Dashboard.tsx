@@ -321,6 +321,7 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
         <NextStep read={tasksRead} ui={ui} />
       </Suspense>
 
+      {slots.recap}
       {slots.goals}
 
       {tileCount > 0 && (
