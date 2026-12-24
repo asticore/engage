@@ -6073,6 +6073,23 @@ const ar: UiDictionary = {
   "ve.sec.saved": "تم الحفظ. أضفه إلى أي صفحة من تبويب الكتل.",
   "ve.sec.saveDesc": "احفظ هذا لاستخدامه مرة أخرى في صفحات أخرى.",
   "dp.opt.fitContent": "ملاءمة للمحتوى (تُعرض جنبًا إلى جنب)",
+  "rewards.streakCount": "سلسلة أسبوعية: {count}",
+  "rewards.streakDone": "اكتمل لهذا الأسبوع.",
+  "rewards.streakOpen": "أنجز شيئًا واحدًا على موقعك هذا الأسبوع لمواصلة السلسلة.",
+  "rewards.streakPauseFree": "إذا فاتك هذا الأسبوع، فإن إيقافك المؤقت المجاني يغطيه.",
+  "rewards.streakPaused": "هذا الأسبوع متوقف مؤقتًا.",
+  "rewards.streakStart": "ابدأ سلسلة",
+  "rewards.streakStartNew": "ابدأ سلسلة جديدة",
+  "rewards.prefsTitle": "النقاط والسلسلة",
+  "rewards.prefsHelp": "تحسب سلسلتك الأسابيع التي تنشر فيها شيئًا أو تحدّثه، أو تضيف منتجًا، أو ترسل حملة، أو تفعّل أتمتة، أو ترد على تقييم أو تعليق. يُعلَّق أسبوع واحد يفوتك في الشهر تلقائيًا.",
+  "rewards.prefsShow": "أظهر نقاطي وسلسلتي",
+  "rewards.holidayTitle": "الإجازات",
+  "rewards.holidayHelp": "الأسبوع الذي يتضمن إجازة لا يقطع سلسلتك أبدًا. حدّد الإجازات مسبقًا، بحد أقصى 60 يومًا لكل إجازة.",
+  "rewards.holidayFrom": "أول يوم",
+  "rewards.holidayTo": "آخر يوم",
+  "rewards.holidayAdd": "أضف إجازة",
+  "rewards.holidayRemove": "احذف الإجازة: من {from} إلى {to}",
+  "rewards.holidayError": "اختر أول يوم من اليوم فصاعدًا، وآخر يوم بعد 60 يومًا على الأكثر.",
 }
 
 export default ar

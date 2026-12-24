@@ -34,6 +34,8 @@
  */
 
 @import './literal-tokens.css';
+@import './palette.css';
+@import './tokens.css';
 
 /* ---------------------------------------------------------------- *
  * Brand tokens, density, and the neutral + status ramps              *
@@ -158,21 +160,21 @@
   --color-blue-900: #050e2e;
   --color-blue-950: #01071b;
 
-  /* Dark theme blue ramp (Task 12, 31b): deep navy surfaces, readable blue-grey neutrals.
+  /* Dark theme ramp (Task 63ac, was 12): deep navy surfaces from #131f24, readable blue-grey neutrals.
      tests/int/editor-theme-contrast.int.spec.ts checks text, border and button pairs on these. */
-  --ac-navy-0: #0b1730;
-  --ac-navy-50: #0f1e3d;
-  --ac-navy-100: #14264b;
-  --ac-navy-150: #1a3059;
-  --ac-navy-200: #213a69;
-  --ac-navy-250: #2a4678;
-  --ac-navy-300: #4f70ab;
-  --ac-navy-400: #8ea3c8;
-  --ac-navy-500: #a3b5d6;
-  --ac-navy-600: #b8c6e0;
-  --ac-navy-700: #ccd6ea;
-  --ac-navy-800: #dde5f3;
-  --ac-navy-900: #eef2fa;
+  --ac-navy-0: #131f24;
+  --ac-navy-50: #1a2a31;
+  --ac-navy-100: #213540;
+  --ac-navy-150: #2a414d;
+  --ac-navy-200: #344e5b;
+  --ac-navy-250: #405d6b;
+  --ac-navy-300: #6d8a9b;
+  --ac-navy-400: #9ab0bd;
+  --ac-navy-500: #aabeca;
+  --ac-navy-600: #bccdd7;
+  --ac-navy-700: #cfdce3;
+  --ac-navy-800: #dfe8ed;
+  --ac-navy-900: #eff4f6;
   --ac-navy-1000: #ffffff;
 
   /* Elevation - identity mapping in light theme. */
@@ -943,6 +945,89 @@ button {
   display: none;
 }
 
+/* Weekly streak (Task 63s): above the person's name in the sidebar, and in the phone top bar. */
+.nav__rewards,
+.admin-topbar__rewards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav__rewards {
+  padding-inline: calc(var(--base) * 0.6);
+}
+
+.nav__rewards:empty {
+  display: none;
+}
+
+.admin-topbar__rewards {
+  margin-inline-start: auto;
+}
+
+.nav--collapsed .nav__rewards {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.streak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding-block: 2px;
+  padding-inline: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--theme-elevation-800);
+  font-size: calc(var(--base) * 0.8);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.streak-chip:hover {
+  background-color: var(--theme-elevation-100);
+}
+
+.streak-chip:focus-visible {
+  outline: 2px solid var(--ac-accent);
+  outline-offset: 2px;
+}
+
+.streak-chip svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+}
+
+.streak-chip--done svg,
+.streak-chip--open svg,
+.streak-chip--risk svg {
+  stroke: var(--ac-flame-ink);
+}
+
+.streak-chip--done svg {
+  fill: var(--ac-flame);
+}
+
+.streak-chip--risk {
+  border-color: var(--ac-flame-ink);
+  background-color: var(--ac-flame-soft);
+}
+
+.nav--collapsed .streak-chip__start,
+.admin-topbar .streak-chip__start {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .streak-chip {
+    min-height: 44px;
+  }
+}
+
 /* Legacy in-drawer close button (AdminNav.tsx): the mobile top bar's hamburger opens and
    closes the drawer now, so this stays out of sight. */
 .nav__header {
@@ -1493,6 +1578,30 @@ button {
   cursor: pointer;
 }
 
+.my-prefs__holidays {
+  margin: 0 0 calc(var(--base) * 0.6);
+  padding: 0;
+  list-style: none;
+}
+
+.my-prefs__holidays li {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--base) * 0.5);
+}
+
+.my-prefs__holiday-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: calc(var(--base) * 0.5);
+}
+
+.my-prefs__holiday-form label {
+  display: grid;
+  gap: 4px;
+}
+
 .my-prefs__sr {
   position: absolute;
   width: 1px;
@@ -1781,7 +1890,7 @@ button {
 }
 
 .doc-seo-card__tab[aria-selected='true'] {
-  color: var(--ac-accent);
+  color: var(--ac-area-ink, var(--ac-accent));
   font-weight: 500;
 }
 
@@ -1792,7 +1901,13 @@ button {
   left: 0;
   right: 0;
   height: 2px;
-  background-color: var(--ac-accent);
+  background-color: var(--ac-area-ink, var(--ac-accent));
+}
+
+@media (forced-colors: active) {
+  .doc-seo-card__tab[aria-selected='true']::after {
+    background-color: Highlight;
+  }
 }
 
 .seo-snippet {
@@ -2090,8 +2205,19 @@ button {
 }
 
 .list-tab--active {
-  color: var(--ac-accent);
-  border-bottom-color: var(--ac-accent);
+  color: var(--ac-area-ink, var(--ac-accent));
+  border-bottom-color: var(--ac-area-ink, var(--ac-accent));
+}
+
+/* Forced colors paints transparent borders, so every tab would look selected. */
+@media (forced-colors: active) {
+  .list-tab {
+    border-bottom-color: Canvas;
+  }
+
+  .list-tab--active {
+    border-bottom-color: Highlight;
+  }
 }
 
 .list-empty {

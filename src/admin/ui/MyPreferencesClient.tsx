@@ -11,6 +11,7 @@ import React from 'react'
 import { type ThemePref, useTheme } from '@/admin/context/ThemeContext'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { AdminLanguagePicker } from '@/admin/ui/AdminLanguagePicker'
+import { RewardsPreferences, type OwnRewards } from '@/admin/ui/RewardsPreferences'
 import { SidebarLayoutEditor } from '@/admin/ui/SidebarLayoutEditor'
 import type { LayoutGroupView } from '@/features/adminNav/navLayout'
 import { ProfileNamePhoto } from '@/admin/ui/ProfileNamePhoto'
@@ -27,12 +28,15 @@ export function MyPreferencesClient({
   adminLanguage,
   displayName,
   photoUrl,
+  rewards,
   sidebar,
 }: {
   userId: number | string | null | undefined
   adminLanguage: string | null | undefined
   displayName?: string | null
   photoUrl?: string | null
+  /** Left out when the site or the person's role has points and streaks off. */
+  rewards?: OwnRewards
   sidebar?: LayoutGroupView<{ slug: string; label: string }>[]
 }) {
   const t = useAdminT()
@@ -70,6 +74,8 @@ export function MyPreferencesClient({
           ))}
         </div>
       </section>
+
+      {rewards ? <RewardsPreferences initial={rewards} /> : null}
 
       {sidebar && sidebar.length > 0 ? (
         <section className="my-prefs__card">

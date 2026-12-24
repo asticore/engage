@@ -5963,6 +5963,23 @@ const da: UiDictionary = {
   "ve.sec.saved": "Gemt. Føj den til en vilkårlig side fra fanen Blokke.",
   "ve.sec.saveDesc": "Gem dette for at bruge det igen på andre sider.",
   "dp.opt.fitContent": "Tilpas til indhold (placeres side om side)",
+  "rewards.streakCount": "Ugentlig stribe: {count}",
+  "rewards.streakDone": "Klaret for denne uge.",
+  "rewards.streakOpen": "Gør én ting på dit website i denne uge, så stribén fortsætter.",
+  "rewards.streakPauseFree": "Hvis du springer denne uge over, dækker din gratis pause den.",
+  "rewards.streakPaused": "Denne uge er sat på pause.",
+  "rewards.streakStart": "Start en stribe",
+  "rewards.streakStartNew": "Start en ny stribe",
+  "rewards.prefsTitle": "Point og stribe",
+  "rewards.prefsHelp": "Din stribe tæller de uger, hvor du udgiver eller opdaterer noget, tilføjer et produkt, sender en kampagne, aktiverer en automatisering eller svarer på en anmeldelse eller kommentar. Én misset uge om måneden sættes automatisk på pause.",
+  "rewards.prefsShow": "Vis mine point og stribe",
+  "rewards.holidayTitle": "Ferie",
+  "rewards.holidayHelp": "En uge med ferie i bryder aldrig din stribe. Angiv ferie på forhånd, op til 60 dage hver gang.",
+  "rewards.holidayFrom": "Første dag",
+  "rewards.holidayTo": "Sidste dag",
+  "rewards.holidayAdd": "Tilføj ferie",
+  "rewards.holidayRemove": "Fjern ferie: {from} til {to}",
+  "rewards.holidayError": "Vælg en første dag fra i dag og en sidste dag højst 60 dage senere.",
 }
 
 export default da

@@ -5963,6 +5963,23 @@ const sv: UiDictionary = {
   "ve.sec.saved": "Sparad. Lägg till den på valfri sida från fliken Block.",
   "ve.sec.saveDesc": "Spara för att använda igen på andra sidor.",
   "dp.opt.fitContent": "Anpassa till innehåll (placeras sida vid sida)",
+  "rewards.streakCount": "Veckoserie: {count}",
+  "rewards.streakDone": "Klar för den här veckan.",
+  "rewards.streakOpen": "Gör en sak på din webbplats den här veckan för att serien ska fortsätta.",
+  "rewards.streakPauseFree": "Om du missar den här veckan täcks den av din kostnadsfria paus.",
+  "rewards.streakPaused": "Den här veckan är pausad.",
+  "rewards.streakStart": "Starta en serie",
+  "rewards.streakStartNew": "Starta en ny serie",
+  "rewards.prefsTitle": "Poäng och serie",
+  "rewards.prefsHelp": "Din serie räknar de veckor då du publicerar eller uppdaterar något, lägger till en produkt, skickar en kampanj, slår på en automation eller svarar på en recension eller kommentar. En missad vecka per månad pausas åt dig.",
+  "rewards.prefsShow": "Visa mina poäng och min serie",
+  "rewards.holidayTitle": "Semester",
+  "rewards.holidayHelp": "En vecka med semester bryter aldrig serien. Ange semester i förväg, upp till 60 dagar per gång.",
+  "rewards.holidayFrom": "Första dag",
+  "rewards.holidayTo": "Sista dag",
+  "rewards.holidayAdd": "Lägg till semester",
+  "rewards.holidayRemove": "Ta bort semester: {from} till {to}",
+  "rewards.holidayError": "Välj en första dag från och med idag och en sista dag som högst är 60 dagar senare.",
 }
 
 export default sv

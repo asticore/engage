@@ -6073,6 +6073,23 @@ const es: UiDictionary = {
   "ve.sec.saved": "Guardado. Añádela a cualquier página desde la pestaña Bloques.",
   "ve.sec.saveDesc": "Guárdalo para volver a usarlo en otras páginas.",
   "dp.opt.fitContent": "Ajustar al contenido (colocar uno al lado de otro)",
+  "rewards.streakCount": "Racha semanal: {count}",
+  "rewards.streakDone": "Hecho para esta semana.",
+  "rewards.streakOpen": "Haz una cosa en tu sitio esta semana para mantener la racha.",
+  "rewards.streakPauseFree": "Si no llegas esta semana, tu pausa gratuita la cubre.",
+  "rewards.streakPaused": "Esta semana está en pausa.",
+  "rewards.streakStart": "Empezar una racha",
+  "rewards.streakStartNew": "Empezar una racha nueva",
+  "rewards.prefsTitle": "Puntos y racha",
+  "rewards.prefsHelp": "Tu racha cuenta las semanas en las que publicas o actualizas algo, añades un producto, envías una campaña, activas una automatización o respondes una reseña o un comentario. Una semana perdida al mes queda en pausa para ti.",
+  "rewards.prefsShow": "Mostrar mis puntos y mi racha",
+  "rewards.holidayTitle": "Vacaciones",
+  "rewards.holidayHelp": "Una semana con vacaciones nunca rompe tu racha. Programa las vacaciones con antelación, hasta 60 días cada una.",
+  "rewards.holidayFrom": "Primer día",
+  "rewards.holidayTo": "Último día",
+  "rewards.holidayAdd": "Añadir vacaciones",
+  "rewards.holidayRemove": "Quitar vacaciones: de {from} a {to}",
+  "rewards.holidayError": "Elige un primer día a partir de hoy y un último día como máximo 60 días después.",
 }
 
 export default es

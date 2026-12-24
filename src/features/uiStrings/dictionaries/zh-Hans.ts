@@ -6072,6 +6072,23 @@ const zhHans: UiDictionary = {
   "ve.sec.saved": "已保存。可从区块选项卡添加到任意页面。",
   "ve.sec.saveDesc": "保存此项，以便在其他页面上再次使用。",
   "dp.opt.fitContent": "适应内容（并排放置）",
+  "rewards.streakCount": "每周连续记录：{count}",
+  "rewards.streakDone": "本周已完成。",
+  "rewards.streakOpen": "本周在网站上做一件事，就能保持连续记录。",
+  "rewards.streakPauseFree": "如果错过本周，免费暂停会自动抵消。",
+  "rewards.streakPaused": "本周已暂停。",
+  "rewards.streakStart": "开始连续记录",
+  "rewards.streakStartNew": "开始新的连续记录",
+  "rewards.prefsTitle": "积分和连续记录",
+  "rewards.prefsHelp": "连续记录统计的是你发布或更新内容、添加商品、发送营销活动、开启自动化，或回复评价或评论的周数。每月有一周未达成会自动暂停。",
+  "rewards.prefsShow": "显示我的积分和连续记录",
+  "rewards.holidayTitle": "假期",
+  "rewards.holidayHelp": "包含假期的一周不会中断连续记录。可提前设置假期，每次最多 60 天。",
+  "rewards.holidayFrom": "第一天",
+  "rewards.holidayTo": "最后一天",
+  "rewards.holidayAdd": "添加假期",
+  "rewards.holidayRemove": "删除假期：{from} 至 {to}",
+  "rewards.holidayError": "请选择从今天起的第一天，以及不超过 60 天后的最后一天。",
 }
 
 export default zhHans

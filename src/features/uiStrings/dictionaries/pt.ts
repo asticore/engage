@@ -6073,6 +6073,23 @@ const pt: UiDictionary = {
   "ve.sec.saved": "Salvo. Adicione-a a qualquer página pela aba Blocos.",
   "ve.sec.saveDesc": "Salve para usar novamente em outras páginas.",
   "dp.opt.fitContent": "Ajustar ao conteúdo (lado a lado)",
+  "rewards.streakCount": "Sequência semanal: {count}",
+  "rewards.streakDone": "Concluída para esta semana.",
+  "rewards.streakOpen": "Faça uma coisa no seu site esta semana para manter a sequência.",
+  "rewards.streakPauseFree": "Se você perder esta semana, sua pausa gratuita cobre isso.",
+  "rewards.streakPaused": "Esta semana está pausada.",
+  "rewards.streakStart": "Iniciar uma sequência",
+  "rewards.streakStartNew": "Iniciar uma nova sequência",
+  "rewards.prefsTitle": "Pontos e sequência",
+  "rewards.prefsHelp": "Sua sequência conta as semanas em que você publica ou atualiza algo, adiciona um produto, envia uma campanha, ativa uma automação ou responde a uma avaliação ou comentário. Uma semana perdida por mês fica pausada para você.",
+  "rewards.prefsShow": "Mostrar meus pontos e minha sequência",
+  "rewards.holidayTitle": "Férias",
+  "rewards.holidayHelp": "Uma semana com férias nunca quebra sua sequência. Cadastre as férias com antecedência, de até 60 dias cada.",
+  "rewards.holidayFrom": "Primeiro dia",
+  "rewards.holidayTo": "Último dia",
+  "rewards.holidayAdd": "Adicionar férias",
+  "rewards.holidayRemove": "Remover férias: de {from} a {to}",
+  "rewards.holidayError": "Escolha um primeiro dia a partir de hoje e um último dia, no máximo 60 dias depois.",
 }
 
 export default pt

@@ -6124,6 +6124,23 @@ export const UI_STRING_SOURCE = {
   "cal.dragHint": "Drag a scheduled item to another day to reschedule it. With the keyboard, press Space on an item, move with the arrow keys, then Space again.",
   "cal.releaseItems": "{count} items",
   "cal.timeZone": "Times are in {zone}.",
+  "rewards.streakCount": "Weekly streak: {count}",
+  "rewards.streakDone": "Done for this week.",
+  "rewards.streakOpen": "Do one thing on your site this week to keep it going.",
+  "rewards.streakPauseFree": "If you miss this week, your free pause covers it.",
+  "rewards.streakPaused": "This week is paused.",
+  "rewards.streakStart": "Start a streak",
+  "rewards.streakStartNew": "Start a new streak",
+  "rewards.prefsTitle": "Points and streak",
+  "rewards.prefsHelp": "Your streak counts the weeks in which you publish or update something, add a product, send a campaign, turn on an automation, or answer a review or comment. One missed week a month is paused for you.",
+  "rewards.prefsShow": "Show my points and streak",
+  "rewards.holidayTitle": "Holidays",
+  "rewards.holidayHelp": "A week with a holiday in it never breaks your streak. Set holidays ahead, up to 60 days each.",
+  "rewards.holidayFrom": "First day",
+  "rewards.holidayTo": "Last day",
+  "rewards.holidayAdd": "Add holiday",
+  "rewards.holidayRemove": "Remove holiday: {from} to {to}",
+  "rewards.holidayError": "Pick a first day from today on and a last day at most 60 days later.",
 } as const
 
 export type UiStringKey = keyof typeof UI_STRING_SOURCE

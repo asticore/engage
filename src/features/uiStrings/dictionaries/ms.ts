@@ -5963,6 +5963,23 @@ const ms: UiDictionary = {
   "ve.sec.saved": "Disimpan. Tambahkan pada mana-mana halaman daripada tab Blok.",
   "ve.sec.saveDesc": "Simpan ini untuk digunakan semula pada halaman lain.",
   "dp.opt.fitContent": "Muat mengikut kandungan (letak bersebelahan)",
+  "rewards.streakCount": "Rentetan mingguan: {count}",
+  "rewards.streakDone": "Selesai untuk minggu ini.",
+  "rewards.streakOpen": "Lakukan satu perkara di laman anda minggu ini untuk mengekalkan rentetan.",
+  "rewards.streakPauseFree": "Jika minggu ini terlepas, jeda percuma anda akan menampungnya.",
+  "rewards.streakPaused": "Minggu ini dijeda.",
+  "rewards.streakStart": "Mulakan rentetan",
+  "rewards.streakStartNew": "Mulakan rentetan baharu",
+  "rewards.prefsTitle": "Mata dan rentetan",
+  "rewards.prefsHelp": "Rentetan anda mengira minggu apabila anda menerbitkan atau mengemas kini sesuatu, menambah produk, menghantar kempen, mengaktifkan automasi, atau membalas ulasan atau komen. Satu minggu terlepas sebulan dijeda untuk anda.",
+  "rewards.prefsShow": "Tunjukkan mata dan rentetan saya",
+  "rewards.holidayTitle": "Cuti",
+  "rewards.holidayHelp": "Minggu yang ada cuti tidak akan memutuskan rentetan anda. Tetapkan cuti lebih awal, sehingga 60 hari setiap satu.",
+  "rewards.holidayFrom": "Hari pertama",
+  "rewards.holidayTo": "Hari terakhir",
+  "rewards.holidayAdd": "Tambah cuti",
+  "rewards.holidayRemove": "Alih keluar cuti: {from} hingga {to}",
+  "rewards.holidayError": "Pilih hari pertama dari hari ini dan hari terakhir paling lewat 60 hari selepas itu.",
 }
 
 export default ms

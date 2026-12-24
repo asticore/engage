@@ -5963,6 +5963,23 @@ const ca: UiDictionary = {
   "ve.sec.saved": "Desat. Afegeix-lo a qualsevol pàgina des de la pestanya Blocs.",
   "ve.sec.saveDesc": "Desa-ho per tornar-lo a utilitzar en altres pàgines.",
   "dp.opt.fitContent": "Ajusta al contingut (es col·loquen un al costat de l'altre)",
+  "rewards.streakCount": "Ratxa setmanal: {count}",
+  "rewards.streakDone": "Fet per a aquesta setmana.",
+  "rewards.streakOpen": "Fes una cosa al teu lloc web aquesta setmana per mantenir la ratxa.",
+  "rewards.streakPauseFree": "Si no fas res aquesta setmana, la teva pausa gratuïta ho cobreix.",
+  "rewards.streakPaused": "Aquesta setmana és en pausa.",
+  "rewards.streakStart": "Comença una ratxa",
+  "rewards.streakStartNew": "Comença una ratxa nova",
+  "rewards.prefsTitle": "Punts i ratxa",
+  "rewards.prefsHelp": "La teva ratxa compta les setmanes en què publiques o actualitzes alguna cosa, afegeixes un producte, envies una campanya, actives una automatització o respons una ressenya o un comentari. Una setmana perduda al mes queda en pausa per a tu.",
+  "rewards.prefsShow": "Mostra els meus punts i la meva ratxa",
+  "rewards.holidayTitle": "Vacances",
+  "rewards.holidayHelp": "Una setmana amb vacances mai trenca la ratxa. Programa les vacances amb antelació, fins a 60 dies cadascuna.",
+  "rewards.holidayFrom": "Primer dia",
+  "rewards.holidayTo": "Últim dia",
+  "rewards.holidayAdd": "Afegeix vacances",
+  "rewards.holidayRemove": "Elimina vacances: del {from} al {to}",
+  "rewards.holidayError": "Tria un primer dia a partir d'avui i un últim dia com a màxim 60 dies després.",
 }
 
 export default ca

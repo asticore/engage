@@ -5963,6 +5963,23 @@ const fa: UiDictionary = {
   "ve.sec.saved": "ذخیره شد. از برگه بلوک‌ها آن را به هر صفحه‌ای اضافه کنید.",
   "ve.sec.saveDesc": "این را برای استفاده دوباره در صفحات دیگر ذخیره کنید.",
   "dp.opt.fitContent": "متناسب با محتوا (کنار هم قرار می‌گیرند)",
+  "rewards.streakCount": "زنجیره هفتگی: {count}",
+  "rewards.streakDone": "این هفته انجام شد.",
+  "rewards.streakOpen": "این هفته یک کار در سایت‌تان انجام دهید تا زنجیره ادامه پیدا کند.",
+  "rewards.streakPauseFree": "اگر این هفته را از دست بدهید، توقف رایگان شما آن را پوشش می‌دهد.",
+  "rewards.streakPaused": "این هفته متوقف شده است.",
+  "rewards.streakStart": "شروع زنجیره",
+  "rewards.streakStartNew": "شروع زنجیره جدید",
+  "rewards.prefsTitle": "امتیاز و زنجیره",
+  "rewards.prefsHelp": "زنجیره شما هفته‌هایی را می‌شمارد که در آن‌ها چیزی منتشر یا به‌روزرسانی می‌کنید، محصولی اضافه می‌کنید، کمپینی ارسال می‌کنید، خودکارسازی را فعال می‌کنید یا به نظر یا دیدگاهی پاسخ می‌دهید. یک هفته از دست‌رفته در ماه برای شما متوقف می‌شود.",
+  "rewards.prefsShow": "نمایش امتیازها و زنجیره‌ام",
+  "rewards.holidayTitle": "تعطیلات",
+  "rewards.holidayHelp": "هفته‌ای که تعطیلی در آن باشد هرگز زنجیره را نمی‌شکند. تعطیلات را از قبل ثبت کنید، هر کدام تا ۶۰ روز.",
+  "rewards.holidayFrom": "روز اول",
+  "rewards.holidayTo": "روز آخر",
+  "rewards.holidayAdd": "افزودن تعطیلی",
+  "rewards.holidayRemove": "حذف تعطیلی: از {from} تا {to}",
+  "rewards.holidayError": "روز اول را از امروز به بعد و روز آخر را حداکثر ۶۰ روز بعد انتخاب کنید.",
 }
 
 export default fa
