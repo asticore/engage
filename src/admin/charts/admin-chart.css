@@ -5,7 +5,7 @@
 }
 
 .admin-chart__bar {
-  fill: var(--admin-chart-bar, currentColor);
+  fill: var(--admin-chart-bar, var(--ac-area-ink, currentColor));
 }
 
 .admin-chart__axis {
@@ -25,11 +25,27 @@
 }
 
 .admin-chart__line {
-  stroke: var(--admin-chart-bar, currentColor);
+  stroke: var(--admin-chart-bar, var(--ac-area-ink, currentColor));
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
 
 .admin-chart__dot {
-  fill: var(--admin-chart-bar, currentColor);
+  fill: var(--admin-chart-bar, var(--ac-area-ink, currentColor));
+}
+
+/* Forced colors does not change SVG shapes, so give them system colours. */
+@media (forced-colors: active) {
+  .admin-chart__bar,
+  .admin-chart__dot {
+    fill: CanvasText;
+  }
+
+  .admin-chart__line {
+    stroke: CanvasText;
+  }
+
+  .admin-chart__grid {
+    stroke: GrayText;
+  }
 }
