@@ -5,7 +5,8 @@ import './admin-chart.css'
 /**
  * The line chart for admin screens, next to AdminBarChart and built on the same classes. It draws
  * a fixed value axis with labelled grid lines (`ticks`), one point per datum with a native tooltip,
- * and a short x label on every nth point. Plain SVG, server- or client-rendered. The SVG keeps its
+ * the latest value written next to
+ * its point, and a short x label on every nth point. Plain SVG, server- or client-rendered. The SVG keeps its
  * aspect ratio, so the axis text scales with the chart rather than stretching.
  */
 
@@ -39,7 +40,7 @@ export type AdminLineChartProps = {
 export function AdminLineChart({ points, ariaLabel, axisMin, axisMax, ticks, formatTick, emptyText, width = 640, height = 200 }: AdminLineChartProps) {
   if (points.length === 0) return <p className="admin-chart__empty">{emptyText}</p>
 
-  const top = 12
+  const top = 16
   const bottom = 26
   const left = 34
   const right = 8
@@ -63,6 +64,9 @@ export function AdminLineChart({ points, ariaLabel, axisMin, axisMax, ticks, for
   })
   if (current) segments.push(current)
 
+  const latest = points.reduce((found, p, i) => (p.value === null ? found : i), -1)
+  const latestValue = points[latest]?.value
+
   return (
     <div className="admin-chart">
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={ariaLabel} preserveAspectRatio="xMidYMid meet" className="admin-chart__svg" style={{ height: 'auto', aspectRatio: `${width} / ${height}` }}>
@@ -84,6 +88,11 @@ export function AdminLineChart({ points, ariaLabel, axisMin, axisMax, ticks, for
             </circle>
           ),
         )}
+        {typeof latestValue === 'number' ? (
+          <text className="admin-chart__value" x={x(latest)} y={y(latestValue) - 7} textAnchor={latest === 0 ? 'start' : 'end'}>
+            {formatTick(latestValue)}
+          </text>
+        ) : null}
         {points.map((p, i) =>
           i % labelEvery === 0 ? (
             <text key={`label-${p.key}`} className="admin-chart__axis" x={x(i)} y={height - 6} textAnchor="middle">
