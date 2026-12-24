@@ -274,7 +274,7 @@ describe('erasure', () => {
     const { d1, calls } = fakeD1()
     await eraseCustomerData(engine, d1 as never, 7, 'ana@example.com')
     const sqlText = calls.map((c) => c.sql).join('\n')
-    for (const table of ['eg_user_sessions', 'eg_api_keys', 'eg_passkeys', 'eg_trusted_devices', 'eg_login_tokens', 'eg_two_factor_email_codes']) {
+    for (const table of ['eg_user_sessions', 'eg_api_keys', 'eg_passkeys', 'eg_trusted_devices', 'eg_login_tokens', 'eg_two_factor_email_codes', 'eg_rewards_events', 'eg_rewards_totals']) {
       expect(sqlText).toContain(`DELETE FROM ${table}`)
     }
     expect(writes).toContainEqual({ op: 'delete', collection: 'users', id: 7 })

@@ -1,0 +1,89 @@
+/**
+ * Reward events and the cached points total per user, in plain SQL on D1. Tables: migration 20270418_100000_rewards_events.
+ *
+ * This is storage only. Callers decide which actions count, how many points they are worth and whether the user has
+ * rewards switched on. An action worth 0 points is still recorded, so a streak can count its day.
+ */
+
+type Stmt = { bind: (...args: unknown[]) => { all: <T>() => Promise<{ results?: T[] }>; run: () => Promise<unknown> } }
+export type RewardsD1 = { prepare: (sql: string) => Stmt }
+
+export type RewardEvent = {
+  userId: number
+  /** What was done, for example `page.publish`. */
+  action: string
+  /** What it was done to, unique across the site, for example `pages:12`. */
+  itemId: string
+  points: number
+  /** `YYYY-MM-DD` in the site's time zone (`dayKeyIn` in features/calendar/model.ts). */
+  day: string
+  /** The most points this action can earn the user in one day. An award that would go over it is cut to what is left. */
+  dailyCap?: number
+  /** For "first" awards (first page, first sale): stored once ever for this user and action, whatever the item or day. */
+  once?: boolean
+}
+
+/** `recorded` is false when the event was already stored. `points` is what was really earned, which can be 0. */
+export type RewardResult = { recorded: boolean; points: number }
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/
+
+const all = async <T>(d1: RewardsD1, sql: string, ...args: unknown[]): Promise<T[]> => (await d1.prepare(sql).bind(...args).all<T>()).results ?? []
+
+/**
+ * Stores one event. The same action on the same item counts once a day, and a `once` action a single time. These rules
+ * and the daily cap are decided inside the one INSERT, so two requests at the same moment cannot both earn.
+ */
+export async function recordReward(d1: RewardsD1, event: RewardEvent, now: Date = new Date()): Promise<RewardResult> {
+  const { userId, action, itemId, points, day, dailyCap, once } = event
+  if (!Number.isInteger(userId) || userId <= 0 || !action || !itemId || !DAY.test(day) || !Number.isInteger(points) || points < 0) {
+    throw new Error('A reward event needs a user, an action, an item, a YYYY-MM-DD day and whole points of 0 or more.')
+  }
+  const [row] = await all<{ points: number }>(
+    d1,
+    `INSERT INTO eg_rewards_events (user_id, action, item_id, points, day, created_at)
+     SELECT ?1, ?2, ?3,
+       CASE
+         WHEN ?6 IS NULL THEN ?4
+         ELSE MAX(0, MIN(?4, ?6 - (SELECT COALESCE(SUM(points), 0) FROM eg_rewards_events WHERE user_id = ?1 AND day = ?5 AND action = ?2)))
+       END,
+       ?5, ?7
+     WHERE ?8 = 0 OR NOT EXISTS (SELECT 1 FROM eg_rewards_events WHERE user_id = ?1 AND action = ?2)
+     ON CONFLICT (user_id, day, item_id, action) DO NOTHING
+     RETURNING points`,
+    userId, action, itemId, points, day, dailyCap ?? null, now.toISOString(), once ? 1 : 0,
+  )
+  if (!row) return { recorded: false, points: 0 }
+  const earned = Number(row.points)
+  if (earned > 0) await refreshTotal(d1, userId, now)
+  return { recorded: true, points: earned }
+}
+
+/** Works the cached total out again from the events, so a total that was missed once is right after the next award. */
+async function refreshTotal(d1: RewardsD1, userId: number, now: Date): Promise<void> {
+  await d1
+    .prepare(
+      `INSERT INTO eg_rewards_totals (user_id, points, updated_at)
+       SELECT ?1, COALESCE(SUM(points), 0), ?2 FROM eg_rewards_events WHERE user_id = ?1
+       ON CONFLICT (user_id) DO UPDATE SET points = excluded.points, updated_at = excluded.updated_at`,
+    )
+    .bind(userId, now.toISOString())
+    .run()
+}
+
+/** All points the user has ever earned, from the cache (one row read). */
+export async function totalPoints(d1: RewardsD1, userId: number): Promise<number> {
+  const [row] = await all<{ points: number }>(d1, 'SELECT points FROM eg_rewards_totals WHERE user_id = ?1', userId)
+  return Number(row?.points ?? 0)
+}
+
+/** Points earned from `fromDay` up to and including `toDay`. */
+export async function pointsBetween(d1: RewardsD1, userId: number, fromDay: string, toDay: string): Promise<number> {
+  const [row] = await all<{ points: number }>(d1, 'SELECT COALESCE(SUM(points), 0) AS points FROM eg_rewards_events WHERE user_id = ?1 AND day BETWEEN ?2 AND ?3', userId, fromDay, toDay)
+  return Number(row?.points ?? 0)
+}
+
+/** The days from `fromDay` on with at least one event, oldest first. */
+export async function activeDays(d1: RewardsD1, userId: number, fromDay: string): Promise<string[]> {
+  return (await all<{ day: string }>(d1, 'SELECT DISTINCT day FROM eg_rewards_events WHERE user_id = ?1 AND day >= ?2 ORDER BY day', userId, fromDay)).map((row) => String(row.day))
+}

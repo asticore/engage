@@ -4,7 +4,7 @@ Moved out of `remaining-work.md` on 7 Dec 2026, every line unchanged. These are 
 
 #### 1. Open task checks (newest first)
 
-- [ ] Live check 63ar celebration cards (24 Dec 2026; ADM-060; needs 63ap live): on gracengatsby publish a page a few times: about 1 in 3 shows a Kira card at the bottom corner, gone after 4 seconds, typing is not interrupted; a first or a level always shows one; hovering keeps it open; the close button works; reduced motion shows a still picture; turning the game layer off shows none.
+- [ ] Live check 63ar celebration cards (24 Dec 2026; ADM-061; needs 63ap live): on gracengatsby publish a page a few times: about 1 in 3 shows a Kira card at the bottom corner, gone after 4 seconds, typing is not interrupted; a first or a level always shows one; hovering keeps it open; the close button works; reduced motion shows a still picture; turning the game layer off shows none.
 - [ ] Live check Task 62 last leftovers (24 Dec 2026; BLD-103): on gracengatsby (a) set the admin language to Spanish and open the visual builder, Menus and Logos: panels, menus and tips are in Spanish; (b) with two accounts on one page, remove the second person while they are in the plain form editor: their save buttons lock and a message says why; (c) the sidebar Tools group shows Sales, Conversations, Agency, and Planning and tasks, and Orders has links to Transactions, Carts and Addresses; (d) remove a passkey and cancel an organisation invite in `/account`: the question shows inside the page.
 _Task 2b re-checks (added 24 Dec 2026, run on gracengatsby after the deploy that carries BLD-102):_
 - [ ] Settings pages show toggle switches for on/off settings, page and post edit forms keep checkboxes; keyboard Space toggles a switch and Save keeps it.

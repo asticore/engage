@@ -292,6 +292,7 @@ import * as migration_20270413_100000_member_auth_options from './20270413_10000
 import * as migration_20270415_100000_submit_events_tiers from './20270415_100000_submit_events_tiers';
 import * as migration_20270416_100000_home_tasks from './20270416_100000_home_tasks';
 import * as migration_20270417_100000_automations from './20270417_100000_automations';
+import * as migration_20270418_100000_rewards_events from './20270418_100000_rewards_events';
 
 export const migrations = [
   {
@@ -1758,5 +1759,10 @@ export const migrations = [
     up: migration_20270417_100000_automations.up,
     down: migration_20270417_100000_automations.down,
     name: '20270417_100000_automations',
+  },
+  {
+    up: migration_20270418_100000_rewards_events.up,
+    down: migration_20270418_100000_rewards_events.down,
+    name: '20270418_100000_rewards_events',
   },
 ];
