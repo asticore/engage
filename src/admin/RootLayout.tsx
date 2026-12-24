@@ -45,6 +45,9 @@ import { AdminRouteProvider } from './adminRoute/AdminRouteProvider'
 import { getAdminRoot } from '@/features/security/settings'
 import { isDefaultAdminEmail } from '@/features/security/defaultAdmin'
 import { getAdminUi } from './i18n/serverUi'
+import { loadRewardsState } from '@/features/rewards/state'
+import { PointsCounter } from '@/features/rewards/ui/PointsCounter'
+import { PointsListener } from '@/features/rewards/ui/PointsListener'
 
 export async function RootLayout({ children }: { children: ReactNode; config?: unknown; importMap?: unknown; serverFunction?: unknown }) {
   const context = await getAdminContext()
@@ -52,6 +55,8 @@ export async function RootLayout({ children }: { children: ReactNode; config?: u
   // The admin's own language (user choice, else browser, else English). Sets <html lang/dir>.
   const ui = await getAdminUi()
   const adminRoot = await getAdminRoot()
+  // Points for the counter and its listener, read alongside the rest. Null when the game layer is off for this person.
+  const rewardsRead = hasAdminAccess ? loadRewardsState(context.user) : null
   // Walkthrough: starts by itself only for a user with no saved tour preference (once per account).
   // It waits while the start login is still unchanged: security steps come first.
   const startLoginPending = isDefaultAdminEmail((context.user as { email?: unknown } | null)?.email)
@@ -61,6 +66,7 @@ export async function RootLayout({ children }: { children: ReactNode; config?: u
   const siteName = hasAdminAccess
     ? siteNameOf((await context.engine.findGlobal({ slug: 'site-settings', depth: 0 }).catch((): null => null)) as { siteName?: string | null } | null)
     : ''
+  const rewards = await rewardsRead
 
   return (
     <html lang={ui.locale} dir={ui.dir} suppressHydrationWarning>
@@ -82,12 +88,21 @@ export async function RootLayout({ children }: { children: ReactNode; config?: u
                 <>
                   <SessionWatch />
                   <AdminProgressBar />
+                  {rewards ? <PointsListener total={rewards.total} lastId={rewards.lastId} /> : null}
                   <AdminTour autoStart={tourAutoStart} />
                   <AdminShell>
-                    <AdminNav i18n={context.i18n} engine={context.engine} permissions={context.permissions} visibleEntities={context.visibleEntities} user={context.user} siteName={siteName} />
+                    <AdminNav i18n={context.i18n} engine={context.engine} permissions={context.permissions} visibleEntities={context.visibleEntities} user={context.user} siteName={siteName} points={rewards?.total ?? null} />
                     <div className="admin-shell__main">
                       {/* Mobile only (CSS): site name + hamburger for the nav drawer. */}
-                      <AdminTopBar siteName={siteName} rewards={<StreakSlot user={context.user} />} />
+                      <AdminTopBar
+                        siteName={siteName}
+                        rewards={
+                          <>
+                            <StreakSlot user={context.user} />
+                            {rewards ? <PointsCounter id="topbar" total={rewards.total} /> : null}
+                          </>
+                        }
+                      />
                       {/* Shown on every admin page while signed in as a customer. Renders nothing otherwise. */}
                       <StagingBanner />
                       <ImpersonationBanner />

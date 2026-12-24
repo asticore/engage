@@ -5,6 +5,7 @@ import { adminRequestRefusal } from '@/features/forms/origin'
 import { BULK_CREATE_COLLECTIONS, applyBulkDefaults, parseBulkInput, type BulkCreateCollection } from '@/features/bulkCreate/plan'
 import { addBatch, markBatchUndone, readBulkHistory, writeBulkHistory } from '@/features/bulkCreate/history'
 import { previewBulk, runBulk, undoBulk, type BulkEngine } from '@/features/bulkCreate/run'
+import { award } from '@/features/rewards/award'
 
 export const dynamic = 'force-dynamic'
 
@@ -92,6 +93,7 @@ export async function POST(request: Request): Promise<Response> {
       const result = await runBulk(engine, context.user, collection, parsed.rows, { status, locale: str(d.locale), defaultLocale })
       await writeBulkHistory(addBatch(await readBulkHistory(), { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, at: new Date().toISOString(), collection, by: who.email ?? '', items: result.created }))
       await audit('bulk.created', who, `created ${result.created.length} ${status === 'published' && collection === 'pages' ? 'published' : 'draft'} ${collection} in one batch (${result.failed.length} failed, ${result.skipped} skipped)`)
+      if (status === 'published' && collection === 'pages' && result.created.length > 0) award(context.user, { action: 'content.bulk', itemId: 'bulk:pages' })
       return json({ ...result, warnings: parsed.errors })
     }
     const rows = await previewBulk(engine, collection, parsed.rows)

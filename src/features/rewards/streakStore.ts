@@ -6,10 +6,11 @@ import { resolveD1Binding } from '@/cms/db/connect'
 import { addDays } from '@/features/calendar/model'
 import type { LockUser } from '@/features/roles/locks'
 
+import { PASSIVE_ACTIONS } from './rewardActions'
 import { readStreakData, saveBreaks, saveState, siteToday, type StreakData } from './breaks'
 import { rewardsOn } from './gate'
 import { activeDays, type RewardsD1 } from './store'
-import { breakSpans, cleanHoliday, currentStreak, HOLIDAYS_MAX, PASSIVE_ACTIONS, settleWeeks, siteOffSpans, weekOf, type Holiday, type Streak } from './streak'
+import { breakSpans, cleanHoliday, currentStreak, HOLIDAYS_MAX, settleWeeks, siteOffSpans, weekOf, type Holiday, type Streak } from './streak'
 
 /** A signed-in person: the session user with a known id. */
 export type Person = NonNullable<LockUser> & { id: number }

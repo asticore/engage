@@ -6,6 +6,7 @@ import { emitCommentPosted, notifyPublished } from '@/features/comments/notify'
 import * as store from '@/features/comments/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { adminRequestRefusal } from '@/features/forms/origin'
+import { award } from '@/features/rewards/award'
 import { getFeatureFlags } from '@/utilities/features'
 import { configuredSiteOrigin } from '@/utilities/siteOrigin'
 
@@ -92,6 +93,7 @@ export async function POST(request: Request): Promise<Response> {
     const user = g.context.user as { id?: number | string; name?: string; email?: string }
     await store.insertComment(d1, { refType: type, refId: post, parentId: parent, name: user.name || 'Site team', email: user.email ?? '', userId: Number(user.id) || null, content, status: 'approved', fromTeam: true, ipHash: '' }, now)
     await store.setStatus(d1, [parent], 'approved', now)
+    award(user, { action: 'comment.reply', itemId: `comments:${parent}` })
     return json({ ok: true })
   }
   if (body.action === 'settings') {

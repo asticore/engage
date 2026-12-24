@@ -1,6 +1,7 @@
 import type { CollectionConfig } from '@/engine'
 
 import { roleAccess } from '../access/ecommerceAccess'
+import { rewardAfterChange } from '@/features/rewards/contentHook'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -194,6 +195,7 @@ export const Media: CollectionConfig = {
         await guardUsedMedia(Number(id), context, req?.engine)
       },
     ],
+    afterChange: [rewardAfterChange('media')],
     afterDelete: [
       async ({ id, doc }: { id: number | string; doc?: unknown }) => {
         const { cleanupDeletedMedia } = await import('@/features/dam/safeDelete')

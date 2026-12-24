@@ -1282,3 +1282,17 @@ describe('versions endpoints (Stage 7)', () => {
     expect(await handleRestRequest(req('POST', 'http://x/api/faqs/versions/1'), ['faqs', 'versions', '1'], engine)).toBeNull()
   })
 })
+
+describe('localapi/rest - points for session saves', () => {
+  it('marks a create made with a signed-in session as rewardable', async () => {
+    const engine = makeMockEngine()
+    await handleRestRequest(req('POST', 'http://x/api/posts', { title: 'Hi' }), ['posts'], engine)
+    expect(engine.create).toHaveBeenCalledWith(expect.objectContaining({ req: expect.objectContaining({ rewardable: true }) }))
+  })
+
+  it('marks an update made with a signed-in session as rewardable', async () => {
+    const engine = makeMockEngine()
+    await handleRestRequest(req('PATCH', 'http://x/api/posts/1', { title: 'Hi' }), ['posts', '1'], engine)
+    expect(engine.update).toHaveBeenCalledWith(expect.objectContaining({ req: expect.objectContaining({ rewardable: true }) }))
+  })
+})

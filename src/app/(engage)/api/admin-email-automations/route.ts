@@ -3,7 +3,8 @@ import { NextResponse } from 'next/server'
 import { getAdminContext } from '@/admin/auth'
 import { adminRequestRefusal } from '@/features/forms/origin'
 import { parseAutomation } from '@/features/emailAutomations/model'
-import { deleteAutomation, saveAutomation } from '@/features/emailAutomations/store'
+import { deleteAutomation, readAutomations, saveAutomation } from '@/features/emailAutomations/store'
+import { award } from '@/features/rewards/award'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,7 +35,11 @@ export async function POST(request: Request): Promise<Response> {
     if (body.kind === 'save') {
       const parsed = parseAutomation(body.item)
       if (parsed.ok === false) return json({ error: parsed.error }, 400)
-      return json({ ok: true, list: await saveAutomation(parsed.automation) })
+      const { automation } = parsed
+      const stored = (await readAutomations()).find((a) => a.id === automation.id)
+      const list = await saveAutomation(automation)
+      if (automation.enabled && !stored?.enabled) award(context.user, { action: 'automation.on', itemId: `email-automations:${automation.id}` })
+      return json({ ok: true, list })
     }
     return json({ error: 'Choose what to do.' }, 400)
   } catch (error) {

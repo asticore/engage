@@ -19,8 +19,11 @@ export type RewardEvent = {
   day: string
   /** The most points this action can earn the user in one day. An award that would go over it is cut to what is left. */
   dailyCap?: number
-  /** For "first" awards (first page, first sale): stored once ever for this user and action, whatever the item or day. */
-  once?: boolean
+  /**
+   * `true` is for "first" awards (first page, first sale): stored once ever for this user and action, whatever the item or
+   * day. `'item'` stores the action once ever for this item, so publishing the same page again earns nothing.
+   */
+  once?: boolean | 'item'
 }
 
 /** `recorded` is false when the event was already stored. `points` is what was really earned, which can be 0. */
@@ -48,10 +51,10 @@ export async function recordReward(d1: RewardsD1, event: RewardEvent, now: Date 
          ELSE MAX(0, MIN(?4, ?6 - (SELECT COALESCE(SUM(points), 0) FROM eg_rewards_events WHERE user_id = ?1 AND day = ?5 AND action = ?2)))
        END,
        ?5, ?7
-     WHERE ?8 = 0 OR NOT EXISTS (SELECT 1 FROM eg_rewards_events WHERE user_id = ?1 AND action = ?2)
+     WHERE ?8 = 0 OR NOT EXISTS (SELECT 1 FROM eg_rewards_events WHERE user_id = ?1 AND action = ?2 AND (?8 = 1 OR item_id = ?3))
      ON CONFLICT (user_id, day, item_id, action) DO NOTHING
      RETURNING points`,
-    userId, action, itemId, points, day, dailyCap ?? null, now.toISOString(), once ? 1 : 0,
+    userId, action, itemId, points, day, dailyCap ?? null, now.toISOString(), once === 'item' ? 2 : once ? 1 : 0,
   )
   if (!row) return { recorded: false, points: 0 }
   const earned = Number(row.points)
@@ -91,4 +94,18 @@ export async function activeDays(d1: RewardsD1, userId: number, fromDay: string,
     userId, fromDay, JSON.stringify(except),
   )
   return rows.map((row) => String(row.day))
+}
+
+export type RewardRow = { id: number; action: string; points: number }
+
+/** The user's newest event id, 0 for none. The browser asks for what came after it. */
+export async function lastEventId(d1: RewardsD1, userId: number): Promise<number> {
+  const [row] = await all<{ id: number | null }>(d1, 'SELECT MAX(id) AS id FROM eg_rewards_events WHERE user_id = ?1', userId)
+  return Number(row?.id ?? 0)
+}
+
+/** Events recorded after `afterId`, oldest first, at most 20. */
+export async function eventsAfter(d1: RewardsD1, userId: number, afterId: number): Promise<RewardRow[]> {
+  const rows = await all<RewardRow>(d1, 'SELECT id, action, points FROM eg_rewards_events WHERE user_id = ?1 AND id > ?2 ORDER BY id LIMIT 20', userId, afterId)
+  return rows.map((row) => ({ id: Number(row.id), action: String(row.action), points: Number(row.points) }))
 }

@@ -2,7 +2,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { activeDays, pointsBetween, recordReward, totalPoints, type RewardEvent, type RewardsD1 } from '@/features/rewards/store'
+import { activeDays, eventsAfter, lastEventId, pointsBetween, recordReward, totalPoints, type RewardEvent, type RewardsD1 } from '@/features/rewards/store'
 import { up } from '@/migrations/20270418_100000_rewards_events'
 
 const event = (over: Partial<RewardEvent> = {}): RewardEvent => ({ userId: 1, action: 'page.publish', itemId: 'pages:12', points: 20, day: '2026-12-24', ...over })
@@ -48,6 +48,14 @@ describe('rewards store', () => {
     expect(await first({ userId: 2, itemId: 'orders:2' })).toEqual({ recorded: true, points: 100 })
   })
 
+  it('stores an item once ever for once: item, on any day, but counts other items', async () => {
+    const automationOn = (over: Partial<RewardEvent> = {}) => recordReward(d1, event({ action: 'automation.on', itemId: 'automations:3', points: 30, once: 'item', ...over }))
+    expect(await automationOn()).toEqual({ recorded: true, points: 30 })
+    expect(await automationOn({ day: '2027-01-05' })).toEqual({ recorded: false, points: 0 })
+    expect(await automationOn({ itemId: 'automations:4' })).toEqual({ recorded: true, points: 30 })
+    expect(await totalPoints(d1, 1)).toBe(60)
+  })
+
   it('cuts an award to what is left of the daily cap for that action', async () => {
     const run = (n: number, day?: string) => recordReward(d1, event({ action: 'automation.run', itemId: `automation-runs:${n}`, points: 2, dailyCap: 3, ...(day ? { day } : {}) }))
     expect((await run(1)).points).toBe(2)
@@ -66,6 +74,21 @@ describe('rewards store', () => {
     expect(await activeDays(d1, 1, '2026-12-18')).toEqual(['2026-12-20', '2026-12-24'])
     expect(await totalPoints(d1, 2)).toBe(20)
     expect(await totalPoints(d1, 3)).toBe(0)
+  })
+
+  it('reports the newest event id and the events recorded after one', async () => {
+    expect(await lastEventId(d1, 1)).toBe(0)
+    await recordReward(d1, event())
+    const mark = await lastEventId(d1, 1)
+    await recordReward(d1, event({ itemId: 'pages:13' }))
+    await recordReward(d1, event({ userId: 2 }))
+    await recordReward(d1, event({ itemId: 'pages:14', action: 'page.update', points: 5 }))
+    expect(await lastEventId(d1, 1)).toBeGreaterThan(mark)
+    expect(await eventsAfter(d1, 1, mark)).toEqual([
+      { id: expect.any(Number), action: 'page.publish', points: 20 },
+      { id: expect.any(Number), action: 'page.update', points: 5 },
+    ])
+    expect(await lastEventId(d1, 3)).toBe(0)
   })
 
   it('puts a total that was missed right on the next award', async () => {

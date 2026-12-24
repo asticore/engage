@@ -15,7 +15,8 @@ type State = 'idle' | 'running' | 'done'
  * admin link is followed, a form is submitted, or a request that changes data
  * (POST, PUT, PATCH, DELETE) is sent to this site, and finishes when the page
  * changes or the last such request ends. No dependency: it listens to clicks,
- * submits and fetch, and reads the route with the Next hooks.
+ * submits and fetch, and reads the route with the Next hooks. A successful change also fires
+ * `engage:admin-saved` (detail: url, method) for the points counter.
  */
 export function AdminProgressBar() {
   return (
@@ -91,7 +92,9 @@ function Bar() {
         start()
       }
       try {
-        return await originalFetch(input, init)
+        const response = await originalFetch(input, init)
+        if (tracked && response.ok) window.dispatchEvent(new CustomEvent('engage:admin-saved', { detail: { url: url.href, method } }))
+        return response
       } finally {
         if (tracked) {
           inFlight.current -= 1

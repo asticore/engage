@@ -1,5 +1,6 @@
 import { domainSlugValidate } from '@/features/domains/slugs'
 import { webhookContentAfterChange } from '@/features/webhooks/hooks'
+import { rewardAfterChange } from '@/features/rewards/contentHook'
 import { pageAudioField } from '@/features/pageAudio/fields'
 import { domainScopedAccess, domainWriteGuard } from '@/features/domains/access'
 import { domainSiteDefault } from '@/features/domains/hooks'
@@ -109,7 +110,7 @@ export const Posts: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [domainSiteDefault, domainWriteGuard, authorshipBeforeChange, trashGuard, seoEditGuard, readingTimeBeforeChange, contentEditGuard, publishGuard, pageSpeedBeforeChange, embedShortLinksBeforeChange],
-    afterChange: [publishAfterChange('posts'), slugRedirectAfterChange('posts'), pageSpeedAfterChange('posts'), indexNowAfterChange('posts'), machineAutoDraftAfterChange('posts'), outdatedAfterChange('posts'), webhookContentAfterChange('posts')],
+    afterChange: [publishAfterChange('posts'), slugRedirectAfterChange('posts'), pageSpeedAfterChange('posts'), indexNowAfterChange('posts'), machineAutoDraftAfterChange('posts'), outdatedAfterChange('posts'), webhookContentAfterChange('posts'), rewardAfterChange('posts')],
     afterDelete: [indexNowAfterDelete('posts')],
   },
 }
