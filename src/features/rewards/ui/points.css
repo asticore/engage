@@ -89,6 +89,40 @@
   text-align: start;
 }
 
+.points-how__level {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.points-how__next {
+  margin: 4px 0 0;
+  color: var(--theme-elevation-600);
+  font-size: 0.85rem;
+}
+
+.points-how__card {
+  margin-block-start: 8px;
+  min-block-size: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--ac-reward-shade);
+  border-radius: 999px;
+  background-color: var(--ac-reward);
+  color: var(--ac-reward-on);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .points-how__card {
+    min-block-size: 44px;
+  }
+}
+
+.points-how__level ~ .points-how__title {
+  margin-block-start: calc(var(--base) * 0.8);
+}
+
 .points-how__title {
   margin: 0 0 calc(var(--base) * 0.6);
   font-size: 1rem;
