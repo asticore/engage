@@ -7,7 +7,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { AI_ACTIONS, MAX_ACTION_TEXT, type AiAction } from './actions'
+import { AI_ACTIONS, MAX_ACTION_TEXT, type AiAction } from './aiActions'
 import { applyAll, report, styleIssues, type Issue, type IssueKind } from './checks'
 import { addWords, harperIssues } from './engine'
 import { boxesFor, checkable, replaceRange, selectionOf, textOf, type Box, type Field } from './field'

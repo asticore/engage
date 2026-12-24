@@ -1,6 +1,6 @@
 /** One writing action on selected text, through the shared writing rules, key and monthly spend cap. Server only. */
 
-import { actionPrompt, type AiAction } from '@/features/writing/actions'
+import { actionPrompt, type AiAction } from '@/features/writing/aiActions'
 
 import { runWritingPrompt, type FieldDraft } from './fieldDraft'
 

@@ -4,7 +4,7 @@ import { getAdminContext, isAdminUser } from '@/admin/auth'
 import { runAction } from '@/features/ai/writing/fieldAction'
 import { adminRequestRefusal } from '@/features/forms/origin'
 import { clientKey, hit, hitShared } from '@/features/security/rateLimit'
-import { isAiAction, MAX_ACTION_TEXT } from '@/features/writing/actions'
+import { isAiAction, MAX_ACTION_TEXT } from '@/features/writing/aiActions'
 import { addWord, readWords } from '@/features/writing/words'
 
 export const dynamic = 'force-dynamic'

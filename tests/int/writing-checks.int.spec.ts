@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { actionPrompt, isAiAction } from '@/features/writing/actions'
+import { actionPrompt, isAiAction } from '@/features/writing/aiActions'
 import { applyAll, report, styleIssues } from '@/features/writing/checks'
 import { fixText } from '@/features/writing/engine'
 import { parseWords } from '@/features/writing/words'
