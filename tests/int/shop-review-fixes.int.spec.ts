@@ -24,7 +24,7 @@ import { createEngine, type Engine } from '@/localapi/engine'
 import { handleRestRequest } from '@/localapi/rest'
 import { sendEmail } from '@/features/email'
 import { isOrderStaff, ordersAccess } from '@/features/ecommerce/access'
-import { normalizeEmail } from '@/features/ecommerce/lib/email'
+import { emailCandidatesWhere, normalizeEmail } from '@/features/ecommerce/lib/email'
 import { runProductImport, IMPORT_MAX_ROWS } from '@/features/ecommerce/server/csvImport'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { runAbandonedCartReminders } from '@/features/ecommerce/server/abandoned'
@@ -287,6 +287,14 @@ describe('shop review fixes (real engine and database)', () => {
       expect(await couponUsesBy(engine as never, code, email, { now: new Date(Date.now() + 3_600_000) })).toBe(1) // the reservation has lapsed
       expect(await couponReservations(engine as never, code)).toBe(1)
       expect(await couponReservations(engine as never, code, { excludeCartId: 2 })).toBe(0)
+    })
+
+    it('keeps lookup terms within the D1 limits for long addresses', () => {
+      const terms = (where: unknown): string[] => [...JSON.stringify(where).matchAll(/"like":"([^"]*)"/g)].map((m) => m[1])
+      const long = terms(emailCandidatesWhere('customerEmail', `${'a_'.repeat(30)}@${'long-domain'.repeat(5)}.com`))
+      expect(long).toHaveLength(2)
+      for (const term of long) expect(term.length).toBeLessThanOrEqual(16)
+      expect(terms(emailCandidatesWhere('customerEmail', 'abcdefghijklmnopqrstuvwxyz0123456789@gmail.com')).length).toBeLessThanOrEqual(22)
     })
 
     it('counts a non-gmail buyer under their exact address only', async () => {

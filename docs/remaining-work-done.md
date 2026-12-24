@@ -1912,7 +1912,7 @@ _Date: 24 Dec 2026 · Original group: Task 45_
 
 - **Shop bug.** PR 992 made `like` match its text literally. Two order lookups still passed a wildcard (`j%`), so they found nothing: per-customer coupon limits were not enforced and no review was marked as a verified buyer. Both now use `emailCandidatesWhere` (`src/features/ecommerce/lib/email.ts`), which narrows by address without wildcards.
 - **Specs.** `shop-review-fixes` and `preferences-access` build their own in-memory database, so they no longer clash with other specs over the shared local one. `cloudflare-worker` uses a stub of the built worker and needs no build. `shop-review-fixes` and `cloudflare-worker` run in CI again.
-- **Checks.** PageSpeed skipped: no public page output changed. Live check line added.
+- **Checks.** PageSpeed skipped: no public page output changed. The security scan tool needs an interactive confirmation, so the diff was reviewed by hand instead. Live check line added.
 
 **Where to find it:** `/admin/content/coupons` (limit per customer) and `/admin/content/product-reviews` (verified buyer).
 
