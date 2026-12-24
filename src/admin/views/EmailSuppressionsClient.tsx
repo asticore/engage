@@ -1,5 +1,6 @@
 'use client'
 
+import { toast } from '@/admin/ui/toast'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import type { SuppressionRow } from '@/features/email/suppressionAdmin'
@@ -15,11 +16,9 @@ const REASON_LABELS: Record<string, string> = {
 export function EmailSuppressionsClient({ rows }: { rows: SuppressionRow[] }) {
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
 
   const remove = async (email: string) => {
     setBusy(email)
-    setError(null)
     try {
       const response = await fetch('/api/admin-email-suppressions', {
         method: 'DELETE',
@@ -28,12 +27,12 @@ export function EmailSuppressionsClient({ rows }: { rows: SuppressionRow[] }) {
       })
       if (!response.ok) {
         const data = (await response.json().catch(() => ({}))) as { error?: string }
-        setError(data.error ?? 'Could not remove this address. Try again.')
+        toast({ text: data.error ?? 'Could not remove this address. Try again.', error: true })
         return
       }
       router.refresh()
     } catch {
-      setError('Could not reach the server. Try again.')
+      toast({ text: 'Could not reach the server. Try again.', error: true })
     } finally {
       setBusy(null)
     }
@@ -43,7 +42,6 @@ export function EmailSuppressionsClient({ rows }: { rows: SuppressionRow[] }) {
 
   return (
     <>
-      {error && <p role="alert" className="doc-muted">{error}</p>}
       <div className="lst-table-wrap" style={{ overflowX: 'auto' }}>
         <table className="lst-table">
           <caption className="doc-muted">Showing up to {rows.length} addresses, newest first.</caption>

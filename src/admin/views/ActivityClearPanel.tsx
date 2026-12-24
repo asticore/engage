@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 
+import { toast } from '@/admin/ui/toast'
 import { CLEAR_CONFIRM_WORD } from '@/features/security/activityQuery'
 
 type Mode = 'older' | 'person' | 'all'
@@ -17,24 +18,22 @@ export function ActivityClearPanel({ exportHref, defaultPerson }: { exportHref: 
   const [person, setPerson] = useState(defaultPerson)
   const [confirm, setConfirm] = useState('')
   const [count, setCount] = useState<number | null>(null)
-  const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
   const scopeBody = (): Record<string, unknown> => (mode === 'older' ? { mode, days: Number(days) } : mode === 'person' ? { mode, person } : { mode })
 
   async function send(extra: Record<string, unknown>): Promise<Record<string, unknown> | null> {
     setBusy(true)
-    setMessage('')
     try {
       const response = await fetch('/api/admin-activity-log', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...scopeBody(), ...extra }) })
       const data = (await response.json()) as Record<string, unknown>
       if (!response.ok) {
-        setMessage(typeof data.error === 'string' ? data.error : 'Request failed')
+        toast({ text: typeof data.error === 'string' ? data.error : 'Request failed', error: true })
         return null
       }
       return data
     } catch {
-      setMessage('Request failed')
+      toast({ text: 'Request failed', error: true })
       return null
     } finally {
       setBusy(false)
@@ -82,7 +81,7 @@ export function ActivityClearPanel({ exportHref, defaultPerson }: { exportHref: 
             onClick={async () => {
               const data = await send({ confirm })
               if (data) {
-                setMessage(`Cleared ${String(data.cleared)} entries. Reloading.`)
+                toast({ text: `Cleared ${String(data.cleared)} entries. Reloading.` })
                 window.location.reload()
               }
             }}
@@ -91,7 +90,6 @@ export function ActivityClearPanel({ exportHref, defaultPerson }: { exportHref: 
           </button>
         </div>
       ) : null}
-      {message ? <p role="status">{message}</p> : null}
     </details>
   )
 }

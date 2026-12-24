@@ -1681,12 +1681,6 @@ button {
   font-weight: 600;
 }
 
-.doc-saved {
-  color: var(--theme-success-600, var(--lit-1a7f37, #1a7f37));
-  font-size: calc(var(--base) * 0.7);
-  font-weight: 600;
-}
-
 .doc-ve-button {
   display: block;
   width: 100%;

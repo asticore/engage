@@ -1,3 +1,4 @@
+import { ToastHost } from '@/admin/ui/ToastHost'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { cleanup, render, screen, waitFor, fireEvent, within } from '@testing-library/react'
 import { createElement as h } from 'react'
@@ -69,15 +70,16 @@ describe('PagesTreeClient interactions', () => {
     expect(back.getAttribute('aria-level')).toBe('1')
   })
 
-  it('rejects a move the planner refuses (homepage under another page) and leaves the tree unchanged', () => {
+  it('rejects a move the planner refuses (homepage under another page) and leaves the tree unchanged', async () => {
     render(h(PagesTreeClient, { pages: pages(), canEdit: true }))
+    render(h(ToastHost))
     // Home is first; indenting needs a previous sibling, so move About above Home first is not allowed either way:
     // Alt+ArrowDown on Home then Alt+ArrowRight would nest the homepage under About.
     press('Home', 'ArrowDown')
     const after = rowTitles()
     expect(after[0]).toBe('About')
     press('Home', 'ArrowRight')
-    expect(screen.getByRole('alert').textContent).toMatch(/homepage/i)
+    expect(await screen.findByText(/homepage/i, { selector: '.toast-card__text' })).toBeTruthy()
     expect(rowTitles()).toEqual(after)
   })
 
@@ -160,9 +162,10 @@ describe('PagesTreeClient interactions', () => {
     const f = globalThis.fetch as unknown as ReturnType<typeof vi.fn>
     f.mockResolvedValueOnce(json(400, { errors: [{ id: 4, message: 'Slug clash under About' }] }))
     render(h(PagesTreeClient, { pages: pages(), canEdit: true }))
+    render(h(ToastHost))
     press('Contact', 'ArrowRight')
     fireEvent.click(screen.getByText('Save changes'))
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Slug clash under About'))
+    expect(await screen.findByText(/Slug clash under About/)).toBeTruthy()
     expect(screen.getByText('1 change(s)')).toBeTruthy()
     expect(screen.queryByRole('dialog')).toBeNull()
   })

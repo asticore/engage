@@ -194,7 +194,7 @@ export function splitFieldSections(fields: Field[]): FieldSection[] {
  */
 const SaveButton: React.FC<SaveTarget> = (target) => {
   const t = useAdminT()
-  const { busy, error, redirectPrompt, save } = useDocumentSave(target)
+  const { busy, redirectPrompt, save } = useDocumentSave(target)
   const { draftsEnabled } = target
   return (
     <div className="edit-form__save-bar" style={{ alignItems: 'center', display: 'flex', gap: 12, marginTop: 24 }}>
@@ -206,7 +206,6 @@ const SaveButton: React.FC<SaveTarget> = (target) => {
       <button className="btn btn--primary" disabled={busy !== null} onClick={() => save('published')} type="button">
         {busy === 'published' ? t('common.saving') : draftsEnabled ? t('common.publish') : t('common.save')}
       </button>
-      {error && <span style={{ color: 'var(--theme-error-500, #b3261e)' }}>{error}</span>}
       <RedirectPromptDialog prompt={redirectPrompt} />
     </div>
   )

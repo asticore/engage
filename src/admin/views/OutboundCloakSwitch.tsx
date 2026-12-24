@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react'
 
+import { toast } from '@/admin/ui/toast'
+
 /** Shop-wide switch for cloaked affiliate links. Saves as soon as it is changed. */
 export function OutboundCloakSwitch({ initial }: { initial: boolean }) {
   const [on, setOn] = useState(initial)
@@ -15,10 +17,11 @@ export function OutboundCloakSwitch({ initial }: { initial: boolean }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cloak: next }),
     }).catch((): null => null)
-    if (res?.ok) setMessage('Saved.')
+    setMessage('')
+    if (res?.ok) toast({ text: 'Saved.' })
     else {
       setOn(!next)
-      setMessage('Could not save. Only an admin can change this.')
+      toast({ text: 'Could not save. Only an admin can change this.', error: true })
     }
   }
   return (

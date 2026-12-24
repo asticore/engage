@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import { toast } from '@/admin/ui/toast'
 import { isEmptyOverrides, NO_THEME_OVERRIDES, sanitizeThemeOverrides, type ThemeOverrides } from '@/features/themeStyles/inherit'
 import type { ThemeColour } from '@/features/themeStyles/types'
 import './themeStyles/themeStyles.css'
@@ -16,11 +17,9 @@ const HEX6 = /^#[0-9a-f]{6}$/i
 export function PortalLookClient({ colours, headingFonts, bodyFonts, initial }: Props) {
   const [look, setLook] = useState<ThemeOverrides>(initial)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
 
   const change = (next: ThemeOverrides) => {
     setLook(next)
-    setMessage(null)
   }
 
   const setColour = (id: string, key: 'value' | 'darkValue', value: string) => {
@@ -35,17 +34,16 @@ export function PortalLookClient({ colours, headingFonts, bodyFonts, initial }: 
 
   const save = async () => {
     setBusy(true)
-    setMessage(null)
     try {
       const response = await fetch('/api/admin-portal-look', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ overrides: look }) })
       const body = (await response.json().catch((): null => null)) as { ok?: boolean; error?: string; overrides?: unknown } | null
-      if (!response.ok || !body?.ok) setMessage({ ok: false, text: body?.error ?? 'The portal look could not be saved. Try again.' })
+      if (!response.ok || !body?.ok) toast({ text: body?.error ?? 'The portal look could not be saved. Try again.', error: true })
       else {
         setLook(sanitizeThemeOverrides(body.overrides))
-        setMessage({ ok: true, text: 'Saved. The portal can take a minute to show the change.' })
+        toast({ text: 'Saved. The portal can take a minute to show the change.' })
       }
     } catch {
-      setMessage({ ok: false, text: 'The portal look could not be saved. Try again.' })
+      toast({ text: 'The portal look could not be saved. Try again.', error: true })
     }
     setBusy(false)
   }
@@ -119,7 +117,6 @@ export function PortalLookClient({ colours, headingFonts, bodyFonts, initial }: 
         <button type="button" className="btn btn--style-primary" disabled={busy} onClick={() => void save()}>{busy ? 'Saving...' : 'Save portal look'}</button>
         <button type="button" className="btn btn--style-secondary" disabled={busy || isEmptyOverrides(look)} onClick={() => change(NO_THEME_OVERRIDES)}>Use the website look</button>
       </div>
-      {message && <p role={message.ok ? 'status' : 'alert'}>{message.text}</p>}
     </div>
   )
 }
