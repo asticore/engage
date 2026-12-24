@@ -26,6 +26,7 @@ import { deleteNodes, duplicateNodes, nodesForCopy, pasteStyleToNodes, rangeInCo
 import { FinderPalette } from './visualEditor/FinderPalette'
 import { commandEntries, nodeEntries, pageEditorHref, type FinderCommandId, type FinderEntry } from './visualEditor/finder'
 import {
+  adoptSavedIds,
   cloneNode,
   getList,
   getNode,
@@ -1708,6 +1709,7 @@ export const VisualEditorView: React.FC = () => {
       return false
     }
     setSaving(publish ? 'publishing' : 'saving')
+    setError(null)
     // What this request carries. Edits made while it is in flight keep the dirty flag set.
     const sent = { blocks, locks, formConfig, pageSettings }
     // Save draft on a collection with drafts writes a draft version only, so a published page stays as visitors see it.
@@ -1766,7 +1768,7 @@ export const VisualEditorView: React.FC = () => {
       setSaving(publish ? 'published' : 'saved')
       setSavedAt(Date.now())
       // The response body is read once: the form branch and the updatedAt bookkeeping both use it.
-      const saved = (await res.json().catch((): null => null)) as { doc?: { embedKey?: string; publishedLayout?: unknown; formStatus?: string } } | null
+      const saved = (await res.json().catch((): null => null)) as { doc?: { embedKey?: string; publishedLayout?: unknown; formStatus?: string; [key: string]: unknown } } | null
       const serverStamp = updatedAtFromSave(saved)
       if (serverStamp) {
         loadedUpdatedAtRef.current = serverStamp
@@ -1810,6 +1812,15 @@ export const VisualEditorView: React.FC = () => {
       // The server now holds the tree that was sent. Edits made while the request was in flight keep a draft.
       savedTreeRef.current = comparableTree(sent.blocks)
       if (draftKeyRef.current && comparableTree(blocksRef.current) === savedTreeRef.current) clearBlockDraft(draftKeyRef.current)
+      // New top-level blocks got their permanent ids from the server. Adopt them so the Lock panel stops asking to save again.
+      const savedBlocks = saved?.doc?.[surface.blocksField]
+      const adopted = adoptSavedIds(blocksRef.current, sent.blocks, savedBlocks)
+      if (adopted !== blocksRef.current) {
+        savedTreeRef.current = comparableTree(adoptSavedIds(sent.blocks, sent.blocks, savedBlocks))
+        if (lastSyncedRef.current) lastSyncedRef.current = adoptSavedIds(lastSyncedRef.current, sent.blocks, savedBlocks)
+        blocksRef.current = adopted
+        setBlocks(adopted)
+      }
       setRevisionsKey((k) => k + 1)
       setTimeout(() => setSaving('idle'), 2000)
       return true
@@ -2101,7 +2112,7 @@ export const VisualEditorView: React.FC = () => {
         </div>
         <div className="ve-topbar__actions">
           {/* Always in the top bar for site-template docs, whatever is selected. */}
-          {surface?.slug === 'site-templates' ? <PreviewAsPicker kind={templateKind} onContext={setPreviewCtx} /> : null}
+          {surface?.slug === 'site-templates' ? <PreviewAsPicker kind={templateKind} onContext={setPreviewCtx} storageKey={route?.id ? `eg-preview-as:${route.id}` : undefined} /> : null}
           <CoEditAvatars coEdit={coEdit} isAdmin={isAdmin} />
           {translation ? (
             <TranslationBar

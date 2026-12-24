@@ -342,8 +342,8 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
 
       {hasCreatePermission ? <MediaPageUploader folder={currentFolder || undefined} /> : null}
 
-      {!embedded && (
-        <div className="flex flex-wrap items-center justify-between gap-[var(--base)]">
+      <div className="flex flex-wrap items-center justify-between gap-[var(--base)]">
+        {!embedded && (
           <div className="flex items-center gap-[calc(var(--base)*0.4)]">
             <Link href={buildHref({ view: undefined })} className={tabClass(view === 'gallery')}>
               Gallery
@@ -352,9 +352,10 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
               List
             </Link>
           </div>
+        )}
 
           <div className="flex flex-wrap items-center gap-[calc(var(--base)*0.4)]">
-            {folders.length > 0 ? (
+            {folders.length > 0 && !embedded ? (
               <form method="GET" className="flex items-center gap-[calc(var(--base)*0.4)]">
                 {view === 'list' ? <input type="hidden" name="view" value="list" /> : null}
                 {currentSort ? <input type="hidden" name="sort" value={currentSort} /> : null}
@@ -447,7 +448,7 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
               </form>
             ) : null}
 
-          {view === 'list' ? (
+          {view === 'list' && !embedded ? (
             <form method="GET" className="flex items-center gap-[calc(var(--base)*0.4)]">
               <input type="hidden" name="view" value="list" />
               {currentFolder ? <input type="hidden" name="folder" value={currentFolder} /> : null}
@@ -475,12 +476,17 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
               </Link>
             </form>
           ) : null}
+
+            {embedded ? (
+              <Link href={`${adminRoute}/media-search`} className="text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-500)] no-underline hover:text-[var(--ac-gold)]">
+                Advanced search
+              </Link>
+            ) : null}
           </div>
-        </div>
-      )}
+      </div>
 
       <div className="flex flex-col gap-[var(--base)] md:flex-row">
-        {!embedded ? <MediaFolderTree canEdit={Boolean(hasCreatePermission)} /> : null}
+        <MediaFolderTree canEdit={Boolean(hasCreatePermission)} />
         <div className="flex min-w-0 flex-1 flex-col gap-[var(--base)]">
       {galleryDocs.length === 0 ? (
         <p className="m-0 rounded-[4px] border border-dashed border-[var(--theme-elevation-200)] p-[calc(var(--base)*1.25)] text-[calc(var(--base)*0.82)] text-[var(--theme-elevation-600)]">
@@ -564,7 +570,7 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
         </div>
       )}
 
-      {!embedded && totalPages > 1 ? (
+      {totalPages > 1 ? (
         <nav className="flex items-center justify-center gap-[calc(var(--base)*0.5)] pt-[calc(var(--base)*0.5)]">
           <Link
             href={pager.hasPrevPage ? pageHref(page - 1) : '#'}

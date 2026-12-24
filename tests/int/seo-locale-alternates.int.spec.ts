@@ -72,6 +72,22 @@ describe('localeSeoFields', () => {
   it('is null when multilingual does not apply', () => {
     expect(localeSeoFields({ baseUrl: BASE, path: '/a', locale: 'fr', settings: off, explicitCanonical: false })).toBeNull()
   })
+
+  it('an untranslated fr page canonicals to the default-locale URL', () => {
+    const fields = localeSeoFields({ baseUrl: BASE, path: '/about', locale: 'fr', settings: on, explicitCanonical: false, available: [] })
+    expect(fields?.canonical).toBe(`${BASE}/about`)
+    expect(fields?.ogLocale).toBe('fr_FR')
+  })
+
+  it('a translated fr page keeps its own canonical', () => {
+    const fields = localeSeoFields({ baseUrl: BASE, path: '/about', locale: 'fr', settings: on, explicitCanonical: false, available: ['fr'] })
+    expect(fields?.canonical).toBe(`${BASE}/fr/about`)
+  })
+
+  it('an explicit canonical still wins over the untranslated rule', () => {
+    const fields = localeSeoFields({ baseUrl: BASE, path: '/about', locale: 'fr', settings: on, explicitCanonical: true, available: [] })
+    expect(fields?.canonical).toBeUndefined()
+  })
 })
 
 describe('ogLocale', () => {

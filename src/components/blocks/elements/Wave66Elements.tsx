@@ -15,9 +15,11 @@ export const AddToCartControl: React.FC<{ productId: number; label: string; show
   const { addItem, isLoading } = useCart()
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
   const click = async () => {
-    const failure = await addItem({ product: productId }, Math.max(1, Math.min(99, qty || 1)))
-    if (failure === null) announceCartAdded()
+    const result = await addItem({ product: productId }, Math.max(1, Math.min(99, qty || 1)))
+    if (result === null) announceCartAdded()
+    setFailure(result)
     setAdded(true)
   }
   return (
@@ -29,7 +31,7 @@ export const AddToCartControl: React.FC<{ productId: number; label: string; show
         {disabled ? 'Out of stock' : isLoading ? 'Adding...' : label}
       </button>
       <span role="status" className="w66-note">
-        {added && !isLoading ? <Link href="/cart">Added. View cart</Link> : null}
+        {added && !isLoading ? (failure ? <span role="alert">{failure}</span> : <Link href="/cart">Added. View cart</Link>) : null}
       </span>
     </div>
   )

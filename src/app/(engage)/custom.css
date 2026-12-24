@@ -344,6 +344,82 @@ input[type='checkbox'][role='switch'] {
   accent-color: var(--ac-gold);
 }
 
+/* On/off switch used on settings (global) pages. Plain checkboxes elsewhere. */
+input[type='checkbox'][role='switch'].eg-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 999px;
+  background-color: var(--theme-elevation-400);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+input[type='checkbox'][role='switch'].eg-switch::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translateX(0);
+  transition: transform 0.15s ease;
+}
+
+input[type='checkbox'][role='switch'].eg-switch:checked {
+  background-color: var(--ac-gold);
+}
+
+input[type='checkbox'][role='switch'].eg-switch:checked::before {
+  transform: translateX(16px);
+}
+
+input[type='checkbox'][role='switch'].eg-switch:focus-visible {
+  outline: 2px solid var(--ac-gold);
+  outline-offset: 2px;
+}
+
+input[type='checkbox'][role='switch'].eg-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[dir='rtl'] input[type='checkbox'][role='switch'].eg-switch::before {
+  left: auto;
+  right: 2px;
+}
+
+[dir='rtl'] input[type='checkbox'][role='switch'].eg-switch:checked::before {
+  transform: translateX(-16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type='checkbox'][role='switch'].eg-switch,
+  input[type='checkbox'][role='switch'].eg-switch::before {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  input[type='checkbox'][role='switch'].eg-switch {
+    border: 1px solid ButtonText;
+  }
+
+  input[type='checkbox'][role='switch'].eg-switch::before {
+    background: ButtonText;
+  }
+
+  input[type='checkbox'][role='switch'].eg-switch:checked {
+    background-color: Highlight;
+  }
+}
+
 /* One modern checkbox and radio across the portal: an 18px box with rounded corners (round for radios),
    the brand colour with a clear tick when on, a dash when mixed, a visible focus ring and a calm disabled
    state. :where() keeps this at the weight of one attribute, so any screen's own class rules (hidden inputs

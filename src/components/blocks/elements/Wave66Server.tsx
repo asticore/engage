@@ -4,6 +4,7 @@ import { getBlockContext } from '@/lib/blockContext'
 
 import { CartExtrasPart, CartLinesPart, MiniCartLinesPart, CartSummaryPart, CartTotalsPart } from '@/components/CartParts'
 import { AddToCartControl, CartLinkControl } from './Wave66Elements'
+import { stockState } from './Wave69Server'
 // Styles: src/styles/public-components.css (one stylesheet for public pages).
 
 /** Wave 66 shop widgets. Server components reading the product from the per-request block context (public data only). */
@@ -16,7 +17,7 @@ export async function AddToCartElement(props: P): Promise<React.ReactElement | n
   const id = Number.isFinite(chosen) && chosen > 0 ? chosen : product?.id
   if (typeof id !== 'number') return null
   const fromContext = id === product?.id
-  const out = fromContext && typeof product?.inventory === 'number' && product.inventory <= 0
+  const out = fromContext && stockState(product?.inventory, 0, product?.backorders).kind === 'out'
   const label = typeof props.label === 'string' && props.label ? props.label : 'Add to cart'
   return <AddToCartControl productId={id} label={label} showQuantity={props.showQuantity === true} disabled={out} />
 }

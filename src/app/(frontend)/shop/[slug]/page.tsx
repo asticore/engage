@@ -246,7 +246,7 @@ export default async function ProductPage({
   // A template whose condition names this product, its category or a tag swaps in its own page layout and CSS.
   const productTemplate = await loadProductTemplate({ id: product.id, slug: (product as { slug?: string }).slug ?? slug, categories: typeof product.category === 'string' && product.category ? [product.category] : [], tags: tagNames(taxonomy.tags) })
 
-  setBlockContext(productBlockContext(priceHidden ? ({ ...product, priceInAUD: undefined } as unknown as Record<string, unknown>) : (product as unknown as Record<string, unknown>), productPath))
+  setBlockContext(productBlockContext(priceHidden ? ({ ...product, priceInAUD: undefined } as unknown as Record<string, unknown>) : (product as unknown as Record<string, unknown>), productPath, { preorders: preordersOn }))
   const body = (
     <div className="page-shell grid grid-cols-[1.1fr_0.9fr] gap-14 max-[900px]:grid-cols-1">
       <AdsPageScope collection="products" noAds={(product as { noAds?: boolean }).noAds} />

@@ -4583,6 +4583,23 @@ Matt (23 Dec): build out an Automations section in the settings, like Microsoft 
 
 Home > Tasks filters by Open, To do, Started by me and Completed. Each task has a details popup. A change of person waits until an admin or the starter approves it; a content approval is handed over through the review, which asks the new person. Content waiting for approval shows in Tasks instead of a separate table. PageSpeed check skipped: admin only.
 
+<a id="bld-102"></a>
+#### BLD-102 · Live check page fixes (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 2b_
+
+Task 2b, the fixes the 8 Dec live checks asked for. Matt chose toggle switches for on/off settings (24 Dec).
+- Settings pages show single on/off settings as toggle switches (`eg-switch` in `custom.css`, `CheckboxField.tsx`, `ArrayField.tsx`). Edit forms and lists where several items are ticked keep checkboxes.
+- Product templates read the legacy `inventory` column, so one page could say "Out of stock" and "In stock". They now use the real stock fields (`contextStock` in `blockContextFrom.ts`); backorder and pre-order products can be added, and a refused add to cart shows the reason.
+- `/shop` stayed at 200 after an address change because a server copy with the old address stored the page under the new cache version. The saved blog and shop addresses now follow the page cache version (`permalinkStore.ts`).
+- A page with no translation keeps serving under its language prefix, and its canonical is now the default language address.
+- Media gallery: folder tree, tag and collection filters, Advanced search and paging show again (they were hidden when the gallery moved into the list page).
+- Reference sources read GitHub's commits feed first, because the API allows 60 anonymous calls an hour per shared address. Errors say what went wrong.
+- Builder: new sections get their permanent id on first save (Lock panel), an old error clears on the next save, "Preview as" is kept per template, long titles no longer sit under it, new templates can be named, and the Promo box example uses a real element.
+- Already fixed or by design when checked: form delete, form panel loading, forms usage labels, duplicate Anchor IDs, template saving, the badge product picker, admin confirm dialogs, sidebars on the maintenance screen (blog archive is by design), bookings (off by default), external embeds (under Settings). Five browser confirm boxes remain on public account pages, accepted.
+
+Security: the diff was read by hand; the only server input added is the template name (admins only, control characters removed, 120 characters). No packages changed. Live re-checks and PageSpeed for a product page are at the top of `live-checks.md`.
+
 <a id="adm-057"></a>
 #### ADM-057 · Task 61 leftovers: embedded lists, one Google connect card and a separate customer portal look (built 24 Dec 2026)
 
@@ -4602,6 +4619,7 @@ Matt (24 Dec): finish the Task 61 leftovers, and keep the customer portal custom
 
 ### 24 Dec 2026
 
+- [BLD-102](#bld-102) Live check page fixes
 - [COM-064](#com-064) Coupon limits and verified buyers fixed, failing int specs back in CI
 - [ADM-057](#adm-057) Task 61 leftovers: embedded lists, one Google connect card and a separate customer portal look
 - [STY-023](#sty-023) Email colours follow Theming, with an override per colour

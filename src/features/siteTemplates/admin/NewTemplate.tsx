@@ -23,6 +23,7 @@ export const NewTemplate: React.FC<{ initialKind: SiteTemplateKind; onClose: () 
   const [starters, setStarters] = useState<TemplateStarter[]>([])
   const [kind, setKind] = useState<SiteTemplateKind>(initialKind)
   const [starterId, setStarterId] = useState<string>('')
+  const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const forKind = starters.filter((s) => s.kind === kind)
@@ -49,7 +50,8 @@ export const NewTemplate: React.FC<{ initialKind: SiteTemplateKind; onClose: () 
     setSaving(true)
     setError('')
     try {
-      const body = starterId ? { starterId } : { kind }
+      const trimmed = name.trim()
+      const body = { ...(starterId ? { starterId } : { kind }), ...(trimmed ? { name: trimmed } : {}) }
       const res = await fetch('/api/admin-template-starters', {
         method: 'POST',
         credentials: 'include',
@@ -68,6 +70,17 @@ export const NewTemplate: React.FC<{ initialKind: SiteTemplateKind; onClose: () 
   return (
     <section aria-label="New template" className={panel} style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 560 }}>
       <strong>New template</strong>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+        Name (optional)
+        <input
+          type="text"
+          value={name}
+          maxLength={120}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={starterId ? `${forKind.find((s) => s.id === starterId)?.label ?? KIND_LABELS[kind]} (draft)` : `${KIND_LABELS[kind]} (draft)`}
+          style={{ maxWidth: 280 }}
+        />
+      </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
         Type
         <select value={kind} onChange={(e) => { setKind(e.target.value as SiteTemplateKind); setStarterId('') }} style={{ maxWidth: 280 }}>

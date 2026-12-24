@@ -125,9 +125,11 @@ html[data-theme='dark'] .ve-root {
   align-items: center;
   gap: 14px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .ve-topbar__title {
+  min-width: 0;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -153,7 +155,7 @@ html[data-theme='dark'] .ve-root {
 }
 
 .ve-preview-as__select {
-  max-width: 180px;
+  max-width: 130px;
   font: inherit;
 }
 

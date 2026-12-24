@@ -712,7 +712,7 @@ export async function ListView({
       {activeTab.view === 'gallery' && (
         <MediaGalleryView
           collectionConfig={{ slug: collectionSlug }}
-          data={{ docs: result.docs, totalDocs: result.totalDocs, page: effectiveState.page }}
+          data={{ docs: result.docs, totalDocs: result.totalDocs, page: effectiveState.page, totalPages, hasPrevPage: effectiveState.page > 1, hasNextPage }}
           hasCreatePermission={canCreate}
           newDocumentURL={`${adminCollectionPath(collectionSlug)}/create`}
           engine={context.engine}
