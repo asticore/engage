@@ -818,6 +818,15 @@ const ro: UiDictionary = {
   'home.sameAsLastWeek': 'La fel ca săptămâna trecută',
   'home.addedThisWeek': '{count} adăugate în ultimele 7 zile',
   'home.noneAddedThisWeek': 'Nimic adăugat în ultimele 7 zile',
+  'home.team': 'Tabloul echipei',
+  'home.teamHelp': 'Ce au publicat și îmbunătățit toți de luni încoace.',
+  'home.teamPlace': 'Loc',
+  'home.teamPerson': 'Persoană',
+  'home.teamPublished': 'Publicate',
+  'home.teamImproved': 'Îmbunătățite',
+  'home.teamYou': '{name} (tu)',
+  'home.teamEmpty': 'Nimic nu a fost publicat sau îmbunătățit încă în această săptămână.',
+  'home.teamLeave': 'Pentru a ieși din listă, dezactivează punctele din Preferințele mele.',
   'chart.trendOrders': 'Comenzi',
   'chart.trendSubmissions': 'Trimiteri de formulare',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const ro: UiDictionary = {
   "siteScore.help.alt": "Descrie imaginile care nu au text alternativ.",
   "siteScore.help.freshness": "Verifică paginile care nu s-au schimbat de 6 luni.",
   "siteScore.help.automations": "Activează cel puțin 3 automatizări.",
+  "rewards.cheer.page": "Pagina ta este live",
+  "rewards.cheer.sale": "Prima ta comandă a sosit",
+  "rewards.cheer.streak": "{count} săptămâni la rând",
+  "rewards.cheer.stage": "Etapa {count} finalizată",
+  "rewards.cheer.score": "Scorul site-ului a trecut de {count}",
+  "rewards.prefsCelebrate": "Sărbătorește reperele mele",
 }
 
 export default ro

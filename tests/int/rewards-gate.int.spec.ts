@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { rewardsOn, saveRewardsSettings, setOwnRewards } from '@/features/rewards/gate'
+import { readRewardsSettings, rewardsOn, saveRewardsSettings, setOwnRewards } from '@/features/rewards/gate'
 import { cleanRewardsSettings, DEFAULT_REWARDS_SETTINGS } from '@/features/rewards/settings'
 
 const meta = vi.hoisted(() => ({ rows: new Map<string, string>(), broken: false }))
@@ -37,7 +37,7 @@ describe('rewards gate', () => {
     const custom = user({ customRole: 3, customRoleSlug: 'writer' })
     expect(await rewardsOn(custom)).toBe(false)
     expect(await rewardsOn(user({ customRole: 3 }))).toBe(false)
-    await saveRewardsSettings({ on: true, roles: ['editor', 'writer'] })
+    await saveRewardsSettings({ on: true, roles: ['editor', 'writer'], board: false })
     expect(await rewardsOn(custom)).toBe(true)
   })
 
@@ -59,8 +59,14 @@ describe('rewards gate', () => {
     expect(await rewardsOn(user())).toBe(false)
   })
 
+  it('reads a saved setting from before the team board as board off', async () => {
+    meta.rows.set('rewards_settings', JSON.stringify({ on: true, roles: ['editor'] }))
+    expect(await readRewardsSettings()).toEqual({ on: true, roles: ['editor'], board: false })
+    expect(cleanRewardsSettings({ on: true, roles: [], board: true })).toEqual({ on: true, roles: [], board: true })
+  })
+
   it('never keeps the customer role and refuses anything that is not a setting', () => {
-    expect(cleanRewardsSettings({ on: true, roles: ['editor', 'customer', 'editor', 5, 'a b'] })).toEqual({ on: true, roles: ['editor'] })
+    expect(cleanRewardsSettings({ on: true, roles: ['editor', 'customer', 'editor', 5, 'a b'] })).toEqual({ on: true, roles: ['editor'], board: false })
     expect(cleanRewardsSettings({ roles: ['editor'] })).toBeNull()
     expect(cleanRewardsSettings(null)).toBeNull()
   })

@@ -818,6 +818,15 @@ const id: UiDictionary = {
   'home.sameAsLastWeek': 'Sama seperti minggu lalu',
   'home.addedThisWeek': '{count} ditambahkan dalam 7 hari terakhir',
   'home.noneAddedThisWeek': 'Belum ada yang ditambahkan dalam 7 hari terakhir',
+  'home.team': 'Papan tim',
+  'home.teamHelp': 'Yang dipublikasikan dan ditingkatkan semua orang sejak Senin.',
+  'home.teamPlace': 'Peringkat',
+  'home.teamPerson': 'Orang',
+  'home.teamPublished': 'Dipublikasikan',
+  'home.teamImproved': 'Ditingkatkan',
+  'home.teamYou': '{name} (Anda)',
+  'home.teamEmpty': 'Belum ada yang dipublikasikan atau ditingkatkan minggu ini.',
+  'home.teamLeave': 'Untuk keluar dari daftar, nonaktifkan poin di Preferensi saya.',
   'chart.trendOrders': 'Pesanan',
   'chart.trendSubmissions': 'Pengiriman formulir',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const id: UiDictionary = {
   "siteScore.help.alt": "Jelaskan gambar yang tidak memiliki teks alt.",
   "siteScore.help.freshness": "Tinjau halaman yang belum berubah selama 6 bulan.",
   "siteScore.help.automations": "Aktifkan minimal 3 otomatisasi.",
+  "rewards.cheer.page": "Halaman Anda sudah aktif",
+  "rewards.cheer.sale": "Pesanan pertama Anda telah masuk",
+  "rewards.cheer.streak": "{count} minggu berturut-turut",
+  "rewards.cheer.stage": "Tahap {count} selesai",
+  "rewards.cheer.score": "Skor situs melewati {count}",
+  "rewards.prefsCelebrate": "Rayakan pencapaian saya",
 }
 
 export default id

@@ -818,6 +818,15 @@ const ca: UiDictionary = {
   'home.sameAsLastWeek': 'Igual que la setmana passada',
   'home.addedThisWeek': '{count} afegits en els últims 7 dies',
   'home.noneAddedThisWeek': 'Cap afegit en els últims 7 dies',
+  'home.team': 'Tauler de l\'equip',
+  'home.teamHelp': 'El que tothom ha publicat i millorat des de dilluns.',
+  'home.teamPlace': 'Posició',
+  'home.teamPerson': 'Persona',
+  'home.teamPublished': 'Publicats',
+  'home.teamImproved': 'Millorats',
+  'home.teamYou': '{name} (tu)',
+  'home.teamEmpty': 'Encara no s\'ha publicat ni millorat res aquesta setmana.',
+  'home.teamLeave': 'Per sortir de la llista, desactiva els punts a Les meves preferències.',
   'chart.trendOrders': 'Comandes',
   'chart.trendSubmissions': 'Formularis enviats',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const ca: UiDictionary = {
   "siteScore.help.alt": "Descriu les imatges que no tenen text alternatiu.",
   "siteScore.help.freshness": "Revisa les pàgines que no han canviat en 6 mesos.",
   "siteScore.help.automations": "Activa almenys 3 automatitzacions.",
+  "rewards.cheer.page": "La teva pàgina ja està en línia",
+  "rewards.cheer.sale": "Ha arribat la teva primera comanda",
+  "rewards.cheer.streak": "{count} setmanes seguides",
+  "rewards.cheer.stage": "Etapa {count} completada",
+  "rewards.cheer.score": "La puntuació del lloc ha superat {count}",
+  "rewards.prefsCelebrate": "Celebra els meus fites",
 }
 
 export default ca

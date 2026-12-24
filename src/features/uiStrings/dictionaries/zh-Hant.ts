@@ -818,6 +818,15 @@ const zhHant: UiDictionary = {
   'home.sameAsLastWeek': '與上週持平',
   'home.addedThisWeek': '最近 7 天新增 {count}',
   'home.noneAddedThisWeek': '最近 7 天沒有新增',
+  'home.team': '團隊看板',
+  'home.teamHelp': '自週一以來，大家發布和改進的內容。',
+  'home.teamPlace': '排名',
+  'home.teamPerson': '成員',
+  'home.teamPublished': '已發布',
+  'home.teamImproved': '已改進',
+  'home.teamYou': '{name}（你）',
+  'home.teamEmpty': '本週還沒有發布或改進任何內容。',
+  'home.teamLeave': '要退出列表，請在我的偏好設定中關閉點數。',
   'chart.trendOrders': '訂單',
   'chart.trendSubmissions': '表單提交',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const zhHant: UiDictionary = {
   "siteScore.help.alt": "為沒有替代文字的圖片加上描述。",
   "siteScore.help.freshness": "檢查 6 個月未更新的頁面。",
   "siteScore.help.automations": "開啟至少 3 個自動化。",
+  "rewards.cheer.page": "你的頁面已上線",
+  "rewards.cheer.sale": "你的第一筆訂單來了",
+  "rewards.cheer.streak": "連續{count}週",
+  "rewards.cheer.stage": "第{count}階段已完成",
+  "rewards.cheer.score": "網站評分超過{count}",
+  "rewards.prefsCelebrate": "慶祝我的里程碑",
 }
 
 export default zhHant

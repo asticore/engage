@@ -54,7 +54,7 @@ export function AdminUrlField({ field, path, readOnly }: AdminUrlFieldProps) {
           width: '100%',
           padding: '8px 12px',
           border: error ? '1px solid #b3261e' : '1px solid #ccc',
-          borderRadius: '4px',
+          borderRadius: 'var(--style-radius-m, 8px)',
           fontFamily: 'monospace',
           fontSize: '13px',
         }}

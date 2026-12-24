@@ -50,7 +50,7 @@
 .fm-select {
   padding: 8px 10px;
   border: 1px solid var(--fm-border);
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   background: var(--fm-surface);
   color: inherit;
   font: inherit;
@@ -65,7 +65,7 @@
 .fm-button {
   padding: 7px 12px;
   border: 1px solid var(--fm-accent);
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   background: var(--fm-accent);
   color: var(--lit-fff, #fff);
   font: inherit;
@@ -115,7 +115,7 @@
   max-height: 260px;
   overflow: auto;
   border: 1px solid var(--fm-border);
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
 }
 
 .fm-result {
@@ -189,7 +189,7 @@
   justify-content: space-between;
   padding: 8px 10px;
   border: 1px solid var(--fm-border);
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
 }
 
 .fm-installed-name {

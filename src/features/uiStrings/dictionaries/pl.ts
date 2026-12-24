@@ -818,6 +818,15 @@ const pl: UiDictionary = {
   'home.sameAsLastWeek': 'Tak samo jak w zeszłym tygodniu',
   'home.addedThisWeek': 'Dodano: {count} w ciągu ostatnich 7 dni',
   'home.noneAddedThisWeek': 'Nic nie dodano w ciągu ostatnich 7 dni',
+  'home.team': 'Tablica zespołu',
+  'home.teamHelp': 'Co wszyscy opublikowali i ulepszyli od poniedziałku.',
+  'home.teamPlace': 'Miejsce',
+  'home.teamPerson': 'Osoba',
+  'home.teamPublished': 'Opublikowane',
+  'home.teamImproved': 'Ulepszone',
+  'home.teamYou': '{name} (ty)',
+  'home.teamEmpty': 'Na razie w tym tygodniu nic nie zostało opublikowane ani ulepszone.',
+  'home.teamLeave': 'Aby opuścić listę, wyłącz punkty w sekcji Moje preferencje.',
   'chart.trendOrders': 'Zamówienia',
   'chart.trendSubmissions': 'Wysłane formularze',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const pl: UiDictionary = {
   "siteScore.help.alt": "Opisz obrazy, które nie mają tekstu alternatywnego.",
   "siteScore.help.freshness": "Sprawdź strony, które nie zmieniały się od 6 miesięcy.",
   "siteScore.help.automations": "Włącz co najmniej 3 automatyzacje.",
+  "rewards.cheer.page": "Twoja strona jest już online",
+  "rewards.cheer.sale": "Twoje pierwsze zamówienie wpłynęło",
+  "rewards.cheer.streak": "Seria tygodniowa: {count}",
+  "rewards.cheer.stage": "Etap {count} ukończony",
+  "rewards.cheer.score": "Wynik strony przekroczył {count}",
+  "rewards.prefsCelebrate": "Świętuj moje kamienie milowe",
 }
 
 export default pl

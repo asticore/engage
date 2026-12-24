@@ -38,6 +38,12 @@ export const loadStreak = cache(async (user: LockUser): Promise<Streak | null> =
   }
 })
 
+/** The streak as it stands now, and the week it is in. The caller has asked the gate. */
+export async function streakNow(user: Person): Promise<{ streak: Streak; week: string }> {
+  const today = await siteToday()
+  return { streak: (await loadAndSettle(await resolveD1Binding(), user, today)).streak, week: weekOf(today) }
+}
+
 /** Holidays that are not over yet, soonest first. */
 export async function readHolidays(userId: number): Promise<Holiday[]> {
   const [{ breaks }, today] = await Promise.all([readStreakData(await resolveD1Binding(), userId), siteToday()])

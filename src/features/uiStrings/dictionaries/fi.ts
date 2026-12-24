@@ -818,6 +818,15 @@ const fi: UiDictionary = {
   'home.sameAsLastWeek': 'Sama kuin viime viikolla',
   'home.addedThisWeek': 'Viimeisen 7 päivän aikana lisätty: {count}',
   'home.noneAddedThisWeek': 'Viimeisen 7 päivän aikana ei lisätty mitään',
+  'home.team': 'Tiimitaulu',
+  'home.teamHelp': 'Mitä kaikki ovat julkaisseet ja parantaneet maanantaista lähtien.',
+  'home.teamPlace': 'Sijoitus',
+  'home.teamPerson': 'Henkilö',
+  'home.teamPublished': 'Julkaistu',
+  'home.teamImproved': 'Parannettu',
+  'home.teamYou': '{name} (sinä)',
+  'home.teamEmpty': 'Tällä viikolla ei ole vielä julkaistu eikä parannettu mitään.',
+  'home.teamLeave': 'Poistuaksesi listalta, poista pisteet käytöstä kohdassa Omat asetukseni.',
   'chart.trendOrders': 'Tilaukset',
   'chart.trendSubmissions': 'Lomakelähetykset',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const fi: UiDictionary = {
   "siteScore.help.alt": "Kuvaa kuvat, joilta puuttuu vaihtoehtoinen teksti.",
   "siteScore.help.freshness": "Tarkista sivut, joita ei ole muutettu 6 kuukauteen.",
   "siteScore.help.automations": "Ota käyttöön vähintään 3 automaatiota.",
+  "rewards.cheer.page": "Sivusi on julkaistu",
+  "rewards.cheer.sale": "Ensimmäinen tilauksesi on tullut",
+  "rewards.cheer.streak": "{count} viikkoa putkeen",
+  "rewards.cheer.stage": "Vaihe {count} valmis",
+  "rewards.cheer.score": "Sivuston pistemäärä ylitti {count}",
+  "rewards.prefsCelebrate": "Juhli virstanpylväitäni",
 }
 
 export default fi

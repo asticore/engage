@@ -818,6 +818,15 @@ const vi: UiDictionary = {
   'home.sameAsLastWeek': 'Giống tuần trước',
   'home.addedThisWeek': 'Đã thêm {count} trong 7 ngày gần nhất',
   'home.noneAddedThisWeek': 'Chưa thêm gì trong 7 ngày gần nhất',
+  'home.team': 'Bảng nhóm',
+  'home.teamHelp': 'Những gì mọi người đã đăng và cải thiện từ thứ Hai.',
+  'home.teamPlace': 'Thứ hạng',
+  'home.teamPerson': 'Người',
+  'home.teamPublished': 'Đã đăng',
+  'home.teamImproved': 'Đã cải thiện',
+  'home.teamYou': '{name} (bạn)',
+  'home.teamEmpty': 'Tuần này chưa có gì được đăng hoặc cải thiện.',
+  'home.teamLeave': 'Để rời khỏi danh sách, hãy tắt điểm trong Tùy chọn của tôi.',
   'chart.trendOrders': 'Đơn hàng',
   'chart.trendSubmissions': 'Biểu mẫu đã gửi',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const vi: UiDictionary = {
   "siteScore.help.alt": "Mô tả các hình ảnh chưa có văn bản thay thế.",
   "siteScore.help.freshness": "Xem lại các trang không thay đổi trong 6 tháng.",
   "siteScore.help.automations": "Bật ít nhất 3 tự động hóa.",
+  "rewards.cheer.page": "Trang của bạn đã được xuất bản",
+  "rewards.cheer.sale": "Đơn hàng đầu tiên của bạn đã về",
+  "rewards.cheer.streak": "{count} tuần liên tiếp",
+  "rewards.cheer.stage": "Hoàn thành giai đoạn {count}",
+  "rewards.cheer.score": "Điểm trang web đã vượt {count}",
+  "rewards.prefsCelebrate": "Ăn mừng các cột mốc của tôi",
 }
 
 export default vi

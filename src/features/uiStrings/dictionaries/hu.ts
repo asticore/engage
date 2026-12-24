@@ -818,6 +818,15 @@ const hu: UiDictionary = {
   'home.sameAsLastWeek': 'Ugyanannyi, mint múlt héten',
   'home.addedThisWeek': 'Az elmúlt 7 napban hozzáadva: {count}',
   'home.noneAddedThisWeek': 'Az elmúlt 7 napban nem lett hozzáadva semmi',
+  'home.team': 'Csapattábla',
+  'home.teamHelp': 'Amit a csapat hétfő óta közzétett és javított.',
+  'home.teamPlace': 'Helyezés',
+  'home.teamPerson': 'Személy',
+  'home.teamPublished': 'Közzétett',
+  'home.teamImproved': 'Javított',
+  'home.teamYou': '{name} (Ön)',
+  'home.teamEmpty': 'Ezen a héten még nincs közzétett vagy javított elem.',
+  'home.teamLeave': 'A lista elhagyásához kapcsolja ki a pontokat a Saját beállításaim menüpontban.',
   'chart.trendOrders': 'Rendelések',
   'chart.trendSubmissions': 'Űrlap-beküldések',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const hu: UiDictionary = {
   "siteScore.help.alt": "Írja le azokat a képeket, amelyekhez nincs alt szöveg.",
   "siteScore.help.freshness": "Nézze át azokat az oldalakat, amelyek 6 hónapja nem változtak.",
   "siteScore.help.automations": "Kapcsoljon be legalább 3 automatizálást.",
+  "rewards.cheer.page": "Az oldalad elérhető",
+  "rewards.cheer.sale": "Megjött az első rendelésed",
+  "rewards.cheer.streak": "{count} hét egymás után",
+  "rewards.cheer.stage": "{count}. szakasz befejezve",
+  "rewards.cheer.score": "Az oldal pontszáma átlépte a {count}-t",
+  "rewards.prefsCelebrate": "Mérföldköveim ünneplése",
 }
 
 export default hu

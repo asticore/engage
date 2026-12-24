@@ -818,6 +818,15 @@ const el: UiDictionary = {
   'home.sameAsLastWeek': 'Ίδιο με την περασμένη εβδομάδα',
   'home.addedThisWeek': 'Προστέθηκαν {count} τις τελευταίες 7 ημέρες',
   'home.noneAddedThisWeek': 'Δεν προστέθηκε τίποτα τις τελευταίες 7 ημέρες',
+  'home.team': 'Πίνακας ομάδας',
+  'home.teamHelp': 'Ό,τι δημοσίευσε και βελτίωσε όλη η ομάδα από τη Δευτέρα.',
+  'home.teamPlace': 'Θέση',
+  'home.teamPerson': 'Άτομο',
+  'home.teamPublished': 'Δημοσιεύθηκε',
+  'home.teamImproved': 'Βελτιώθηκε',
+  'home.teamYou': '{name} (εσείς)',
+  'home.teamEmpty': 'Δεν έχει δημοσιευθεί ή βελτιωθεί τίποτα ακόμη αυτή την εβδομάδα.',
+  'home.teamLeave': 'Για να φύγετε από τη λίστα, απενεργοποιήστε τους πόντους στο «Οι προτιμήσεις μου».',
   'chart.trendOrders': 'Παραγγελίες',
   'chart.trendSubmissions': 'Υποβολές φορμών',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const el: UiDictionary = {
   "siteScore.help.alt": "Περίγραψε τις εικόνες που δεν έχουν κείμενο alt.",
   "siteScore.help.freshness": "Έλεγξε σελίδες που δεν έχουν αλλάξει για 6 μήνες.",
   "siteScore.help.automations": "Ενεργοποίησε τουλάχιστον 3 αυτοματισμούς.",
+  "rewards.cheer.page": "Η σελίδα σου είναι online",
+  "rewards.cheer.sale": "Η πρώτη σου παραγγελία έφτασε",
+  "rewards.cheer.streak": "{count} συνεχόμενες εβδομάδες",
+  "rewards.cheer.stage": "Το στάδιο {count} ολοκληρώθηκε",
+  "rewards.cheer.score": "Η βαθμολογία του ιστότοπου ξεπέρασε το {count}",
+  "rewards.prefsCelebrate": "Γιόρτασε τα ορόσημά μου",
 }
 
 export default el

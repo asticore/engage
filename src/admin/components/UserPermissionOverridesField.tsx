@@ -100,7 +100,7 @@ export function UserPermissionOverridesField({ field, path, readOnly }: UserPerm
         <div style={{
           padding: '1rem',
           background: 'var(--color-bg-secondary, #f5f5f5)',
-          borderRadius: '4px',
+          borderRadius: 'var(--style-radius-m, 8px)',
           fontSize: '0.9rem',
           color: 'var(--color-text-secondary, #666)',
         }}>

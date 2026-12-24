@@ -818,6 +818,15 @@ const sv: UiDictionary = {
   'home.sameAsLastWeek': 'Samma som förra veckan',
   'home.addedThisWeek': '{count} tillagda under de senaste 7 dagarna',
   'home.noneAddedThisWeek': 'Inga tillagda under de senaste 7 dagarna',
+  'home.team': 'Teamtavla',
+  'home.teamHelp': 'Vad alla har publicerat och förbättrat sedan måndag.',
+  'home.teamPlace': 'Placering',
+  'home.teamPerson': 'Person',
+  'home.teamPublished': 'Publicerat',
+  'home.teamImproved': 'Förbättrat',
+  'home.teamYou': '{name} (du)',
+  'home.teamEmpty': 'Inget har publicerats eller förbättrats ännu den här veckan.',
+  'home.teamLeave': 'För att lämna listan, stäng av poäng under Mina inställningar.',
   'chart.trendOrders': 'Ordrar',
   'chart.trendSubmissions': 'Formulärinlämningar',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const sv: UiDictionary = {
   "siteScore.help.alt": "Beskriv bilderna som saknar alt-text.",
   "siteScore.help.freshness": "Granska sidor som inte har ändrats på 6 månader.",
   "siteScore.help.automations": "Slå på minst 3 automatiseringar.",
+  "rewards.cheer.page": "Din sida är live",
+  "rewards.cheer.sale": "Din första order har kommit in",
+  "rewards.cheer.streak": "{count} veckor i rad",
+  "rewards.cheer.stage": "Steg {count} klart",
+  "rewards.cheer.score": "Webbplatsens poäng har passerat {count}",
+  "rewards.prefsCelebrate": "Fira mina milstolpar",
 }
 
 export default sv

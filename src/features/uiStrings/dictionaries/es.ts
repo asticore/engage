@@ -4324,6 +4324,15 @@ const es: UiDictionary = {
   'home.sameAsLastWeek': 'Igual que la semana pasada',
   'home.addedThisWeek': '{count} añadidos en los últimos 7 días',
   'home.noneAddedThisWeek': 'Ninguno añadido en los últimos 7 días',
+  'home.team': 'Tablero del equipo',
+  'home.teamHelp': 'Lo que todos han publicado y mejorado desde el lunes.',
+  'home.teamPlace': 'Puesto',
+  'home.teamPerson': 'Persona',
+  'home.teamPublished': 'Publicados',
+  'home.teamImproved': 'Mejorados',
+  'home.teamYou': '{name} (tú)',
+  'home.teamEmpty': 'Todavía no hay nada publicado ni mejorado esta semana.',
+  'home.teamLeave': 'Para salir de la lista, desactiva los puntos en Mis preferencias.',
   'label.field.metaPixel.enabled': 'Enviar eventos a Meta',
   'label.field.metaPixel.consentCategory': 'Categoría de consentimiento',
   'label.field.metaPixel.pixelId': 'ID del píxel de Meta',
@@ -6149,6 +6158,12 @@ const es: UiDictionary = {
   "siteScore.help.alt": "Describe las imágenes que no tienen texto alternativo.",
   "siteScore.help.freshness": "Revisa las páginas que no han cambiado en 6 meses.",
   "siteScore.help.automations": "Activa al menos 3 automatizaciones.",
+  "rewards.cheer.page": "Tu página ya está en línea",
+  "rewards.cheer.sale": "Llegó tu primer pedido",
+  "rewards.cheer.streak": "{count} semanas seguidas",
+  "rewards.cheer.stage": "Etapa {count} completada",
+  "rewards.cheer.score": "La puntuación del sitio superó {count}",
+  "rewards.prefsCelebrate": "Celebrar mis logros",
 }
 
 export default es

@@ -818,6 +818,15 @@ const cs: UiDictionary = {
   'home.sameAsLastWeek': 'Stejné jako minulý týden',
   'home.addedThisWeek': 'Přidáno za posledních 7 dní: {count}',
   'home.noneAddedThisWeek': 'Za posledních 7 dní nic nepřidáno',
+  'home.team': 'Tabule týmu',
+  'home.teamHelp': 'Co všichni od pondělí zveřejnili a vylepšili.',
+  'home.teamPlace': 'Pořadí',
+  'home.teamPerson': 'Osoba',
+  'home.teamPublished': 'Zveřejněno',
+  'home.teamImproved': 'Vylepšeno',
+  'home.teamYou': '{name} (vy)',
+  'home.teamEmpty': 'Tento týden zatím nic nebylo zveřejněno ani vylepšeno.',
+  'home.teamLeave': 'Chcete-li seznam opustit, vypněte body v nabídce Moje předvolby.',
   'chart.trendOrders': 'Objednávky',
   'chart.trendSubmissions': 'Odeslané formuláře',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const cs: UiDictionary = {
   "siteScore.help.alt": "Popište obrázky, které nemají alternativní text.",
   "siteScore.help.freshness": "Zkontrolujte stránky, které se nezměnily za 6 měsíců.",
   "siteScore.help.automations": "Zapněte alespoň 3 automatizace.",
+  "rewards.cheer.page": "Vaše stránka je online",
+  "rewards.cheer.sale": "Přišla vaše první objednávka",
+  "rewards.cheer.streak": "{count} týdnů v řadě",
+  "rewards.cheer.stage": "Etapa {count} dokončena",
+  "rewards.cheer.score": "Skóre webu překročilo {count}",
+  "rewards.prefsCelebrate": "Oslavovat mé milníky",
 }
 
 export default cs

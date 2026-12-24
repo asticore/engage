@@ -4324,6 +4324,15 @@ const ru: UiDictionary = {
   'home.sameAsLastWeek': 'Как на прошлой неделе',
   'home.addedThisWeek': 'Добавлено за последние 7 дней: {count}',
   'home.noneAddedThisWeek': 'За последние 7 дней ничего не добавлено',
+  'home.team': 'Доска команды',
+  'home.teamHelp': 'Что все опубликовали и улучшили с понедельника.',
+  'home.teamPlace': 'Место',
+  'home.teamPerson': 'Участник',
+  'home.teamPublished': 'Опубликовано',
+  'home.teamImproved': 'Улучшено',
+  'home.teamYou': '{name} (вы)',
+  'home.teamEmpty': 'На этой неделе пока ничего не опубликовано и не улучшено.',
+  'home.teamLeave': 'Чтобы выйти из списка, отключите баллы в разделе «Мои настройки».',
   'label.field.metaPixel.enabled': 'Отправлять события в Meta',
   'label.field.metaPixel.consentCategory': 'Категория согласия',
   'label.field.metaPixel.pixelId': 'ID пикселя Meta',
@@ -6149,6 +6158,12 @@ const ru: UiDictionary = {
   "siteScore.help.alt": "Опишите изображения без альтернативного текста.",
   "siteScore.help.freshness": "Проверьте страницы, которые не менялись 6 месяцев.",
   "siteScore.help.automations": "Включите не менее 3 автоматизаций.",
+  "rewards.cheer.page": "Ваша страница опубликована",
+  "rewards.cheer.sale": "Ваш первый заказ поступил",
+  "rewards.cheer.streak": "Серия недель: {count}",
+  "rewards.cheer.stage": "Этап {count} пройден",
+  "rewards.cheer.score": "Оценка сайта превысила {count}",
+  "rewards.prefsCelebrate": "Праздновать мои достижения",
 }
 
 export default ru

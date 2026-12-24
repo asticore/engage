@@ -4324,6 +4324,15 @@ const hi: UiDictionary = {
   'home.sameAsLastWeek': 'पिछले सप्ताह जितना ही',
   'home.addedThisWeek': 'पिछले 7 दिनों में {count} जोड़े गए',
   'home.noneAddedThisWeek': 'पिछले 7 दिनों में कुछ नहीं जोड़ा गया',
+  'home.team': 'टीम बोर्ड',
+  'home.teamHelp': 'सोमवार से सबने जो प्रकाशित और बेहतर किया है।',
+  'home.teamPlace': 'क्रम',
+  'home.teamPerson': 'व्यक्ति',
+  'home.teamPublished': 'प्रकाशित',
+  'home.teamImproved': 'सुधारे गए',
+  'home.teamYou': '{name} (आप)',
+  'home.teamEmpty': 'इस सप्ताह अभी तक कुछ भी प्रकाशित या सुधारा नहीं गया है।',
+  'home.teamLeave': 'सूची से बाहर निकलने के लिए, मेरी प्राथमिकताएँ में पॉइंट्स बंद करें।',
   'label.field.metaPixel.enabled': 'Meta को इवेंट भेजें',
   'label.field.metaPixel.consentCategory': 'सहमति श्रेणी',
   'label.field.metaPixel.pixelId': 'Meta पिक्सेल ID',
@@ -6149,6 +6158,12 @@ const hi: UiDictionary = {
   "siteScore.help.alt": "जिन चित्रों में alt टेक्स्ट नहीं है उनका विवरण दें।",
   "siteScore.help.freshness": "वे पेज देखें जो 6 महीने से नहीं बदले गए हैं।",
   "siteScore.help.automations": "कम से कम 3 ऑटोमेशन चालू करें।",
+  "rewards.cheer.page": "आपका पेज लाइव है",
+  "rewards.cheer.sale": "आपका पहला ऑर्डर आ गया है",
+  "rewards.cheer.streak": "लगातार {count} सप्ताह",
+  "rewards.cheer.stage": "चरण {count} पूरा हुआ",
+  "rewards.cheer.score": "साइट स्कोर {count} से आगे निकला",
+  "rewards.prefsCelebrate": "मेरी उपलब्धियों का जश्न मनाएँ",
 }
 
 export default hi

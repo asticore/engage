@@ -818,6 +818,15 @@ const tr: UiDictionary = {
   'home.sameAsLastWeek': 'Geçen haftayla aynı',
   'home.addedThisWeek': 'Son 7 günde {count} eklendi',
   'home.noneAddedThisWeek': 'Son 7 günde eklenen yok',
+  'home.team': 'Ekip panosu',
+  'home.teamHelp': 'Pazartesiden beri herkesin yayımladığı ve geliştirdiği içerikler.',
+  'home.teamPlace': 'Sıra',
+  'home.teamPerson': 'Kişi',
+  'home.teamPublished': 'Yayımlanan',
+  'home.teamImproved': 'Geliştirilen',
+  'home.teamYou': '{name} (siz)',
+  'home.teamEmpty': 'Bu hafta henüz yayımlanan veya geliştirilen bir şey yok.',
+  'home.teamLeave': 'Listeden çıkmak için Tercihlerim bölümünde puanları kapatın.',
   'chart.trendOrders': 'Siparişler',
   'chart.trendSubmissions': 'Form gönderimleri',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const tr: UiDictionary = {
   "siteScore.help.alt": "Alt metni olmayan resimleri açıklayın.",
   "siteScore.help.freshness": "6 aydır değişmeyen sayfaları gözden geçirin.",
   "siteScore.help.automations": "En az 3 otomasyonu açın.",
+  "rewards.cheer.page": "Sayfanız yayında",
+  "rewards.cheer.sale": "İlk siparişiniz geldi",
+  "rewards.cheer.streak": "{count} hafta üst üste",
+  "rewards.cheer.stage": "{count}. aşama tamamlandı",
+  "rewards.cheer.score": "Site puanı {count} puanı geçti",
+  "rewards.prefsCelebrate": "Kilometre taşlarımı kutla",
 }
 
 export default tr

@@ -4324,6 +4324,15 @@ const ar: UiDictionary = {
   'home.sameAsLastWeek': 'مماثل للأسبوع الماضي',
   'home.addedThisWeek': 'تمت إضافة {count} في آخر 7 أيام',
   'home.noneAddedThisWeek': 'لم تتم إضافة أي عنصر في آخر 7 أيام',
+  'home.team': 'لوحة الفريق',
+  'home.teamHelp': 'ما نشره الجميع وحسّنوه منذ يوم الاثنين.',
+  'home.teamPlace': 'المركز',
+  'home.teamPerson': 'الشخص',
+  'home.teamPublished': 'منشور',
+  'home.teamImproved': 'محسّن',
+  'home.teamYou': '{name} (أنت)',
+  'home.teamEmpty': 'لم يُنشر أو يُحسَّن شيء بعد هذا الأسبوع.',
+  'home.teamLeave': 'لمغادرة القائمة، أوقف تفعيل النقاط في تفضيلاتي.',
   'label.field.metaPixel.enabled': 'إرسال الأحداث إلى Meta',
   'label.field.metaPixel.consentCategory': 'فئة الموافقة',
   'label.field.metaPixel.pixelId': 'معرّف بكسل Meta',
@@ -6149,6 +6158,12 @@ const ar: UiDictionary = {
   "siteScore.help.alt": "صف الصور التي ليس لها نص بديل.",
   "siteScore.help.freshness": "راجع الصفحات التي لم تتغير منذ 6 أشهر.",
   "siteScore.help.automations": "فعّل 3 أتمتات على الأقل.",
+  "rewards.cheer.page": "صفحتك منشورة الآن",
+  "rewards.cheer.sale": "وصل أول طلب لك",
+  "rewards.cheer.streak": "{count} أسابيع متتالية",
+  "rewards.cheer.stage": "اكتملت المرحلة {count}",
+  "rewards.cheer.score": "تجاوزت درجة الموقع {count}",
+  "rewards.prefsCelebrate": "احتفل بإنجازاتي",
 }
 
 export default ar

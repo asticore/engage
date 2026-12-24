@@ -818,6 +818,15 @@ const th: UiDictionary = {
   'home.sameAsLastWeek': 'เท่ากับสัปดาห์ที่แล้ว',
   'home.addedThisWeek': 'เพิ่มแล้ว {count} รายการใน 7 วันที่ผ่านมา',
   'home.noneAddedThisWeek': 'ยังไม่มีรายการที่เพิ่มใน 7 วันที่ผ่านมา',
+  'home.team': 'บอร์ดทีม',
+  'home.teamHelp': 'สิ่งที่ทุกคนเผยแพร่และปรับปรุงตั้งแต่วันจันทร์',
+  'home.teamPlace': 'อันดับ',
+  'home.teamPerson': 'บุคคล',
+  'home.teamPublished': 'เผยแพร่แล้ว',
+  'home.teamImproved': 'ปรับปรุงแล้ว',
+  'home.teamYou': '{name} (คุณ)',
+  'home.teamEmpty': 'ยังไม่มีการเผยแพร่หรือปรับปรุงอะไรในสัปดาห์นี้',
+  'home.teamLeave': 'หากต้องการออกจากรายการ ให้ปิดคะแนนในการตั้งค่าของฉัน',
   'chart.trendOrders': 'คำสั่งซื้อ',
   'chart.trendSubmissions': 'การส่งแบบฟอร์ม',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const th: UiDictionary = {
   "siteScore.help.alt": "อธิบายรูปภาพที่ไม่มีข้อความ alt",
   "siteScore.help.freshness": "ตรวจสอบหน้าที่ไม่ได้เปลี่ยนแปลงมา 6 เดือน",
   "siteScore.help.automations": "เปิดระบบอัตโนมัติอย่างน้อย 3 รายการ",
+  "rewards.cheer.page": "หน้าของคุณเผยแพร่แล้ว",
+  "rewards.cheer.sale": "ออเดอร์แรกของคุณเข้ามาแล้ว",
+  "rewards.cheer.streak": "ต่อเนื่อง {count} สัปดาห์",
+  "rewards.cheer.stage": "ขั้นที่ {count} สำเร็จแล้ว",
+  "rewards.cheer.score": "คะแนนเว็บไซต์ผ่าน {count} แล้ว",
+  "rewards.prefsCelebrate": "ฉลองทุกความสำเร็จของฉัน",
 }
 
 export default th

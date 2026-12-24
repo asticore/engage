@@ -818,6 +818,15 @@ const uk: UiDictionary = {
   'home.sameAsLastWeek': 'Як і минулого тижня',
   'home.addedThisWeek': 'За останні 7 днів додано: {count}',
   'home.noneAddedThisWeek': 'За останні 7 днів нічого не додано',
+  'home.team': 'Дошка команди',
+  'home.teamHelp': 'Що всі опублікували та покращили з понеділка.',
+  'home.teamPlace': 'Місце',
+  'home.teamPerson': 'Учасник',
+  'home.teamPublished': 'Опубліковано',
+  'home.teamImproved': 'Покращено',
+  'home.teamYou': '{name} (ви)',
+  'home.teamEmpty': 'Цього тижня ще нічого не опубліковано й не покращено.',
+  'home.teamLeave': 'Щоб вийти зі списку, вимкніть бали в розділі «Мої налаштування».',
   'chart.trendOrders': 'Замовлення',
   'chart.trendSubmissions': 'Надсилання форм',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const uk: UiDictionary = {
   "siteScore.help.alt": "Опишіть зображення без альтернативного тексту.",
   "siteScore.help.freshness": "Перегляньте сторінки, які не змінювалися 6 місяців.",
   "siteScore.help.automations": "Увімкніть щонайменше 3 автоматизації.",
+  "rewards.cheer.page": "Вашу сторінку опубліковано",
+  "rewards.cheer.sale": "Ваше перше замовлення надійшло",
+  "rewards.cheer.streak": "Тижнева серія: {count}",
+  "rewards.cheer.stage": "Етап {count} пройдено",
+  "rewards.cheer.score": "Оцінка сайту перевищила {count}",
+  "rewards.prefsCelebrate": "Святкувати мої досягнення",
 }
 
 export default uk

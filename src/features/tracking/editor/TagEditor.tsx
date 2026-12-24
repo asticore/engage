@@ -598,7 +598,7 @@ export function TagEditor({ onClose, initialEventId = null, domains, currentHost
         <button type="button" className="btn btn--style-secondary" onClick={() => go(HOME)}>{t('tracking.tags.home')}</button>
         <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ color: '#6b7280' }}>{t('tracking.tags.urlBar')}</span>
-          <input readOnly aria-label={t('tracking.tags.urlBar')} value={currentPath} style={{ minWidth: 200, padding: '4px 8px', border: '1px solid #d1d5db', borderRadius: 4, background: '#f9fafb' }} />
+          <input readOnly aria-label={t('tracking.tags.urlBar')} value={currentPath} style={{ minWidth: 200, padding: '4px 8px', border: '1px solid #d1d5db', borderRadius: 'var(--style-radius-m, 8px)', background: '#f9fafb' }} />
         </label>
         <div style={{ position: 'relative' }}>
           <input
@@ -607,10 +607,10 @@ export function TagEditor({ onClose, initialEventId = null, domains, currentHost
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('tracking.tags.finder')}
             aria-label={t('tracking.tags.finder')}
-            style={{ width: 260, padding: '4px 8px', border: '1px solid #d1d5db', borderRadius: 4 }}
+            style={{ width: 260, padding: '4px 8px', border: '1px solid #d1d5db', borderRadius: 'var(--style-radius-m, 8px)' }}
           />
           {query.trim() ? (
-            <ul style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 1, maxHeight: 320, overflowY: 'auto', margin: 0, padding: 0, listStyle: 'none', background: '#fff', border: '1px solid #d1d5db', borderRadius: 4 }}>
+            <ul style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 1, maxHeight: 320, overflowY: 'auto', margin: 0, padding: 0, listStyle: 'none', background: '#fff', border: '1px solid #d1d5db', borderRadius: 'var(--style-radius-m, 8px)' }}>
               {results.length === 0 ? <li style={{ padding: 8, color: '#6b7280' }}>{t('tracking.tags.finderEmpty')}</li> : null}
               {results.map((p) => (
                 <li key={`${p.kind}-${p.path}`}>
@@ -671,7 +671,7 @@ export function TagEditor({ onClose, initialEventId = null, domains, currentHost
             <Tooltip text={t('tracking.tags.badgeHint')} key={`badge-${b.key}`}><button
               type="button"
               onClick={() => focusTag(b.tag)}
-              style={{ position: 'absolute', left: b.left, top: Math.max(0, b.top - 20), padding: '1px 6px', fontSize: 12, lineHeight: '18px', color: '#fff', background: b.tag.enabled ? '#16a34a' : '#6b7280', border: 0, borderRadius: 3, cursor: 'pointer', whiteSpace: 'nowrap' }}
+              style={{ position: 'absolute', left: b.left, top: Math.max(0, b.top - 20), padding: '1px 6px', fontSize: 12, lineHeight: '18px', color: '#fff', background: b.tag.enabled ? '#16a34a' : '#6b7280', border: 0, borderRadius: 'var(--style-radius-m, 8px)', cursor: 'pointer', whiteSpace: 'nowrap' }}
             >
               {b.tag.name}
             </button></Tooltip>
@@ -683,10 +683,10 @@ export function TagEditor({ onClose, initialEventId = null, domains, currentHost
             <div aria-hidden="true" style={{ position: 'absolute', left: hover.left, top: hover.top, width: hover.width, height: hover.height, outline: '2px solid #2563eb', background: 'rgba(37,99,235,.08)', pointerEvents: 'none' }} />
           ) : null}
           {mode === 'select' ? (
-            <div style={{ position: 'absolute', left: 12, bottom: 12, padding: '6px 10px', background: '#111827', color: '#fff', borderRadius: 4 }}>{t('tracking.tags.selectHint')}</div>
+            <div style={{ position: 'absolute', left: 12, bottom: 12, padding: '6px 10px', background: '#111827', color: '#fff', borderRadius: 'var(--style-radius-m, 8px)' }}>{t('tracking.tags.selectHint')}</div>
           ) : null}
           {toast ? (
-            <div role="status" style={{ position: 'absolute', left: 12, top: 12, maxWidth: 420, padding: '8px 12px', background: '#111827', color: '#fff', borderRadius: 4 }}>{toast}</div>
+            <div role="status" style={{ position: 'absolute', left: 12, top: 12, maxWidth: 420, padding: '8px 12px', background: '#111827', color: '#fff', borderRadius: 'var(--style-radius-m, 8px)' }}>{toast}</div>
           ) : null}
         </div>
 
@@ -706,7 +706,7 @@ export function TagEditor({ onClose, initialEventId = null, domains, currentHost
               {repicking !== null ? <div style={{ color: '#1d4ed8', marginTop: 4 }}>{t('tracking.tags.repickHint')}</div> : null}
             </div>
             {suggestion && picked ? (
-              <div style={{ margin: '8px 0', padding: 8, background: '#eff6ff', borderRadius: 4 }}>
+              <div style={{ margin: '8px 0', padding: 8, background: '#eff6ff', borderRadius: 'var(--style-radius-m, 8px)' }}>
                 {t('tracking.tags.suggested', { event: t(tagOptionDef(suggestion.option).labelKey), reason: t(SUGGEST_REASON[suggestion.reason]) })}
               </div>
             ) : null}
@@ -815,7 +815,7 @@ export function TagEditor({ onClose, initialEventId = null, domains, currentHost
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
               {statuses.map(({ tag, found }) => (
                 <li key={tag.id}>
-                  <button type="button" onClick={() => focusTag(tag)} style={{ width: '100%', textAlign: 'left', padding: 8, background: highlightId === tag.id ? '#eff6ff' : '#fff', border: '1px solid #e5e7eb', borderRadius: 4, cursor: 'pointer' }}>
+                  <button type="button" onClick={() => focusTag(tag)} style={{ width: '100%', textAlign: 'left', padding: 8, background: highlightId === tag.id ? '#eff6ff' : '#fff', border: '1px solid #e5e7eb', borderRadius: 'var(--style-radius-m, 8px)', cursor: 'pointer' }}>
                     <strong>{tag.name}</strong>
                     <div style={{ color: '#6b7280', fontSize: 12 }}>
                       {tag.platformEvent} · {tag.triggerType} · {tag.enabled ? t('tracking.tags.on') : t('tracking.tags.off')}
@@ -841,7 +841,7 @@ export function TagEditor({ onClose, initialEventId = null, domains, currentHost
                   key={row.key}
                   onMouseEnter={() => setPreviewBox(boxOf(row.element))}
                   onMouseLeave={() => setPreviewBox(null)}
-                  style={{ border: '1px solid #e5e7eb', borderRadius: 4, padding: 8, display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}
+                  style={{ border: '1px solid #e5e7eb', borderRadius: 'var(--style-radius-m, 8px)', padding: 8, display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}
                 >
                   <span style={{ minWidth: 0 }}>
                     <strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 200 }}>{row.text || row.selector}</strong>

@@ -818,6 +818,15 @@ const bn: UiDictionary = {
   'home.sameAsLastWeek': 'গত সপ্তাহের মতোই',
   'home.addedThisWeek': 'গত ৭ দিনে {count} যোগ হয়েছে',
   'home.noneAddedThisWeek': 'গত ৭ দিনে কিছু যোগ হয়নি',
+  'home.team': 'টিম বোর্ড',
+  'home.teamHelp': 'সোমবার থেকে সবাই যা প্রকাশ ও উন্নত করেছে।',
+  'home.teamPlace': 'অবস্থান',
+  'home.teamPerson': 'ব্যক্তি',
+  'home.teamPublished': 'প্রকাশিত',
+  'home.teamImproved': 'উন্নত',
+  'home.teamYou': '{name} (আপনি)',
+  'home.teamEmpty': 'এই সপ্তাহে এখনও কিছু প্রকাশ বা উন্নত করা হয়নি।',
+  'home.teamLeave': 'তালিকা থেকে সরে যেতে, আমার পছন্দসমূহে পয়েন্ট বন্ধ করুন।',
   'chart.trendOrders': 'অর্ডার',
   'chart.trendSubmissions': 'ফর্ম জমা',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const bn: UiDictionary = {
   "siteScore.help.alt": "যেসব ছবির alt টেক্সট নেই, সেগুলোর বিবরণ লিখুন।",
   "siteScore.help.freshness": "৬ মাসে যেসব পেজ বদলায়নি, সেগুলো পর্যালোচনা করুন।",
   "siteScore.help.automations": "কমপক্ষে ৩টি অটোমেশন চালু করুন।",
+  "rewards.cheer.page": "আপনার পেজ চালু হয়েছে",
+  "rewards.cheer.sale": "আপনার প্রথম অর্ডার এসেছে",
+  "rewards.cheer.streak": "{count} সপ্তাহ ধরে টানা",
+  "rewards.cheer.stage": "পর্যায় {count} সম্পন্ন",
+  "rewards.cheer.score": "সাইটের স্কোর {count} ছাড়িয়েছে",
+  "rewards.prefsCelebrate": "আমার মাইলফলক উদযাপন করুন",
 }
 
 export default bn

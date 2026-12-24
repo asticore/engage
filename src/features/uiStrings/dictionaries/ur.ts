@@ -818,6 +818,15 @@ const ur: UiDictionary = {
   'home.sameAsLastWeek': 'پچھلے ہفتے جیسا',
   'home.addedThisWeek': 'پچھلے 7 دنوں میں {count} شامل کیے گئے',
   'home.noneAddedThisWeek': 'پچھلے 7 دنوں میں کچھ شامل نہیں کیا گیا',
+  'home.team': 'ٹیم بورڈ',
+  'home.teamHelp': 'پیر سے اب تک سب نے جو شائع اور بہتر کیا ہے۔',
+  'home.teamPlace': 'درجہ',
+  'home.teamPerson': 'شخص',
+  'home.teamPublished': 'شائع شدہ',
+  'home.teamImproved': 'بہتر کیا گیا',
+  'home.teamYou': '{name} (آپ)',
+  'home.teamEmpty': 'اس ہفتے ابھی تک کچھ بھی شائع یا بہتر نہیں کیا گیا۔',
+  'home.teamLeave': 'فہرست سے نکلنے کے لیے، میری ترجیحات میں پوائنٹس بند کریں۔',
   'chart.trendOrders': 'آرڈرز',
   'chart.trendSubmissions': 'فارم جمع کرانے',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const ur: UiDictionary = {
   "siteScore.help.alt": "ان تصاویر کی وضاحت کریں جن میں alt متن نہیں ہے۔",
   "siteScore.help.freshness": "وہ صفحات دیکھیں جو 6 ماہ سے تبدیل نہیں ہوئے۔",
   "siteScore.help.automations": "کم از کم 3 آٹومیشنز آن کریں۔",
+  "rewards.cheer.page": "آپ کا صفحہ لائیو ہے",
+  "rewards.cheer.sale": "آپ کا پہلا آرڈر آ گیا",
+  "rewards.cheer.streak": "لگاتار {count} ہفتے",
+  "rewards.cheer.stage": "مرحلہ {count} مکمل",
+  "rewards.cheer.score": "سائٹ کا اسکور {count} سے بڑھ گیا",
+  "rewards.prefsCelebrate": "میرے سنگ میل کا جشن منائیں",
 }
 
 export default ur

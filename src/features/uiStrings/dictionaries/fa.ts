@@ -818,6 +818,15 @@ const fa: UiDictionary = {
   'home.sameAsLastWeek': 'مثل هفته گذشته',
   'home.addedThisWeek': '{count} مورد در ۷ روز گذشته اضافه شد',
   'home.noneAddedThisWeek': 'در ۷ روز گذشته موردی اضافه نشد',
+  'home.team': 'تابلوی تیم',
+  'home.teamHelp': 'آنچه همه از دوشنبه منتشر و بهبود داده‌اند.',
+  'home.teamPlace': 'رتبه',
+  'home.teamPerson': 'فرد',
+  'home.teamPublished': 'منتشرشده',
+  'home.teamImproved': 'بهبودیافته',
+  'home.teamYou': '{name} (شما)',
+  'home.teamEmpty': 'هنوز در این هفته چیزی منتشر یا بهبود داده نشده است.',
+  'home.teamLeave': 'برای خروج از فهرست، امتیاز را در تنظیمات من خاموش کنید.',
   'chart.trendOrders': 'سفارش‌ها',
   'chart.trendSubmissions': 'ارسال‌های فرم',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const fa: UiDictionary = {
   "siteScore.help.alt": "تصاویری را که متن جایگزین ندارند توصیف کنید.",
   "siteScore.help.freshness": "صفحاتی را که ۶ ماه است تغییر نکرده‌اند بررسی کنید.",
   "siteScore.help.automations": "حداقل ۳ خودکارسازی را روشن کنید.",
+  "rewards.cheer.page": "صفحه شما فعال شد",
+  "rewards.cheer.sale": "اولین سفارش شما رسید",
+  "rewards.cheer.streak": "{count} هفته پشت‌سرهم",
+  "rewards.cheer.stage": "مرحلهٔ {count} تمام شد",
+  "rewards.cheer.score": "امتیاز سایت از {count} گذشت",
+  "rewards.prefsCelebrate": "جشن گرفتن دستاوردهایم",
 }
 
 export default fa

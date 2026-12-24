@@ -818,6 +818,15 @@ const no: UiDictionary = {
   'home.sameAsLastWeek': 'Samme som forrige uke',
   'home.addedThisWeek': '{count} lagt til de siste 7 dagene',
   'home.noneAddedThisWeek': 'Ingen lagt til de siste 7 dagene',
+  'home.team': 'Teamtavle',
+  'home.teamHelp': 'Det alle har publisert og forbedret siden mandag.',
+  'home.teamPlace': 'Plass',
+  'home.teamPerson': 'Person',
+  'home.teamPublished': 'Publisert',
+  'home.teamImproved': 'Forbedret',
+  'home.teamYou': '{name} (deg)',
+  'home.teamEmpty': 'Ingenting er publisert eller forbedret ennå denne uken.',
+  'home.teamLeave': 'For å forlate listen, slå av poeng under Mine innstillinger.',
   'chart.trendOrders': 'Bestillinger',
   'chart.trendSubmissions': 'Skjemainnsendinger',
   'chart.trendTip': '{day}: {count}',
@@ -6039,6 +6048,12 @@ const no: UiDictionary = {
   "siteScore.help.alt": "Beskriv bildene som mangler alt-tekst.",
   "siteScore.help.freshness": "Gå gjennom sider som ikke har endret seg på 6 måneder.",
   "siteScore.help.automations": "Slå på minst 3 automatiseringer.",
+  "rewards.cheer.page": "Siden din er live",
+  "rewards.cheer.sale": "Din første ordre er inne",
+  "rewards.cheer.streak": "{count} uker på rad",
+  "rewards.cheer.stage": "Trinn {count} fullført",
+  "rewards.cheer.score": "Nettstedets poengsum passerte {count}",
+  "rewards.prefsCelebrate": "Feire mine milepæler",
 }
 
 export default no

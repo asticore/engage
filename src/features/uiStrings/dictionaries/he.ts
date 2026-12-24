@@ -668,6 +668,15 @@ const he: UiDictionary = {
   'home.sameAsLastWeek': 'זהה לשבוע שעבר',
   'home.addedThisWeek': 'נוספו {count} ב-7 הימים האחרונים',
   'home.noneAddedThisWeek': 'לא נוספו פריטים ב-7 הימים האחרונים',
+  'home.team': 'לוח הצוות',
+  'home.teamHelp': 'מה שכולם פרסמו ושיפרו מאז יום שני.',
+  'home.teamPlace': 'מקום',
+  'home.teamPerson': 'אדם',
+  'home.teamPublished': 'פורסמו',
+  'home.teamImproved': 'שופרו',
+  'home.teamYou': '{name} (אתה)',
+  'home.teamEmpty': 'עדיין לא פורסם או שופר שום דבר השבוע.',
+  'home.teamLeave': 'כדי לצאת מהרשימה, כבו את הנקודות ב"ההעדפות שלי".',
   'chart.trendOrders': 'הזמנות',
   'chart.trendSubmissions': 'הגשות טפסים',
   'chart.trendTip': '{day}: {count}',
@@ -6045,6 +6054,12 @@ const he: UiDictionary = {
   "siteScore.help.alt": "תארו את התמונות שאין להן טקסט חלופי.",
   "siteScore.help.freshness": "בדקו דפים שלא השתנו במשך 6 חודשים.",
   "siteScore.help.automations": "הפעילו לפחות 3 אוטומציות.",
+  "rewards.cheer.page": "העמוד שלך פעיל",
+  "rewards.cheer.sale": "ההזמנה הראשונה שלך הגיעה",
+  "rewards.cheer.streak": "{count} שבועות ברצף",
+  "rewards.cheer.stage": "שלב {count} הושלם",
+  "rewards.cheer.score": "ציון האתר עבר את {count}",
+  "rewards.prefsCelebrate": "לחגוג את אבני הדרך שלי",
 }
 
 export default he

@@ -112,7 +112,7 @@ export const BlocksFieldRenderer: React.FC<ScalarFieldRendererProps> = ({ field,
                 key={rowIndex}
                 style={{
                   border: '1px solid #ddd',
-                  borderRadius: '4px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   padding: '12px',
                   marginBottom: '12px',
                   backgroundColor: '#fafafa',

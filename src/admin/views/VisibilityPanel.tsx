@@ -402,7 +402,7 @@ export const VisibilityPanel: React.FC<{
                   padding: '8px 12px',
                   backgroundColor: '#e8f5e9',
                   color: '#2e7d32',
-                  borderRadius: '4px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   fontSize: '0.9rem',
                   marginBottom: '8px',
                 }}
@@ -418,7 +418,7 @@ export const VisibilityPanel: React.FC<{
                   backgroundColor: '#f44336',
                   color: '#fff',
                   border: 'none',
-                  borderRadius: '4px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   fontSize: '0.9rem',
                   cursor: passwordLoading || readOnly ? 'not-allowed' : 'pointer',
                   opacity: passwordLoading || readOnly ? 0.6 : 1,
@@ -440,7 +440,7 @@ export const VisibilityPanel: React.FC<{
                   padding: '8px 12px',
                   marginBottom: '8px',
                   border: '1px solid #ddd',
-                  borderRadius: '4px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   fontSize: '0.9rem',
                   boxSizing: 'border-box',
                 }}
@@ -454,7 +454,7 @@ export const VisibilityPanel: React.FC<{
                   backgroundColor: '#1976d2',
                   color: '#fff',
                   border: 'none',
-                  borderRadius: '4px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   fontSize: '0.9rem',
                   cursor: !passwordInput || passwordLoading || !id || readOnly ? 'not-allowed' : 'pointer',
                   opacity: !passwordInput || passwordLoading || !id || readOnly ? 0.6 : 1,
@@ -483,7 +483,7 @@ export const VisibilityPanel: React.FC<{
                 padding: '8px 12px',
                 backgroundColor: '#ffebee',
                 color: '#c62828',
-                borderRadius: '4px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 fontSize: '0.9rem',
               }}
             >
@@ -498,7 +498,7 @@ export const VisibilityPanel: React.FC<{
                 padding: '8px 12px',
                 backgroundColor: '#e8f5e9',
                 color: '#2e7d32',
-                borderRadius: '4px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 fontSize: '0.9rem',
               }}
             >

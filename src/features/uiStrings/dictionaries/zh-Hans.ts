@@ -4323,6 +4323,15 @@ const zhHans: UiDictionary = {
   'home.sameAsLastWeek': '与上周持平',
   'home.addedThisWeek': '最近 7 天新增 {count}',
   'home.noneAddedThisWeek': '最近 7 天没有新增',
+  'home.team': '团队看板',
+  'home.teamHelp': '自周一以来，大家发布和改进的内容。',
+  'home.teamPlace': '排名',
+  'home.teamPerson': '成员',
+  'home.teamPublished': '已发布',
+  'home.teamImproved': '已改进',
+  'home.teamYou': '{name}（你）',
+  'home.teamEmpty': '本周还没有发布或改进任何内容。',
+  'home.teamLeave': '要退出列表，请在我的偏好设置中关闭积分。',
   'label.field.metaPixel.enabled': '向 Meta 发送事件',
   'label.field.metaPixel.consentCategory': '同意类别',
   'label.field.metaPixel.pixelId': 'Meta 像素 ID',
@@ -6148,6 +6157,12 @@ const zhHans: UiDictionary = {
   "siteScore.help.alt": "为没有替代文字的图片添加描述。",
   "siteScore.help.freshness": "检查 6 个月未更新的页面。",
   "siteScore.help.automations": "开启至少 3 个自动化。",
+  "rewards.cheer.page": "你的页面已上线",
+  "rewards.cheer.sale": "你的第一笔订单来了",
+  "rewards.cheer.streak": "连续{count}周",
+  "rewards.cheer.stage": "第{count}阶段已完成",
+  "rewards.cheer.score": "网站评分超过{count}",
+  "rewards.prefsCelebrate": "庆祝我的里程碑",
 }
 
 export default zhHans

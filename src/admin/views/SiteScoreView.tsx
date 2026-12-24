@@ -7,6 +7,8 @@ import { getAdminUi } from '@/admin/i18n/serverUi'
 import { ProgressRing } from '@/admin/ui/ProgressMeter'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
+import { award } from '@/features/rewards/award'
+import { scoreAwards } from '@/features/rewards/milestones'
 import { siteToday } from '@/features/rewards/breaks'
 import { canFixPart, canSeeScore, scoreDaysAgo, type ScorePart } from '@/features/siteScore/model'
 import { isOlderThan, loadSiteScore, refreshSiteScore } from '@/features/siteScore/store'
@@ -27,6 +29,9 @@ export async function SiteScoreView() {
       return score
     })
   }
+
+  // The store keeps one row per mark, so asking again does nothing.
+  if (score) award(context.user, ...scoreAwards(score.score))
 
   const before = score ? scoreDaysAgo(score.history, 30, await siteToday(now)) : null
   const change = score && before !== null ? score.score - before : null

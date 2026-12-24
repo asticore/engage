@@ -4324,6 +4324,15 @@ const ja: UiDictionary = {
   'home.sameAsLastWeek': '先週と同じ',
   'home.addedThisWeek': '過去7日間に {count} 件追加',
   'home.noneAddedThisWeek': '過去7日間に追加はありません',
+  'home.team': 'チームボード',
+  'home.teamHelp': '月曜日以降に全員が公開・改善したものです。',
+  'home.teamPlace': '順位',
+  'home.teamPerson': 'メンバー',
+  'home.teamPublished': '公開',
+  'home.teamImproved': '改善',
+  'home.teamYou': '{name}（あなた）',
+  'home.teamEmpty': '今週はまだ公開または改善されたものがありません。',
+  'home.teamLeave': 'リストから外れるには、個人設定でポイントをオフにしてください。',
   'label.field.metaPixel.enabled': 'Metaにイベントを送信',
   'label.field.metaPixel.consentCategory': '同意カテゴリ',
   'label.field.metaPixel.pixelId': 'Metaピクセル ID',
@@ -6149,6 +6158,12 @@ const ja: UiDictionary = {
   "siteScore.help.alt": "代替テキストがない画像を説明します。",
   "siteScore.help.freshness": "6か月間更新されていないページを確認します。",
   "siteScore.help.automations": "オートメーションを3つ以上有効にします。",
+  "rewards.cheer.page": "ページが公開されました",
+  "rewards.cheer.sale": "初めての注文が入りました",
+  "rewards.cheer.streak": "{count}週間連続",
+  "rewards.cheer.stage": "ステージ{count}達成",
+  "rewards.cheer.score": "サイトスコアが{count}を超えました",
+  "rewards.prefsCelebrate": "マイルストーンをお祝いする",
 }
 
 export default ja

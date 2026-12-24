@@ -144,7 +144,7 @@ async function twoFactorGraceNotice(pathname: string): Promise<ReactNode> {
   const notice = settings ? graceNoticeFor(twoFactorStatus(context.user as never, settings)) : null
   if (!notice) return null
   return (
-    <div role="status" style={{ padding: '8px 12px', margin: '0 0 12px', border: '1px solid currentColor', borderRadius: 4 }}>
+    <div role="status" style={{ padding: '8px 12px', margin: '0 0 12px', border: '1px solid currentColor', borderRadius: 'var(--style-radius-m, 8px)' }}>
       <a href={notice.href}>{notice.text}</a>
     </div>
   )

@@ -4324,6 +4324,15 @@ const ko: UiDictionary = {
   'home.sameAsLastWeek': '지난주와 같음',
   'home.addedThisWeek': '최근 7일 동안 {count}개 추가됨',
   'home.noneAddedThisWeek': '최근 7일 동안 추가된 항목 없음',
+  'home.team': '팀 보드',
+  'home.teamHelp': '월요일 이후 모두가 게시하고 개선한 내용입니다.',
+  'home.teamPlace': '순위',
+  'home.teamPerson': '사람',
+  'home.teamPublished': '게시',
+  'home.teamImproved': '개선',
+  'home.teamYou': '{name} (나)',
+  'home.teamEmpty': '이번 주에는 아직 게시하거나 개선한 항목이 없습니다.',
+  'home.teamLeave': '목록에서 나가려면 내 환경설정에서 포인트를 끄세요.',
   'label.field.metaPixel.enabled': 'Meta로 이벤트 보내기',
   'label.field.metaPixel.consentCategory': '동의 범주',
   'label.field.metaPixel.pixelId': 'Meta 픽셀 ID',
@@ -6149,6 +6158,12 @@ const ko: UiDictionary = {
   "siteScore.help.alt": "대체 텍스트가 없는 그림을 설명하세요.",
   "siteScore.help.freshness": "6개월 동안 변경되지 않은 페이지를 검토하세요.",
   "siteScore.help.automations": "자동화를 3개 이상 켜세요.",
+  "rewards.cheer.page": "페이지가 공개되었습니다",
+  "rewards.cheer.sale": "첫 주문이 들어왔습니다",
+  "rewards.cheer.streak": "{count}주 연속",
+  "rewards.cheer.stage": "{count}단계 완료",
+  "rewards.cheer.score": "사이트 점수가 {count}점을 넘었습니다",
+  "rewards.prefsCelebrate": "내 마일스톤 축하하기",
 }
 
 export default ko

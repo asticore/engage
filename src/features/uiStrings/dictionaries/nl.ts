@@ -4324,6 +4324,15 @@ const nl: UiDictionary = {
   'home.sameAsLastWeek': 'Gelijk aan vorige week',
   'home.addedThisWeek': '{count} toegevoegd in de laatste 7 dagen',
   'home.noneAddedThisWeek': 'Nog niets toegevoegd in de laatste 7 dagen',
+  'home.team': 'Teambord',
+  'home.teamHelp': 'Wat iedereen sinds maandag heeft gepubliceerd en verbeterd.',
+  'home.teamPlace': 'Plaats',
+  'home.teamPerson': 'Persoon',
+  'home.teamPublished': 'Gepubliceerd',
+  'home.teamImproved': 'Verbeterd',
+  'home.teamYou': '{name} (jij)',
+  'home.teamEmpty': 'Deze week is nog niets gepubliceerd of verbeterd.',
+  'home.teamLeave': 'Om de lijst te verlaten, schakel je punten uit bij Mijn voorkeuren.',
   'label.field.metaPixel.enabled': 'Gebeurtenissen naar Meta sturen',
   'label.field.metaPixel.consentCategory': 'Toestemmingscategorie',
   'label.field.metaPixel.pixelId': 'Meta-pixel-ID',
@@ -6149,6 +6158,12 @@ const nl: UiDictionary = {
   "siteScore.help.alt": "Beschrijf de afbeeldingen zonder alt-tekst.",
   "siteScore.help.freshness": "Bekijk pagina's die 6 maanden niet zijn gewijzigd.",
   "siteScore.help.automations": "Zet minstens 3 automatiseringen aan.",
+  "rewards.cheer.page": "Je pagina staat online",
+  "rewards.cheer.sale": "Je eerste bestelling is binnen",
+  "rewards.cheer.streak": "{count} weken op rij",
+  "rewards.cheer.stage": "Fase {count} voltooid",
+  "rewards.cheer.score": "Sitescore is boven {count} gekomen",
+  "rewards.prefsCelebrate": "Mijn mijlpalen vieren",
 }
 
 export default nl
