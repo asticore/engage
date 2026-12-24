@@ -12,6 +12,7 @@ import { type ThemePref, useTheme } from '@/admin/context/ThemeContext'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { AdminLanguagePicker } from '@/admin/ui/AdminLanguagePicker'
 import { RewardsPreferences, type OwnRewards } from '@/admin/ui/RewardsPreferences'
+import { RewardsShop, type Shop } from '@/admin/ui/RewardsShop'
 import { SidebarLayoutEditor } from '@/admin/ui/SidebarLayoutEditor'
 import type { LayoutGroupView } from '@/features/adminNav/navLayout'
 import { ProfileNamePhoto } from '@/admin/ui/ProfileNamePhoto'
@@ -30,6 +31,7 @@ export function MyPreferencesClient({
   photoUrl,
   rewards,
   badges,
+  shop,
   sidebar,
 }: {
   userId: number | string | null | undefined
@@ -40,6 +42,7 @@ export function MyPreferencesClient({
   rewards?: OwnRewards
   /** The badge grid, drawn on the server. */
   badges?: React.ReactNode
+  shop?: Shop
   sidebar?: LayoutGroupView<{ slug: string; label: string }>[]
 }) {
   const t = useAdminT()
@@ -79,6 +82,7 @@ export function MyPreferencesClient({
       </section>
 
       {rewards ? <RewardsPreferences initial={rewards} /> : null}
+      {shop ? <RewardsShop initial={shop} /> : null}
 
       {badges}
 

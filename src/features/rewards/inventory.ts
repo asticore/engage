@@ -14,6 +14,8 @@ export type Inventory = {
   unlocks: string[]
   /** Extra streak pause weeks not yet used. */
   pauses: number
+  /** Weeks a bought pause has covered, newest last. */
+  covered: string[]
   spent: number
   theme: string
   frame: string
@@ -29,6 +31,7 @@ export function parseInventory(value: string | null): Inventory {
   return {
     unlocks: Array.isArray(v.unlocks) ? v.unlocks.filter((i): i is string => typeof i === 'string') : [],
     pauses: Number(v.pauses) || 0,
+    covered: Array.isArray(v.covered) ? v.covered.filter((w): w is string => typeof w === 'string') : [],
     spent: Number(v.spent) || 0,
     theme: typeof v.theme === 'string' ? v.theme : '',
     frame: typeof v.frame === 'string' ? v.frame : '',
@@ -65,4 +68,12 @@ export async function grantUnlock(db: D1Database, userId: number, id: string): P
 
 export async function addPause(db: D1Database, userId: number, n = 1): Promise<void> {
   await changeInventory(db, userId, (owned) => ({ ...owned, pauses: owned.pauses + n }))
+}
+
+/** Takes one bought pause week for each missed week. A week already covered is not taken twice. */
+export async function spendPauses(db: D1Database, userId: number, weeks: string[]): Promise<void> {
+  await changeInventory(db, userId, (owned) => {
+    const fresh = weeks.filter((week) => !owned.covered.includes(week))
+    return fresh.length ? { ...owned, pauses: Math.max(0, owned.pauses - fresh.length), covered: [...owned.covered, ...fresh].slice(-20) } : null
+  })
 }

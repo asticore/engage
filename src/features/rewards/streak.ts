@@ -50,7 +50,7 @@ export function breakSpans(breaks: StreakBreaks): Span[] {
 const isProtected = (week: string, spans: Span[]): boolean => spans.some((s) => s.from < s.until && s.from < addDays(week, 7) && s.until > week)
 
 /** Settles every finished week before `thisWeek`. `days` are the active days after the saved state. Null: nothing done yet. */
-export function settleWeeks(state: StreakState | null, days: string[], spans: Span[], thisWeek: string): StreakState | null {
+export function settleWeeks(state: StreakState | null, days: string[], spans: Span[], thisWeek: string, cover: (week: string) => boolean = () => false): StreakState | null {
   const active = new Set(days.map(weekOf))
   const first = state ? addDays(state.through, 7) : days[0] ? weekOf(days[0]) : thisWeek
   if (first >= thisWeek) return state
@@ -61,8 +61,8 @@ export function settleWeeks(state: StreakState | null, days: string[], spans: Sp
       next.count += 1
       next.longest = Math.max(next.longest, next.count)
     } else if (next.count > 0 && !isProtected(week, spans)) {
-      if (next.pausedMonth === monthOf(week)) next.count = 0
-      else next.pausedMonth = monthOf(week)
+      if (next.pausedMonth !== monthOf(week)) next.pausedMonth = monthOf(week)
+      else if (!cover(week)) next.count = 0
     }
   }
   return next
