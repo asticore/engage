@@ -198,7 +198,6 @@ Rules taken from the sources: keep the daily goal small and simple (Duolingo fou
 - [ ] 63ae leftovers (High; Home itself is built, ADM-065): fill the empty places in `src/views/dashboard/homeSlots.tsx` when their items land: site score ring (63u), time saved (63n), weekly goals (63v).
 
 **E. Platform hygiene found along the way (Modern Web Guidance)**
-- [ ] 63an (Medium) Defer heavy Home parts (charts, sign-in stats, review queue) with `content-visibility: auto` or streaming, so Home paints fast even on big sites (Defer rendering heavy content guide; Home runs many reads in `Dashboard.tsx`).
 - [ ] 63ao (Low) Tables on hubs use the Responsive table pattern (header semantics, card layout on phones) and sort as progressive enhancement.
 
 **F. Points, rewards and memes (Matt, 21 Dec 2026: people should feel they are getting things done)**
