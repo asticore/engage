@@ -173,13 +173,6 @@ Fixes the live checks showed are needed. Not built yet. Checkbox decision pendin
 - **Product page shows both "OUT OF STOCK" and "In stock".** Seen on a stock 5 product after a test add to cart; check the stock label logic.
 - **Update setup guided (9 Dec 2026, thread "Make update setup easy in portal"):** the installer now sets `UPDATE_REPO` from the build environment or git remote; the popup merges repo and token from settings and database, names what is missing, links to GitHub token creation, refuses a read-only token, and Settings, General has a Site updates link (`?engage-update=1`). Left: live check on a fresh install that the build exposes its repository (Workers Builds may not), else type it in the popup.
 
-### Task 45. Fix failing int specs on main (found 8 Dec 2026 by the access control audit, PR 899)
-`tests/int/shop-review-fixes.int.spec.ts` fails on main with 2 of 20 tests (confirmed 8 Dec 2026), not caused by PR 899.
-- [ ] 45a `5 coupons` test: `couponUsesBy(engine, code, email)` returns 0, expected 2 (paid use plus recent pending checkout by the same normalised gmail address). Line 265. Find whether the code or the test is wrong, then fix.
-- [ ] 45b `12 reviews` test: `isVerifiedOwner(engine, 'paid<tag>+z@gmail.com', ...)` returns false, expected true (a completed order from `p.aid<tag>@gmail.com` must match after email normalisation). Line 279. Check `normalizeEmail` against `isVerifiedOwner` in `src/features/ecommerce/reviewEndpoint.ts`.
-- [ ] 45c Recheck `preferences-access` (failed on main in one run, unconfirmed) and `cloudflare-worker` (needs a build first); fix or drop.
-- [ ] Add a live check if behaviour changes.
-
 ### Task 3. Manual review of every admin page, element by element
 Matt: before the live checks, go through every admin page by hand and review each element on it (not an automated crawl) to find issues. Example he gave: the left sidebar does not work the way he wants. Walk the pages in the sidebar order, in light and dark, at desktop, tablet and phone widths, as an admin and as a restricted role.
 - [ ] 44a Make the list: one row per admin page, with its elements (sidebar and navigation, header, tabs, filters, tables, bulk actions, forms and fields, buttons, dialogs, empty and error states, help text, toasts, loading states).

@@ -2,6 +2,10 @@
 
 Release notes for Engage. The update popup's Changelog link opens the matching GitHub release; keep the text of each release here too, newest first. Tag a release `vX.Y.Z` with the same number as `version` in `package.json`.
 
+## Unreleased
+
+- **Shop.** Coupon limits per customer are enforced again, and reviews from people who bought the product are marked as verified again.
+
 ## 1.5.33
 
 - **Update tables is much faster.** It asks the database far fewer questions, so a site with nothing to change no longer spends about a minute on it.
