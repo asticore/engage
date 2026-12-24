@@ -14,7 +14,7 @@ describe('sidebar sub-headings', () => {
 
   it('groups every Shop item under a sub-heading and keeps shop URLs', () => {
     const shop = NAV_STRUCTURE.find((group) => group.label === 'Shop')!
-    expect(shop.entities.every((entity) => entity.section)).toBe(true)
+    expect(shop.entities.every((entity) => entity.hidden || entity.section)).toBe(true)
     expect(adminCollectionPath('orders')).toBe('/admin/shop/orders')
     expect(adminCollectionPath('shipping-classes')).toBe('/admin/shop/shipping-classes')
   })

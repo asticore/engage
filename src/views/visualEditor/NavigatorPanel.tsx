@@ -431,7 +431,7 @@ const NavRow: React.FC<{
         )}
         {hidden && !renaming && <Tooltip text={t('ve.nav.hiddenAll')}><span className="ve-nav__flag" role="img" aria-label={t('ve.nav.hiddenAll')}><EyeOffIcon /></span></Tooltip>}
         {locked && !renaming && <Tooltip text={t('ve.nav.locked')}><span className="ve-nav__flag" role="img" aria-label={t('ve.nav.locked')}><LockIcon /></span></Tooltip>}
-        {row.kind === 'virtual' && <Tooltip text={row.hint}><span className="ve-nav__type">legacy</span></Tooltip>}
+        {row.kind === 'virtual' && <Tooltip text={row.hint}><span className="ve-nav__type">{t('ve.x.navigatorPanel.legacy')}</span></Tooltip>}
         {row.anchor && !renaming && <Tooltip text={t('ve.nav.jumpLink', { anchor: row.anchor })}><span className="ve-nav__anchor">#{row.anchor}</span></Tooltip>}
         {!renaming && !readOnly && (
           <span className="ve-nav__actions" onClick={(e) => e.stopPropagation()}>

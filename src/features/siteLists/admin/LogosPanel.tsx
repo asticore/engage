@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { uploadFile } from '@/features/media/admin/uploadClient'
 
 import type { Logo } from '../sanitize'
@@ -15,6 +16,7 @@ export const LogosPanel: React.FC = () => {
   const [state, setState] = useState<'idle' | 'busy' | 'saved' | 'error'>('idle')
   const [message, setMessage] = useState('')
   const input = useRef<HTMLInputElement>(null)
+  const t = useAdminT()
 
   useEffect(() => {
     void fetch('/api/site-logos', { credentials: 'include' })
@@ -31,7 +33,7 @@ export const LogosPanel: React.FC = () => {
     try {
       const res = await fetch('/api/site-logos', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ logos: next }) })
       const data = (await res.json().catch((): null => null)) as { logos?: Logo[]; error?: string } | null
-      if (!res.ok || !data?.logos) throw new Error(data?.error || 'The logos could not be saved.')
+      if (!res.ok || !data?.logos) throw new Error(data?.error || t('logos.x.couldNotSave'))
       setLogos(data.logos)
       setState('saved')
     } catch (error) {
@@ -54,29 +56,29 @@ export const LogosPanel: React.FC = () => {
   }
 
   return (
-    <section className="logos-panel" aria-label="Logos">
-      <h3>Logos</h3>
-      <p>Add more logos, such as one for dark backgrounds or the footer. The main logo is in Settings &gt; General. Pick any of them in the Site logo element on a page.</p>
+    <section className="logos-panel" aria-label={t('logos.x.logos')}>
+      <h3>{t('logos.x.logos')}</h3>
+      <p>{t('logos.x.intro')}</p>
       <ul className="logos-panel__list">
         {logos.map((logo) => (
           <li key={logo.id} className="logos-panel__row">
             <img src={logo.url} alt="" />
             <input
-              aria-label="Logo name"
+              aria-label={t('logos.x.logoName')}
               value={logo.name}
               onChange={(e) => setLogos(logos.map((l) => (l.id === logo.id ? { ...l, name: e.target.value } : l)))}
               onBlur={() => void save(logos)}
             />
-            <button type="button" onClick={() => void save(logos.filter((l) => l.id !== logo.id))}>Remove</button>
+            <button type="button" onClick={() => void save(logos.filter((l) => l.id !== logo.id))}>{t('common.remove')}</button>
           </li>
         ))}
       </ul>
       <div>
         <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void add(f) }} />
         <button type="button" className="ts-btn" disabled={state === 'busy'} onClick={() => input.current?.click()}>
-          {state === 'busy' ? 'Working...' : 'Add a logo'}
+          {state === 'busy' ? t('bulk.working') : t('logos.x.addLogo')}
         </button>
-        <span role="status" style={{ marginLeft: 8 }}>{state === 'saved' ? 'Saved.' : message}</span>
+        <span role="status" style={{ marginLeft: 8 }}>{state === 'saved' ? t('ve.lit.sm_saved') : message}</span>
       </div>
     </section>
   )

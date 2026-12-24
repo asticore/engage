@@ -40,7 +40,7 @@ export type NavEntityRef = {
 }
 
 /** Sub-headings inside a sidebar group. */
-export type NavSectionKey = 'nav.sub.orders' | 'nav.sub.catalogue' | 'nav.sub.promotions' | 'nav.sub.shipping' | 'nav.sub.reports' | 'nav.sub.media'
+export type NavSectionKey = 'nav.sub.orders' | 'nav.sub.catalogue' | 'nav.sub.promotions' | 'nav.sub.shipping' | 'nav.sub.reports' | 'nav.sub.media' | 'nav.sub.sales' | 'nav.sub.conversations' | 'nav.sub.agency' | 'nav.sub.work'
 
 export type NavGroupDef = {
   label: string
@@ -87,9 +87,10 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
       // Orders and money in
       { slug: 'orders', type: 'collections', section: 'nav.sub.orders' },
       { slug: 'order-refunds', type: 'collections', section: 'nav.sub.orders' },
-      { slug: 'transactions', type: 'collections', section: 'nav.sub.orders' },
-      { slug: 'carts', type: 'collections', section: 'nav.sub.orders' },
-      { slug: 'addresses', type: 'collections', section: 'nav.sub.orders' },
+      // Records behind an order: hidden here, linked above the Orders list (ORDER_RECORD_LISTS in ListView).
+      { slug: 'transactions', type: 'collections', hidden: true },
+      { slug: 'carts', type: 'collections', hidden: true },
+      { slug: 'addresses', type: 'collections', hidden: true },
       { slug: 'shipping-manifests', type: 'collections', section: 'nav.sub.orders' },
       // What is for sale
       { slug: 'products', type: 'collections', section: 'nav.sub.catalogue' },
@@ -138,19 +139,19 @@ export const NAV_STRUCTURE: NavGroupDef[] = [
   {
     label: 'Tools',
     entities: [
-      { slug: 'bookings', type: 'view', href: '/bookings', label: 'Bookings', feature: 'bookings' },
-      { slug: 'quotes', type: 'view', href: '/quotes', label: 'Quotes and requests', feature: 'quotes' },
-      { slug: 'purchase-limits', type: 'view', href: '/purchase-limits', label: 'Purchase limits', feature: 'limits' },
-      { slug: 'affiliates', type: 'view', href: '/affiliates', label: 'Affiliates', feature: 'affiliates' },
-      { slug: 'comments', type: 'view', href: '/comments', label: 'Comments', feature: 'comments' },
-      { slug: 'livechat', type: 'view', href: '/livechat', label: 'Live chat', feature: 'livechat' },
-      { slug: 'chatbot', type: 'view', href: '/chatbot', label: 'Chatbot', feature: 'chatbot' },
-      { slug: 'demos', type: 'view', href: '/demos', label: 'Agency demos', feature: 'demos' },
-      { slug: 'client-reports', type: 'view', href: '/client-reports', label: 'Client reports', feature: 'clientreports' },
-      { slug: 'franchising', type: 'view', href: '/franchising', label: 'Franchising', feature: 'franchising' },
-      { slug: 'site-planner', type: 'view', href: '/site-planner', label: 'Site planner', feature: 'siteplanner' },
-      { slug: 'taskboard', type: 'view', href: '/taskboard', label: 'Taskboard', feature: 'taskboard' },
-      { slug: 'my-tasks', type: 'view', href: '/my-tasks', label: 'My tasks', feature: 'taskboard' },
+      { slug: 'bookings', type: 'view', href: '/bookings', label: 'Bookings', feature: 'bookings', section: 'nav.sub.sales' },
+      { slug: 'quotes', type: 'view', href: '/quotes', label: 'Quotes and requests', feature: 'quotes', section: 'nav.sub.sales' },
+      { slug: 'purchase-limits', type: 'view', href: '/purchase-limits', label: 'Purchase limits', feature: 'limits', section: 'nav.sub.sales' },
+      { slug: 'affiliates', type: 'view', href: '/affiliates', label: 'Affiliates', feature: 'affiliates', section: 'nav.sub.sales' },
+      { slug: 'comments', type: 'view', href: '/comments', label: 'Comments', feature: 'comments', section: 'nav.sub.conversations' },
+      { slug: 'livechat', type: 'view', href: '/livechat', label: 'Live chat', feature: 'livechat', section: 'nav.sub.conversations' },
+      { slug: 'chatbot', type: 'view', href: '/chatbot', label: 'Chatbot', feature: 'chatbot', section: 'nav.sub.conversations' },
+      { slug: 'demos', type: 'view', href: '/demos', label: 'Agency demos', feature: 'demos', section: 'nav.sub.agency' },
+      { slug: 'client-reports', type: 'view', href: '/client-reports', label: 'Client reports', feature: 'clientreports', section: 'nav.sub.agency' },
+      { slug: 'franchising', type: 'view', href: '/franchising', label: 'Franchising', feature: 'franchising', section: 'nav.sub.agency' },
+      { slug: 'site-planner', type: 'view', href: '/site-planner', label: 'Site planner', feature: 'siteplanner', section: 'nav.sub.work' },
+      { slug: 'taskboard', type: 'view', href: '/taskboard', label: 'Taskboard', feature: 'taskboard', section: 'nav.sub.work' },
+      { slug: 'my-tasks', type: 'view', href: '/my-tasks', label: 'My tasks', feature: 'taskboard', section: 'nav.sub.work' },
     ],
   },
   {

@@ -52,7 +52,7 @@ export const SharedListsCard: React.FC = () => {
       ))}
       <input type="text" aria-label={t('ve.lit.sm_list_name')} placeholder={t('ve.lit.sm_list_name_placeholder')} value={slug} onChange={(e) => setSlug(e.target.value)} />
       <input type="text" aria-label={t('ve.lit.sm_list_title')} placeholder={t('ve.lit.sm_title_optional')} value={label} onChange={(e) => setLabel(e.target.value)} />
-      <textarea aria-label={t('ve.lit.sm_choices')} rows={5} placeholder={'One per line: Label | value\nSmall | s'} value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea aria-label={t('ve.lit.sm_choices')} rows={5} placeholder={t('ve.x.sharedListsCard.choicesPlaceholder')} value={text} onChange={(e) => setText(e.target.value)} />
       <button type="button" className="ve-btn ve-btn--ghost" disabled={busy || !slug.trim()} onClick={() => post({ action: 'save', slug, label, text })}>{t('ve.lit.sm_save_list')}</button>
       {msg ? <p role="status" className="ve-panel__hint">{msg}</p> : null}
     </div>

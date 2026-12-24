@@ -120,10 +120,10 @@ const ChecksList: React.FC<{ warnings: DesignWarning[]; onSelect: (nodeId: strin
   return (
     <details className="ve-checks">
       <summary className="ve-checks__summary">
-        Checks
+        {t('ve.x.editorDock.checks')}
         <span className="ve-checks__badge">
           {count}
-          <span className="ve-checks__sr"> {count === 1 ? 'issue' : 'issues'}</span>
+          <span className="ve-checks__sr"> {count === 1 ? t('ve.x.editorDock.issueOne') : t('ve.x.editorDock.issueMany')}</span>
         </span>
       </summary>
       {count === 0 ? (

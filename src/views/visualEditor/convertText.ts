@@ -1,3 +1,4 @@
+import type { UiStringKey } from '@/features/uiStrings'
 import type { SectionNode } from '@/lib/sectionTree'
 
 import { lexicalToPlainText } from './richTextUtil'
@@ -15,6 +16,13 @@ export const CONVERT_LABELS: Record<ConvertKind, string> = {
   numbers: 'Convert to numbered list',
   table: 'Convert to table',
   definitions: 'Convert to definition list',
+}
+
+export const CONVERT_LABEL_KEYS: Record<ConvertKind, UiStringKey> = {
+  bullets: 've.x.convertText.bullets',
+  numbers: 've.x.convertText.numbers',
+  table: 've.x.convertText.table',
+  definitions: 've.x.convertText.definitions',
 }
 
 const MARKER = /^\s*(?:[-*•–]|\d+[.)])\s+/

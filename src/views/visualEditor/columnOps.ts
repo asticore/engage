@@ -6,6 +6,7 @@
  * column), kept in their own file so they do not touch the block-level helpers.
  */
 
+import type { UiStringKey } from '@/features/uiStrings'
 import type { SectionColumn, SectionNode } from '@/lib/sectionTree'
 
 import type { ColumnOp } from './canvasBridge'
@@ -109,20 +110,29 @@ export function applyColumnOp(blocks: SectionNode[], path: NodePath, op: ColumnO
 /* ------------------------------------------------------------------------- */
 
 /** A starting layout: the desktop width of each column as a span of the 12-column grid. Spans past 12 wrap to a new row. */
-export type Structure = { id: string; label: string; widths: number[] }
+export type Structure = { id: string; label: string; labelKey: UiStringKey; widths: number[] }
 
 export const STRUCTURES: Structure[] = [
-  { id: 'one', label: '1 column', widths: [12] },
-  { id: 'two', label: '2 columns, 50 / 50', widths: [6, 6] },
-  { id: 'third-twothirds', label: '2 columns, 33 / 66', widths: [4, 8] },
-  { id: 'twothirds-third', label: '2 columns, 66 / 33', widths: [8, 4] },
-  { id: 'quarter-threequarters', label: '2 columns, 25 / 75', widths: [3, 9] },
-  { id: 'threequarters-quarter', label: '2 columns, 75 / 25', widths: [9, 3] },
-  { id: 'three', label: '3 columns', widths: [4, 4, 4] },
-  { id: 'four', label: '4 columns', widths: [3, 3, 3, 3] },
-  { id: 'quarter-half-quarter', label: '3 columns, 25 / 50 / 25', widths: [3, 6, 3] },
-  { id: 'rows', label: '2 rows, stacked', widths: [12, 12] },
+  { id: 'one', label: '1 column', labelKey: 've.nav.oneColumn', widths: [12] },
+  { id: 'two', label: '2 columns, 50 / 50', labelKey: 've.x.columnOps.twoSplitEqual', widths: [6, 6] },
+  { id: 'third-twothirds', label: '2 columns, 33 / 66', labelKey: 've.x.columnOps.twoSplit33_66', widths: [4, 8] },
+  { id: 'twothirds-third', label: '2 columns, 66 / 33', labelKey: 've.x.columnOps.twoSplit66_33', widths: [8, 4] },
+  { id: 'quarter-threequarters', label: '2 columns, 25 / 75', labelKey: 've.x.columnOps.twoSplit25_75', widths: [3, 9] },
+  { id: 'threequarters-quarter', label: '2 columns, 75 / 25', labelKey: 've.x.columnOps.twoSplit75_25', widths: [9, 3] },
+  { id: 'three', label: '3 columns', labelKey: 've.x.columnOps.threeColumns', widths: [4, 4, 4] },
+  { id: 'four', label: '4 columns', labelKey: 've.x.columnOps.fourColumns', widths: [3, 3, 3, 3] },
+  { id: 'quarter-half-quarter', label: '3 columns, 25 / 50 / 25', labelKey: 've.x.columnOps.threeSplit25_50_25', widths: [3, 6, 3] },
+  { id: 'rows', label: '2 rows, stacked', labelKey: 've.x.columnOps.twoRowsStacked', widths: [12, 12] },
 ]
+
+export const COLUMN_WIDTH_LABEL_KEYS: Record<number, UiStringKey> = {
+  12: 've.x.columnOps.widthFull',
+  9: 've.x.columnOps.widthThreeQuarters',
+  8: 've.x.columnOps.widthTwoThirds',
+  6: 've.x.columnOps.widthHalf',
+  4: 've.x.columnOps.widthOneThird',
+  3: 've.x.columnOps.widthOneQuarter',
+}
 
 /** Fresh empty columns for a structure. */
 export function columnsForStructure(widths: number[], makeId: () => string): SectionColumn[] {

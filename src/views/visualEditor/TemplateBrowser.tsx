@@ -10,6 +10,7 @@ import { TEMPLATE_CATEGORY_OPTIONS, TEMPLATE_PRESETS, type TemplateKind } from '
 import { renderTemplateThumbnail, type ThumbnailPalette } from './templateThumbnail'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import type { UiStringKey } from '@/features/uiStrings'
 import { VE_TEMPLATE_LOCKS_TYPE, registerDeferredDrag, startLibraryDrag } from './dropSlot'
 import { fillEmptyForms } from './libraryFormPresets'
 import type { SiteLook } from '@/features/templateLibraries/siteLook'
@@ -82,7 +83,22 @@ type Card = {
   suggested?: boolean
 }
 
-const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(TEMPLATE_CATEGORY_OPTIONS.map((o) => [o.value, o.label]))
+const CATEGORY_LABEL_KEYS: Record<string, UiStringKey> = {
+  hero: 've.x.templateBrowser.catHero',
+  features: 've.x.templateBrowser.catFeatures',
+  cta: 've.x.templateBrowser.catCallToAction',
+  gallery: 've.x.templateBrowser.catGallery',
+  testimonials: 've.x.templateBrowser.catTestimonials',
+  pricing: 've.x.templateBrowser.catPricing',
+  team: 'tb.team',
+  faq: 've.lit.sm_faq',
+  contact: 've.x.templateBrowser.catContact',
+  shop: 'nav.group.shop',
+  blog: 've.x.templateBrowser.catBlog',
+  header: 'mn.lit.header',
+  footer: 'mn.lit.footer',
+  other: 'nav.group.other',
+}
 
 const asKind = (value: unknown): TemplateKind => (value === 'section' ? 'section' : 'page')
 
@@ -124,17 +140,17 @@ const previewUrlOf = (doc: PageTemplateDoc): string | undefined => {
   return undefined
 }
 
-const TYPE_LABELS: Record<string, string> = {
-  page: 'Whole page',
-  section: 'Section',
-  'shop-page': 'Shop page',
-  header: 'Header',
-  footer: 'Footer',
-  hero: 'Hero',
-  loop: 'Loop',
-  'site-template': 'Site template',
-  website: 'Full website',
-  popup: 'Popup',
+const TYPE_LABEL_KEYS: Record<string, UiStringKey> = {
+  page: 've.x.templateBrowser.typeWholePage',
+  section: 've.nav.section',
+  'shop-page': 've.x.templateBrowser.typeShopPage',
+  header: 'mn.lit.header',
+  footer: 'mn.lit.footer',
+  hero: 've.x.templateBrowser.catHero',
+  loop: 've.lit.sm_loop',
+  'site-template': 've.x.templateBrowser.typeSiteTemplate',
+  website: 've.x.templateBrowser.typeFullWebsite',
+  popup: 've.fp.mode.popup',
 }
 
 export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[], locks?: Locks, mode?: TemplateInsertMode) => void; suggestKind?: string }> = ({ onPickTemplate, suggestKind }) => {
@@ -235,7 +251,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         description: preset.description,
         kind: preset.kind,
         category: preset.category,
-        categoryLabel: CATEGORY_LABELS[preset.category] || t('nav.group.other'),
+        categoryLabel: CATEGORY_LABEL_KEYS[preset.category] ? t(CATEGORY_LABEL_KEYS[preset.category]!) : t('nav.group.other'),
         tags: [],
         blocks: preset.blocks,
         image: renderTemplateThumbnail(preset.blocks(), palette),
@@ -244,7 +260,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
     const mineList: Card[] = []
     for (const doc of docs || []) {
       const blocks = asNodes(doc.blocks)
-      const cat = doc.category && CATEGORY_LABELS[doc.category] ? doc.category : 'other'
+      const cat = doc.category && CATEGORY_LABEL_KEYS[doc.category] ? doc.category : 'other'
       mineList.push({
         key: `mine:${doc.id}`,
         origin: 'mine',
@@ -252,7 +268,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         description: doc.description || (blocks.length > 0 ? `${blocks.length} block${blocks.length === 1 ? '' : 's'}` : t('ve.lit.fs_empty_example')),
         kind: asKind(doc.kind),
         category: cat,
-        categoryLabel: CATEGORY_LABELS[cat],
+        categoryLabel: t(CATEGORY_LABEL_KEYS[cat]!),
         tags: [],
         blocks: () => blocks,
         locks: parseLocks(doc.locks),
@@ -271,7 +287,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         description: item.description || item.libraryLabel,
         kind: asKind(item.kind),
         category: cat,
-        categoryLabel: CATEGORY_LABELS[cat] || cat,
+        categoryLabel: CATEGORY_LABEL_KEYS[cat] ? t(CATEGORY_LABEL_KEYS[cat]!) : cat === 'General' ? t('ve.x.templateBrowser.catGeneral') : cat,
         tags: item.tags || [],
         image: item.previewUrl || undefined,
         meta: { type: item.type || item.kind, industry: item.industry || '', style: item.style || '', theme: item.theme || 'both', imageDark: item.previewDarkUrl || '', effects: item.effects || [] },
@@ -319,7 +335,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
     const industries = uniq(lib.map((c) => c.meta?.industry || ''))
     const styles = uniq(lib.map((c) => c.meta?.style || ''))
     return {
-      types: Object.keys(TYPE_LABELS).filter((t) => lib.some((c) => c.meta?.type === t)),
+      types: Object.keys(TYPE_LABEL_KEYS).filter((t) => lib.some((c) => c.meta?.type === t)),
       // A choice that has only one value in the library tells a person nothing, so it is not offered.
       industries: industries.length > 1 ? industries : [],
       styles: styles.length > 1 ? styles : [],
@@ -336,7 +352,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
       else counts.set(card.category, { label: card.categoryLabel, count: 1 })
     }
     const known = TEMPLATE_CATEGORY_OPTIONS.map((o) => o.value as string).filter((v) => counts.has(v))
-    const extra = [...counts.keys()].filter((k) => !CATEGORY_LABELS[k]).sort()
+    const extra = [...counts.keys()].filter((k) => !CATEGORY_LABEL_KEYS[k]).sort()
     return [...known, ...extra].map((key) => ({ key, ...(counts.get(key) as { label: string; count: number }) }))
   }, [byFilter])
 
@@ -387,7 +403,13 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
         const saved = Number((json as { saved?: number }).saved ?? 0)
         const reused = Number((json as { reused?: number }).reused ?? 0)
         const themed = Number((json as { themed?: number }).themed ?? 0)
-        setToast(`Added "${card.name}".${themed > 0 ? ` ${themed} colour${themed === 1 ? '' : 's'} now follow your theme.` : ''}${saved + reused > 0 ? ` ${saved} picture${saved === 1 ? '' : 's'} saved to Media${reused > 0 ? `, ${reused} already there` : ''}.` : ''}`)
+        const notices = [t('ve.x.templateBrowser.added', { name: card.name })]
+        if (themed > 0) notices.push(themed === 1 ? t('ve.x.templateBrowser.themedOne') : t('ve.x.templateBrowser.themedMany', { n: themed }))
+        if (saved + reused > 0) {
+          if (reused > 0) notices.push(saved === 1 ? t('ve.x.templateBrowser.picturesOneReused', { reused }) : t('ve.x.templateBrowser.picturesManyReused', { n: saved, reused }))
+          else notices.push(saved === 1 ? t('ve.x.templateBrowser.picturesOne') : t('ve.x.templateBrowser.picturesMany', { n: saved }))
+        }
+        setToast(notices.join(' '))
       } catch (err) {
         setToast(t('ve.lit.fs_could_not_add', { name: card.name, reason: (err as Error)?.message || t('ve.lit.fs_something_went_wrong') }))
       } finally {
@@ -436,7 +458,7 @@ export const TemplateBrowser: React.FC<{ onPickTemplate: (blocks: SectionNode[],
 
   const hasSuggested = cards.some((c) => c.suggested)
   const typeLabel = (type: string): string =>
-    type === 'section' ? t('ve.nav.section') : type === 'page' ? t('label.singular.pages') : type === 'website' ? t('ve.tpl.kindSites') : type === 'loop' ? t('ve.tpl.kindLoops') : type === 'popup' ? t('ve.tpl.kindPopups') : TYPE_LABELS[type] || type
+    type === 'section' ? t('ve.nav.section') : type === 'page' ? t('label.singular.pages') : type === 'website' ? t('ve.tpl.kindSites') : type === 'loop' ? t('ve.tpl.kindLoops') : type === 'popup' ? t('ve.tpl.kindPopups') : TYPE_LABEL_KEYS[type] ? t(TYPE_LABEL_KEYS[type]!) : type
   // One pill per kind of example that exists, in the order the library demo page lists them.
   const presentTypes = ['section', 'page', 'loop', 'popup', 'site-template'].filter((type) => cards.some((c) => (c.meta?.type ?? c.kind) === type))
   const FILTERS: Array<{ key: Filter; label: string }> = [

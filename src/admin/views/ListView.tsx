@@ -67,6 +67,8 @@ const LEGACY_LIST_TABS: Record<string, { collection: string; tab: string }> = {
   'event-rsvps': { collection: 'events', tab: 'rsvps' },
   'form-submissions': { collection: 'forms', tab: 'submissions' },
 }
+/** Orders and the raw records behind them. Only Orders is in the sidebar; the others are links above these lists. */
+const ORDER_RECORD_LISTS = ['orders', 'transactions', 'carts', 'addresses']
 /** Ads lists, and the Monetize tab that replaces each one. */
 const MONETIZE_LIST_TABS: Record<string, string> = { 'ad-units': 'units', 'ad-placements': 'placements' }
 /** Collections that carry "Available on domains", so the site switcher narrows them. */
@@ -303,6 +305,16 @@ export async function ListView({
   const showActionsCell = showRowActions || signInAsMaxMinutes !== null
   const label = adminLabel('collection', collectionSlug, typeof collection.labels?.plural === 'string' ? collection.labels.plural : collectionSlug, ui)
 
+  const recordLinks: { slug: string; label: string; href: string }[] = []
+  if (ORDER_RECORD_LISTS.includes(collectionSlug)) {
+    const root = await getAdminRoot()
+    for (const slug of ORDER_RECORD_LISTS) {
+      const config = getCollectionConfig(context.engine, slug)
+      if (!config || !context.permissions.collections?.[slug]?.read) continue
+      recordLinks.push({ slug, label: adminLabel('collection', slug, typeof config.labels?.plural === 'string' ? config.labels.plural : slug, ui), href: adminCollectionPath(slug, root) })
+    }
+  }
+
   const bulkPerms = bulkCollection ? bulkPermissions(context as never, bulkCollection) : null
   const showUserBulk = collectionSlug === 'users' && context.isAdmin
   const showBulk = showUserBulk || (bulkPerms !== null && (bulkPerms.update || bulkPerms.publish || bulkPerms.delete))
@@ -377,6 +389,15 @@ export async function ListView({
 
       {tabBar}
 
+      {recordLinks.length > 1 && (
+        <nav className="lst-tablist" aria-label={ui.t('nav.sub.orders')}>
+          {recordLinks.map((link) => (
+            <Link key={link.slug} className={`lst-tab${link.slug === collectionSlug ? ' lst-tab--active' : ''}`} href={link.href} aria-current={link.slug === collectionSlug ? 'page' : undefined}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      )}
 
       {/* Collection-specific panels declared as admin.components.beforeList (registry paths), e.g. site-templates Starters. */}
       {(Array.isArray(collection.admin?.components?.beforeList) ? (collection.admin.components.beforeList as string[]) : []).map((path) => {

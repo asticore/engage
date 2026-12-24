@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useSyncExternalStore } from 'react'
 
+import { confirmInPage } from '@/admin/ui/inPageDialog'
 import { usePortalText } from '@/features/accounts/components/PortalText'
 import { localiseMessage } from '@/features/accounts/messages'
 
@@ -68,7 +69,7 @@ export const PasskeysPanel: React.FC<{ initial: PasskeyItem[] }> = ({ initial })
   }
 
   const remove = async (id: number) => {
-    if (!window.confirm(tx('panel.pkConfirmRemove'))) return
+    if (!(await confirmInPage(tx('panel.pkConfirmRemove'), { confirmLabel: tx('panel.remove'), cancelLabel: tx('panel.cancel') }))) return
     setBusy(true)
     const result = await removePasskeyRequest(id, confirm)
     setBusy(false)

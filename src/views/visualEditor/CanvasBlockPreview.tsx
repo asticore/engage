@@ -88,14 +88,14 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
         />
       )
     case 'productGrid':
-      return <DynamicPlaceholder icon={<ElementIcon name="box" size={28} />} label={t('ve.lit.sm_product_grid')} data={data} detail={gridDetail(data, 'products')} />
+      return <DynamicPlaceholder icon={<ElementIcon name="box" size={28} />} label={t('ve.lit.sm_product_grid')} data={data} detail={gridDetail(data, 'products', t)} />
     case 'eventGrid':
-      return <DynamicPlaceholder icon={<ElementIcon name="calendar" size={28} />} label={t('ve.lit.sm_event_grid')} data={data} detail={gridDetail(data, 'events')} />
+      return <DynamicPlaceholder icon={<ElementIcon name="calendar" size={28} />} label={t('ve.lit.sm_event_grid')} data={data} detail={gridDetail(data, 'events', t)} />
     case 'faq':
       return <DynamicPlaceholder icon={<ElementIcon name="list" size={28} />} label={t('ve.lit.sm_faq')} data={data} detail={t('ve.lit.sm_faq_detail')} />
     case 'form':
-      return formDetail(data) ? (
-        <DynamicPlaceholder icon={<ElementIcon name="form" size={28} />} label={t('ve.tab.form')} data={data} detail={formDetail(data) as string} />
+      return formDetail(data, t) ? (
+        <DynamicPlaceholder icon={<ElementIcon name="form" size={28} />} label={t('ve.tab.form')} data={data} detail={formDetail(data, t) as string} />
       ) : (
         <div className="ve-dynamic-placeholder">
           <div className="ve-dynamic-placeholder__icon"><ElementIcon name="form" size={28} /></div>
@@ -189,7 +189,7 @@ export const CanvasBlockPreview: React.FC<{ data: Record<string, unknown> }> = (
           )
         }
         if (elementType === 'site-copyright') return <p className="be-el-copyright">{String(props.text || '').replace(/\{year\}/g, String(new Date().getFullYear()))}</p>
-        if (elementType === 'built-with') return <p className="be-el-copyright" style={{ textAlign: 'center' }}>Built with Engage</p>
+        if (elementType === 'built-with') return <p className="be-el-copyright" style={{ textAlign: 'center' }}>{'Built with Engage'}</p>
         const sample = previewTextFor(elementType, props, previewCtx)
         if (sample) return <div className="ve-sample-text">{sample}</div>
         const site = [...WAVE38_ELEMENTS, ...SITE_CHROME_ELEMENTS, ...LEGACY_REPLACEMENT_ELEMENTS].find((e) => e.type === elementType)
@@ -236,21 +236,21 @@ const ElementMediaPreview: React.FC<{ elementType: string; props: Record<string,
   return <>{renderElement(elementType, substituteMedia(props, keys, map))}</>
 }
 
-const gridDetail = (data: Record<string, unknown>, noun: string): string => {
+const gridDetail = (data: Record<string, unknown>, kind: 'products' | 'events', t: ReturnType<typeof useAdminT>): string => {
   const limit = typeof data.limit === 'number' ? data.limit : null
   const category = typeof data.category === 'string' && data.category ? data.category : null
-  return [limit ? `${limit} ${noun}` : `All ${noun}`, category ? `in ${category}` : null]
+  return [limit ? t(kind === 'products' ? 've.x.canvasBlockPreview.productsLimit' : 've.x.canvasBlockPreview.eventsLimit', { n: limit }) : t(kind === 'products' ? 've.x.canvasBlockPreview.productsAll' : 've.x.canvasBlockPreview.eventsAll'), category ? t('ve.x.canvasBlockPreview.inCategory', { category }) : null]
     .filter(Boolean)
     .join(' ')
 }
 
 /** Null when no form is picked yet. */
-const formDetail = (data: Record<string, unknown>): string | null => {
+const formDetail = (data: Record<string, unknown>, t: ReturnType<typeof useAdminT>): string | null => {
   const form = data.form
   const name =
     form && typeof form === 'object' && 'title' in form ? ((form as { title?: string }).title ?? null) : null
-  if (name) return `Form: ${name}`
-  if (typeof form === 'number' || typeof form === 'string') return `Form #${form}`
+  if (name) return t('ve.x.canvasBlockPreview.formNamed', { name })
+  if (typeof form === 'number' || typeof form === 'string') return t('ve.x.canvasBlockPreview.formNumbered', { id: form })
   return null
 }
 

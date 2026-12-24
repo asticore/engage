@@ -11,13 +11,13 @@ export const dynamic = 'force-dynamic'
 
 /**
  * Real-time co-editing API (admin only). POST JSON {collection, id, action, clientId, ...}.
- * Actions: join, poll, leave, ops, saved. Forwarded to the document's room (a Durable Object).
+ * Actions: join, poll, leave, ops, saved, active. Forwarded to the document's room (a Durable Object).
  *
  * Returns {available:false} (200) when co-editing is off or the room binding is missing, so the editor
  * falls back to the plain edit lock. Never breaks the editor.
  */
 
-const ACTIONS = ['join', 'poll', 'leave', 'ops', 'saved', 'kick', 'timeout']
+const ACTIONS = ['join', 'poll', 'leave', 'ops', 'saved', 'active', 'kick', 'timeout']
 const NO_STORE = { 'Cache-Control': 'no-store' }
 
 export async function POST(request: Request): Promise<Response> {

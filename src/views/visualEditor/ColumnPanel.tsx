@@ -1,6 +1,7 @@
 'use client'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import type { UiStringKey } from '@/features/uiStrings'
 import React, { useState } from 'react'
 
 import { asBlockStyle, type BlockStyle } from '@/lib/blockStyle'
@@ -14,6 +15,7 @@ import {
   type SectionNode,
 } from '@/lib/sectionTree'
 
+import { COLUMN_WIDTH_LABEL_KEYS } from './columnOps'
 import type { ColumnOp } from './canvasBridge'
 import { CheckRow, DesignPanel, makeResponsive, NumberRow, RespNumber, SelectRow, type EditDevice, type RowResp } from './DesignPanel'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
@@ -21,16 +23,16 @@ import { Tooltip } from '@/components/admin/shared/Tooltip'
 type Tab = 'layout' | 'design'
 
 const WIDTH_KEY = { desktop: 'widthDesktop', tablet: 'widthTablet', mobile: 'widthMobile' } as const
-const ORDER_NAME: Record<EditDevice, string> = { desktop: 'desktop', tablet: 'tablet', mobile: 'mobile' }
-const INHERIT_FROM: Record<EditDevice, string> = { desktop: 'desktop', tablet: 'desktop', mobile: 'tablet' }
+const ORDER_NAME: Record<EditDevice, UiStringKey> = { desktop: 'dp.lit.desktop', tablet: 'dp.device.tablet', mobile: 'dp.device.mobile' }
+const INHERIT_FROM: Record<EditDevice, UiStringKey> = { desktop: 'dp.lit.desktop', tablet: 'dp.lit.desktop', mobile: 'dp.lit.tablet' }
 
 /** "50%", "300px", "auto" ... for the inherited-width label. */
-function describeWidth(width: ResponsiveColumnWidth | undefined): string {
-  if (!width) return 'full width'
+function describeWidth(width: ResponsiveColumnWidth | undefined, t: (key: UiStringKey) => string): string {
+  if (!width) return t('ve.x.columnPanel.fullWidth')
   if (width.unit === 'fraction') return `${Math.round((width.value / 12) * 100)}%`
   if (width.unit === 'percent') return `${width.value}%`
   if (width.unit === 'px') return `${width.value}px`
-  return width.unit === 'auto' ? 'fit content' : 'fill the row'
+  return width.unit === 'auto' ? t('ve.x.columnPanel.fitContent') : t('ve.x.columnPanel.fillRow')
 }
 
 /** Moves the older column padding (layout.padding) into the design object, where it can be set per device. */
@@ -159,7 +161,7 @@ export const ColumnPanel: React.FC<{
               )}
               <p className="ve-panel__hint">
                 {t('ve.col.hint')}
-                {device !== 'desktop' && ` ${t('ve.lit.sm_editing_device_layout', { device: ORDER_NAME[device], inherit: INHERIT_FROM[device] })}`}
+                {device !== 'desktop' && ` ${t('ve.lit.sm_editing_device_layout', { device: t(ORDER_NAME[device]), inherit: t(INHERIT_FROM[device]) })}`}
               </p>
 
               <SelectRow
@@ -180,8 +182,8 @@ export const ColumnPanel: React.FC<{
                     : 'inherit'
                 }
                 options={[
-                  ...(device !== 'desktop' ? [{ label: t('ve.lit.sm_inherited_from', { from: INHERIT_FROM[device], width: describeWidth(inheritedWidth) }), value: 'inherit' }] : []),
-                  ...COLUMN_WIDTH_OPTIONS.map((o) => ({ label: o.label, value: String(o.value) })),
+                  ...(device !== 'desktop' ? [{ label: t('ve.lit.sm_inherited_from', { from: t(INHERIT_FROM[device]), width: describeWidth(inheritedWidth, t) }), value: 'inherit' }] : []),
+                  ...COLUMN_WIDTH_OPTIONS.map((o) => ({ label: t(COLUMN_WIDTH_LABEL_KEYS[o.value]!), value: String(o.value) })),
                   { label: t('ve.lit.sm_fit_content_auto'), value: 'auto' },
                   { label: t('ve.lit.sm_fill_leftover'), value: 'fill' },
                   { label: t('ve.lit.sm_custom_size'), value: 'custom' },
@@ -204,7 +206,7 @@ export const ColumnPanel: React.FC<{
                   />
                   <select value={ownWidth.unit} onChange={(e) => setWidth({ ...ownWidth, unit: e.target.value as ColumnWidthUnit })} aria-label={t('ve.col.customWidthUnit')}>
                     <option value="percent">%</option>
-                    <option value="px">px</option>
+                    <option value="px">{'px'}</option>
                   </select>
                 </div>
               )}

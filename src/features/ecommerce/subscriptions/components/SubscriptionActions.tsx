@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 
 import type { SubscriptionStatus } from '../plan'
+import { confirmInPage } from '@/admin/ui/inPageDialog'
 import { usePortalText } from '@/features/accounts/components/PortalText'
 
 const OPTIONS: { action: 'pause' | 'resume' | 'cancel' | 'keep'; labelKey: 'subscriptions.pause' | 'subscriptions.resume' | 'subscriptions.cancel' | 'subscriptions.keep'; from: SubscriptionStatus[] }[] = [
@@ -20,7 +21,7 @@ export function SubscriptionActions({ id, status }: { id: number; status: Subscr
   const t = usePortalText()
 
   const change = async (action: (typeof OPTIONS)[number]['action']) => {
-    if (action === 'cancel' && !window.confirm(t('subscriptions.confirmCancel'))) return
+    if (action === 'cancel' && !(await confirmInPage(t('subscriptions.confirmCancel'), { confirmLabel: t('subscriptions.cancel'), cancelLabel: t('subscriptions.keep') }))) return
     setBusy(true)
     setError('')
     try {

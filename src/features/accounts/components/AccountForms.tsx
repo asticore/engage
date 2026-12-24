@@ -19,6 +19,7 @@ import {
 } from '../actions.client'
 import type { AddressInput } from '../addresses'
 import { IDLE, type ActionState } from '../types'
+import { confirmFormSubmit } from '@/admin/ui/inPageDialog'
 import { Note, SubmitButton } from './FormBits'
 import { usePortalText } from './PortalText'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
@@ -150,7 +151,7 @@ export const AddressRowActions: React.FC<{ id: number; isDefault: boolean }> = (
           action={remove}
           onSubmit={(event) => {
             // Removing an address cannot be undone, so the customer confirms it first.
-            if (!window.confirm(tx('addresses.removeConfirm'))) event.preventDefault()
+            confirmFormSubmit(event, tx('addresses.removeConfirm'), { confirmLabel: tx('addresses.remove'), cancelLabel: tx('panel.cancel') })
           }}
         >
           <input type="hidden" name="id" value={id} />

@@ -11,6 +11,7 @@ export const NAV_GROUP_KEYS: Record<string, UiStringKey> = {
   Members: 'nav.group.members',
   Users: 'label.collection.users',
   Courses: 'nav.group.courses',
+  Tools: 'nav.group.tools',
   Ads: 'nav.group.ads',
   SEO: 'nav.group.seo',
   Settings: 'nav.group.settings',

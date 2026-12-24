@@ -20,11 +20,15 @@ function humanize(value: string): string {
   return spaced ? spaced.charAt(0).toUpperCase() + spaced.slice(1) : value
 }
 
-function labelForBlock(node: SectionNode): string {
-  if (node.blockType === 'section') return 'Section'
+export type CrumbLabels = { page: string; section: string; element: string; column: (n: number) => string }
+
+const ENGLISH_CRUMB_LABELS: CrumbLabels = { page: 'Page', section: 'Section', element: 'Element', column: (n) => `Column ${n}` }
+
+function labelForBlock(node: SectionNode, labels: CrumbLabels): string {
+  if (node.blockType === 'section') return labels.section
   if (node.blockType === 'element') {
     const type = typeof node.elementType === 'string' ? node.elementType : ''
-    return getElementDef(type)?.label ?? (humanize(type) || 'Element')
+    return getElementDef(type)?.label ?? (humanize(type) || labels.element)
   }
   return getBlockDef(node.blockType)?.label ?? humanize(node.blockType)
 }
@@ -33,8 +37,8 @@ function labelForBlock(node: SectionNode): string {
  * Page > Section > Column > Element for a selection path. Odd-length prefixes are blocks, even-length
  * ones are columns (see treeOps.ts). The walk stops at the first prefix that no longer resolves.
  */
-export function buildCrumbs(tree: SectionNode[], path: NodePath | null): Crumb[] {
-  const crumbs: Crumb[] = [{ label: 'Page', path: null }]
+export function buildCrumbs(tree: SectionNode[], path: NodePath | null, labels: CrumbLabels = ENGLISH_CRUMB_LABELS): Crumb[] {
+  const crumbs: Crumb[] = [{ label: labels.page, path: null }]
   if (!path || path.length === 0) return crumbs
 
   for (let length = 1; length <= path.length; length += 1) {
@@ -42,9 +46,9 @@ export function buildCrumbs(tree: SectionNode[], path: NodePath | null): Crumb[]
     if (length % 2 === 1) {
       const node = getNode(tree, prefix)
       if (!node) break
-      crumbs.push({ label: labelForBlock(node), path: prefix })
+      crumbs.push({ label: labelForBlock(node, labels), path: prefix })
     } else {
-      crumbs.push({ label: `Column ${prefix[prefix.length - 1] + 1}`, path: prefix })
+      crumbs.push({ label: labels.column(prefix[prefix.length - 1] + 1), path: prefix })
     }
   }
   return crumbs
@@ -56,7 +60,12 @@ export const SelectionPath: React.FC<{
   onSelectPath: (path: NodePath | null) => void
 }> = ({ tree, selectedPath, onSelectPath }) => {
   const t = useAdminT()
-  const crumbs = buildCrumbs(tree, selectedPath)
+  const crumbs = buildCrumbs(tree, selectedPath, {
+    page: t('ve.finder.page'),
+    section: t('ve.nav.section'),
+    element: t('ve.nav.element'),
+    column: (n) => t('ve.nav.columnNumbered', { n }),
+  })
   return (
     <nav className="ve-crumbs" aria-label={t('ve.crumbs.label')}>
       <ol className="ve-crumbs__list">

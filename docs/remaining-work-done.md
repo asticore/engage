@@ -3972,7 +3972,7 @@ Matt (23 Nov): stop adding elements. Anything that is not a core element belongs
 **Where to find it:** visual editor Examples picker; live check in Task 47
 
 <a id="bld-101"></a>
-#### BLD-101 · Task 62 visual builder usability review (built 19 to 21 Dec 2026; leftovers open)
+#### BLD-101 · Task 62 visual builder usability review (built 19 to 21 Dec 2026; leftovers closed in BLD-103)
 
 _Date: 21 Dec 2026 · Original group: Task 62_
 
@@ -4526,7 +4526,7 @@ Matt (21 Dec): consolidate pages. No All settings overview, Bulk members as a po
 **Where to find it:** Users in the sidebar; live check in `live-checks.md`
 
 <a id="adm-053"></a>
-#### ADM-053 · Task 62 admin usability review: settings, forms, media and sidebar (built 19 Dec 2026; leftovers open)
+#### ADM-053 · Task 62 admin usability review: settings, forms, media and sidebar (built 19 Dec 2026; leftovers closed in BLD-103)
 
 _Date: 19 Dec 2026 · Original group: Task 62_
 
@@ -4620,10 +4620,25 @@ Matt (24 Dec): finish the Task 61 leftovers, and keep the customer portal custom
 
 Settings > System > AI writing has an AI skills list: up to 10 named instructions with an on/off box, saved in `eg_engage_meta` key `ai_skills` through `/api/admin-ai-skills` (admin only, rate limited). They join every prompt that already carries the writing rules (`src/features/ai/writing/skills.ts`), 6000 characters at most. PageSpeed check skipped: admin only.
 
+<a id="bld-103"></a>
+#### BLD-103 · Task 62 leftovers: translated builder and menus, removed people locked out, clearer sidebar (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 62_
+
+Matt (24 Dec): finish the Task 62 leftovers.
+- The visual builder panels, the Menus screen and the Logos panel take their text from the interface language: 450 new strings in all 33 languages. An ESLint rule in `eslint.config.mjs` now refuses text typed straight into those screens.
+- A person removed from a page, or timed out of it, can no longer save it from the plain form editor. The save buttons lock and a message says why. Typing in the form counts as being active, at most one report a minute, so a person who is working is not timed out.
+- Tools in the sidebar has four headings: Sales, Conversations, Agency, and Planning and tasks. Transactions, Carts and Addresses left the sidebar; links above the Orders list open them, for people allowed to read them. Their addresses did not change.
+- Account, organisation, subscription and passkey screens ask in a page dialog instead of a browser pop-up.
+- Security: the new `active` action on `/api/admin-co-edit` runs the same access checks as the others, no dependency changes. PageSpeed skipped: the change is admin only apart from the dialogs.
+
+**Where to find it:** the visual builder in any admin language; admin sidebar > Tools; Shop > Orders; live check in `live-checks.md`
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [BLD-103](#bld-103) Task 62 leftovers: translated builder and menus, removed people locked out, clearer sidebar
 - [BLD-102](#bld-102) Live check page fixes
 - [ADM-058](#adm-058) AI skills
 - [COM-064](#com-064) Coupon limits and verified buyers fixed, failing int specs back in CI
@@ -4638,7 +4653,7 @@ Settings > System > AI writing has an AI skills list: up to 10 named instruction
 
 ### 21 Dec 2026
 
-- [BLD-101](#bld-101) Task 62 visual builder usability review (leftovers open)
+- [BLD-101](#bld-101) Task 62 visual builder usability review
 - [ADM-052](#adm-052) One Users screen: tiers tab, bulk add popup and bulk change dropdown, user detail cards
 
 ### 19 Dec 2026

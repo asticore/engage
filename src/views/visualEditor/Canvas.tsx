@@ -192,7 +192,7 @@ const CanvasNode: React.FC<{
             'data-ve-tr': translateMark?.status ?? 'none',
             'data-ve-tr-label': handlers.translate.untranslatedLabel,
             'data-ve-tr-hint': translateMark ? undefined : def?.label ?? node.blockType,
-            title: translateMark?.source ? `Source: ${translateMark.source}` : undefined,
+            title: translateMark?.source ? t('ve.x.canvas.sourceLabel', { source: translateMark.source }) : undefined,
           }
         : {})}
       className={`ve-node ${node.blockType === 'section' ? 've-node--section' : ''} ${design.selfWidth === 'auto' && !design.selfAlign ? 've-node--fit' : ''} ${isSelected ? 've-node--selected' : ''} ${lock ? 've-node--locked' : ''} ${hasMinHeight ? 've-node--minh' : ''} ${blockFxClasses(design)} ve-node--depth-${Math.min(depth, 3)} ${depth === 0 && index === 0 ? 've-node--first' : ''}`}
@@ -317,7 +317,7 @@ const CanvasNode: React.FC<{
           className="ve-node__badge"
           style={{ position: 'absolute', top: 4, left: 4, zIndex: 5, padding: '1px 6px', borderRadius: 8, fontSize: 10, background: '#4f46e5', color: '#fff', pointerEvents: 'none' }}
         >
-          Has visibility rules
+          {t('ve.x.canvas.hasVisibilityRules')}
         </span></Tooltip>
       )}
       {padHandles && (
@@ -545,7 +545,7 @@ const ColumnResizeHandle: React.FC<{
       title={t('cv.lit.drag_to_resize_these_two_columns')}
       role="separator"
       aria-orientation="vertical"
-      aria-label={`Resize columns ${index + 1} and ${index + 2}`}
+      aria-label={t('ve.x.canvas.resizeColumns', { from: index + 1, to: index + 2 })}
       aria-disabled={disabled || undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -657,7 +657,7 @@ const SectionColumns: React.FC<{
   if (columns.length === 0) {
     return (
       <div className="ve-section-empty">
-        This section has no columns yet. Add one from the Layout tab on the right.
+        {t('ve.x.canvas.noColumnsYet')}
       </div>
     )
   }
@@ -693,7 +693,7 @@ const SectionColumns: React.FC<{
           e.stopPropagation()
           handlers.onColumnOp?.([...path, columns.length - 1], 'add')
         }}
-        aria-label={display === 'tabs' ? t('cv.lit.add_tab') : 'Add panel'}
+        aria-label={display === 'tabs' ? t('cv.lit.add_tab') : t('tip.addPanel')}
       >
         +
       </button></Tooltip>
@@ -784,7 +784,7 @@ const SectionColumns: React.FC<{
     const label = parseSectionLayout(layout)?.modalLabel || 'Open'
     return (
       <div className="ve-modal">
-        <p className="ve-modal__hint">Popup: opens from a button on the live site (button text: {label}). Edit the content here.</p>
+        <p className="ve-modal__hint">{t('ve.x.canvas.popupHint', { label })}</p>
         <div className={flow.className ? `ve-section ${flow.className}` : 've-section'} {...flow.attrs} style={Object.keys(flow.style).length > 0 ? (flow.style as React.CSSProperties) : undefined}>
           {slides}
         </div>
@@ -880,9 +880,9 @@ const CanvasColumn: React.FC<{
       }}
     >
       {deviceCss && <style dangerouslySetInnerHTML={{ __html: deviceCss }} />}
-      <div className="ve-column__tag">Column {index + 1}</div>
+      <div className="ve-column__tag">{t('ve.nav.columnNumbered', { n: index + 1 })}</div>
       {selected && (
-        <div className="ve-column__toolbar" role="toolbar" aria-label={`Column ${index + 1} actions`}>
+        <div className="ve-column__toolbar" role="toolbar" aria-label={t('ve.x.canvas.columnActions', { n: index + 1 })}>
           <Tooltip text={t('cv.lit.move_column_left')}><button type="button" className="ve-column__act" disabled={ownerLocked || index === 0} onClick={(e) => op(e, 'moveLeft')} aria-label={t('cv.lit.move_column_left')}>
             {'←'}
           </button></Tooltip>
@@ -903,7 +903,7 @@ const CanvasColumn: React.FC<{
       <CanvasNodeList nodes={column.blocks || []} containerPath={columnPath} handlers={handlers} depth={depth + 1} />
       {empty && !ownerLocked && (
         <button type="button" className="ve-column__inner" onClick={(e) => op(e, 'innerSection')}>
-          Add inner section
+          {t('ve.x.canvas.addInnerSection')}
         </button>
       )}
     </div>
@@ -971,7 +971,7 @@ const InsertSlot: React.FC<{
           e.stopPropagation()
           onAdd(containerPath, at)
         }}
-        aria-label={isOpen ? t('cv.lit.close_element_picker') : 'Add an element here'}
+        aria-label={isOpen ? t('cv.lit.close_element_picker') : t('tip.addAnElementHere')}
       >
         +
       </button></Tooltip>

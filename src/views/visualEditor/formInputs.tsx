@@ -4,20 +4,21 @@ import React, { createContext, useContext } from 'react'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import type { ConditionOperator, FormFieldOption } from '@/features/forms/types'
+import type { UiStringKey } from '@/features/uiStrings'
 
 /** The other fields in the form being edited, so a logic rule can point at one. Empty outside the form builder. */
 type FormFieldChoice = { name: string; label: string }
 export const FormEditorContext = createContext<{ fields: FormFieldChoice[] }>({ fields: [] })
 
-const OPERATORS: { value: ConditionOperator; label: string; needsValue: boolean }[] = [
-  { value: 'equals', label: 'is', needsValue: true },
-  { value: 'notEquals', label: 'is not', needsValue: true },
-  { value: 'contains', label: 'contains', needsValue: true },
-  { value: 'notContains', label: 'does not contain', needsValue: true },
-  { value: 'greaterThan', label: 'is greater than', needsValue: true },
-  { value: 'lessThan', label: 'is less than', needsValue: true },
-  { value: 'isEmpty', label: 'is empty', needsValue: false },
-  { value: 'isNotEmpty', label: 'is not empty', needsValue: false },
+const OPERATORS: { value: ConditionOperator; labelKey: UiStringKey; needsValue: boolean }[] = [
+  { value: 'equals', labelKey: 've.fsp.is', needsValue: true },
+  { value: 'notEquals', labelKey: 've.x.formInputs.isNot', needsValue: true },
+  { value: 'contains', labelKey: 'list.op.contains', needsValue: true },
+  { value: 'notContains', labelKey: 've.x.formInputs.doesNotContain', needsValue: true },
+  { value: 'greaterThan', labelKey: 've.x.formInputs.isGreaterThan', needsValue: true },
+  { value: 'lessThan', labelKey: 've.x.formInputs.isLessThan', needsValue: true },
+  { value: 'isEmpty', labelKey: 've.x.formInputs.isEmpty', needsValue: false },
+  { value: 'isNotEmpty', labelKey: 've.x.formInputs.isNotEmpty', needsValue: false },
 ]
 
 type Rule = { field?: string; operator?: ConditionOperator; value?: string }
@@ -67,7 +68,7 @@ export const FormLogicInput: React.FC<{ value: unknown; onChange: (next: unknown
                 <select aria-label={t('al.condition')} value={operator.value} onChange={(event) => setRule(index, { operator: event.target.value as ConditionOperator })}>
                   {OPERATORS.map((entry) => (
                     <option key={entry.value} value={entry.value}>
-                      {entry.label}
+                      {t(entry.labelKey)}
                     </option>
                   ))}
                 </select>

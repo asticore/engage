@@ -91,8 +91,7 @@ const MODE_OPTIONS: { value: AiMode; labelKey: UiStringKey }[] = [
   { value: 'edit', labelKey: 'ai.lit.edit_selected_section' },
 ]
 
-const TIP_TEXT =
-  "Add examples for much better results: describe a section you like, paste its text, or say 'like a pricing table with 3 plans, friendly tone, dark background'. Mention audience, tone, colours and any links or buttons you want."
+const TIP_KEY = 've.x.aiBuilderPanel.tip' as UiStringKey
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many)
 
@@ -100,9 +99,9 @@ function describeResult(result: AiBuildResult): string {
   return `Built ${result.sections.length} ${plural(result.sections.length, 'section', 'sections')}.`
 }
 
-function messageOf(err: unknown): string {
+function messageOf(err: unknown, t: ReturnType<typeof useAdminT>): string {
   if (err instanceof AiBuilderError) return err.message
-  return 'Could not reach the AI builder. Check your connection and try again.'
+  return t('ve.x.aiBuilderPanel.cannotReach')
 }
 
 export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selectedSection, onInsertAtEnd, onReplaceSelected, onInsertNear, showTitle = true, plannerFill }) => {
@@ -164,11 +163,11 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
       },
       (err: unknown) => {
         if (controller.signal.aborted) return
-        setLoad({ status: 'error', message: messageOf(err) })
+        setLoad({ status: 'error', message: messageOf(err, t) })
       },
     )
     return () => controller.abort()
-  }, [loadKey])
+  }, [loadKey, t])
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
@@ -206,7 +205,7 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
     try {
       return parse(await postAiBuilder(body, controller.signal, setChars))
     } catch (err) {
-      if (!controller.signal.aborted) setError(messageOf(err))
+      if (!controller.signal.aborted) setError(messageOf(err, t))
       return null
     } finally {
       if (abortRef.current === controller) {
@@ -235,9 +234,9 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
       })
       const text = normaliseExplain(await postAiBuilder(body, controller.signal))
       if (text) setExplainText(text)
-      else setError('The AI did not return an answer. Try again.')
+      else setError(t('ve.x.aiBuilderPanel.noAnswer'))
     } catch (err) {
-      if (!controller.signal.aborted) setError(messageOf(err))
+      if (!controller.signal.aborted) setError(messageOf(err, t))
     } finally {
       if (abortRef.current === controller) abortRef.current = null
       setExplaining(false)
@@ -358,7 +357,7 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
       setInserted(true)
       setError(null)
     } else {
-      setError('The editor did not insert these sections. Check the notice on the canvas.')
+      setError(t('ve.x.aiBuilderPanel.notInserted'))
     }
   }
 
@@ -417,20 +416,20 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
         </div>
         <p id={modeHintId} className="ve-ai__hint">
           {selectedSection
-            ? 'Edit selected section replaces the section you picked on the canvas.'
-            : 'Select a section on the canvas to enable Edit selected section.'}
+            ? t('ve.x.aiBuilderPanel.editHint')
+            : t('ve.x.aiBuilderPanel.selectHint')}
         </p>
       </fieldset>
 
       {mode === 'section' && selectedSection && onInsertNear && (
         <div className="ve-ai__group">
           <label htmlFor={`${ids}-placement`} className="ve-ai__legend">
-            Where should the new section go?
+            {t('ve.x.aiBuilderPanel.placementLabel')}
           </label>
           <select id={`${ids}-placement`} className="ve-ai__select" value={placement} onChange={(event) => setPlacement(event.target.value as AiPlacement)}>
-            <option value="end">At the end of the page</option>
-            <option value="after">After the selection</option>
-            <option value="inside">Inside the selection (a section only)</option>
+            <option value="end">{t('ve.x.aiBuilderPanel.placementEnd')}</option>
+            <option value="after">{t('ve.x.aiBuilderPanel.placementAfter')}</option>
+            <option value="inside">{t('ve.x.aiBuilderPanel.placementInside')}</option>
           </select>
         </div>
       )}
@@ -456,7 +455,7 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
         </div>
         {tipOpen && (
           <div id={tipId} className="ve-ai__tip">
-            {TIP_TEXT}
+            {t(TIP_KEY)}
           </div>
         )}
         <textarea
@@ -464,7 +463,7 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
           className="ve-ai__textarea"
           value={brief}
           maxLength={AI_LIMITS.brief}
-          placeholder="e.g. A hero for a bakery: warm headline, one short paragraph and two buttons, Order now and See menu."
+          placeholder={t('ve.x.aiBuilderPanel.briefPlaceholder')}
           onChange={(event) => setBrief(event.target.value)}
         />
         <span className="ve-ai__counter">
@@ -474,10 +473,10 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
 
       <div className="ve-ai__group">
         <button type="button" className="ve-ai__btn ve-ai__btn--small" disabled={!provider || Boolean(briefError) || explaining} onClick={() => void explainIt()}>
-          {explaining ? 'Explaining...' : 'Explain with an example (changes nothing)'}
+          {explaining ? t('ve.x.aiBuilderPanel.explaining') : t('ve.x.aiBuilderPanel.explain')}
         </button>
         <p className="ve-ai__hint">
-          {selectedSection ? 'Ask about the selected element, for example: what does Columns do? Give an example.' : 'Ask how a setting works. Select an element to ask about it.'}
+          {selectedSection ? t('ve.x.aiBuilderPanel.explainSelected') : t('ve.x.aiBuilderPanel.explainNone')}
         </p>
         {explainText && (
           <div className="ve-ai__note" role="status" style={{ whiteSpace: 'pre-wrap' }}>
@@ -519,7 +518,7 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
                 <button
                   type="button"
                   className="ve-ai__btn ve-ai__btn--small"
-                  aria-label={`Delete saved prompt ${item.name}`}
+                  aria-label={t('ve.x.aiBuilderPanel.deleteSavedPrompt', { name: item.name })}
                   onClick={() => removeSavedPrompt(item.id)}
                 >
                   {t('ai.lit.delete')}
@@ -547,12 +546,12 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
           <div className="ve-ai__example" key={i}>
             <div className="ve-ai__row">
               <label htmlFor={`${ids}-ex-${i}`} className="ve-ai__note">
-                Example {i + 1}
+                {t('ve.x.aiBuilderPanel.exampleNumber', { n: i + 1 })}
               </label>
               <button
                 type="button"
                 className="ve-ai__btn ve-ai__btn--small"
-                aria-label={`Remove example ${i + 1}`}
+                aria-label={t('ve.x.aiBuilderPanel.removeExample', { n: i + 1 })}
                 onClick={() => setExamples(examples.filter((_item, index) => index !== i))}
               >
                 {t('ai.lit.remove')}
@@ -574,12 +573,12 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
             disabled={examples.length >= AI_LIMITS.examples}
             onClick={() => setExamples([...examples, ''])}
           >
-            + Add example
+            + {t('ve.x.aiBuilderPanel.addExample')}
           </button>
           <button type="button" className="ve-ai__btn ve-ai__btn--small" aria-expanded={templatesOpen} onClick={toggleTemplates}>
             {t('ai.lit.use_a_saved_template_as_an_example')}
           </button>
-          {examples.length >= AI_LIMITS.examples && <span className="ve-ai__note">Up to {AI_LIMITS.examples} examples.</span>}
+          {examples.length >= AI_LIMITS.examples && <span className="ve-ai__note">{t('ve.x.aiBuilderPanel.upToExamples', { count: AI_LIMITS.examples })}</span>}
         </div>
         {templatesOpen && (
           <div className="ve-ai__chips" role="group" aria-label={t('ai.lit.saved_templates')}>
@@ -645,12 +644,12 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
         {outline.map((item, i) => (
           <li className="ve-ai__item" key={i}>
             <div className="ve-ai__item-head">
-              <span>Section {i + 1}</span>
+              <span>{t('ve.nav.sectionNumbered', { n: i + 1 })}</span>
               <span className="ve-ai__actions">
                 <button
                   type="button"
                   className="ve-ai__btn ve-ai__btn--small"
-                  aria-label={`Move section ${i + 1} up`}
+                  aria-label={t('ve.x.aiBuilderPanel.moveUp', { n: i + 1 })}
                   disabled={i === 0}
                   onClick={() => setOutline(moveOutlineItem(outline, i, -1))}
                 >
@@ -659,7 +658,7 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
                 <button
                   type="button"
                   className="ve-ai__btn ve-ai__btn--small"
-                  aria-label={`Move section ${i + 1} down`}
+                  aria-label={t('ve.x.aiBuilderPanel.moveDown', { n: i + 1 })}
                   disabled={i === outline.length - 1}
                   onClick={() => setOutline(moveOutlineItem(outline, i, 1))}
                 >
@@ -668,7 +667,7 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
                 <button
                   type="button"
                   className="ve-ai__btn ve-ai__btn--small"
-                  aria-label={`Remove section ${i + 1}`}
+                  aria-label={t('ve.x.aiBuilderPanel.removeSection', { n: i + 1 })}
                   onClick={() => setOutline(removeOutlineItem(outline, i))}
                 >
                   {t('ai.lit.remove')}
@@ -699,7 +698,7 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
       </ol>
       <div className="ve-ai__actions">
         <button type="button" className="ve-ai__btn" disabled={outline.length >= AI_LIMITS.outlineItems} onClick={() => setOutline(addOutlineItem(outline))}>
-          + Add section
+          + {t('blog.ai.addSection')}
         </button>
       </div>
       {outlineError && <p className="ve-ai__note">{outlineError}</p>}
@@ -718,13 +717,13 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
     <>
       <p className="ve-ai__success" role="status">
         {inserted
-          ? 'Inserted. Undo reverses it.'
-          : `${built.sections.length} ${plural(built.sections.length, 'section', 'sections')} ready${built.mode === 'edit' ? ' to replace the selected section' : ''}.`}
+          ? t('ve.x.aiBuilderPanel.inserted')
+          : t(built.mode === 'edit' ? (built.sections.length === 1 ? 've.x.aiBuilderPanel.readyEditOne' : 've.x.aiBuilderPanel.readyEditMany') : (built.sections.length === 1 ? 've.x.aiBuilderPanel.readyOne' : 've.x.aiBuilderPanel.readyMany'), { n: built.sections.length })}
       </p>
       {built.warnings.length > 0 && (
         <details className="ve-ai__warnings">
           <summary>
-            Warnings ({built.warnings.length})
+            {t('ve.x.aiBuilderPanel.warnings', { count: built.warnings.length })}
           </summary>
           <ul>
             {built.warnings.map((warning, i) => (
@@ -754,7 +753,7 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
             className="ve-ai__input"
             value={refineText}
             maxLength={AI_LIMITS.answer}
-            placeholder="e.g. make the heading bigger, darker background"
+            placeholder={t('ve.x.aiBuilderPanel.refinePlaceholder')}
             onChange={(event) => setRefineText(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
@@ -778,7 +777,7 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
       <div className="ve-ai__actions">
         {!inserted && (
           <button type="button" className="ve-ai__btn ve-ai__btn--primary" onClick={insertBuilt}>
-            {built.mode === 'edit' ? t('ai.lit.replace_selected_section') : 'Insert at end of page'}
+            {built.mode === 'edit' ? t('ai.lit.replace_selected_section') : t('ve.x.aiBuilderPanel.insertEnd')}
           </button>
         )}
         {!inserted && (
@@ -808,7 +807,7 @@ export const AiBuilderPanel: React.FC<AiBuilderPanelProps> = ({ pageTitle, selec
         </h2>
       )}
       <p className="ve-ai__hint">
-        Describe what you want. The AI uses your own API key and knows this site&apos;s elements, effects and layout options.
+        {t('ve.x.aiBuilderPanel.intro')}
       </p>
 
       {load.status === 'loading' && (

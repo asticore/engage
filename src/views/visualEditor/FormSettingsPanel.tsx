@@ -51,13 +51,13 @@ export const FormSettingsPanel: React.FC<Props> = ({ config, onChange, formId, e
     fetch('/api/products?limit=500&depth=0&sort=title', { credentials: 'include' })
       .then(async (res) => {
         const body = (await res.json().catch(() => ({}))) as { docs?: { id: number; title?: string }[] }
-        if (live) setProducts((body.docs ?? []).filter((p) => Number.isInteger(Number(p.id))).map((p) => ({ id: Number(p.id), title: p.title || `Product ${p.id}` })))
+        if (live) setProducts((body.docs ?? []).filter((p) => Number.isInteger(Number(p.id))).map((p) => ({ id: Number(p.id), title: p.title || t('ve.lit.fs_product_n', { id: p.id }) })))
       })
       .catch((): void => undefined)
     return () => {
       live = false
     }
-  }, [config.checkout, config.requestFeed])
+  }, [config.checkout, config.requestFeed, t])
   /** A field name picked from this form's fields; a name typed earlier that no longer matches stays selectable. */
   const fieldSelect = (value: string, onPick: (name: string) => void) => (
     <select value={value} onChange={(event) => onPick(event.target.value)}>

@@ -5,7 +5,8 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { DIVIDER_OPTIONS, dividerPath, type DividerShape, BG_IMAGE_POSITIONS, BG_IMAGE_REPEATS, BG_IMAGE_SIZES, type BlockStyle } from '@/lib/blockStyle'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
-import { ColorRow, NumberRow, Row, SelectRow, UNIT_OPTIONS, makeResponsive, type EditDevice, type ResponsiveCtl } from './DesignPanel'
+import type { UiStringKey } from '@/features/uiStrings'
+import { ColorRow, NumberRow, OPTION_LABEL_KEYS, Row, SelectRow, UNIT_OPTIONS, makeResponsive, type EditDevice, type ResponsiveCtl } from './DesignPanel'
 
 /**
  * Shared field kit (Task 12, 31h): the reusable pieces a design control is built from, so a new control gets
@@ -243,7 +244,14 @@ export const BoxShadowPopover: React.FC<{ value: BlockStyle; patch: Patch }> = (
   )
 }
 
-const opts = (values: readonly string[], none: string) => [{ label: none, value: '' }, ...values.map((v) => ({ label: v.charAt(0).toUpperCase() + v.slice(1), value: v }))]
+const CSS_WORD_KEYS: Record<string, UiStringKey> = {
+  cover: 've.x.fieldKit.kwCover', contain: 've.x.fieldKit.kwContain', auto: 've.x.fieldKit.kwAuto', center: 've.x.fieldKit.kwCenter',
+  top: 've.lit.sm_top', bottom: 've.lit.sm_bottom', left: 've.lit.sm_left', right: 've.lit.sm_right',
+  'top left': 've.x.fieldKit.kwTopLeft', 'top right': 've.x.fieldKit.kwTopRight', 'bottom left': 've.x.fieldKit.kwBottomLeft', 'bottom right': 've.x.fieldKit.kwBottomRight',
+  'no-repeat': 've.x.fieldKit.kwNoRepeat', repeat: 've.fp.repeat', 'repeat-x': 've.x.fieldKit.kwRepeatX', 'repeat-y': 've.x.fieldKit.kwRepeatY',
+  scroll: 've.x.fieldKit.kwScroll', fixed: 've.x.designPanel.optFixed',
+}
+const opts = (values: readonly string[], none: string, t: (key: UiStringKey) => string) => [{ label: none, value: '' }, ...values.map((v) => ({ label: CSS_WORD_KEYS[v] ? t(CSS_WORD_KEYS[v]) : v.charAt(0).toUpperCase() + v.slice(1), value: v }))]
 
 /** Image background size, position, repeat and attachment. Empty keeps the default (cover, centred, no repeat, scrolls). */
 export const BgImagePlacement: React.FC<{ value: BlockStyle; set: (k: keyof BlockStyle, v: unknown) => void }> = ({ value, set }) => {
@@ -253,7 +261,7 @@ export const BgImagePlacement: React.FC<{ value: BlockStyle; set: (k: keyof Bloc
       key={String(k)}
       label={label}
       value={(value[k] as string | undefined) ?? ''}
-      options={opts(values, none)}
+      options={opts(values, none, t)}
       applied={value[k] !== undefined}
       onReset={() => set(k, undefined)}
       onChange={(v) => set(k, v || undefined)}
@@ -273,7 +281,7 @@ export const BgImagePlacement: React.FC<{ value: BlockStyle; set: (k: keyof Bloc
 export const MaskImageRows: React.FC<{ value: BlockStyle; set: (k: keyof BlockStyle, v: unknown) => void }> = ({ value, set }) => {
   const t = useAdminT()
   const sel = (label: string, k: keyof BlockStyle, values: readonly string[], none: string) => (
-    <SelectRow key={String(k)} label={label} value={(value[k] as string | undefined) ?? ''} options={opts(values, none)} applied={value[k] !== undefined} onReset={() => set(k, undefined)} onChange={(v) => set(k, v || undefined)} />
+    <SelectRow key={String(k)} label={label} value={(value[k] as string | undefined) ?? ''} options={opts(values, none, t)} applied={value[k] !== undefined} onReset={() => set(k, undefined)} onChange={(v) => set(k, v || undefined)} />
   )
   return (
     <>
@@ -356,8 +364,8 @@ export const DividerShapeGrid: React.FC<{ label: string; shape?: DividerShape; o
             type="button"
             role="radio"
             aria-checked={on}
-            title={o.label}
-            aria-label={o.label}
+            title={t(OPTION_LABEL_KEYS[o.label]!)}
+            aria-label={t(OPTION_LABEL_KEYS[o.label]!)}
             className="ve-btn ve-btn--ghost"
             style={{ padding: 4, outline: on ? '2px solid currentColor' : undefined }}
             onClick={() => onShape(o.value === 'none' || on ? undefined : o.value)}

@@ -35,13 +35,13 @@ interface LockStatus {
  * - Network errors: swallowed, retry on next tick
  */
 export const EditLockBanner: React.FC<EditLockBannerProps> = (props) => {
-  const own = useCoEditing({ collection: props.collectionSlug, id: props.id, enabled: !props.coEdit })
+  const own = useCoEditing({ collection: props.collectionSlug, id: props.id, enabled: !props.coEdit, reportTyping: true })
   return <EditLockBannerInner {...props} coEdit={props.coEdit ?? own} />
 }
 
 /**
  * With co-editing on (Site Settings, Features) the lock is not used: the bar reads "Also editing: X" and
- * nobody is blocked. With it off, or while that is still being checked, the lock works as described above.
+ * nobody is blocked, except someone who was removed from the page. With it off, or while that is still being checked, the lock works as described above.
  */
 const EditLockBannerInner: React.FC<EditLockBannerProps & { coEdit: CoEditHandle }> = ({
   collectionSlug,
@@ -50,7 +50,9 @@ const EditLockBannerInner: React.FC<EditLockBannerProps & { coEdit: CoEditHandle
   coEdit,
   hidePresence,
 }) => {
+  const t = useAdminT()
   const lockMode = coEdit.available === false
+  const removed = coEdit.removed
   const acquiredRef = useRef(false)
   const [lockedByOther, setLockedByOther] = useState(false)
   const [otherUserLabel, setOtherUserLabel] = useState<string | null>(null)
@@ -114,6 +116,11 @@ const EditLockBannerInner: React.FC<EditLockBannerProps & { coEdit: CoEditHandle
 
     acquire()
   }, [id, collectionSlug, onLockedByOther, lockMode])
+
+  // Removed from the page (by an admin or the idle timeout): the caller stops saving, as it does under a lock.
+  useEffect(() => {
+    if (removed) onLockedByOther?.(true)
+  }, [removed, onLockedByOther])
 
   // Heartbeat every 20s
   useEffect(() => {
@@ -202,6 +209,21 @@ const EditLockBannerInner: React.FC<EditLockBannerProps & { coEdit: CoEditHandle
   }, [id, collectionSlug])
 
   if (!id) return null
+
+  if (removed && !hidePresence) {
+    return (
+      <div className="edit-lock-banner edit-lock-banner--warning" role="alert" data-testid="co-edit-removed">
+        <div className="edit-lock-banner__content">
+          <span className="edit-lock-banner__text">{removed === 'kicked' ? t('ve.coEdit.kicked') : t('ve.coEdit.idled')}</span>
+          {removed === 'idle' ? (
+            <button type="button" className="edit-lock-banner__button" onClick={() => window.location.reload()}>
+              {t('ve.coEdit.reload')}
+            </button>
+          ) : null}
+        </div>
+      </div>
+    )
+  }
 
   // Co-editing on: show who else is in the document instead of a lock warning.
   if (coEdit.available === true) return hidePresence ? null : <CoEditPresence coEdit={coEdit} />

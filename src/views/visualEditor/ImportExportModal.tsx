@@ -54,7 +54,7 @@ const ExportPanel: React.FC<{ blocks: SectionNode[]; title: string }> = ({ block
         <dd>{formatSize(bytes)}</dd>
         <dt>{t('ve.ie.blocks')}</dt>
         <dd>
-          {exported.count} (including nested blocks), {exported.sections} top-level sections
+          {t('ve.x.importExport.blockSummary', { count: exported.count, sections: exported.sections })}
         </dd>
       </dl>
       <div className="ve-ie__actions">
@@ -65,8 +65,8 @@ const ExportPanel: React.FC<{ blocks: SectionNode[]; title: string }> = ({ block
             const where = await writeClipboard(exported.text)
             setNote(
               where === 'system'
-                ? 'Copied. Paste it into the Import tab, or use Download.'
-                : 'The browser blocked the clipboard, so this copy only works inside this editor. Download the file to keep it.',
+                ? t('ve.x.importExport.copied')
+                : t('ve.x.importExport.clipboardBlocked'),
             )
           }}
         >
@@ -84,11 +84,11 @@ const ExportPanel: React.FC<{ blocks: SectionNode[]; title: string }> = ({ block
               const result = treeToStaticHtml(blocks, { title, baseUrl: window.location.origin })
               downloadText(result.html, `${slugifyFileName(title)}.html`, 'text/html')
               setNote(
-                `Saved as HTML. ${result.note}` +
-                  (result.skipped.length > 0 ? ` Left out (marked in the file): ${Array.from(new Set(result.skipped)).join('; ')}.` : ''),
+                t('ve.x.importExport.savedHtml', { note: result.note }) +
+                  (result.skipped.length > 0 ? ' ' + t('ve.x.importExport.leftOut', { list: Array.from(new Set(result.skipped)).join('; ') }) : ''),
               )
             } catch {
-              setNote('The HTML file could not be made.')
+              setNote(t('ve.x.importExport.htmlFailed'))
             }
           }}
         >
@@ -96,7 +96,7 @@ const ExportPanel: React.FC<{ blocks: SectionNode[]; title: string }> = ({ block
         </button>
       </div>
       <p className="ve-ie__note" role="status">
-        {note ?? `File name: ${fileName}`}
+        {note ?? t('ve.x.importExport.fileName', { name: fileName })}
       </p>
     </div>
   )
@@ -122,7 +122,7 @@ const ImportPanel: React.FC<{
     setConfirmed(false)
     if (file.size > IMPORT_LIMITS.maxChars) {
       setText('')
-      setResult({ ok: false, error: 'The file is too large to import (the limit is 5 MB).' })
+      setResult({ ok: false, error: t('ve.x.importExport.tooLarge') })
       return
     }
     const body = await file.text()
@@ -165,7 +165,7 @@ const ImportPanel: React.FC<{
         <button type="button" className="ve-btn" onClick={() => setResult(parsePageImport(text))} disabled={!text.trim()}>
           {t('ve.ie.validate')}
         </button>
-        {fileName && <span className="ve-ie__note">Loaded {fileName}</span>}
+        {fileName && <span className="ve-ie__note">{t('ve.x.importExport.loaded', { name: fileName })}</span>}
       </div>
 
       {result?.ok === false && (
@@ -189,9 +189,9 @@ const ImportPanel: React.FC<{
           {summary.unknownTypes.length > 0 && (
             <div className="ve-ie__warn" role="status">
               <strong>
-                {summary.unknownTypes.length} unknown {summary.unknownTypes.length === 1 ? 'type' : 'types'} kept.
+                {summary.unknownTypes.length === 1 ? t('ve.x.importExport.unknownTypesOne') : t('ve.x.importExport.unknownTypesMany', { n: summary.unknownTypes.length })}
               </strong>{' '}
-              This editor does not know these, so they may not show or edit properly:
+              {t('ve.x.importExport.unknownTypesHint')}
               <ul>
                 {summary.unknownTypes.map((type) => (
                   <li key={type}>
@@ -207,7 +207,7 @@ const ImportPanel: React.FC<{
       <fieldset className="ve-ie__modes">
         <legend>{t('ve.ie.howToImport')}</legend>
         <label>
-          <input type="radio" name="ve-ie-mode" checked={mode === 'append'} onChange={() => setMode('append')} /> Append to page
+          <input type="radio" name="ve-ie-mode" checked={mode === 'append'} onChange={() => setMode('append')} /> {t('ve.x.importExport.appendToPage')}
         </label>
         <label>
           <input
@@ -221,8 +221,7 @@ const ImportPanel: React.FC<{
       </fieldset>
       {mode === 'replace' && (
         <label className="ve-ie__confirm">
-          <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} /> I understand this replaces
-          the current content
+          <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} /> {t('ve.x.importExport.confirmReplace')}
         </label>
       )}
 
