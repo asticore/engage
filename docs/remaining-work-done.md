@@ -4727,10 +4727,18 @@ No copyrighted memes in points, streaks or celebrations. The rule is in `docs/ag
 
 **Where to find it:** No UI (backend only)
 
+#### ADM-068 · Site health score (63u, built 24 Dec 2026)
+
+- One 0 to 100 score from stored facts only (SEO audit, broken links, PageSpeed, security, site health, alt text, page freshness, automations). A part whose feature is off is left out; a check never run earns nothing until it is run.
+- Screen `/admin/site-score` lists each point lost with the fix; Home shows the score. Worked out hourly by the `site-score` job and when the screen is opened with a score over an hour old.
+- Others read it with `loadSiteScore()` (`src/features/siteScore/store.ts`) and `scoreDaysAgo`.
+- PageSpeed check skipped: admin only.
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-068](#adm-068) Site health score (63u)
 - [ADM-066](#adm-066) Points for real actions (63ap)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)
 - [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)
