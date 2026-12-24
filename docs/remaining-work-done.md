@@ -6467,3 +6467,4 @@ _Date: 24 Dec 2026 · Original group: Task 63l_
 - No table or migration change: conditions are kept in the trigger.
 - Security: same admin-only route with the origin guard, bound SQL only, webhooks go through the existing address checks, no new packages. PageSpeed skipped (admin only).
 
+

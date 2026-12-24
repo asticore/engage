@@ -3,22 +3,28 @@
 import { toast } from '@/admin/ui/toast'
 import React, { useCallback, useEffect, useState } from 'react'
 
+import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
 import { confirmInPage } from '@/admin/ui/inPageDialog'
 
+import type { ListItem, RunStats } from '../list'
 import { automationSentence, blankStep, STEP_LABELS, type AutomationInput, type Person } from '../model'
 import { RECIPE_GROUPS, RECIPES } from '../recipes'
 import { FlowBuilder } from './FlowBuilder'
 import './automations.css'
 
 type RunRow = { id: number; automationId: number; status: 'queued' | 'running' | 'waiting' | 'done' | 'failed' | 'stopped'; step: number; error: string; title: string; startedAt: string; finishedAt: string | null }
-type Saved = AutomationInput & { id: number; nextRunAt: string | null; failures: number }
-type Data = { automations: Saved[]; recipes: Record<string, boolean>; runs: RunRow[]; people: Person[]; webhooks: Person[]; me: number; timeZone: string }
+type Saved = AutomationInput & { id: number; nextRunAt: string | null; failures: number; stats: RunStats }
+type Data = { items: ListItem[]; automations: Saved[]; recipes: Record<string, boolean>; runs: RunRow[]; people: Person[]; webhooks: Person[]; me: number; timeZone: string }
 
 const STATUS: Record<RunRow['status'], string> = { queued: 'Starting', running: 'Working', waiting: 'Waiting for approval', done: 'Done', failed: 'Failed', stopped: 'Stopped' }
 const ACTIVE: RunRow['status'][] = ['queued', 'running']
 
+const numbers = (stats: RunStats, when: (iso: string) => string): string =>
+  `Last run: ${stats.lastRun ? when(stats.lastRun) : 'never'}. ${stats.runsThisWeek} this week, ${stats.failures} failed.`
+
 /** Settings > Automations: every automation as one sentence, ready-made starting points, the flow builder and the latest runs. */
 export function AutomationsPanel() {
+  const adminHref = useAdminHref()
   const [data, setData] = useState<Data | null>(null)
   const [draft, setDraft] = useState<AutomationInput | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
@@ -95,7 +101,7 @@ export function AutomationsPanel() {
         <button type="button" className="btn btn--primary" onClick={() => setDraft({ name: '', enabled: false, trigger: { kind: 'schedule', every: 'week', weekday: 1, day: 1, time: '09:00' }, steps: [blankStep('create_task')] })}>New automation</button>
       </div>
 
-      {data.automations.length > 0 && (
+      {data.automations.length + data.items.length > 0 && (
         <ul className="au-list">
           {data.automations.map((a) => (
             <li key={a.id} className={a.enabled ? 'au-item' : 'au-item au-item--off'}>
@@ -105,12 +111,28 @@ export function AutomationsPanel() {
                 <span className="text-muted">
                   {!a.enabled ? (a.failures > 0 ? 'Off, because it kept failing. See the latest runs below.' : 'Off') : a.nextRunAt ? `Next: ${when(a.nextRunAt)}` : a.trigger.kind === 'manual' ? 'Runs when you press Run now' : 'On'}
                 </span>
+                <span className="text-muted">{numbers(a.stats, when)}</span>
               </div>
               <div className="au-item__buttons">
                 {a.trigger.kind !== 'event' && <button type="button" className="btn" disabled={busy} onClick={() => post({ action: 'run', id: a.id }, `"${a.name}" is starting. An article takes a few minutes.`)}>Run now</button>}
                 <button type="button" className="btn" onClick={() => setDraft(a)}>Edit</button>
                 <button type="button" className="btn" disabled={busy} onClick={() => post({ action: 'toggle', id: a.id }, a.enabled ? 'Switched off.' : 'Switched on.')}>{a.enabled ? 'Turn off' : 'Turn on'}</button>
                 <button type="button" className="btn" disabled={busy} onClick={async () => { if (await confirmInPage(`Delete "${a.name}" and its history?`)) void post({ action: 'delete', id: a.id }, 'Deleted.') }}>Delete</button>
+              </div>
+            </li>
+          ))}
+          {data.items.map((item) => (
+            <li key={item.key} className={item.enabled ? 'au-item' : 'au-item au-item--off'}>
+              <div className="au-item__text">
+                <strong>{item.name}</strong>
+                <span>{item.sentence}</span>
+                <span className="text-muted">
+                  {item.kind}. {item.enabled ? 'On' : 'Off'}. {item.stats ? numbers(item.stats, when) : ''}
+                </span>
+              </div>
+              <div className="au-item__buttons">
+                <a className="btn" href={adminHref(item.editPath)}>Edit</a>
+                {item.canToggle && <button type="button" className="btn" disabled={busy} onClick={() => post({ action: 'toggle-item', key: item.key, enabled: !item.enabled }, item.enabled ? 'Switched off.' : 'Switched on.')}>{item.enabled ? 'Turn off' : 'Turn on'}</button>}
               </div>
             </li>
           ))}

@@ -4,6 +4,7 @@ import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { reviewerUsers } from '@/features/approval/notify'
 import { isApprovalCollection, loadApprovalSettings, type ApprovalCollection } from '@/features/approval/settings'
 import { WORKFLOWS_SLUG } from '@/features/approval/workflows'
+import { flowStats, listItems, setItemEnabled, type ListDeps } from '@/features/automations/list'
 import { nextRunAt, parseAutomation, isBuiltInStep } from '@/features/automations/model'
 import { RECIPES } from '@/features/automations/recipes'
 import { markRecipe, recipeAutomation, recipeStates, setShopRecipe } from '@/features/automations/recipeState'
@@ -60,8 +61,9 @@ async function turnApprovalOn(engine: Engine, user: unknown): Promise<void> {
 
 /**
  * Settings > Automations. Admin only.
- * GET: the automations, the latest runs, who can be picked, and whether content approval is on.
+ * GET: the automations, every other kind of automatic thing, the latest runs, who can be picked, and whether content approval is on.
  * POST: { action: 'save', automation } | { action: 'toggle' | 'delete' | 'run', id } | { action: 'stop', id: <run id> }
+ *   | { action: 'toggle-item', key, enabled } (any other kind in the list, see features/automations/list.ts)
  *   | { action: 'quick-approval', collection, approverId } (turns approval on with a one-step flow for one content type).
  */
 export async function GET(): Promise<Response> {
@@ -71,16 +73,20 @@ export async function GET(): Promise<Response> {
   // The built-in weekly goal automations show here even before anyone has opened Home.
   if (await rewardsOn(access.ctx.user as LockUser)) await ensureGoalAutomations(d1).catch((error: unknown) => console.error('Could not add the weekly goal automations:', error))
   await ensureNoteAutomation(d1).catch((error: unknown) => console.error('Could not add the weekly note automation:', error))
-  const [automations, runs, people, approval, details, flows] = await Promise.all([
+  const deps = { d1, engine: access.engine, user: access.ctx.user, now: new Date() } as unknown as ListDeps
+  const [automations, runs, people, approval, details, flows, items, stats] = await Promise.all([
     store.listAutomations(d1),
     store.recentRuns(d1),
     listPeople(d1 as never),
     loadApprovalSettings(access.engine),
     loadSiteDetails(),
     access.engine.find({ collection: WORKFLOWS_SLUG, where: { active: { equals: true } }, limit: 20, depth: 0, overrideAccess: true }).catch((): { docs: Array<Record<string, unknown>> } => ({ docs: [] })),
+    listItems(deps),
+    flowStats(deps),
   ])
   return json({
-    automations,
+    automations: automations.map((a) => ({ ...a, stats: stats.get(String(a.id)) ?? { lastRun: null, runsThisWeek: 0, failures: 0 } })),
+    items,
     recipes: await recipeStates(access.engine, d1, automations),
     runs: runs.map((r) => ({ id: r.id, automationId: r.automationId, status: r.status, step: r.step, error: r.error, title: r.context.vars.title ?? '', startedAt: r.startedAt, finishedAt: r.finishedAt })),
     people: people.map((p) => ({ id: p.id, name: p.name || p.email })),
@@ -161,6 +167,15 @@ export async function POST(request: Request): Promise<Response> {
     if (automation.enabled && !stored?.enabled && automation.steps.some((s) => !isBuiltInStep(s))) award(ctx.user, { action: 'automation.on', itemId: `automations:${id}` })
     await log(automation.id ? 'update' : 'create', `Automation ${id}: ${automation.name}`)
     return json({ ok: true, id })
+  }
+
+  if (body?.action === 'toggle-item') {
+    const key = String(body.key ?? '')
+    const enabled = body.enabled === true
+    const deps = { d1, engine, user: ctx.user, now } as unknown as ListDeps
+    if (!(await setItemEnabled(deps, key, enabled))) return json({ error: 'That cannot be switched here.' }, 400)
+    await log('update', `${key} switched ${enabled ? 'on' : 'off'}`)
+    return json({ ok: true })
   }
 
   if (body?.action === 'save') return save(body.automation)
