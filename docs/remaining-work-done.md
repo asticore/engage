@@ -4493,7 +4493,7 @@ Done when: an admin can hide and reorder their own left menu and it persists acr
 **Where to find it:** My preferences > Sidebar; live check in Task 47
 
 <a id="adm-051"></a>
-#### ADM-051 · Task 61 settings redesign: six tabbed pages (built 14 and 15 Dec 2026; leftovers open)
+#### ADM-051 · Task 61 settings redesign: six tabbed pages (built 14 and 15 Dec 2026; leftovers closed in ADM-057)
 
 _Date: 15 Dec 2026 · Original group: Task 61_
 
@@ -4507,7 +4507,6 @@ Matt (13 Dec): make settings easy to understand, well structured, modern but the
 - 16 Dec 2026 follow-up: Theming is a tab on Design (embedded theme editor) with a Template libraries tab; Interface languages is embedded in Site > Languages; Tracking and Google connections embedded in Marketing > Tracking, Email testing and Suppression list in Marketing > Delivery; Categories embedded in Content; Display currencies, Price tiers, Wholesale, Product feeds, Pricing preview and Bulk members, Past due members embedded in their tabs. Sidebar Settings group is now All settings plus the six pages (Theming, Roles, Interface languages entries removed; their direct URLs still work). Hub "Other settings screens" cut to Translations and Email design.
 - Embeds load one tab at a time: the page renders the first tab's screens, opening another tab asks the server for it with `?tabs=a,b` (router.replace keeps the hash), each embed sits in an error boundary (`SettingsEmbedBoundary`).
 - 17 Dec 2026: every settings link screen that takes no search params is embedded in its tab (cache tools, front-end files, custom elements, API and security screens, database, site health and the rest). Still links: Translations, Options pages, Suppression list, Interface languages, Activity log, Security audit, More sign-in providers (they use search or paging in the URL, which would send the page back to its first tab), Google connection (duplicate of Tracking connections), Site updates, collection lists (Redirects, Tracking events, Email log, Users, Audit log, Error log) and the two globals (Shop switches, Ads settings).
-- Open: more chips (large editor, kept as a link).
 
 **Where to find it:** Settings in the sidebar; live checks in `live-checks.md`
 
@@ -4583,7 +4582,10 @@ Matt (23 Dec): build out an Automations section in the settings, like Microsoft 
 
 Home > Tasks filters by Open, To do, Started by me and Completed. Each task has a details popup. A change of person waits until an admin or the starter approves it; a content approval is handed over through the review, which asks the new person. Content waiting for approval shows in Tasks instead of a separate table. PageSpeed check skipped: admin only.
 
-## BLD-102 · Live check page fixes (24 Dec 2026)
+<a id="bld-102"></a>
+#### BLD-102 · Live check page fixes (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 2b_
 
 Task 2b, the fixes the 8 Dec live checks asked for. Matt chose toggle switches for on/off settings (24 Dec).
 - Settings pages show single on/off settings as toggle switches (`eg-switch` in `custom.css`, `CheckboxField.tsx`, `ArrayField.tsx`). Edit forms and lists where several items are ticked keep checkboxes.
@@ -4597,12 +4599,28 @@ Task 2b, the fixes the 8 Dec live checks asked for. Matt chose toggle switches f
 
 Security: the diff was read by hand; the only server input added is the template name (admins only, control characters removed, 120 characters). No packages changed. Live re-checks and PageSpeed for a product page are at the top of `live-checks.md`.
 
+<a id="adm-057"></a>
+#### ADM-057 · Task 61 leftovers: embedded lists, one Google connect card and a separate customer portal look (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 61_
+
+Matt (24 Dec): finish the Task 61 leftovers, and keep the customer portal customisable separately from the website theme.
+- Search, filters, forms and paging inside a tab keep their query in one address parameter per screen (`embed-<screen>`, `src/admin/settings/embedQuery.ts` and `EmbedFrame.tsx`), so the page stays on its tab. Now embedded: Translations, Options pages, Suppression list, Interface languages, Activity log, Security audit, More sign-in providers, Google connection, and the Redirects, Tracking events, Email log, Users, Audit log and Error log lists. Shop switches are a form in the Shop tab.
+- Ctrl+K lists every embedded screen from `SETTINGS_PAGES` and opens its tab.
+- Google is connected in one place: the Tracking connections card links to the Google connection section when both are on the page.
+- Status chips added for API keys, Sign in as customer, Organizations, Password groups and Abandoned cart emails.
+- Design > Customer portal is a separate look (colours for light and dark, heading and body font, button and field corners). Blank fields follow the website theme. It applies to `/account` and lesson pages, header and footer included, and never to the rest of the site. Stored as the row `portal` in `eg_theme_domain_overrides`; saved through `/api/admin-portal-look` (admins only). Fonts and basic look moved to Design > Theme, and the three old colours hide once a theme is saved.
+- Kept as links on purpose: Google Analytics, Site updates, Email and text connections and Abandoned cart emails.
+
+**Where to find it:** Settings > Design > Customer portal; Settings > Security and access; live check in `live-checks.md`
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
 - [BLD-102](#bld-102) Live check page fixes
 - [COM-064](#com-064) Coupon limits and verified buyers fixed, failing int specs back in CI
+- [ADM-057](#adm-057) Task 61 leftovers: embedded lists, one Google connect card and a separate customer portal look
 - [STY-023](#sty-023) Email colours follow Theming, with an override per colour
 - [ADM-056](#adm-056) Task list filters, details popup and reassigning with approval
 
@@ -4623,7 +4641,7 @@ Security: the diff was read by hand; the only server input added is the template
 ### 15 Dec 2026
 
 - [SPD-022](#spd-022) Automatic updates for lean installs: on by default, waits 3 days, small updates only, emails admins
-- [ADM-051](#adm-051) Task 61 settings redesign: six tabbed pages, search, Tools menu group (leftovers open)
+- [ADM-051](#adm-051) Task 61 settings redesign: six tabbed pages, search, Tools menu group
 
 ### 14 Dec 2026
 

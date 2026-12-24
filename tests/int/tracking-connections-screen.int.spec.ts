@@ -87,6 +87,13 @@ describe('Tracking connections screen', () => {
     expect(link.getAttribute('href')).toBe('/api/google/connect?return=tracking')
   })
 
+  it('leaves the Google sign-in to the Google connection card when both are on one settings tab', () => {
+    render(h(TrackingConnectionsClient, { status, google, redirectUris, isAdmin: true, engageSecretSet: true, versions: {}, googleElsewhere: true }))
+    expect(screen.queryByText('Connect with Google', { selector: 'a' })).toBeNull()
+    expect(screen.getByText('Open the Google connection screen').getAttribute('href')).toBe('#tracking/embed-google-connection')
+    expect(screen.getByText('Connect with Facebook', { selector: 'a' })).toBeTruthy()
+  })
+
   it('shows a setup status for Google, Meta and TikTok with Done or Missing for each piece', () => {
     const { container } = render(screenFor({ isAdmin: true }))
     expect(screen.getByText('Setup status')).toBeTruthy()

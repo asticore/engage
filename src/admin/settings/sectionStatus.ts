@@ -44,6 +44,48 @@ export function globalStatus(slug: string, doc: Doc): SectionStatus | null {
   }
 }
 
+type FieldLike = { type?: string; name?: string; defaultValue?: unknown; fields?: unknown }
+
+/** A group's own `enabled` switch, looking through rows but not into nested groups. */
+function enabledSwitch(fields: unknown): FieldLike | null {
+  if (!Array.isArray(fields)) return null
+  for (const field of fields as FieldLike[]) {
+    if (field.type === 'checkbox' && field.name === 'enabled') return field
+    if (field.type === 'row' || field.type === 'collapsible') {
+      const found = enabledSwitch(field.fields)
+      if (found) return found
+    }
+  }
+  return null
+}
+
+/**
+ * The chip for one group of a global shown as its own section: any group with an `enabled` switch says On or Off,
+ * and a few groups have a clear state of their own. Null when the section is not a single group or has no such state.
+ */
+export function groupStatus(slug: string, onlyGroups: string[] | undefined, fields: readonly unknown[], doc: Doc): SectionStatus | null {
+  if (onlyGroups?.length !== 1) return null
+  const name = onlyGroups[0]
+  const values = record(record(doc)[name])
+  switch (`${slug}.${name}`) {
+    case 'site-settings.features': {
+      const count = Object.values(values).filter(isOn).length
+      return count > 0 ? { label: `${count} on`, tone: 'on' } : { label: 'Off', tone: 'off' }
+    }
+    case 'seo-settings.indexing':
+      return values.allowIndexing === false ? { label: 'Hidden from search engines', tone: 'off' } : { label: 'Open to search engines', tone: 'on' }
+    case 'integrations.google': {
+      const count = [values.ga4Enabled, values.gtmEnabled].filter(isOn).length
+      return count > 0 ? { label: `${count} on`, tone: 'on' } : { label: 'Off', tone: 'off' }
+    }
+  }
+  const group = (fields as FieldLike[]).find((field) => field.type === 'group' && field.name === name)
+  const field = enabledSwitch(group?.fields)
+  if (!field) return null
+  // A switch that was never saved acts as its default.
+  return onOff(isOn(values.enabled ?? field.defaultValue))
+}
+
 /** The chip for a link card, from the globals it relates to. `docs` holds the loaded globals by slug. */
 export function linkStatus(label: string, docs: Record<string, Doc>): SectionStatus | null {
   switch (label) {
@@ -51,6 +93,16 @@ export function linkStatus(label: string, docs: Record<string, Doc>): SectionSta
       return docs.integrations ? onOff(isOn(record(record(docs.integrations).consent).enabled)) : null
     case 'Tracking connections':
       return docs.integrations ? globalStatus('integrations', docs.integrations) : null
+    case 'API keys':
+      return docs['security-settings'] ? onOff(isOn(docs['security-settings'].apiKeysEnabled)) : null
+    case 'Sign in as customer':
+      return docs['security-settings'] ? onOff(isOn(docs['security-settings'].impersonationEnabled)) : null
+    case 'Organizations':
+      return docs['security-settings'] ? onOff(isOn(docs['security-settings'].organizationsEnabled)) : null
+    case 'Password groups':
+      return docs['security-settings'] ? onOff(isOn(docs['security-settings'].passwordGroupsEnabled)) : null
+    case 'Abandoned cart emails':
+      return docs['shop-settings'] ? onOff(isOn(record(docs['shop-settings'].abandonedCart).enabled)) : null
     default:
       return null
   }
@@ -60,4 +112,9 @@ export function linkStatus(label: string, docs: Record<string, Doc>): SectionSta
 export const LINK_STATUS_GLOBALS: Record<string, string> = {
   'Cookie consent': 'integrations',
   'Tracking connections': 'integrations',
+  'API keys': 'security-settings',
+  'Sign in as customer': 'security-settings',
+  'Organizations': 'security-settings',
+  'Password groups': 'security-settings',
+  'Abandoned cart emails': 'shop-settings',
 }

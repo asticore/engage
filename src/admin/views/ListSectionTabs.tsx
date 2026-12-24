@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { useScreenNav } from '@/admin/settings/EmbedFrame'
 import React, { useEffect, useRef, type KeyboardEvent } from 'react'
 import { SECTION_PANEL_ID, sectionTabId } from '@/admin/list/viewTabs'
 import './list-section-tabs.css'
@@ -32,8 +32,8 @@ export function sectionTabHref(pathname: string, tab: Pick<ListSectionTabInfo, '
  * explained, so nobody wonders where it went.
  */
 export function ListSectionTabs({ tabs, activeKey, label }: { tabs: ListSectionTabInfo[]; activeKey: string; label: string }) {
-  const router = useRouter()
-  const pathname = usePathname()
+  const router = useScreenNav()
+  const { pathname } = router
   const listRef = useRef<HTMLDivElement>(null)
 
   // Open the tab named in the hash when the URL has no ?tab= of its own.

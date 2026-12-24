@@ -6,6 +6,7 @@ const { push, replace, pathname } = vi.hoisted(() => ({ push: vi.fn(), replace: 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push, replace }),
   usePathname: () => pathname.value,
+  useSearchParams: () => new URLSearchParams(),
 }))
 
 import { ListSectionTabs, sectionTabHref } from '@/admin/views/ListSectionTabs'

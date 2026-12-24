@@ -236,13 +236,3 @@ Pattern sources: Asana's celebration creatures (a unicorn, narwhal, yeti, phoeni
 **Order suggested:** 63ac, 63al, 63ad and 63ae (bold colour and Home) first; then 63ap, 63ar and 63as (points and mascot memes), since every later item lands on them; then 63k and 63m (Automate area and recipes, the switching reason); then 63t and 63u (site path and score); then 63a to 63f (consolidation, after Matt agrees the sidebar behaviour in 44c); then the rest.
 - [ ] Matt: mark each item Go, Change or Skip. Nothing is built until he does.
 - [ ] Build the approved items, High first. Each one ends with the security and PageSpeed steps and a live check line.
-
-### Task 61 leftovers: settings redesign
-Built 14 and 15 Dec 2026 (PRs 952, 958 and the follow-up PR); details in `remaining-work-done.md` (ADM-051). Live checks are in `live-checks.md`.
-- [ ] More status chips: plain on/off switches have one (backups, payments, tracking, email brand, cookie consent, languages, page caching); add others as sections get a clear state.
-- [ ] Live check: Settings, System, Health, Site updates shows a Force update button that rebuilds the site on the current version (commits a `forcedAt` stamp to the install repository).
-- [ ] Embed more full tools inside tabs (theme editor, email designer, roles already done; others still open as their own pages).
-- [ ] Live check fixes found in the Task 61 live checks go here.
-
-- [ ] Settings embed follow-ups (16 Dec 2026 review): put Settings screens (Theming, Roles, Interface languages) back into the Ctrl+K palette from SETTINGS_PAGES, make Interface languages and Suppression list search work when embedded (they are links for now), drop the duplicate Google connect UI, decide Design > Portal look vs Theme overlap (customFonts).
-- [ ] Embed the last settings link screens (17 Dec 2026): make the search and paging screens (Translations, Options pages, Suppression list, Interface languages, Activity log, Security audit, More sign-in providers) keep their query inside a tab, then embed them; embed collection lists (Redirects, Tracking events, Email log, Users, Audit log, Error log) and the Shop switches and Ads settings globals.

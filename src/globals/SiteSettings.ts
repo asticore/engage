@@ -84,7 +84,7 @@ export const SiteSettings: GlobalConfig = {
       type: 'group',
       name: 'theme',
       label: 'Customise portal',
-      admin: { description: 'Used only until a theme is saved under Theming. After that, Theming (Colours, Typography, Buttons) is the single source for the portal and the public site; change colours there.' },
+      admin: { description: 'Fonts you can use across the site, and the basic look. Once a theme is saved under Theming, colours come from there and the three old colours are not shown. The customer portal has its own look under Design, Customer portal.' },
       fields: [
         {
           type: 'row',

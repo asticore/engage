@@ -71,7 +71,7 @@ describe('Settings Pages Configuration', () => {
 
     it('Content and commerce page tabs and sections', () => {
       expect(keys('content-commerce')).toEqual(['content', 'shop', 'pricing', 'translations', 'members'])
-      for (const slug of ['blog-settings', 'faq-settings', 'form-settings', 'media-settings', 'shop-settings', 'payment-settings', 'shipping-settings', 'member-settings']) {
+      for (const slug of ['blog-settings', 'faq-settings', 'form-settings', 'media-settings', 'shop-settings', 'payment-settings', 'shipping-settings', 'shop-extra-settings', 'member-settings']) {
         expect(sectionsOf('content-commerce')).toContainEqual({ kind: 'global', slug })
       }
     })
@@ -125,6 +125,7 @@ describe('Settings Pages Configuration', () => {
       'blog-settings',
       'faq-settings',
       'shop-settings',
+      'shop-extra-settings',
       'member-settings',
       'email-settings',
       'media-settings',
@@ -201,11 +202,11 @@ describe('Settings Pages Configuration', () => {
 })
 
 describe('Embedded settings screens', () => {
-  it('every embed:true link resolves to a registered admin screen', () => {
+  it('every embed:true view link resolves to a registered admin screen', () => {
     const paths = new Set(CUSTOM_ADMIN_VIEWS.map((v) => v.path))
     for (const page of SETTINGS_PAGES) {
       for (const s of pageSections(page)) {
-        if (s.kind === 'link' && s.embed) expect(paths.has(s.href), `${page.key}: ${s.href}`).toBe(true)
+        if (s.kind === 'link' && s.embed && s.type === 'view') expect(paths.has(s.href), `${page.key}: ${s.href}`).toBe(true)
       }
     }
   })
