@@ -4660,6 +4660,11 @@ Task 63ac. `src/app/(engage)/palette.css` holds Sky, Leaf, Sun, Flame, Berry, Co
 
 Task 63ad. `--ac-gold` is now `--ac-accent` everywhere (PR 1052). `src/app/(engage)/tokens.css` names what each colour is for: primary (the brand accent), reward (Sun), success (Leaf) and one set per area (Create Sky, Shop Leaf, People Coral, Grow Sun, Automate Berry), each with a fill, text on the fill, a darker shade, a tint and a text colour. All point at `palette.css`. Chart series are `--ac-chart-1` to `--ac-chart-4` (Sky, Flame, Berry, Leaf); Coral is left out because it cannot be told from Leaf with red-green colour blindness and means an error. Tab underlines and single-series charts take the colour of the area the page is in. In Forced Colors only the selected tab shows an underline, and chart bars stay visible. `tests/int/admin-role-tokens.int.spec.ts` checks every pair in both themes. PageSpeed check skipped: admin only.
 
+<a id="adm-066"></a>
+#### ADM-066 · Values written on admin charts (24 Dec 2026)
+
+Task 63aj. Series already take the area colours (ADM-061). Bar charts now write the value on the bar: every non-zero bar up to 8 bars, otherwise only the highest and the latest. The line chart writes its latest value. Labels use the text colour, and CanvasText in Forced Colors. PageSpeed check skipped: admin only.
+
 <a id="bld-103"></a>
 #### BLD-103 · Task 62 leftovers: translated builder and menus, removed people locked out, clearer sidebar (built 24 Dec 2026)
 
@@ -4837,6 +4842,7 @@ Settings, product and Edit/Results tabs cross-fade with a same-document view tra
 - [BLD-102](#bld-102) Live check page fixes
 - [ADM-070](#adm-070) Templates hub boxes off Tailwind (63ai)
 - [ADM-065](#adm-065) Home in colour (63ae)
+- [ADM-066](#adm-066) Values written on admin charts (63aj)
 - [ADM-062](#adm-062) Bold admin colour system (63ac)
 - [ADM-058](#adm-058) AI skills
 - [COM-064](#com-064) Coupon limits and verified buyers fixed, failing int specs back in CI

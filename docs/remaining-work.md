@@ -196,7 +196,6 @@ Rules taken from the sources: keep the daily goal small and simple (Duolingo fou
 
 **D. Colours and visual design** (Matt, 21 Dec 2026: today's colours are plain and boring; go bold and playful, Duolingo-level colour, not grey boxes with one accent)
 - [ ] 63ae leftovers (High; Home itself is built, ADM-065): fill the empty places in `src/views/dashboard/homeSlots.tsx` when their items land: site score ring (63u), time saved (63n), weekly goals (63v).
-- [ ] 63aj (Low) Charts: use the area colours for series, label values directly, and keep the light and dark checks from the dataviz rules.
 
 **E. Platform hygiene found along the way (Modern Web Guidance)**
 - [ ] 63am (Medium) Toasts for every save, publish and automation result through one `popover="manual"` stack (Toasts guide), not inline status lines that push content (the two-factor notice in `RootPage.tsx` is an inline bordered box above the page).
