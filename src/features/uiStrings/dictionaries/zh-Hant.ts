@@ -6012,6 +6012,23 @@ const zhHant: UiDictionary = {
   "rewards.holidayAdd": "新增假期",
   "rewards.holidayRemove": "刪除假期：{from} 至 {to}",
   "rewards.holidayError": "請選擇從今天起的第一天，以及不超過 60 天後的最後一天。",
+  "goals.title": "本週目標",
+  "goals.help": "為你的網站完成三個小成就。每週一更新目標。",
+  "goals.allDone": "全部完成。週一會有新目標。",
+  "goals.ring": "已完成目標",
+  "goals.done": "已完成",
+  "goals.progress": "{done} / {target}",
+  "goals.alt": "為圖片加上替代文字",
+  "goals.seo": "補上缺少的搜尋標題和描述",
+  "goals.links": "修復失效連結",
+  "goals.freshness": "更新較舊的頁面",
+  "goals.automations": "開啟一個自動化",
+  "goals.security": "修復一項安全檢查",
+  "goals.health": "修復一項網站健康檢查",
+  "goals.speed": "加快一個慢速頁面",
+  "goals.post": "發布文章",
+  "goals.update": "改善一個頁面或文章",
+  "goals.page": "發布頁面",
 }
 
 export default zhHant

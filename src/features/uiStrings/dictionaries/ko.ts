@@ -6122,6 +6122,23 @@ const ko: UiDictionary = {
   "rewards.holidayAdd": "휴가 추가",
   "rewards.holidayRemove": "휴가 삭제: {from}부터 {to}까지",
   "rewards.holidayError": "시작일은 오늘 이후로, 종료일은 시작일로부터 최대 60일 이내로 선택하세요.",
+  "goals.title": "이번 주 목표",
+  "goals.help": "사이트를 위한 작은 성과 세 가지. 매주 월요일에 새 목표가 나옵니다.",
+  "goals.allDone": "모두 완료했습니다. 월요일에 새 목표가 나옵니다.",
+  "goals.ring": "완료한 목표",
+  "goals.done": "완료",
+  "goals.progress": "{done} / {target}",
+  "goals.alt": "이미지에 대체 텍스트 추가하기",
+  "goals.seo": "누락된 검색 제목과 설명 채우기",
+  "goals.links": "깨진 링크 수정하기",
+  "goals.freshness": "오래된 페이지 새로고침하기",
+  "goals.automations": "자동화 켜기",
+  "goals.security": "보안 검사 항목 해결하기",
+  "goals.health": "사이트 상태 검사 항목 해결하기",
+  "goals.speed": "느린 페이지 속도 높이기",
+  "goals.post": "글 게시하기",
+  "goals.update": "페이지 또는 글 개선하기",
+  "goals.page": "페이지 게시하기",
 }
 
 export default ko

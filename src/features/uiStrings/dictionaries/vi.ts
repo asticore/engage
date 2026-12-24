@@ -6012,6 +6012,23 @@ const vi: UiDictionary = {
   "rewards.holidayAdd": "Thêm kỳ nghỉ",
   "rewards.holidayRemove": "Xóa kỳ nghỉ: từ {from} đến {to}",
   "rewards.holidayError": "Chọn ngày đầu từ hôm nay trở đi và ngày cuối tối đa 60 ngày sau đó.",
+  "goals.title": "Mục tiêu tuần này",
+  "goals.help": "Ba chiến thắng nhỏ cho trang web của bạn. Mục tiêu mới mỗi thứ Hai.",
+  "goals.allDone": "Đã hoàn thành hết. Mục tiêu mới vào thứ Hai.",
+  "goals.ring": "Mục tiêu đã xong",
+  "goals.done": "Xong",
+  "goals.progress": "{done} / {target}",
+  "goals.alt": "Thêm văn bản thay thế cho hình ảnh của bạn",
+  "goals.seo": "Điền các tiêu đề và mô tả tìm kiếm còn thiếu",
+  "goals.links": "Sửa các liên kết bị hỏng",
+  "goals.freshness": "Làm mới các trang cũ",
+  "goals.automations": "Bật một tự động hóa",
+  "goals.security": "Sửa một kiểm tra bảo mật",
+  "goals.health": "Sửa một kiểm tra sức khỏe trang web",
+  "goals.speed": "Làm nhanh một trang chậm",
+  "goals.post": "Đăng một bài viết",
+  "goals.update": "Cải thiện một trang hoặc bài viết",
+  "goals.page": "Đăng một trang",
 }
 
 export default vi

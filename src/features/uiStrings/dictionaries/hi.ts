@@ -6122,6 +6122,23 @@ const hi: UiDictionary = {
   "rewards.holidayAdd": "छुट्टी जोड़ें",
   "rewards.holidayRemove": "छुट्टी हटाएँ: {from} से {to}",
   "rewards.holidayError": "आज से या उसके बाद का पहला दिन चुनें, और अधिकतम 60 दिन बाद तक का आख़िरी दिन चुनें।",
+  "goals.title": "इस हफ़्ते के लक्ष्य",
+  "goals.help": "आपकी साइट के लिए तीन छोटी जीतें। हर सोमवार नए लक्ष्य।",
+  "goals.allDone": "सब पूरा हुआ। सोमवार को नए लक्ष्य।",
+  "goals.ring": "पूरे हुए लक्ष्य",
+  "goals.done": "पूरा हुआ",
+  "goals.progress": "{target} में से {done}",
+  "goals.alt": "अपनी तस्वीरों में वैकल्पिक टेक्स्ट जोड़ें",
+  "goals.seo": "खोज के गायब शीर्षक और विवरण भरें",
+  "goals.links": "टूटे लिंक ठीक करें",
+  "goals.freshness": "पुराने पेज ताज़ा करें",
+  "goals.automations": "एक ऑटोमेशन चालू करें",
+  "goals.security": "एक सुरक्षा जाँच ठीक करें",
+  "goals.health": "साइट स्वास्थ्य जाँच ठीक करें",
+  "goals.speed": "एक धीमा पेज तेज़ करें",
+  "goals.post": "एक पोस्ट प्रकाशित करें",
+  "goals.update": "एक पेज या पोस्ट बेहतर करें",
+  "goals.page": "एक पेज प्रकाशित करें",
 }
 
 export default hi

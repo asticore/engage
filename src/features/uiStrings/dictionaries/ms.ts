@@ -6012,6 +6012,23 @@ const ms: UiDictionary = {
   "rewards.holidayAdd": "Tambah cuti",
   "rewards.holidayRemove": "Alih keluar cuti: {from} hingga {to}",
   "rewards.holidayError": "Pilih hari pertama dari hari ini dan hari terakhir paling lewat 60 hari selepas itu.",
+  "goals.title": "Matlamat minggu ini",
+  "goals.help": "Tiga kemenangan kecil untuk tapak anda. Matlamat baharu setiap Isnin.",
+  "goals.allDone": "Semua selesai. Matlamat baharu pada Isnin.",
+  "goals.ring": "Matlamat selesai",
+  "goals.done": "Selesai",
+  "goals.progress": "{done} daripada {target}",
+  "goals.alt": "Tambah teks alt pada imej anda",
+  "goals.seo": "Isi tajuk dan perihalan carian yang hilang",
+  "goals.links": "Betulkan pautan rosak",
+  "goals.freshness": "Segarkan halaman lama",
+  "goals.automations": "Hidupkan automasi",
+  "goals.security": "Betulkan semakan keselamatan",
+  "goals.health": "Betulkan semakan kesihatan tapak",
+  "goals.speed": "Pantaskan halaman yang perlahan",
+  "goals.post": "Terbitkan siaran",
+  "goals.update": "Perbaiki halaman atau siaran",
+  "goals.page": "Terbitkan halaman",
 }
 
 export default ms

@@ -6122,6 +6122,23 @@ const fr: UiDictionary = {
   "rewards.holidayAdd": "Ajouter des vacances",
   "rewards.holidayRemove": "Supprimer les vacances : du {from} au {to}",
   "rewards.holidayError": "Choisissez un premier jour à partir d'aujourd'hui et un dernier jour au plus tard 60 jours plus tard.",
+  "goals.title": "Objectifs de la semaine",
+  "goals.help": "Trois petites victoires pour votre site. De nouveaux objectifs chaque lundi.",
+  "goals.allDone": "Tout est fait. Nouveaux objectifs lundi.",
+  "goals.ring": "Objectifs atteints",
+  "goals.done": "Fait",
+  "goals.progress": "{done} sur {target}",
+  "goals.alt": "Ajouter un texte alternatif à vos images",
+  "goals.seo": "Compléter les titres et descriptions de recherche manquants",
+  "goals.links": "Corriger les liens cassés",
+  "goals.freshness": "Mettre à jour les anciennes pages",
+  "goals.automations": "Activer une automatisation",
+  "goals.security": "Corriger un contrôle de sécurité",
+  "goals.health": "Corriger un contrôle de santé du site",
+  "goals.speed": "Accélérer une page lente",
+  "goals.post": "Publier un article",
+  "goals.update": "Améliorer une page ou un article",
+  "goals.page": "Publier une page",
 }
 
 export default fr

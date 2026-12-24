@@ -6012,6 +6012,23 @@ const sv: UiDictionary = {
   "rewards.holidayAdd": "Lägg till semester",
   "rewards.holidayRemove": "Ta bort semester: {from} till {to}",
   "rewards.holidayError": "Välj en första dag från och med idag och en sista dag som högst är 60 dagar senare.",
+  "goals.title": "Veckans mål",
+  "goals.help": "Tre små vinster för din webbplats. Nya mål varje måndag.",
+  "goals.allDone": "Allt är klart. Nya mål på måndag.",
+  "goals.ring": "Mål klara",
+  "goals.done": "Klart",
+  "goals.progress": "{done} av {target}",
+  "goals.alt": "Lägg till alt-text på dina bilder",
+  "goals.seo": "Fyll i saknade sökrubriker och beskrivningar",
+  "goals.links": "Åtgärda trasiga länkar",
+  "goals.freshness": "Uppdatera äldre sidor",
+  "goals.automations": "Slå på en automation",
+  "goals.security": "Åtgärda en säkerhetskontroll",
+  "goals.health": "Åtgärda en hälsokontroll för webbplatsen",
+  "goals.speed": "Gör en långsam sida snabbare",
+  "goals.post": "Publicera ett inlägg",
+  "goals.update": "Förbättra en sida eller ett inlägg",
+  "goals.page": "Publicera en sida",
 }
 
 export default sv

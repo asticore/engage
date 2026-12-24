@@ -6012,6 +6012,23 @@ const ca: UiDictionary = {
   "rewards.holidayAdd": "Afegeix vacances",
   "rewards.holidayRemove": "Elimina vacances: del {from} al {to}",
   "rewards.holidayError": "Tria un primer dia a partir d'avui i un últim dia com a màxim 60 dies després.",
+  "goals.title": "Objectius d'aquesta setmana",
+  "goals.help": "Tres petites victòries per al teu lloc. Objectius nous cada dilluns.",
+  "goals.allDone": "Tot fet. Objectius nous dilluns.",
+  "goals.ring": "Objectius fets",
+  "goals.done": "Fet",
+  "goals.progress": "{done} de {target}",
+  "goals.alt": "Afegeix text alternatiu a les teves imatges",
+  "goals.seo": "Omple els títols i descripcions de cerca que falten",
+  "goals.links": "Arregla els enllaços trencats",
+  "goals.freshness": "Actualitza les pàgines més antigues",
+  "goals.automations": "Activa una automatització",
+  "goals.security": "Arregla una comprovació de seguretat",
+  "goals.health": "Arregla una comprovació de salut del lloc",
+  "goals.speed": "Fes més ràpida una pàgina lenta",
+  "goals.post": "Publica una entrada",
+  "goals.update": "Millora una pàgina o entrada",
+  "goals.page": "Publica una pàgina",
 }
 
 export default ca

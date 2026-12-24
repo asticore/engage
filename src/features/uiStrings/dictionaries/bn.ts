@@ -6012,6 +6012,23 @@ const bn: UiDictionary = {
   "rewards.holidayAdd": "ছুটি যোগ করুন",
   "rewards.holidayRemove": "ছুটি সরান: {from} থেকে {to}",
   "rewards.holidayError": "আজ বা তারপর থেকে একটি প্রথম দিন এবং সর্বোচ্চ 60 দিন পরের একটি শেষ দিন বেছে নিন।",
+  "goals.title": "এই সপ্তাহের লক্ষ্য",
+  "goals.help": "আপনার সাইটের জন্য তিনটি ছোট সাফল্য। প্রতি সোমবার নতুন লক্ষ্য।",
+  "goals.allDone": "সব শেষ। সোমবার নতুন লক্ষ্য আসবে।",
+  "goals.ring": "লক্ষ্য সম্পন্ন",
+  "goals.done": "সম্পন্ন",
+  "goals.progress": "{target} এর মধ্যে {done}",
+  "goals.alt": "আপনার ছবিতে বিকল্প টেক্সট যোগ করুন",
+  "goals.seo": "অনুপস্থিত সার্চ শিরোনাম ও বিবরণ পূরণ করুন",
+  "goals.links": "ভাঙা লিংক ঠিক করুন",
+  "goals.freshness": "পুরনো পেজ নতুন করুন",
+  "goals.automations": "একটি অটোমেশন চালু করুন",
+  "goals.security": "একটি নিরাপত্তা পরীক্ষা ঠিক করুন",
+  "goals.health": "একটি সাইট স্বাস্থ্য পরীক্ষা ঠিক করুন",
+  "goals.speed": "একটি ধীর পেজ দ্রুত করুন",
+  "goals.post": "একটি পোস্ট প্রকাশ করুন",
+  "goals.update": "একটি পেজ বা পোস্ট উন্নত করুন",
+  "goals.page": "একটি পেজ প্রকাশ করুন",
 }
 
 export default bn

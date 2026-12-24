@@ -4727,10 +4727,26 @@ No copyrighted memes in points, streaks or celebrations. The rule is in `docs/ag
 
 **Where to find it:** No UI (backend only)
 
+<a id="adm-068"></a>
+#### ADM-068 · Weekly goals (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63v)_
+
+Three small goals each Monday (site time zone), picked from the largest gaps in the site score. Finishing all three fills a ring on Home.
+- Publishing a post, improving a page or post, and publishing a page fill a week with fewer than three score gaps the person can close. People only get goals their role can do, and no post goal while the blog is off.
+- Progress is the larger of the person's own actions and how much the gap has shrunk. It never goes down, and a missed week costs nothing. A goal left open goes behind the others next week.
+- Each goal is a built-in automation, switched on to begin with (Matt, 24 Dec 2026). Turning one off or deleting it stops that goal being offered; a deleted one is not added again. These runs earn no points.
+- Each picked goal is also a task on the person's homepage task list, ticked off when the goal is finished. Last week's goal tasks are put away, with no due date and nothing marked overdue.
+- Code: `src/features/rewards/{goals,goalStore,goalAutomations}.ts`, `src/views/dashboard/WeeklyGoals.tsx`. Saved picks are in `eg_engage_meta` key `rewards_goals:<id>`, deleted by a privacy erasure.
+- Security: no new endpoint or dependency; every value is a bound parameter; the game layer gate is asked before anything is read or written. PageSpeed skipped: admin only.
+
+**Where to find it:** Home, "This week's goals"; Settings > Automations; the homepage task list
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-068](#adm-068) Weekly goals (63v)
 - [ADM-066](#adm-066) Points for real actions (63ap)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)
 - [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)

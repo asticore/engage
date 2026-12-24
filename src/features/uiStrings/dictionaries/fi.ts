@@ -6012,6 +6012,23 @@ const fi: UiDictionary = {
   "rewards.holidayAdd": "Lisää loma",
   "rewards.holidayRemove": "Poista loma: {from} ja {to} välillä",
   "rewards.holidayError": "Valitse ensimmäinen päivä tästä päivästä alkaen ja viimeinen päivä enintään 60 päivää myöhemmin.",
+  "goals.title": "Tämän viikon tavoitteet",
+  "goals.help": "Kolme pientä voittoa sivustollesi. Uudet tavoitteet joka maanantai.",
+  "goals.allDone": "Kaikki tehty. Uudet tavoitteet maanantaina.",
+  "goals.ring": "Tavoitteita tehty",
+  "goals.done": "Valmis",
+  "goals.progress": "{done} / {target}",
+  "goals.alt": "Lisää kuviisi vaihtoehtoinen teksti",
+  "goals.seo": "Täytä puuttuvat hakuotsikot ja -kuvaukset",
+  "goals.links": "Korjaa rikkinäiset linkit",
+  "goals.freshness": "Virkistä vanhempia sivuja",
+  "goals.automations": "Ota automaatio käyttöön",
+  "goals.security": "Korjaa yksi turvallisuustarkistus",
+  "goals.health": "Korjaa yksi sivuston terveystarkistus",
+  "goals.speed": "Nopeuta hidasta sivua",
+  "goals.post": "Julkaise artikkeli",
+  "goals.update": "Paranna sivua tai artikkelia",
+  "goals.page": "Julkaise sivu",
 }
 
 export default fi
