@@ -4,7 +4,7 @@ import { resolveCartLine, type CatalogueProduct } from '../catalogue'
 import { findVariation, type VariationRow } from '../variations'
 import { resolveCheckoutFields, validateCheckoutValues, type CheckoutField } from '../lib/checkoutFields'
 import { normalizeCode, type CouponDoc } from '../lib/coupons'
-import { normalizeEmail } from '../lib/email'
+import { emailCandidatesWhere, normalizeEmail } from '../lib/email'
 import { toCents } from '../lib/money'
 import { currencyFromShopSettings } from '../lib/shopCurrency'
 import { cleanRecipient, giftAmountError, normaliseGiftCardSettings } from '../lib/storedValue'
@@ -312,7 +312,7 @@ export async function couponUsesBy(engine: PricingEngine, code: string, email: s
   if (!target) return 0
   const wanted = normalizeCode(code)
   const cutoff = (opts.now ?? new Date()).getTime() - COUPON_RESERVATION_MS
-  const docs = await safeFind(engine, 'orders', { where: { customerEmail: { like: `${target.split('@')[0].slice(0, 1)}%` } }, limit: USES_SCAN_LIMIT, sort: '-createdAt' })
+  const docs = await safeFind(engine, 'orders', { where: emailCandidatesWhere('customerEmail', target), limit: USES_SCAN_LIMIT, sort: '-createdAt' })
   return docs.filter((o) => {
     if (normalizeEmail(o.customerEmail) !== target || !hasCode(o, wanted)) return false
     if (PAID_STATUSES.includes(o.status as never)) return true

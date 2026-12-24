@@ -15,7 +15,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [SEC](#cat-sec) | Security, sign-in and privacy | 61 |
 | [INT](#cat-int) | Integrations, API and webhooks | 20 |
 | [EVT](#cat-evt) | Events, tickets and bookings | 11 |
-| [COM](#cat-com) | Commerce and shop | 55 |
+| [COM](#cat-com) | Commerce and shop | 56 |
 | [FRM](#cat-frm) | Forms, comments and spam | 11 |
 | [MEM](#cat-mem) | Members, companies and portal | 11 |
 | [MED](#cat-med) | Media and files | 13 |
@@ -1904,6 +1904,17 @@ Every bulk create batch is now stored (last 30, in `eg_kv` key `bulk-create-hist
 _Date: 30 Nov 2026 · Original group: Task 30 (11g leftovers)_
 
 The Bulk create screen (Settings, Bulk create) text comes from the admin strings in all 13 languages. Template choice stays pages only: posts have no template, and a product's layout is its own block builder, so there is nothing to pick at creation. Nothing left open for 11g except the AI first draft (a live check, needs AI keys).
+
+<a id="com-064"></a>
+#### COM-064 · Coupon limits and verified buyers matched no orders; failing int specs fixed (was Task 45)
+
+_Date: 24 Dec 2026 · Original group: Task 45_
+
+- **Shop bug.** PR 992 made `like` match its text literally. Two order lookups still passed a wildcard (`j%`), so they found nothing: per-customer coupon limits were not enforced and no review was marked as a verified buyer. Both now use `emailCandidatesWhere` (`src/features/ecommerce/lib/email.ts`), which narrows by address without wildcards.
+- **Specs.** `shop-review-fixes` and `preferences-access` build their own in-memory database, so they no longer clash with other specs over the shared local one. `cloudflare-worker` uses a stub of the built worker and needs no build. `shop-review-fixes` and `cloudflare-worker` run in CI again.
+- **Checks.** PageSpeed skipped: no public page output changed. Live check line added.
+
+**Where to find it:** `/admin/content/coupons` (limit per customer) and `/admin/content/product-reviews` (verified buyer).
 
 
 <a id="cat-frm"></a>
@@ -4561,6 +4572,7 @@ Home > Tasks filters by Open, To do, Started by me and Completed. Each task has 
 
 ### 24 Dec 2026
 
+- [COM-064](#com-064) Coupon limits and verified buyers fixed, failing int specs back in CI
 - [ADM-056](#adm-056) Task list filters, details popup and reassigning with approval
 
 ### 23 Dec 2026

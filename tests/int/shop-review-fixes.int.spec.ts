@@ -5,9 +5,21 @@ vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 })
 
 vi.mock('@/features/email', () => ({ sendEmail: vi.fn(async () => ({ ok: true })) }))
 
-import { ensureMigratedLocalDb } from '../helpers/migratedDb'
+// Route the engine's D1 to this file's own in-memory database, so specs never share local wrangler state.
+const d1Holder = vi.hoisted(() => ({ d1: undefined as D1Database | undefined }))
+vi.mock('@/cms/db/d1Binding', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/cms/db/d1Binding')>()),
+  resolveD1Binding: async () => {
+    if (!d1Holder.d1) throw new Error('The test D1 is not ready yet.')
+    return d1Holder.d1
+  },
+}))
+
+import { getPlatformProxy } from 'wrangler'
 
 import { resolveD1Binding } from '@/cms/db/connect'
+import { consoleLogger } from '@/localapi/logger'
+import { runInternalMigrate } from '@/migrations/runInternalMigrate'
 import { createEngine, type Engine } from '@/localapi/engine'
 import { handleRestRequest } from '@/localapi/rest'
 import { sendEmail } from '@/features/email'
@@ -26,6 +38,7 @@ type Doc = Record<string, any> & { id: number }
 
 describe('shop review fixes (real engine and database)', () => {
   let engine: Engine
+  let proxy: Awaited<ReturnType<typeof getPlatformProxy<{ D1: D1Database }>>>
   const tag = `r${Date.now()}`
   const e = () =>
     engine as unknown as {
@@ -41,7 +54,13 @@ describe('shop review fixes (real engine and database)', () => {
   const orderIds: number[] = []
 
   beforeAll(async () => {
-    await ensureMigratedLocalDb()
+    // A genuinely empty in-memory D1 for this file; the engine reads it through d1Holder.
+    proxy = await getPlatformProxy<{ D1: D1Database }>({ persist: false })
+    const d1 = proxy.env.D1
+    d1Holder.d1 = d1
+    // Build the schema the way a fresh install does: base tables first, then every migration.
+    const outcome = await runInternalMigrate(d1, consoleLogger, { provisionAll: true })
+    expect(outcome.errorCount).toBe(0)
     engine = createEngine()
     await (await rawD1()).prepare('DELETE FROM eg_order_refunds WHERE order_id NOT IN (SELECT id FROM eg_orders)').run() // left by an interrupted run
   }, 300_000)
@@ -52,6 +71,7 @@ describe('shop review fixes (real engine and database)', () => {
     for (const id of orderIds) await d1.prepare('DELETE FROM eg_order_refunds WHERE order_id = ?1').bind(id).run().catch((): void => undefined)
     for (const id of orderIds) await e().delete({ collection: 'orders', id, overrideAccess: true }).catch((): void => undefined)
     for (const id of productIds) await e().delete({ collection: 'products', id, overrideAccess: true }).catch((): void => undefined)
+    await proxy?.dispose()
   })
 
   const makeProduct = async (data: Record<string, unknown>) => {
@@ -268,6 +288,13 @@ describe('shop review fixes (real engine and database)', () => {
       expect(await couponReservations(engine as never, code)).toBe(1)
       expect(await couponReservations(engine as never, code, { excludeCartId: 2 })).toBe(0)
     })
+
+    it('counts a non-gmail buyer under their exact address only', async () => {
+      const code = `plain${tag}`
+      await makeOrder({ status: 'completed', customerEmail: `amy${tag}+x@example.com`, couponLines: [{ code, couponId: 1 }] })
+      expect(await couponUsesBy(engine as never, code, `amy${tag}@example.com`)).toBe(1)
+      expect(await couponUsesBy(engine as never, code, `bob${tag}@example.com`)).toBe(0)
+    })
   })
 
   describe('12 reviews', () => {
@@ -277,6 +304,8 @@ describe('shop review fixes (real engine and database)', () => {
       await makeOrder({ status: 'completed', customerEmail: `p.aid${tag}@gmail.com`, items: [{ product: p.id, quantity: 1 }] })
       expect(await isVerifiedOwner(engine as never, `pend${tag}@x.co`, p.id)).toBe(false)
       expect(await isVerifiedOwner(engine as never, `paid${tag}+z@gmail.com`, p.id)).toBe(true)
+      expect(await isVerifiedOwner(engine as never, `p.a.id${tag}@googlemail.com`, p.id)).toBe(true)
+      expect(await isVerifiedOwner(engine as never, `other${tag}@gmail.com`, p.id)).toBe(false)
     })
   })
 

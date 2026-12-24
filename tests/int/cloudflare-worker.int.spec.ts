@@ -16,14 +16,6 @@ const { mockFetch } = vi.hoisted(() => ({
   mockFetch: vi.fn(),
 }))
 
-// Mock the .open-next/worker.js module which doesn't exist in tests
-vi.mock('../../.open-next/worker.js', () => ({
-  default: { fetch: mockFetch },
-  DOQueueHandler: {},
-  DOShardedTagCache: {},
-  BucketCachePurge: {},
-}))
-
 vi.stubGlobal('crypto', { subtle: webcrypto.subtle })
 
 import { computeCronKey, runScheduled } from '../../cloudflare-worker'
