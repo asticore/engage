@@ -5,13 +5,14 @@ import React, { useCallback, useEffect, useState } from 'react'
 
 import { confirmInPage } from '@/admin/ui/inPageDialog'
 
-import { automationSentence, blankStep, RECIPES, STEP_LABELS, type AutomationInput, type Person } from '../model'
+import { automationSentence, blankStep, STEP_LABELS, type AutomationInput, type Person } from '../model'
+import { RECIPE_GROUPS, RECIPES } from '../recipes'
 import { FlowBuilder } from './FlowBuilder'
 import './automations.css'
 
 type RunRow = { id: number; automationId: number; status: 'queued' | 'running' | 'waiting' | 'done' | 'failed' | 'stopped'; step: number; error: string; title: string; startedAt: string; finishedAt: string | null }
 type Saved = AutomationInput & { id: number; nextRunAt: string | null; failures: number }
-type Data = { automations: Saved[]; runs: RunRow[]; people: Person[]; webhooks: Person[]; me: number; timeZone: string }
+type Data = { automations: Saved[]; recipes: Record<string, boolean>; runs: RunRow[]; people: Person[]; webhooks: Person[]; me: number; timeZone: string }
 
 const STATUS: Record<RunRow['status'], string> = { queued: 'Starting', running: 'Working', waiting: 'Waiting for approval', done: 'Done', failed: 'Failed', stopped: 'Stopped' }
 const ACTIVE: RunRow['status'][] = ['queued', 'running']
@@ -116,17 +117,22 @@ export function AutomationsPanel() {
         </ul>
       )}
 
-      <section>
-        <h3 className="au-heading">{data.automations.length > 0 ? 'Add a ready-made one' : 'Start with a ready-made one'}</h3>
-        <div className="au-recipes">
-          {RECIPES.map((r) => (
-            <button key={r.key} type="button" className="au-recipe" onClick={() => setDraft({ ...r.build(data.me), enabled: false })}>
-              <strong>{r.title}</strong>
-              <span>{r.text}</span>
-            </button>
-          ))}
-        </div>
-      </section>
+      {RECIPE_GROUPS.map((group) => (
+        <section key={group}>
+          <h3 className="au-heading">{group}</h3>
+          <div className="au-recipes">
+            {RECIPES.filter((r) => r.group === group).map((r) => (
+              <label key={r.key} className="au-recipe">
+                <span className="au-recipe__head">
+                  <strong>{r.title}</strong>
+                  <input type="checkbox" role="switch" className="eg-switch" checked={data.recipes[r.key] === true} disabled={busy} onChange={(e) => post({ action: 'recipe', key: r.key, on: e.target.checked }, e.target.checked ? 'Switched on.' : 'Switched off.')} />
+                </span>
+                <span>{r.text}</span>
+              </label>
+            ))}
+          </div>
+        </section>
+      ))}
 
       {data.runs.length > 0 && (
         <section>

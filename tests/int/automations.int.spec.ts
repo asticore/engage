@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetApprovalSettingsCacheForTests } from '@/features/approval/settings'
 import { handleReviewPost, type ReviewEngine } from '@/features/approval/handlers'
 import { dispatchAutomationEvent, MAX_EVENT_RUNS_PER_HOUR } from '@/features/automations/events'
-import { automationSentence, blankStep, nextRunAt, parseAutomation, RECIPES, tagsFor, type AutomationInput, type AutomationStep, type AutomationTrigger } from '@/features/automations/model'
+import { automationSentence, blankStep, nextRunAt, parseAutomation, tagsFor, type AutomationInput, type AutomationStep, type AutomationTrigger } from '@/features/automations/model'
+import { RECIPES } from '@/features/automations/recipes'
 import { afterReviewChange, syncApprovalTasks } from '@/features/automations/reviewSync'
 import { PAUSE_AFTER, processRuns, startDue, type RunnerDeps } from '@/features/automations/runner'
 import * as store from '@/features/automations/store'
@@ -96,12 +97,17 @@ const viewer = (id: number, name: string, isAdmin: boolean) => ({ id, name, emai
 beforeEach(() => resetApprovalSettingsCacheForTests())
 
 describe('automation rules', () => {
-  it('accepts every ready-made recipe once its topics are filled in', () => {
+  it('has twenty recipes, and every flow recipe saves as it is', () => {
+    expect(RECIPES).toHaveLength(20)
+    expect(new Set(RECIPES.map((r) => r.key)).size).toBe(20)
     for (const recipe of RECIPES) {
-      const built = recipe.build(ADMIN)
-      const steps = built.steps.map((s) => (s.type === 'write_post' ? { ...s, topics: ['Spring'] } : s))
-      expect(parseAutomation({ ...built, steps }), recipe.key).toMatchObject({ ok: true })
+      if (recipe.kind === 'flow') expect(parseAutomation(recipe.build(ADMIN)), recipe.key).toMatchObject({ ok: true })
     }
+  })
+  it('emails the customer only after a paid order', () => {
+    const email: AutomationStep = { type: 'send_email', to: 'customer', personId: null, customTo: '', subject: 's', body: 'b' }
+    expect(parseAutomation(input({ steps: [email] }))).toMatchObject({ ok: false })
+    expect(parseAutomation(input({ trigger: { kind: 'event', event: 'order.paid', collection: '' }, steps: [email] }))).toMatchObject({ ok: true })
   })
   it.each([
     ['no name', { name: ' ' }, /name/],
@@ -308,5 +314,20 @@ describe('conditions and the new steps', () => {
     await store.saveAutomation(d1, input({ trigger: paid('50') }), null, ADMIN, '2026-01-01T00:00:00.000Z')
     expect(await dispatchAutomationEvent(d1, 'order.paid', { id: 1, amount: 20 })).toBe(0)
     expect(await dispatchAutomationEvent(d1, 'order.paid', { id: 2, amount: 80 })).toBe(1)
+  })
+})
+
+describe('built-in checks', () => {
+  it('gives the owner a task only when the check finds something', async () => {
+    const { d1 } = await database()
+    const step: AutomationStep = { type: 'site_check', check: 'backup' }
+    const id = (await store.saveAutomation(d1, input({ steps: [step] }), null, ADMIN, NOW.toISOString()))!
+    const { engine } = fakeEngine()
+    await store.startRun(d1, id, { vars: {} }, NOW.toISOString())
+    await processRuns(engine, d1, NOW, { clock, deps: fakeDeps({ check: async () => null }).deps })
+    expect(await tasksOf(d1)).toHaveLength(0)
+    await store.startRun(d1, id, { vars: {} }, NOW.toISOString())
+    await processRuns(engine, d1, NOW, { clock, deps: fakeDeps({ check: async () => ({ title: 'No backup', details: 'Take one.', href: '' }) }).deps })
+    expect(await tasksOf(d1)).toHaveLength(1)
   })
 })

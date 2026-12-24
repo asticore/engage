@@ -4,7 +4,8 @@ import { isApprovalCollection } from '@/features/approval/settings'
 import { userLabel } from '@/features/approval/userLabel'
 import { fillTemplate } from '@/features/email/renderTemplate'
 
-import { isBuiltInStep, nextRunAt, TAGGABLE, type AutomationStep } from './model'
+import { isBuiltInStep, nextRunAt, TAGGABLE, type AutomationStep, type SiteCheck } from './model'
+import type { Finding } from './checks'
 import { claimRun, claimSchedule, dueAutomations, getAutomation, pruneRuns, readyRuns, recordResult, saveRun, setEnabled, startRun, waitingRuns, type Automation, type D1, type Run } from './store'
 import { SetupError, type Writer, type Writing } from './writePost'
 
@@ -33,6 +34,7 @@ export type RunnerDeps = {
   sendNotes: (engine: ReviewEngine, d1: D1, now: Date) => Promise<void>
   sendPush: (d1: D1, userId: number, message: { title: string; body: string; url?: string }) => Promise<{ ok: boolean; error?: string }>
   callWebhook: (webhookId: number, data: Record<string, unknown>) => Promise<{ ok: boolean; error?: string }>
+  check: (engine: ReviewEngine, d1: D1, check: SiteCheck, now: Date) => Promise<Finding | null>
 }
 
 export const liveDeps: RunnerDeps = {
@@ -69,6 +71,7 @@ export const liveDeps: RunnerDeps = {
   syncGoals: async (engine, d1) => (await import('@/features/rewards/goalAutomations')).syncTeamGoals(engine, d1),
   sendPush: async (d1, userId, message) => (await import('./actions')).sendPushTo(d1, userId, message),
   callWebhook: async (webhookId, data) => (await import('./actions')).callWebhook(webhookId, data),
+  check: async (engine, d1, check, now) => (await import('./checks')).runSiteCheck(engine, d1, check, now),
 }
 
 type Engine = ReviewEngine
@@ -202,6 +205,11 @@ async function runStep(work: Work, automation: Automation, step: AutomationStep,
     case 'weekly_goal':
       await deps.syncGoals(engine, d1)
       return 'next'
+    case 'site_check': {
+      const found = await deps.check(engine, d1, step.check, new Date(clock()))
+      if (found) await deps.addTask(d1, { key: `automation:${run.id}:${run.step}`, kind: 'task', title: found.title.slice(0, 200), description: found.details.slice(0, 2000), href: found.href, assigneeId: ownerId, createdBy: automation.createdBy ?? null }, nowIso)
+      return 'next'
+    }
     case 'write_post': {
       const { writeNextPiece } = await import('./writePost')
       const writer = await deps.writer(`automation-run-${run.id}`, String(ownerId))
@@ -242,7 +250,7 @@ async function runStep(work: Work, automation: Automation, step: AutomationStep,
       return 'next'
     }
     case 'send_email': {
-      const to = step.to === 'custom' ? step.customTo : (await person(step.to === 'requester' ? context.requesterId : step.to === 'approver' ? context.approverId : step.personId))?.email
+      const to = step.to === 'custom' ? step.customTo : step.to === 'customer' ? context.vars.customer_email : step.to === 'member' ? (await person(Number(context.vars.user_id)))?.email : (await person(step.to === 'requester' ? context.requesterId : step.to === 'approver' ? context.approverId : step.personId))?.email
       if (!to) throw new Error(step.to === 'person' ? 'The person this email is for has left. Pick someone else.' : `There is no ${step.to} to email at this step.`)
       const filled = await values()
       const { textToHtml } = await import('@/features/email/renderTemplate')
