@@ -4620,6 +4620,18 @@ Matt (24 Dec): finish the Task 61 leftovers, and keep the customer portal custom
 
 Settings > System > AI writing has an AI skills list: up to 10 named instructions with an on/off box, saved in `eg_engage_meta` key `ai_skills` through `/api/admin-ai-skills` (admin only, rate limited). They join every prompt that already carries the writing rules (`src/features/ai/writing/skills.ts`), 6000 characters at most. PageSpeed check skipped: admin only.
 
+<a id="adm-065"></a>
+#### ADM-065 · Home in colour (24 Dec 2026)
+
+Task 63ae. Home opens with a gradient band (greeting, View site), then one "Your next step" card, then the number tiles, Create, Tasks, Recent activity and the charts.
+- The next step is the first open task this person can do: an approval someone waits on, then overdue work, then the setup steps in order (`src/views/dashboard/nextStep.ts`).
+- Each tile has a chip in its area colour, a 7-day line and the change in words. Orders show the last 7 days against the 7 before; the others show the total and what was added, because deleted items are not counted. A drop is never red (guard rails, agent-reference section 7).
+- Weeks are counted in 24-hour steps back from now, so a half-finished day does not look like a drop. A tile whose dates cannot be read, or with 300 or more new items in two weeks (bulk import), shows its total alone.
+- The band shows the weekly streak (63s) to people who have the game layer on. Site score, time saved and weekly goals have empty places in `homeSlots.tsx` that draw nothing until filled.
+- Fixed: the numbers, recent activity and 30-day charts were read as an anonymous visitor, so drafts were left out and the orders tile and both charts never showed. They are now read with the signed-in person's access.
+- The greeting follows the site's time zone (Site details), not the server's UTC.
+- Dashboard styles moved from Tailwind classes to `home.css` with the palette colours. Tests: `tests/int/admin-home.int.spec.ts`. PageSpeed check skipped: admin only.
+
 <a id="adm-064"></a>
 #### ADM-064 · Colour on admin headers, sidebar, buttons and progress (24 Dec 2026)
 
@@ -4700,6 +4712,7 @@ Counts the weeks (Monday to Sunday, site time zone) in which a person did at lea
 - [ADM-059](#adm-059) 63ab Guard rails for the admin game layer
 - [BLD-103](#bld-103) Task 62 leftovers: translated builder and menus, removed people locked out, clearer sidebar
 - [BLD-102](#bld-102) Live check page fixes
+- [ADM-065](#adm-065) Home in colour (63ae)
 - [ADM-062](#adm-062) Bold admin colour system (63ac)
 - [ADM-058](#adm-058) AI skills
 - [COM-064](#com-064) Coupon limits and verified buyers fixed, failing int specs back in CI
