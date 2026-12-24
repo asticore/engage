@@ -1,0 +1,95 @@
+/* Celebration card. Loaded with the card itself, not with the admin.
+   White captions sit on deep shades (4.5:1 or more); the disc behind the mascot keeps the dark fur visible. */
+.eg-celebration {
+  --deep: #2e3192;
+  --disc: #bfe8ff;
+  position: fixed;
+  inset: auto;
+  inset-block-end: 24px;
+  inset-inline-end: 24px;
+  z-index: 3000;
+  box-sizing: border-box;
+  width: min(280px, calc(100vw - 32px));
+  margin: 0;
+  padding: 16px 16px 14px;
+  overflow: hidden;
+  border: 0;
+  border-bottom: 5px solid color-mix(in srgb, var(--deep) 60%, #000);
+  border-radius: 20px;
+  background: var(--deep);
+  box-shadow: 0 12px 32px rgb(11 23 48 / 0.35);
+  color: #fff;
+  text-align: center;
+  animation: eg-celebration-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.eg-celebration[data-pose='dancing'],
+.eg-celebration[data-pose='deal-with-it'] { --deep: #6b2fa0; --disc: #f0dcff; }
+.eg-celebration[data-pose='flexing'],
+.eg-celebration[data-pose='all-fine'] { --deep: #2b6300; --disc: #dcf7c2; }
+.eg-celebration[data-pose='chefs-kiss'],
+.eg-celebration[data-pose='mind-blown'] { --deep: #a63c00; --disc: #ffecb0; }
+.eg-celebration--milestone { outline: 4px solid #ffc800; outline-offset: -4px; }
+
+.eg-celebration__line {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0 14px;
+  color: #fff;
+  font-family: Impact, 'Haettenschweiler', 'Arial Narrow Bold', 'Arial Black', sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 2px 0 #1b1f2b, -2px 0 #1b1f2b, 0 2px #1b1f2b, 0 -2px #1b1f2b, 1.5px 1.5px #1b1f2b, -1.5px 1.5px #1b1f2b, 1.5px -1.5px #1b1f2b, -1.5px -1.5px #1b1f2b;
+}
+.eg-celebration__art { display: block; width: 176px; height: 176px; margin: 8px auto; overflow: visible; background: radial-gradient(circle, var(--disc) 0 87px, transparent 88px); }
+.eg-celebration__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.eg-celebration__close {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.35);
+  color: #fff;
+  cursor: pointer;
+}
+.eg-celebration__close:hover { background: rgb(0 0 0 / 0.6); }
+.eg-celebration__close:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+@media (pointer: coarse) { .eg-celebration__close { width: 44px; height: 44px; } }
+@media (forced-colors: active) { .eg-celebration { border: 2px solid CanvasText; } }
+
+@keyframes eg-celebration-in { from { opacity: 0; transform: translateY(120%) rotate(4deg); } }
+
+/* The mascot moves only when motion is welcome; otherwise it is a still picture and the card just appears. */
+/* Only the animated parts: a fill-box origin would misplace shapes that carry their own transform. */
+.eg-kira [class^='eg-kira__'] { transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) { .eg-celebration { animation: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .eg-kira__tail { transform-origin: 0 100%; animation: eg-kira-wag 0.35s ease-in-out infinite alternate; }
+  .eg-kira__float { animation: eg-kira-float 1s ease-in-out infinite alternate; }
+  .eg-kira__pulse { transform-origin: 50% 60%; animation: eg-kira-pulse 0.4s ease-in-out infinite alternate; }
+  .eg-kira__flame { transform-origin: 100% 50%; animation: eg-kira-pulse 0.15s linear infinite alternate; }
+  .eg-kira__shades { animation: eg-kira-drop 0.9s 0.35s ease-out backwards; }
+  .eg-kira__tears { transform-origin: 50% 0; animation: eg-kira-tears 0.5s ease-in-out infinite alternate; }
+  .eg-kira__kiss { transform-origin: 0 100%; animation: eg-kira-wag 0.5s ease-in-out infinite alternate; }
+  .eg-kira--dancing, .eg-kira--party-hat { transform-origin: 50% 100%; animation: eg-kira-dance 0.4s ease-in-out infinite alternate; }
+  .eg-kira--flexing, .eg-kira--rocket { animation: eg-kira-bounce 0.45s ease-in-out infinite alternate; }
+}
+@keyframes eg-kira-wag { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
+@keyframes eg-kira-float { to { transform: translateY(-7px); } }
+@keyframes eg-kira-pulse { to { transform: scale(1.14); } }
+@keyframes eg-kira-drop { from { transform: translateY(-130px); } }
+@keyframes eg-kira-tears { to { transform: scaleY(1.2); } }
+@keyframes eg-kira-dance { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-4px); } }
+@keyframes eg-kira-bounce { to { transform: translateY(-6px); } }
