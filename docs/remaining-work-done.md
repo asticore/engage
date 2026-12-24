@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 30 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 87 |
-| [ADM](#cat-adm) | Admin and settings | 54 |
+| [ADM](#cat-adm) | Admin and settings | 56 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4836,7 +4836,20 @@ Settings, product and Edit/Results tabs cross-fade with a same-document view tra
 - Others read it with `loadSiteScore()` (`src/features/siteScore/store.ts`) and `scoreDaysAgo`.
 - PageSpeed check skipped: admin only.
 
-<a id="adm-075"></a>
+<a id="adm-076"></a>
+#### ADM-076 · Rewards shop (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63au)_
+
+Points buy admin palettes (Sunset, Ocean, Neon, Forest; each passes the admin accent contrast check), bronze, silver and gold photo frames, and streak pause weeks (up to 4 saved). Spending never lowers the points total.
+- A palette changes the accent colour for that person only, over the owner's accent. A pause week is used only for a missed week that the free monthly pause does not cover.
+- No new table: `eg_engage_meta` key `rewards_inventory:<id>`, deleted by a privacy erasure. The reward chest (63at) writes to the same record.
+- Code: `src/features/rewards/{catalogue,inventory,shop,themes}.ts`, `src/admin/ui/RewardsShop.tsx`, `POST /api/admin-rewards-shop`.
+- Security: signed-in person only, rate limited, prices held on the server. PageSpeed skipped: admin only.
+- Left out: mascot outfits (parked with 63ar).
+
+**Where to find it:** My preferences > Rewards shop
+
 #### ADM-075 · Weekly goals (built 24 Dec 2026)
 
 _Date: 24 Dec 2026 · Original group: Task 63 (63v)_
@@ -4855,6 +4868,7 @@ Three small goals each Monday (site time zone), picked from the largest gaps in 
 
 ### 24 Dec 2026
 
+- [ADM-076](#adm-076) Rewards shop (63au)
 - [ADM-075](#adm-075) Weekly goals (63v)
 - [SPD-023](#spd-023) Home paints before its heavy parts (63an)
 - [ADM-073](#adm-073) Motion with purpose (63ah)
