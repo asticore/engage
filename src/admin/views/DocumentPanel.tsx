@@ -286,7 +286,7 @@ export const DocumentPanel: React.FC<{
 }> = ({ info, readOnly, pageTypeField }) => {
   const t = useAdminT()
   const modified = useFormModified()
-  const { busy, duplicate, error, redirectPrompt, remove, save, savedAt, setTrashed } = useDocumentSave({
+  const { busy, duplicate, redirectPrompt, remove, save, savedAt, setTrashed } = useDocumentSave({
     collectionSlug: info.collectionSlug,
     draftsEnabled: info.draftsEnabled,
     id: info.id,
@@ -310,7 +310,6 @@ export const DocumentPanel: React.FC<{
           <span className={isPublished ? 'pill pill--accent' : 'pill'}>{badge}</span>
           <ReviewStatusPill state={review.state} />
           {modified && <span className="doc-unsaved">{t('edit.unsavedChanges')}</span>}
-          {!modified && savedAt && <span className="doc-saved">{t('status.saved')}</span>}
         </div>
 
         {info.visualEditorHref ? (
@@ -369,7 +368,6 @@ export const DocumentPanel: React.FC<{
               onConfirm={() => save('unpublish')}
             />
           )}
-          {error && <p className="doc-error">{error}</p>}
           {!isNew && (
             <div className="doc-secondary">
               {info.canCreate && (

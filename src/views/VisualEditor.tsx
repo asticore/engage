@@ -1,4 +1,5 @@
 'use client'
+import { toast } from '@/admin/ui/toast'
 import { appChoose, appConfirm } from '@/admin/components/AppDialog'
 import { useAdminRoot } from '@/admin/adminRoute/AdminRouteProvider'
 import { adminCollectionPath } from '@/admin/adminPaths'
@@ -1766,6 +1767,7 @@ export const VisualEditorView: React.FC = () => {
       }
 
       setSaving(publish ? 'published' : 'saved')
+      toast({ text: t(publish ? 'status.published' : 'status.saved') })
       setSavedAt(Date.now())
       // The response body is read once: the form branch and the updatedAt bookkeeping both use it.
       const saved = (await res.json().catch((): null => null)) as { doc?: { embedKey?: string; publishedLayout?: unknown; formStatus?: string; [key: string]: unknown } } | null

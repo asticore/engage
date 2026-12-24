@@ -1,5 +1,6 @@
 'use client'
 
+import { toast } from '@/admin/ui/toast'
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -13,19 +14,17 @@ export function QuickApproval({ people }: { people: Array<{ id: number; name: st
   const [collection, setCollection] = useState('posts')
   const [approverId, setApproverId] = useState('')
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
 
   const save = async () => {
     setBusy(true)
-    setMessage(null)
     try {
       const res = await fetch('/api/admin-automations', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'quick-approval', collection, approverId: Number(approverId) }) })
       const body = (await res.json().catch(() => ({}))) as { error?: string }
-      if (!res.ok) return setMessage({ text: body.error ?? 'That did not work. Try again.', error: true })
-      setMessage({ text: 'Approval is on. Open a draft and press Request approval to try it.', error: false })
+      if (!res.ok) return toast({ text: body.error ?? 'That did not work. Try again.', error: true })
+      toast({ text: 'Approval is on. Open a draft and press Request approval to try it.', error: false })
       router.refresh()
     } catch {
-      setMessage({ text: 'Could not reach the site. Check your connection and try again.', error: true })
+      toast({ text: 'Could not reach the site. Check your connection and try again.', error: true })
     } finally {
       setBusy(false)
     }
@@ -50,7 +49,6 @@ export function QuickApproval({ people }: { people: Array<{ id: number; name: st
           </select>
         </label>
       </div>
-      {message ? <p className={message.error ? 'au-notice au-notice--error' : 'au-notice'} role={message.error ? 'alert' : 'status'}>{message.text}</p> : null}
       <div className="au-bar"><button type="submit" className="btn btn--primary" disabled={busy || approverId === ''}>{busy ? 'Turning on...' : 'Turn on approval'}</button></div>
     </form>
   )

@@ -25,6 +25,8 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useDocumentEvents, useFormFields, useResetFormModified } from '@/admin/context'
 import { unflattenFields } from '@/admin/fields/shared'
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { toast } from '@/admin/ui/toast'
 
 export type SaveTarget = {
   collectionSlug?: string
@@ -75,6 +77,7 @@ export type BusyAction = SaveStatus | 'duplicate' | 'delete' | 'trash' | 'restor
 
 export function useDocumentSave(target: SaveTarget) {
   const router = useRouter()
+  const t = useAdminT()
   const resetModified = useResetFormModified()
   const { reportUpdate } = useDocumentEvents()
   const fields = useFormFields(([f]) => f)
@@ -86,6 +89,11 @@ export function useDocumentSave(target: SaveTarget) {
   useEffect(() => {
     expectedRef.current = target.expectedUpdatedAt ?? null
   }, [target.expectedUpdatedAt])
+
+  // Every failure of this hook is shown once, in the toast stack.
+  useEffect(() => {
+    if (error) toast({ text: error, error: true })
+  }, [error])
 
   const [redirectPrompt, setRedirectPrompt] = useState<RedirectPrompt | null>(null)
   const ask = (kind: RedirectPrompt['kind'], lines: string[]) =>
@@ -177,6 +185,7 @@ export function useDocumentSave(target: SaveTarget) {
       if (typeof savedVersion === 'string') expectedRef.current = savedVersion
       resetModified()
       setSavedAt(Date.now())
+      toast({ text: t(status === 'published' ? 'status.published' : 'status.saved') })
       reportUpdate({ entitySlug, updatedAt: new Date().toISOString() })
 
       // A successful CREATE moves to the new document's own edit route.
