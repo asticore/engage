@@ -6122,6 +6122,20 @@ const pt: UiDictionary = {
   "rewards.holidayAdd": "Adicionar férias",
   "rewards.holidayRemove": "Remover férias: de {from} a {to}",
   "rewards.holidayError": "Escolha um primeiro dia a partir de hoje e um último dia, no máximo 60 dias depois.",
+  "nudge.title": "Seu site esta semana",
+  "nudge.score": "Pontuação do site: {score}",
+  "nudge.scoreUp": "Pontuação do site: {score}, subiu {count} desde a semana passada",
+  "nudge.scoreDown": "Pontuação do site: {score}, caiu {count} desde a semana passada",
+  "nudge.commit": "Comprometo-me com meu próximo passo",
+  "nudge.why": "Você recebe esta nota no máximo uma vez por semana porque ajuda a administrar este site.",
+  "nudge.stop": "Parar estas notas",
+  "nudge.stopAsk": "Parar a nota semanal sobre o seu site?",
+  "nudge.stopped": "Parado. Você não vai receber esta nota de novo. Pode voltar a ativá-la em Minhas preferências.",
+  "nudge.badLink": "Este link não é válido. Use o link da nota mais recente ou altere isso em Minhas preferências.",
+  "nudge.prefsHelp": "Uma nota curta na quinta-feira de manhã com sua sequência, a pontuação do seu site e um próximo passo. Nunca mais de uma por semana.",
+  "nudge.email": "Enviar por e-mail",
+  "nudge.push": "Enviar como notificação no meu dispositivo",
+  "nudge.off": "Não enviar",
 }
 
 export default pt

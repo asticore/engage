@@ -6123,6 +6123,20 @@ const de: UiDictionary = {
   "rewards.holidayAdd": "Urlaub hinzufügen",
   "rewards.holidayRemove": "Urlaub entfernen: {from} bis {to}",
   "rewards.holidayError": "Wähle einen ersten Tag ab heute und einen letzten Tag, höchstens 60 Tage später.",
+  "nudge.title": "Deine Website diese Woche",
+  "nudge.score": "Website-Wert: {score}",
+  "nudge.scoreUp": "Website-Wert: {score}, seit letzter Woche um {count} gestiegen",
+  "nudge.scoreDown": "Website-Wert: {score}, seit letzter Woche um {count} gesunken",
+  "nudge.commit": "Ich verpflichte mich zu meinem nächsten Schritt",
+  "nudge.why": "Du bekommst diese Nachricht höchstens einmal pro Woche, weil du hilfst, diese Website zu betreiben.",
+  "nudge.stop": "Diese Nachrichten beenden",
+  "nudge.stopAsk": "Die wöchentliche Nachricht zu deiner Website beenden?",
+  "nudge.stopped": "Beendet. Du bekommst diese Nachricht nicht mehr. Du kannst sie unter Meine Einstellungen wieder einschalten.",
+  "nudge.badLink": "Dieser Link ist nicht gültig. Nutze den Link in der neuesten Nachricht oder ändere dies unter Meine Einstellungen.",
+  "nudge.prefsHelp": "Eine kurze Nachricht am Donnerstagmorgen mit deiner Serie, deinem Website-Wert und einem nächsten Schritt. Nie mehr als eine pro Woche.",
+  "nudge.email": "Per E-Mail senden",
+  "nudge.push": "Als Benachrichtigung auf meinem Gerät senden",
+  "nudge.off": "Nicht senden",
 }
 
 export default de

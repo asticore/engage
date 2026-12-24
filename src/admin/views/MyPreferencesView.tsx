@@ -8,9 +8,12 @@ import { resolvePermittedNavGroups } from '@/components/admin/nav/resolveNavGrou
 import { applyNavLayout } from '@/features/adminNav/navLayout'
 import { readNavLayout } from '@/features/adminNav/store'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
+import { resolveD1Binding } from '@/cms/db/connect'
 import { ownRewardsChoice } from '@/features/rewards/gate'
+import { hasPushDevice, readNudgeChoice } from '@/features/rewards/nudgeStore'
 import { readHolidays } from '@/features/rewards/streakStore'
 import type { LockUser } from '@/features/roles/locks'
+import type { OwnRewards } from '@/admin/ui/RewardsPreferences'
 import { MyPreferencesClient } from '@/admin/ui/MyPreferencesClient'
 
 /** Personal security screens: they act on the signed-in person's own account, so they live here and not in site settings. */
@@ -55,7 +58,7 @@ export async function MyPreferencesView() {
 
   const person = context.user as LockUser
   const choice = await ownRewardsChoice(person)
-  const rewards = choice && person?.id ? { on: choice.on, holidays: await readHolidays(person.id).catch((): [] => []) } : undefined
+  const rewards = choice && person?.id ? await loadOwnRewards(person.id, choice.on) : undefined
 
   return (
     <div className="list-view">
@@ -77,6 +80,12 @@ export async function MyPreferencesView() {
       </section>
     </div>
   )
+}
+
+async function loadOwnRewards(userId: number, on: boolean): Promise<OwnRewards> {
+  const db = await resolveD1Binding()
+  const [holidays, nudge, canPush] = await Promise.all([readHolidays(userId).catch((): [] => []), readNudgeChoice(db, userId), hasPushDevice(db, userId)])
+  return { on, holidays, nudge, canPush }
 }
 
 export default MyPreferencesView

@@ -6012,6 +6012,20 @@ const sv: UiDictionary = {
   "rewards.holidayAdd": "Lägg till semester",
   "rewards.holidayRemove": "Ta bort semester: {from} till {to}",
   "rewards.holidayError": "Välj en första dag från och med idag och en sista dag som högst är 60 dagar senare.",
+  "nudge.title": "Din webbplats den här veckan",
+  "nudge.score": "Webbplatspoäng: {score}",
+  "nudge.scoreUp": "Webbplatspoäng: {score}, upp {count} sedan förra veckan",
+  "nudge.scoreDown": "Webbplatspoäng: {score}, ner {count} sedan förra veckan",
+  "nudge.commit": "Jag förbinder mig till mitt nästa steg",
+  "nudge.why": "Du får den här noten högst en gång i veckan eftersom du hjälper till att driva den här webbplatsen.",
+  "nudge.stop": "Sluta få de här noterna",
+  "nudge.stopAsk": "Vill du sluta få den veckovisa noten om din webbplats?",
+  "nudge.stopped": "Stoppat. Du får inte den här noten igen. Du kan slå på den igen under Mina inställningar.",
+  "nudge.badLink": "Den här länken är inte giltig. Använd länken i den senaste noten eller ändra det under Mina inställningar.",
+  "nudge.prefsHelp": "En kort not på torsdag morgon med din serie, din webbplatspoäng och ett nästa steg. Aldrig mer än en i veckan.",
+  "nudge.email": "Skicka via e-post",
+  "nudge.push": "Skicka som avisering på min enhet",
+  "nudge.off": "Skicka inte",
 }
 
 export default sv

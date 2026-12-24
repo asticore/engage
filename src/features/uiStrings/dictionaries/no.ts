@@ -6012,6 +6012,20 @@ const no: UiDictionary = {
   "rewards.holidayAdd": "Legg til ferie",
   "rewards.holidayRemove": "Fjern ferie: {from} til {to}",
   "rewards.holidayError": "Velg en første dag fra i dag og en siste dag som er høyst 60 dager senere.",
+  "nudge.title": "Nettstedet ditt denne uken",
+  "nudge.score": "Nettstedscore: {score}",
+  "nudge.scoreUp": "Nettstedscore: {score}, opp {count} siden forrige uke",
+  "nudge.scoreDown": "Nettstedscore: {score}, ned {count} siden forrige uke",
+  "nudge.commit": "Jeg forplikter meg til mitt neste steg",
+  "nudge.why": "Du får denne meldingen høyst én gang i uken fordi du hjelper til med å drive dette nettstedet.",
+  "nudge.stop": "Stopp disse meldingene",
+  "nudge.stopAsk": "Stoppe den ukentlige meldingen om nettstedet ditt?",
+  "nudge.stopped": "Stoppet. Du får ikke denne meldingen igjen. Du kan slå den på igjen under Mine innstillinger.",
+  "nudge.badLink": "Denne lenken er ikke gyldig. Bruk lenken i den nyeste meldingen, eller endre dette under Mine innstillinger.",
+  "nudge.prefsHelp": "En kort melding torsdag morgen med rekken din, nettstedscoren din og ett neste steg. Aldri mer enn én i uken.",
+  "nudge.email": "Send på e-post",
+  "nudge.push": "Send som varsel på enheten min",
+  "nudge.off": "Ikke send den",
 }
 
 export default no

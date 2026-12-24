@@ -6012,6 +6012,20 @@ const ms: UiDictionary = {
   "rewards.holidayAdd": "Tambah cuti",
   "rewards.holidayRemove": "Alih keluar cuti: {from} hingga {to}",
   "rewards.holidayError": "Pilih hari pertama dari hari ini dan hari terakhir paling lewat 60 hari selepas itu.",
+  "nudge.title": "Laman anda minggu ini",
+  "nudge.score": "Skor laman: {score}",
+  "nudge.scoreUp": "Skor laman: {score}, naik {count} sejak minggu lepas",
+  "nudge.scoreDown": "Skor laman: {score}, turun {count} sejak minggu lepas",
+  "nudge.commit": "Saya komited kepada langkah seterusnya saya",
+  "nudge.why": "Anda menerima nota ini paling kerap sekali seminggu kerana anda membantu menguruskan laman ini.",
+  "nudge.stop": "Hentikan nota ini",
+  "nudge.stopAsk": "Hentikan nota mingguan tentang laman anda?",
+  "nudge.stopped": "Dihentikan. Anda tidak akan menerima nota ini lagi. Anda boleh menghidupkannya semula dalam Pilihan saya.",
+  "nudge.badLink": "Pautan ini tidak sah. Gunakan pautan dalam nota terbaharu, atau tukar ini dalam Pilihan saya.",
+  "nudge.prefsHelp": "Satu nota ringkas pada pagi Khamis dengan rentetan anda, skor laman anda dan satu langkah seterusnya. Tidak pernah lebih daripada satu seminggu.",
+  "nudge.email": "Hantar melalui e-mel",
+  "nudge.push": "Hantar sebagai pemberitahuan pada peranti saya",
+  "nudge.off": "Jangan hantar",
 }
 
 export default ms

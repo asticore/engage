@@ -6012,6 +6012,20 @@ const cs: UiDictionary = {
   "rewards.holidayAdd": "Přidat dovolenou",
   "rewards.holidayRemove": "Odebrat dovolenou: {from} až {to}",
   "rewards.holidayError": "Vyberte první den od dneška a poslední den nejpozději 60 dní poté.",
+  "nudge.title": "Váš web tento týden",
+  "nudge.score": "Skóre webu: {score}",
+  "nudge.scoreUp": "Skóre webu: {score}, o {count} víc než minulý týden",
+  "nudge.scoreDown": "Skóre webu: {score}, o {count} méně než minulý týden",
+  "nudge.commit": "Zavazuji se k svému dalšímu kroku",
+  "nudge.why": "Tuto zprávu dostáváte nejvýše jednou týdně, protože pomáháte spravovat tento web.",
+  "nudge.stop": "Zastavit tyto zprávy",
+  "nudge.stopAsk": "Zastavit týdenní zprávu o vašem webu?",
+  "nudge.stopped": "Zastaveno. Tuto zprávu už nedostanete. Můžete ji znovu zapnout v části Moje předvolby.",
+  "nudge.badLink": "Tento odkaz není platný. Použijte odkaz z nejnovější zprávy, nebo to změňte v části Moje předvolby.",
+  "nudge.prefsHelp": "Jedna krátká zpráva ve čtvrtek ráno s vaší sérií, skóre webu a jedním dalším krokem. Nikdy víc než jedna za týden.",
+  "nudge.email": "Poslat e-mailem",
+  "nudge.push": "Poslat jako oznámení do mého zařízení",
+  "nudge.off": "Neposílat",
 }
 
 export default cs

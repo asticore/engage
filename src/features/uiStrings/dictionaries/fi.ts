@@ -6012,6 +6012,20 @@ const fi: UiDictionary = {
   "rewards.holidayAdd": "Lisää loma",
   "rewards.holidayRemove": "Poista loma: {from} ja {to} välillä",
   "rewards.holidayError": "Valitse ensimmäinen päivä tästä päivästä alkaen ja viimeinen päivä enintään 60 päivää myöhemmin.",
+  "nudge.title": "Sivustosi tällä viikolla",
+  "nudge.score": "Sivuston pistemäärä: {score}",
+  "nudge.scoreUp": "Sivuston pistemäärä: {score}, noussut {count} viime viikosta",
+  "nudge.scoreDown": "Sivuston pistemäärä: {score}, laskenut {count} viime viikosta",
+  "nudge.commit": "Sitoudun seuraavaan vaiheeseeni",
+  "nudge.why": "Saat tämän viestin enintään kerran viikossa, koska autat ylläpitämään tätä sivustoa.",
+  "nudge.stop": "Lopeta nämä viestit",
+  "nudge.stopAsk": "Lopetetaanko viikoittainen viesti sivustostasi?",
+  "nudge.stopped": "Lopetettu. Et saa tätä viestiä enää. Voit ottaa sen takaisin käyttöön kohdassa Omat asetukseni.",
+  "nudge.badLink": "Tämä linkki ei ole kelvollinen. Käytä uusimman viestin linkkiä tai muuta asetus kohdassa Omat asetukseni.",
+  "nudge.prefsHelp": "Yksi lyhyt viesti torstaiaamuna putkesi, sivustosi pistemäärän ja yhden seuraavan vaiheen kanssa. Enintään yksi viikossa.",
+  "nudge.email": "Lähetä sähköpostitse",
+  "nudge.push": "Lähetä ilmoituksena laitteelleni",
+  "nudge.off": "Älä lähetä",
 }
 
 export default fi

@@ -6122,6 +6122,20 @@ const ko: UiDictionary = {
   "rewards.holidayAdd": "휴가 추가",
   "rewards.holidayRemove": "휴가 삭제: {from}부터 {to}까지",
   "rewards.holidayError": "시작일은 오늘 이후로, 종료일은 시작일로부터 최대 60일 이내로 선택하세요.",
+  "nudge.title": "이번 주 사이트 현황",
+  "nudge.score": "사이트 점수: {score}",
+  "nudge.scoreUp": "사이트 점수: {score}, 지난주보다 {count} 올랐어요.",
+  "nudge.scoreDown": "사이트 점수: {score}, 지난주보다 {count} 내렸어요.",
+  "nudge.commit": "다음 단계를 실천하겠습니다",
+  "nudge.why": "이 사이트 운영을 돕고 계시기 때문에 이 알림은 일주일에 최대 한 번만 받으실 수 있어요.",
+  "nudge.stop": "이 알림 그만 받기",
+  "nudge.stopAsk": "사이트에 대한 주간 알림을 끌까요?",
+  "nudge.stopped": "중지했어요. 이 알림은 더 이상 보내지 않아요. 내 환경설정에서 다시 켤 수 있어요.",
+  "nudge.badLink": "이 링크는 올바르지 않아요. 가장 최근 알림의 링크를 사용하거나 내 환경설정에서 바꿔 주세요.",
+  "nudge.prefsHelp": "매주 목요일 아침에 연속 기록, 사이트 점수, 다음 단계 하나를 담은 짧은 알림을 보내요. 일주일에 하나를 넘지 않아요.",
+  "nudge.email": "이메일로 보내기",
+  "nudge.push": "내 기기에 알림으로 보내기",
+  "nudge.off": "보내지 않기",
 }
 
 export default ko

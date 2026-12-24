@@ -23,16 +23,25 @@ const fromHex = (hex: string): string | null => {
   return new TextDecoder().decode(bytes)
 }
 
-async function signature(secret: string, email: string): Promise<string> {
+/** The signature of `value` for one purpose, so a link made for one thing never works for another. */
+export async function linkSignature(secret: string, purpose: string, value: string): Promise<string> {
   const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-  const mac = await crypto.subtle.sign('HMAC', key, enc.encode(`${PURPOSE}|${email}`))
+  const mac = await crypto.subtle.sign('HMAC', key, enc.encode(`${purpose}|${value}`))
   return toHex(mac).slice(0, SIG_LENGTH)
+}
+
+/** Compares two signatures without stopping at the first difference. */
+export function sameSignature(a: string, b: string): boolean {
+  if (a.length !== b.length) return false
+  let diff = 0
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return diff === 0
 }
 
 /** The address is lower-cased first, so the same mailbox always gets the same token. */
 export async function signUnsubscribeToken(secret: string, address: string): Promise<string> {
   const email = address.trim().toLowerCase()
-  return `${hexOf(email)}.${await signature(secret, email)}`
+  return `${hexOf(email)}.${await linkSignature(secret, PURPOSE, email)}`
 }
 
 /** The address a token was made for, or null when the token is malformed or its signature does not match. */
@@ -42,11 +51,8 @@ export async function verifyUnsubscribeToken(secret: string, token: string): Pro
   if (parts.length !== 2) return null
   const email = fromHex(parts[0])
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null
-  const expected = await signature(secret, email)
-  if (expected.length !== parts[1].length) return null
-  let diff = 0
-  for (let i = 0; i < expected.length; i += 1) diff |= expected.charCodeAt(i) ^ parts[1].charCodeAt(i)
-  return diff === 0 ? email : null
+  const expected = await linkSignature(secret, PURPOSE, email)
+  return sameSignature(expected, parts[1]) ? email : null
 }
 
 /** The absolute unsubscribe link for one address. `base` is the site origin with no trailing slash. */

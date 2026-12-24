@@ -5,12 +5,12 @@ import type { StoredSubscription } from './store'
 export type PushSend = { sent: number; removed: string[]; failed: number }
 
 /**
- * Sends one notification to every stored subscription. A subscription the push service says is gone
+ * Sends one notification to every stored subscription. `stop` adds a button that sends a POST to its address. A subscription the push service says is gone
  * (404 or 410) is reported in `removed` so the caller can delete it. Never throws.
  */
 export async function pushToAll(
   subscriptions: StoredSubscription[],
-  message: { title: string; body: string; url?: string },
+  message: { title: string; body: string; url?: string; stop?: { url: string; label: string } },
   keys: VapidKeys,
   subject: string,
   fetcher: typeof fetch = fetch,
@@ -18,7 +18,7 @@ export async function pushToAll(
   const result: PushSend = { sent: 0, removed: [], failed: 0 }
   // A staging site holds copied subscriptions: nothing is pushed to real browsers from it.
   if (isStaging()) return result
-  const payload = JSON.stringify({ title: message.title.slice(0, 120), body: message.body.slice(0, 400), url: message.url ?? '/' })
+  const payload = JSON.stringify({ title: message.title.slice(0, 120), body: message.body.slice(0, 400), url: message.url ?? '/', stop: message.stop })
   for (const sub of subscriptions) {
     try {
       const body = await encryptPayload(payload, sub)

@@ -6012,6 +6012,20 @@ const tr: UiDictionary = {
   "rewards.holidayAdd": "Tatil ekle",
   "rewards.holidayRemove": "Tatili kaldır: {from} ile {to} arası",
   "rewards.holidayError": "Bugünden itibaren bir ilk gün, en fazla 60 gün sonrası için bir son gün seçin.",
+  "nudge.title": "Bu hafta siteniz",
+  "nudge.score": "Site puanı: {score}",
+  "nudge.scoreUp": "Site puanı: {score}, geçen haftadan beri {count} arttı",
+  "nudge.scoreDown": "Site puanı: {score}, geçen haftadan beri {count} düştü",
+  "nudge.commit": "Sonraki adımıma söz veriyorum",
+  "nudge.why": "Bu notu haftada en fazla bir kez alıyorsunuz, çünkü bu siteyi yönetmeye yardımcı oluyorsunuz.",
+  "nudge.stop": "Bu notları durdurun",
+  "nudge.stopAsk": "Sitenizle ilgili haftalık not durdurulsun mu?",
+  "nudge.stopped": "Durduruldu. Bu notu bir daha almayacaksınız. Tercihlerim bölümünden yeniden açabilirsiniz.",
+  "nudge.badLink": "Bu bağlantı geçerli değil. En yeni notadaki bağlantıyı kullanın veya bunu Tercihlerim bölümünden değiştirin.",
+  "nudge.prefsHelp": "Perşembe sabahı seri, site puanı ve bir sonraki adımla birlikte kısa bir not. Haftada asla birden fazla değil.",
+  "nudge.email": "E-posta ile gönder",
+  "nudge.push": "Cihazımda bildirim olarak gönder",
+  "nudge.off": "Gönderme",
 }
 
 export default tr

@@ -6012,6 +6012,20 @@ const zhHant: UiDictionary = {
   "rewards.holidayAdd": "新增假期",
   "rewards.holidayRemove": "刪除假期：{from} 至 {to}",
   "rewards.holidayError": "請選擇從今天起的第一天，以及不超過 60 天後的最後一天。",
+  "nudge.title": "你的網站本週狀況",
+  "nudge.score": "網站分數：{score}",
+  "nudge.scoreUp": "網站分數：{score}，比上週提高了 {count}",
+  "nudge.scoreDown": "網站分數：{score}，比上週降低了 {count}",
+  "nudge.commit": "承諾完成我的下一步",
+  "nudge.why": "因為你參與營運這個網站，所以每週最多收到一次這則通知。",
+  "nudge.stop": "停止這些通知",
+  "nudge.stopAsk": "要停止關於你網站的每週通知嗎？",
+  "nudge.stopped": "已停止。你不會再收到這則通知。你可以在我的偏好設定中重新開啟。",
+  "nudge.badLink": "此連結無效。請使用最新通知中的連結，或在我的偏好設定中更改此項。",
+  "nudge.prefsHelp": "每週四早上發送一則簡短通知，包含你的連續紀錄、網站分數和一個下一步。每週最多一則。",
+  "nudge.email": "透過電子郵件發送",
+  "nudge.push": "以通知形式發送到我的裝置",
+  "nudge.off": "不發送",
 }
 
 export default zhHant

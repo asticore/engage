@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server'
 
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
+import { resolveD1Binding } from '@/cms/db/connect'
 import { ownRewardsChoice, setOwnRewards } from '@/features/rewards/gate'
+import { NUDGE_CHOICES } from '@/features/rewards/nudge'
+import { saveNudgeChoice } from '@/features/rewards/nudgeStore'
 import { addHoliday, loadStreak, readHolidays, removeHoliday, type Person } from '@/features/rewards/streakStore'
 import { clientKey, hit } from '@/features/security/rateLimit'
 
@@ -21,7 +24,7 @@ export async function GET(): Promise<Response> {
   return json({ streak: await loadStreak(user) })
 }
 
-/** POST { on } or { addHoliday: { from, to } } or { removeHoliday: from }: changes the signed-in person's own setting only. */
+/** POST { on } or { addHoliday: { from, to } } or { removeHoliday: from } or { nudge }: changes the signed-in person's own setting only. */
 export async function POST(request: Request): Promise<Response> {
   const user = await signedIn()
   if (!user) return json({ error: 'Unauthorised' }, 401)
@@ -29,10 +32,15 @@ export async function POST(request: Request): Promise<Response> {
   const choice = await ownRewardsChoice(user)
   if (!choice) return json({ error: 'Points and streaks are off for your account.' }, 403)
 
-  const body = ((await request.json().catch((): null => null)) ?? {}) as { on?: unknown; addHoliday?: unknown; removeHoliday?: unknown }
+  const body = ((await request.json().catch((): null => null)) ?? {}) as { on?: unknown; addHoliday?: unknown; removeHoliday?: unknown; nudge?: unknown }
   if (typeof body.on === 'boolean') {
     await setOwnRewards(user.id, body.on)
     return json({ on: body.on, holidays: await readHolidays(user.id) })
+  }
+  const nudge = NUDGE_CHOICES.find((option) => option === body.nudge)
+  if (nudge) {
+    await saveNudgeChoice(await resolveD1Binding(), user.id, nudge)
+    return json({ nudge })
   }
   const holidays =
     body.addHoliday ? await addHoliday(user, body.addHoliday)

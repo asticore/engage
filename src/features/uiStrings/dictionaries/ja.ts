@@ -6122,6 +6122,20 @@ const ja: UiDictionary = {
   "rewards.holidayAdd": "休暇を追加",
   "rewards.holidayRemove": "休暇を削除: {from} から {to}",
   "rewards.holidayError": "開始日は今日以降、終了日は開始日から60日以内で選んでください。",
+  "nudge.title": "今週のサイト",
+  "nudge.score": "サイトのスコア: {score}",
+  "nudge.scoreUp": "サイトのスコア: {score}、先週から {count} 上がりました",
+  "nudge.scoreDown": "サイトのスコア: {score}、先週から {count} 下がりました",
+  "nudge.commit": "次のステップに取り組むと約束する",
+  "nudge.why": "このお知らせは、このサイトの運営を手伝っているため、週に最大1回届きます。",
+  "nudge.stop": "このお知らせを止める",
+  "nudge.stopAsk": "サイトに関する毎週のお知らせを止めますか?",
+  "nudge.stopped": "停止しました。このお知らせはもう届きません。個人設定でいつでも再開できます。",
+  "nudge.badLink": "このリンクは無効です。最新のお知らせのリンクを使うか、個人設定で変更してください。",
+  "nudge.prefsHelp": "木曜日の朝に、連続記録、サイトのスコア、次のステップを1つまとめた短いお知らせをお送りします。週に1回を超えることはありません。",
+  "nudge.email": "メールで送る",
+  "nudge.push": "この端末に通知として送る",
+  "nudge.off": "送らない",
 }
 
 export default ja

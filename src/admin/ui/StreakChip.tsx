@@ -6,6 +6,7 @@ import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { MY_PREFERENCES_PATH } from '@/admin/ui/MyPreferencesLink'
 import type { Streak } from '@/features/rewards/streak'
+import { streakWords } from '@/features/rewards/streakWords'
 
 /** Sent on `window` after the server has recorded an award. */
 const AWARD_EVENT = 'engage:celebrate'
@@ -29,21 +30,16 @@ export function StreakChip({ initial }: { initial: Streak }) {
   }, [done, initial])
 
   if (!streak) return null
-  const { weeks, longest, status, pauseFree } = streak
-  const start = t(longest > 0 ? 'rewards.streakStartNew' : 'rewards.streakStart')
-  const hint =
-    status === 'done' ? t('rewards.streakDone')
-    : status === 'paused' ? t('rewards.streakPaused')
-    : pauseFree && weeks > 0 ? `${t('rewards.streakOpen')} ${t('rewards.streakPauseFree')}`
-    : t('rewards.streakOpen')
-  const label = `${weeks > 0 ? t('rewards.streakCount', { count: weeks }) : start}. ${hint}`
+  const { weeks, status } = streak
+  const { count, hint } = streakWords(streak, t)
+  const label = `${count}. ${hint}`
 
   return (
     <AdminLink aria-label={label} className={`streak-chip streak-chip--${status}`} path={MY_PREFERENCES_PATH} prefetch={false} title={label}>
       <svg aria-hidden="true" height="16" strokeLinejoin="round" strokeWidth="1.6" viewBox="0 0 16 16" width="16">
         <path d="M8.4 1.2c.5 2.4 4.6 4.3 4.6 8.3a5 5 0 0 1-10 0c0-1.9.9-3.2 2-4.3.2 1.2.7 1.9 1.4 2.3C6.2 5.2 6.8 2.8 8.4 1.2Z" />
       </svg>
-      {weeks > 0 ? <span>{weeks}</span> : <span className="streak-chip__start">{start}</span>}
+      {weeks > 0 ? <span>{weeks}</span> : <span className="streak-chip__start">{count}</span>}
     </AdminLink>
   )
 }
