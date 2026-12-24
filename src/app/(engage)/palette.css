@@ -1,0 +1,188 @@
+/*
+ * Bold admin palette (Task 63ac). Every colour has the same seven tokens:
+ *
+ *   --ac-<colour>         bright base, for solid fills, icons and progress
+ *   --ac-<colour>-edge    darker shade, for the 4px bottom edge of buttons and cards
+ *   --ac-<colour>-strong  dark fill that takes white text
+ *   --ac-on-<colour>      text and icons on the bright base (never white, except on navy)
+ *   --ac-<colour>-ink     coloured text on neutral, tint and soft surfaces
+ *   --ac-<colour>-tint    page background, 5 to 6% of the base
+ *   --ac-<colour>-soft    chip and badge background
+ *
+ * `data-area` on any element switches the same set as --ac-area, --ac-area-edge,
+ * --ac-area-strong, --ac-on-area, --ac-area-ink, --ac-area-tint and --ac-area-soft.
+ * The admin shell sets it from the open page (src/admin/adminArea.ts).
+ *
+ * Mixes use oklab, not oklch: a mix with a near-neutral surface in oklch shifts the hue.
+ * tests/int/admin-palette.int.spec.ts checks every pair in both themes.
+ */
+
+/* light-dark() reads color-scheme. Shine sets it from data-theme but keeps "light" when the
+   attribute is missing (the automatic theme), so the operating system case is set here. */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+:root {
+  /* Sky: main actions and links. */
+  --ac-sky: #1cb0f6;
+  --ac-sky-edge: #1899d6;
+  --ac-sky-strong: #0b6fa4;
+  --ac-on-sky: #0f0f14;
+  --ac-sky-ink: light-dark(#0a6394, #1cb0f6);
+  --ac-sky-tint: light-dark(
+    color-mix(in oklab, var(--ac-sky) 6%, var(--ac-surface)),
+    color-mix(in oklab, var(--ac-sky) 5%, var(--theme-elevation-0))
+  );
+  --ac-sky-soft: color-mix(in oklab, var(--ac-sky) 16%, var(--ac-surface));
+
+  /* Leaf: success, progress, streak done. */
+  --ac-leaf: #58cc02;
+  --ac-leaf-edge: #46a302;
+  --ac-leaf-strong: #2f7a00;
+  --ac-on-leaf: #0f0f14;
+  --ac-leaf-ink: light-dark(#2c7000, #58cc02);
+  --ac-leaf-tint: light-dark(
+    color-mix(in oklab, var(--ac-leaf) 6%, var(--ac-surface)),
+    color-mix(in oklab, var(--ac-leaf) 5%, var(--theme-elevation-0))
+  );
+  --ac-leaf-soft: color-mix(in oklab, var(--ac-leaf) 16%, var(--ac-surface));
+
+  /* Sun: rewards, points, badges. */
+  --ac-sun: #ffc800;
+  --ac-sun-edge: #e0a800;
+  --ac-sun-strong: #8a6100;
+  --ac-on-sun: #0f0f14;
+  --ac-sun-ink: light-dark(#7a5600, #ffc800);
+  --ac-sun-tint: light-dark(
+    color-mix(in oklab, var(--ac-sun) 6%, var(--ac-surface)),
+    color-mix(in oklab, var(--ac-sun) 5%, var(--theme-elevation-0))
+  );
+  --ac-sun-soft: color-mix(in oklab, var(--ac-sun) 16%, var(--ac-surface));
+
+  /* Flame: streaks. */
+  --ac-flame: #ff9600;
+  --ac-flame-edge: #d97a00;
+  --ac-flame-strong: #a85300;
+  --ac-on-flame: #0f0f14;
+  --ac-flame-ink: light-dark(#964a00, #ff9600);
+  --ac-flame-tint: light-dark(
+    color-mix(in oklab, var(--ac-flame) 6%, var(--ac-surface)),
+    color-mix(in oklab, var(--ac-flame) 5%, var(--theme-elevation-0))
+  );
+  --ac-flame-soft: color-mix(in oklab, var(--ac-flame) 16%, var(--ac-surface));
+
+  /* Berry: AI and automations. */
+  --ac-berry: #ce82ff;
+  --ac-berry-edge: #a855e0;
+  --ac-berry-strong: #8a35c4;
+  --ac-on-berry: #0f0f14;
+  --ac-berry-ink: light-dark(#7f2fb5, #ce82ff);
+  --ac-berry-tint: light-dark(
+    color-mix(in oklab, var(--ac-berry) 6%, var(--ac-surface)),
+    color-mix(in oklab, var(--ac-berry) 5%, var(--theme-elevation-0))
+  );
+  --ac-berry-soft: color-mix(in oklab, var(--ac-berry) 16%, var(--ac-surface));
+
+  /* Coral: errors only (a streak at risk uses Flame). */
+  --ac-coral: #ff4b4b;
+  --ac-coral-edge: #d93636;
+  --ac-coral-strong: #c42626;
+  --ac-on-coral: #0f0f14;
+  --ac-coral-ink: light-dark(#b02020, #ff8080);
+  --ac-coral-tint: light-dark(
+    color-mix(in oklab, var(--ac-coral) 6%, var(--ac-surface)),
+    color-mix(in oklab, var(--ac-coral) 5%, var(--theme-elevation-0))
+  );
+  --ac-coral-soft: color-mix(in oklab, var(--ac-coral) 16%, var(--ac-surface));
+
+  /* Navy: the brand anchor. Lighter in the dark theme, where #2e3192 would vanish. */
+  --ac-navy: light-dark(#2e3192, #5f64e6);
+  --ac-navy-edge: light-dark(#1d1f66, #4347b8);
+  --ac-navy-strong: #2e3192;
+  --ac-on-navy: #ffffff;
+  --ac-navy-ink: light-dark(#2e3192, #a9acff);
+  --ac-navy-tint: light-dark(
+    color-mix(in oklab, var(--ac-navy) 6%, var(--ac-surface)),
+    color-mix(in oklab, var(--ac-navy) 5%, var(--theme-elevation-0))
+  );
+  --ac-navy-soft: color-mix(in oklab, var(--ac-navy) 16%, var(--ac-surface));
+}
+
+[data-area='home'],
+[data-area='system'] {
+  --ac-area: var(--ac-navy);
+  --ac-area-edge: var(--ac-navy-edge);
+  --ac-area-strong: var(--ac-navy-strong);
+  --ac-area-ink: var(--ac-navy-ink);
+  --ac-area-tint: var(--ac-navy-tint);
+  --ac-area-soft: var(--ac-navy-soft);
+  --ac-on-area: var(--ac-on-navy);
+}
+
+[data-area='create'] {
+  --ac-area: var(--ac-sky);
+  --ac-area-edge: var(--ac-sky-edge);
+  --ac-area-strong: var(--ac-sky-strong);
+  --ac-area-ink: var(--ac-sky-ink);
+  --ac-area-tint: var(--ac-sky-tint);
+  --ac-area-soft: var(--ac-sky-soft);
+  --ac-on-area: var(--ac-on-sky);
+}
+
+[data-area='shop'] {
+  --ac-area: var(--ac-leaf);
+  --ac-area-edge: var(--ac-leaf-edge);
+  --ac-area-strong: var(--ac-leaf-strong);
+  --ac-area-ink: var(--ac-leaf-ink);
+  --ac-area-tint: var(--ac-leaf-tint);
+  --ac-area-soft: var(--ac-leaf-soft);
+  --ac-on-area: var(--ac-on-leaf);
+}
+
+[data-area='people'] {
+  --ac-area: var(--ac-coral);
+  --ac-area-edge: var(--ac-coral-edge);
+  --ac-area-strong: var(--ac-coral-strong);
+  --ac-area-ink: var(--ac-coral-ink);
+  --ac-area-tint: var(--ac-coral-tint);
+  --ac-area-soft: var(--ac-coral-soft);
+  --ac-on-area: var(--ac-on-coral);
+}
+
+[data-area='grow'] {
+  --ac-area: var(--ac-sun);
+  --ac-area-edge: var(--ac-sun-edge);
+  --ac-area-strong: var(--ac-sun-strong);
+  --ac-area-ink: var(--ac-sun-ink);
+  --ac-area-tint: var(--ac-sun-tint);
+  --ac-area-soft: var(--ac-sun-soft);
+  --ac-on-area: var(--ac-on-sun);
+}
+
+[data-area='automate'] {
+  --ac-area: var(--ac-berry);
+  --ac-area-edge: var(--ac-berry-edge);
+  --ac-area-strong: var(--ac-berry-strong);
+  --ac-area-ink: var(--ac-berry-ink);
+  --ac-area-tint: var(--ac-berry-tint);
+  --ac-area-soft: var(--ac-berry-soft);
+  --ac-on-area: var(--ac-on-berry);
+}
+
+/* The page behind each area takes a light wash of that area's colour. The sidebar stays neutral. */
+.admin-shell[data-area] > .admin-shell__main {
+  --ac-ground: var(--ac-area-tint);
+  background-color: var(--ac-ground);
+}
