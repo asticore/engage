@@ -1,14 +1,16 @@
 import type { Engine, TypedUser } from '@/engine'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import type { FeatureFlags } from '@/features/registry'
-import { addHomeTask, ensureHomeBoard, firstAdminId, readHomeCards, type HomeTask } from '@/features/taskboard/homeTasks'
+import { addHomeTask, ensureHomeBoard, firstAdminId, readHomeCards, setTaskDone, type HomeTask } from '@/features/taskboard/homeTasks'
 import { initiatorId, type Person } from '@/features/taskboard/logic'
 import { listPeople, type D1 } from '@/features/taskboard/store'
 
 import { loadDoneIds } from './detect'
 import { GETTING_STARTED_ITEMS, type GettingStartedItem } from './items'
+import { buildPath, SETUP_KEY_PREFIX } from './path'
+import { awardFinishedStages } from './stageAward'
 
-export const SETUP_KEY_PREFIX = 'setup:'
+export { SETUP_KEY_PREFIX }
 
 const itemFor = (key: string | null): GettingStartedItem | undefined => GETTING_STARTED_ITEMS.find((item) => key === `${SETUP_KEY_PREFIX}${item.id}`)
 const applies = (item: GettingStartedItem, flags: Partial<FeatureFlags>): boolean => !item.feature || Boolean(flags[item.feature])
@@ -34,6 +36,16 @@ export function visibleHomeTasks(cards: (HomeTask & { archived: boolean })[], vi
   })
 }
 
+/** Ticks the open setup steps the site has since finished. Returns how many it ticked. */
+export async function tickDoneSteps(d1: D1, cards: (HomeTask & { archived: boolean })[], doneIds: () => Promise<ReadonlySet<string>>, nowIso: string): Promise<number> {
+  const open = cards.filter((card) => !card.archived && !card.done && itemFor(card.key))
+  if (open.length === 0) return 0
+  const done = await doneIds()
+  const finished = open.filter((card) => done.has(itemFor(card.key)!.id))
+  for (const card of finished) await setTaskDone(d1, card.id, true, nowIso)
+  return finished.length
+}
+
 export type HomeTasks = { tasks: HomeTask[]; people: Person[]; me: { id: number; isAdmin: boolean }; taskboardOn: boolean }
 
 /** Everything the homepage task list shows. Null when there is nothing for this person, or the tables are not there yet (update not finished). */
@@ -45,8 +57,10 @@ export async function loadHomeTasks(args: { engine: Engine; user: TypedUser | nu
     let cards = await readHomeCards(d1)
     if (me.isAdmin) {
       const existingKeys = new Set((cards ?? []).flatMap((card) => (card.key ? [card.key] : [])))
-      const added = await seedSetupTasks(d1, { flags: args.flags, existingKeys, doneIds: () => loadDoneIds(args.engine, args.user), nowIso: new Date().toISOString() })
-      if (added > 0) cards = await readHomeCards(d1)
+      const added = await seedSetupTasks(d1, { flags: args.flags, existingKeys, doneIds: () => loadDoneIds(args.engine, args.user, args.flags), nowIso: new Date().toISOString() })
+      const ticked = added > 0 ? 0 : await tickDoneSteps(d1, cards ?? [], () => loadDoneIds(args.engine, args.user, args.flags), new Date().toISOString())
+      if (added > 0 || ticked > 0) cards = await readHomeCards(d1)
+      if (ticked > 0) awardFinishedStages(args.user, buildPath(visibleHomeTasks(cards ?? [], me, args.flags)))
     }
     const tasks = visibleHomeTasks(cards ?? [], me, args.flags)
     if (tasks.length === 0) return null

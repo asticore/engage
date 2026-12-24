@@ -1,0 +1,23 @@
+/* The site path on Home. Colours come from palette.css. */
+.eg-path { margin-bottom: calc(var(--base) * 1.2); }
+.eg-path__title { margin: 0 0 calc(var(--base) * 0.6); font-size: var(--base); font-weight: 700; }
+.eg-path__stages, .eg-path__steps { margin: 0; padding: 0; list-style: none; }
+.eg-path__stages { display: flex; flex-direction: column; gap: calc(var(--base) * 0.6); }
+.eg-path__stage { padding: calc(var(--base) * 0.8); border: 2px solid var(--theme-elevation-150); border-radius: 16px; background: var(--ac-surface); }
+.eg-path__stage[data-state='open'] { border-color: var(--ac-sky-edge); border-bottom-width: 4px; }
+.eg-path__stage[data-state='done'] { border-color: var(--ac-leaf-edge); }
+.eg-path__head { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--base) * 0.6); }
+.eg-path__marker { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--theme-elevation-150); font-weight: 700; }
+.eg-path__stage[data-state='open'] .eg-path__marker { background: var(--ac-sky); color: var(--ac-on-sky); }
+.eg-path__stage[data-state='done'] .eg-path__marker { background: var(--ac-leaf); color: var(--ac-on-leaf); }
+.eg-path__name { flex: 1 1 8rem; margin: 0; font-size: calc(var(--base) * 0.9); font-weight: 700; }
+.eg-path__count { font-size: calc(var(--base) * 0.8); color: var(--theme-elevation-700); }
+.eg-path__steps { margin-top: calc(var(--base) * 0.5); }
+.eg-path__toggle { width: 100%; min-height: 36px; padding: 4px 0; border: 0; background: none; color: var(--theme-elevation-900); font: inherit; text-align: start; cursor: pointer; }
+.eg-path__step[data-done] .eg-path__toggle { color: var(--theme-elevation-600); }
+.eg-path__toggle:focus-visible { outline: 2px solid var(--ac-sky-ink); outline-offset: 2px; }
+.eg-path__body { padding: 0 0 calc(var(--base) * 0.5) calc(var(--base) * 1.2); }
+.eg-path__body p { margin: 0 0 calc(var(--base) * 0.5); color: var(--theme-elevation-800); }
+.eg-path__actions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--base) * 0.5); }
+.eg-path__actions .btn { margin: 0; }
+@media (pointer: coarse) { .eg-path__toggle { min-height: 44px; } }
