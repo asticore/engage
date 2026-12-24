@@ -93,6 +93,11 @@ Rules for streaks, points, levels, badges, goals, celebrations and nudges in the
 - Celebrations never block work: no modal dialog, nothing that takes focus, a still image under `prefers-reduced-motion`. At most one nudge a week, with one click to stop.
 - One person's points and streak are not shown to others unless the team board (63y) is turned on.
 
+**Only our own art**
+- Celebrations, badges, stickers and cards use the mascot (Kira) or art made for Engage. Never ship, trace or link to a famous meme picture (Distracted Boyfriend, Drake, Doge and so on), a film still, or another brand's character: other people own them. The mascot in a classic meme format, with our own caption, is fine.
+- Pictures are files in this repo, never loaded from another site. Each one needs a line saying who made it in `OWNED_ART` in `tests/int/rewards-own-art.int.spec.ts`; the test fails without it.
+- GIPHY or Tenor may only ever appear as the optional team board picker (63as leftovers), behind a setting.
+
 **Who sees it**
 - On by default for the built-in Admin and Editor roles. Off by default for Viewer and every custom role until the owner turns that role on. Customer accounts and the customer portal never get it.
 - Everyone who has it can turn it off for themselves in My preferences.
