@@ -34,12 +34,14 @@ export const REWARD_ACTIONS = {
   'streak.reach': { points: 0, label: 'rewards.cheer.streak', once: 'item' },
   'stage.finish': { points: 0, label: 'rewards.cheer.stage', once: 'item' },
   'score.reach': { points: 0, label: 'rewards.cheer.score', once: 'item' },
+  // The reward chest (./chest.ts). Bonus points are set on the event itself.
+  'chest.open': { points: 0, label: 'rewards.action.chest' },
 } as const satisfies Record<string, RewardRule>
 
 export type RewardAction = keyof typeof REWARD_ACTIONS
 
 /** Things that happen without the person doing anything, or because of something already counted. They do not keep a streak alive. */
-export const PASSIVE_ACTIONS: readonly RewardAction[] = ['automation.run', 'sale.first', 'streak.reach', 'stage.finish', 'score.reach']
+export const PASSIVE_ACTIONS: readonly RewardAction[] = ['automation.run', 'sale.first', 'streak.reach', 'stage.finish', 'score.reach', 'chest.open']
 
 export const ruleOf = (action: RewardAction): RewardRule => REWARD_ACTIONS[action]
 

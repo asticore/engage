@@ -156,7 +156,7 @@ export function PointsListener({ total, lastId }: { total: number; lastId: numbe
       let sum = 0
       for (const award of awards) {
         sum += award.points
-        const milestone = cheerKey(award.action) !== undefined || award.action.startsWith('badge.')
+        const milestone = cheerKey(award.action, award.itemId) !== undefined || award.action.startsWith('badge.')
         if (milestone || !(PASSIVE_ACTIONS as readonly string[]).includes(award.action)) celebrate(award, milestone)
       }
       setEarned(sum)
