@@ -27,12 +27,12 @@ export const draftKindForPath = (path: string): DraftKind | null => (Object.hasO
 function textIn(value: unknown, out: string[], depth = 0): void {
   if (depth > 12 || !value || typeof value !== 'object') return
   for (const [key, child] of Object.entries(value)) {
-    if (key === 'text' && typeof child === 'string') out.push(child)
+    if (/^(text|heading|subheading|title|body|quote)$/.test(key) && typeof child === 'string') out.push(child)
     else textIn(child, out, depth + 1)
   }
 }
 
-const COPY_PATH = /(^|\.)(title|name|heading|subheading|text|content|body|description|shortDescription|excerpt|focusKeyphrase|label|quote)$/
+const COPY_PATH = /(^|\.)(title|name|heading|subheading|text|content|body|layout|description|shortDescription|excerpt|focusKeyphrase|label|quote)$/
 
 /** What the form already says, for the model to write from. Only fields that hold copy. */
 export function draftContext(values: Record<string, unknown>): string {
