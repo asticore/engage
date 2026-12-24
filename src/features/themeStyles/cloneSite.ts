@@ -76,13 +76,19 @@ function hue(hex: string): number {
 function extractExtras(text: string, counted: Array<{ hex: string; uses: number }>, taken: string[]): Partial<ClonedTheme> {
   const out: Partial<ClonedTheme> = {}
   const toPx = (n: string, unit: string) => Math.round(Number(n) * (unit === 'px' ? 1 : 16))
+  // Only a rule for the plain heading counts: `.card h1` is one component's size, not the site's.
   const scale: NonNullable<ClonedTheme['typeScale']> = {}
   for (const level of [1, 2, 3, 4, 5, 6] as const) {
-    const m = new RegExp(`(?:^|[\\s,}])h${level}\\s*(?:,[^{]*)?\\{[^}]*font-size\\s*:\\s*([\\d.]+)(px|rem|em)`, 'i').exec(text)
+    const m = new RegExp(`(?:^|[,}])\\s*h${level}\\s*(?:,[^{]*)?\\{[^}]*font-size\\s*:\\s*([\\d.]+)(px|rem|em)`, 'i').exec(text)
     if (m) {
       const px = toPx(m[1], m[2])
       if (px >= 12 && px <= 120) scale[`h${level}` as 'h1'] = px
     }
+  }
+  // Headings that do not get smaller from h1 down come from a reset, not from a type scale.
+  const read = [scale.h1, scale.h2, scale.h3, scale.h4, scale.h5, scale.h6].filter((px) => px !== undefined)
+  if (read.length > 1 && (read[0] <= read[read.length - 1] || read.some((px, i) => i > 0 && px > read[i - 1]))) {
+    for (const id of ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const) delete scale[id]
   }
   const body = /\bbody\s*\{[^}]*font-size\s*:\s*([\d.]+)(px|rem|em)/i.exec(text)
   if (body) {

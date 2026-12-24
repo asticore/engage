@@ -2,6 +2,7 @@
 import { deflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 
+import { adminUploadRefusal } from '@/features/forms/origin'
 import { applyClonedTheme, extractThemeFromText } from '@/features/themeStyles/cloneSite'
 import { parseAiStyleGuide, parseStyleGuideText, pdfToText } from '@/features/themeStyles/styleGuide'
 import { sanitizeThemeStyles } from '@/features/themeStyles/sanitize'
@@ -20,6 +21,10 @@ describe('clone a site: extras', () => {
     expect(t.field).toEqual({ borderWidth: 2, radius: 4 })
     expect(t.charts!.length).toBeGreaterThanOrEqual(3)
   })
+  it('ignores heading sizes set by one component or a flat reset', () => {
+    expect(extractThemeFromText('.card h1{font-size:19px}h1{font-size:40px}.card h2{font-size:21px}').typeScale).toEqual({ h1: 40 })
+    expect(extractThemeFromText('body{font-size:16px}h1,h2,h3{font-size:19px}').typeScale).toEqual({ body: 16 })
+  })
   it('applies only the ticked groups', () => {
     const t = extractThemeFromText(css)
     const only = applyClonedTheme(master, t, { colours: [], radius: false, typeScale: true })
@@ -30,6 +35,17 @@ describe('clone a site: extras', () => {
     expect(all.typography.find((x) => x.id === 'link')!.colour).toBe('#0057b8')
     expect(all.globals.forms.fieldBorderWidth).toBe(2)
     expect(all.globals.charts.series[0]).toMatch(/^#/)
+  })
+})
+
+describe('style guide upload guard', () => {
+  const upload = (origin?: string, body: BodyInit = new FormData()) =>
+    new Request('https://site.test/api/admin-theme-styleguide', { method: 'POST', body, headers: origin ? { origin } : {} })
+  it('accepts a form upload from this site only', () => {
+    expect(adminUploadRefusal(upload('https://site.test'))).toBeNull()
+    expect(adminUploadRefusal(upload('https://evil.test'))).toMatch(/Cross-site/)
+    expect(adminUploadRefusal(upload())).toMatch(/Cross-site/)
+    expect(adminUploadRefusal(upload('https://site.test', '{}'))).toMatch(/form upload/)
   })
 })
 
