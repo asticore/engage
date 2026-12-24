@@ -9,15 +9,20 @@
  * custom.css's `.nav`) sits beside `.admin-shell__main`, which is everything
  * else. `--collapsed`/`--hydrated` modifier classes let custom.css slide the
  * floating sidebar trigger (NavToggler.tsx) to sit just past the sidebar's
- * current width.
+ * current width. `data-area` names the colour area of the open page
+ * (palette.css), which tints the page background.
  */
 
 import type { ReactNode } from 'react'
 import React from 'react'
+import { usePathname } from 'next/navigation'
+import { areaForPath } from '@/admin/adminArea'
+import { useAdminRoot } from '@/admin/adminRoute/AdminRouteProvider'
 import { useNav } from '@/admin/context'
 
 export const AdminShell: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { collapsed, hydrated } = useNav()
+  const area = areaForPath(usePathname() ?? '', useAdminRoot())
 
   const className = ['admin-shell', collapsed && 'admin-shell--collapsed', hydrated && 'admin-shell--hydrated']
     .filter(Boolean)
@@ -28,7 +33,7 @@ export const AdminShell: React.FC<{ children: ReactNode }> = ({ children }) => {
     // client - the server render always assumes expanded, same class of
     // mismatch NavContext.tsx's own doc comment already covers for
     // navOpen/isMobile.
-    <div className={className} suppressHydrationWarning>
+    <div className={className} data-area={area} suppressHydrationWarning>
       {children}
     </div>
   )

@@ -101,7 +101,7 @@ describe('Settings Pages Configuration', () => {
     })
 
     it('System page tabs and sections', () => {
-      expect(keys('system')).toEqual(['integrations', 'ai-writing', 'advanced', 'backups', 'health'])
+      expect(keys('system')).toEqual(['integrations', 'ai-writing', 'rewards', 'advanced', 'backups', 'health'])
       expect(sectionsOf('system')).toContainEqual(expect.objectContaining({ kind: 'global', slug: 'integrations', key: 'integrations-google', onlyGroups: ['google'] }))
       expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'speed-settings' })
       expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'backup-settings' })

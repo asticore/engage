@@ -10,6 +10,7 @@ import { asEngine, commerceRecords, customerRecords, type EngineLike } from './d
  *   3. Carts: deleted (working data, not a record of sale).
  *   4. Product reviews and comments: kept as site content, with the writer's email and name removed.
  *   5. Sessions, API keys, passkeys, trusted devices, login and two-step codes: revoked and deleted.
+ *      Reward events and points: deleted.
  *   6. The customer record itself.
  *
  * Kept, untouched: form submissions and booking (event RSVP) entries. A form exists to keep what
@@ -63,6 +64,10 @@ export async function eraseCustomerData(engine: unknown, d1: D1Like, userId: num
   counts.trustedDevices += await runCount(d1, 'DELETE FROM eg_trusted_devices WHERE user_id = ?', userId)
   counts.loginTokens += await runCount(d1, 'DELETE FROM eg_login_tokens WHERE user_id = ?', userId)
   counts.codes += await runCount(d1, 'DELETE FROM eg_two_factor_email_codes WHERE user_id = ?', userId)
+
+  await runCount(d1, 'DELETE FROM eg_rewards_events WHERE user_id = ?', userId)
+  await runCount(d1, 'DELETE FROM eg_rewards_totals WHERE user_id = ?', userId)
+  await runCount(d1, 'DELETE FROM eg_engage_meta WHERE key = ?', `rewards_off:${userId}`).catch((): number => 0)
 
   // Chatbot conversations of a signed-in customer are deleted. The tables exist only once Chatbot has been switched on.
   counts.chatConversations += await runCount(d1, 'DELETE FROM eg_chatbot_messages WHERE conversation_id IN (SELECT id FROM eg_chatbot_conversations WHERE user_id = ?)', userId).then(() => runCount(d1, 'DELETE FROM eg_chatbot_conversations WHERE user_id = ?', userId)).catch((): number => 0)

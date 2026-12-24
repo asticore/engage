@@ -1,6 +1,6 @@
 /* Shop reports screen. Dark theme only via [data-theme='dark']. */
 :root {
-  --shop-reports-bar: #8a6d3b;
+  --shop-reports-bar: var(--ac-area-shop-text);
   --shop-reports-line: #d8d2c4;
   --shop-reports-muted: #6b6558;
   --shop-reports-card: #ffffff;
@@ -8,7 +8,6 @@
 }
 
 [data-theme='dark'] {
-  --shop-reports-bar: #c8a96a;
   --shop-reports-line: #3a3630;
   --shop-reports-muted: #a9a293;
   --shop-reports-card: #1d1b18;
