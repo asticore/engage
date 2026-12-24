@@ -173,6 +173,7 @@ const LINKS: Record<string, LinkSection> = {
   "Roles": { kind: 'link', label: 'Roles', href: '/roles', description: 'Manage role permissions with a matrix grid.', type: 'view', embed: true },
   "Export and import": { kind: 'link', label: 'Export and import', href: '/settings-transfer', description: 'Export settings, content and users, or import them from another site.', type: 'view', embed: true },
   "AI writing rules": { kind: 'link', label: 'AI writing rules', href: '/ai-writing', description: 'AI skills, words to avoid, house rules and real copy samples that every AI writing task follows.', type: 'view', embed: true, adminOnly: true },
+  "Points and streaks": { kind: 'link', label: 'Points and streaks', href: '/rewards-settings', description: 'Switch points, streaks and badges on or off, and choose the roles that take part.', type: 'view', embed: true, adminOnly: true },
   "Find and replace": { kind: 'link', label: 'Find and replace', href: '/find-replace', description: 'Change a word or phrase across pages, posts, products and events. Preview first.', type: 'view', embed: true },
   "Bulk create": { kind: 'link', label: 'Bulk create', href: '/bulk-create', description: 'Make many draft pages, posts or products at once from a list of titles or a CSV, with a plan, clash check and undo.', type: 'view', embed: true },
   "Import pages and posts": { kind: 'link', label: 'Import pages and posts', href: '/import-content', description: 'Bring content in from a WordPress export or a CSV file. Imported items are saved as drafts.', type: 'view', embed: true },
@@ -468,6 +469,12 @@ export const SETTINGS_PAGES: SettingsPage[] = [
           g('integrations', { key: 'integrations-ai-voice', onlyFields: ['blogBrandVoice'], title: 'Brand voice', description: 'Up to 600 characters on how the site sounds. Sent with every AI writing request.', heading: 'Voice' }),
           l('AI writing rules', { heading: 'Rules' }),
         ],
+      },
+      {
+        key: 'rewards',
+        label: "Rewards",
+        description: "Points, streaks and badges in the admin for real work. One switch for the whole site.",
+        sections: [l('Points and streaks')],
       },
       {
         key: 'advanced',

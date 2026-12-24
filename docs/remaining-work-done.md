@@ -4644,9 +4644,10 @@ Storage for points and streaks. Nothing writes to it yet; the points (63ap) and 
 - `eg_rewards_totals` caches the points total per user and is worked out again from the events after each award.
 - Both are core tables, created on every install, and a privacy erasure deletes both.
 - Code: `src/features/rewards/store.ts` (`recordReward`, `totalPoints`, `pointsBetween`, `activeDays`). The day comes from the caller, in the site's time zone.
-- Security: no public endpoint and no dependency changes; every value is a bound parameter. PageSpeed skipped: nothing on the site or in the admin reads it yet.
+- The shared gate `rewardsOn(user)` in `src/features/rewards/gate.ts` answers "is the game layer on for this person?": site switch, then role, then their own choice (`setOwnRewards`; the switch in My preferences comes with 63ax). On for Admin and Editor by default, off for Viewer and custom roles, never for customers, and off when the setting cannot be read. The switch and roles are saved in `eg_engage_meta` key `rewards_settings` through `/api/admin-rewards-settings`.
+- Security: the only endpoint is admin only and its POST is rate limited; no dependency changes; every value is a bound parameter. PageSpeed skipped: admin only.
 
-**Where to find it:** no screen yet, database tables only.
+**Where to find it:** Settings > System > Rewards
 
 ## Part 2: Log by date
 
