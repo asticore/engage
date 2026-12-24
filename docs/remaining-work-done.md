@@ -4621,6 +4621,9 @@ Matt (24 Dec): finish the Task 61 leftovers, and keep the customer portal custom
 Settings > System > AI writing has an AI skills list: up to 10 named instructions with an on/off box, saved in `eg_engage_meta` key `ai_skills` through `/api/admin-ai-skills` (admin only, rate limited). They join every prompt that already carries the writing rules (`src/features/ai/writing/skills.ts`), 6000 characters at most. PageSpeed check skipped: admin only.
 
 <a id="adm-065"></a>
+#### ADM-068 · Rounder, warmer admin cards (24 Dec 2026)
+Admin 3px and 4px corners now use `--style-radius-m`. Cards get a soft shadow on hover only and more space between sections (`src/app/(engage)/cards.css`). Hub title area icons were already added by ADM-064. PageSpeed skipped (admin only).
+
 #### ADM-065 · Home in colour (24 Dec 2026)
 
 Task 63ae. Home opens with a gradient band (greeting, View site), then one "Your next step" card, then the number tiles, Create, Tasks, Recent activity and the charts.
@@ -4732,6 +4735,7 @@ No copyrighted memes in points, streaks or celebrations. The rule is in `docs/ag
 ### 24 Dec 2026
 
 - [ADM-066](#adm-066) Points for real actions (63ap)
+- [ADM-068](#adm-068) Rounder, warmer admin cards (63ag)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)
 - [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)
 - [ADM-063](#adm-063) Weekly creation streak (63s)

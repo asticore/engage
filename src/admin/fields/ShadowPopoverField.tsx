@@ -43,7 +43,7 @@ export const ShadowPopoverField: React.FC<{
           width: '100%',
           padding: '8px 12px',
           border: '1px solid #ccc',
-          borderRadius: '4px',
+          borderRadius: 'var(--style-radius-m, 8px)',
           backgroundColor: '#f9f9f9',
           cursor: 'pointer',
           textAlign: 'left',
@@ -62,7 +62,7 @@ export const ShadowPopoverField: React.FC<{
             zIndex: 1000,
             backgroundColor: 'white',
             border: '1px solid #ccc',
-            borderRadius: '4px',
+            borderRadius: 'var(--style-radius-m, 8px)',
             marginTop: '4px',
             padding: '12px',
             minWidth: '280px',
@@ -83,7 +83,7 @@ export const ShadowPopoverField: React.FC<{
                 width: '100%',
                 padding: '6px 8px',
                 border: '1px solid #ccc',
-                borderRadius: '3px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 fontSize: '12px',
               }}
             />
@@ -103,7 +103,7 @@ export const ShadowPopoverField: React.FC<{
                 width: '100%',
                 padding: '6px 8px',
                 border: '1px solid #ccc',
-                borderRadius: '3px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 fontSize: '12px',
               }}
             />
@@ -123,7 +123,7 @@ export const ShadowPopoverField: React.FC<{
                 width: '100%',
                 padding: '6px 8px',
                 border: '1px solid #ccc',
-                borderRadius: '3px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 fontSize: '12px',
               }}
             />
@@ -143,7 +143,7 @@ export const ShadowPopoverField: React.FC<{
                 width: '100%',
                 padding: '6px 8px',
                 border: '1px solid #ccc',
-                borderRadius: '3px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 fontSize: '12px',
               }}
             />
@@ -163,7 +163,7 @@ export const ShadowPopoverField: React.FC<{
                   width: '50px',
                   height: '32px',
                   border: '1px solid #ccc',
-                  borderRadius: '3px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   cursor: 'pointer',
                 }}
               />
@@ -176,7 +176,7 @@ export const ShadowPopoverField: React.FC<{
                   flex: 1,
                   padding: '6px 8px',
                   border: '1px solid #ccc',
-                  borderRadius: '3px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   fontSize: '12px',
                   fontFamily: 'monospace',
                 }}
@@ -206,7 +206,7 @@ export const ShadowPopoverField: React.FC<{
               marginBottom: '12px',
               padding: '12px',
               backgroundColor: '#f5f5f5',
-              borderRadius: '3px',
+              borderRadius: 'var(--style-radius-m, 8px)',
               border: '1px solid #e0e0e0',
             }}
           >
@@ -215,7 +215,7 @@ export const ShadowPopoverField: React.FC<{
                 width: '60px',
                 height: '60px',
                 backgroundColor: 'white',
-                borderRadius: '4px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 boxShadow: `${parseValue(offsetX)} ${parseValue(offsetY)} ${parseValue(blur)} ${parseValue(spread)} ${color}`,
                 opacity: 1,
               }}
@@ -230,7 +230,7 @@ export const ShadowPopoverField: React.FC<{
               padding: '6px 8px',
               backgroundColor: '#f0f0f0',
               border: '1px solid #ccc',
-              borderRadius: '3px',
+              borderRadius: 'var(--style-radius-m, 8px)',
               fontSize: '12px',
               cursor: 'pointer',
             }}

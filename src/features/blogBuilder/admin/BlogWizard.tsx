@@ -742,7 +742,7 @@ export function BlogWizard({ canUseAi, usage, onUsage, onClose, savedPrompts, on
                   checked={featuredImageId === match.id}
                   onChange={() => setFeaturedImageId(match.id)}
                 />
-                <img src={match.url} alt="" width={64} height={64} loading="lazy" style={{ objectFit: 'cover', borderRadius: 4 }} />
+                <img src={match.url} alt="" width={64} height={64} loading="lazy" style={{ objectFit: 'cover', borderRadius: 'var(--style-radius-m, 8px)' }} />
                 <span>{match.alt || match.filename}</span>
               </label>
             ))}

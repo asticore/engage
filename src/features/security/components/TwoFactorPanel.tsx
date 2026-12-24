@@ -44,7 +44,7 @@ type Notice = { tone: 'ok' | 'error'; text: string } | null
 const noticeStyle = (tone: 'ok' | 'error'): React.CSSProperties => ({
   margin: '0.5rem 0',
   padding: '0.5rem 0.75rem',
-  borderRadius: 4,
+  borderRadius: 'var(--style-radius-m, 8px)',
   border: `1px solid ${tone === 'ok' ? '#1a7f37' : '#b42318'}`,
 })
 

@@ -91,7 +91,7 @@
   min-width: 150px;
   padding: 6px 8px;
   border: 1px solid var(--lit-c8c8c8, #c8c8c8);
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   background: var(--lit-fff, #fff);
   color: var(--lit-1a1a1a, #1a1a1a);
   font: inherit;

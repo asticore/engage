@@ -658,7 +658,7 @@ export async function ListView({
                                   src={thumbUrl}
                                   alt=""
                                   loading="lazy"
-                                  style={{ height: '50px', width: '50px', objectFit: 'cover', borderRadius: '4px' }}
+                                  style={{ height: '50px', width: '50px', objectFit: 'cover', borderRadius: 'var(--style-radius-m, 8px)' }}
                                 />
                               </td>
                             )
