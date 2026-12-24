@@ -4643,10 +4643,26 @@ Rules for streaks, points, badges and celebrations, written before any of them i
 
 **Where to find it:** No UI (backend only), `docs/agent-reference.md` section 7
 
+<a id="adm-060"></a>
+#### ADM-060 · 63ar Celebration cards with Kira the husky (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63_
+
+Matt chose his husky character as the mascot and the name Kira: an energetic, curious, very friendly puppy.
+- Nine poses drawn as original SVG after Matt's picture: dancing, mind-blown, chef's kiss, sunglasses, flexing, party hat, happy tears, rocket ride, and "everything is fine" for a repaired automation. `src/features/rewards/celebrations/MascotArt.tsx`. The name lives only in `poses.ts`.
+- Captions per kind of action in `captions.ts`, English only. A new action name falls back to general captions.
+- The card slides in at the bottom corner, stays 4 seconds (longer while the pointer or focus is on it), never takes focus and is never a dialog. Still picture under `prefers-reduced-motion`.
+- Milestones always show; small actions about 1 time in 3 and never over another card.
+- To fire one: `celebrate({ action, milestone, count })` from `celebrate.ts`, only after the server confirms the award and the shared rewards gate is on. The drawings, captions and styles load only when a card shows.
+- Security: no endpoint, no stored data, no new package. PageSpeed skipped: admin only.
+
+**Where to find it:** any admin page, bottom corner, once an action earns points (63ap); live check in `live-checks.md`
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-060](#adm-060) 63ar Celebration cards with Kira the husky
 - [ADM-059](#adm-059) 63ab Guard rails for the admin game layer
 - [BLD-103](#bld-103) Task 62 leftovers: translated builder and menus, removed people locked out, clearer sidebar
 - [BLD-102](#bld-102) Live check page fixes
