@@ -47,14 +47,15 @@ export function ProgressBar({ value, max = 100, label }: MeterProps) {
 const RADIUS = 31
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
-export function ProgressRing({ value, max = 100, label }: MeterProps) {
+/** `text` replaces the percentage inside the ring, for example `1/3`. */
+export function ProgressRing({ value, max = 100, label, text }: MeterProps & { text?: string }) {
   const percent = meterPercent(value, max)
   return (
     <div className="ac-ring">
-      <svg aria-label={`${label}: ${percent}%`} className="ac-ring__svg" role="img" viewBox="0 0 72 72">
+      <svg aria-label={`${label}: ${text ?? `${percent}%`}`} className="ac-ring__svg" role="img" viewBox="0 0 72 72">
         <circle className="ac-ring__track" cx="36" cy="36" r={RADIUS} />
         {percent > 0 ? <circle className="ac-ring__value" cx="36" cy="36" r={RADIUS} strokeDasharray={`${(percent / 100) * CIRCUMFERENCE} ${CIRCUMFERENCE}`} /> : null}
-        <text className="ac-ring__text" x="36" y="37">{percent}</text>
+        <text className="ac-ring__text" x="36" y="37">{text ?? percent}</text>
       </svg>
       {percent === 100 ? <Sparkles /> : null}
     </div>

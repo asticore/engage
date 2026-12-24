@@ -8,6 +8,7 @@ import type { AdminUiServer } from '@/admin/i18n/serverUi'
 import { giveAwards } from '@/features/rewards/award'
 import { measureBadges, nextBadge, visibleBadges, type Badge } from '@/features/rewards/badges'
 import { loadBadges, noteSiteFacts } from '@/features/rewards/badgeStore'
+import { levelOf } from '@/features/rewards/levels'
 import { saveRewardsSettings } from '@/features/rewards/gate'
 import { eventsAfter, recordReward, totalPoints, type RewardsD1 } from '@/features/rewards/store'
 import { loadStreak } from '@/features/rewards/streakStore'
@@ -163,9 +164,9 @@ describe('badge grid', () => {
 
 describe('trophy room', () => {
   it('shows the numbers, the earned badges and what comes next', () => {
-    const ui = { locale: 'en', t: (key: string) => UI_STRING_SOURCE[key as UiStringKey] ?? key } as unknown as AdminUiServer
+    const ui = { locale: 'en', t: (key: string, v?: Record<string, string>) => (UI_STRING_SOURCE[key as UiStringKey] ?? key).replace(/\{(\w+)\}/g, (_, n: string) => String(v?.[n])) } as unknown as AdminUiServer
     const badges = measureBadges({ 'first-page': '2026-12-24' }, { counts: { pages: 1, posts: 7, automations: 0 } })
-    const html = renderToStaticMarkup(createElement(BadgeSection, { badges, stats: { weekPoints: 340, longest: 6 }, ui }))
-    for (const text of ['Trophy room', 'Points this week', '340', 'Longest streak (weeks)', 'First page', 'Next up', '10 posts']) expect(html).toContain(text)
+    const html = renderToStaticMarkup(createElement(BadgeSection, { badges, stats: { weekPoints: 340, longest: 6, total: 700, level: levelOf(700) }, ui }))
+    for (const text of ['Trophy room', 'Launcher', 'Points this week', '340', 'Longest streak (weeks)', 'First page', 'Next up', '10 posts']) expect(html).toContain(text)
   })
 })

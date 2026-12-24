@@ -29,6 +29,7 @@ export type RunnerDeps = {
   requestApproval: (engine: ReviewEngine, user: Record<string, unknown>, args: { collection: string; id: number; approverId: number | null; note: string }) => Promise<{ ok: true } | { ok: false; error: string }>
   writer: (draftKey: string, userId: string) => Promise<Writer>
   docHref: (collection: string, id: number) => Promise<string>
+  syncGoals: (engine: ReviewEngine, d1: D1) => Promise<void>
 }
 
 export const liveDeps: RunnerDeps = {
@@ -59,6 +60,7 @@ export const liveDeps: RunnerDeps = {
     const [{ getAdminRoot }, { adminCollectionPath }] = await Promise.all([import('@/features/security/settings'), import('@/admin/adminPaths')])
     return `${adminCollectionPath(collection, await getAdminRoot())}/${id}`
   },
+  syncGoals: async (engine, d1) => (await import('@/features/rewards/goalAutomations')).syncTeamGoals(engine, d1),
 }
 
 type Engine = ReviewEngine
@@ -139,7 +141,8 @@ async function advance(work: Work): Promise<void> {
     }
     await finish('done')
     await recordResult(d1, automation.id, true)
-    if (automation.createdBy) {
+    // A built-in goal run is not work anyone did, so it earns nothing.
+    if (automation.createdBy && automation.steps.some((step) => step.type !== 'weekly_goal')) {
       try {
         const { awardUser } = await import('@/features/rewards/award')
         awardUser(engine, automation.createdBy, { action: 'automation.run', itemId: `automation-runs:${run.id}` })
@@ -185,6 +188,9 @@ async function runStep(work: Work, automation: Automation, step: AutomationStep,
   }
 
   switch (step.type) {
+    case 'weekly_goal':
+      await deps.syncGoals(engine, d1)
+      return 'next'
     case 'write_post': {
       const { writeNextPiece } = await import('./writePost')
       const writer = await deps.writer(`automation-run-${run.id}`, String(ownerId))

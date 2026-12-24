@@ -19,6 +19,7 @@
 .trophy-stats > div { display: flex; flex: 1 1 160px; flex-direction: column; min-width: 0; padding: calc(var(--base) * 0.8); border: 1px solid var(--theme-elevation-200); border-radius: 12px; background: var(--ac-surface); }
 .trophy-stats dt { font-size: calc(var(--base) * 0.8); color: var(--theme-elevation-700); }
 .trophy-stats dd { margin: 0; font-size: calc(var(--base) * 1.6); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--theme-elevation-900); }
+.trophy-stats dd.trophy-stats__next { font-size: calc(var(--base) * 0.8); font-weight: 400; color: var(--theme-elevation-700); }
 .trophy-heading { margin: calc(var(--base) * 0.8) 0 calc(var(--base) * 0.4); font-size: calc(var(--base) * 0.95); }
 .trophy-later { margin-top: calc(var(--base) * 0.8); }
 .badge-all { display: inline-flex; align-items: center; min-height: 40px; margin-top: calc(var(--base) * 0.3); font-weight: 600; color: var(--theme-elevation-900); text-decoration: underline; }

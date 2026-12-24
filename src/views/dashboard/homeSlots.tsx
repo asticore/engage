@@ -7,6 +7,9 @@ import { SiteScoreChip } from '@/admin/ui/SiteScoreChip'
 import { StreakChip } from '@/admin/ui/StreakChip'
 import type { Engine, TypedUser } from '@/engine'
 import type { FeatureFlags } from '@/features/registry'
+import { goalRights } from '@/features/rewards/goalAutomations'
+import type { Can } from '@/features/rewards/goals'
+import { loadGoals } from '@/features/rewards/goalStore'
 import { loadTeamBoard } from '@/features/rewards/teamBoard'
 import { loadBadges, loadTrophyStats } from '@/features/rewards/badgeStore'
 import { loadStreak } from '@/features/rewards/streakStore'
@@ -16,6 +19,7 @@ import { canSeeScore } from '@/features/siteScore/model'
 import { loadSiteScore } from '@/features/siteScore/store'
 
 import { TeamBoard } from './TeamBoard'
+import { WeeklyGoals } from './WeeklyGoals'
 
 /**
  * Places on Home for parts that are built on their own. A part that is off, or not built yet, leaves its key out and
@@ -34,8 +38,9 @@ export type HomeSlotArgs = { engine: Engine; user: TypedUser | null; flags: Part
 export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<HomeSlots> {
   // The gate is asked inside, and the read is shared with the sidebar's chip. A failure must not take Home down.
   const person = user as unknown as LockUser
-  const [streak, board, badges, ui, score] = await Promise.all([
+  const [streak, goals, board, badges, ui, score] = await Promise.all([
     loadStreak(person).catch((): null => null),
+    loadGoalsSlot(person, flags).catch((): null => null),
     user ? loadTeamBoard(person) : null,
     loadBadges(person, Boolean(flags.ecommerce)),
     getAdminUi(),
@@ -44,10 +49,17 @@ export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<H
   const trophies = badges ? await loadTrophyStats(person) : null
   return {
     ...(streak ? { streak: <StreakChip initial={streak} /> } : {}),
+    ...(goals ? { goals } : {}),
     ...(score ? { score: <SiteScoreChip score={score.score} /> } : {}),
     ...(board ? { team: <TeamBoard rows={board} me={Number((user as { id?: unknown } | null)?.id)} t={t} /> } : {}),
     ...(badges ? { badges: <BadgeSection badges={badges} stats={trophies} ui={ui} /> } : {}),
   }
+}
+
+async function loadGoalsSlot(user: LockUser, flags: HomeSlotArgs['flags']): Promise<ReactNode> {
+  const context = await getAdminContext()
+  const goals = await loadGoals(user, context.isAdmin, goalRights(context.can as unknown as Can, Boolean(flags.blog)))
+  return goals ? <WeeklyGoals goals={goals} t={(await getAdminUi()).t} /> : null
 }
 
 /** The saved score, for people who can fix part of it. */

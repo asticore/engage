@@ -2,6 +2,8 @@ import type { AdminUiServer } from '@/admin/i18n/serverUi'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { badgeRule, nextBadge, type Badge, type BadgeId } from '@/features/rewards/badges'
 
+import type { Level } from '@/features/rewards/levels'
+
 import './badges.css'
 
 /** Drawn for Engage, on a 24 by 24 grid. */
@@ -46,7 +48,7 @@ function BadgeCard({ badge, ui }: { badge: Badge; ui: AdminUiServer }) {
   )
 }
 
-export type TrophyStats = { weekPoints: number; longest: number }
+export type TrophyStats = { weekPoints: number; longest: number; total: number; level: Level }
 
 /**
  * The trophy room: this week's numbers, the earned badges and the next one with its progress. Home shows that much;
@@ -70,6 +72,15 @@ export function BadgeSection({ all = false, badges, stats, ui }: { all?: boolean
       {all ? <p>{ui.t('rewards.badge.help')}</p> : null}
       {stats ? (
         <dl className="trophy-stats">
+          <div>
+            <dt>{ui.t('rewards.level.current', { count: stats.level.level.toLocaleString(ui.locale), name: ui.t(stats.level.name) })}</dt>
+            <dd>{ui.t('rewards.pointsCount', { count: stats.total.toLocaleString(ui.locale) })}</dd>
+            {stats.level.next ? (
+              <dd className="trophy-stats__next">
+                {ui.t('rewards.level.next', { count: (stats.level.next.at - stats.total).toLocaleString(ui.locale), name: ui.t(stats.level.next.name) })}
+              </dd>
+            ) : null}
+          </div>
           <div>
             <dt>{ui.t('rewards.trophy.weekPoints')}</dt>
             <dd>{stats.weekPoints.toLocaleString(ui.locale)}</dd>

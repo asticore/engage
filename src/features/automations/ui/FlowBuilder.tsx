@@ -179,6 +179,8 @@ const StepFields: React.FC<{ step: AutomationStep; people: Person[]; tags: { tag
           <TaggedText label="Message" rows={4} value={step.body} tags={tags} onChange={(body) => onChange({ ...step, body })} />
         </>
       )
+    case 'weekly_goal':
+      return <p className="text-muted">Built in. When this goal is one of someone&apos;s three for the week, it goes on their task list. Turn the automation off to stop offering the goal.</p>
     case 'publish':
       return <p className="text-muted">Puts it live without anyone checking it. To have a person check first, use &quot;{STEP_LABELS.request_approval}&quot; instead.</p>
   }
@@ -222,7 +224,7 @@ export function FlowBuilder({ draft, people, me, timeZone, busy, onChange, onCan
             </div>
             <Field label="Do this">
               <select className="select" value={step.type} onChange={(e) => replace(index, fresh(e.target.value as StepType))}>
-                {STEP_TYPES.map((type) => <option key={type} value={type}>{STEP_LABELS[type]}</option>)}
+                {STEP_TYPES.filter((type) => type !== 'weekly_goal' || step.type === type).map((type) => <option key={type} value={type}>{STEP_LABELS[type]}</option>)}
               </select>
             </Field>
             <StepFields step={step} people={people} tags={tagsFor(draft.trigger, draft.steps, index)} onChange={(next) => replace(index, next)} />

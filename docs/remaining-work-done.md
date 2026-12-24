@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 30 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 87 |
-| [ADM](#cat-adm) | Admin and settings | 54 |
+| [ADM](#cat-adm) | Admin and settings | 56 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4836,10 +4836,64 @@ Settings, product and Edit/Results tabs cross-fade with a same-document view tra
 - Others read it with `loadSiteScore()` (`src/features/siteScore/store.ts`) and `scoreDaysAgo`.
 - PageSpeed check skipped: admin only.
 
+<a id="adm-076"></a>
+#### ADM-076 · Rewards shop (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63au)_
+
+Points buy admin palettes (Sunset, Ocean, Neon, Forest; each passes the admin accent contrast check), bronze, silver and gold photo frames, and streak pause weeks (up to 4 saved). Spending never lowers the points total.
+- A palette changes the accent colour for that person only, over the owner's accent. A pause week is used only for a missed week that the free monthly pause does not cover.
+- No new table: `eg_engage_meta` key `rewards_inventory:<id>`, deleted by a privacy erasure. The reward chest (63at) writes to the same record.
+- Code: `src/features/rewards/{catalogue,inventory,shop,themes}.ts`, `src/admin/ui/RewardsShop.tsx`, `POST /api/admin-rewards-shop`.
+- Security: signed-in person only, rate limited, prices held on the server. PageSpeed skipped: admin only.
+- Left out: mascot outfits (parked with 63ar).
+
+**Where to find it:** My preferences > Rewards shop
+
+<a id="adm-075"></a>
+#### ADM-075 · Weekly goals (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63v)_
+
+Three small goals each Monday (site time zone), picked from the largest gaps in the site score. Finishing all three fills a ring on Home.
+- Publishing a post, improving a page or post, and publishing a page fill a week with fewer than three score gaps the person can close. People only get goals their role can do, and no post goal while the blog is off.
+- Progress is the larger of the person's own actions and how much the gap has shrunk. It never goes down, and a missed week costs nothing. A goal left open goes behind the others next week.
+- Each goal is a built-in automation, switched on to begin with (Matt, 24 Dec 2026). Turning one off or deleting it stops that goal being offered; a deleted one is not added again. These runs earn no points.
+- Each picked goal is also a task on the person's homepage task list, ticked off when the goal is finished. Last week's goal tasks are put away, with no due date and nothing marked overdue.
+- Code: `src/features/rewards/{goals,goalStore,goalAutomations}.ts`, `src/views/dashboard/WeeklyGoals.tsx`. Saved picks are in `eg_engage_meta` key `rewards_goals:<id>`, deleted by a privacy erasure.
+- Security: no new endpoint or dependency; every value is a bound parameter; the game layer gate is asked before anything is read or written. PageSpeed skipped: admin only.
+
+**Where to find it:** Home, "This week's goals"; Settings > Automations; the homepage task list
+
+<a id="adm-077"></a>
+#### ADM-077 · Site-owner levels (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63aq)_
+
+Points add up to seven levels: Spark (0), Builder (100), Maker (300), Launcher (600), Grower (1,000), Automator (1,750), Legend (3,000).
+- The level is worked out from the points total, so there is no new table or column. Code: `src/features/rewards/levels.ts` (`levelOf`).
+- A level-up writes one 0 point `level.reach` reward event and shows the biggest milestone card, with "Download card" (a picture drawn in the browser, `ui/levelCard.ts`).
+- The points popover shows the level, the points to the next one and the same download.
+- Security: no new request or input; the server decides the level. PageSpeed skipped: admin only.
+
+**Where to find it:** the points number in the admin sidebar; the card at the moment of a level-up
+
+<a id="adm-078"></a>
+#### ADM-078 · Trophy room (63av, built 24 Dec 2026)
+
+- The Badges section is now the trophy room: level and points, points this week, longest streak, earned badges, and the next badge with its progress. My preferences also lists the badges still open.
+- Earned badges are the sticker wall. There are no separate stickers, and meme cards wait for 63ar.
+- No new table or endpoint. Security: only the signed-in person's own figures are read. PageSpeed skipped: admin only.
+
+**Where to find it:** Home, under Tasks; My preferences
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-078](#adm-078) Trophy room (63av)
+- [ADM-076](#adm-076) Rewards shop (63au)
+- [ADM-075](#adm-075) Weekly goals (63v)
 - [SPD-023](#spd-023) Home paints before its heavy parts (63an)
 - [ADM-073](#adm-073) Motion with purpose (63ah)
 - [ADM-072](#adm-072) Admin colour from the brand colour (63ak)
@@ -4850,6 +4904,7 @@ Settings, product and Edit/Results tabs cross-fade with a same-document view tra
 - [ADM-071](#adm-071) Badges and milestones (63x)
 - [ADM-074](#adm-074) Site health score (63u)
 - [ADM-066](#adm-066) Points for real actions (63ap)
+- [ADM-077](#adm-077) Site-owner levels (63aq)
 - [ADM-068](#adm-068) Rounder, warmer admin cards (63ag)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)
 - [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)
