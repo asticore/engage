@@ -69,10 +69,11 @@ export function replaceRange(el: Field, start: number, end: number, value: strin
   }
 }
 
-export function selectionOf(el: Field): { start: number; end: number } | null {
-  if (isBox(el)) return el.selectionStart !== null && el.selectionEnd !== null && el.selectionEnd > el.selectionStart ? { start: el.selectionStart, end: el.selectionEnd } : null
+/** The selection, or with `caret` also the bare cursor position. */
+export function selectionOf(el: Field, caret = false): { start: number; end: number } | null {
+  if (isBox(el)) return el.selectionStart !== null && el.selectionEnd !== null && (caret || el.selectionEnd > el.selectionStart) ? { start: el.selectionStart, end: el.selectionEnd } : null
   const selection = window.getSelection()
-  if (!selection?.rangeCount || selection.isCollapsed) return null
+  if (!selection?.rangeCount || (selection.isCollapsed && !caret)) return null
   const range = selection.getRangeAt(0)
   const { pieces } = flatten(el)
   const at = (node: Node, offset: number) => {
@@ -81,7 +82,7 @@ export function selectionOf(el: Field): { start: number; end: number } | null {
   }
   const start = at(range.startContainer, range.startOffset)
   const end = at(range.endContainer, range.endOffset)
-  return start === null || end === null || end <= start ? null : { start, end }
+  return start === null || end === null || (end <= start && !caret) ? null : { start, end }
 }
 
 const MIRRORED = ['boxSizing', 'width', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight', 'textTransform', 'textIndent', 'textAlign', 'direction', 'wordSpacing', 'tabSize'] as const

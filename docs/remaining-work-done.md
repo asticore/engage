@@ -6510,6 +6510,7 @@ _Date: 24 Dec 2026 · Original group: Task 64_
 - English spelling and grammar from Harper 3.2.0 (Apache-2.0), loaded from jsDelivr only when someone types. Text is checked on the device.
 - Own checks: wordy and filler phrases, passive voice, long sentences, repeated words, spacing, mixed US and UK spelling, inclusive wording, stock phrases, reading ease, tone, score, AI habit level.
 - Personal and site dictionaries in `eg_engage_meta`. AI actions (rewrite, shorten, expand, tone, remove AI habits, draft, reply, ideas) through the existing AI key, rules and spend cap.
-- Compared with Grammarly: everything above except AI actions runs with no key or paid service. Not built: other-language grammar, goals, synonyms, snippets, citations, plagiarism check.
+- Compared with Grammarly: everything above except AI actions runs with no key or paid service. Not built: plagiarism check.
+- Added after: goals (audience, formality, intent), personal snippets (`eg_engage_meta`), APA, MLA and Chicago citations from typed details, and AI proofreading (any language) and synonyms, which need the AI key.
 - No table or migration change, so fresh installs and updates need nothing.
 - Security: signed-in editors only, origin guard, rate limits, site dictionary admin only, third-party script pinned by version (a dynamic import cannot carry an integrity hash), no new packages. PageSpeed skipped (admin only).
