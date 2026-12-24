@@ -233,7 +233,7 @@ export const TranslationsView: React.FC<AdminViewServerProps> = async (props) =>
                 value={entry.done}
                 max={Math.max(entry.total, 1)}
                 aria-label={`${entry.label}: ${entry.done} of ${entry.total} approved`}
-                style={{ width: 96, height: 8, accentColor: 'var(--theme-success-500, #2e7d32)' }}
+                style={{ width: 96 }}
               />
             </span>
           ))}

@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { redirect } from 'next/navigation'
 
 import { getAdminContext } from '@/admin/auth'
@@ -14,10 +15,10 @@ export async function FranchisingView() {
   if (!(await getFeatureFlags()).franchising) return <p>Switch Franchising on in Site Settings, under Features, to use this page.</p>
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="franchising">
         <h1 className="settings-page__title">Franchising</h1>
         <p className="settings-page__description">Each franchise has its own domain and owner. Roll a shared page template out to every franchise as a locked page, and roll updates out again later. A franchise owner is an editor limited to their own domain, so they only see their own pages.</p>
-      </div>
+      </AreaHeader>
       <FranchisingPanel />
     </div>
   )

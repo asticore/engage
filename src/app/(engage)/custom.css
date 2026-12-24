@@ -1030,28 +1030,12 @@ button {
   text-decoration: none;
 }
 
-.nav__link-indicator {
-  position: absolute;
-  left: -9px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 3px;
-  height: 60%;
-  border-radius: 2px;
-  background-color: var(--ac-gold);
-}
-
 .nav--collapsed .nav__link-label {
   display: none;
 }
 
 .nav--collapsed .nav__link {
   justify-content: center;
-}
-
-.nav--collapsed .nav__link-indicator {
-  left: auto;
-  right: -6px;
 }
 
 /* Collapsed rail: each link gets a small round initial badge instead of its
@@ -1097,11 +1081,6 @@ button {
 
 .nav-group__flyout .nav__link-badge {
   display: none;
-}
-
-.nav-group__flyout .nav__link-indicator {
-  left: -9px;
-  right: auto;
 }
 
 .ac-nav-dashboard {

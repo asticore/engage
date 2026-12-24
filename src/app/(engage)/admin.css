@@ -28,6 +28,7 @@
 @import './pages-tree.css';
 @import './list-row-actions.css';
 @import './contrast.css';
+@import './bold-chrome.css';
 
 :root {
   /* One admin font: Open Sans, loaded from the CDN by (engage)/layout.tsx (no font package is bundled). */

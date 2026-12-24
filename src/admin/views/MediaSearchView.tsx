@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import { redirect } from 'next/navigation'
@@ -14,10 +15,10 @@ export async function MediaSearchView() {
   const light = !(await getFeatureFlags()).dam
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="media-search">
         <h1 className="settings-page__title">Media search</h1>
         <p className="settings-page__description">Find files by words, type, folder, tag, size, date and shape. With the Asset manager on you can also filter by collection, status, licence and your own details.</p>
-      </div>
+      </AreaHeader>
       <MediaSearchPanel light={light} />
     </div>
   )

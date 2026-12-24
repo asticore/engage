@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import { redirect } from 'next/navigation'
@@ -14,10 +15,10 @@ export async function AssetManagerView() {
   if (!(await getFeatureFlags()).dam) return <p>Switch Asset manager on in Site Settings, under Features, to use this page.</p>
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="asset-manager">
         <h1 className="settings-page__title">Asset manager</h1>
         <p className="settings-page__description">Collections, custom details, licences and rules for your media files.</p>
-      </div>
+      </AreaHeader>
       <AssetManagerPanel />
     </div>
   )

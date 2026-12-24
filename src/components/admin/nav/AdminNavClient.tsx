@@ -4,10 +4,22 @@ import React from 'react'
 import { Hamburger, Link, NavGroup, useNav } from '@/engine/ui'
 import { usePathname } from 'next/navigation'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { areaForSlug, type AdminArea } from '@/admin/adminArea'
+import type { AreaIconName } from '@/admin/ui/areaIcons'
 import { NAV_GROUP_KEYS } from '@/admin/i18n/navKeys'
 import type { UiStringKey } from '@/features/uiStrings/keys'
 
 const baseClass = 'nav'
+
+/** Chip colour and icon per sidebar group (its label in navStructure.ts). Any other group gets the system chip. */
+const GROUP_CHIPS: Record<string, { area: AdminArea; icon?: AreaIconName }> = {
+  Content: { area: 'create' },
+  Shop: { area: 'shop' },
+  Users: { area: 'people' },
+  Courses: { area: 'create', icon: 'courses' },
+  Tools: { area: 'system', icon: 'tools' },
+  Settings: { area: 'system' },
+}
 
 export type ResolvedNavEntity = {
   slug: string
@@ -93,7 +105,6 @@ export const AdminNavClient: React.FC<{
 
     const label = (
       <React.Fragment>
-        {isActive && <div className={`${baseClass}__link-indicator`} />}
         <span className={`${baseClass}__link-badge`} aria-hidden="true">
           {initialOf(entity.label)}
         </span>
@@ -106,16 +117,19 @@ export const AdminNavClient: React.FC<{
       </React.Fragment>
     )
 
+    const className = `${baseClass}__link${isActive ? ` ${baseClass}__link--active` : ''}`
+    const area = isActive ? areaForSlug(entity.slug) : undefined
+
     if (pathname === entity.href) {
       return (
-        <div className={`${baseClass}__link`} id={entity.id} key={entityKey}>
+        <div aria-current="page" className={className} data-area={area} id={entity.id} key={entityKey}>
           {label}
         </div>
       )
     }
 
     return (
-      <Link className={`${baseClass}__link`} href={entity.href} id={entity.id} key={entityKey} prefetch={false}>
+      <Link className={className} data-area={area} href={entity.href} id={entity.id} key={entityKey} prefetch={false}>
         {label}
       </Link>
     )
@@ -126,6 +140,7 @@ export const AdminNavClient: React.FC<{
       {groups.map((group) => (
         <NavGroup
           key={group.label}
+          {...GROUP_CHIPS[group.label]}
           label={groupText(group.label)}
           isOpen={openLabel === group.label}
           onToggle={() => setOpenLabel((prev) => (prev === group.label ? null : group.label))}
@@ -154,6 +169,7 @@ export const AdminNavDashboardLink: React.FC<{ href: string }> = ({ href }) => {
   return (
     <Link
       className={`ac-nav-dashboard ${isActive ? 'ac-nav-dashboard--active' : ''}`}
+      data-area="home"
       href={href}
       id="nav-dashboard"
       prefetch={false}

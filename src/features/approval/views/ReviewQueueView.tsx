@@ -1,4 +1,5 @@
 import React from 'react'
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { getAdminContext } from '@/admin/auth'
 import { loadApprovalSettings } from '@/features/approval/settings'
 import { loadReviewQueue, type ReviewEngine } from '@/features/approval/handlers'
@@ -19,12 +20,10 @@ export async function ReviewQueueView() {
 
   return (
     <div className="flex flex-col gap-[calc(var(--base)*1.25)] px-[var(--gutter-h)] pt-[calc(var(--base)*1.5)] pb-[calc(var(--base)*3)] max-w-[1200px]">
-      <header className="border-b border-[var(--theme-elevation-150)] pb-[calc(var(--base)*0.75)]">
-        <h1 className="m-0 text-[calc(var(--base)*1.5)] leading-[1.2] font-semibold">Review queue</h1>
-        <p className="mx-0 mb-0 mt-[calc(var(--base)*0.25)] text-[calc(var(--base)*0.8)] text-[var(--theme-elevation-600)]">
-          Changes waiting for approval. Open one to read the history, approve it or ask for changes.
-        </p>
-      </header>
+      <AreaHeader slug="review-queue" stat={allowed && settings.enabled ? { value: rows.length, label: 'waiting' } : null}>
+        <h1>Review queue</h1>
+        <p className="settings-page__description">Changes waiting for approval. Open one to read the history, approve it or ask for changes.</p>
+      </AreaHeader>
 
       {!allowed ? (
         <p className="m-0 text-[calc(var(--base)*0.85)] text-[var(--theme-elevation-600)]">You do not have access to the review queue.</p>

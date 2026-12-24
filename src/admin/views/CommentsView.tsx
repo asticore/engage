@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { redirect } from 'next/navigation'
 
 import { getAdminContext } from '@/admin/auth'
@@ -14,10 +15,10 @@ export async function CommentsView() {
   if (!(await getFeatureFlags()).comments) return <p>Switch Comments on in Site Settings, under Features, to use this page.</p>
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="comments">
         <h1 className="settings-page__title">Comments</h1>
         <p className="settings-page__description">Readers can comment on blog posts, pages and products (add the Post comments element to a page or template; blog posts show it by default). Choose below whether every comment waits for you, only a first comment does, or comments with links do. Approve, mark as spam or delete in bulk, and reply as the site team.</p>
-      </div>
+      </AreaHeader>
       <CommentsPanel />
     </div>
   )
