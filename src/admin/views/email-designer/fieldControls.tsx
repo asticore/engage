@@ -84,3 +84,23 @@ export function ColorField({ label, value, onChange, hint }: { label: string; va
     </Field>
   )
 }
+
+/** A colour that follows Theming while it is blank. Picking one sets an override; the button goes back to the theme colour. */
+export function ThemeColorField({ label, value, theme, onChange }: { label: string; value: string; theme: string; onChange: (value: string) => void }) {
+  const shown = value || theme
+  return (
+    <div className="ed-field">
+      <span className="ed-field__label">{label}</span>
+      <span className="ed-color">
+        <input className="ed-color__swatch" type="color" value={/^#[0-9a-f]{6}$/i.test(shown) ? shown : theme} onChange={(event) => onChange(event.target.value)} aria-label={label} />
+        <input className="ed-input ed-input--short" type="text" value={value} placeholder={theme} maxLength={7} onChange={(event) => onChange(event.target.value)} aria-label={`${label}, colour code`} />
+        {value && (
+          <button type="button" className="ed-button ed-button--quiet" onClick={() => onChange('')} aria-label={`${label}: use the theme colour`}>
+            Use theme colour
+          </button>
+        )}
+      </span>
+      <span className="ed-field__hint">{value ? 'Your own colour for emails.' : 'Follows the colours in Theming.'}</span>
+    </div>
+  )
+}

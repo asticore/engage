@@ -458,9 +458,24 @@ _Date: 14 Dec 2026 · Original group: Task 60_
 
 **Start from a site or a style guide.** Clone a site now also proposes type sizes, button padding, link colour, form field look and chart colours, each with a tick box, and the proposal shows in the live preview before Apply. New upload `/api/admin-theme-styleguide` (admin only, rate limited, 4 MB, file type from its bytes, never stored): text, Markdown, CSS, JSON and PDF are read by rules (labelled colours, hex codes, font names); images and, optionally, text and PDF go through an AI key.
 
-**Duplicates.** Settings > General "Customise portal" colours apply only until a theme is saved; Theming is then the single source (descriptions say so). Email brand and Email design colours are still separate (leftover in `remaining-work.md`).
+**Duplicates.** Settings > General "Customise portal" colours apply only until a theme is saved; Theming is then the single source (descriptions say so). Email brand and Email design colours follow the theme since STY-023.
 
 **Where to find it:** /admin/theme-styles; tests `theme-components`, `theme-preview-kitchen`, `theme-quick`, `theme-styleguide`; live check in `live-checks.md` (Task 60 line).
+
+<a id="sty-023"></a>
+#### STY-023 · Task 60 leftovers: email colours follow Theming
+
+_Date: 24 Dec 2026 · Original group: Task 60_
+
+- The Email design brand colours (button and link, text, background, panel) now come from the theme's Accent, Text, Background and Surface once a theme is saved. Without a saved theme the built-in email colours stay.
+- Blank means "follow the theme". Email designer > Brand look shows the theme colour, takes your own colour as an override, and has a Use theme colour button. The settings form takes a blank field the same way.
+- No table change. Older versions stored the four built-in colours with any brand save, so a record holding exactly those four reads as blank. A record with at least one changed colour keeps all four as overrides.
+- rgb() and hsl() theme colours are converted to plain hex for email apps; see-through ones fall back to the built-in colour.
+- Dark themes: small print, light table headers and light sections switch text colour when it would not be readable.
+- The Roundness select staying on the old value after Undo (live check batch 8) was already fixed in PR 992.
+- Process step 10 security check: no new endpoint, the brand save stays admin only with the origin guard, and every colour is checked as a hex code before it reaches an email. No new packages. Step 11 PageSpeed skipped (admin and email only).
+
+**Where to find it:** Email designer > Brand look; `src/features/email/themeColours.ts`; tests `email-theme-colours`, `email-brand-panel`; live check in `live-checks.md`
 
 <a id="cat-sec"></a>
 ### SEC: Security, sign-in and privacy
@@ -4569,13 +4584,14 @@ Task 2b, the fixes the 8 Dec live checks asked for. Matt chose toggle switches f
 - Builder: new sections get their permanent id on first save (Lock panel), an old error clears on the next save, "Preview as" is kept per template, long titles no longer sit under it, new templates can be named, and the Promo box example uses a real element.
 - Already fixed or by design when checked: form delete, form panel loading, forms usage labels, duplicate Anchor IDs, template saving, the badge product picker, admin confirm dialogs, sidebars on the maintenance screen (blog archive is by design), bookings (off by default), external embeds (under Settings). Five browser confirm boxes remain on public account pages, accepted.
 
-Live re-checks are at the top of `live-checks.md`.
+Security: the diff was read by hand; the only server input added is the template name (admins only, control characters removed, 120 characters). No packages changed. Live re-checks and PageSpeed for a product page are at the top of `live-checks.md`.
 
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
 - [BLD-102](#bld-102) Live check page fixes
+- [STY-023](#sty-023) Email colours follow Theming, with an override per colour
 - [ADM-056](#adm-056) Task list filters, details popup and reassigning with approval
 
 ### 23 Dec 2026

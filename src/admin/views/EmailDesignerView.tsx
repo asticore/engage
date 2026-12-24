@@ -2,7 +2,8 @@ import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import { redirect } from 'next/navigation'
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
-import { brandFromStored, designedBlocks, storedLogo } from '@/features/email/designRender'
+import { brandSettingsFromStored, designedBlocks, storedLogo } from '@/features/email/designRender'
+import { loadEmailColours } from '@/features/email/themeColours'
 import { DESIGNABLE_TEMPLATE_KEYS, designField } from '@/features/email/designerSave'
 import { EMAIL_TEMPLATE_DEFAULTS } from '@/features/email/templateDefaults'
 import { builtInEmailTemplates } from '@/features/email/builtInTemplates'
@@ -34,7 +35,8 @@ export async function EmailDesignerView() {
   const engine = context.engine as unknown as { findGlobal: (args: Record<string, unknown>) => Promise<Stored | null> }
   const stored = (await engine.findGlobal({ slug: 'email-templates', depth: 0, user: context.user }).catch((): null => null)) ?? null
   const brandDoc = (await engine.findGlobal({ slug: 'email-brand', depth: 1, user: context.user }).catch((): null => null)) ?? null
-  const brand = brandFromStored(brandDoc)
+  const brand = brandSettingsFromStored(brandDoc)
+  const colours = await loadEmailColours()
   const logo = storedLogo(brandDoc)
 
   const baseTemplates: DesignerTemplate[] = DESIGNABLE_TEMPLATE_KEYS.map((key) => {
@@ -76,5 +78,5 @@ export async function EmailDesignerView() {
   }
   const templates = [...baseTemplates, ...translated]
 
-  return <EmailDesignerClient templates={templates} brand={brand} logo={logo} />
+  return <EmailDesignerClient templates={templates} brand={brand} colours={colours} logo={logo} />
 }
