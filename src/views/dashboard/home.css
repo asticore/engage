@@ -67,3 +67,9 @@
 
 @media (pointer: coarse) { .eg-home__view-site, .eg-home__create { min-height: 44px; } }
 @media (forced-colors: active) { .eg-home__band, .eg-home__status { border: 1px solid; } .eg-home__spark { color: CanvasText; } }
+
+/* Charts sit below the fold: the browser skips their layout and paint until they are near. */
+.eg-home__deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}

@@ -149,6 +149,84 @@ const RecentActivity = async ({ read, now }: { read: Promise<ActivityRow[]>; now
   )
 }
 
+type TasksArgs = {
+  context: Awaited<ReturnType<typeof getAdminContext>>
+  engine: Engine
+  user: TypedUser | null
+  flags: Awaited<ReturnType<typeof readFeatureFlags>>
+  today: string
+}
+
+async function readHomeTasks({ context, engine, user, flags, today }: TasksArgs) {
+  // The review card appears only while content approval is on, and only for people who can read the queue.
+  const reviewViewer = viewerFromContext(context)
+  const reviewSettings = await loadApprovalSettings(engine as unknown as ReviewEngine)
+  const reviewRows =
+    reviewViewer && reviewSettings.enabled && (reviewViewer.isAdmin || reviewViewer.can('review', 'read'))
+      ? await loadReviewQueue({ engine: engine as unknown as ReviewEngine, viewer: reviewViewer, settings: reviewSettings, limit: 6 })
+      : null
+
+  const homeTasks = await loadHomeTasks({ engine, user, isAdmin: Boolean(context.isAdmin), flags })
+  // Everything waiting for approval shows in Tasks. A review that already has a task is not listed twice.
+  const tasked = new Set((homeTasks?.tasks ?? []).filter((task) => task.kind === 'approval').map((task) => `${task.meta.collection}:${task.meta.docId}`))
+  const reviews = (reviewRows ?? []).filter((row) => !tasked.has(`${row.collection}:${row.id}`))
+
+  const nextStep = homeTasks ? pickNextStep(homeTasks.tasks, homeTasks.me, today) : null
+
+  return { homeTasks, reviews, nextStep }
+}
+
+type TasksRead = ReturnType<typeof readHomeTasks>
+
+const NextStep = async ({ read, ui }: { read: TasksRead; ui: AdminUiServer }) => {
+  const { nextStep } = await read
+  if (!nextStep) return null
+  return (
+    <section aria-labelledby="eg-home-next" className="eg-home__next">
+      <span className="eg-home__next-icon">
+        <HomeIcon name="flag" />
+      </span>
+      <div className="eg-home__next-text">
+        <h2 id="eg-home-next">{ui.t('home.nextStep')}</h2>
+        <p className="eg-home__next-title">{nextStep.title}</p>
+        {nextStep.description && <p className="eg-home__next-help">{nextStep.description}</p>}
+      </div>
+      <AdminLink aria-label={`${ui.t('home.nextStepStart')}: ${nextStep.title}`} className="btn btn--primary" path={nextStep.href}>
+        {ui.t('home.nextStepStart')}
+      </AdminLink>
+    </section>
+  )
+}
+
+const Tasks = async ({ isAdmin, read, userId }: { isAdmin: boolean; read: TasksRead; userId: number }) => {
+  const { homeTasks, reviews } = await read
+  if (!homeTasks && reviews.length === 0) return null
+  return (
+    <section>
+      <h2 className="eg-home__heading">Tasks</h2>
+      <HomeTaskList {...(homeTasks ?? { tasks: [], people: [], me: { id: userId, isAdmin }, taskboardOn: false })} reviews={reviews} />
+    </section>
+  )
+}
+
+type TimesRead = ReturnType<typeof getCreatedTimes>
+
+const Trends = async ({ now, orders, submissions, ui }: { now: Date; orders: TimesRead; submissions: TimesRead; ui: AdminUiServer }) => {
+  const [orderTimes, submissionTimes] = await Promise.all([orders, submissions])
+  const ordersTrend = countByDay(orderTimes, TREND_DAYS, now)
+  const submissionsTrend = countByDay(submissionTimes, TREND_DAYS, now)
+  if (!ordersTrend && !submissionsTrend) return null
+  return (
+    <section className="eg-home__deferred">
+      <h2 className="eg-home__heading">{ui.t('chart.trendTitle')}</h2>
+      <div className="eg-home__charts">
+        {ordersTrend && <TrendCard title={ui.t('chart.trendOrders')} series={ordersTrend} ui={ui} />}
+        {submissionsTrend && <TrendCard title={ui.t('chart.trendSubmissions')} series={submissionsTrend} ui={ui} />}
+      </div>
+    </section>
+  )
+}
+
 export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
   const ui = await getAdminUi()
   const { i18n, engine: realEngine, permissions, user, visibleEntities } = props
@@ -191,30 +269,15 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
   const recentRead = getRecentActivity(engine, groups, RECENT_LIMIT, req)
   const tileCount = statTileCount(groups)
 
-  const [orderTimes, submissionTimes, slots, timeZone] = await Promise.all([
-    ordersCreated,
-    flags.forms ? getCreatedTimes(engine, 'form-submissions', trendSince, req) : Promise.resolve(null),
+  const submissionsRead = flags.forms ? getCreatedTimes(engine, 'form-submissions', trendSince, req) : Promise.resolve(null)
+
+  const [slots, timeZone] = await Promise.all([
     loadHomeSlots({ engine, user: user as TypedUser | null, flags, t: ui.t }),
     loadSiteDetails().then((details) => details.timezone, (): null => null),
   ])
-  const ordersTrend = countByDay(orderTimes, TREND_DAYS, now)
-  const submissionsTrend = countByDay(submissionTimes, TREND_DAYS, now)
-
-  // The review card appears only while content approval is on, and only for people who can read the queue.
   const reviewContext = await getAdminContext()
-  const reviewViewer = viewerFromContext(reviewContext)
-  const reviewSettings = await loadApprovalSettings(engine as unknown as ReviewEngine)
-  const reviewRows =
-    reviewViewer && reviewSettings.enabled && (reviewViewer.isAdmin || reviewViewer.can('review', 'read'))
-      ? await loadReviewQueue({ engine: engine as unknown as ReviewEngine, viewer: reviewViewer, settings: reviewSettings, limit: 6 })
-      : null
-
-  const homeTasks = await loadHomeTasks({ engine, user: user as TypedUser | null, isAdmin: Boolean(reviewContext.isAdmin), flags })
-  // Everything waiting for approval shows in Tasks. A review that already has a task is not listed twice.
-  const tasked = new Set((homeTasks?.tasks ?? []).filter((task) => task.kind === 'approval').map((task) => `${task.meta.collection}:${task.meta.docId}`))
-  const reviews = (reviewRows ?? []).filter((row) => !tasked.has(`${row.collection}:${row.id}`))
-
-  const nextStep = homeTasks ? pickNextStep(homeTasks.tasks, homeTasks.me, now.toISOString().slice(0, 10)) : null
+  // Tasks and the review queue are not awaited: they stream in behind skeletons. Both places that use them share this read.
+  const tasksRead = readHomeTasks({ context: reviewContext, engine, user: user as TypedUser | null, flags, today: now.toISOString().slice(0, 10) })
 
   const isAdmin = Boolean(reviewContext.isAdmin)
   // Fresh-install questions: admins only. Pending until answered or skipped; ?setup=1 runs them again.
@@ -254,21 +317,9 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
         </a>
       </header>
 
-      {nextStep && (
-        <section aria-labelledby="eg-home-next" className="eg-home__next">
-          <span className="eg-home__next-icon">
-            <HomeIcon name="flag" />
-          </span>
-          <div className="eg-home__next-text">
-            <h2 id="eg-home-next">{ui.t('home.nextStep')}</h2>
-            <p className="eg-home__next-title">{nextStep.title}</p>
-            {nextStep.description && <p className="eg-home__next-help">{nextStep.description}</p>}
-          </div>
-          <AdminLink aria-label={`${ui.t('home.nextStepStart')}: ${nextStep.title}`} className="btn btn--primary" path={nextStep.href}>
-            {ui.t('home.nextStepStart')}
-          </AdminLink>
-        </section>
-      )}
+      <Suspense fallback={null}>
+        <NextStep read={tasksRead} ui={ui} />
+      </Suspense>
 
       {slots.goals}
 
@@ -295,15 +346,9 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
         </section>
       )}
 
-      {(homeTasks || reviews.length > 0) && (
-        <section>
-          <h2 className="eg-home__heading">Tasks</h2>
-          <HomeTaskList
-            {...(homeTasks ?? { tasks: [], people: [], me: { id: Number((user as { id?: unknown } | null)?.id), isAdmin }, taskboardOn: false })}
-            reviews={reviews}
-          />
-        </section>
-      )}
+      <Suspense fallback={<SkeletonRows count={4} />}>
+        <Tasks isAdmin={isAdmin} read={tasksRead} userId={Number((user as { id?: unknown } | null)?.id)} />
+      </Suspense>
 
       {slots.team}
       {slots.badges}
@@ -318,22 +363,17 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
       {showSetup && <SetupQuestionnaireHost currentFlags={flags} pending={setupPending} requested={setupRequested} />}
 
       {isAdmin && (
-        <section>
+        <section className="eg-home__deferred">
           <h2 className="eg-home__heading">Website, last 30 days</h2>
           <GoogleMonthCharts />
         </section>
       )}
 
-      {(ordersTrend || submissionsTrend) && (
-        <section>
-          <h2 className="eg-home__heading">{ui.t('chart.trendTitle')}</h2>
-          <div className="eg-home__charts">
-            {ordersTrend && <TrendCard title={ui.t('chart.trendOrders')} series={ordersTrend} ui={ui} />}
-            {submissionsTrend && <TrendCard title={ui.t('chart.trendSubmissions')} series={submissionsTrend} ui={ui} />}
-          </div>
-        </section>
+      {(flags.ecommerce || flags.forms) && (
+        <Suspense fallback={null}>
+          <Trends now={now} orders={ordersCreated} submissions={submissionsRead} ui={ui} />
+        </Suspense>
       )}
-
     </div>
   )
 }

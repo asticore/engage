@@ -198,7 +198,6 @@ Rules taken from the sources: keep the daily goal small and simple (Duolingo fou
 - [ ] 63ae leftovers (High; Home itself is built, ADM-065): fill the empty places in `src/views/dashboard/homeSlots.tsx` when their items land: site score ring (63u), time saved (63n), weekly goals (63v).
 
 **E. Platform hygiene found along the way (Modern Web Guidance)**
-- [ ] 63an (Medium) Defer heavy Home parts (charts, sign-in stats, review queue) with `content-visibility: auto` or streaming, so Home paints fast even on big sites (Defer rendering heavy content guide; Home runs many reads in `Dashboard.tsx`).
 
 **F. Points, rewards and memes (Matt, 21 Dec 2026: people should feel they are getting things done)**
 Pattern sources: Asana's celebration creatures (a unicorn, narwhal, yeti, phoenix or otter flies across the screen on task completion, only some of the time, a variable reward; a Display setting "Show occasional celebrations" turns it off); Duolingo's XP, gems, chests and quests (rewards given at random after lessons; a daily chest that must be claimed later brings people back). Earlier rule still holds: reward real outcomes only (agent-reference section 7).
