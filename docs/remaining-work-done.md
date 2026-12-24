@@ -4850,6 +4850,7 @@ Points buy admin palettes (Sunset, Ocean, Neon, Forest; each passes the admin ac
 
 **Where to find it:** My preferences > Rewards shop
 
+<a id="adm-075"></a>
 #### ADM-075 · Weekly goals (built 24 Dec 2026)
 
 _Date: 24 Dec 2026 · Original group: Task 63 (63v)_
@@ -4864,8 +4865,8 @@ Three small goals each Monday (site time zone), picked from the largest gaps in 
 
 **Where to find it:** Home, "This week's goals"; Settings > Automations; the homepage task list
 
-<a id="adm-076"></a>
-#### ADM-076 · Site-owner levels (built 24 Dec 2026)
+<a id="adm-077"></a>
+#### ADM-077 · Site-owner levels (built 24 Dec 2026)
 
 _Date: 24 Dec 2026 · Original group: Task 63 (63aq)_
 
@@ -4893,7 +4894,7 @@ Points add up to seven levels: Spark (0), Builder (100), Maker (300), Launcher (
 - [ADM-071](#adm-071) Badges and milestones (63x)
 - [ADM-074](#adm-074) Site health score (63u)
 - [ADM-066](#adm-066) Points for real actions (63ap)
-- [ADM-076](#adm-076) Site-owner levels (63aq)
+- [ADM-077](#adm-077) Site-owner levels (63aq)
 - [ADM-068](#adm-068) Rounder, warmer admin cards (63ag)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)
 - [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)
