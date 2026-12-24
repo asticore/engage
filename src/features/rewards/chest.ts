@@ -10,7 +10,7 @@ import type { RewardAction } from './rewardActions'
 import { recordReward, type RewardsD1 } from './store'
 
 /** Awards that open a chest the first time they are recorded. */
-export const CHEST_SOURCES: readonly RewardAction[] = ['stage.finish']
+export const CHEST_SOURCES: readonly RewardAction[] = ['stage.finish', 'goals.finish']
 
 const POINTS = [25, 50] as const
 

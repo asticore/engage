@@ -120,3 +120,9 @@ export async function recentEvents(d1: RewardsD1, userId: number, fromDay: strin
   )
   return rows.map(toRow)
 }
+
+/** How many different items each action was done to, in the events after `afterId`. */
+export async function actionCounts(d1: RewardsD1, userId: number, afterId: number): Promise<Map<string, number>> {
+  const rows = await all<{ action: string; items: number }>(d1, 'SELECT action, COUNT(DISTINCT item_id) AS items FROM eg_rewards_events WHERE user_id = ?1 AND id > ?2 GROUP BY action', userId, afterId)
+  return new Map(rows.map((row) => [String(row.action), Number(row.items)]))
+}

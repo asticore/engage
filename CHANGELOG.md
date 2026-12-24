@@ -4,7 +4,7 @@ Release notes for Engage. The update popup's Changelog link opens the matching G
 
 ## Unreleased
 
-- **Reward chest.** Finishing a stage of the site path opens a chest with bonus points, a new admin colour theme or an extra streak pause week.
+- **Reward chest.** Finishing a stage of the site path, or all your weekly goals, opens a chest with bonus points, a new admin colour theme or an extra streak pause week.
 - **AI skills.** Add your own named instructions on Settings, System, AI writing. The assistant, chatbot, blog builder, page builder and site planner follow them.
 - **Shop.** Coupon limits per customer are enforced again, and reviews from people who bought the product are marked as verified again.
 
