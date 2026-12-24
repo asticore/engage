@@ -7,7 +7,7 @@
  *
  * Root cause this file backstops: several admin views style anchors/buttons
  * with the Tailwind arbitrary utilities
- *   hover:bg-[var(--ac-gold)] hover:text-[var(--theme-elevation-0)]
+ *   hover:bg-[var(--ac-accent)] hover:text-[var(--theme-elevation-0)]
  * and the base `a { color }` rule used to be unlayered, so it beat the
  * `hover:text-*` utility and the label stayed brand-blue on a brand-blue fill
  * (invisible "+ New page" buttons). custom.css now keeps `a` in @layer base;
@@ -16,11 +16,11 @@
 
 /* Any element filled with the brand colour on hover/focus gets its on-accent
    foreground (the SVG "+" icons use currentColor, so they follow). */
-[class*='hover:bg-[var(--ac-gold)]']:hover,
-[class*='hover:bg-[var(--ac-gold)]']:focus-visible {
-  background-color: var(--ac-gold);
-  border-color: var(--ac-gold);
-  color: var(--ac-gold-contrast);
+[class*='hover:bg-[var(--ac-accent)]']:hover,
+[class*='hover:bg-[var(--ac-accent)]']:focus-visible {
+  background-color: var(--ac-accent);
+  border-color: var(--ac-accent);
+  color: var(--ac-accent-contrast);
 }
 
 /* Secondary/outline buttons: the hover wash must keep body text readable. */
@@ -30,15 +30,15 @@
 
 .btn--primary:focus-visible,
 .btn--style-primary:focus-visible {
-  background-color: var(--ac-gold-soft);
-  border-color: var(--ac-gold-soft);
-  color: var(--ac-gold-soft-contrast);
+  background-color: var(--ac-accent-soft);
+  border-color: var(--ac-accent-soft);
+  color: var(--ac-accent-soft-contrast);
 }
 
 .btn--style-primary:hover {
-  background-color: var(--ac-gold-soft);
-  border-color: var(--ac-gold-soft);
-  color: var(--ac-gold-soft-contrast);
+  background-color: var(--ac-accent-soft);
+  border-color: var(--ac-accent-soft);
+  color: var(--ac-accent-soft-contrast);
 }
 
 /* Pages tree / quick-edit primary actions faded with `opacity` on hover, which
@@ -47,8 +47,8 @@
 .pages-tree__btn--primary:hover:not(:disabled),
 .list-quick-edit-save-btn:hover:not(:disabled) {
   opacity: 1;
-  background: var(--ac-gold-soft);
-  color: var(--ac-gold-soft-contrast);
+  background: var(--ac-accent-soft);
+  color: var(--ac-accent-soft-contrast);
 }
 
 /* Visual editor chrome: icon buttons on the always-dark toolbar flip to the

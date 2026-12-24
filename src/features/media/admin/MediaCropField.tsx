@@ -43,7 +43,7 @@ export function MediaCropField({ path, readOnly }: CropFieldProps) {
             onClick={() => setValue(ratio === 'free' ? null : { ratio })}
             className={`rounded-[4px] border px-[10px] py-[5px] text-[12px] ${
               active
-                ? 'border-[var(--ac-gold)] text-[var(--ac-gold)]'
+                ? 'border-[var(--ac-accent)] text-[var(--ac-accent)]'
                 : 'border-[var(--theme-elevation-200)] text-[var(--theme-elevation-700)] hover:border-[var(--theme-elevation-400)]'
             }`}
           >

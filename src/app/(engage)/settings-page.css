@@ -124,7 +124,7 @@
 }
 
 .settings-page__link-card:hover {
-  border-color: var(--ac-gold);
+  border-color: var(--ac-accent);
   box-shadow: 0 2px 8px rgba(199, 168, 106, 0.15);
 }
 
@@ -158,6 +158,6 @@
   display: flex;
   align-items: center;
   font-size: 18px;
-  color: var(--ac-gold);
+  color: var(--ac-accent);
   font-weight: 600;
 }

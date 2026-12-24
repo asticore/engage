@@ -117,15 +117,15 @@
 
 /* The submit button uses the primary button's colours unless the form overrides them. */
 .engage-form .btn--primary {
-  background-color: var(--eg-form-button-bg, var(--ac-gold));
-  border-color: var(--eg-form-button-bg, var(--ac-gold));
-  color: var(--eg-form-button-text, var(--ac-gold-contrast));
+  background-color: var(--eg-form-button-bg, var(--ac-accent));
+  border-color: var(--eg-form-button-bg, var(--ac-accent));
+  color: var(--eg-form-button-text, var(--ac-accent-contrast));
 }
 
 .engage-form .btn--primary:hover {
-  background-color: var(--eg-form-button-bg, var(--ac-gold-soft));
-  border-color: var(--eg-form-button-bg, var(--ac-gold-soft));
-  color: var(--eg-form-button-text, var(--ac-gold-soft-contrast));
+  background-color: var(--eg-form-button-bg, var(--ac-accent-soft));
+  border-color: var(--eg-form-button-bg, var(--ac-accent-soft));
+  color: var(--eg-form-button-text, var(--ac-accent-soft-contrast));
 }
 
 .form-field__group {

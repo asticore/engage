@@ -7,7 +7,7 @@
  * button type and asserts the resolved foreground/background ratio is >= 4.5.
  * Shine and generated utilities are not compiled here, so the two utility classes the
  * dashboard create buttons use are mimicked inside `@layer utilities`, which
- * is what reproduces the original gold-on-gold bug (an unlayered `a { color }`
+ * is what reproduces the original accent-on-accent bug (an unlayered `a { color }`
  * beating a layered `hover:text-*`).
  *
  * Skips (rather than fails) when no Chromium binary can be launched.
@@ -26,10 +26,10 @@ const css = [read('literal-tokens.css'), read('custom.css'), read('edit-lock.css
 // Stand-ins for the compiled Tailwind utilities the dashboard/media/events create buttons carry.
 const utilities = `
 @layer utilities {
-  .text-gold { color: var(--ac-gold); }
+  .text-gold { color: var(--ac-accent); }
   .text-e500 { color: var(--theme-elevation-500); }
-  .border-gold { border: 1px solid var(--ac-gold); }
-  .hover\\:bg-\\[var\\(--ac-gold\\)\\]:hover { background-color: var(--ac-gold); }
+  .border-gold { border: 1px solid var(--ac-accent); }
+  .hover\\:bg-\\[var\\(--ac-accent\\)\\]:hover { background-color: var(--ac-accent); }
   .hover\\:text-\\[var\\(--theme-elevation-0\\)\\]:hover { color: var(--theme-elevation-0); }
 }`
 
@@ -43,8 +43,8 @@ button, a { display: inline-block; margin: 6px; }
 </style></head><body>
 <button id="primary" class="btn btn--primary"><span>Save</span></button>
 <button id="secondary" class="btn">Cancel</button>
-<a id="dash-create" href="#" class="text-gold border-gold hover:bg-[var(--ac-gold)] hover:text-[var(--theme-elevation-0)]"><svg width="10" height="10"></svg><span>New page</span></a>
-<a id="dash-plus" href="#" class="text-e500 hover:bg-[var(--ac-gold)] hover:text-[var(--theme-elevation-0)]">+</a>
+<a id="dash-create" href="#" class="text-gold border-gold hover:bg-[var(--ac-accent)] hover:text-[var(--theme-elevation-0)]"><svg width="10" height="10"></svg><span>New page</span></a>
+<a id="dash-plus" href="#" class="text-e500 hover:bg-[var(--ac-accent)] hover:text-[var(--theme-elevation-0)]">+</a>
 <button id="filter-apply" class="list-filter-apply-btn">Apply</button>
 <button id="tb-search" class="list-search-btn">Search</button>
 <button id="tb-save" class="list-toolbar-btn">Save as default</button>

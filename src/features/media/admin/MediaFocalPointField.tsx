@@ -66,7 +66,7 @@ export function MediaFocalPointField({ path, readOnly }: FocalPointFieldProps) {
           <img src={src} alt="" className="block max-h-[260px] w-full object-contain" draggable={false} />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute h-[14px] w-[14px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[var(--ac-gold)] shadow-[0_0_0_1px_rgba(0,0,0,0.35)]"
+            className="pointer-events-none absolute h-[14px] w-[14px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[var(--ac-accent)] shadow-[0_0_0_1px_rgba(0,0,0,0.35)]"
             style={{ left: `${x}%`, top: `${y}%` }}
           />
         </div>
@@ -104,7 +104,7 @@ export function MediaFocalPointField({ path, readOnly }: FocalPointFieldProps) {
           type="button"
           disabled={readOnly}
           onClick={() => setPoint(50, 50)}
-          className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[8px] py-[4px] text-[12px] text-[var(--theme-elevation-700)] hover:border-[var(--ac-gold)]"
+          className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[8px] py-[4px] text-[12px] text-[var(--theme-elevation-700)] hover:border-[var(--ac-accent)]"
         >
           Centre
         </button>

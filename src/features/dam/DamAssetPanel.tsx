@@ -20,7 +20,7 @@ type Detail = {
 }
 
 const input = 'rounded-[4px] border border-[var(--theme-elevation-200)] bg-transparent px-[8px] py-[5px] text-[13px]'
-const btn = 'rounded-[4px] border border-[var(--theme-elevation-200)] px-[10px] py-[6px] text-[12px] hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)] disabled:opacity-50'
+const btn = 'rounded-[4px] border border-[var(--theme-elevation-200)] px-[10px] py-[6px] text-[12px] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)] disabled:opacity-50'
 
 /**
  * Asset manager details on a media file: status and licence (with expiry and embargo), custom metadata, camera data and

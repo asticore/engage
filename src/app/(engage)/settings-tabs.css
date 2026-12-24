@@ -5,7 +5,7 @@
   --settings-tabs-line: var(--theme-elevation-150);
   --settings-tabs-text: var(--theme-elevation-600);
   --settings-tabs-text-active: var(--theme-elevation-900);
-  --settings-tabs-accent: var(--ac-gold);
+  --settings-tabs-accent: var(--ac-accent);
 }
 
 [data-theme='dark'] .settings-tabs {

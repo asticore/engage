@@ -6,7 +6,7 @@
   --ed-muted: var(--theme-elevation-600, #5f5f5f);
   --ed-text: var(--theme-elevation-900, #1a1a1a);
   --ed-surface: var(--theme-elevation-50, #f7f7f7);
-  --ed-focus: var(--ac-gold, #8a6d1d);
+  --ed-focus: var(--ac-accent, #8a6d1d);
   --ed-error: #b42318;
   --ed-ok: #1d6b3a;
   --ed-danger: #b42318;

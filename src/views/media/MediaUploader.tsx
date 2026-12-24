@@ -40,7 +40,7 @@ type Props = {
 }
 
 const buttonClass =
-  'rounded-[4px] border border-[var(--ac-gold)] px-[calc(var(--base)*0.9)] py-[calc(var(--base)*0.5)] text-[calc(var(--base)*0.82)] font-medium text-[var(--ac-gold)] [transition:background-color_0.15s_ease,color_0.15s_ease] hover:bg-[var(--ac-gold)] hover:text-[var(--theme-elevation-0)] disabled:opacity-50'
+  'rounded-[4px] border border-[var(--ac-accent)] px-[calc(var(--base)*0.9)] py-[calc(var(--base)*0.5)] text-[calc(var(--base)*0.82)] font-medium text-[var(--ac-accent)] [transition:background-color_0.15s_ease,color_0.15s_ease] hover:bg-[var(--ac-accent)] hover:text-[var(--theme-elevation-0)] disabled:opacity-50'
 
 let counter = 0
 
@@ -205,7 +205,7 @@ export function MediaUploader({ scope = 'inline', multiple = true, folder, onUpl
         tabIndex={scope === 'inline' ? 0 : undefined}
         className={`flex flex-wrap items-center gap-[calc(var(--base)*0.6)] ${
           scope === 'inline'
-            ? `rounded-[4px] border border-dashed p-[calc(var(--base)*0.6)] ${dragging ? 'border-[var(--ac-gold)] bg-[var(--theme-elevation-50)]' : 'border-[var(--theme-elevation-250,var(--theme-elevation-200))]'}`
+            ? `rounded-[4px] border border-dashed p-[calc(var(--base)*0.6)] ${dragging ? 'border-[var(--ac-accent)] bg-[var(--theme-elevation-50)]' : 'border-[var(--theme-elevation-250,var(--theme-elevation-200))]'}`
             : ''
         }`}
       >
@@ -226,7 +226,7 @@ export function MediaUploader({ scope = 'inline', multiple = true, folder, onUpl
               {live ? `Uploading... ${finished} of ${items.length} finished` : `${items.filter((i) => i.status === 'done').length} uploaded, ${items.filter((i) => i.status === 'error').length} failed`}
             </span>
             {!live ? (
-              <button type="button" className="text-[var(--theme-elevation-500)] hover:text-[var(--ac-gold)]" onClick={() => setItems([])}>
+              <button type="button" className="text-[var(--theme-elevation-500)] hover:text-[var(--ac-accent)]" onClick={() => setItems([])}>
                 Clear list
               </button>
             ) : null}
@@ -256,7 +256,7 @@ export function MediaUploader({ scope = 'inline', multiple = true, folder, onUpl
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-[1000] flex items-center justify-center bg-[var(--theme-elevation-1000,#000)]/40"
         >
-          <div className="rounded-[8px] border-2 border-dashed border-[var(--ac-gold)] bg-[var(--theme-elevation-0)] px-[calc(var(--base)*3)] py-[calc(var(--base)*2)] text-[calc(var(--base)*1)] font-medium text-[var(--theme-elevation-900)]">
+          <div className="rounded-[8px] border-2 border-dashed border-[var(--ac-accent)] bg-[var(--theme-elevation-0)] px-[calc(var(--base)*3)] py-[calc(var(--base)*2)] text-[calc(var(--base)*1)] font-medium text-[var(--theme-elevation-900)]">
             Drop files to upload
           </div>
         </div>
