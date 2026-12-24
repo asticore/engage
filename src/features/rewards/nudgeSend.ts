@@ -1,4 +1,4 @@
-/** Sends the weekly note "Your site this week" (scheduled job `site-nudge`). Words: nudge.ts. Saved data: nudgeStore.ts. */
+/** Sends the weekly note "Your site this week" (a step of the built-in automation in noteAutomation.ts). Words: nudge.ts. Saved data: nudgeStore.ts. */
 
 import { pickNextStep } from '@/views/dashboard/nextStep'
 import type { Engine } from '@/engine'
@@ -27,13 +27,14 @@ import { getFeatureFlags } from '@/utilities/features'
 import { configuredSiteOrigin } from '@/utilities/siteOrigin'
 
 import { readRewardsSettings, rewardsOn } from './gate'
-import { buildNudge, isNudgeTime, nudgeEmail, type NudgeFacts } from './nudge'
+import { buildNudge, nudgeEmail, type NudgeFacts } from './nudge'
+import { addNoteTask } from './noteAutomation'
 import { claimNudge, peopleToNudge } from './nudgeStore'
 import { weekOf } from './streak'
 import { loadStreak } from './streakStore'
 
-/** People handled in one run. The job runs every hour of the sending day, so a large team is spread over it. */
-const PER_RUN = 50
+/** The most people handled in one run. */
+const PER_RUN = 500
 const STOP_PURPOSE = 'site-nudge-stop'
 
 export const signStopToken = async (secret: string, userId: number): Promise<string> => `${userId}.${await linkSignature(secret, STOP_PURPOSE, String(userId))}`
@@ -60,7 +61,6 @@ export async function sendSiteNudges(engine: Engine, d1: D1Database, now: Date):
   const settings = await readRewardsSettings()
   if (!settings.on || isStaging()) return 'off'
   const { timezone } = await loadSiteDetails()
-  if (!isNudgeTime(now, timezone)) return 'not the day'
 
   const today = dayKeyIn(now.toISOString(), timezone)
   const week = weekOf(today)
@@ -104,6 +104,8 @@ export async function sendSiteNudges(engine: Engine, d1: D1Database, now: Date):
       const devices = person.choice === 'push' ? subscriptions.filter((s) => s.userId === person.id) : []
       if (devices.length === 0 && (!flags.email || !user.email)) continue
       if (!(await claimNudge(d1, person.id, week))) continue
+
+      if (nudge.step) await addNoteTask(d1 as never, person.id, week, nudge.step, now).catch((error: unknown) => console.error('Could not add the weekly note task:', error))
 
       const stopPath = `/api/site-nudge-stop?t=${await signStopToken(secret, person.id)}`
       const stepPath = adminHref(nudge.step?.href ?? '', adminRoot)

@@ -1,10 +1,8 @@
 /**
- * The weekly note "Your site this week": who gets it when, and what it says. Pure: no database, no sending.
+ * The weekly note "Your site this week": what it says. Pure: no database, no sending.
  * Rules: docs/agent-reference.md section 7. Sending: nudgeSend.ts. Saved data: nudgeStore.ts.
  */
 
-import { dateOf, dayKeyIn } from '@/features/calendar/model'
-import { wallTimeIn } from '@/features/editScreens/timeZone'
 import type { EmailBlock } from '@/features/email/design/types'
 import type { UiStringKey, UiStringVars } from '@/features/uiStrings'
 
@@ -13,16 +11,6 @@ import { streakWords } from './streakWords'
 
 export const NUDGE_CHOICES = ['email', 'push', 'off'] as const
 export type NudgeChoice = (typeof NUDGE_CHOICES)[number]
-
-const THURSDAY = 4
-const FROM_HOUR = 9
-const UNTIL_HOUR = 20
-
-/** Thursday from 9:00 to 20:00 in the site's time zone: late enough to have news, early enough to act this week. */
-export function isNudgeTime(now: Date, timeZone: string): boolean {
-  const { hour } = wallTimeIn(now, timeZone)
-  return dateOf(dayKeyIn(now.toISOString(), timeZone)).getUTCDay() === THURSDAY && hour >= FROM_HOUR && hour < UNTIL_HOUR
-}
 
 export type NudgeFacts = {
   streak: Streak | null

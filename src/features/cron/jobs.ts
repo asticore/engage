@@ -230,10 +230,6 @@ export const JOB_RUNNERS: Record<string, JobRunner> = {
     const { runAutomationsTick } = await import('@/features/automations/runner')
     return runAutomationsTick(engine as never, env.D1 as never, now)
   },
-  'site-nudge': async ({ engine, env, now }) => {
-    const { sendSiteNudges } = await import('@/features/rewards/nudgeSend')
-    return sendSiteNudges(engine as never, env.D1, now)
-  },
   'gcal-sync': async ({ engine, now }) => {
     const { gcalDb, readConfig } = await import('@/features/gcalSync/store')
     const { runSync, syncDue } = await import('@/features/gcalSync/run')
