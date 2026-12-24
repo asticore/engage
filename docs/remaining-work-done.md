@@ -4895,6 +4895,20 @@ Points add up to seven levels: Spark (0), Builder (100), Maker (300), Launcher (
 
 **Where to find it:** Home, under Tasks; My preferences
 
+#### ADM-090 · Weekly note "Your site this week" (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63z)_
+
+On Thursday at 9:00 (site time) each person with points and streaks on gets one note: streak, site score and its change over 7 days, one next step (first Home task, else the biggest site-score gap they can fix) and a "Commit to my next step" button.
+- Email by default. A person can choose a notification on their device instead, or off, in My preferences. Never both, never more than one a week: the week is claimed before sending, so a failed send is skipped, not repeated.
+- One click to stop: a signed link (`/api/site-nudge-stop`, GET only asks, POST stops), the mail app's unsubscribe button and a "Stop" action on the notification.
+- A built-in automation, "Weekly note: Your site this week", on by default (Settings > Automations): turn it off or change its day and time there. Each note also adds a task with the next step. Sends nothing on staging, with the rewards switch off, or without `SITE_URL` and `ENGAGE_SECRET`.
+- Code: `src/features/rewards/{nudge,nudgeSend,nudgeStore,streakWords}.ts`. Data: `eg_engage_meta` keys `nudge_choice:<id>` and `nudge_sent:<id>`, deleted by a privacy erasure.
+- Not included: time saved (63n is not built).
+- Security: the stop token is an HMAC with its own purpose and names one person, task text is never parsed as a link, the preference POST needs a signed-in panel user and is rate limited. PageSpeed skipped: admin and email only.
+
+**Where to find it:** My preferences > Points and streak > Your site this week
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
@@ -4902,6 +4916,7 @@ Points add up to seven levels: Spark (0), Builder (100), Maker (300), Launcher (
 - [ADM-078](#adm-078) Trophy room (63av)
 - [ADM-076](#adm-076) Rewards shop (63au)
 - [ADM-075](#adm-075) Weekly goals (63v)
+- [ADM-090](#adm-090) Weekly note "Your site this week" (63z)
 - [SPD-023](#spd-023) Home paints before its heavy parts (63an)
 - [ADM-073](#adm-073) Motion with purpose (63ah)
 - [ADM-072](#adm-072) Admin colour from the brand colour (63ak)

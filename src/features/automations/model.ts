@@ -40,12 +40,17 @@ export type EmailStep = { type: 'send_email'; to: 'person' | 'requester' | 'appr
 export type PublishStep = { type: 'publish' }
 /** The built-in step of a weekly goal automation (features/rewards/goalAutomations.ts). */
 export type GoalStep = { type: 'weekly_goal'; goal: GoalKey }
-export type AutomationStep = WritePostStep | ApprovalStep | TaskStep | EmailStep | PublishStep | GoalStep
+/** The built-in step of the weekly note automation (features/rewards/noteAutomation.ts). */
+export type NoteStep = { type: 'weekly_note' }
+export type AutomationStep = WritePostStep | ApprovalStep | TaskStep | EmailStep | PublishStep | GoalStep | NoteStep
 export type StepType = AutomationStep['type']
 
 export type AutomationInput = { id?: number; name: string; enabled: boolean; trigger: AutomationTrigger; steps: AutomationStep[] }
 
 export type Person = { id: number; name: string }
+
+/** Steps that ship with Engage. Running or switching them on is not work anyone did. */
+export const isBuiltInStep = (step: AutomationStep): boolean => step.type === 'weekly_goal' || step.type === 'weekly_note'
 
 export const STEP_LABELS: Record<StepType, string> = {
   write_post: 'Write a blog article with AI',
@@ -54,6 +59,7 @@ export const STEP_LABELS: Record<StepType, string> = {
   send_email: 'Send an email',
   publish: 'Publish it',
   weekly_goal: 'Add a weekly goal to tasks',
+  weekly_note: 'Send "Your site this week"',
 }
 
 export const blankStep = (type: StepType): AutomationStep => {
@@ -70,6 +76,8 @@ export const blankStep = (type: StepType): AutomationStep => {
       return { type }
     case 'weekly_goal':
       return { type, goal: 'post' }
+    case 'weekly_note':
+      return { type }
   }
 }
 
@@ -151,6 +159,8 @@ function parseStep(input: unknown): Result<AutomationStep> {
     case 'weekly_goal':
       if (!isGoalKey(s.goal)) return no('that goal does not exist.')
       return { ok: true, value: { type: 'weekly_goal', goal: s.goal } }
+    case 'weekly_note':
+      return { ok: true, value: { type: 'weekly_note' } }
     default:
       return no('choose what this step does.')
   }
@@ -252,6 +262,8 @@ export function stepSentence(step: AutomationStep, people: readonly Person[]): s
       return 'publish it'
     case 'weekly_goal':
       return "put this week's goal on the task list of the people who have it"
+    case 'weekly_note':
+      return 'send each person their weekly note and put their next step on their task list'
   }
 }
 

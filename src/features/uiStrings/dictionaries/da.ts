@@ -6153,6 +6153,20 @@ const da: UiDictionary = {
   "rewards.badge.year": "Helårsstribe",
   "rewards.badge.yearHint": "Hold din ugentlige stribe i gang i 52 uger.",
   "rewards.badge.yearProgress": "{count} af {goal} uger",
+  "nudge.title": "Dit website denne uge",
+  "nudge.score": "Websitescore: {score}",
+  "nudge.scoreUp": "Websitescore: {score}, op {count} siden sidste uge",
+  "nudge.scoreDown": "Websitescore: {score}, ned {count} siden sidste uge",
+  "nudge.commit": "Jeg forpligter mig til mit næste skridt",
+  "nudge.why": "Du får denne note højst én gang om ugen, fordi du hjælper med at drive dette website.",
+  "nudge.stop": "Stop disse noter",
+  "nudge.stopAsk": "Stop den ugentlige note om dit website?",
+  "nudge.stopped": "Stoppet. Du får ikke denne note igen. Du kan slå den til igen under Mine præferencer.",
+  "nudge.badLink": "Dette link er ikke gyldigt. Brug linket i den nyeste note, eller ændr det under Mine præferencer.",
+  "nudge.prefsHelp": "En kort note torsdag morgen med din stribe, din websitescore og ét næste skridt. Aldrig mere end én om ugen.",
+  "nudge.email": "Send den på e-mail",
+  "nudge.push": "Send den som notifikation på min enhed",
+  "nudge.off": "Send den ikke",
 }
 
 export default da

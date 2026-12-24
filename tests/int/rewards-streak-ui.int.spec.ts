@@ -55,7 +55,7 @@ describe('My preferences: points and streak', () => {
     const fetchMock = reply({ on: false, celebrate: 'all' as const, holidays: [] })
     vi.stubGlobal('fetch', fetchMock)
     render(h(ToastHost))
-    render(h(RewardsPreferences, { initial: { on: true, celebrate: 'all' as const, holidays: [] } }))
+    render(h(RewardsPreferences, { initial: { on: true, celebrate: 'all' as const, holidays: [], nudge: 'email', canPush: false } }))
     await act(async () => void fireEvent.click(screen.getByRole('checkbox', { name: 'Show my points and streak' })))
     expect(fetchMock).toHaveBeenCalledWith('/api/admin-rewards-streak', expect.objectContaining({ method: 'POST', body: '{"on":false}' }))
     expect(screen.queryByLabelText('First day')).toBeNull()
@@ -66,7 +66,7 @@ describe('My preferences: points and streak', () => {
     const holiday = { from: '2027-01-04', to: '2027-01-15' }
     vi.stubGlobal('fetch', reply({ on: true, celebrate: 'all' as const, holidays: [holiday] }))
     render(h(ToastHost))
-    render(h(RewardsPreferences, { initial: { on: true, celebrate: 'all' as const, holidays: [] } }))
+    render(h(RewardsPreferences, { initial: { on: true, celebrate: 'all' as const, holidays: [], nudge: 'email', canPush: false } }))
     const fill = () => {
       fireEvent.change(screen.getByLabelText('First day'), { target: { value: holiday.from } })
       fireEvent.change(screen.getByLabelText('Last day'), { target: { value: holiday.to } })

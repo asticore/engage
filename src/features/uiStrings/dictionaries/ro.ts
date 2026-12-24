@@ -6153,6 +6153,20 @@ const ro: UiDictionary = {
   "rewards.badge.year": "Serie de un an întreg",
   "rewards.badge.yearHint": "Menține seria săptămânală timp de 52 de săptămâni.",
   "rewards.badge.yearProgress": "{count} din {goal} săptămâni",
+  "nudge.title": "Site-ul tău în această săptămână",
+  "nudge.score": "Scorul site-ului: {score}",
+  "nudge.scoreUp": "Scorul site-ului: {score}, în creștere cu {count} față de săptămâna trecută",
+  "nudge.scoreDown": "Scorul site-ului: {score}, în scădere cu {count} față de săptămâna trecută",
+  "nudge.commit": "Mă angajez la următorul meu pas",
+  "nudge.why": "Primești această notă cel mult o dată pe săptămână pentru că ajuți la administrarea acestui site.",
+  "nudge.stop": "Oprește aceste note",
+  "nudge.stopAsk": "Oprești nota săptămânală despre site-ul tău?",
+  "nudge.stopped": "Oprit. Nu vei mai primi această notă. O poți reactiva în Preferințele mele.",
+  "nudge.badLink": "Acest link nu este valid. Folosește linkul din cea mai nouă notă sau schimbă asta în Preferințele mele.",
+  "nudge.prefsHelp": "O notă scurtă joi dimineața, cu seria ta, scorul site-ului tău și un pas următor. Niciodată mai mult de una pe săptămână.",
+  "nudge.email": "Trimite-o prin e-mail",
+  "nudge.push": "Trimite-o ca notificare pe dispozitivul meu",
+  "nudge.off": "Nu o trimite",
 }
 
 export default ro

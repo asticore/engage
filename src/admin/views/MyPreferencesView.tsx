@@ -13,11 +13,13 @@ import { cheerLevel } from '@/features/rewards/cheers'
 import { readFeatureFlags } from '@/components/admin/shared/resolveEntities'
 import { loadBadges, loadTrophyStats } from '@/features/rewards/badgeStore'
 import { ownRewardsChoice } from '@/features/rewards/gate'
+import { hasPushDevice, readNudgeChoice } from '@/features/rewards/nudgeStore'
 import { readInventory } from '@/features/rewards/inventory'
 import { totalPoints, type RewardsD1 } from '@/features/rewards/store'
 import { readHolidays } from '@/features/rewards/streakStore'
 import { BadgeSection } from '@/features/rewards/ui/BadgeSection'
 import type { LockUser } from '@/features/roles/locks'
+import type { OwnRewards } from '@/admin/ui/RewardsPreferences'
 import { MyPreferencesClient } from '@/admin/ui/MyPreferencesClient'
 
 /** Personal security screens: they act on the signed-in person's own account, so they live here and not in site settings. */
@@ -62,7 +64,7 @@ export async function MyPreferencesView() {
 
   const person = context.user as LockUser
   const choice = await ownRewardsChoice(person)
-  const rewards = choice && person?.id ? { on: choice.on, celebrate: await cheerLevel(await resolveD1Binding(), person.id).catch((): 'all' => 'all'), holidays: await readHolidays(person.id).catch((): [] => []) } : undefined
+  const rewards = choice && person?.id ? await loadOwnRewards(person.id, choice.on) : undefined
   const badges = choice?.on ? await loadBadges(person, Boolean((await readFeatureFlags(context.engine as never)).ecommerce)) : null
   const trophies = badges ? await loadTrophyStats(person) : null
 
@@ -93,6 +95,12 @@ export async function MyPreferencesView() {
       </section>
     </div>
   )
+}
+
+async function loadOwnRewards(userId: number, on: boolean): Promise<OwnRewards> {
+  const db = await resolveD1Binding()
+  const [celebrate, holidays, nudge, canPush] = await Promise.all([cheerLevel(db, userId).catch((): 'all' => 'all'), readHolidays(userId).catch((): [] => []), readNudgeChoice(db, userId), hasPushDevice(db, userId)])
+  return { on, celebrate, holidays, nudge, canPush }
 }
 
 export default MyPreferencesView

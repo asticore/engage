@@ -5,12 +5,14 @@ import { useRouter } from 'next/navigation'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { toast } from '@/admin/ui/toast'
+import type { NudgeChoice } from '@/features/rewards/nudge'
 import { CELEBRATE_LEVELS, type CelebrateLevel } from '@/features/rewards/milestones'
 import type { Holiday } from '@/features/rewards/streak'
 
-export type OwnRewards = { on: boolean; celebrate: CelebrateLevel; holidays: Holiday[] }
+/** `canPush`: this person has switched notifications on in a browser. */
+export type OwnRewards = { on: boolean; celebrate: CelebrateLevel; holidays: Holiday[]; nudge: NudgeChoice; canPush: boolean }
 
-/** My preferences > Points and streak: the person's own on/off switch and the holidays that pause their streak. */
+/** My preferences > Points and streak: the person's own on/off switch, the holidays that pause their streak and the weekly note. */
 export function RewardsPreferences({ initial }: { initial: OwnRewards }) {
   const t = useAdminT()
   const router = useRouter()
@@ -27,7 +29,8 @@ export function RewardsPreferences({ initial }: { initial: OwnRewards }) {
         toast({ text: t(res.status === 400 ? 'rewards.holidayError' : 'profile.nameError'), error: true })
         return false
       }
-      setRewards((await res.json()) as OwnRewards)
+      const saved = (await res.json()) as Partial<OwnRewards>
+      setRewards((now) => ({ ...now, ...saved }))
       toast({ text: t('profile.nameSaved') })
       router.refresh()
       return true
@@ -93,6 +96,16 @@ export function RewardsPreferences({ initial }: { initial: OwnRewards }) {
               {t('rewards.holidayAdd')}
             </button>
           </form>
+          <h3>{t('nudge.title')}</h3>
+          <p>{t('nudge.prefsHelp')}</p>
+          {(['email', 'push', 'off'] as const)
+            .filter((choice) => choice !== 'push' || rewards.canPush || rewards.nudge === 'push')
+            .map((choice) => (
+              <label className="my-prefs__choice" key={choice}>
+                <input checked={rewards.nudge === choice} disabled={saving} name="nudge" onChange={() => void send({ nudge: choice })} type="radio" />
+                {t(`nudge.${choice}`)}
+              </label>
+            ))}
         </>
       ) : null}
     </section>

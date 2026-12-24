@@ -6314,6 +6314,20 @@ export const UI_STRING_SOURCE = {
   "rewards.badge.year": "Full year streak",
   "rewards.badge.yearHint": "Keep your weekly streak going for 52 weeks.",
   "rewards.badge.yearProgress": "{count} of {goal} weeks",
+  "nudge.title": "Your site this week",
+  "nudge.score": "Site score: {score}",
+  "nudge.scoreUp": "Site score: {score}, up {count} since last week",
+  "nudge.scoreDown": "Site score: {score}, down {count} since last week",
+  "nudge.commit": "Commit to my next step",
+  "nudge.why": "You get this note at most once a week because you help run this site.",
+  "nudge.stop": "Stop these notes",
+  "nudge.stopAsk": "Stop the weekly note about your site?",
+  "nudge.stopped": "Stopped. You will not get this note again. You can switch it back on in My preferences.",
+  "nudge.badLink": "This link is not valid. Use the link in the newest note, or change this in My preferences.",
+  "nudge.prefsHelp": "One short note on Thursday morning with your streak, your site score and one next step. Never more than one a week.",
+  "nudge.email": "Send it by email",
+  "nudge.push": "Send it as a notification on my device",
+  "nudge.off": "Do not send it",
 } as const
 
 export type UiStringKey = keyof typeof UI_STRING_SOURCE

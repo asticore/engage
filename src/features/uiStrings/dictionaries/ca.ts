@@ -6153,6 +6153,20 @@ const ca: UiDictionary = {
   "rewards.badge.year": "Ratxa d'un any sencer",
   "rewards.badge.yearHint": "Mantín la teva ratxa setmanal durant 52 setmanes.",
   "rewards.badge.yearProgress": "{count} de {goal} setmanes",
+  "nudge.title": "El teu lloc web aquesta setmana",
+  "nudge.score": "Puntuació del lloc web: {score}",
+  "nudge.scoreUp": "Puntuació del lloc web: {score}, ha pujat {count} des de la setmana passada",
+  "nudge.scoreDown": "Puntuació del lloc web: {score}, ha baixat {count} des de la setmana passada",
+  "nudge.commit": "Me comprometo amb el meu següent pas",
+  "nudge.why": "Reps aquesta nota com a molt una vegada a la setmana perquè ajudes a gestionar aquest lloc web.",
+  "nudge.stop": "Atura aquestes notes",
+  "nudge.stopAsk": "Vols aturar la nota setmanal sobre el teu lloc web?",
+  "nudge.stopped": "Aturades. No rebràs aquesta nota de nou. Pots tornar-les a activar a Les meves preferències.",
+  "nudge.badLink": "Aquest enllaç no és vàlid. Fes servir l'enllaç de la nota més recent o canvia-ho a Les meves preferències.",
+  "nudge.prefsHelp": "Una nota curta el dijous al matí amb la teva ratxa, la puntuació del teu lloc web i un proper pas. Mai més d'una a la setmana.",
+  "nudge.email": "Envia-la per correu electrònic",
+  "nudge.push": "Envia-la com a notificació al meu dispositiu",
+  "nudge.off": "No l'enviis",
 }
 
 export default ca

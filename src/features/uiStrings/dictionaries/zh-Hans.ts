@@ -6262,6 +6262,20 @@ const zhHans: UiDictionary = {
   "rewards.badge.year": "全年连续记录",
   "rewards.badge.yearHint": "保持每周连续记录 52 周。",
   "rewards.badge.yearProgress": "{count}/{goal} 周",
+  "nudge.title": "你的网站本周情况",
+  "nudge.score": "网站得分：{score}",
+  "nudge.scoreUp": "网站得分：{score}，比上周提高了 {count}",
+  "nudge.scoreDown": "网站得分：{score}，比上周降低了 {count}",
+  "nudge.commit": "承诺完成我的下一步",
+  "nudge.why": "因为你参与运营这个网站，所以每周最多收到一次这条通知。",
+  "nudge.stop": "停止这些通知",
+  "nudge.stopAsk": "要停止关于你网站的每周通知吗？",
+  "nudge.stopped": "已停止。你不会再收到这条通知。你可以在我的偏好设置中重新开启。",
+  "nudge.badLink": "此链接无效。请使用最新通知中的链接，或在我的偏好设置中更改此项。",
+  "nudge.prefsHelp": "每周四早上发送一条简短通知，包含你的连续记录、网站得分和一个下一步。每周最多一条。",
+  "nudge.email": "通过邮件发送",
+  "nudge.push": "以通知形式发送到我的设备",
+  "nudge.off": "不发送",
 }
 
 export default zhHans

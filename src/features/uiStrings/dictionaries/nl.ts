@@ -6263,6 +6263,20 @@ const nl: UiDictionary = {
   "rewards.badge.year": "Reeks van een heel jaar",
   "rewards.badge.yearHint": "Houd je wekelijkse reeks 52 weken vol.",
   "rewards.badge.yearProgress": "{count} van {goal} weken",
+  "nudge.title": "Je site deze week",
+  "nudge.score": "Sitescore: {score}",
+  "nudge.scoreUp": "Sitescore: {score}, omhoog met {count} sinds vorige week",
+  "nudge.scoreDown": "Sitescore: {score}, omlaag met {count} sinds vorige week",
+  "nudge.commit": "Ik verbind me aan mijn volgende stap",
+  "nudge.why": "Je krijgt deze notitie maximaal één keer per week omdat je helpt deze site te beheren.",
+  "nudge.stop": "Stop deze notities",
+  "nudge.stopAsk": "De wekelijkse notitie over je site stoppen?",
+  "nudge.stopped": "Gestopt. Je krijgt deze notitie niet meer. Je kunt hem weer aanzetten bij Mijn voorkeuren.",
+  "nudge.badLink": "Deze link is niet geldig. Gebruik de link in de nieuwste notitie of wijzig dit bij Mijn voorkeuren.",
+  "nudge.prefsHelp": "Eén korte notitie op donderdagochtend met je reeks, je sitescore en één volgende stap. Nooit meer dan één per week.",
+  "nudge.email": "Stuur het per e-mail",
+  "nudge.push": "Stuur het als melding op mijn apparaat",
+  "nudge.off": "Stuur het niet",
 }
 
 export default nl

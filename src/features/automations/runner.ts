@@ -4,7 +4,7 @@ import { isApprovalCollection } from '@/features/approval/settings'
 import { userLabel } from '@/features/approval/userLabel'
 import { fillTemplate } from '@/features/email/renderTemplate'
 
-import { nextRunAt, type AutomationStep } from './model'
+import { nextRunAt, type AutomationStep, isBuiltInStep } from './model'
 import { claimRun, claimSchedule, dueAutomations, getAutomation, pruneRuns, readyRuns, recordResult, saveRun, setEnabled, startRun, waitingRuns, type Automation, type D1, type Run } from './store'
 import { SetupError, type Writer, type Writing } from './writePost'
 
@@ -30,6 +30,7 @@ export type RunnerDeps = {
   writer: (draftKey: string, userId: string) => Promise<Writer>
   docHref: (collection: string, id: number) => Promise<string>
   syncGoals: (engine: ReviewEngine, d1: D1) => Promise<void>
+  sendNotes: (engine: ReviewEngine, d1: D1, now: Date) => Promise<void>
 }
 
 export const liveDeps: RunnerDeps = {
@@ -59,6 +60,9 @@ export const liveDeps: RunnerDeps = {
   docHref: async (collection, id) => {
     const [{ getAdminRoot }, { adminCollectionPath }] = await Promise.all([import('@/features/security/settings'), import('@/admin/adminPaths')])
     return `${adminCollectionPath(collection, await getAdminRoot())}/${id}`
+  },
+  sendNotes: async (engine, d1, now) => {
+    await (await import('@/features/rewards/nudgeSend')).sendSiteNudges(engine as never, d1 as never, now)
   },
   syncGoals: async (engine, d1) => (await import('@/features/rewards/goalAutomations')).syncTeamGoals(engine, d1),
 }
@@ -141,8 +145,8 @@ async function advance(work: Work): Promise<void> {
     }
     await finish('done')
     await recordResult(d1, automation.id, true)
-    // A built-in goal run is not work anyone did, so it earns nothing.
-    if (automation.createdBy && automation.steps.some((step) => step.type !== 'weekly_goal')) {
+    // A built-in run is not work anyone did, so it earns nothing.
+    if (automation.createdBy && automation.steps.some((step) => !isBuiltInStep(step))) {
       try {
         const { awardUser } = await import('@/features/rewards/award')
         awardUser(engine, automation.createdBy, { action: 'automation.run', itemId: `automation-runs:${run.id}` })
@@ -188,6 +192,9 @@ async function runStep(work: Work, automation: Automation, step: AutomationStep,
   }
 
   switch (step.type) {
+    case 'weekly_note':
+      await deps.sendNotes(engine, d1, new Date())
+      return 'next'
     case 'weekly_goal':
       await deps.syncGoals(engine, d1)
       return 'next'

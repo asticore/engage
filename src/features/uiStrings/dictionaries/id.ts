@@ -6153,6 +6153,20 @@ const id: UiDictionary = {
   "rewards.badge.year": "Rentetan setahun penuh",
   "rewards.badge.yearHint": "Pertahankan rentetan mingguan Anda selama 52 minggu.",
   "rewards.badge.yearProgress": "{count} dari {goal} minggu",
+  "nudge.title": "Situs Anda minggu ini",
+  "nudge.score": "Skor situs: {score}",
+  "nudge.scoreUp": "Skor situs: {score}, naik {count} sejak minggu lalu",
+  "nudge.scoreDown": "Skor situs: {score}, turun {count} sejak minggu lalu",
+  "nudge.commit": "Saya berkomitmen pada langkah berikutnya",
+  "nudge.why": "Anda menerima catatan ini paling banyak sekali seminggu karena Anda membantu mengelola situs ini.",
+  "nudge.stop": "Hentikan catatan ini",
+  "nudge.stopAsk": "Hentikan catatan mingguan tentang situs Anda?",
+  "nudge.stopped": "Dihentikan. Anda tidak akan menerima catatan ini lagi. Anda bisa mengaktifkannya kembali di Preferensi saya.",
+  "nudge.badLink": "Tautan ini tidak valid. Gunakan tautan di catatan terbaru, atau ubah ini di Preferensi saya.",
+  "nudge.prefsHelp": "Satu catatan singkat pada Kamis pagi dengan rentetan Anda, skor situs Anda, dan satu langkah berikutnya. Tidak pernah lebih dari satu seminggu.",
+  "nudge.email": "Kirim lewat email",
+  "nudge.push": "Kirim sebagai notifikasi di perangkat saya",
+  "nudge.off": "Jangan kirim",
 }
 
 export default id

@@ -6153,6 +6153,20 @@ const pl: UiDictionary = {
   "rewards.badge.year": "Seria na cały rok",
   "rewards.badge.yearHint": "Utrzymuj tygodniową serię przez 52 tygodnie.",
   "rewards.badge.yearProgress": "{count} z {goal} tygodni",
+  "nudge.title": "Twoja strona w tym tygodniu",
+  "nudge.score": "Wynik strony: {score}",
+  "nudge.scoreUp": "Wynik strony: {score}, wzrósł o {count} od zeszłego tygodnia",
+  "nudge.scoreDown": "Wynik strony: {score}, spadł o {count} od zeszłego tygodnia",
+  "nudge.commit": "Zobowiązuję się do mojego następnego kroku",
+  "nudge.why": "Dostajesz tę wiadomość najwyżej raz w tygodniu, bo pomagasz prowadzić tę stronę.",
+  "nudge.stop": "Zatrzymaj te wiadomości",
+  "nudge.stopAsk": "Zatrzymać cotygodniową wiadomość o Twojej stronie?",
+  "nudge.stopped": "Zatrzymano. Nie dostaniesz już tej wiadomości. Możesz ją ponownie włączyć w sekcji Moje preferencje.",
+  "nudge.badLink": "Ten link jest nieprawidłowy. Użyj linku z najnowszej wiadomości albo zmień to w sekcji Moje preferencje.",
+  "nudge.prefsHelp": "Krótka wiadomość w czwartek rano z Twoją serią, wynikiem strony i jednym kolejnym krokiem. Nigdy więcej niż jedna w tygodniu.",
+  "nudge.email": "Wyślij e-mailem",
+  "nudge.push": "Wyślij jako powiadomienie na moim urządzeniu",
+  "nudge.off": "Nie wysyłaj",
 }
 
 export default pl

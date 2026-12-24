@@ -5,6 +5,7 @@ import { getAdminUi } from '@/admin/i18n/serverUi'
 import type { AdminUiServer } from '@/admin/i18n/serverUi'
 import { SiteScoreChip } from '@/admin/ui/SiteScoreChip'
 import { StreakChip } from '@/admin/ui/StreakChip'
+import { resolveD1Binding } from '@/cms/db/connect'
 import type { Engine, TypedUser } from '@/engine'
 import type { FeatureFlags } from '@/features/registry'
 import { goalRights } from '@/features/rewards/goalAutomations'
@@ -13,6 +14,7 @@ import { loadGoals } from '@/features/rewards/goalStore'
 import { loadMondayRecap } from '@/features/rewards/recap'
 import { loadTeamBoard } from '@/features/rewards/teamBoard'
 import { loadBadges, loadTrophyStats } from '@/features/rewards/badgeStore'
+import { ensureNoteAutomation } from '@/features/rewards/noteAutomation'
 import { loadStreak } from '@/features/rewards/streakStore'
 import { BadgeSection } from '@/features/rewards/ui/BadgeSection'
 import type { LockUser } from '@/features/roles/locks'
@@ -64,7 +66,10 @@ export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<H
 async function loadGoalsSlot(user: LockUser, flags: HomeSlotArgs['flags']): Promise<ReactNode> {
   const context = await getAdminContext()
   const goals = await loadGoals(user, context.isAdmin, goalRights(context.can as unknown as Can, Boolean(flags.blog)))
-  return goals ? <WeeklyGoals goals={goals} t={(await getAdminUi()).t} /> : null
+  if (!goals) return null
+  // The built-in weekly note, on by default, is added the first time someone with the game layer opens Home.
+  await ensureNoteAutomation((await resolveD1Binding()) as never).catch((error: unknown) => console.error('Could not add the weekly note automation:', error))
+  return <WeeklyGoals goals={goals} t={(await getAdminUi()).t} />
 }
 
 /** The saved score, for people who can fix part of it. */

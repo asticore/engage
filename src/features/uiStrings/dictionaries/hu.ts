@@ -6153,6 +6153,20 @@ const hu: UiDictionary = {
   "rewards.badge.year": "Teljes éves sorozat",
   "rewards.badge.yearHint": "Tartsa fenn heti sorozatát 52 héten át.",
   "rewards.badge.yearProgress": "{count} / {goal} hét",
+  "nudge.title": "Az Ön webhelye ezen a héten",
+  "nudge.score": "Webhely pontszám: {score}",
+  "nudge.scoreUp": "Webhely pontszám: {score}, {count} ponttal nőtt a múlt héthez képest",
+  "nudge.scoreDown": "Webhely pontszám: {score}, {count} ponttal csökkent a múlt héthez képest",
+  "nudge.commit": "Vállalom a következő lépésemet",
+  "nudge.why": "Ezt az üzenetet legfeljebb hetente egyszer kapja meg, mert segít a webhely működtetésében.",
+  "nudge.stop": "Üzenetek leállítása",
+  "nudge.stopAsk": "Leállítja a webhelyéről szóló heti üzenetet?",
+  "nudge.stopped": "Leállítva. Ezt az üzenetet többé nem kapja meg. A Saját beállításaim menüpontban újra bekapcsolhatja.",
+  "nudge.badLink": "Ez a hivatkozás nem érvényes. Használja a legfrissebb üzenet hivatkozását, vagy módosítsa ezt a Saját beállításaim menüpontban.",
+  "nudge.prefsHelp": "Egy rövid üzenet csütörtök reggel a sorozatával, a webhely pontszámával és egy következő lépéssel. Soha nem több egynél hetente.",
+  "nudge.email": "Küldés e-mailben",
+  "nudge.push": "Küldés értesítésként az eszközömön",
+  "nudge.off": "Ne küldje el",
 }
 
 export default hu

@@ -6263,6 +6263,20 @@ const es: UiDictionary = {
   "rewards.badge.year": "Racha de un año completo",
   "rewards.badge.yearHint": "Mantén tu racha semanal durante 52 semanas.",
   "rewards.badge.yearProgress": "{count} de {goal} semanas",
+  "nudge.title": "Tu sitio esta semana",
+  "nudge.score": "Puntuación del sitio: {score}",
+  "nudge.scoreUp": "Puntuación del sitio: {score}, sube {count} desde la semana pasada",
+  "nudge.scoreDown": "Puntuación del sitio: {score}, baja {count} desde la semana pasada",
+  "nudge.commit": "Me comprometo con mi siguiente paso",
+  "nudge.why": "Recibes esta nota como máximo una vez a la semana porque ayudas a gestionar este sitio.",
+  "nudge.stop": "Dejar de recibir estas notas",
+  "nudge.stopAsk": "¿Quieres dejar de recibir la nota semanal sobre tu sitio?",
+  "nudge.stopped": "Hecho. No volverás a recibir esta nota. Puedes volver a activarla en Mis preferencias.",
+  "nudge.badLink": "Este enlace no es válido. Usa el enlace de la nota más reciente o cambia esto en Mis preferencias.",
+  "nudge.prefsHelp": "Una nota breve el jueves por la mañana con tu racha, la puntuación de tu sitio y un siguiente paso. Nunca más de una a la semana.",
+  "nudge.email": "Enviar por correo electrónico",
+  "nudge.push": "Enviar como notificación en mi dispositivo",
+  "nudge.off": "No enviarla",
 }
 
 export default es

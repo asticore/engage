@@ -6153,6 +6153,20 @@ const vi: UiDictionary = {
   "rewards.badge.year": "Chuỗi trọn một năm",
   "rewards.badge.yearHint": "Duy trì chuỗi hàng tuần trong 52 tuần.",
   "rewards.badge.yearProgress": "{count} trên {goal} tuần",
+  "nudge.title": "Trang web của bạn tuần này",
+  "nudge.score": "Điểm trang web: {score}",
+  "nudge.scoreUp": "Điểm trang web: {score}, tăng {count} so với tuần trước",
+  "nudge.scoreDown": "Điểm trang web: {score}, giảm {count} so với tuần trước",
+  "nudge.commit": "Tôi cam kết với bước tiếp theo của mình",
+  "nudge.why": "Bạn nhận được ghi chú này tối đa một lần mỗi tuần vì bạn giúp vận hành trang web này.",
+  "nudge.stop": "Ngừng các ghi chú này",
+  "nudge.stopAsk": "Ngừng ghi chú hằng tuần về trang web của bạn?",
+  "nudge.stopped": "Đã ngừng. Bạn sẽ không nhận ghi chú này nữa. Bạn có thể bật lại trong Tùy chọn của tôi.",
+  "nudge.badLink": "Liên kết này không hợp lệ. Hãy dùng liên kết trong ghi chú mới nhất, hoặc đổi điều này trong Tùy chọn của tôi.",
+  "nudge.prefsHelp": "Một ghi chú ngắn vào sáng thứ Năm, gồm chuỗi của bạn, điểm trang web và một bước tiếp theo. Không bao giờ quá một ghi chú mỗi tuần.",
+  "nudge.email": "Gửi qua email",
+  "nudge.push": "Gửi dưới dạng thông báo trên thiết bị của tôi",
+  "nudge.off": "Không gửi",
 }
 
 export default vi
