@@ -54,3 +54,4 @@
 .au-approve__buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .au-approve__note .btn { justify-self: start; }
 @media (pointer: coarse) { .au-tag { min-height: 44px; } .au-choice label { min-height: 44px; } }
+.au-badge { justify-self: start; padding: 0 0.6em; border-radius: 999px; background: #b91c1c; color: #fff; font-size: 0.8em; font-weight: 600; }

@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 30 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 87 |
-| [ADM](#cat-adm) | Admin and settings | 56 |
+| [ADM](#cat-adm) | Admin and settings | 57 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4912,11 +4912,20 @@ On Thursday at 9:00 (site time) each person with points and streaks on gets one 
 #### ADM-091 · Recipe gallery (built 24 Dec 2026)
 
 - [x] 63m Twenty recipes on Settings > Automations in four groups (Sell more, Save time, Stay safe, Grow), each with an on/off switch, off until switched on. Code: `src/features/automations/recipes.ts`, `recipeState.ts`, `checks.ts`; new `site_check` step; emails can go to the paying customer or new member. No new tables. Admin-only, so PageSpeed was skipped.
+<a id="adm-092"></a>
+#### ADM-092 · Automation health (24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63q_
+
+- [x] 63q A failed automation shows a red mark on its card, on the Automations menu entry and on Home, with Retry and Turn off. Ten failures in a row (was three) switches it off and says so. Retry continues the same run at the failed step, so finished steps are not repeated. Code: `src/features/automations/health.ts`, `store.ts`, `runner.ts`. No new tables. Admin only, so PageSpeed was skipped.
+
+**Where to find it:** `/admin/settings/automations`, admin Home
 
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-092](#adm-092) Automation health (63q)
 - [ADM-091](#adm-091) Automation recipe gallery (63m)
 - [ADM-078](#adm-078) Trophy room (63av)
 - [ADM-079](#adm-079) Automations conditions and new steps (63l)

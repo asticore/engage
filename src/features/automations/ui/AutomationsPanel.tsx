@@ -9,6 +9,7 @@ import { confirmInPage } from '@/admin/ui/inPageDialog'
 import type { ListItem, RunStats } from '../list'
 import { automationSentence, blankStep, STEP_LABELS, type AutomationInput, type Person } from '../model'
 import { RECIPE_GROUPS, RECIPES } from '../recipes'
+import { isFailing, PAUSE_AFTER } from '../health'
 import { FlowBuilder } from './FlowBuilder'
 import './automations.css'
 
@@ -107,13 +108,16 @@ export function AutomationsPanel() {
             <li key={a.id} className={a.enabled ? 'au-item' : 'au-item au-item--off'}>
               <div className="au-item__text">
                 <strong>{a.name}</strong>
+                {isFailing(a) && <span className="au-badge">{a.enabled ? `Failing: ${a.failures} in a row` : `Paused after ${a.failures} failures in a row`}</span>}
                 <span>{automationSentence(a, data.people)}</span>
                 <span className="text-muted">
-                  {!a.enabled ? (a.failures > 0 ? 'Off, because it kept failing. See the latest runs below.' : 'Off') : a.nextRunAt ? `Next: ${when(a.nextRunAt)}` : a.trigger.kind === 'manual' ? 'Runs when you press Run now' : 'On'}
+                  {!a.enabled ? (a.failures >= PAUSE_AFTER ? 'Off, because it kept failing. See the latest runs below.' : 'Off') : a.nextRunAt ? `Next: ${when(a.nextRunAt)}` : a.trigger.kind === 'manual' ? 'Runs when you press Run now' : 'On'}
                 </span>
                 <span className="text-muted">{numbers(a.stats, when)}</span>
               </div>
               <div className="au-item__buttons">
+                {isFailing(a) && <button type="button" className="btn btn--primary" disabled={busy} onClick={() => post({ action: 'retry', id: a.id }, 'Trying again.')}>Retry</button>}
+                {isFailing(a) && !a.enabled && <button type="button" className="btn" disabled={busy} onClick={() => post({ action: 'dismiss', id: a.id }, 'Left off.')}>Leave off</button>}
                 {a.trigger.kind !== 'event' && <button type="button" className="btn" disabled={busy} onClick={() => post({ action: 'run', id: a.id }, `"${a.name}" is starting. An article takes a few minutes.`)}>Run now</button>}
                 <button type="button" className="btn" onClick={() => setDraft(a)}>Edit</button>
                 <button type="button" className="btn" disabled={busy} onClick={() => post({ action: 'toggle', id: a.id }, a.enabled ? 'Switched off.' : 'Switched on.')}>{a.enabled ? 'Turn off' : 'Turn on'}</button>
@@ -125,6 +129,7 @@ export function AutomationsPanel() {
             <li key={item.key} className={item.enabled ? 'au-item' : 'au-item au-item--off'}>
               <div className="au-item__text">
                 <strong>{item.name}</strong>
+                {item.enabled && item.stats && item.stats.failures > 0 ? <span className="au-badge">{item.stats.failures} failed this week</span> : null}
                 <span>{item.sentence}</span>
                 <span className="text-muted">
                   {item.kind}. {item.enabled ? 'On' : 'Off'}. {item.stats ? numbers(item.stats, when) : ''}

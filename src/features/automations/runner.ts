@@ -6,7 +6,7 @@ import { fillTemplate } from '@/features/email/renderTemplate'
 
 import { isBuiltInStep, nextRunAt, TAGGABLE, type AutomationStep, type SiteCheck } from './model'
 import type { Finding } from './checks'
-import { claimRun, claimSchedule, dueAutomations, getAutomation, pruneRuns, readyRuns, recordResult, saveRun, setEnabled, startRun, waitingRuns, type Automation, type D1, type Run } from './store'
+import { claimRun, claimSchedule, dueAutomations, getAutomation, PAUSE_AFTER, pruneRuns, readyRuns, recordResult, saveRun, setEnabled, startRun, waitingRuns, type Automation, type D1, type Run } from './store'
 import { SetupError, type Writer, type Writing } from './writePost'
 
 /**
@@ -18,8 +18,7 @@ import { SetupError, type Writer, type Writing } from './writePost'
 /** Longer than the slowest piece of work: a section of an article is up to three model calls of 90 seconds. */
 const LEASE_MS = 10 * 60_000
 const MAX_ATTEMPTS = 3
-/** An automation that fails this many times in a row is switched off, and its owner is told. */
-export const PAUSE_AFTER = 3
+export { PAUSE_AFTER }
 
 export type RunnerDeps = {
   timeZone: () => Promise<string>

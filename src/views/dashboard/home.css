@@ -90,3 +90,6 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 320px;
 }
+.eg-home__alert { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; padding: calc(var(--base) * 0.75) calc(var(--base) * 1.25); border: 1px solid #fca5a5; border-radius: 12px; background: #fee2e2; color: #7f1d1d; font-weight: 600; }
+.eg-home__alert a { color: inherit; text-decoration: underline; }
+.eg-home__alert-count { min-width: 1.6em; padding: 0 0.45em; border-radius: 999px; background: #b91c1c; color: #fff; text-align: center; }

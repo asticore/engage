@@ -21,6 +21,8 @@ import type { LockUser } from '@/features/roles/locks'
 import { canSeeScore } from '@/features/siteScore/model'
 import { loadSiteScore } from '@/features/siteScore/store'
 
+import { countFailing } from '@/features/automations/store'
+import { AutomationAlert } from './AutomationAlert'
 import { RecapCard } from './RecapCard'
 import { TeamBoard } from './TeamBoard'
 import { WeeklyGoals } from './WeeklyGoals'
@@ -31,19 +33,20 @@ import { WeeklyGoals } from './WeeklyGoals'
  *
  * `streak`, `score` and `timeSaved` sit in the top band, which is always dark, so they need light text.
  * `goals` is a full-width section between the next step and the numbers.
+ * `alert` is a red line above everything else in the body, when an automation is failing.
  * `recap` is a section above the goals, on Mondays only.
  * `team` and `badges` are sections after the tasks: this week's team board and the badge grid.
  *
  * Streak, goals, badges and the team board belong to the game layer: ask `src/features/rewards/gate.ts` before filling them.
  */
-export type HomeSlots = { streak?: ReactNode; score?: ReactNode; timeSaved?: ReactNode; recap?: ReactNode; goals?: ReactNode; team?: ReactNode; badges?: ReactNode }
+export type HomeSlots = { streak?: ReactNode; score?: ReactNode; timeSaved?: ReactNode; alert?: ReactNode; recap?: ReactNode; goals?: ReactNode; team?: ReactNode; badges?: ReactNode }
 
 export type HomeSlotArgs = { engine: Engine; user: TypedUser | null; flags: Partial<FeatureFlags>; t: AdminUiServer['t'] }
 
 export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<HomeSlots> {
   // The gate is asked inside, and the read is shared with the sidebar's chip. A failure must not take Home down.
   const person = user as unknown as LockUser
-  const [streak, goals, board, badges, ui, score, recap] = await Promise.all([
+  const [streak, goals, board, badges, ui, score, recap, failing] = await Promise.all([
     loadStreak(person).catch((): null => null),
     loadGoalsSlot(person, flags).catch((): null => null),
     user ? loadTeamBoard(person) : null,
@@ -51,12 +54,14 @@ export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<H
     getAdminUi(),
     loadHomeScore().catch((): null => null),
     loadMondayRecap(person).catch((): null => null),
+    loadFailing(),
   ])
   const trophies = badges ? await loadTrophyStats(person) : null
   return {
     ...(streak ? { streak: <StreakChip initial={streak} /> } : {}),
     ...(goals ? { goals } : {}),
     ...(score ? { score: <SiteScoreChip score={score.score} /> } : {}),
+    ...(failing ? { alert: <AutomationAlert failing={failing} /> } : {}),
     ...(recap ? { recap: <RecapCard recap={recap} t={t} /> } : {}),
     ...(board ? { team: <TeamBoard rows={board} me={Number((user as { id?: unknown } | null)?.id)} t={t} /> } : {}),
     ...(badges ? { badges: <BadgeSection badges={badges} stats={trophies} ui={ui} /> } : {}),
@@ -70,6 +75,16 @@ async function loadGoalsSlot(user: LockUser, flags: HomeSlotArgs['flags']): Prom
   // The built-in weekly note, on by default, is added the first time someone with the game layer opens Home.
   await ensureNoteAutomation((await resolveD1Binding()) as never).catch((error: unknown) => console.error('Could not add the weekly note automation:', error))
   return <WeeklyGoals goals={goals} t={(await getAdminUi()).t} />
+}
+
+/** Admins only, as only they can open Automations. A site with no automations yet counts none. */
+async function loadFailing(): Promise<number> {
+  try {
+    if (!(await getAdminContext()).isAdmin) return 0
+    return await countFailing((await resolveD1Binding()) as never)
+  } catch {
+    return 0
+  }
 }
 
 /** The saved score, for people who can fix part of it. */
