@@ -4553,7 +4553,15 @@ Matt (23 Dec): build out an Automations section in the settings, like Microsoft 
 
 **Where to find it:** `/admin/settings/automations`; approval tasks on Home; live checks in `live-checks.md`
 
+## ADM-056 · Task list filters, details popup and reassigning with approval (24 Dec 2026)
+
+Home > Tasks filters by Open, To do, Started by me and Completed. Each task has a details popup. A change of person waits until an admin or the starter approves it; a content approval is handed over through the review, which asks the new person. Content waiting for approval shows in Tasks instead of a separate table. PageSpeed check skipped: admin only.
+
 ## Part 2: Log by date
+
+### 24 Dec 2026
+
+- [ADM-056](#adm-056) Task list filters, details popup and reassigning with approval
 
 ### 23 Dec 2026
 
