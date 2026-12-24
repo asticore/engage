@@ -57,7 +57,7 @@
 .ed-input:focus-visible, .ed-button:focus-visible, .ed-block__toggle:focus-visible { outline: 2px solid var(--ed-focus); outline-offset: 2px; }
 
 .ed-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.ed-tag { padding: 1px 6px; border-radius: 4px; background: var(--ed-surface); border: 1px solid var(--ed-line); font-size: 12px; }
+.ed-tag { padding: 1px 6px; border-radius: var(--style-radius-m, 8px); background: var(--ed-surface); border: 1px solid var(--ed-line); font-size: 12px; }
 
 .ed-status { margin: 0; color: var(--ed-muted); }
 .ed-notice { margin: 0; padding: 8px 10px; border-left: 3px solid var(--ed-ok); color: var(--ed-text); }

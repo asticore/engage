@@ -133,7 +133,7 @@ export const ColorPickerField: React.FC<{
             height: '40px',
             backgroundColor: linked ? linkedTokenValue || `var(${linked})` : currentHex,
             border: '1px solid #ccc',
-            borderRadius: '4px',
+            borderRadius: 'var(--style-radius-m, 8px)',
             cursor: 'pointer',
           }}
           onClick={() => setShowColorGrid(!showColorGrid)}
@@ -149,7 +149,7 @@ export const ColorPickerField: React.FC<{
             flex: 1,
             padding: '8px',
             border: '1px solid #ccc',
-            borderRadius: '4px',
+            borderRadius: 'var(--style-radius-m, 8px)',
             fontFamily: 'monospace',
             fontSize: '13px',
           }}
@@ -164,7 +164,7 @@ export const ColorPickerField: React.FC<{
             width: '40px',
             height: '40px',
             border: '1px solid #ccc',
-            borderRadius: '4px',
+            borderRadius: 'var(--style-radius-m, 8px)',
             cursor: 'pointer',
             padding: '2px',
           }}
@@ -216,7 +216,7 @@ export const ColorPickerField: React.FC<{
             zIndex: 1000,
             backgroundColor: 'white',
             border: '1px solid #ccc',
-            borderRadius: '4px',
+            borderRadius: 'var(--style-radius-m, 8px)',
             padding: '12px',
             marginTop: '4px',
             minWidth: '250px',
@@ -239,7 +239,7 @@ export const ColorPickerField: React.FC<{
                   style={{
                     padding: 0,
                     border: colorObj.globalColorId === color.id ? '2px solid #333' : '1px solid #ccc',
-                    borderRadius: '4px',
+                    borderRadius: 'var(--style-radius-m, 8px)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
@@ -253,7 +253,7 @@ export const ColorPickerField: React.FC<{
                       width: '100%',
                       height: '40px',
                       backgroundColor: color.value,
-                      borderRadius: '3px 3px 0 0',
+                      borderRadius: 'var(--style-radius-m, 8px) var(--style-radius-m, 8px) 0 0',
                     }}
                   />
                   <span style={{ padding: '0 4px 4px 4px', textAlign: 'center', color: '#666' }}>{color.label}</span>

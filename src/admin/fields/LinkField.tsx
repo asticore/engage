@@ -68,7 +68,7 @@ export const LinkField: React.FC<{
           width: '100%',
           padding: '0.5rem',
           border: '1px solid #ccc',
-          borderRadius: '4px',
+          borderRadius: 'var(--style-radius-m, 8px)',
           fontFamily: 'inherit',
           fontSize: 'inherit',
         }}

@@ -66,7 +66,7 @@ export const GradientEditorField: React.FC<{
   })()
 
   return (
-    <div style={{ backgroundColor: '#f9f9f9', border: '1px solid #ccc', borderRadius: '4px', padding: '12px' }}>
+    <div style={{ backgroundColor: '#f9f9f9', border: '1px solid #ccc', borderRadius: 'var(--style-radius-m, 8px)', padding: '12px' }}>
       {/* Type */}
       <div style={{ marginBottom: '12px' }}>
         <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px', fontWeight: 500 }}>
@@ -79,7 +79,7 @@ export const GradientEditorField: React.FC<{
             width: '100%',
             padding: '6px 8px',
             border: '1px solid #ccc',
-            borderRadius: '3px',
+            borderRadius: 'var(--style-radius-m, 8px)',
             fontSize: '12px',
           }}
         >
@@ -117,7 +117,7 @@ export const GradientEditorField: React.FC<{
                 width: '60px',
                 padding: '6px 8px',
                 border: '1px solid #ccc',
-                borderRadius: '3px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 fontSize: '12px',
               }}
             />
@@ -130,7 +130,7 @@ export const GradientEditorField: React.FC<{
         style={{
           marginBottom: '12px',
           height: '80px',
-          borderRadius: '4px',
+          borderRadius: 'var(--style-radius-m, 8px)',
           background: gradientString,
           border: '1px solid #ddd',
         }}
@@ -154,7 +154,7 @@ export const GradientEditorField: React.FC<{
                 padding: '8px',
                 backgroundColor: selectedStopIndex === idx ? '#e3f2fd' : '#ffffff',
                 border: selectedStopIndex === idx ? '1px solid #2196f3' : '1px solid #e0e0e0',
-                borderRadius: '3px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 cursor: 'pointer',
               }}
             >
@@ -167,7 +167,7 @@ export const GradientEditorField: React.FC<{
                   width: '40px',
                   height: '32px',
                   border: '1px solid #ccc',
-                  borderRadius: '3px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   cursor: 'pointer',
                 }}
               />
@@ -178,7 +178,7 @@ export const GradientEditorField: React.FC<{
                 style={{
                   padding: '6px 8px',
                   border: '1px solid #ccc',
-                  borderRadius: '3px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   fontSize: '12px',
                   fontFamily: 'monospace',
                 }}
@@ -192,7 +192,7 @@ export const GradientEditorField: React.FC<{
                 style={{
                   padding: '6px 8px',
                   border: '1px solid #ccc',
-                  borderRadius: '3px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   fontSize: '12px',
                 }}
               />
@@ -213,7 +213,7 @@ export const GradientEditorField: React.FC<{
             backgroundColor: '#4caf50',
             color: 'white',
             border: 'none',
-            borderRadius: '3px',
+            borderRadius: 'var(--style-radius-m, 8px)',
             fontSize: '12px',
             cursor: 'pointer',
           }}
@@ -230,7 +230,7 @@ export const GradientEditorField: React.FC<{
             backgroundColor: stops.length <= 2 || selectedStopIndex === null ? '#ccc' : '#f44336',
             color: 'white',
             border: 'none',
-            borderRadius: '3px',
+            borderRadius: 'var(--style-radius-m, 8px)',
             fontSize: '12px',
             cursor: stops.length <= 2 || selectedStopIndex === null ? 'not-allowed' : 'pointer',
           }}

@@ -120,7 +120,7 @@ export const WebsiteKitDialog: React.FC<{ item: LibraryItemRow; onClose: () => v
             <ul aria-label={t('websiteKit.pages')} style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))' }}>
               {data.pages.map((page, i) => (
                 <li key={page.slug} style={{ border: '1px solid var(--theme-elevation-150, #ccc)', borderRadius: 6, padding: 8, display: 'grid', gap: 6 }}>
-                  <img src={thumbs[i]} alt="" style={{ width: '100%', aspectRatio: '4 / 3', borderRadius: 4 }} />
+                  <img src={thumbs[i]} alt="" style={{ width: '100%', aspectRatio: '4 / 3', borderRadius: 'var(--style-radius-m, 8px)' }} />
                   <strong style={{ fontSize: 13 }}>{page.title}</strong>
                   <span style={{ fontSize: 12, opacity: 0.7 }}>{page.path}</span>
                 </li>

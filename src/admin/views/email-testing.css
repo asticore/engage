@@ -94,7 +94,7 @@
   padding: 8px;
   font-size: 14px;
   border: 1px solid var(--theme-elevation-200, var(--lit-ccc, #ccc));
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   background: var(--theme-input-bg, var(--lit-fff, #fff));
   color: inherit;
   max-width: 100%;
@@ -111,7 +111,7 @@
 .et-button {
   padding: 8px 14px;
   font-size: 14px;
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   border: 1px solid var(--lit-2b5fd9, #2b5fd9);
   background: #2b5fd9;
   color: #fff;

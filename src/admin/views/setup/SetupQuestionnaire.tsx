@@ -261,7 +261,7 @@ export function SetupQuestionnaire({ currentFlags, onClose, onDone }: Props) {
                     value={item.key}
                   />
                   <span>
-                    <img alt="" height={72} src={item.previewUrl} style={{ borderRadius: 4, marginRight: 8, verticalAlign: 'middle' }} width={120} />
+                    <img alt="" height={72} src={item.previewUrl} style={{ borderRadius: 'var(--style-radius-m, 8px)', marginRight: 8, verticalAlign: 'middle' }} width={120} />
                     {item.title}
                   </span>
                 </label>
