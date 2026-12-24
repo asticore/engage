@@ -14,7 +14,7 @@
 .doc-visibility__select {
   padding: 8px 12px;
   border: 1px solid var(--theme-border-200, var(--lit-e0e0e0, #e0e0e0));
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   background: var(--theme-bg-0, var(--lit-fff, #fff));
   color: var(--theme-text-700, var(--lit-212121, #212121));
   font-size: 14px;
@@ -43,7 +43,7 @@
   padding: 8px 12px;
   margin-bottom: 8px;
   border: 1px solid var(--theme-border-200, var(--lit-e0e0e0, #e0e0e0));
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   background: var(--theme-bg-0, var(--lit-fff, #fff));
   color: var(--theme-text-700, var(--lit-212121, #212121));
   font-size: 0.9rem;
@@ -71,7 +71,7 @@
 .doc-visibility__button {
   padding: 6px 12px;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   font-size: 0.9rem;
   cursor: pointer;
   transition: opacity 0.2s;
@@ -96,7 +96,7 @@
 .doc-visibility__message {
   margin-top: 8px;
   padding: 8px 12px;
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   font-size: 0.9rem;
 }
 

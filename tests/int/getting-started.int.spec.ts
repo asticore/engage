@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest'
 
 import type { MigrateUpArgs } from '@/engine/db'
 import { detectDoneIds } from '@/features/gettingStarted/detect'
-import { seedSetupTasks, visibleHomeTasks } from '@/features/gettingStarted/homeTasks'
-import { GETTING_STARTED_ITEMS } from '@/features/gettingStarted/items'
+import { seedSetupTasks, tickDoneSteps, visibleHomeTasks } from '@/features/gettingStarted/homeTasks'
+import { GETTING_STARTED_ITEMS, PATH_STAGES } from '@/features/gettingStarted/items'
+import { buildPath } from '@/features/gettingStarted/path'
 import { runAction, type Actor, type Deps } from '@/features/taskboard/actions'
 import { addHomeTask, closeHomeTasksByPrefix, ensureHomeBoard, getTaskByKey, readHomeCards, setTaskDone } from '@/features/taskboard/homeTasks'
 import { canAccessBoard } from '@/features/taskboard/logic'
@@ -54,12 +55,12 @@ describe('setup tasks on the homepage', () => {
     const { d1, seed } = await setup()
     await seed()
     expect((await readHomeCards(d1))!.some((c) => c.key === 'setup:shop-details')).toBe(false)
-    expect(await seed({ ecommerce: true })).toBe(3)
+    expect(await seed({ ecommerce: true })).toBe(GETTING_STARTED_ITEMS.filter((i) => i.feature === 'ecommerce').length)
     expect(await seed({ ecommerce: true })).toBe(0)
     // Two people opening the homepage at the same moment.
     await seedSetupTasks(d1, { flags: { ecommerce: true }, existingKeys: new Set(), doneIds: async () => new Set(), nowIso: NOW })
     const cards = (await readHomeCards(d1))!
-    expect(cards).toHaveLength(GETTING_STARTED_ITEMS.length)
+    expect(cards).toHaveLength(GETTING_STARTED_ITEMS.filter((i) => !i.feature || i.feature === 'ecommerce').length)
     expect(visibleHomeTasks(cards, admin, {}).some((c) => c.key === 'setup:shop-details')).toBe(false)
   })
   it('adds a step the site has already done as complete', async () => {
@@ -80,6 +81,36 @@ describe('setup tasks on the homepage', () => {
     expect([...detectDoneIds({ siteName: 'Test' })]).toEqual([])
     expect([...detectDoneIds({ siteName: 'Test', logo: 4 })]).toEqual(['site-name-logo'])
     expect([...detectDoneIds({ headerSocials: [{ url: 'https://x.com' }], stripeEnabled: true, policyReviewed: true })].sort()).toEqual(['payments', 'privacy-policy', 'social-links'])
+  })
+})
+
+describe('site path', () => {
+  const all = { ecommerce: true, blog: true, forms: true, members: true, abTesting: true, backups: true }
+  it('has five stages of 3 to 6 steps, listed in stage order', () => {
+    const stages = GETTING_STARTED_ITEMS.map((i) => PATH_STAGES.indexOf(i.stage))
+    expect(stages).toEqual([...stages].sort((a, b) => a - b))
+    for (const key of PATH_STAGES) {
+      const size = GETTING_STARTED_ITEMS.filter((i) => i.stage === key).length
+      expect(size, key).toBeGreaterThanOrEqual(3)
+      expect(size, key).toBeLessThanOrEqual(6)
+    }
+  })
+  it('locks later stages until the earlier ones are finished, and keeps a finished stage open to see', async () => {
+    const { d1, seed } = await setup()
+    await seed(all)
+    const state = async () => buildPath(visibleHomeTasks((await readHomeCards(d1))!, admin, all)).map((s) => [s.number, s.finished, s.locked])
+    expect(await state()).toEqual([[1, false, false], [2, false, true], [3, false, true], [4, false, true], [5, false, true]])
+    for (const item of GETTING_STARTED_ITEMS.filter((i) => i.stage === 'launch' || i.stage === 'sell')) await setTaskDone(d1, (await getTaskByKey(d1, `setup:${item.id}`))!.id, true, NOW)
+    expect(await state()).toEqual([[1, true, false], [2, false, false], [3, true, false], [4, false, true], [5, false, true]])
+  })
+  it('ticks steps the site has since finished', async () => {
+    const { d1, seed } = await setup()
+    await seed()
+    const facts = async () => detectDoneIds({ posts: 1, automationsOn: 3 })
+    const cards = async () => (await readHomeCards(d1))!
+    expect(await tickDoneSteps(d1, await cards(), facts, NOW)).toBe(1)
+    expect((await getTaskByKey(d1, 'setup:automations'))).toBeTruthy()
+    expect(await tickDoneSteps(d1, await cards(), facts, NOW)).toBe(0)
   })
 })
 

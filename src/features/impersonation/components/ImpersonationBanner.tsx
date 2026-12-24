@@ -41,7 +41,7 @@ export async function ImpersonationBanner() {
             background: '#4a3200',
             color: '#fff',
             border: 0,
-            borderRadius: 4,
+            borderRadius: 'var(--style-radius-m, 8px)',
             padding: '0.4rem 0.9rem',
             cursor: 'pointer',
             font: 'inherit',

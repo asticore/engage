@@ -1,16 +1,18 @@
 import type { ReactNode } from 'react'
 
 import { getAdminContext } from '@/admin/auth'
-import { getAdminUi } from '@/admin/i18n/serverUi'
+import { getAdminUi, type AdminUiServer } from '@/admin/i18n/serverUi'
 import { StreakChip } from '@/admin/ui/StreakChip'
 import type { Engine, TypedUser } from '@/engine'
 import type { FeatureFlags } from '@/features/registry'
 import { goalRights } from '@/features/rewards/goalAutomations'
 import type { Can } from '@/features/rewards/goals'
 import { loadGoals } from '@/features/rewards/goalStore'
+import { loadTeamBoard } from '@/features/rewards/teamBoard'
 import { loadStreak } from '@/features/rewards/streakStore'
 import type { LockUser } from '@/features/roles/locks'
 
+import { TeamBoard } from './TeamBoard'
 import { WeeklyGoals } from './WeeklyGoals'
 
 /**
@@ -19,18 +21,27 @@ import { WeeklyGoals } from './WeeklyGoals'
  *
  * `streak`, `score` and `timeSaved` sit in the top band, which is always dark, so they need light text.
  * `goals` is a full-width section between the next step and the numbers.
+ * `team` is a section after the tasks: this week's team board.
  *
- * Streak and goals belong to the game layer: ask `src/features/rewards/gate.ts` before filling them.
+ * Streak, goals and the team board belong to the game layer: ask `src/features/rewards/gate.ts` before filling them.
  */
-export type HomeSlots = { streak?: ReactNode; score?: ReactNode; timeSaved?: ReactNode; goals?: ReactNode }
+export type HomeSlots = { streak?: ReactNode; score?: ReactNode; timeSaved?: ReactNode; goals?: ReactNode; team?: ReactNode }
 
-export type HomeSlotArgs = { engine: Engine; user: TypedUser | null; flags: Partial<FeatureFlags> }
+export type HomeSlotArgs = { engine: Engine; user: TypedUser | null; flags: Partial<FeatureFlags>; t: AdminUiServer['t'] }
 
-export async function loadHomeSlots({ user, flags }: HomeSlotArgs): Promise<HomeSlots> {
+export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<HomeSlots> {
   const person = user as unknown as LockUser
   // The gate is asked inside each read, and the streak is shared with the sidebar's chip. A failure must not take Home down.
-  const [streak, goals] = await Promise.all([loadStreak(person).catch((): null => null), loadGoalsSlot(person, flags).catch((): null => null)])
-  return { ...(streak ? { streak: <StreakChip initial={streak} /> } : {}), ...(goals ? { goals } : {}) }
+  const [streak, goals, board] = await Promise.all([
+    loadStreak(person).catch((): null => null),
+    loadGoalsSlot(person, flags).catch((): null => null),
+    user ? loadTeamBoard(person) : null,
+  ])
+  return {
+    ...(streak ? { streak: <StreakChip initial={streak} /> } : {}),
+    ...(goals ? { goals } : {}),
+    ...(board ? { team: <TeamBoard rows={board} me={Number((user as { id?: unknown } | null)?.id)} t={t} /> } : {}),
+  }
 }
 
 async function loadGoalsSlot(user: LockUser, flags: HomeSlotArgs['flags']): Promise<ReactNode> {

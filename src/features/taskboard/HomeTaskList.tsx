@@ -9,6 +9,9 @@ import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { ApprovalTaskActions } from '@/features/automations/ui/ApprovalTaskActions'
 
 import type { HomeTask } from './homeTasks'
+import { SitePath } from '@/features/gettingStarted/SitePath'
+import { buildPath } from '@/features/gettingStarted/path'
+
 import { canDecideReassign, initiatorId, isOverdue, pendingReassign, type CardKind, type Person } from './logic'
 import { TaskDialog } from './TaskDialog'
 
@@ -61,11 +64,16 @@ export function HomeTaskList({ tasks, people, me, taskboardOn, reviews = [] }: P
       ? post(task.id, '/api/admin-review', { collection: task.meta.collection, id: task.meta.docId, action: 'reassign', assignTo: value ? Number(value) : null })
       : act(task.id, { action: 'assign-task', assigneeId: value || null })
 
+  // An admin sees the setup steps as the site path; a step handed to someone else, or waiting to be, stays in the list too.
+  const path = me.isAdmin ? buildPath(tasks) : []
+  const onPath = new Set(path.flatMap((stage) => stage.steps).filter((step) => (step.assigneeId === me.id || step.assigneeId === null) && !pendingReassign(step)).map((step) => step.id))
+  const listed = tasks.filter((task) => !onPath.has(task.id))
+
   const mine = (task: HomeTask) => task.assigneeId === me.id || canDecideReassign(task, me)
   // Someone is waiting on an approval, so the ones for this person come first.
   const waitingOnMe = (task: HomeTask) => Number(canDecideReassign(task, me) || (task.kind === 'approval' && task.assigneeId === me.id))
-  const open = tasks.filter((task) => !task.done).sort((a, b) => waitingOnMe(b) - waitingOnMe(a))
-  const done = tasks.filter((task) => task.done)
+  const open = listed.filter((task) => !task.done).sort((a, b) => waitingOnMe(b) - waitingOnMe(a))
+  const done = listed.filter((task) => task.done)
   const shown: Record<Filter, HomeTask[]> = {
     open,
     mine: open.filter(mine),
@@ -79,7 +87,7 @@ export function HomeTaskList({ tasks, people, me, taskboardOn, reviews = [] }: P
     started: reviews.filter((r) => r.requestedById === me.id),
     done: [],
   }
-  const percent = tasks.length ? Math.round((done.length / tasks.length) * 100) : 0
+  const percent = listed.length ? Math.round((done.length / listed.length) * 100) : 0
   const selected = tasks.find((task) => task.id === openId) ?? null
 
   const pendingLine = (task: HomeTask) => {
@@ -145,12 +153,14 @@ export function HomeTaskList({ tasks, people, me, taskboardOn, reviews = [] }: P
   )
 
   return (
+    <>
+    {path.length > 0 ? <SitePath stages={path} busy={busy} onDone={(id) => void act(id, { action: 'complete-task' })} onReopen={(id) => void act(id, { action: 'reopen-task' })} assignee={assigneeSelect} /> : null}
     <div className="eg-gs-card">
-      {tasks.length > 0 ? (
+      {listed.length > 0 ? (
         <>
-          <p className="eg-gs-subtitle">{done.length} of {tasks.length} tasks complete</p>
+          <p className="eg-gs-subtitle">{done.length} of {listed.length} tasks complete</p>
           <div className="eg-gs-progressContainer">
-            <ProgressBar label="Tasks complete" value={done.length} max={tasks.length} />
+            <ProgressBar label="Tasks complete" value={done.length} max={listed.length} />
             <span className="eg-gs-progressLabel">{percent}%</span>
           </div>
         </>
@@ -193,5 +203,6 @@ export function HomeTaskList({ tasks, people, me, taskboardOn, reviews = [] }: P
         </TaskDialog>
       ) : null}
     </div>
+    </>
   )
 }

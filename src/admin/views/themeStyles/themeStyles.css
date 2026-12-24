@@ -98,7 +98,7 @@
 
 /* Theme thumbnails, quick start, history bar */
 .ts-thumb { border: 1px solid; padding: 8px; display: grid; gap: 6px; font: 12px/1.3 system-ui, sans-serif; min-width: 0; }
-.ts-thumb__strip { display: flex; height: 14px; border-radius: 4px; overflow: hidden; }
+.ts-thumb__strip { display: flex; height: 14px; border-radius: var(--style-radius-m, 8px); overflow: hidden; }
 .ts-thumb__strip > span { flex: 1; }
 .ts-thumb__h { font-size: 14px; }
 .ts-thumb__row { display: flex; gap: 10px; align-items: center; }

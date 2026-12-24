@@ -4621,6 +4621,9 @@ Matt (24 Dec): finish the Task 61 leftovers, and keep the customer portal custom
 Settings > System > AI writing has an AI skills list: up to 10 named instructions with an on/off box, saved in `eg_engage_meta` key `ai_skills` through `/api/admin-ai-skills` (admin only, rate limited). They join every prompt that already carries the writing rules (`src/features/ai/writing/skills.ts`), 6000 characters at most. PageSpeed check skipped: admin only.
 
 <a id="adm-065"></a>
+#### ADM-068 · Rounder, warmer admin cards (24 Dec 2026)
+Admin 3px and 4px corners now use `--style-radius-m`. Cards get a soft shadow on hover only and more space between sections (`src/app/(engage)/cards.css`). Hub title area icons were already added by ADM-064. PageSpeed skipped (admin only).
+
 #### ADM-065 · Home in colour (24 Dec 2026)
 
 Task 63ae. Home opens with a gradient band (greeting, View site), then one "Your next step" card, then the number tiles, Create, Tasks, Recent activity and the charts.
@@ -4728,7 +4731,50 @@ No copyrighted memes in points, streaks or celebrations. The rule is in `docs/ag
 **Where to find it:** No UI (backend only)
 
 <a id="adm-068"></a>
-#### ADM-068 · Weekly goals (built 24 Dec 2026)
+#### ADM-068 · Weekly team board (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63y)_
+
+Home lists who published or improved the most since Monday. Off until the owner ticks Settings > System > Rewards > "Show a weekly team board on Home".
+- Counts reward events worth points: published counts page, post, product and bulk awards; improved counts page and post updates, search text, picture descriptions and broken links. Automation runs, replies, approvals and sales do not count.
+- People on equal totals share a place. At most 10 rows. Nobody is listed with zero.
+- Only people who have the game layer on appear or see it, so switching points off in My preferences leaves the board. No board until two people take part.
+- Names are the display name, or the part of the email before @.
+- Code: `src/features/rewards/teamBoard.ts`, `src/views/dashboard/TeamBoard.tsx`. Tests: `tests/int/rewards-team-board.int.spec.ts`.
+- Security: no new endpoint or package; the setting is saved by the existing admin-only route; every value is a bound parameter. PageSpeed skipped: admin only.
+
+**Where to find it:** Settings > System > Rewards; Home, below Tasks
+#### ADM-068 · Site path on Home (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63t)_
+
+The setup steps on Home are now five stages: Launch, Get found, Sell or sign up, Run itself, Grow. One step is open at a time with a Start button and Mark done. A stage unlocks when the ones before it are finished. Steps for switched-off sections are left out.
+- Stages and order: `src/features/gettingStarted/items.ts` (also the order of "Your next step"). Rules: `path.ts`. Screen: `SitePath.tsx`.
+- Steps ticked by themselves when the site has done them (first post, product, form, membership, order, A/B test, three automations, backups, review emails). Sitemap, first email and a few others are ticked by hand.
+- A finished stage records `stage.finish` (0 points, once per person) for the celebration and badge work.
+- Admins see the path; staff keep the task list. A step handed to someone else also stays in the task list.
+- "Send a campaign" became "Design your first email", because Engage has no campaign sender yet.
+- Security: no new endpoint or package; the award runs only after the existing admin task route succeeds. PageSpeed skipped: admin only.
+
+**Where to find it:** admin Home, above Tasks
+
+<a id="adm-069"></a>
+#### ADM-069 · Milestone celebrations (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63w)_
+
+A small card in the corner with a burst of the accent colours for: a page first published, the site's first paid order, a site path stage finished, a weekly streak of 4, 12, 26 or 52 weeks, and a site score of 80 or 90.
+- Never a dialog, takes no focus, closes after 6 seconds (waits while the pointer or focus is on it) or with the close button. Only transform and opacity move; with reduced motion the card shows still, with no burst.
+- Milestones that happen while the person is away (first order, stage, score, streak) show on their next admin page, within 14 days. "Your page is live" shows only at the time.
+- My preferences > Points and streak > "Celebrate my milestones" turns them off. The game layer switch and roles also apply.
+- Milestones are 0 point rows in the rewards events table (`streak.reach`, `stage.finish`, `score.reach`), so each shows once. The streak rows are written by `award.ts`. Stage and score rows are written when 63t and 63u call `award`.
+- Code: `src/features/rewards/{milestones,cheers}.ts`, `ui/MilestoneHost.tsx`, `ui/MilestoneToast.tsx` (the mascot replaces the star there when 63ar lands), `POST /api/admin-rewards`.
+- Security: the new writes need a signed-in person and only touch their own record; the browser sends only an event id. Privacy erasure deletes both new keys. PageSpeed skipped: admin only.
+
+**Where to find it:** any admin page at the moment of a milestone; My preferences > Points and streak
+
+<a id="adm-071"></a>
+#### ADM-071 · Weekly goals (built 24 Dec 2026)
 
 _Date: 24 Dec 2026 · Original group: Task 63 (63v)_
 
@@ -4746,8 +4792,12 @@ Three small goals each Monday (site time zone), picked from the largest gaps in 
 
 ### 24 Dec 2026
 
-- [ADM-068](#adm-068) Weekly goals (63v)
+- [ADM-071](#adm-071) Weekly goals (63v)
+- [ADM-068](#adm-068) Weekly team board (63y)
+- [ADM-069](#adm-069) Milestone celebrations (63w)
+- [ADM-070](#adm-070) Site path on Home (63t)
 - [ADM-066](#adm-066) Points for real actions (63ap)
+- [ADM-068](#adm-068) Rounder, warmer admin cards (63ag)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)
 - [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)
 - [ADM-063](#adm-063) Weekly creation streak (63s)

@@ -60,7 +60,7 @@ export function ColorPickerField({ field, path, readOnly }: ColorPickerFieldProp
             width: '60px',
             height: '40px',
             border: '1px solid #ccc',
-            borderRadius: '4px',
+            borderRadius: 'var(--style-radius-m, 8px)',
             cursor: readOnly ? 'not-allowed' : 'pointer',
           }}
         />
@@ -76,7 +76,7 @@ export function ColorPickerField({ field, path, readOnly }: ColorPickerFieldProp
             flex: 1,
             padding: '8px 12px',
             border: isValid ? '1px solid #ccc' : '1px solid #b3261e',
-            borderRadius: '4px',
+            borderRadius: 'var(--style-radius-m, 8px)',
             fontFamily: 'monospace',
             fontSize: '13px',
             cursor: readOnly ? 'not-allowed' : 'text',

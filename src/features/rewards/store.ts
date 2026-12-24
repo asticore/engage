@@ -96,7 +96,9 @@ export async function activeDays(d1: RewardsD1, userId: number, fromDay: string,
   return rows.map((row) => String(row.day))
 }
 
-export type RewardRow = { id: number; action: string; points: number }
+export type RewardRow = { id: number; action: string; itemId: string; points: number }
+
+const toRow = (row: { id: number; action: string; item_id: string; points: number }): RewardRow => ({ id: Number(row.id), action: String(row.action), itemId: String(row.item_id), points: Number(row.points) })
 
 /** The user's newest event id, 0 for none. The browser asks for what came after it. */
 export async function lastEventId(d1: RewardsD1, userId: number): Promise<number> {
@@ -106,8 +108,17 @@ export async function lastEventId(d1: RewardsD1, userId: number): Promise<number
 
 /** Events recorded after `afterId`, oldest first, at most 20. */
 export async function eventsAfter(d1: RewardsD1, userId: number, afterId: number): Promise<RewardRow[]> {
-  const rows = await all<RewardRow>(d1, 'SELECT id, action, points FROM eg_rewards_events WHERE user_id = ?1 AND id > ?2 ORDER BY id LIMIT 20', userId, afterId)
-  return rows.map((row) => ({ id: Number(row.id), action: String(row.action), points: Number(row.points) }))
+  return (await all<Parameters<typeof toRow>[0]>(d1, 'SELECT id, action, item_id, points FROM eg_rewards_events WHERE user_id = ?1 AND id > ?2 ORDER BY id LIMIT 20', userId, afterId)).map(toRow)
+}
+
+/** The user's events with one of these actions from `fromDay` on, oldest first. */
+export async function recentEvents(d1: RewardsD1, userId: number, fromDay: string, actions: readonly string[]): Promise<RewardRow[]> {
+  const rows = await all<Parameters<typeof toRow>[0]>(
+    d1,
+    'SELECT id, action, item_id, points FROM eg_rewards_events WHERE user_id = ?1 AND day >= ?2 AND action IN (SELECT value FROM json_each(?3)) ORDER BY id',
+    userId, fromDay, JSON.stringify(actions),
+  )
+  return rows.map(toRow)
 }
 
 /** How many different items each action was done to, in the events after `afterId`. */

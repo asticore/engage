@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import type { Holiday } from '@/features/rewards/streak'
 
-export type OwnRewards = { on: boolean; holidays: Holiday[] }
+export type OwnRewards = { on: boolean; celebrate: boolean; holidays: Holiday[] }
 
 /** My preferences > Points and streak: the person's own on/off switch and the holidays that pause their streak. */
 export function RewardsPreferences({ initial }: { initial: OwnRewards }) {
@@ -57,6 +57,10 @@ export function RewardsPreferences({ initial }: { initial: OwnRewards }) {
       </label>
       {rewards.on ? (
         <>
+          <label className="my-prefs__choice">
+            <input checked={rewards.celebrate} disabled={saving} onChange={(e) => void send({ celebrate: e.target.checked })} type="checkbox" />
+            {t('rewards.prefsCelebrate')}
+          </label>
           <h3>{t('rewards.holidayTitle')}</h3>
           <p>{t('rewards.holidayHelp')}</p>
           {rewards.holidays.length > 0 ? (

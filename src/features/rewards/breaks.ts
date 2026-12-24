@@ -41,7 +41,8 @@ export const saveState = (db: D1Database, userId: number, state: StreakState): P
 
 /** Remembers when the site switch or role list changed, so the time off counts as a pause. */
 export async function logSettingsChange(db: D1Database, before: RewardsSettings, after: RewardsSettings, today: string): Promise<void> {
-  if (JSON.stringify(before) === JSON.stringify(after)) return
+  // Only the switch and the roles pause a streak. The team board is a display choice.
+  if (JSON.stringify({ on: before.on, roles: before.roles }) === JSON.stringify({ on: after.on, roles: after.roles })) return
   const log = parse<SettingsLog>(await getMeta(db, LOG_KEY), [{ from: '', settings: before }])
   const earlier = log.filter((entry) => entry.from !== today)
   await setMeta(db, LOG_KEY, JSON.stringify([...earlier, { from: today, settings: after }].slice(-LOG_MAX)))

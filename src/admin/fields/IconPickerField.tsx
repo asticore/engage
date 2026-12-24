@@ -164,7 +164,7 @@ const FontAwesomePicker: React.FC<{
             gap: '0.5rem',
             padding: '0.5rem',
             border: '1px solid #ccc',
-            borderRadius: '4px',
+            borderRadius: 'var(--style-radius-m, 8px)',
             backgroundColor: '#fff',
             minHeight: '2.5rem',
           }}
@@ -189,7 +189,7 @@ const FontAwesomePicker: React.FC<{
                   padding: '0.3rem 0.6rem',
                   background: '#f0f0f0',
                   border: '1px solid #ccc',
-                  borderRadius: '3px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   cursor: 'pointer',
                   fontSize: '0.85rem',
                 }}
@@ -204,7 +204,7 @@ const FontAwesomePicker: React.FC<{
                   background: '#007bff',
                   color: '#fff',
                   border: 'none',
-                  borderRadius: '3px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   cursor: 'pointer',
                   fontSize: '0.85rem',
                 }}
@@ -221,7 +221,7 @@ const FontAwesomePicker: React.FC<{
                 background: '#007bff',
                 color: '#fff',
                 border: 'none',
-                borderRadius: '3px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 cursor: 'pointer',
                 width: '100%',
               }}
@@ -241,7 +241,7 @@ const FontAwesomePicker: React.FC<{
               marginTop: '0.5rem',
               backgroundColor: '#fff',
               border: '1px solid #ccc',
-              borderRadius: '4px',
+              borderRadius: 'var(--style-radius-m, 8px)',
               boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
               zIndex: 1000,
               maxHeight: '400px',
@@ -288,7 +288,7 @@ const FontAwesomePicker: React.FC<{
                     padding: '0.5rem',
                     background: 'none',
                     border: '1px solid #ddd',
-                    borderRadius: '4px',
+                    borderRadius: 'var(--style-radius-m, 8px)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -361,7 +361,7 @@ const BuiltinIconPicker: React.FC<{
             gap: '0.5rem',
             padding: '0.5rem',
             border: '1px solid #ccc',
-            borderRadius: '4px',
+            borderRadius: 'var(--style-radius-m, 8px)',
             backgroundColor: '#fff',
             minHeight: '2.5rem',
           }}
@@ -373,7 +373,7 @@ const BuiltinIconPicker: React.FC<{
               <button
                 type="button"
                 onClick={() => onChange(undefined)}
-                style={{ padding: '0.3rem 0.6rem', background: '#f0f0f0', border: '1px solid #ccc', borderRadius: '3px', cursor: 'pointer', fontSize: '0.85rem' }}
+                style={{ padding: '0.3rem 0.6rem', background: '#f0f0f0', border: '1px solid #ccc', borderRadius: 'var(--style-radius-m, 8px)', cursor: 'pointer', fontSize: '0.85rem' }}
               >
                 Clear
               </button>
@@ -385,14 +385,14 @@ const BuiltinIconPicker: React.FC<{
             type="button"
             aria-expanded={isOpen}
             onClick={() => setIsOpen((open) => !open)}
-            style={{ padding: '0.3rem 0.6rem', background: '#007bff', color: '#fff', border: 'none', borderRadius: '3px', cursor: 'pointer', fontSize: '0.85rem' }}
+            style={{ padding: '0.3rem 0.6rem', background: '#007bff', color: '#fff', border: 'none', borderRadius: 'var(--style-radius-m, 8px)', cursor: 'pointer', fontSize: '0.85rem' }}
           >
             {isOpen ? 'Close' : selected ? 'Change' : 'Pick an icon'}
           </button>
         </div>
 
         {isOpen && (
-          <div style={{ marginTop: '0.5rem', border: '1px solid #ccc', borderRadius: '4px', backgroundColor: '#fff', padding: '0.5rem' }}>
+          <div style={{ marginTop: '0.5rem', border: '1px solid #ccc', borderRadius: 'var(--style-radius-m, 8px)', backgroundColor: '#fff', padding: '0.5rem' }}>
             <input
               type="search"
               aria-label={t('al.searchIcons')}
@@ -426,7 +426,7 @@ const BuiltinIconPicker: React.FC<{
                       minHeight: '48px',
                       padding: '0.5rem',
                       cursor: 'pointer',
-                      borderRadius: '4px',
+                      borderRadius: 'var(--style-radius-m, 8px)',
                       border: isSelected ? '2px solid #007bff' : '1px solid #ddd',
                       background: isSelected ? '#e7f1ff' : '#fff',
                       color: '#222',

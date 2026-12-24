@@ -8,10 +8,12 @@ import { resolveD1Binding } from '@/cms/db/connect'
 import type { LockUser } from '@/features/roles/locks'
 import { after } from '@/features/webhooks/after'
 
-import { ruleOf, type RewardAction } from './rewardActions'
+import { PASSIVE_ACTIONS, ruleOf, type RewardAction } from './rewardActions'
 import { siteToday } from './breaks'
 import { readRewardsSettings, rewardsOn } from './gate'
+import { streakAwards } from './milestones'
 import { recordReward, type RewardsD1 } from './store'
+import { streakNow, type Person } from './streakStore'
 
 export type Award = { action: RewardAction; itemId: string }
 
@@ -21,10 +23,15 @@ const rewardsDb = async (): Promise<RewardsD1> => (await resolveD1Binding()) as 
 export async function giveAwards(user: LockUser, awards: Award[]): Promise<void> {
   if (awards.length === 0 || !user?.id || !(await rewardsOn(user))) return
   const [d1, day] = await Promise.all([rewardsDb(), siteToday()])
-  for (const { action, itemId } of awards) {
+  const give = async ({ action, itemId }: Award): Promise<boolean> => {
     const { points, dailyCap, once } = ruleOf(action)
-    await recordReward(d1, { userId: Number(user.id), action, itemId, points, day, dailyCap, once })
+    return (await recordReward(d1, { userId: Number(user.id), action, itemId, points, day, dailyCap, once })).recorded
   }
+  let active = false
+  for (const item of awards) if ((await give(item)) && !PASSIVE_ACTIONS.includes(item.action)) active = true
+  if (!active) return
+  const { streak, week } = await streakNow(user as Person)
+  for (const item of streakAwards(streak, week)) await give(item)
 }
 
 const quietly = (work: () => Promise<void>): void =>

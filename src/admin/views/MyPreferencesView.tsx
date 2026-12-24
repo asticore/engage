@@ -8,6 +8,8 @@ import { resolvePermittedNavGroups } from '@/components/admin/nav/resolveNavGrou
 import { applyNavLayout } from '@/features/adminNav/navLayout'
 import { readNavLayout } from '@/features/adminNav/store'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
+import { resolveD1Binding } from '@/cms/db/connect'
+import { cheersOn } from '@/features/rewards/cheers'
 import { ownRewardsChoice } from '@/features/rewards/gate'
 import { readHolidays } from '@/features/rewards/streakStore'
 import type { LockUser } from '@/features/roles/locks'
@@ -55,7 +57,7 @@ export async function MyPreferencesView() {
 
   const person = context.user as LockUser
   const choice = await ownRewardsChoice(person)
-  const rewards = choice && person?.id ? { on: choice.on, holidays: await readHolidays(person.id).catch((): [] => []) } : undefined
+  const rewards = choice && person?.id ? { on: choice.on, celebrate: await cheersOn(await resolveD1Binding(), person.id).catch((): boolean => true), holidays: await readHolidays(person.id).catch((): [] => []) } : undefined
 
   return (
     <div className="list-view">

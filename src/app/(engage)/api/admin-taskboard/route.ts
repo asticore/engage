@@ -92,6 +92,11 @@ export async function POST(request: Request): Promise<Response> {
     access.me,
     body,
   )
+  if (result.status === 200 && body.action === 'complete-task') {
+    const [{ readHomeCards }, { visibleHomeTasks }, { buildPath }, { awardFinishedStages }] = await Promise.all([import('@/features/taskboard/homeTasks'), import('@/features/gettingStarted/homeTasks'), import('@/features/gettingStarted/path'), import('@/features/gettingStarted/stageAward')])
+    const cards = await readHomeCards(d1).catch((): null => null)
+    if (cards) awardFinishedStages(access.ctx.user, buildPath(visibleHomeTasks(cards, access.me, await getFeatureFlags())))
+  }
   // Everything this request added to the board's own activity trail is also written to the main Activity log.
   if (result.status === 200) {
     try {

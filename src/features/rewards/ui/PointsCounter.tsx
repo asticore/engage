@@ -5,8 +5,8 @@ import { REWARD_ACTIONS, type RewardRule } from '@/features/rewards/rewardAction
 import { usePointsState } from './pointsStore'
 import './points.css'
 
-/** Highest points first. */
-const RULES: RewardRule[] = Object.values(REWARD_ACTIONS).sort((a, b) => b.points - a.points)
+/** What earns points, highest first. */
+const RULES: RewardRule[] = Object.values<RewardRule>(REWARD_ACTIONS).filter((rule) => rule.points > 0).sort((a, b) => b.points - a.points)
 
 /**
  * The points number in the sidebar (or top bar). Shows the server total until the listener has set the live total,

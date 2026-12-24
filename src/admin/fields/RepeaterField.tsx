@@ -65,7 +65,7 @@ export const RepeaterFieldRenderer: React.FC<RepeaterFieldRendererProps> = ({ fi
       {rows.length === 0 ? (
         <p style={{ color: '#999', marginBottom: '0.5rem' }}>No rows yet</p>
       ) : (
-        <div style={{ overflowX: 'auto', marginBottom: '1rem', border: '1px solid #ddd', borderRadius: '4px' }}>
+        <div style={{ overflowX: 'auto', marginBottom: '1rem', border: '1px solid #ddd', borderRadius: 'var(--style-radius-m, 8px)' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
             <thead>
               <tr style={{ backgroundColor: '#f5f5f5', borderBottom: '1px solid #ddd' }}>
@@ -96,7 +96,7 @@ export const RepeaterFieldRenderer: React.FC<RepeaterFieldRendererProps> = ({ fi
                             width: '100%',
                             padding: '0.4rem',
                             border: '1px solid #ccc',
-                            borderRadius: '3px',
+                            borderRadius: 'var(--style-radius-m, 8px)',
                             fontFamily: 'inherit',
                             fontSize: 'inherit',
                           }}
@@ -126,7 +126,7 @@ export const RepeaterFieldRenderer: React.FC<RepeaterFieldRendererProps> = ({ fi
                           backgroundColor: '#007bff',
                           color: 'white',
                           border: 'none',
-                          borderRadius: '3px',
+                          borderRadius: 'var(--style-radius-m, 8px)',
                           cursor: readOnly ? 'not-allowed' : 'pointer',
                           opacity: readOnly ? 0.5 : 1,
                         }}
@@ -143,7 +143,7 @@ export const RepeaterFieldRenderer: React.FC<RepeaterFieldRendererProps> = ({ fi
                           backgroundColor: '#6c757d',
                           color: 'white',
                           border: 'none',
-                          borderRadius: '3px',
+                          borderRadius: 'var(--style-radius-m, 8px)',
                           cursor: readOnly || rowIndex === 0 ? 'not-allowed' : 'pointer',
                           opacity: readOnly || rowIndex === 0 ? 0.5 : 1,
                         }}
@@ -160,7 +160,7 @@ export const RepeaterFieldRenderer: React.FC<RepeaterFieldRendererProps> = ({ fi
                           backgroundColor: '#6c757d',
                           color: 'white',
                           border: 'none',
-                          borderRadius: '3px',
+                          borderRadius: 'var(--style-radius-m, 8px)',
                           cursor: readOnly || rowIndex === rows.length - 1 ? 'not-allowed' : 'pointer',
                           opacity: readOnly || rowIndex === rows.length - 1 ? 0.5 : 1,
                         }}
@@ -177,7 +177,7 @@ export const RepeaterFieldRenderer: React.FC<RepeaterFieldRendererProps> = ({ fi
                           backgroundColor: '#dc3545',
                           color: 'white',
                           border: 'none',
-                          borderRadius: '3px',
+                          borderRadius: 'var(--style-radius-m, 8px)',
                           cursor: readOnly ? 'not-allowed' : 'pointer',
                           opacity: readOnly ? 0.5 : 1,
                         }}
@@ -208,7 +208,7 @@ export const RepeaterFieldRenderer: React.FC<RepeaterFieldRendererProps> = ({ fi
           backgroundColor: '#28a745',
           color: 'white',
           border: 'none',
-          borderRadius: '4px',
+          borderRadius: 'var(--style-radius-m, 8px)',
           cursor: readOnly ? 'not-allowed' : 'pointer',
           opacity: readOnly ? 0.5 : 1,
           fontWeight: 500,

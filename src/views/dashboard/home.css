@@ -64,6 +64,14 @@
 .eg-home__table th { white-space: nowrap; font-weight: 600; color: var(--theme-elevation-700); }
 .eg-home__table tbody tr:last-child td { border-bottom: 0; }
 .eg-home__table tbody tr:hover { background: var(--theme-elevation-50); }
+.eg-home__team-help { margin: 0 0 calc(var(--base) * 0.7); color: var(--theme-elevation-700); }
+.eg-home__team td { font-variant-numeric: tabular-nums; }
+.eg-home__team-help:last-child { margin: calc(var(--base) * 0.5) 0 0; }
+@media (max-width: 30rem) { .eg-home__team th, .eg-home__team td { padding-inline: 6px; font-size: 0.9em; } }
+.eg-home__team tbody th { font-weight: 600; color: var(--theme-elevation-900); white-space: normal; overflow-wrap: anywhere; }
+.eg-home__place { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-weight: 700; background: var(--theme-elevation-100); color: var(--theme-elevation-800); }
+.eg-home__place--first { background: var(--ac-sun); color: var(--ac-on-sun); }
+.eg-home__team-me td, .eg-home__team-me th { background: var(--ac-sky-soft); }
 .eg-home__table a { font-weight: 600; color: var(--theme-elevation-900); text-decoration: none; }
 .eg-home__table a:hover { color: var(--ac-accent); text-decoration: underline; }
 .eg-home__status { display: inline-block; padding: 0.15em 0.65em; border-radius: 999px; font-size: 0.85em; font-weight: 600; white-space: nowrap; background: var(--theme-elevation-100); color: var(--theme-elevation-700); }

@@ -60,7 +60,7 @@ export const TypographyPopoverField: React.FC<{
           width: '100%',
           padding: '8px 12px',
           border: '1px solid #ccc',
-          borderRadius: '4px',
+          borderRadius: 'var(--style-radius-m, 8px)',
           backgroundColor: '#f9f9f9',
           cursor: 'pointer',
           textAlign: 'left',
@@ -79,7 +79,7 @@ export const TypographyPopoverField: React.FC<{
             zIndex: 1000,
             backgroundColor: 'white',
             border: '1px solid #ccc',
-            borderRadius: '4px',
+            borderRadius: 'var(--style-radius-m, 8px)',
             marginTop: '4px',
             padding: '12px',
             minWidth: '250px',
@@ -98,7 +98,7 @@ export const TypographyPopoverField: React.FC<{
                 width: '100%',
                 padding: '6px 8px',
                 border: '1px solid #ccc',
-                borderRadius: '3px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 fontSize: '12px',
               }}
             >
@@ -124,7 +124,7 @@ export const TypographyPopoverField: React.FC<{
                   width: '100%',
                   padding: '6px 8px',
                   border: '1px solid #ccc',
-                  borderRadius: '3px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   fontSize: '12px',
                 }}
               />
@@ -140,7 +140,7 @@ export const TypographyPopoverField: React.FC<{
                   width: '100%',
                   padding: '6px 8px',
                   border: '1px solid #ccc',
-                  borderRadius: '3px',
+                  borderRadius: 'var(--style-radius-m, 8px)',
                   fontSize: '12px',
                 }}
               >
@@ -165,7 +165,7 @@ export const TypographyPopoverField: React.FC<{
                 width: '100%',
                 padding: '6px 8px',
                 border: '1px solid #ccc',
-                borderRadius: '3px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 fontSize: '12px',
               }}
             >
@@ -191,7 +191,7 @@ export const TypographyPopoverField: React.FC<{
                 width: '100%',
                 padding: '6px 8px',
                 border: '1px solid #ccc',
-                borderRadius: '3px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 fontSize: '12px',
               }}
             />
@@ -211,7 +211,7 @@ export const TypographyPopoverField: React.FC<{
                 width: '100%',
                 padding: '6px 8px',
                 border: '1px solid #ccc',
-                borderRadius: '3px',
+                borderRadius: 'var(--style-radius-m, 8px)',
                 fontSize: '12px',
               }}
             />
@@ -225,7 +225,7 @@ export const TypographyPopoverField: React.FC<{
               padding: '6px 8px',
               backgroundColor: '#f0f0f0',
               border: '1px solid #ccc',
-              borderRadius: '3px',
+              borderRadius: 'var(--style-radius-m, 8px)',
               fontSize: '12px',
               cursor: 'pointer',
             }}

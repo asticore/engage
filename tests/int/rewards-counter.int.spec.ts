@@ -41,7 +41,7 @@ function counter(total = 100) {
   return React.createElement(PointsCounter, { id: 'test', total })
 }
 
-const publish = { on: true, total: 120, awards: [{ id: 7, action: 'page.publish', points: 20 }] }
+const publish = { on: true, total: 120, awards: [{ id: 7, action: 'page.publish', itemId: 'pages:9', points: 20 }] }
 
 let fetchMock: ReturnType<typeof vi.fn>
 let animate: ReturnType<typeof vi.fn>
@@ -99,12 +99,12 @@ describe('PointsListener', () => {
     expect(String(fetchMock.mock.calls[0][0])).toBe('/api/admin-rewards?after=5')
     expect(screen.getByRole('button', { name: '120 points' })).toBeTruthy()
     expect(celebrate).toHaveBeenCalledTimes(1)
-    expect(celebrate).toHaveBeenCalledWith(expect.objectContaining({ detail: { action: 'page.publish', milestone: false, points: 20 } }))
+    expect(celebrate).toHaveBeenCalledWith(expect.objectContaining({ detail: { id: 7, action: 'page.publish', itemId: 'pages:9', milestone: true, points: 20 } }))
     window.removeEventListener('engage:celebrate', celebrate)
   })
 
   it('does not celebrate an automation run', async () => {
-    fetchMock.mockImplementationOnce(async () => serverAnswer({ on: true, total: 101, awards: [{ id: 8, action: 'automation.run', points: 1 }] }))
+    fetchMock.mockImplementationOnce(async () => serverAnswer({ on: true, total: 101, awards: [{ id: 8, action: 'automation.run', itemId: 'automation-runs:1', points: 1 }] }))
     const celebrate = vi.fn()
     window.addEventListener('engage:celebrate', celebrate)
     render(listener())
@@ -197,7 +197,7 @@ describe('PointsCounter', () => {
     const panel = document.getElementById('points-how-test') as HTMLElement
     expect(panel.getAttribute('popover')).toBe('auto')
     const rows = panel.querySelectorAll('tbody tr')
-    expect(rows.length).toBe(Object.keys(REWARD_ACTIONS).length)
+    expect(rows.length).toBe(Object.values(REWARD_ACTIONS).filter((rule) => rule.points > 0).length)
     expect(rows[0].querySelector('th')?.textContent).toBe('Your first sale')
   })
 })
