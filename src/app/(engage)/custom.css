@@ -35,6 +35,7 @@
 
 @import './literal-tokens.css';
 @import './palette.css';
+@import './tokens.css';
 
 /* ---------------------------------------------------------------- *
  * Brand tokens, density, and the neutral + status ramps              *
@@ -1782,7 +1783,7 @@ button {
 }
 
 .doc-seo-card__tab[aria-selected='true'] {
-  color: var(--ac-accent);
+  color: var(--ac-area-ink, var(--ac-accent));
   font-weight: 500;
 }
 
@@ -1793,7 +1794,13 @@ button {
   left: 0;
   right: 0;
   height: 2px;
-  background-color: var(--ac-accent);
+  background-color: var(--ac-area-ink, var(--ac-accent));
+}
+
+@media (forced-colors: active) {
+  .doc-seo-card__tab[aria-selected='true']::after {
+    background-color: Highlight;
+  }
 }
 
 .seo-snippet {
@@ -2091,8 +2098,19 @@ button {
 }
 
 .list-tab--active {
-  color: var(--ac-accent);
-  border-bottom-color: var(--ac-accent);
+  color: var(--ac-area-ink, var(--ac-accent));
+  border-bottom-color: var(--ac-area-ink, var(--ac-accent));
+}
+
+/* Forced colors paints transparent borders, so every tab would look selected. */
+@media (forced-colors: active) {
+  .list-tab {
+    border-bottom-color: Canvas;
+  }
+
+  .list-tab--active {
+    border-bottom-color: Highlight;
+  }
 }
 
 .list-empty {

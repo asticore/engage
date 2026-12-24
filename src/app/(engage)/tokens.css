@@ -1,0 +1,81 @@
+/*
+ * Admin colour roles (Task 63ad): what each colour is for. The colours themselves are in palette.css,
+ * so change a shade there and it follows here.
+ *
+ *   <role>        solid fill
+ *   <role>-on     text and icons on the solid fill
+ *   <role>-shade  darker edge under the fill
+ *   <role>-tint   light background, for chips and bands
+ *   <role>-text   coloured text, icons and lines on neutral surfaces and on the tint
+ *
+ * On a neutral surface use -text for anything that carries meaning: the bright fills are below 3:1 on
+ * white. Long body text stays on neutral surfaces. For "the area this page is in" use --ac-area from
+ * palette.css; the --ac-area-<name> tokens here are for a fixed area, such as a sidebar icon chip.
+ *
+ * tests/int/admin-role-tokens.int.spec.ts checks every pair in both themes.
+ */
+:root {
+  /* Primary: the brand colour, navy in light and cyan in dark. */
+  --ac-primary: var(--ac-accent);
+  --ac-primary-on: var(--ac-accent-contrast);
+  --ac-primary-shade: color-mix(in oklab, var(--ac-accent) 75%, #000000);
+  --ac-primary-tint: color-mix(in oklab, var(--ac-accent) 12%, var(--ac-surface));
+  --ac-primary-text: var(--ac-accent);
+
+  /* Reward: points, badges, streak wins. */
+  --ac-reward: var(--ac-sun);
+  --ac-reward-on: var(--ac-on-sun);
+  --ac-reward-shade: var(--ac-sun-edge);
+  --ac-reward-tint: var(--ac-sun-soft);
+  --ac-reward-text: var(--ac-sun-ink);
+
+  /* Success: saved, done, progress. */
+  --ac-success: var(--ac-leaf);
+  --ac-success-on: var(--ac-on-leaf);
+  --ac-success-shade: var(--ac-leaf-edge);
+  --ac-success-tint: var(--ac-leaf-soft);
+  --ac-success-text: var(--ac-leaf-ink);
+
+  /* Create area. */
+  --ac-area-create: var(--ac-sky);
+  --ac-area-create-on: var(--ac-on-sky);
+  --ac-area-create-shade: var(--ac-sky-edge);
+  --ac-area-create-tint: var(--ac-sky-soft);
+  --ac-area-create-text: var(--ac-sky-ink);
+
+  /* Shop area. */
+  --ac-area-shop: var(--ac-leaf);
+  --ac-area-shop-on: var(--ac-on-leaf);
+  --ac-area-shop-shade: var(--ac-leaf-edge);
+  --ac-area-shop-tint: var(--ac-leaf-soft);
+  --ac-area-shop-text: var(--ac-leaf-ink);
+
+  /* People area. */
+  --ac-area-people: var(--ac-coral);
+  --ac-area-people-on: var(--ac-on-coral);
+  --ac-area-people-shade: var(--ac-coral-edge);
+  --ac-area-people-tint: var(--ac-coral-soft);
+  --ac-area-people-text: var(--ac-coral-ink);
+
+  /* Grow area. */
+  --ac-area-grow: var(--ac-sun);
+  --ac-area-grow-on: var(--ac-on-sun);
+  --ac-area-grow-shade: var(--ac-sun-edge);
+  --ac-area-grow-tint: var(--ac-sun-soft);
+  --ac-area-grow-text: var(--ac-sun-ink);
+
+  /* Automate area. */
+  --ac-area-automate: var(--ac-berry);
+  --ac-area-automate-on: var(--ac-on-berry);
+  --ac-area-automate-shade: var(--ac-berry-edge);
+  --ac-area-automate-tint: var(--ac-berry-soft);
+  --ac-area-automate-text: var(--ac-berry-ink);
+
+  /* Chart series, assigned in this order and never cycled. Each neighbouring pair stays apart for
+     colour-blind readers and each is at least 3:1 on the card in both themes. Coral is left out: next
+     to Leaf it cannot be told apart with red-green colour blindness, and it means an error. */
+  --ac-chart-1: var(--ac-sky-edge);
+  --ac-chart-2: var(--ac-flame-edge);
+  --ac-chart-3: var(--ac-berry-edge);
+  --ac-chart-4: var(--ac-leaf-edge);
+}
