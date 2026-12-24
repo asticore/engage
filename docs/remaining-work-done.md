@@ -4838,10 +4838,26 @@ Settings, product and Edit/Results tabs cross-fade with a same-document view tra
 - Others read it with `loadSiteScore()` (`src/features/siteScore/store.ts`) and `scoreDaysAgo`.
 - PageSpeed check skipped: admin only.
 
+<a id="adm-075"></a>
+#### ADM-075 · Weekly goals (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63v)_
+
+Three small goals each Monday (site time zone), picked from the largest gaps in the site score. Finishing all three fills a ring on Home.
+- Publishing a post, improving a page or post, and publishing a page fill a week with fewer than three score gaps the person can close. People only get goals their role can do, and no post goal while the blog is off.
+- Progress is the larger of the person's own actions and how much the gap has shrunk. It never goes down, and a missed week costs nothing. A goal left open goes behind the others next week.
+- Each goal is a built-in automation, switched on to begin with (Matt, 24 Dec 2026). Turning one off or deleting it stops that goal being offered; a deleted one is not added again. These runs earn no points.
+- Each picked goal is also a task on the person's homepage task list, ticked off when the goal is finished. Last week's goal tasks are put away, with no due date and nothing marked overdue.
+- Code: `src/features/rewards/{goals,goalStore,goalAutomations}.ts`, `src/views/dashboard/WeeklyGoals.tsx`. Saved picks are in `eg_engage_meta` key `rewards_goals:<id>`, deleted by a privacy erasure.
+- Security: no new endpoint or dependency; every value is a bound parameter; the game layer gate is asked before anything is read or written. PageSpeed skipped: admin only.
+
+**Where to find it:** Home, "This week's goals"; Settings > Automations; the homepage task list
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-075](#adm-075) Weekly goals (63v)
 - [SPD-023](#spd-023) Home paints before its heavy parts (63an)
 - [ADM-073](#adm-073) Motion with purpose (63ah)
 - [ADM-072](#adm-072) Admin colour from the brand colour (63ak)

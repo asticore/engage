@@ -107,7 +107,7 @@ describe('rewards store', () => {
   it('moves the awards of a site that has the old tables, once, and drops them', async () => {
     const rows = [[1, 'page.publish', 'pages:12', 20, '2026-12-24'], [1, 'post.publish', 'posts:3', 15, '2026-12-24'], [2, 'badge.first-page', 'badge', 0, '2026-12-23']] as const
     raw.exec("INSERT INTO eg_audit_log (action, actor_id, document_id, created_at, updated_at) VALUES ('page.publish', 1, '12', '2026-12-24', '2026-12-24')")
-    raw.exec("CREATE TABLE eg_engage_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO eg_engage_meta VALUES ('rewards_seen:1', '1'), ('rewards_off:1', '0')")
+    raw.exec("CREATE TABLE eg_engage_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO eg_engage_meta VALUES ('rewards_seen:1', '1'), ('rewards_off:1', '0'), ('rewards_goals:1', '{\"week\":\"2026-12-21\",\"after\":1}')")
     await createOldRewardTables(raw)
     for (const r of rows) raw.prepare('INSERT INTO eg_rewards_events (user_id, action, item_id, points, day, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(...r, `${r[4]}T09:00:00Z`)
     await moveRewards(raw)
@@ -116,7 +116,7 @@ describe('rewards store', () => {
     const events = await eventsAfter(d1, 1, 0)
     expect(events.map(({ action, itemId, points }) => [action, itemId, points])).toEqual([['page.publish', 'pages:12', 20], ['post.publish', 'posts:3', 15]])
     expect(await recordReward(d1, event())).toEqual({ recorded: false, points: 0 })
-    expect(raw.prepare('SELECT value FROM eg_engage_meta ORDER BY key').all().map((r) => r.value)).toEqual(['0', String(events[0]!.id)])
+    expect(raw.prepare('SELECT value FROM eg_engage_meta ORDER BY key').all().map((r) => r.value)).toEqual([`{"week":"2026-12-21","after":${events[0]!.id}}`, '0', String(events[0]!.id)])
     expect(raw.prepare("SELECT name FROM sqlite_master WHERE name LIKE 'eg_rewards%'").all()).toEqual([])
   })
 

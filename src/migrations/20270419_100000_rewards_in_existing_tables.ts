@@ -4,7 +4,7 @@ import { MigrateUpArgs, sql } from '@/engine/db'
  * Rewards without tables of their own. An award is a row in the audit log (`eg_audit_log`, action `reward.<action>`) with
  * `reward_day` and `reward_points` filled in; the partial unique index is the once-a-day rule. The cached total is
  * `eg_users.reward_points`. A site that already ran 20270418_100000_rewards_events has its awards, totals and the
- * "already celebrated" marks moved over, and then the two tables go. Read and written by src/features/rewards/store.ts.
+ * "already celebrated" and goal marks moved over, and then the two tables go. Read and written by src/features/rewards/store.ts.
  * Idempotent. Down is a no-op.
  */
 const COLUMNS: [table: string, column: string, definition: string][] = [
@@ -35,13 +35,14 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
         WHERE id IN (SELECT user_id FROM eg_rewards_events)`),
     )
     if (await exists('eg_engage_meta')) {
-      // The mark holds the id of the newest award celebrated, and ids are new in the audit log.
+      // Both marks hold the id of an award, and ids are new in the audit log: the newest award celebrated, and the newest one before this week's goals.
+      const moved = (userId: string, oldId: string): string => `(SELECT COALESCE(MAX(a.id), 0) FROM eg_rewards_events e
+        JOIN eg_audit_log a ON a.actor_id = e.user_id AND a.reward_day = e.day AND a.document_id = e.item_id AND a.action = 'reward.' || e.action AND a.reward_points IS NOT NULL
+        WHERE e.user_id = ${userId} AND e.id <= ${oldId})`
+      await db.run(sql.raw(`UPDATE eg_engage_meta SET value = CAST(${moved('CAST(substr(eg_engage_meta.key, 14) AS INTEGER)', 'CAST(eg_engage_meta.value AS INTEGER)')} AS TEXT) WHERE key GLOB 'rewards_seen:*'`))
       await db.run(
-        sql.raw(`UPDATE eg_engage_meta SET value = (
-            SELECT CAST(COALESCE(MAX(a.id), 0) AS TEXT) FROM eg_rewards_events e
-            JOIN eg_audit_log a ON a.actor_id = e.user_id AND a.reward_day = e.day AND a.document_id = e.item_id AND a.action = 'reward.' || e.action AND a.reward_points IS NOT NULL
-            WHERE e.user_id = CAST(substr(eg_engage_meta.key, 14) AS INTEGER) AND e.id <= CAST(eg_engage_meta.value AS INTEGER))
-          WHERE key LIKE 'rewards\\_seen:%' ESCAPE '\\'`),
+        sql.raw(`UPDATE eg_engage_meta SET value = json_set(value, '$.after', ${moved('CAST(substr(eg_engage_meta.key, 15) AS INTEGER)', "json_extract(eg_engage_meta.value, '$.after')")})
+          WHERE key GLOB 'rewards_goals:*' AND json_valid(value)`),
       )
     }
     await db.run(sql.raw('DROP TABLE eg_rewards_events'))

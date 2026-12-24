@@ -10,6 +10,9 @@ import * as store from '@/features/automations/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { adminRequestRefusal } from '@/features/forms/origin'
 import { award } from '@/features/rewards/award'
+import { rewardsOn } from '@/features/rewards/gate'
+import { ensureGoalAutomations } from '@/features/rewards/goalAutomations'
+import type { LockUser } from '@/features/roles/locks'
 import { audit, auditContext } from '@/features/security/auditLog'
 import { getSecuritySettings } from '@/features/security/settings'
 import { loadSiteDetails } from '@/features/site/details'
@@ -61,6 +64,8 @@ export async function GET(): Promise<Response> {
   const access = await guard()
   if (!access.ctx) return access.response!
   const d1 = (await rawD1()) as unknown as store.D1
+  // The built-in weekly goal automations show here even before anyone has opened Home.
+  if (await rewardsOn(access.ctx.user as LockUser)) await ensureGoalAutomations(d1).catch((error: unknown) => console.error('Could not add the weekly goal automations:', error))
   const [automations, runs, people, approval, details, flows] = await Promise.all([
     store.listAutomations(d1),
     store.recentRuns(d1),
@@ -146,7 +151,7 @@ export async function POST(request: Request): Promise<Response> {
     const next = nextRunAt(automation.trigger, now, (await loadSiteDetails()).timezone)
     const id = await store.saveAutomation(d1, automation, next?.toISOString() ?? null, me, nowIso)
     if (id === null) return json({ error: 'That automation was deleted.' }, 404)
-    if (automation.enabled && !stored?.enabled) award(ctx.user, { action: 'automation.on', itemId: `automations:${id}` })
+    if (automation.enabled && !stored?.enabled && automation.steps.some((s) => s.type !== 'weekly_goal')) award(ctx.user, { action: 'automation.on', itemId: `automations:${id}` })
     await log(automation.id ? 'update' : 'create', `Automation ${id}: ${automation.name}`)
     return json({ ok: true, id })
   }
@@ -165,7 +170,7 @@ export async function POST(request: Request): Promise<Response> {
   if (body?.action === 'toggle') {
     const next = nextRunAt(automation.trigger, now, (await loadSiteDetails()).timezone)
     await store.setEnabled(d1, id, !automation.enabled, next?.toISOString() ?? null, nowIso)
-    if (!automation.enabled) award(ctx.user, { action: 'automation.on', itemId: `automations:${id}` })
+    if (!automation.enabled && automation.steps.some((s) => s.type !== 'weekly_goal')) award(ctx.user, { action: 'automation.on', itemId: `automations:${id}` })
     await log('update', `Automation ${id} switched ${automation.enabled ? 'off' : 'on'}: ${automation.name}`)
     return json({ ok: true })
   }
