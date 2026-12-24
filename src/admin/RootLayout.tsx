@@ -47,6 +47,7 @@ import { getAdminRoot } from '@/features/security/settings'
 import { isDefaultAdminEmail } from '@/features/security/defaultAdmin'
 import { getAdminUi } from './i18n/serverUi'
 import { loadRewardsState } from '@/features/rewards/state'
+import { ToastHost } from '@/admin/ui/ToastHost'
 import { MilestoneHost } from '@/features/rewards/ui/MilestoneHost'
 import { PointsCounter } from '@/features/rewards/ui/PointsCounter'
 import { PointsListener } from '@/features/rewards/ui/PointsListener'
@@ -91,7 +92,7 @@ export async function RootLayout({ children }: { children: ReactNode; config?: u
                   <SessionWatch />
                   <AdminProgressBar />
                   {rewards ? <PointsListener total={rewards.total} lastId={rewards.lastId} /> : null}
-                  {rewards?.cheers ? <MilestoneHost waiting={rewards.cheers} /> : null}
+                  <ToastHost>{rewards?.cheers ? <MilestoneHost waiting={rewards.cheers} /> : null}</ToastHost>
                   <AdminTour autoStart={tourAutoStart} />
                   <AdminShell>
                     <AdminNav i18n={context.i18n} engine={context.engine} permissions={context.permissions} visibleEntities={context.visibleEntities} user={context.user} siteName={siteName} points={rewards?.total ?? null} />

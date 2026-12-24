@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
+import { toast } from '@/admin/ui/toast'
 import { adminCollectionPath } from '@/admin/adminPaths'
 import { ISSUE_BY_ID, type IssueDef } from '@/features/seo/crawl/issues'
 import type { PageRow, RunRow } from '@/features/seo/crawl/store'
@@ -88,7 +89,6 @@ export function SiteAuditPanel() {
   const [sort, setSort] = useState<{ id: string; desc: boolean }>({ id: 'issues', desc: true })
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [detail, setDetail] = useState<PageRow | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
   const [redirectTo, setRedirectTo] = useState('')
   const running = useRef(false)
 
@@ -103,7 +103,7 @@ export function SiteAuditPanel() {
         if (step.finished) break
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The crawl stopped.')
+      toast({ text: err instanceof Error ? err.message : 'The crawl stopped.', error: true })
     } finally {
       running.current = false
       setProgress(null)
@@ -134,14 +134,12 @@ export function SiteAuditPanel() {
   }, [load])
 
   const start = async () => {
-    setError(null)
-    setNotice(null)
     try {
       const { runId, total } = await post<{ runId: number; total: number }>({ action: 'start' })
       setProgress({ done: 0, total })
       void crawl(runId)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not start the crawl.')
+      toast({ text: err instanceof Error ? err.message : 'Could not start the crawl.', error: true })
     }
   }
 
@@ -156,19 +154,21 @@ export function SiteAuditPanel() {
   const selectedRows = visible.filter((r) => selected.has(r.id))
 
   const bulk = async (action: 'noindex' | 'redirect') => {
-    setNotice(null)
     try {
       if (action === 'noindex') {
         const rows = selectedRows.filter((r) => r.collection && r.docId).map((r) => ({ collection: r.collection, id: r.docId }))
-        if (rows.length === 0) return setNotice('None of the selected rows is a page, post, product or event that can be changed here.')
+        if (rows.length === 0) {
+          toast({ text: 'None of the selected rows is a page, post, product or event that can be changed here.', error: true })
+          return
+        }
         const { results } = await post<{ results: { ok: boolean }[] }>({ action: 'noindex', rows })
-        setNotice(`Marked ${results.filter((r) => r.ok).length} of ${results.length} as noindex. Run the crawl again to see the change.`)
+        toast({ text: `Marked ${results.filter((r) => r.ok).length} of ${results.length} as noindex. Run the crawl again to see the change.` })
       } else {
         const { results } = await post<{ results: { ok: boolean; error?: string }[] }>({ action: 'redirect', to: redirectTo, rows: selectedRows.map((r) => ({ from: r.path })) })
-        setNotice(`Added ${results.filter((r) => r.ok).length} of ${results.length} redirects.`)
+        toast({ text: `Added ${results.filter((r) => r.ok).length} of ${results.length} redirects.` })
       }
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'The action failed.')
+      toast({ text: err instanceof Error ? err.message : 'The action failed.', error: true })
     }
   }
 
@@ -201,7 +201,7 @@ export function SiteAuditPanel() {
                 await post({ action: 'schedule', schedule })
                 setData((d) => (d ? { ...d, schedule } : d))
               } catch (err) {
-                setError(err instanceof Error ? err.message : 'Could not save.')
+                toast({ text: err instanceof Error ? err.message : 'Could not save.', error: true })
               }
             }}
           >
@@ -287,7 +287,6 @@ export function SiteAuditPanel() {
             <button type="button" disabled={selectedRows.length === 0} onClick={() => void bulk('noindex')}>Mark noindex</button>
             <input type="text" placeholder="Redirect to / or https://..." aria-label="Redirect the selected addresses to" value={redirectTo} onChange={(event) => setRedirectTo(event.target.value)} />
             <button type="button" disabled={selectedRows.length === 0 || !redirectTo.trim()} onClick={() => void bulk('redirect')}>Add 301 redirects</button>
-            {notice && <span role="status">{notice}</span>}
           </div>
 
           <div className="sx-split">

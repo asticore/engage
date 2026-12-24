@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
+import { toast } from '@/admin/ui/toast'
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
 
 type Config = { enabled: boolean; calendarId: string; rules: string; intervalMin: number; lastRunAt: string | null }
@@ -12,7 +13,7 @@ export function GoogleCalendarSyncCard({ connected }: { connected: boolean }) {
   const [config, setConfig] = useState<Config | null>(null)
   const [log, setLog] = useState<LogRow[]>([])
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [loadError, setLoadError] = useState('')
 
   const load = async () => {
     try {
@@ -22,7 +23,7 @@ export function GoogleCalendarSyncCard({ connected }: { connected: boolean }) {
       setConfig(data.config)
       setLog(data.log)
     } catch {
-      setMessage('Could not load the sync settings.')
+      setLoadError('Could not load the sync settings.')
     }
   }
   useEffect(() => {
@@ -31,16 +32,15 @@ export function GoogleCalendarSyncCard({ connected }: { connected: boolean }) {
 
   const post = async (payload: Record<string, unknown>) => {
     setBusy(true)
-    setMessage('')
     try {
       const res = await fetch('/api/admin-gcal-sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       const data = (await res.json()) as { ok?: boolean; message?: string; result?: Record<string, number> }
-      if (payload.action === 'save') setMessage(data.ok ? 'Saved.' : 'Could not save.')
-      else if (payload.action === 'test') setMessage(data.message ?? '')
-      else if (data.result) setMessage(`Synced. From Google: ${data.result.pulledNew + data.result.pulledChanged + data.result.pulledDeleted}. To Google: ${data.result.pushedNew + data.result.pushedChanged + data.result.pushedDeleted}. Conflicts: ${data.result.conflicts}. Errors: ${data.result.errors}.`)
+      if (payload.action === 'save') toast(data.ok ? { text: 'Saved.' } : { text: 'Could not save.', error: true })
+      else if (payload.action === 'test') toast({ text: data.message ?? '' })
+      else if (data.result) toast({ text: `Synced. From Google: ${data.result.pulledNew + data.result.pulledChanged + data.result.pulledDeleted}. To Google: ${data.result.pushedNew + data.result.pushedChanged + data.result.pushedDeleted}. Conflicts: ${data.result.conflicts}. Errors: ${data.result.errors}.` })
       await load()
     } catch {
-      setMessage('The request failed. Try again.')
+      toast({ text: 'The request failed. Try again.', error: true })
     } finally {
       setBusy(false)
     }
@@ -75,7 +75,7 @@ export function GoogleCalendarSyncCard({ connected }: { connected: boolean }) {
       <button type="button" className="btn btn--style-primary google-connection__button" disabled={busy} onClick={() => post({ action: 'save', ...config })}>Save</button>{' '}
       <button type="button" className="btn btn--style-secondary google-connection__button" disabled={busy || !connected} onClick={() => post({ action: 'test' })}>Test connection</button>{' '}
       <button type="button" className="btn btn--style-secondary google-connection__button" disabled={busy || !connected} onClick={() => post({ action: 'run' })}>Sync now</button>
-      {message && <p role="status" className="google-connection__notice google-connection__notice--ok">{message}</p>}
+      {loadError && <p role="status" className="google-connection__notice google-connection__notice--ok">{loadError}</p>}
       {log.length > 0 && (
         <ul className="google-connection__help">
           {log.map((row, i) => (

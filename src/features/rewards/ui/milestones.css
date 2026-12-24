@@ -1,29 +1,17 @@
 /* Milestone card. Logical properties, so RTL works. Only transform and opacity move. */
 
 .milestone {
-  position: fixed;
-  inset: auto;
-  inset-block-end: 24px;
-  inset-inline-end: 24px;
-  z-index: 10001;
+  display: flex;
+  align-items: center;
+  gap: 14px;
   box-sizing: border-box;
-  inline-size: min(340px, calc(100vw - 32px));
-  margin: 0;
   padding: 14px;
-  overflow: visible;
   border: 1px solid var(--theme-elevation-150);
   border-block-end: 4px solid var(--ac-reward-shade);
   border-radius: 16px;
   background-color: var(--ac-surface);
   color: var(--theme-elevation-1000);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
-}
-
-/* Set by class: an open popover is display: block, and a closed one must stay hidden. */
-.milestone:popover-open {
-  display: flex;
-  align-items: center;
-  gap: 14px;
 }
 
 .milestone__art {

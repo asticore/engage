@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
+import { toast } from '@/admin/ui/toast'
 import type { Status } from '@/features/seo/analysis/types'
 import { AUDIT_COLLECTIONS, type AuditCollection, type AuditRow, type AuditSummary } from '@/features/seo/audit'
 import { DEFAULT_AUDIT_FILTERS, filterAuditRows, sortAuditRows, type AuditFilters, type ScoreFilter, type SortKey } from '@/features/seo/auditFilters'
@@ -306,11 +307,9 @@ export function SeoAuditClient({ collections }: { collections: AuditCollection[]
   const [edits, setEdits] = useState<EditMap>({})
   const [errors, setErrors] = useState<ErrorMap>({})
   const [saving, setSaving] = useState(false)
-  const [notice, setNotice] = useState('')
 
   const onEdit = (row: AuditRow, field: EditField, value: string) => {
     setEdits((current) => ({ ...current, [rowKey(row)]: { ...current[rowKey(row)], [field]: value } }))
-    setNotice('')
   }
 
   const pending = state.status === 'ready' ? changedSeoRows(state.data.rows, edits) : []
@@ -320,7 +319,6 @@ export function SeoAuditClient({ collections }: { collections: AuditCollection[]
   const saveEdits = async () => {
     if (state.status !== 'ready' || pending.length === 0) return
     setSaving(true)
-    setNotice('')
     try {
       const res = await fetch('/api/admin-seo-audit', {
         method: 'POST',
@@ -329,7 +327,7 @@ export function SeoAuditClient({ collections }: { collections: AuditCollection[]
       })
       const body = (await res.json().catch((): null => null)) as { results?: { collection: string; id: number | string; ok: boolean; error?: string }[]; error?: string } | null
       if (!res.ok || !body?.results) {
-        setNotice(body?.error || 'The changes could not be saved. Try again.')
+        toast({ text: body?.error || 'The changes could not be saved. Try again.', error: true })
         return
       }
       const nextErrors: ErrorMap = {}
@@ -346,10 +344,12 @@ export function SeoAuditClient({ collections }: { collections: AuditCollection[]
         return copy
       })
       const failed = body.results.length - saved.length
-      setNotice(failed === 0 ? `Saved ${saved.length} ${saved.length === 1 ? 'row' : 'rows'}.` : `Saved ${saved.length}. ${failed} could not be saved (see the notes in the table).`)
+      toast(failed === 0
+        ? { text: `Saved ${saved.length} ${saved.length === 1 ? 'row' : 'rows'}.` }
+        : { text: `Saved ${saved.length}. ${failed} could not be saved (see the notes in the table).`, error: true })
       reload()
     } catch {
-      setNotice('The changes could not be saved. Check the connection and try again.')
+      toast({ text: 'The changes could not be saved. Check the connection and try again.', error: true })
     } finally {
       setSaving(false)
     }
@@ -397,7 +397,6 @@ export function SeoAuditClient({ collections }: { collections: AuditCollection[]
                   Discard changes
                 </button>
               )}
-              {notice && <span role="status">{notice}</span>}
             </div>
             {state.data.rows.length === 0 && <p className="sa-muted">{t('se.lit.nothing_to_check_yet_publish_a_page_post')}</p>}
             {state.data.rows.length > 0 && visible.length === 0 && <p className="sa-muted">{t('se.lit.no_items_match_these_filters')}</p>}

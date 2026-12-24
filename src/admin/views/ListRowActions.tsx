@@ -1,4 +1,5 @@
 'use client'
+import { toast } from '@/admin/ui/toast'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
 import { adminCollectionPath } from '@/admin/adminPaths'
@@ -43,7 +44,6 @@ export function ListRowActions({
   const [isSaving, setIsSaving] = useState(false)
   const [isDuplicating, setIsDuplicating] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [toast, setToast] = useState<{ message: string; url?: string } | null>(null)
   const [pages, setPages] = useState<PageOption[]>([])
   const [editData, setEditData] = useState<QuickEditData>({
     title: String(doc.title || ''),
@@ -85,14 +85,6 @@ export function ListRowActions({
     }
   }, [showQuickEdit])
 
-  // Clear toast after 3 seconds
-  useEffect(() => {
-    if (toast) {
-      const timer = setTimeout(() => setToast(null), 3000)
-      return () => clearTimeout(timer)
-    }
-  }, [toast])
-
   const handleDuplicate = async () => {
     setIsDuplicating(true)
     setError(null)
@@ -108,7 +100,7 @@ export function ListRowActions({
       }
       const body = (await response.json()) as { doc?: { title?: string; id?: unknown } }
       const newTitle = body.doc?.title || `#${body.doc?.id}`
-      setToast({ message: t('toast.duplicated', { title: newTitle }), url: `${adminCollectionPath(collectionSlug)}/${body.doc?.id}` })
+      toast({ text: t('toast.duplicated', { title: newTitle }), href: `${adminCollectionPath(collectionSlug)}/${body.doc?.id}`, hrefLabel: 'Edit' })
       router.refresh()
     } catch {
       setError(t('toast.duplicateFailed'))
@@ -141,7 +133,7 @@ export function ListRowActions({
       }
 
       setShowQuickEdit(false)
-      setToast({ message: 'Saved' })
+      toast({ text: 'Saved' })
       router.refresh()
     } catch {
       setError('Save failed - check your connection')
@@ -289,20 +281,6 @@ export function ListRowActions({
           </div>,
           document.body,
         )}
-
-      {toast && (
-        <div className="list-row-action-toast">
-          {toast.message}
-          {toast.url && (
-            <>
-              {' '}
-              <a href={toast.url} className="list-row-action-toast-link">
-                Edit
-              </a>
-            </>
-          )}
-        </div>
-      )}
     </>
   )
 }

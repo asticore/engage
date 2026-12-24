@@ -1,5 +1,6 @@
 'use client'
 
+import { toast } from '@/admin/ui/toast'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 
@@ -31,7 +32,6 @@ export function UsersBulkBar({ tiers }: { tiers?: BulkTier[] }) {
   const [status, setStatus] = useState('active')
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<string | null>(null)
   const [failures, setFailures] = useState<Result[]>([])
 
   useEffect(() => {
@@ -50,7 +50,6 @@ export function UsersBulkBar({ tiers }: { tiers?: BulkTier[] }) {
 
   const run = async () => {
     setBusy(true)
-    setMessage(null)
     setFailures([])
     try {
       const membership = action === 'setTier' || action === 'setStatus'
@@ -62,9 +61,9 @@ export function UsersBulkBar({ tiers }: { tiers?: BulkTier[] }) {
       })
       const data = (await res.json().catch((): null => null)) as { error?: string; done?: number; results?: Result[] } | null
       if (!res.ok || !data) {
-        setMessage(data?.error ?? 'Something went wrong.')
+        toast({ text: data?.error ?? 'Something went wrong.', error: true })
       } else {
-        setMessage(`${data.done ?? 0} of ${ids.length} users changed.`)
+        toast({ text: `${data.done ?? 0} of ${ids.length} users changed.` })
         setFailures((data.results ?? []).filter((r) => !r.ok))
         setConfirming(false)
         router.refresh()
@@ -113,7 +112,6 @@ export function UsersBulkBar({ tiers }: { tiers?: BulkTier[] }) {
           <button className="btn" disabled={busy} onClick={() => setConfirming(false)} type="button">Cancel</button>
         </>
       )}
-      {message && <p role="status">{message}</p>}
       {failures.length > 0 && <ul>{failures.map((f) => <li key={f.id}>{f.email ?? `User #${f.id}`}: {f.error}</li>)}</ul>}
     </div>
   )
