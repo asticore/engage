@@ -172,7 +172,7 @@ const LINKS: Record<string, LinkSection> = {
   "Error log": { kind: 'link', label: 'Error log', href: collectionRoute('error-log'), description: 'Errors the site ran into, with repeats counted once.', type: 'collection', embed: true },
   "Roles": { kind: 'link', label: 'Roles', href: '/roles', description: 'Manage role permissions with a matrix grid.', type: 'view', embed: true },
   "Export and import": { kind: 'link', label: 'Export and import', href: '/settings-transfer', description: 'Export settings, content and users, or import them from another site.', type: 'view', embed: true },
-  "AI writing rules": { kind: 'link', label: 'AI writing rules', href: '/ai-writing', description: 'Words to avoid, house rules and real copy samples that every AI writing task follows.', type: 'view', embed: true, adminOnly: true },
+  "AI writing rules": { kind: 'link', label: 'AI writing rules', href: '/ai-writing', description: 'AI skills, words to avoid, house rules and real copy samples that every AI writing task follows.', type: 'view', embed: true, adminOnly: true },
   "Find and replace": { kind: 'link', label: 'Find and replace', href: '/find-replace', description: 'Change a word or phrase across pages, posts, products and events. Preview first.', type: 'view', embed: true },
   "Bulk create": { kind: 'link', label: 'Bulk create', href: '/bulk-create', description: 'Make many draft pages, posts or products at once from a list of titles or a CSV, with a plan, clash check and undo.', type: 'view', embed: true },
   "Import pages and posts": { kind: 'link', label: 'Import pages and posts', href: '/import-content', description: 'Bring content in from a WordPress export or a CSV file. Imported items are saved as drafts.', type: 'view', embed: true },
@@ -463,7 +463,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
       {
         key: 'ai-writing',
         label: "AI writing",
-        description: "How every AI writing task sounds: the brand voice, words to avoid, house rules and real copy samples. Applies to the blog builder, chatbot, page builder, assistant and site planner. Keys, models and the spend cap are under Integrations.",
+        description: "How every AI writing task sounds: the brand voice, words to avoid, house rules, real copy samples and AI skills. Applies to the blog builder, chatbot, page builder, assistant and site planner. Keys, models and the spend cap are under Integrations.",
         sections: [
           g('integrations', { key: 'integrations-ai-voice', onlyFields: ['blogBrandVoice'], title: 'Brand voice', description: 'Up to 600 characters on how the site sounds. Sent with every AI writing request.', heading: 'Voice' }),
           l('AI writing rules', { heading: 'Rules' }),

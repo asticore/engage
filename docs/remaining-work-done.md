@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 30 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 87 |
-| [ADM](#cat-adm) | Admin and settings | 50 |
+| [ADM](#cat-adm) | Admin and settings | 52 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4615,11 +4615,17 @@ Matt (24 Dec): finish the Task 61 leftovers, and keep the customer portal custom
 
 **Where to find it:** Settings > Design > Customer portal; Settings > Security and access; live check in `live-checks.md`
 
+<a id="adm-058"></a>
+#### ADM-058 · AI skills (24 Dec 2026)
+
+Settings > System > AI writing has an AI skills list: up to 10 named instructions with an on/off box, saved in `eg_engage_meta` key `ai_skills` through `/api/admin-ai-skills` (admin only, rate limited). They join every prompt that already carries the writing rules (`src/features/ai/writing/skills.ts`), 6000 characters at most. PageSpeed check skipped: admin only.
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
 - [BLD-102](#bld-102) Live check page fixes
+- [ADM-058](#adm-058) AI skills
 - [COM-064](#com-064) Coupon limits and verified buyers fixed, failing int specs back in CI
 - [ADM-057](#adm-057) Task 61 leftovers: embedded lists, one Google connect card and a separate customer portal look
 - [STY-023](#sty-023) Email colours follow Theming, with an override per colour

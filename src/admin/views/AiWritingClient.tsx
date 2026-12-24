@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from 'react'
 
+import { AiSkillsSection } from './AiSkillsSection'
+
 const PLACEHOLDER = `[avoid]
 best-in-class
 world-class
@@ -60,40 +62,43 @@ export function AiWritingClient() {
   }
 
   return (
-    <div style={{ maxWidth: 760, padding: '1rem' }}>
-      <h1>AI writing rules</h1>
-      <p>
-        Every AI task that writes copy (blog builder, chatbot, page builder, assistant, site planner) follows these on top of the built-in rules. The built-in
-        list of stock phrases is updated with each release. Your edits add to it or allow words from it, and are never overwritten by an update.
-      </p>
-      <p>
-        Use these headings, each on its own line: <code>[avoid]</code> words never to use, one per line. <code>[allow]</code> built-in words that suit your brand.{' '}
-        <code>[rules]</code> house rules. <code>[samples]</code> real copy the AI should sound like, never copy. Your brand voice (on this tab, above) still applies.
-      </p>
-      <label htmlFor="ai-writing-rules">Rules</label>
-      <textarea
-        id="ai-writing-rules"
-        value={text}
-        maxLength={max}
-        rows={18}
-        placeholder={PLACEHOLDER}
-        onChange={(e) => {
-          setText(e.target.value)
-          setStatus('idle')
-        }}
-        style={{ width: '100%', fontFamily: 'inherit' }}
-        disabled={status === 'loading'}
-      />
-      <p>
-        <button type="button" onClick={save} disabled={status === 'loading' || status === 'saving'}>
-          {status === 'saving' ? 'Saving...' : 'Save'}
-        </button>{' '}
-        <span role="status">{status === 'saved' ? 'Saved.' : error}</span>
-      </p>
-      <details>
-        <summary>Built-in phrases the AI avoids ({builtIn.length})</summary>
-        <p>{builtIn.join(', ')}</p>
-      </details>
-    </div>
+    <>
+      <div style={{ maxWidth: 760, padding: '1rem' }}>
+        <h1>AI writing rules</h1>
+        <p>
+          Every AI task that writes copy (blog builder, chatbot, page builder, assistant, site planner) follows these on top of the built-in rules. The built-in
+          list of stock phrases is updated with each release. Your edits add to it or allow words from it, and are never overwritten by an update.
+        </p>
+        <p>
+          Use these headings, each on its own line: <code>[avoid]</code> words never to use, one per line. <code>[allow]</code> built-in words that suit your brand.{' '}
+          <code>[rules]</code> house rules. <code>[samples]</code> real copy the AI should sound like, never copy. Your brand voice (on this tab, above) still applies.
+        </p>
+        <label htmlFor="ai-writing-rules">Rules</label>
+        <textarea
+          id="ai-writing-rules"
+          value={text}
+          maxLength={max}
+          rows={18}
+          placeholder={PLACEHOLDER}
+          onChange={(e) => {
+            setText(e.target.value)
+            setStatus('idle')
+          }}
+          style={{ width: '100%', fontFamily: 'inherit' }}
+          disabled={status === 'loading'}
+        />
+        <p>
+          <button type="button" onClick={save} disabled={status === 'loading' || status === 'saving'}>
+            {status === 'saving' ? 'Saving...' : 'Save'}
+          </button>{' '}
+          <span role="status">{status === 'saved' ? 'Saved.' : error}</span>
+        </p>
+        <details>
+          <summary>Built-in phrases the AI avoids ({builtIn.length})</summary>
+          <p>{builtIn.join(', ')}</p>
+        </details>
+      </div>
+      <AiSkillsSection />
+    </>
   )
 }

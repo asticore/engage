@@ -4,6 +4,7 @@ Release notes for Engage. The update popup's Changelog link opens the matching G
 
 ## Unreleased
 
+- **AI skills.** Add your own named instructions on Settings, System, AI writing. The assistant, chatbot, blog builder, page builder and site planner follow them.
 - **Shop.** Coupon limits per customer are enforced again, and reviews from people who bought the product are marked as verified again.
 
 ## 1.5.33
