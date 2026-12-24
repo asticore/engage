@@ -315,7 +315,7 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
   const tabClass = (active: boolean) =>
     `rounded-[4px] border px-[calc(var(--base)*0.7)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.78)] font-medium no-underline [transition:border-color_0.15s_ease,color_0.15s_ease] ${
       active
-        ? 'border-[var(--ac-gold)] text-[var(--ac-gold)]'
+        ? 'border-[var(--ac-accent)] text-[var(--ac-accent)]'
         : 'border-[var(--theme-elevation-200)] text-[var(--theme-elevation-600)] hover:border-[var(--theme-elevation-400)]'
     }`
 
@@ -332,7 +332,7 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
           {hasCreatePermission && newDocumentURL ? (
             <Link
               href={newDocumentURL}
-              className="inline-flex items-center gap-[calc(var(--base)*0.35)] rounded-[4px] border border-[var(--ac-gold)] px-[calc(var(--base)*0.9)] py-[calc(var(--base)*0.5)] text-[calc(var(--base)*0.82)] font-medium text-[var(--ac-gold)] no-underline [transition:background-color_0.15s_ease,color_0.15s_ease] hover:bg-[var(--ac-gold)] hover:text-[var(--theme-elevation-0)]"
+              className="inline-flex items-center gap-[calc(var(--base)*0.35)] rounded-[4px] border border-[var(--ac-accent)] px-[calc(var(--base)*0.9)] py-[calc(var(--base)*0.5)] text-[calc(var(--base)*0.82)] font-medium text-[var(--ac-accent)] no-underline [transition:background-color_0.15s_ease,color_0.15s_ease] hover:bg-[var(--ac-accent)] hover:text-[var(--theme-elevation-0)]"
             >
               Upload with details
             </Link>
@@ -377,7 +377,7 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
                 </label>
                 <button
                   type="submit"
-                  className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-700)] hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)]"
+                  className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-700)] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)]"
                 >
                   {ui.t('media.show')}
                 </button>
@@ -408,7 +408,7 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
                 </label>
                 <button
                   type="submit"
-                  className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-700)] hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)]"
+                  className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-700)] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)]"
                 >
                   Show
                 </button>
@@ -441,7 +441,7 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
                 </label>
                 <button
                   type="submit"
-                  className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-700)] hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)]"
+                  className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-700)] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)]"
                 >
                   Show
                 </button>
@@ -458,27 +458,27 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
                 name="search"
                 defaultValue={currentSearch}
                 placeholder={ui.t('media.searchPlaceholder')}
-                className="rounded-[4px] border border-[var(--theme-elevation-200)] bg-transparent px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.82)] text-[var(--theme-elevation-900)] outline-none focus:border-[var(--ac-gold)]"
+                className="rounded-[4px] border border-[var(--theme-elevation-200)] bg-transparent px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.82)] text-[var(--theme-elevation-900)] outline-none focus:border-[var(--ac-accent)]"
               />
               <button
                 type="submit"
-                className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-700)] hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)]"
+                className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-700)] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)]"
               >
                 Search
               </button>
               {currentSearch ? (
-                <Link href={buildHref({ search: undefined })} className="text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-500)] no-underline hover:text-[var(--ac-gold)]">
+                <Link href={buildHref({ search: undefined })} className="text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-500)] no-underline hover:text-[var(--ac-accent)]">
                   Clear
                 </Link>
               ) : null}
-              <Link href={`${adminRoute}/media-search`} className="text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-500)] no-underline hover:text-[var(--ac-gold)]">
+              <Link href={`${adminRoute}/media-search`} className="text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-500)] no-underline hover:text-[var(--ac-accent)]">
                 Advanced search
               </Link>
             </form>
           ) : null}
 
             {embedded ? (
-              <Link href={`${adminRoute}/media-search`} className="text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-500)] no-underline hover:text-[var(--ac-gold)]">
+              <Link href={`${adminRoute}/media-search`} className="text-[calc(var(--base)*0.78)] text-[var(--theme-elevation-500)] no-underline hover:text-[var(--ac-accent)]">
                 Advanced search
               </Link>
             ) : null}
@@ -517,7 +517,7 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
                 <th className="px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.5)] font-medium text-[var(--theme-elevation-600)]">{ui.t('media.preview')}</th>
                 {SORTABLE_COLUMNS.map(({ field, label }) => (
                   <th key={field} className="px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.5)] font-medium text-[var(--theme-elevation-600)]">
-                    <Link href={sortHref(field)} className="no-underline hover:text-[var(--ac-gold)]">
+                    <Link href={sortHref(field)} className="no-underline hover:text-[var(--ac-accent)]">
                       {label}
                       {sortIndicator(field)}
                     </Link>
@@ -546,7 +546,7 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
                       </Link>
                     </td>
                     <td className="px-[calc(var(--base)*0.6)] py-[calc(var(--base)*0.4)]">
-                      <Link href={editHref} className="font-medium text-[var(--theme-elevation-900)] no-underline hover:text-[var(--ac-gold)]">
+                      <Link href={editHref} className="font-medium text-[var(--theme-elevation-900)] no-underline hover:text-[var(--ac-accent)]">
                         {typeof doc.filename === 'string' ? doc.filename : id}
                       </Link>
                     </td>
@@ -577,7 +577,7 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
             aria-disabled={!pager.hasPrevPage}
             className={`rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.7)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.8)] no-underline ${
               pager.hasPrevPage
-                ? 'text-[var(--theme-elevation-700)] hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)]'
+                ? 'text-[var(--theme-elevation-700)] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)]'
                 : 'pointer-events-none text-[var(--theme-elevation-300)]'
             }`}
           >
@@ -591,7 +591,7 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
             aria-disabled={!pager.hasNextPage}
             className={`rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.7)] py-[calc(var(--base)*0.35)] text-[calc(var(--base)*0.8)] no-underline ${
               pager.hasNextPage
-                ? 'text-[var(--theme-elevation-700)] hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)]'
+                ? 'text-[var(--theme-elevation-700)] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)]'
                 : 'pointer-events-none text-[var(--theme-elevation-300)]'
             }`}
           >

@@ -18,8 +18,8 @@
 .pages-tree__create-link {
   display: inline-block;
   padding: 8px 16px;
-  background: var(--ac-gold);
-  color: var(--ac-gold-contrast);
+  background: var(--ac-accent);
+  color: var(--ac-accent-contrast);
   border-radius: var(--style-radius-s);
   text-decoration: none;
   font-weight: 500;
@@ -129,8 +129,8 @@
 }
 
 .pages-tree__handle:hover {
-  border-color: var(--ac-gold);
-  color: var(--ac-gold);
+  border-color: var(--ac-accent);
+  color: var(--ac-accent);
 }
 
 .pages-tree__handle:active {
@@ -166,7 +166,7 @@
 }
 
 .pages-tree__title:hover {
-  color: var(--ac-gold);
+  color: var(--ac-accent);
 }
 
 .pages-tree__path {
@@ -225,7 +225,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--ac-gold);
+  background: var(--ac-accent);
   border-radius: 1px;
 }
 
@@ -273,8 +273,8 @@
 }
 
 .pages-tree__btn--primary {
-  background: var(--ac-gold);
-  color: var(--ac-gold-contrast);
+  background: var(--ac-accent);
+  color: var(--ac-accent-contrast);
 }
 
 .pages-tree__btn--primary:hover:not(:disabled) {
@@ -371,7 +371,7 @@
 
 .pages-tree__descendants summary {
   cursor: pointer;
-  color: var(--ac-gold);
+  color: var(--ac-accent);
   user-select: none;
 }
 
@@ -449,7 +449,7 @@
 }
 
 .parent-picker__trigger:focus {
-  outline: 2px solid var(--ac-gold);
+  outline: 2px solid var(--ac-accent);
   outline-offset: 2px;
 }
 
@@ -607,7 +607,7 @@
 
 /* Keyboard focus on a row is visible in both themes. */
 .pages-tree__content:focus-visible {
-  outline: 2px solid var(--ac-gold);
+  outline: 2px solid var(--ac-accent);
   outline-offset: 2px;
 }
 
@@ -636,4 +636,4 @@
 /* Edit and visual builder links at the end of each row. */
 .pages-tree__links { margin-left: auto; display: inline-flex; gap: 0.75rem; flex: 0 0 auto; }
 .pages-tree__link { font-size: 12px; color: var(--theme-elevation-600); text-decoration: none; white-space: nowrap; }
-.pages-tree__link:hover, .pages-tree__link:focus-visible { color: var(--ac-gold); text-decoration: underline; }
+.pages-tree__link:hover, .pages-tree__link:focus-visible { color: var(--ac-accent); text-decoration: underline; }

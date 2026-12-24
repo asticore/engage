@@ -117,7 +117,7 @@ export function StockPhotoDialog({ onClose, onImported }: { onClose: () => void;
           <h2 id="stock-dialog-title" className="m-0 text-[18px] font-semibold">
             Search stock photos
           </h2>
-          <button type="button" onClick={onClose} className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[10px] py-[4px] text-[12px] hover:border-[var(--ac-gold)]">
+          <button type="button" onClick={onClose} className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[10px] py-[4px] text-[12px] hover:border-[var(--ac-accent)]">
             Close
           </button>
         </div>
@@ -135,7 +135,7 @@ export function StockPhotoDialog({ onClose, onImported }: { onClose: () => void;
                 setError(null)
               }}
               className={`rounded-[4px] border px-[10px] py-[5px] text-[13px] ${
-                provider === item.value ? 'border-[var(--ac-gold)] text-[var(--ac-gold)]' : 'border-[var(--theme-elevation-200)] text-[var(--theme-elevation-700)]'
+                provider === item.value ? 'border-[var(--ac-accent)] text-[var(--ac-accent)]' : 'border-[var(--theme-elevation-200)] text-[var(--theme-elevation-700)]'
               }`}
             >
               {item.label}
@@ -156,7 +156,7 @@ export function StockPhotoDialog({ onClose, onImported }: { onClose: () => void;
           <button
             type="submit"
             disabled={busy !== null || !providerReady}
-            className="rounded-[4px] border border-[var(--ac-gold)] px-[14px] py-[7px] text-[13px] text-[var(--ac-gold)] disabled:opacity-50"
+            className="rounded-[4px] border border-[var(--ac-accent)] px-[14px] py-[7px] text-[13px] text-[var(--ac-accent)] disabled:opacity-50"
           >
             {busy === 'search' ? 'Searching...' : 'Search'}
           </button>
@@ -195,7 +195,7 @@ export function StockPhotoDialog({ onClose, onImported }: { onClose: () => void;
                         type="button"
                         disabled={busy !== null || Boolean(done)}
                         onClick={() => importPhoto(photo)}
-                        className="mt-auto rounded-[4px] border border-[var(--ac-gold)] px-[8px] py-[4px] text-[12px] text-[var(--ac-gold)] disabled:opacity-50"
+                        className="mt-auto rounded-[4px] border border-[var(--ac-accent)] px-[8px] py-[4px] text-[12px] text-[var(--ac-accent)] disabled:opacity-50"
                       >
                         {done ? 'Imported' : busy === photo.id ? 'Importing...' : 'Import'}
                       </button>

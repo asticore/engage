@@ -11,8 +11,8 @@
 
 .au-recipes { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
 .au-recipe { display: grid; gap: 0.35rem; align-content: start; padding: 0.9rem 1rem; text-align: left; font: inherit; color: inherit; background: var(--ac-surface, transparent); border: 1px solid var(--theme-elevation-150); border-radius: 8px; cursor: pointer; }
-.au-recipe:hover { border-color: var(--ac-gold, currentColor); }
-.au-recipe:focus-visible { outline: 2px solid var(--ac-gold, currentColor); outline-offset: 2px; }
+.au-recipe:hover { border-color: var(--ac-accent, currentColor); }
+.au-recipe:focus-visible { outline: 2px solid var(--ac-accent, currentColor); outline-offset: 2px; }
 .au-recipe span { color: var(--theme-elevation-700); font-size: 0.85rem; }
 
 .au-runs li { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--theme-elevation-100); }
@@ -25,7 +25,7 @@
 
 /* The flow: cards joined by a line from top to bottom. */
 .au-flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
-.au-node { position: relative; display: grid; gap: 0.8rem; padding: 1rem; border: 1px solid var(--theme-elevation-150); border-top: 3px solid var(--ac-gold, currentColor); border-radius: 8px; background: var(--ac-surface, transparent); min-width: 0; }
+.au-node { position: relative; display: grid; gap: 0.8rem; padding: 1rem; border: 1px solid var(--theme-elevation-150); border-top: 3px solid var(--ac-accent, currentColor); border-radius: 8px; background: var(--ac-surface, transparent); min-width: 0; }
 .au-flow .au-node + .au-node::before { content: ''; position: absolute; left: 50%; bottom: 100%; margin-bottom: 3px; width: 2px; height: 1.75rem; background: var(--theme-elevation-300); }
 .au-node--trigger { border-top-color: var(--theme-success-500, #2f9e44); }
 .au-node__head { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
@@ -42,7 +42,7 @@
 .au-tagged { display: grid; gap: 0.4rem; }
 .au-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .au-tag { min-height: 24px; padding: 0.1rem 0.55rem; font: inherit; font-size: 0.78rem; color: inherit; background: var(--theme-elevation-50); border: 1px solid var(--theme-elevation-200); border-radius: 999px; cursor: pointer; }
-.au-tag:focus-visible { outline: 2px solid var(--ac-gold, currentColor); outline-offset: 1px; }
+.au-tag:focus-visible { outline: 2px solid var(--ac-accent, currentColor); outline-offset: 1px; }
 .au-summary { margin: 0; padding: 0.75rem 1rem; border-radius: 8px; background: var(--theme-elevation-50); overflow-wrap: anywhere; }
 .au-notice { margin: 0; }
 .au-notice--error { color: var(--theme-error-600, #b91c1c); }

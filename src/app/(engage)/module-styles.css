@@ -569,8 +569,8 @@
 }
 
 .eg-setup-primary {
-  border: 1px solid var(--ac-gold, #8a6d1d);
-  background: var(--ac-gold, #8a6d1d);
+  border: 1px solid var(--ac-accent, #8a6d1d);
+  background: var(--ac-accent, #8a6d1d);
   color: var(--theme-elevation-0, #ffffff);
 }
 
@@ -598,7 +598,7 @@
 .eg-setup-secondary:focus-visible,
 .eg-setup-link:focus-visible,
 .eg-setup-option input:focus-visible {
-  outline: 2px solid var(--ac-gold, #8a6d1d);
+  outline: 2px solid var(--ac-accent, #8a6d1d);
   outline-offset: 2px;
 }
 
@@ -606,7 +606,7 @@
 /* ---- SetupQuestionnaireHost (moved from a CSS module; global eg-setuphost- classes) ---- */
 .eg-setuphost-card {
   padding: 16px 20px;
-  border: 1px solid var(--ac-gold, #8a6d1d);
+  border: 1px solid var(--ac-accent, #8a6d1d);
   border-radius: 8px;
   background: var(--ac-surface, transparent);
 }
@@ -635,9 +635,9 @@
 
 .eg-setuphost-button {
   padding: 8px 14px;
-  border: 1px solid var(--ac-gold, #8a6d1d);
+  border: 1px solid var(--ac-accent, #8a6d1d);
   border-radius: 4px;
-  background: var(--ac-gold, #8a6d1d);
+  background: var(--ac-accent, #8a6d1d);
   color: var(--theme-elevation-0, #ffffff);
   font: inherit;
   cursor: pointer;
@@ -655,7 +655,7 @@
 
 .eg-setuphost-button:focus-visible,
 .eg-setuphost-linkButton:focus-visible {
-  outline: 2px solid var(--ac-gold, #8a6d1d);
+  outline: 2px solid var(--ac-accent, #8a6d1d);
   outline-offset: 2px;
 }
 
@@ -790,7 +790,7 @@
   display: inline-flex;
   align-items: center;
   font-size: 12px;
-  color: var(--ac-gold);
+  color: var(--ac-accent);
   text-decoration: none;
   padding: 4px 8px;
   border-radius: 4px;
@@ -833,8 +833,8 @@
 }
 
 .eg-gs-filter[aria-pressed='true'] {
-  border-color: var(--ac-gold);
-  color: var(--ac-gold);
+  border-color: var(--ac-accent);
+  color: var(--ac-accent);
   font-weight: 600;
 }
 

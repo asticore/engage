@@ -179,7 +179,7 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
           </p>
         </div>
         <a
-          className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.8)] py-[calc(var(--base)*0.4)] text-[calc(var(--base)*0.8)] text-[var(--theme-elevation-700)] no-underline [transition:border-color_0.15s_ease,color_0.15s_ease] hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)]"
+          className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.8)] py-[calc(var(--base)*0.4)] text-[calc(var(--base)*0.8)] text-[var(--theme-elevation-700)] no-underline [transition:border-color_0.15s_ease,color_0.15s_ease] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)]"
           href="/"
           rel="noreferrer"
           target="_blank"
@@ -194,7 +194,7 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
           <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-[calc(var(--base)*0.5)] max-md:grid-cols-[repeat(auto-fill,minmax(120px,1fr))]">
             {stats.map((stat) => (
               <Link
-                className="flex flex-col gap-[calc(var(--base)*0.15)] rounded-[4px] border border-[var(--theme-elevation-150)] bg-[var(--ac-surface)] px-[calc(var(--base)*0.9)] py-[calc(var(--base)*0.75)] no-underline [transition:border-color_0.15s_ease] hover:border-[var(--ac-gold)]"
+                className="flex flex-col gap-[calc(var(--base)*0.15)] rounded-[4px] border border-[var(--theme-elevation-150)] bg-[var(--ac-surface)] px-[calc(var(--base)*0.9)] py-[calc(var(--base)*0.75)] no-underline [transition:border-color_0.15s_ease] hover:border-[var(--ac-accent)]"
                 href={stat.href}
                 key={stat.slug}
               >
@@ -214,7 +214,7 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
           <div className="flex flex-wrap gap-[calc(var(--base)*0.5)]">
             {quickCreates.map((entity) => (
               <Link
-                className="inline-flex items-center gap-[calc(var(--base)*0.35)] rounded-[4px] border border-[var(--ac-gold)] px-[calc(var(--base)*0.9)] py-[calc(var(--base)*0.5)] text-[calc(var(--base)*0.82)] font-medium text-[var(--ac-gold)] no-underline [transition:background-color_0.15s_ease,color_0.15s_ease] hover:bg-[var(--ac-gold)] hover:text-[var(--theme-elevation-0)]"
+                className="inline-flex items-center gap-[calc(var(--base)*0.35)] rounded-[4px] border border-[var(--ac-accent)] px-[calc(var(--base)*0.9)] py-[calc(var(--base)*0.5)] text-[calc(var(--base)*0.82)] font-medium text-[var(--ac-accent)] no-underline [transition:background-color_0.15s_ease,color_0.15s_ease] hover:bg-[var(--ac-accent)] hover:text-[var(--theme-elevation-0)]"
                 href={entity.createHref}
                 key={entity.slug}
               >
@@ -283,7 +283,7 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
                     <tr key={row.id} className="hover:bg-[var(--ac-ground)]">
                       <td className={tdClassName}>
                         <Link
-                          className="font-medium text-[var(--theme-elevation-900)] no-underline hover:text-[var(--ac-gold)]"
+                          className="font-medium text-[var(--theme-elevation-900)] no-underline hover:text-[var(--ac-accent)]"
                           href={row.href}
                         >
                           {row.title}
@@ -295,7 +295,7 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
                           <span
                             className={`inline-block whitespace-nowrap rounded-[3px] px-[calc(var(--base)*0.45)] py-[calc(var(--base)*0.15)] text-[calc(var(--base)*0.68)] font-medium ${
                               row.status === 'published'
-                                ? 'bg-[color-mix(in_srgb,var(--ac-gold)_14%,transparent)] text-[var(--ac-gold)]'
+                                ? 'bg-[color-mix(in_srgb,var(--ac-accent)_14%,transparent)] text-[var(--ac-accent)]'
                                 : 'bg-[var(--theme-elevation-100)] text-[var(--theme-elevation-600)]'
                             }`}
                           >
