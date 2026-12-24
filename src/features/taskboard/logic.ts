@@ -38,6 +38,8 @@ export type Card = {
   href: string | null
   /** Extra facts for the task's kind, such as the document an approval is about. */
   meta: Record<string, unknown>
+  /** Who started the task; null for seeded tasks. */
+  createdBy?: number | null
 }
 
 export type Board = { id: number; name: string; memberIds: number[]; organizationId: string | null; teamId: string | null; createdBy: number | null; systemKey: string | null }
@@ -110,6 +112,27 @@ export function moveCard(cards: Card[], cardId: number, toColumn: number, toInde
     source.forEach((c, position) => updates.push({ id: c.id, columnId: c.columnId, position }))
   }
   return updates
+}
+
+/** A change of person that waits for a yes, kept in `meta.reassign`. */
+export type Reassign = { to: number | null; by: number }
+
+export function pendingReassign(card: Pick<Card, 'meta'>): Reassign | null {
+  const r = card.meta?.reassign as { to?: unknown; by?: unknown } | null | undefined
+  if (!r || typeof r !== 'object' || typeof r.by !== 'number' || (r.to !== null && typeof r.to !== 'number')) return null
+  return { to: r.to as number | null, by: r.by }
+}
+
+/** Who started a task: whoever asked for the approval, or whoever added it. */
+export function initiatorId(card: Pick<Card, 'meta' | 'createdBy'>): number | null {
+  const requestedBy = card.meta?.requestedBy
+  return typeof requestedBy === 'number' ? requestedBy : (card.createdBy ?? null)
+}
+
+/** An admin, or whoever started the task, says yes or no to giving it to someone else. */
+export const canDecideReassign = (card: Pick<Card, 'meta' | 'createdBy'>, me: { id: number; isAdmin: boolean }): boolean => {
+  const pending = pendingReassign(card)
+  return pending !== null && (me.isAdmin || (initiatorId(card) === me.id && pending.by !== me.id))
 }
 
 /** The cards to show for the "My tasks" filter. */

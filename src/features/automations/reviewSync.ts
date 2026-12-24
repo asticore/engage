@@ -84,6 +84,7 @@ export async function syncApprovalTasks(engine: EngineLike, d1: D1, collection: 
           href: `${collectionRoute(collection)}/${id}`,
           assigneeId: personId,
           meta: { collection, docId: id, requestedBy: requesterId, requesterName: requester },
+          createdBy: requesterId,
         },
         nowIso,
       )
@@ -120,7 +121,7 @@ export async function afterReviewChange(engine: EngineLike, d1: D1, collection: 
     } else if (outcome.action === 'request_changes') {
       const requesterId = doc ? relationId(doc.reviewRequestedBy) : null
       if (requesterId !== null) {
-        await addHomeTask(d1 as never, { key: `changes:${collection}:${id}:${now.getTime()}`, kind: 'task', title: `Make changes to ${data.title || `${APPROVAL_SINGULAR[collection]} ${id}`}`.slice(0, 200), description: `${outcome.actorName} asked for changes: ${data.note}`.slice(0, 2000), href: `${collectionRoute(collection)}/${id}`, assigneeId: requesterId }, nowIso)
+        await addHomeTask(d1 as never, { key: `changes:${collection}:${id}:${now.getTime()}`, kind: 'task', title: `Make changes to ${data.title || `${APPROVAL_SINGULAR[collection]} ${id}`}`.slice(0, 200), description: `${outcome.actorName} asked for changes: ${data.note}`.slice(0, 2000), href: `${collectionRoute(collection)}/${id}`, assigneeId: requesterId, createdBy: outcome.actorId }, nowIso)
       }
       started += await dispatchAutomationEvent(d1, 'review.changes_requested', { ...data, approver: outcome.actorName, approverId: outcome.actorId, requesterId }, now)
     }

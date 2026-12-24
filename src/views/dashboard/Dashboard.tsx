@@ -25,7 +25,6 @@ import { getAdminContext } from '@/admin/auth'
 import { loadApprovalSettings } from '@/features/approval/settings'
 import { loadReviewQueue, type ReviewEngine } from '@/features/approval/handlers'
 import { viewerFromContext } from '@/features/approval/viewer'
-import { ReviewQueueTable } from '@/features/approval/views/ReviewQueueTable'
 import { getAdminUi } from '@/admin/i18n/serverUi'
 import { GoogleMonthCharts } from '@/features/google/dashboard/GoogleMonthCharts.nossr'
 import { loadHomeTasks } from '@/features/gettingStarted/homeTasks'
@@ -137,10 +136,11 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
       : null
 
   const homeTasks = await loadHomeTasks({ engine, user: user as TypedUser | null, isAdmin: Boolean(reviewContext.isAdmin), flags })
-  // A review this person has a task for is answered from that task, so it is not listed twice.
-  const myApprovals = new Set((homeTasks?.tasks ?? []).filter((task) => task.kind === 'approval' && task.assigneeId === homeTasks?.me.id).map((task) => `${task.meta.collection}:${task.meta.docId}`))
-  const otherReviews = reviewRows?.filter((row) => !myApprovals.has(`${row.collection}:${row.id}`)) ?? null
+  // Everything waiting for approval shows in Tasks. A review that already has a task is not listed twice.
+  const tasked = new Set((homeTasks?.tasks ?? []).filter((task) => task.kind === 'approval').map((task) => `${task.meta.collection}:${task.meta.docId}`))
+  const reviews = (reviewRows ?? []).filter((row) => !tasked.has(`${row.collection}:${row.id}`))
 
+  const isAdmin = Boolean(reviewContext.isAdmin)
   // Fresh-install questions: admins only. Pending until answered or skipped; ?setup=1 runs them again.
   const showSetup = Boolean(reviewContext.isAdmin)
   const setupPending = showSetup ? await setupQuestionnairePending(engine as never) : false
@@ -154,7 +154,6 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
     flags.forms ? getDailyCounts(engine, 'form-submissions', TREND_DAYS, now, req) : Promise.resolve(null),
   ])
 
-  const isAdmin = Boolean(reviewContext.isAdmin)
   const quickCreates = QUICK_CREATE_SLUGS.map((slug) => findEntity(groups, slug)).filter(
     (entity): entity is ResolvedEntity & { createHref: string } => Boolean(entity?.createHref),
   )
@@ -227,17 +226,13 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
         </section>
       )}
 
-      {homeTasks && (
+      {(homeTasks || reviews.length > 0) && (
         <section>
           <h2 className={sectionTitleClassName}>Tasks</h2>
-          <HomeTaskList {...homeTasks} />
-        </section>
-      )}
-
-      {otherReviews !== null && (otherReviews.length > 0 || myApprovals.size === 0) && (
-        <section>
-          <h2 className={sectionTitleClassName}>Waiting for approval</h2>
-          <ReviewQueueTable now={now.getTime()} rows={otherReviews} t={ui.t} />
+          <HomeTaskList
+            {...(homeTasks ?? { tasks: [], people: [], me: { id: Number((user as { id?: unknown } | null)?.id), isAdmin }, taskboardOn: false })}
+            reviews={reviews}
+          />
         </section>
       )}
 

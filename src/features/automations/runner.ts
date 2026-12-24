@@ -25,7 +25,7 @@ export type RunnerDeps = {
   siteName: () => Promise<string>
   origin: () => string
   sendEmail: (args: { to: string; subject: string; text: string; html: string; template: string }) => Promise<unknown>
-  addTask: (d1: D1, task: { key: string; kind: 'task'; title: string; description: string; href: string; assigneeId: number; dueDate?: string }, nowIso: string) => Promise<unknown>
+  addTask: (d1: D1, task: { key: string; kind: 'task'; title: string; description: string; href: string; assigneeId: number; dueDate?: string; createdBy?: number | null }, nowIso: string) => Promise<unknown>
   requestApproval: (engine: ReviewEngine, user: Record<string, unknown>, args: { collection: string; id: number; approverId: number | null; note: string }) => Promise<{ ok: true } | { ok: false; error: string }>
   writer: (draftKey: string, userId: string) => Promise<Writer>
   docHref: (collection: string, id: number) => Promise<string>
@@ -213,7 +213,7 @@ async function runStep(work: Work, automation: Automation, step: AutomationStep,
       const filled = await values()
       const title = fillTemplate(step.title, filled).replace(/\s+/g, ' ').trim().slice(0, 200)
       const dueDate = step.dueDays === null ? undefined : new Date(clock() + step.dueDays * 86_400_000).toISOString().slice(0, 10)
-      await deps.addTask(d1, { key: `automation:${run.id}:${run.step}`, kind: 'task', title: title || automation.name, description: fillTemplate(step.description, filled).slice(0, 2000), href: doc ? `${collectionRoute(doc.collection)}/${doc.id}` : '', assigneeId: step.assigneeId, ...(dueDate ? { dueDate } : {}) }, nowIso)
+      await deps.addTask(d1, { key: `automation:${run.id}:${run.step}`, kind: 'task', title: title || automation.name, description: fillTemplate(step.description, filled).slice(0, 2000), href: doc ? `${collectionRoute(doc.collection)}/${doc.id}` : '', assigneeId: step.assigneeId, createdBy: automation.createdBy ?? null, ...(dueDate ? { dueDate } : {}) }, nowIso)
       return 'next'
     }
     case 'send_email': {

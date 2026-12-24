@@ -816,3 +816,98 @@
 .eg-gs-itemLink:hover {
   text-decoration: underline;
 }
+
+.eg-gs-titleButton {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  min-height: 24px;
+  text-align: start;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+
+.eg-gs-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.eg-gs-filter {
+  min-height: 28px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--theme-text);
+  background: var(--ac-surface);
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.eg-gs-filter[aria-pressed='true'] {
+  border-color: var(--ac-gold);
+  color: var(--ac-gold);
+  font-weight: 600;
+}
+
+.eg-gs-pending {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.eg-gs-dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  color: var(--theme-text);
+  background: var(--ac-surface);
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 8px;
+}
+
+.eg-gs-dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.eg-gs-dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.eg-gs-dialogTitle {
+  margin: 0;
+  font-size: 16px;
+}
+
+.eg-gs-dialogText {
+  margin: 0;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.eg-gs-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.eg-gs-facts dt {
+  color: var(--theme-elevation-700);
+}
+
+.eg-gs-facts dd {
+  margin: 0;
+}
+
+.eg-gs-dialogFoot {
+  display: flex;
+  justify-content: flex-end;
+}
