@@ -4640,6 +4640,11 @@ Task 63ae. Home opens with a gradient band (greeting, View site), then one "Your
 
 Task 63al. `src/app/(engage)/bold-chrome.css` holds the styles. Every screen in the sidebar (lists, Settings, Templates, SEO, Monetize, reports and tools) opens with a solid band in its area colour with a large icon (`AreaHeader`). The band shows one key number where one is cheap to read: orders today on Orders, the size of an unfiltered list, templates, items waiting in the review queue, and clicks in 30 days. The sidebar has a coloured icon chip per group and a coloured pill on the open item. Primary buttons are at least 44 px high with 12 px corners and a darker bottom edge that presses in on click; smaller primary buttons in lists, the Site planner, Theming and the tour share the colour and edge. `ProgressBar` and `ProgressRing` (`src/admin/ui/ProgressMeter.tsx`) are 9 to 10 px thick in Leaf, with Sun sparkles at 100%. Score rings keep amber and red for low scores. No gradients. The visual builder and the thin page-loading line are unchanged. The hubs from 63a to 63f are not built yet; they use `AreaHeader` when they are. `tests/int/bold-chrome.int.spec.tsx` checks contrast in both themes. PageSpeed check skipped: admin only.
 
+<a id="adm-072"></a>
+#### ADM-072 · Admin colour from the brand colour (24 Dec 2026)
+
+Task 63ak. Settings > Design > Theme > Admin colour: the owner picks primary, secondary, accent or a custom theme colour as the admin accent, or the default (navy). `src/features/themeStyles/adminAccent.ts` checks the pick per theme: 4.5:1 against the card, the page ground and a 12% tint of the accent on the card, and white or `#0f0f14` text on it. A theme that fails keeps the built-in navy (light) or cyan (dark). The pick is key `admin_accent` in `eg_engage_meta`; the admin layout (`src/app/(engage)/layout.tsx`) emits the CSS only when a pick is saved, and never throws. Without a saved theme, primary and accent read the site settings colours. Selectors are (0,3,0) so they beat `custom.css`, and a light pick never reaches dark. `tests/int/admin-accent.int.spec.ts` covers the check, non-hex input, the light and dark split and the selectors. The admin area tint behind each screen is not part of the check. PageSpeed check skipped: admin only.
+
 <a id="adm-062"></a>
 #### ADM-062 · Bold admin colour system (24 Dec 2026)
 
@@ -4783,6 +4788,7 @@ A small card in the corner with a burst of the accent colours for: a page first 
 
 ### 24 Dec 2026
 
+- [ADM-072](#adm-072) Admin colour from the brand colour (63ak)
 - [ADM-068](#adm-068) Weekly team board (63y)
 - [ADM-069](#adm-069) Milestone celebrations (63w)
 - [ADM-071](#adm-071) Friendly empty states (63af)
