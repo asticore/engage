@@ -49,6 +49,8 @@ export async function runSiteCheck(engine: unknown, d1: D1, check: SiteCheck, no
     }
     case 'alt_text':
       return describePictures(engine, d1)
+    case 'draft_copy':
+      return draftDescriptions(engine, d1)
   }
 }
 
@@ -95,4 +97,45 @@ async function describePictures(engine: unknown, d1: D1): Promise<Finding | null
     }
   }
   return failed > 0 ? cannot(`${plural(failed, 'picture')} could not be described. Check the AI key under Integrations.`) : null
+}
+
+/** Most descriptions drafted in one run. Each one is a paid model call. */
+const MAX_DESCRIPTIONS = 10
+
+/** Fills empty search descriptions and product summaries. Anything with unpublished changes is left alone. */
+async function draftDescriptions(engine: unknown, d1: D1): Promise<Finding | null> {
+  const targets = [
+    { collection: 'pages', table: 'eg_pages', column: 'seo_meta_description', kind: 'seoDescription' },
+    { collection: 'posts', table: 'eg_posts', column: 'seo_meta_description', kind: 'seoDescription' },
+    { collection: 'products', table: 'eg_products', column: 'short_description', kind: 'shortDescription' },
+  ] as const
+  const [{ draftField }, { draftContext }] = await Promise.all([import('@/features/ai/writing/fieldDraft'), import('@/features/ai/writing/fieldPrompt')])
+  const api = engine as {
+    findByID: (args: Record<string, unknown>) => Promise<Record<string, unknown>>
+    update: (args: Record<string, unknown>) => Promise<unknown>
+  }
+  const cannot = (details: string): Finding => ({ title: 'Some descriptions are still missing', details, href: '' })
+  let left = MAX_DESCRIPTIONS
+  let failed = 0
+  for (const { collection, table, column, kind } of targets) {
+    if (left <= 0) break
+    // A section that was never switched on has no table.
+    const missing = await rows<{ id: number }>(d1, `SELECT id FROM ${table} WHERE _status = 'published' AND COALESCE(${column}, '') = '' ORDER BY updated_at DESC LIMIT ?1`, left).catch((): { id: number }[] => [])
+    for (const { id } of missing) {
+      left -= 1
+      try {
+        const latest = await api.findByID({ collection, id, depth: 0, draft: true, overrideAccess: true })
+        if (latest._status === 'draft') continue
+        const notes = draftContext(latest)
+        if (!notes) continue
+        const result = await draftField(kind, notes, null)
+        if (result.ok === false) return cannot(result.error)
+        const data = kind === 'seoDescription' ? { seo: { ...(latest.seo as Record<string, unknown> | undefined), metaDescription: result.text } } : { shortDescription: result.text }
+        await api.update({ collection, id, data, overrideAccess: true })
+      } catch {
+        failed += 1
+      }
+    }
+  }
+  return failed > 0 ? cannot(`${plural(failed, 'item')} could not be saved with a description.`) : null
 }

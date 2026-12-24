@@ -289,6 +289,8 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
     (entity): entity is ResolvedEntity & { createHref: string } => Boolean(entity?.createHref),
   )
 
+  const pageCreateHref = findEntity(groups, 'pages')?.createHref
+
   // `user` is typed loosely across auth collections; read the display fields
   // defensively rather than asserting a shape this view does not own.
   const account = user as { email?: string; name?: string; displayName?: string | null } | null | undefined
@@ -344,6 +346,30 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
                 <span>New {entity.singular.toLowerCase()}</span>
               </Link>
             ))}
+          </div>
+        </section>
+      )}
+
+      {isAdmin && (
+        <section>
+          <h2 className="eg-home__heading">Make a whole section</h2>
+          <div className="eg-home__creates">
+            {flags.siteplanner && (
+              <AdminLink className="eg-home__create" data-area={areaForSlug('site-planner')} path="/site-planner">
+                <HomeIcon name="plus" />
+                <span>Plan a site with AI</span>
+              </AdminLink>
+            )}
+            <AdminLink className="eg-home__create" data-area={areaForSlug('bulk-create')} path="/bulk-create">
+              <HomeIcon name="plus" />
+              <span>Bulk create drafts</span>
+            </AdminLink>
+            {pageCreateHref && (
+              <Link className="eg-home__create" data-area={areaForSlug('pages')} href={pageCreateHref}>
+                <HomeIcon name="plus" />
+                <span>Build a page with AI</span>
+              </Link>
+            )}
           </div>
         </section>
       )}

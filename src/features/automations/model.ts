@@ -57,7 +57,7 @@ export type GoalStep = { type: 'weekly_goal'; goal: GoalKey }
 /** The built-in step of the weekly note automation (features/rewards/noteAutomation.ts). */
 export type NoteStep = { type: 'weekly_note' }
 /** A built-in check (checks.ts): looks for a problem and gives the owner a task when it finds one. */
-export const SITE_CHECKS = ['content_report', 'alt_text', 'seo_titles', 'broken_links', 'backup', 'failed_signins', 'stale_content'] as const
+export const SITE_CHECKS = ['content_report', 'alt_text', 'draft_copy', 'seo_titles', 'broken_links', 'backup', 'failed_signins', 'stale_content'] as const
 export type SiteCheck = (typeof SITE_CHECKS)[number]
 export type CheckStep = { type: 'site_check'; check: SiteCheck }
 export type AutomationStep = CheckStep | WritePostStep | ApprovalStep | TaskStep | EmailStep | PublishStep | PushStep | WebhookStep | TagStep | UnpublishStep | GoalStep | NoteStep
@@ -328,6 +328,7 @@ export function triggerSentence(trigger: AutomationTrigger): string {
 export const CHECK_LABELS: Record<SiteCheck, string> = {
   content_report: 'sum up the week',
   alt_text: 'write missing picture descriptions',
+  draft_copy: 'write missing descriptions',
   seo_titles: 'look for pages with no search title',
   broken_links: 'look for broken links',
   backup: 'check the last backup',

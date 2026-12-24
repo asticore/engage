@@ -4921,10 +4921,16 @@ _Date: 24 Dec 2026 · Original group: Task 63q_
 
 **Where to find it:** `/admin/settings/automations`, admin Home
 
+<a id="adm-093"></a>
+## ADM-093 · Draft with AI on copy fields (63p, 24 Dec 2026)
+
+Empty summary, short product description, search title and description, and automation email subject and message fields have a Draft with AI button. It uses the shared writing rules, AI key and monthly cap, and saves nothing by itself. Home has "Make a whole section" for admins. New recipe "Draft missing descriptions" (off until switched on). No new tables or packages. Security: signed-in editors only, origin check, shared hourly limit, capped input. PageSpeed skipped: admin only.
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-093](#adm-093) Draft with AI (63p)
 - [ADM-092](#adm-092) Automation health (63q)
 - [ADM-091](#adm-091) Automation recipe gallery (63m)
 - [ADM-078](#adm-078) Trophy room (63av)

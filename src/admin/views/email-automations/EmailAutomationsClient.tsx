@@ -26,6 +26,7 @@ import {
 import { SAMPLE_VALUES, fillSample, smsPreviewLines } from '@/features/emailAutomations/clients'
 import '../email-designer.css'
 import '../email-automations.css'
+import { DraftButton } from '@/admin/fields/DraftWithAi'
 
 type Props = { initial: Automation[]; brand: EmailBrand; smsConnected: boolean }
 
@@ -245,6 +246,7 @@ function Editor({ value, isNew, brand, smsConnected, busy, onCancel, onSave }: E
                   <span className="ed-field__label">Subject line</span>
                   <input className="ed-input" type="text" maxLength={MAX_SUBJECT} value={draft.subject} onChange={(e) => patch({ subject: e.target.value })} />
                 </label>
+                {!draft.subject && draft.name.trim() && <DraftButton kind="emailSubject" context={() => `An automated email named "${draft.name}".`} onDraft={(subject) => patch({ subject })} />}
               </section>
               <section className="ed-section" aria-label="Email design">
                 <h3 className="ea-h3">Email design</h3>
