@@ -8,6 +8,7 @@ import { resolveD1Binding } from '@/cms/db/connect'
 import type { LockUser } from '@/features/roles/locks'
 import { getMeta, setMeta } from '@/features/updates/state'
 
+import { logOwnSwitch, logSettingsChange, siteToday } from './breaks'
 import { cleanRewardsSettings, DEFAULT_REWARDS_SETTINGS, rewardsAllowed, type RewardsSettings } from './settings'
 
 const KEY = 'rewards_settings'
@@ -23,7 +24,10 @@ export async function readRewardsSettings(): Promise<RewardsSettings> {
 }
 
 export async function saveRewardsSettings(settings: RewardsSettings): Promise<void> {
-  await setMeta(await resolveD1Binding(), KEY, JSON.stringify(settings))
+  const db = await resolveD1Binding()
+  const before = await readRewardsSettings().catch((): RewardsSettings => ({ on: false, roles: [] }))
+  await logSettingsChange(db, before, settings, await siteToday())
+  await setMeta(db, KEY, JSON.stringify(settings))
 }
 
 /**
@@ -32,15 +36,22 @@ export async function saveRewardsSettings(settings: RewardsSettings): Promise<vo
  * behind them: do not ask for those, they earn nothing.
  */
 export async function rewardsOn(user: LockUser): Promise<boolean> {
+  return (await ownRewardsChoice(user))?.on ?? false
+}
+
+/** For My preferences: null when the site or the role keeps this person out, else their own choice. */
+export async function ownRewardsChoice(user: LockUser): Promise<{ on: boolean } | null> {
   try {
-    if (!user?.id || !rewardsAllowed(await readRewardsSettings(), user)) return false
-    return (await getMeta(await resolveD1Binding(), offKey(user.id))) !== '1'
+    if (!user?.id || !rewardsAllowed(await readRewardsSettings(), user)) return null
+    return { on: (await getMeta(await resolveD1Binding(), offKey(user.id))) !== '1' }
   } catch {
-    return false
+    return null
   }
 }
 
-/** The person's own switch in My preferences. */
+/** The person's own switch in My preferences. Time spent off counts as a pause for the streak. */
 export async function setOwnRewards(userId: number, on: boolean): Promise<void> {
-  await setMeta(await resolveD1Binding(), offKey(userId), on ? '0' : '1')
+  const db = await resolveD1Binding()
+  await logOwnSwitch(db, userId, on, await siteToday())
+  await setMeta(db, offKey(userId), on ? '0' : '1')
 }

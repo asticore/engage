@@ -5963,6 +5963,23 @@ const vi: UiDictionary = {
   "ve.sec.saved": "Đã lưu. Thêm vào bất kỳ trang nào từ tab Khối.",
   "ve.sec.saveDesc": "Lưu lại để dùng lại trên các trang khác.",
   "dp.opt.fitContent": "Vừa với nội dung (xếp cạnh nhau)",
+  "rewards.streakCount": "Chuỗi hàng tuần: {count}",
+  "rewards.streakDone": "Đã hoàn thành cho tuần này.",
+  "rewards.streakOpen": "Hãy làm một việc trên trang web trong tuần này để giữ chuỗi.",
+  "rewards.streakPauseFree": "Nếu bỏ lỡ tuần này, lượt tạm dừng miễn phí sẽ bù cho tuần đó.",
+  "rewards.streakPaused": "Tuần này đang tạm dừng.",
+  "rewards.streakStart": "Bắt đầu chuỗi",
+  "rewards.streakStartNew": "Bắt đầu chuỗi mới",
+  "rewards.prefsTitle": "Điểm và chuỗi",
+  "rewards.prefsHelp": "Chuỗi của bạn đếm các tuần có đăng hoặc cập nhật nội dung, thêm sản phẩm, gửi chiến dịch, bật tự động hóa, hoặc trả lời đánh giá hay bình luận. Mỗi tháng một tuần bị bỏ lỡ sẽ được tạm dừng cho bạn.",
+  "rewards.prefsShow": "Hiển thị điểm và chuỗi của tôi",
+  "rewards.holidayTitle": "Kỳ nghỉ",
+  "rewards.holidayHelp": "Tuần có kỳ nghỉ sẽ không bao giờ làm gián đoạn chuỗi. Đặt kỳ nghỉ trước, mỗi lần tối đa 60 ngày.",
+  "rewards.holidayFrom": "Ngày đầu",
+  "rewards.holidayTo": "Ngày cuối",
+  "rewards.holidayAdd": "Thêm kỳ nghỉ",
+  "rewards.holidayRemove": "Xóa kỳ nghỉ: từ {from} đến {to}",
+  "rewards.holidayError": "Chọn ngày đầu từ hôm nay trở đi và ngày cuối tối đa 60 ngày sau đó.",
 }
 
 export default vi

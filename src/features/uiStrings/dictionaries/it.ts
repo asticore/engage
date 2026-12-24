@@ -6073,6 +6073,23 @@ const it: UiDictionary = {
   "ve.sec.saved": "Salvata. Aggiungila a qualsiasi pagina dalla scheda Blocchi.",
   "ve.sec.saveDesc": "Salvalo per riutilizzarlo in altre pagine.",
   "dp.opt.fitContent": "Adatta al contenuto (affiancati)",
+  "rewards.streakCount": "Serie settimanale: {count}",
+  "rewards.streakDone": "Completata per questa settimana.",
+  "rewards.streakOpen": "Fai una cosa sul tuo sito questa settimana per mantenere la serie.",
+  "rewards.streakPauseFree": "Se salti questa settimana, la tua pausa gratuita la copre.",
+  "rewards.streakPaused": "Questa settimana è in pausa.",
+  "rewards.streakStart": "Avvia una serie",
+  "rewards.streakStartNew": "Avvia una nuova serie",
+  "rewards.prefsTitle": "Punti e serie",
+  "rewards.prefsHelp": "La tua serie conta le settimane in cui pubblichi o aggiorni qualcosa, aggiungi un prodotto, invii una campagna, attivi un'automazione o rispondi a una recensione o a un commento. Una settimana saltata al mese viene messa in pausa per te.",
+  "rewards.prefsShow": "Mostra i miei punti e la mia serie",
+  "rewards.holidayTitle": "Vacanze",
+  "rewards.holidayHelp": "Una settimana con delle vacanze non interrompe mai la tua serie. Imposta le vacanze in anticipo, fino a 60 giorni ciascuna.",
+  "rewards.holidayFrom": "Primo giorno",
+  "rewards.holidayTo": "Ultimo giorno",
+  "rewards.holidayAdd": "Aggiungi vacanza",
+  "rewards.holidayRemove": "Rimuovi vacanza: dal {from} al {to}",
+  "rewards.holidayError": "Scegli un primo giorno da oggi in poi e un ultimo giorno al massimo 60 giorni dopo.",
 }
 
 export default it

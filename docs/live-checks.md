@@ -4,6 +4,7 @@ Moved out of `remaining-work.md` on 7 Dec 2026, every line unchanged. These are 
 
 #### 1. Open task checks (newest first)
 
+- [ ] Live check weekly streak (63s, ADM-063; after points 63ap is live): on gracengatsby publish a page. Pass = the flame above your name fills and shows 1. In My preferences add a holiday for next week and remove it, then switch "Show my points and streak" off. Pass = the flame disappears, and comes back with the same number when switched on.
 - [ ] Live check Task 62 last leftovers (24 Dec 2026; BLD-103): on gracengatsby (a) set the admin language to Spanish and open the visual builder, Menus and Logos: panels, menus and tips are in Spanish; (b) with two accounts on one page, remove the second person while they are in the plain form editor: their save buttons lock and a message says why; (c) the sidebar Tools group shows Sales, Conversations, Agency, and Planning and tasks, and Orders has links to Transactions, Carts and Addresses; (d) remove a passkey and cancel an organisation invite in `/account`: the question shows inside the page.
 _Task 2b re-checks (added 24 Dec 2026, run on gracengatsby after the deploy that carries BLD-102):_
 - [ ] Settings pages show toggle switches for on/off settings, page and post edit forms keep checkboxes; keyboard Space toggles a switch and Save keeps it.

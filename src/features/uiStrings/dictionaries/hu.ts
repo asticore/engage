@@ -5963,6 +5963,23 @@ const hu: UiDictionary = {
   "ve.sec.saved": "Mentve. Adja hozzá bármelyik oldalhoz a Blokkok fülről.",
   "ve.sec.saveDesc": "Mentse el, hogy más oldalakon is újra felhasználhassa.",
   "dp.opt.fitContent": "Tartalomhoz igazítás (egymás mellett helyezkedik el)",
+  "rewards.streakCount": "Heti sorozat: {count}",
+  "rewards.streakDone": "Ezen a héten kész.",
+  "rewards.streakOpen": "Tegyen egy dolgot a webhelyén ezen a héten, hogy folytatódjon a sorozat.",
+  "rewards.streakPauseFree": "Ha kihagyja ezt a hetet, az ingyenes szünet lefedi.",
+  "rewards.streakPaused": "Ez a hét szünetel.",
+  "rewards.streakStart": "Sorozat indítása",
+  "rewards.streakStartNew": "Új sorozat indítása",
+  "rewards.prefsTitle": "Pontok és sorozat",
+  "rewards.prefsHelp": "A sorozat azokat a heteket számolja, amelyekben közzétesz vagy frissítesz valamit, új terméket adsz hozzá, kampányt küldesz, automatizálást kapcsolsz be, vagy választ adsz egy értékelésre vagy hozzászólásra. Havonta egy kihagyott hetet szünetre teszünk az Ön számára.",
+  "rewards.prefsShow": "Pontjaim és sorozatom megjelenítése",
+  "rewards.holidayTitle": "Szabadság",
+  "rewards.holidayHelp": "A szabadsággal teli hét soha nem szakítja meg a sorozatot. Előre állítsa be a szabadságokat, egyenként legfeljebb 60 napra.",
+  "rewards.holidayFrom": "Első nap",
+  "rewards.holidayTo": "Utolsó nap",
+  "rewards.holidayAdd": "Szabadság hozzáadása",
+  "rewards.holidayRemove": "Szabadság eltávolítása: {from} és {to} között",
+  "rewards.holidayError": "Válasszon első napot a mai naptól, és utolsó napot legfeljebb 60 nappal később.",
 }
 
 export default hu
