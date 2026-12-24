@@ -20,7 +20,7 @@ vi.mock('@/features/rewards/gate', () => ({
   readRewardsSettings: vi.fn(async () => ({ on: true, roles: [] })),
 }))
 vi.mock('@/features/rewards/streakStore', () => ({ streakNow: vi.fn(async () => ({ streak: { weeks: 1, longest: 1, status: 'done', pauseFree: true }, week: '2026-12-21' })) }))
-vi.mock('@/features/rewards/store', () => ({ recordReward: vi.fn(async () => ({ recorded: true, points: 0 })) }))
+vi.mock('@/features/rewards/store', () => ({ recordReward: vi.fn(async () => ({ recorded: true, points: 0 })), totalPoints: vi.fn(async () => 0) }))
 
 const settle = async (): Promise<void> => {
   await Promise.all(jobs.pending.splice(0))
