@@ -4828,6 +4828,13 @@ Settings, product and Edit/Results tabs cross-fade with a same-document view tra
 
 **Where to find it:** admin Home; any Settings page with tabs
 
+<a id="adm-074"></a>
+#### ADM-074 · Site health score (63u, built 24 Dec 2026)
+
+- One 0 to 100 score from stored facts only (SEO audit, broken links, PageSpeed, security, site health, alt text, page freshness, automations). A part whose feature is off is left out; a check never run earns nothing until it is run.
+- Screen `/admin/site-score` lists each point lost with the fix; Home shows the score. Worked out hourly by the `site-score` job and when the screen is opened with a score over an hour old.
+- Others read it with `loadSiteScore()` (`src/features/siteScore/store.ts`) and `scoreDaysAgo`.
+- PageSpeed check skipped: admin only.
 
 ## Part 2: Log by date
 
@@ -4841,6 +4848,7 @@ Settings, product and Edit/Results tabs cross-fade with a same-document view tra
 - [ADM-071](#adm-071) Friendly empty states (63af)
 - [ADM-070](#adm-070) Site path on Home (63t)
 - [ADM-071](#adm-071) Badges and milestones (63x)
+- [ADM-074](#adm-074) Site health score (63u)
 - [ADM-066](#adm-066) Points for real actions (63ap)
 - [ADM-068](#adm-068) Rounder, warmer admin cards (63ag)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)

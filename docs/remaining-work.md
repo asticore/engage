@@ -189,13 +189,12 @@ Full review of the admin portal outside the visual builder (Task 62, done, cover
 
 **C. Gamify creation (Duolingo, adapted for site owners)**
 Rules taken from the sources: keep the daily goal small and simple (Duolingo found "one lesson a day" beat XP-based streaks); the first 7 days decide retention; reward real outcomes, not clicks (speed-running easy tasks is the known failure); always give a way out (streak freeze, opt-out); celebrate often but briefly; gamification amplifies a good product but cannot replace it. **Guard rails for every item below: agent-reference section 7.**
-- [ ] 63u (High) Site score (the XP that means something): one 0 to 100 "Site health" number built from facts the platform already checks: SEO audit, broken links, PageSpeed, security audit, site health, missing alt text, content freshness (pages not updated in 6 months), automations on. Each point lost lists the fix and a button. Raising the score is the main loop; it rewards real outcomes, so it avoids the speed-running problem.
 - [ ] 63v (Medium) Weekly goals ("quests"): 3 small goals each Monday picked from the site's gaps (for example "Add alt text to 5 images", "Publish 1 post", "Turn on the abandoned cart recipe"). Finishing all 3 fills a weekly ring. Goals come from 63u, so they always improve the site.
 - [ ] 63w leftovers (Low): built (ADM-069), live check in Task 2. The site path (63t) still has to call `award(user, { action: 'stage.finish', itemId: 'stage:<n>' })` when a stage finishes, and the site score (63u) `award(user, ...scoreAwards(score))` when a score is worked out.
 - [ ] 63z (Medium) Nudges that respect the user: one weekly email or push "Your site this week" with the streak, score change, time saved, and one suggested next step. Copy test ideas from Duolingo ("Commit to my goal" beat "Continue"). Never more than one nudge a week; one click to stop.
 
 **D. Colours and visual design** (Matt, 21 Dec 2026: today's colours are plain and boring; go bold and playful, Duolingo-level colour, not grey boxes with one accent)
-- [ ] 63ae leftovers (High; Home itself is built, ADM-065): fill the empty places in `src/views/dashboard/homeSlots.tsx` when their items land: site score ring (63u), time saved (63n), weekly goals (63v).
+- [ ] 63ae leftovers (High; Home itself is built, ADM-065): fill the empty places in `src/views/dashboard/homeSlots.tsx` when their items land: time saved (63n), weekly goals (63v).
 
 **E. Platform hygiene found along the way (Modern Web Guidance)**
 

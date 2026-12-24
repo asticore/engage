@@ -222,6 +222,10 @@ export const JOB_RUNNERS: Record<string, JobRunner> = {
       hasRule: async (event) => rulesFor(await listRules(d1), event).length > 0,
     })
   },
+  'site-score': async ({ engine, now }) => {
+    const { refreshSiteScore } = await import('@/features/siteScore/store')
+    return (await refreshSiteScore(engine as never, now)).score
+  },
   automations: async ({ engine, env, now }) => {
     const { runAutomationsTick } = await import('@/features/automations/runner')
     return runAutomationsTick(engine as never, env.D1 as never, now)
