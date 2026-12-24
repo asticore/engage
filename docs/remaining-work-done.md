@@ -4727,10 +4727,26 @@ No copyrighted memes in points, streaks or celebrations. The rule is in `docs/ag
 
 **Where to find it:** No UI (backend only)
 
+<a id="adm-068"></a>
+#### ADM-068 · Weekly team board (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63y)_
+
+Home lists who published or improved the most since Monday. Off until the owner ticks Settings > System > Rewards > "Show a weekly team board on Home".
+- Counts reward events worth points: published counts page, post, product and bulk awards; improved counts page and post updates, search text, picture descriptions and broken links. Automation runs, replies, approvals and sales do not count.
+- People on equal totals share a place. At most 10 rows. Nobody is listed with zero.
+- Only people who have the game layer on appear or see it, so switching points off in My preferences leaves the board. No board until two people take part.
+- Names are the display name, or the part of the email before @.
+- Code: `src/features/rewards/teamBoard.ts`, `src/views/dashboard/TeamBoard.tsx`. Tests: `tests/int/rewards-team-board.int.spec.ts`.
+- Security: no new endpoint or package; the setting is saved by the existing admin-only route; every value is a bound parameter. PageSpeed skipped: admin only.
+
+**Where to find it:** Settings > System > Rewards; Home, below Tasks
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-068](#adm-068) Weekly team board (63y)
 - [ADM-066](#adm-066) Points for real actions (63ap)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)
 - [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)

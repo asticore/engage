@@ -25,7 +25,7 @@ export async function readRewardsSettings(): Promise<RewardsSettings> {
 
 export async function saveRewardsSettings(settings: RewardsSettings): Promise<void> {
   const db = await resolveD1Binding()
-  const before = await readRewardsSettings().catch((): RewardsSettings => ({ on: false, roles: [] }))
+  const before = await readRewardsSettings().catch((): RewardsSettings => ({ on: false, roles: [], board: false }))
   await logSettingsChange(db, before, settings, await siteToday())
   await setMeta(db, KEY, JSON.stringify(settings))
 }

@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 const json = (body: unknown, status = 200): Response => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 
-/** GET: the rewards switch, the allowed roles and every role that can be chosen. POST { on, roles }: saves them. Admin only. */
+/** GET: the rewards switch, the allowed roles and every role that can be chosen. POST { on, roles, board }: saves them. Admin only. */
 export async function GET(): Promise<Response> {
   const context = await getAdminContext()
   if (!isAdminUser(context.user)) return json({ error: 'Unauthorised' }, 401)

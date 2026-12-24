@@ -76,6 +76,12 @@ export function RewardsSettingsClient() {
               </div>
             ))}
           </fieldset>
+          <p>
+            <label>
+              <input type="checkbox" checked={settings.board} onChange={(e) => change({ board: e.target.checked })} disabled={saving || !settings.on} /> Show a weekly team board on Home
+            </label>
+          </p>
+          <p>Lists who published or improved the most since Monday, with names, to everyone who takes part. People who switch off points in My preferences are not listed. Nothing shows until two people take part.</p>
         </>
       ) : null}
       <p>
