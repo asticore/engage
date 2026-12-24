@@ -181,8 +181,8 @@ Full review of the admin portal outside the visual builder (Task 62, done, cover
 **B. Make automation the reason to switch**
 - [ ] 63m leftovers (Medium; the gallery of 20 recipes with on/off switches is built): review request 7 days after delivery (needs a delayed trigger), a welcome series of several emails (needs delays), posting straight to social networks (today it is a task), and writing SEO titles with AI (today it is a report).
 - [ ] 63n leftovers (Low): time saved counter is built (ADM-094), live check in Task 2. Emails sent by the shop recipes (abandoned cart, back in stock) and by Email automations are not counted yet.
-- [ ] 63o (Medium) Suggest automations from behaviour: after the third manual export, the third manual "mark as shipped", or the third repeat email, show a one-line tip "Do this automatically?" with the matching recipe. One tip at a time, dismissible forever.
 - [ ] 63p leftovers (Low): "Draft with AI" on the product description and other rich text fields (today: short description, summaries, search fields and email subject and message).
+- [ ] 63o leftovers (Low): built; live check in `live-checks.md`. No recipe does the export, the shipping or the resend itself, so the tips offer the nearest one (`src/features/automations/tips.ts`); add exact recipes if wanted.
 
 **C. Gamify creation (Duolingo, adapted for site owners)**
 Rules taken from the sources: keep the daily goal small and simple (Duolingo found "one lesson a day" beat XP-based streaks); the first 7 days decide retention; reward real outcomes, not clicks (speed-running easy tasks is the known failure); always give a way out (streak freeze, opt-out); celebrate often but briefly; gamification amplifies a good product but cannot replace it. **Guard rails for every item below: agent-reference section 7.**

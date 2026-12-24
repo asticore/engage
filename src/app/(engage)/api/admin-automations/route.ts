@@ -10,6 +10,7 @@ import { RECIPES } from '@/features/automations/recipes'
 import { markRecipe, recipeAutomation, recipeStates, setShopRecipe } from '@/features/automations/recipeState'
 import { processRuns } from '@/features/automations/runner'
 import * as store from '@/features/automations/store'
+import { dismissTip, nextTip } from '@/features/automations/tips'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { adminRequestRefusal } from '@/features/forms/origin'
 import { award } from '@/features/rewards/award'
@@ -91,6 +92,7 @@ export async function GET(request?: Request): Promise<Response> {
     automations: automations.map((a) => ({ ...a, stats: stats.get(String(a.id)) ?? { lastRun: null, runsThisWeek: 0, failures: 0 } })),
     items,
     recipes: await recipeStates(access.engine, d1, automations),
+    tip: await nextTip(access.engine, d1).catch((): null => null),
     runs: runs.map((r) => ({ id: r.id, automationId: r.automationId, status: r.status, step: r.step, error: r.error, title: r.context.vars.title ?? '', startedAt: r.startedAt, finishedAt: r.finishedAt })),
     people: people.map((p) => ({ id: p.id, name: p.name || p.email })),
     me: access.me,
@@ -190,6 +192,8 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   if (body?.action === 'save') return save(body.automation)
+
+  if (body?.action === 'tip-off') return (await dismissTip(d1, String(body.kind))) ? json({ ok: true }) : json({ error: 'Unknown tip.' }, 400)
 
   if (body?.action === 'recipe') {
     const recipe = RECIPES.find((r) => r.key === body.key)

@@ -324,6 +324,7 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
       </Suspense>
 
       {slots.alert}
+      {slots.tip}
       {slots.recap}
       {slots.goals}
 

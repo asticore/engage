@@ -58,3 +58,11 @@
 
 .au-estimate { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; max-width: 32rem; margin-block-end: 0.5rem; }
 .au-estimate input { width: 6rem; min-height: 24px; }
+
+.au-tip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
