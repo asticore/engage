@@ -840,6 +840,7 @@ const uk: UiDictionary = {
   'home.teamLeave': 'Щоб вийти зі списку, вимкніть бали в розділі «Мої налаштування».',
   'home.recap': 'Минулого тижня',
   'home.recapLine': 'Ви заробили {points} балів. Нові значки: {badges}.',
+  'home.timeSaved': 'Engage заощадив вам {time} цього місяця',
   'chart.trendOrders': 'Замовлення',
   'chart.trendSubmissions': 'Надсилання форм',
   'chart.trendTip': '{day}: {count}',

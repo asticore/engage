@@ -4933,6 +4933,7 @@ export const UI_STRING_SOURCE = {
   'home.teamYou': '{name} (you)',
   'home.teamEmpty': 'Nothing published or improved yet this week.',
   'home.teamLeave': 'To leave the list, switch off points in My preferences.',
+  'home.timeSaved': 'Engage saved you {time} this month',
   'home.recap': 'Last week',
   'home.recapLine': 'You earned {points} points. New badges: {badges}.',
   'auth.test': 'Test',

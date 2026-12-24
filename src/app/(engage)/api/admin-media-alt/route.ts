@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 
 import { AiError } from '@/features/ai/client'
 import { generateAltText } from '@/features/ai/altText'
+import { rawD1 } from '@/features/ecommerce/server/db'
+import { recordSaved } from '@/features/timeSaved/store'
 import { AI_MODELS, AI_PROVIDER_NAMES, AI_PROVIDERS, type AiProvider } from '@/features/ai/models'
 import { aiKeyAvailability, readAiKey, readBuilderSettings } from '@/features/ai/keys'
 import { estimateTokensFromChars, readUsageSummary, recordUsage } from '@/features/ai/builderUsage'
@@ -110,6 +112,7 @@ export async function POST(request: Request): Promise<Response> {
     results.push(...(await Promise.all(ids.slice(i, i + 4).map(describe))))
   }
 
+  await recordSaved(await rawD1(), 'alt_text', results.filter((item) => item.status === 'updated').length)
   const firstUpdated = results.find((item) => item.status === 'updated')
   if (firstUpdated) award(auth.context.user, { action: 'alt.fix', itemId: `media:${firstUpdated.id}` })
   return NextResponse.json({ ok: results.every((item) => item.status !== 'failed'), provider, results })

@@ -690,6 +690,7 @@ const he: UiDictionary = {
   'home.teamLeave': 'כדי לצאת מהרשימה, כבו את הנקודות ב"ההעדפות שלי".',
   'home.recap': 'בשבוע שעבר',
   'home.recapLine': 'צברת {points} נקודות. תגים חדשים: {badges}.',
+  'home.timeSaved': 'Engage חסך לך {time} החודש',
   'chart.trendOrders': 'הזמנות',
   'chart.trendSubmissions': 'הגשות טפסים',
   'chart.trendTip': '{day}: {count}',

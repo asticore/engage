@@ -840,6 +840,7 @@ const th: UiDictionary = {
   'home.teamLeave': 'หากต้องการออกจากรายการ ให้ปิดคะแนนในการตั้งค่าของฉัน',
   'home.recap': 'สัปดาห์ที่แล้ว',
   'home.recapLine': 'คุณได้รับ {points} คะแนน ป้ายรางวัลใหม่: {badges}',
+  'home.timeSaved': 'เดือนนี้ Engage ช่วยคุณประหยัดเวลา {time}',
   'chart.trendOrders': 'คำสั่งซื้อ',
   'chart.trendSubmissions': 'การส่งแบบฟอร์ม',
   'chart.trendTip': '{day}: {count}',

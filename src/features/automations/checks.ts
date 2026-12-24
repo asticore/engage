@@ -1,5 +1,6 @@
 /** The built-in checks behind the report and safety recipes. Each answers with a task to give the owner, or nothing. */
 
+import { recordSaved } from '@/features/timeSaved/store'
 import type { SiteCheck } from './model'
 import type { D1 } from './store'
 
@@ -91,7 +92,10 @@ async function describePictures(engine: unknown, d1: D1): Promise<Finding | null
       const reply = await generateAltText(provider, { data: stored.data, mimeType: doc.mimeType }, apiKey)
       await recordUsage({ userId: null, provider, model: AI_MODELS[provider], mode: 'assistant', inputTokens: estimateTokensFromChars(1500), outputTokens: estimateTokensFromChars(reply.length), ok: true, estimated: true })
       const alt = cleanAltText(reply)
-      if (alt) await update(id, { alt })
+      if (alt) {
+        await update(id, { alt })
+        await recordSaved(d1, 'alt_text')
+      }
     } catch {
       failed += 1
     }

@@ -4352,6 +4352,7 @@ const ja: UiDictionary = {
   'home.teamLeave': 'リストから外れるには、個人設定でポイントをオフにしてください。',
   'home.recap': '先週',
   'home.recapLine': '{points} ポイントを獲得しました。新しいバッジ: {badges}。',
+  'home.timeSaved': '今月、Engageのおかげで{time}節約できました',
   'label.field.metaPixel.enabled': 'Metaにイベントを送信',
   'label.field.metaPixel.consentCategory': '同意カテゴリ',
   'label.field.metaPixel.pixelId': 'Metaピクセル ID',

@@ -4352,6 +4352,7 @@ const ar: UiDictionary = {
   'home.teamLeave': 'لمغادرة القائمة، أوقف تفعيل النقاط في تفضيلاتي.',
   'home.recap': 'الأسبوع الماضي',
   'home.recapLine': 'لقد كسبت {points} من النقاط. شارات جديدة: {badges}.',
+  'home.timeSaved': 'وفّر لك Engage {time} هذا الشهر',
   'label.field.metaPixel.enabled': 'إرسال الأحداث إلى Meta',
   'label.field.metaPixel.consentCategory': 'فئة الموافقة',
   'label.field.metaPixel.pixelId': 'معرّف بكسل Meta',

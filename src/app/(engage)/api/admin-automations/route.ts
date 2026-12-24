@@ -20,6 +20,7 @@ import type { LockUser } from '@/features/roles/locks'
 import { audit, auditContext } from '@/features/security/auditLog'
 import { getSecuritySettings } from '@/features/security/settings'
 import { loadSiteDetails } from '@/features/site/details'
+import { minutesSavedThisMonth, readEstimates, saveEstimates } from '@/features/timeSaved/store'
 import { listPeople } from '@/features/taskboard/store'
 import { webhookStores } from '@/features/webhooks/runtime'
 import { after } from '@/features/webhooks/after'
@@ -93,6 +94,8 @@ export async function GET(request?: Request): Promise<Response> {
     runs: runs.map((r) => ({ id: r.id, automationId: r.automationId, status: r.status, step: r.step, error: r.error, title: r.context.vars.title ?? '', startedAt: r.startedAt, finishedAt: r.finishedAt })),
     people: people.map((p) => ({ id: p.id, name: p.name || p.email })),
     me: access.me,
+    estimates: await readEstimates(d1),
+    savedMinutes: await minutesSavedThisMonth(d1),
     timeZone: details.timezone,
     webhooks: await webhookStores().store.list().then((list) => list.map((w) => ({ id: w.id, name: w.name }))).catch((): [] => []),
     approval: { enabled: approval.enabled, collections: flows.docs.map((f) => String(f.collection)) },
@@ -177,6 +180,12 @@ export async function POST(request: Request): Promise<Response> {
     const deps = { d1, engine, user: ctx.user, now } as unknown as ListDeps
     if (!(await setItemEnabled(deps, key, enabled))) return json({ error: 'That cannot be switched here.' }, 400)
     await log('update', `${key} switched ${enabled ? 'on' : 'off'}`)
+    return json({ ok: true })
+  }
+
+  if (body?.action === 'estimates') {
+    await saveEstimates(d1, body.estimates)
+    await log('update', 'Time saved estimates changed')
     return json({ ok: true })
   }
 

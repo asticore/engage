@@ -18,6 +18,8 @@ import { ensureNoteAutomation } from '@/features/rewards/noteAutomation'
 import { loadStreak } from '@/features/rewards/streakStore'
 import { BadgeSection } from '@/features/rewards/ui/BadgeSection'
 import type { LockUser } from '@/features/roles/locks'
+import { formatMinutes } from '@/features/timeSaved/model'
+import { minutesSavedThisMonth } from '@/features/timeSaved/store'
 import { canSeeScore } from '@/features/siteScore/model'
 import { loadSiteScore } from '@/features/siteScore/store'
 
@@ -46,7 +48,7 @@ export type HomeSlotArgs = { engine: Engine; user: TypedUser | null; flags: Part
 export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<HomeSlots> {
   // The gate is asked inside, and the read is shared with the sidebar's chip. A failure must not take Home down.
   const person = user as unknown as LockUser
-  const [streak, goals, board, badges, ui, score, recap, failing] = await Promise.all([
+  const [streak, goals, board, badges, ui, score, recap, failing, savedMinutes] = await Promise.all([
     loadStreak(person).catch((): null => null),
     loadGoalsSlot(person, flags).catch((): null => null),
     user ? loadTeamBoard(person) : null,
@@ -55,6 +57,7 @@ export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<H
     loadHomeScore().catch((): null => null),
     loadMondayRecap(person).catch((): null => null),
     loadFailing(),
+    resolveD1Binding().then((d1) => minutesSavedThisMonth(d1)).catch((): number => 0),
   ])
   const trophies = badges ? await loadTrophyStats(person) : null
   return {
@@ -62,6 +65,7 @@ export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<H
     ...(goals ? { goals } : {}),
     ...(score ? { score: <SiteScoreChip score={score.score} /> } : {}),
     ...(failing ? { alert: <AutomationAlert failing={failing} /> } : {}),
+    ...(savedMinutes > 0 ? { timeSaved: <p className="eg-home__saved">{t('home.timeSaved', { time: formatMinutes(savedMinutes) })}</p> } : {}),
     ...(recap ? { recap: <RecapCard recap={recap} t={t} /> } : {}),
     ...(board ? { team: <TeamBoard rows={board} me={Number((user as { id?: unknown } | null)?.id)} t={t} /> } : {}),
     ...(badges ? { badges: <BadgeSection badges={badges} stats={trophies} ui={ui} /> } : {}),

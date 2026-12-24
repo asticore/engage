@@ -840,6 +840,7 @@ const el: UiDictionary = {
   'home.teamLeave': 'Για να φύγετε από τη λίστα, απενεργοποιήστε τους πόντους στο «Οι προτιμήσεις μου».',
   'home.recap': 'Την περασμένη εβδομάδα',
   'home.recapLine': 'Κερδίσατε {points} πόντους. Νέα εμβλήματα: {badges}.',
+  'home.timeSaved': 'Το Engage σάς γλίτωσε {time} αυτόν τον μήνα',
   'chart.trendOrders': 'Παραγγελίες',
   'chart.trendSubmissions': 'Υποβολές φορμών',
   'chart.trendTip': '{day}: {count}',

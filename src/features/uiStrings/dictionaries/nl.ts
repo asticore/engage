@@ -4352,6 +4352,7 @@ const nl: UiDictionary = {
   'home.teamLeave': 'Om de lijst te verlaten, schakel je punten uit bij Mijn voorkeuren.',
   'home.recap': 'Vorige week',
   'home.recapLine': 'Je hebt {points} punten verdiend. Nieuwe badges: {badges}.',
+  'home.timeSaved': 'Engage heeft je deze maand {time} bespaard',
   'label.field.metaPixel.enabled': 'Gebeurtenissen naar Meta sturen',
   'label.field.metaPixel.consentCategory': 'Toestemmingscategorie',
   'label.field.metaPixel.pixelId': 'Meta-pixel-ID',

@@ -840,6 +840,7 @@ const pl: UiDictionary = {
   'home.teamLeave': 'Aby opuścić listę, wyłącz punkty w sekcji Moje preferencje.',
   'home.recap': 'W zeszłym tygodniu',
   'home.recapLine': 'Zdobyłeś {points} punktów. Nowe odznaki: {badges}.',
+  'home.timeSaved': 'Engage oszczędził Ci w tym miesiącu {time}',
   'chart.trendOrders': 'Zamówienia',
   'chart.trendSubmissions': 'Wysłane formularze',
   'chart.trendTip': '{day}: {count}',

@@ -4926,12 +4926,26 @@ _Date: 24 Dec 2026 · Original group: Task 63q_
 
 Empty summary, short product description, search title and description, and automation email subject and message fields have a Draft with AI button. It uses the shared writing rules, AI key and monthly cap, and saves nothing by itself. Home has "Make a whole section" for admins. New recipe "Draft missing descriptions" (off until switched on). No new tables or packages. Security: signed-in editors only, origin check, shared hourly limit, capped input. PageSpeed skipped: admin only.
 
+<a id="adm-094"></a>
+## ADM-094 · Time saved counter (24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63n_
+
+- Automation steps, alt texts written and items created in bulk are counted per month in `eg_engage_meta` (`time_saved:<YYYY-MM>:<kind>`, UTC month). No table or migration.
+- Home and the weekly note show "Engage saved you 6 h 40 min this month" once there is something to show.
+- Settings > Automations shows the total and lets an admin change the minutes per kind. Counts are stored, so a change re-works the total.
+- Counting starts with this release; earlier runs are not counted.
+- Security: same admin-only route with the origin guard, bound SQL only, no new packages. PageSpeed skipped (admin only).
+
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
 - [ADM-093](#adm-093) Draft with AI (63p)
 - [ADM-092](#adm-092) Automation health (63q)
+- [ADM-094](#adm-094) Time saved counter (63n)
+
 - [ADM-091](#adm-091) Automation recipe gallery (63m)
 - [ADM-078](#adm-078) Trophy room (63av)
 - [ADM-079](#adm-079) Automations conditions and new steps (63l)

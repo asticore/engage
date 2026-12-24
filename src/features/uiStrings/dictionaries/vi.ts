@@ -840,6 +840,7 @@ const vi: UiDictionary = {
   'home.teamLeave': 'Để rời khỏi danh sách, hãy tắt điểm trong Tùy chọn của tôi.',
   'home.recap': 'Tuần trước',
   'home.recapLine': 'Bạn đã kiếm được {points} điểm. Huy hiệu mới: {badges}.',
+  'home.timeSaved': 'Engage đã giúp bạn tiết kiệm {time} trong tháng này',
   'chart.trendOrders': 'Đơn hàng',
   'chart.trendSubmissions': 'Biểu mẫu đã gửi',
   'chart.trendTip': '{day}: {count}',
