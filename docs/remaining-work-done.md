@@ -4668,22 +4668,6 @@ Storage for points and streaks. Nothing writes to it yet; the points (63ap) and 
 
 **Where to find it:** Settings > System > Rewards
 
-<a id="adm-064"></a>
-#### ADM-064 · 63ar Celebration cards with Kira the husky (built 24 Dec 2026)
-
-_Date: 24 Dec 2026 · Original group: Task 63_
-
-Matt chose his husky character as the mascot and the name Kira: an energetic, curious, very friendly puppy.
-- Kira is Matt's own picture, cut out and split into layers (`public/mascot/`, about 120 KB, fetched only when a card shows), so she blinks, looks around, pants, tilts her head and twitches her ears. Matt turned down a first version redrawn as a flat cartoon. `MascotArt.tsx` holds nine looks (sunglasses, chef hat, party hat, headband, fire helmet, space helmet, happy tears, mind-blown, dancing). The name lives only in `poses.ts`.
-- Every card hangs a gold medal around her neck with an icon for what was finished (page, product, automation, score, reply, campaign, sale, level). Milestones also get a gold edge.
-- Captions per kind of action in `captions.ts`, English only. A new action name falls back to general captions.
-- Duolingo style: she jumps up from behind the card with her ears over the edge. The card sits at the bottom corner, stays 4 seconds (longer while the pointer or focus is on it), never takes focus and is never a dialog. Still picture under `prefers-reduced-motion`.
-- Milestones always show; small actions about 1 time in 3 and never over another card.
-- To fire one: `celebrate({ action, milestone, count })` from `celebrate.ts`, only after the server confirms the award and the shared rewards gate is on. The drawings, captions and styles load only when a card shows.
-- Security: no endpoint, no stored data, no new package. PageSpeed skipped: admin only.
-
-**Where to find it:** any admin page, bottom corner, once an action earns points (63ap); live check in `live-checks.md`
-
 <a id="adm-063"></a>
 #### ADM-063 · Weekly creation streak (built 24 Dec 2026)
 
@@ -4704,7 +4688,6 @@ Counts the weeks (Monday to Sunday, site time zone) in which a person did at lea
 
 ### 24 Dec 2026
 
-- [ADM-064](#adm-064) 63ar Celebration cards with Kira the husky
 - [ADM-063](#adm-063) Weekly creation streak (63s)
 - [ADM-061](#adm-061) Admin colour roles (63ad)
 - [ADM-060](#adm-060) Rewards event table
