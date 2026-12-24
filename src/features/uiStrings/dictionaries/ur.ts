@@ -840,6 +840,7 @@ const ur: UiDictionary = {
   'home.teamLeave': 'فہرست سے نکلنے کے لیے، میری ترجیحات میں پوائنٹس بند کریں۔',
   'home.recap': 'پچھلا ہفتہ',
   'home.recapLine': 'آپ نے {points} پوائنٹس کمائے۔ نئے بیجز: {badges}۔',
+  'home.timeSaved': 'Engage نے اس مہینے آپ کے {time} بچائے',
   'chart.trendOrders': 'آرڈرز',
   'chart.trendSubmissions': 'فارم جمع کرانے',
   'chart.trendTip': '{day}: {count}',

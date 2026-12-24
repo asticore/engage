@@ -11,6 +11,7 @@
 .eg-home__greeting h1 { margin: 0; font-size: calc(var(--base) * 1.7); font-weight: 700; line-height: 1.2; color: inherit; }
 .eg-home__greeting p { margin: calc(var(--base) * 0.3) 0 0; color: inherit; }
 .eg-home__band-slots { display: flex; flex-wrap: wrap; align-items: center; gap: var(--base); }
+.eg-home__saved { margin: 0; font-weight: 600; }
 /* The chip keeps its own theme colours, so it sits on a themed pill instead of the band. */
 .eg-home__band .streak-chip { min-height: 40px; padding-inline: 12px 14px; background: var(--ac-surface); font-size: var(--base); }
 .eg-home__band .streak-chip:focus-visible { outline-color: #fff; }

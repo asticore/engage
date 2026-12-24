@@ -10,12 +10,14 @@ import type { ListItem, RunStats } from '../list'
 import { automationSentence, blankStep, STEP_LABELS, type AutomationInput, type Person } from '../model'
 import { RECIPE_GROUPS, RECIPES } from '../recipes'
 import { isFailing, PAUSE_AFTER } from '../health'
+import type { Estimates } from '@/features/timeSaved/model'
+import { TimeSavedEstimates } from './TimeSavedEstimates'
 import { FlowBuilder } from './FlowBuilder'
 import './automations.css'
 
 type RunRow = { id: number; automationId: number; status: 'queued' | 'running' | 'waiting' | 'done' | 'failed' | 'stopped'; step: number; error: string; title: string; startedAt: string; finishedAt: string | null }
 type Saved = AutomationInput & { id: number; nextRunAt: string | null; failures: number; stats: RunStats }
-type Data = { items: ListItem[]; automations: Saved[]; recipes: Record<string, boolean>; runs: RunRow[]; people: Person[]; webhooks: Person[]; me: number; timeZone: string }
+type Data = { items: ListItem[]; automations: Saved[]; recipes: Record<string, boolean>; runs: RunRow[]; people: Person[]; webhooks: Person[]; me: number; timeZone: string; estimates: Estimates; savedMinutes: number }
 
 const STATUS: Record<RunRow['status'], string> = { queued: 'Starting', running: 'Working', waiting: 'Waiting for approval', done: 'Done', failed: 'Failed', stopped: 'Stopped' }
 const ACTIVE: RunRow['status'][] = ['queued', 'running']
@@ -160,6 +162,8 @@ export function AutomationsPanel() {
           </div>
         </section>
       ))}
+
+      <TimeSavedEstimates estimates={data.estimates} savedMinutes={data.savedMinutes} busy={busy} onSave={(estimates) => post({ action: 'estimates', estimates }, 'Saved.')} />
 
       {data.runs.length > 0 && (
         <section>

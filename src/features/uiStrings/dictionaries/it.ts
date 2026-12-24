@@ -4352,6 +4352,7 @@ const it: UiDictionary = {
   'home.teamLeave': 'Per uscire dalla lista, disattiva i punti in Le mie preferenze.',
   'home.recap': 'La settimana scorsa',
   'home.recapLine': 'Hai guadagnato {points} punti. Nuovi badge: {badges}.',
+  'home.timeSaved': 'Engage ti ha fatto risparmiare {time} questo mese',
   'label.field.metaPixel.enabled': 'Invia eventi a Meta',
   'label.field.metaPixel.consentCategory': 'Categoria di consenso',
   'label.field.metaPixel.pixelId': 'ID pixel Meta',

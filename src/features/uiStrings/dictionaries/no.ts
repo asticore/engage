@@ -840,6 +840,7 @@ const no: UiDictionary = {
   'home.teamLeave': 'For å forlate listen, slå av poeng under Mine innstillinger.',
   'home.recap': 'Forrige uke',
   'home.recapLine': 'Du tjente {points} poeng. Nye merker: {badges}.',
+  'home.timeSaved': 'Engage har spart deg {time} denne måneden',
   'chart.trendOrders': 'Bestillinger',
   'chart.trendSubmissions': 'Skjemainnsendinger',
   'chart.trendTip': '{day}: {count}',

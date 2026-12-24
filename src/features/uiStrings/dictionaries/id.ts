@@ -840,6 +840,7 @@ const id: UiDictionary = {
   'home.teamLeave': 'Untuk keluar dari daftar, nonaktifkan poin di Preferensi saya.',
   'home.recap': 'Minggu lalu',
   'home.recapLine': 'Anda mendapatkan {points} poin. Lencana baru: {badges}.',
+  'home.timeSaved': 'Engage menghemat {time} waktu Anda bulan ini',
   'chart.trendOrders': 'Pesanan',
   'chart.trendSubmissions': 'Pengiriman formulir',
   'chart.trendTip': '{day}: {count}',

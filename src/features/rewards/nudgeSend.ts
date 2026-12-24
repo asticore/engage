@@ -21,6 +21,7 @@ import { loadSiteDetails } from '@/features/site/details'
 import { isStaging } from '@/features/site/staging'
 import { canFixPart, scoreDaysAgo, type SiteScore } from '@/features/siteScore/model'
 import { loadSiteScore } from '@/features/siteScore/store'
+import { minutesSavedThisMonth } from '@/features/timeSaved/store'
 import { readHomeCards, type HomeTask } from '@/features/taskboard/homeTasks'
 import { loadStrings, translateWith, type UiStringKey, type UiStringVars } from '@/features/uiStrings'
 import { getFeatureFlags } from '@/utilities/features'
@@ -80,6 +81,7 @@ export async function sendSiteNudges(engine: Engine, d1: D1Database, now: Date):
     getAdminRoot(),
     pushDevices(d1),
   ])
+  const savedMinutes = await minutesSavedThisMonth(d1, now).catch((): number => 0)
   const scoreFacts = score ? { now: score.score, before: scoreDaysAgo(score.history, 7, today) } : null
   const loadBrand = once(async () => brandFromStored(await engine.findGlobal({ slug: 'email-brand', depth: 1, overrideAccess: true } as never), await loadEmailColours()))
 
@@ -99,7 +101,7 @@ export async function sendSiteNudges(engine: Engine, d1: D1Database, now: Date):
       const t: Translate = (key, vars) => translateWith(dict, key, vars)
       const step = nextStepFor(visibleHomeTasks(cards ?? [], me, flags), score, me, today, t)
       const recap = await loadRecap(user).catch((): null => null)
-      const nudge = buildNudge({ streak: await loadStreak(user), score: scoreFacts, step, recap }, t)
+      const nudge = buildNudge({ streak: await loadStreak(user), score: scoreFacts, step, recap, savedMinutes }, t)
       if (!nudge) continue
 
       // The chosen phone or computer, else email: never both.

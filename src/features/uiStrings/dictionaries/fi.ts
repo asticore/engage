@@ -840,6 +840,7 @@ const fi: UiDictionary = {
   'home.teamLeave': 'Poistuaksesi listalta, poista pisteet käytöstä kohdassa Omat asetukseni.',
   'home.recap': 'Viime viikko',
   'home.recapLine': 'Ansaitsit {points} pistettä. Uudet merkit: {badges}.',
+  'home.timeSaved': 'Engage säästi sinulta {time} tässä kuussa',
   'chart.trendOrders': 'Tilaukset',
   'chart.trendSubmissions': 'Lomakelähetykset',
   'chart.trendTip': '{day}: {count}',

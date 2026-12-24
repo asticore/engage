@@ -840,6 +840,7 @@ const ca: UiDictionary = {
   'home.teamLeave': 'Per sortir de la llista, desactiva els punts a Les meves preferències.',
   'home.recap': 'Setmana passada',
   'home.recapLine': 'Has guanyat {points} punts. Insígnies noves: {badges}.',
+  'home.timeSaved': 'Engage t’ha estalviat {time} aquest mes',
   'chart.trendOrders': 'Comandes',
   'chart.trendSubmissions': 'Formularis enviats',
   'chart.trendTip': '{day}: {count}',

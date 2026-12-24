@@ -4,6 +4,8 @@ import { isApprovalCollection } from '@/features/approval/settings'
 import { userLabel } from '@/features/approval/userLabel'
 import { fillTemplate } from '@/features/email/renderTemplate'
 
+import { recordSaved } from '@/features/timeSaved/store'
+import type { SavedKind } from '@/features/timeSaved/model'
 import { isBuiltInStep, nextRunAt, TAGGABLE, type AutomationStep, type SiteCheck } from './model'
 import type { Finding } from './checks'
 import { claimRun, claimSchedule, dueAutomations, getAutomation, PAUSE_AFTER, pruneRuns, readyRuns, recordResult, saveRun, setEnabled, startRun, waitingRuns, type Automation, type D1, type Run } from './store'
@@ -116,6 +118,22 @@ export async function processRuns(engine: Engine, d1: D1, now: Date, options: Op
   return moved
 }
 
+/** What a finished step counts as for "time saved". Alt text is counted per picture inside its check, approvals save no time. */
+function savedKind(step: AutomationStep): SavedKind | null {
+  switch (step.type) {
+    case 'send_email': return 'email'
+    case 'create_task': return 'task'
+    case 'write_post': return 'article'
+    case 'send_push': return 'push'
+    case 'publish':
+    case 'unpublish':
+    case 'add_tag': return 'change'
+    case 'call_webhook': return 'webhook'
+    case 'site_check': return step.check === 'alt_text' ? null : 'check'
+    default: return null
+  }
+}
+
 type Work = { engine: Engine; d1: D1; run: Run; automation: Automation | null; deps: RunnerDeps; clock: () => number; stopAt: number; writing: boolean }
 
 async function advance(work: Work): Promise<void> {
@@ -144,6 +162,8 @@ async function advance(work: Work): Promise<void> {
         await saveRun(d1, { ...run, status: 'running' }, stamp(), { lockedUntil: new Date(clock() + LEASE_MS).toISOString() })
         continue
       }
+      const saved = savedKind(step)
+      if (saved) await recordSaved(d1, saved, 1, new Date(clock()))
       run.step += 1
       run.attempts = 0
       if (result === 'wait') return

@@ -180,17 +180,15 @@ Full review of the admin portal outside the visual builder (Task 62, done, cover
 
 **B. Make automation the reason to switch**
 - [ ] 63m leftovers (Medium; the gallery of 20 recipes with on/off switches is built): review request 7 days after delivery (needs a delayed trigger), a welcome series of several emails (needs delays), posting straight to social networks (today it is a task), and writing SEO titles with AI (today it is a report).
-- [ ] 63n (Medium) Time saved counter: every automation run adds an estimate (an email sent by a rule = 2 minutes, an alt text = 1 minute, a bulk-created page = 10 minutes). Show "Engage saved you 6 h 40 min this month" on Home and in the weekly email. Make the estimates visible and editable so the number is honest.
+- [ ] 63n leftovers (Low): time saved counter is built (ADM-094), live check in Task 2. Emails sent by the shop recipes (abandoned cart, back in stock) and by Email automations are not counted yet.
 - [ ] 63o (Medium) Suggest automations from behaviour: after the third manual export, the third manual "mark as shipped", or the third repeat email, show a one-line tip "Do this automatically?" with the matching recipe. One tip at a time, dismissible forever.
 - [ ] 63p leftovers (Low): "Draft with AI" on the product description and other rich text fields (today: short description, summaries, search fields and email subject and message).
 
 **C. Gamify creation (Duolingo, adapted for site owners)**
 Rules taken from the sources: keep the daily goal small and simple (Duolingo found "one lesson a day" beat XP-based streaks); the first 7 days decide retention; reward real outcomes, not clicks (speed-running easy tasks is the known failure); always give a way out (streak freeze, opt-out); celebrate often but briefly; gamification amplifies a good product but cannot replace it. **Guard rails for every item below: agent-reference section 7.**
 - [ ] 63w leftovers (Low): built (ADM-069), live check in Task 2. The site path (63t) still has to call `award(user, { action: 'stage.finish', itemId: 'stage:<n>' })` when a stage finishes, and the site score (63u) `award(user, ...scoreAwards(score))` when a score is worked out.
-- [ ] 63z leftovers (Low): built (ADM-090), live check in Task 2. Left: show time saved in the note once 63n is built.
 
 **D. Colours and visual design** (Matt, 21 Dec 2026: today's colours are plain and boring; go bold and playful, Duolingo-level colour, not grey boxes with one accent)
-- [ ] 63ae leftovers (High; Home itself is built, ADM-065): fill the empty places in `src/views/dashboard/homeSlots.tsx` when their items land: time saved (63n).
 
 **E. Platform hygiene found along the way (Modern Web Guidance)**
 
@@ -200,7 +198,7 @@ Pattern sources: Asana's celebration creatures (a unicorn, narwhal, yeti, phoeni
 - [ ] 63as leftovers (Low, optional, only if Matt asks): a GIF picker (GIPHY or Tenor) for the team board (ADM-068) only. It needs an API key and their terms, so it goes behind a setting and into Task 2c live checks. The rule and its test are built (ADM-067).
 - [ ] 63at leftovers (Medium): the chest is built (see done file) and opens on a finished site-path stage or a week with all goals finished. Left: live check in Task 2. Stickers, library layouts and mascot outfits are not in the chest: there is no art or lock for them yet.
 - [ ] 63au (Low) Rewards shop leftover: mascot outfits shown in celebrations, parked with 63ar. Add them to `src/features/rewards/catalogue.ts`.
-- [ ] 63aw leftovers (Low; Monday's Home card and the weekly note line built): add time saved (63n) and the week's meme card (63ar) when those are built.
+- [ ] 63aw leftovers (Low; Monday's Home card and the weekly note line built): add the week's meme card (63ar) when it is built.
 
 **Order suggested:** 63ar (mascot memes) first, since every later item lands on them; then 63k and 63m (Automate area and recipes, the switching reason); then 63t and 63u (site path and score); then 63a to 63f (consolidation, after Matt agrees the sidebar behaviour in 44c); then the rest.
 - [ ] Matt: mark each item Go, Change or Skip. Nothing is built until he does.
