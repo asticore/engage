@@ -3,6 +3,7 @@
 import type { UiStringKey } from '@/features/uiStrings/keys'
 
 import type { Award } from './award'
+import { levelOf } from './levels'
 import type { RewardAction } from './rewardActions'
 import type { Streak } from './streak'
 
@@ -21,10 +22,11 @@ const CHEERS: Partial<Record<RewardAction, UiStringKey>> = {
   'streak.reach': 'rewards.cheer.streak',
   'stage.finish': 'rewards.cheer.stage',
   'score.reach': 'rewards.cheer.score',
+  'level.reach': 'rewards.level.reached',
 }
 
 /** Celebrated on the next visit when the person was not there to see them. "Your page is live" is only news right away. */
-export const LATE_CHEERS: readonly RewardAction[] = ['sale.first', 'streak.reach', 'stage.finish', 'score.reach']
+export const LATE_CHEERS: readonly RewardAction[] = ['sale.first', 'streak.reach', 'stage.finish', 'score.reach', 'level.reach']
 
 /** The UI string for a milestone, or undefined when the award is not one. */
 export const cheerKey = (action: string): UiStringKey | undefined => (Object.hasOwn(CHEERS, action) ? CHEERS[action as RewardAction] : undefined)
@@ -41,6 +43,12 @@ export const streakAwards = (streak: Streak, week: string): Award[] =>
 
 /** The awards for a site score of 0 to 100. Each mark is celebrated once ever, so a score that goes up and down stays quiet. */
 export const scoreAwards = (score: number): Award[] => SCORE_MARKS.filter((mark) => score >= mark).map((mark) => ({ action: 'score.reach', itemId: `score:${mark}` }))
+
+/** The award for the level these points stand for. Level 1 is where everyone starts, so it is not celebrated. */
+export const levelAwards = (points: number): Award[] => {
+  const { level } = levelOf(points)
+  return level > 1 ? [{ action: 'level.reach', itemId: `level:${level}` }] : []
+}
 
 /** One celebration per kind, the newest, in the order they happened. */
 export const newestPerAction = (cheers: Cheer[]): Cheer[] => [...new Map(cheers.map((cheer) => [cheer.action, cheer])).values()].sort((a, b) => a.id - b.id)

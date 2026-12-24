@@ -2,6 +2,8 @@
 
 import { useAdminT, useAdminUi } from '@/admin/i18n/AdminUiProvider'
 import { REWARD_ACTIONS, type RewardRule } from '@/features/rewards/rewardActions'
+import { levelOf } from '@/features/rewards/levels'
+import { downloadLevelCard } from './levelCard'
 import { usePointsState } from './pointsStore'
 import './points.css'
 
@@ -18,6 +20,7 @@ export function PointsCounter({ id, total }: { id: string; total: number }) {
   const live = usePointsState()
   const shown = live.total ?? total
   const panelId = `points-how-${id}`
+  const { level, name, next } = levelOf(shown)
 
   return (
     <>
@@ -36,6 +39,13 @@ export function PointsCounter({ id, total }: { id: string; total: number }) {
         </span>
       </button>
       <div className="points-how" id={panelId} popover="auto">
+        <p className="points-how__level">{t('rewards.level.current', { count: level, name: t(name) })}</p>
+        {next ? <p className="points-how__next">{t('rewards.level.next', { count: next.at - shown, name: t(next.name) })}</p> : null}
+        {level > 1 ? (
+          <button className="points-how__card" onClick={() => downloadLevelCard(level, t('rewards.level.share', { name: t(name) }), t(name))} type="button">
+            {t('rewards.level.download')}
+          </button>
+        ) : null}
         <h2 className="points-how__title">{t('rewards.howTitle')}</h2>
         <table className="points-how__table">
           <tbody>

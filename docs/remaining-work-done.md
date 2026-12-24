@@ -4850,6 +4850,7 @@ Points buy admin palettes (Sunset, Ocean, Neon, Forest; each passes the admin ac
 
 **Where to find it:** My preferences > Rewards shop
 
+<a id="adm-075"></a>
 #### ADM-075 · Weekly goals (built 24 Dec 2026)
 
 _Date: 24 Dec 2026 · Original group: Task 63 (63v)_
@@ -4863,6 +4864,19 @@ Three small goals each Monday (site time zone), picked from the largest gaps in 
 - Security: no new endpoint or dependency; every value is a bound parameter; the game layer gate is asked before anything is read or written. PageSpeed skipped: admin only.
 
 **Where to find it:** Home, "This week's goals"; Settings > Automations; the homepage task list
+
+<a id="adm-077"></a>
+#### ADM-077 · Site-owner levels (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63aq)_
+
+Points add up to seven levels: Spark (0), Builder (100), Maker (300), Launcher (600), Grower (1,000), Automator (1,750), Legend (3,000).
+- The level is worked out from the points total, so there is no new table or column. Code: `src/features/rewards/levels.ts` (`levelOf`).
+- A level-up writes one 0 point `level.reach` reward event and shows the biggest milestone card, with "Download card" (a picture drawn in the browser, `ui/levelCard.ts`).
+- The points popover shows the level, the points to the next one and the same download.
+- Security: no new request or input; the server decides the level. PageSpeed skipped: admin only.
+
+**Where to find it:** the points number in the admin sidebar; the card at the moment of a level-up
 
 ## Part 2: Log by date
 
@@ -4880,6 +4894,7 @@ Three small goals each Monday (site time zone), picked from the largest gaps in 
 - [ADM-071](#adm-071) Badges and milestones (63x)
 - [ADM-074](#adm-074) Site health score (63u)
 - [ADM-066](#adm-066) Points for real actions (63ap)
+- [ADM-077](#adm-077) Site-owner levels (63aq)
 - [ADM-068](#adm-068) Rounder, warmer admin cards (63ag)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)
 - [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)
