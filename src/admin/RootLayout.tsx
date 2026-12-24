@@ -24,6 +24,7 @@
  * genuinely needs no chrome.
  */
 
+import { WritingChecker } from '@/features/writing/WritingChecker'
 import type { ReactNode } from 'react'
 import { AdminNav } from '@/components/admin/nav/AdminNav'
 import { DocumentEventsProvider, NavProvider, ThemeProvider } from '@/admin/context'
@@ -91,6 +92,7 @@ export async function RootLayout({ children }: { children: ReactNode; config?: u
                 // the vendor package's own CSS-grid rules. See AdminShell.tsx.
                 <>
                   <SessionWatch />
+                  <WritingChecker />
                   {/* The person's own palette from the rewards shop. Outranks the owner's accent. */}
                   {rewards?.theme ? <style dangerouslySetInnerHTML={{ __html: rewardThemeCss(rewards.theme) }} /> : null}
                   <AdminProgressBar />
