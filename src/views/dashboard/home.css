@@ -79,3 +79,13 @@
 
 @media (pointer: coarse) { .eg-home__view-site, .eg-home__create { min-height: 44px; } }
 @media (forced-colors: active) { .eg-home__band, .eg-home__status { border: 1px solid; } .eg-home__spark { color: CanvasText; } }
+.eg-home__score { display: inline-flex; align-items: center; gap: 0.5em; min-height: 40px; padding: 0 14px; border-radius: 12px; background: var(--ac-surface); color: var(--theme-elevation-900); text-decoration: none; }
+.eg-home__score strong { font-size: calc(var(--base) * 1.4); font-variant-numeric: tabular-nums; }
+.eg-home__score:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (pointer: coarse) { .eg-home__score { min-height: 44px; } }
+
+/* Charts sit below the fold: the browser skips their layout and paint until they are near. */
+.eg-home__deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}

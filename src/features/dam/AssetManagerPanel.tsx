@@ -9,6 +9,7 @@ import type { MetaField } from './metaFields'
 import type { Quota } from './quota'
 import type { Rendition } from './renditions'
 import type { Collection, Settings, StorageTotals } from './store'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type Overview = {
   settings: Settings
@@ -93,7 +94,7 @@ export function AssetManagerPanel() {
       <p className="text-muted">An expired, embargoed, not yet started or archived file is hidden from the media picker and flagged on its own page.</p>
 
       <h2>Collections</h2>
-      {data.collections.length === 0 ? <p className="text-muted">No collections yet. Add files to one from the Media page: select files, pick a collection, Add to collection.</p> : (
+      {data.collections.length === 0 ? <EmptyState art="create" title="No collections yet." hint="Add files to one from the Media page: select files, pick a collection, Add to collection." /> : (
         <ul className="stack" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
           {data.collections.map((c) => (
             <li key={c.id} className="cluster">

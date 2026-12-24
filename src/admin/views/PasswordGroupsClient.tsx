@@ -1,6 +1,8 @@
 'use client'
 
 import { appConfirm } from '@/admin/components/AppDialog'
+import { EmptyState } from '@/admin/ui/EmptyState'
+import { toast } from '@/admin/ui/toast'
 import React, { useCallback, useEffect, useState } from 'react'
 
 import './password-groups.css'
@@ -24,7 +26,6 @@ const dateOnly = (iso: string | null): string => (iso ? iso.slice(0, 10) : 'neve
 export const PasswordGroupsClient: React.FC = () => {
   const [data, setData] = useState<Payload | null>(null)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
@@ -50,17 +51,15 @@ export const PasswordGroupsClient: React.FC = () => {
 
   const call = async (init: RequestInit, url = '/api/admin-password-groups', ok: string): Promise<boolean> => {
     setBusy(true)
-    setError('')
-    setNotice('')
     try {
       const res = await fetch(url, init)
       const body = (await res.json().catch(() => ({}))) as { error?: string }
       if (!res.ok) throw new Error(body.error || 'Something went wrong')
-      setNotice(ok)
+      toast({ text: ok })
       await load()
       return true
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong')
+      toast({ text: e instanceof Error ? e.message : 'Something went wrong', error: true })
       return false
     } finally {
       setBusy(false)
@@ -137,11 +136,6 @@ export const PasswordGroupsClient: React.FC = () => {
           {error}
         </div>
       )}
-      {notice && (
-        <div className="pwg__ok" role="status">
-          {notice}
-        </div>
-      )}
 
       {isAdmin && data?.enabled && (
         <form className="pwg__form" onSubmit={create}>
@@ -170,7 +164,7 @@ export const PasswordGroupsClient: React.FC = () => {
         </form>
       )}
 
-      {data && data.groups.length === 0 && <p className="pwg__empty">No password groups yet.</p>}
+      {data && data.groups.length === 0 && <EmptyState art="system" title="No password groups yet." />}
       <ul className="pwg__list">
         {data?.groups.map((g) => (
           <li className="pwg__card" key={g.id}>

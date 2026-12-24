@@ -18,6 +18,7 @@ import { ColorField, NumberField } from '../email-designer/fieldControls'
 import { createBlock } from '../email-designer/designerModel'
 import { emptyHistory, recordEdit, redo, undo, type History } from '../email-designer/designerHistory'
 import { MailChrome } from './MailChrome'
+import { toast } from '@/admin/ui/toast'
 import '../email-designer.css'
 import '../email-automations.css'
 import '../email-builder.css'
@@ -93,7 +94,6 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
   const [savedName, setSavedName] = useState(item.name)
   const [pasted, setPasted] = useState('')
   const [busy, setBusy] = useState(false)
-  const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
   const drag = useRef<Drag>(null)
   const lastField = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
   const event = eventByKey(item.event)
@@ -102,7 +102,6 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
   const edit = (next: AutoBlock[]) => {
     setHistory((h) => recordEdit(h, blocks, Date.now()))
     setBlocks(next)
-    setNotice(null)
   }
   const step = (dir: 'undo' | 'redo') => {
     const r = (dir === 'undo' ? undo : redo)(history, blocks)
@@ -119,12 +118,12 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
     if (!d) return
     if (d.kind === 'new') {
       const next = insertBlock(blocks, where, index, d.make())
-      if (next === blocks) return setNotice({ tone: 'error', text: 'Blocks can only be nested three levels deep.' })
+      if (next === blocks) return toast({ text: 'Blocks can only be nested three levels deep.', error: true })
       edit(next)
       setSelected(pathIn(where, Math.min(index, listAt(blocks, where).length)))
     } else {
       const next = moveBlock(blocks, d.path, where, index)
-      if (next === blocks) return setNotice({ tone: 'error', text: 'A block cannot go inside itself, or past three levels deep.' })
+      if (next === blocks) return toast({ text: 'A block cannot go inside itself, or past three levels deep.', error: true })
       edit(next)
       setSelected(null)
     }
@@ -201,7 +200,7 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
 
   const insertTag = (tag: string) => {
     const el = lastField.current
-    if (!el || !document.body.contains(el)) return setNotice({ tone: 'error', text: 'Click into a text box first, then pick a tag.' })
+    if (!el || !document.body.contains(el)) return toast({ text: 'Click into a text box first, then pick a tag.', error: true })
     const start = el.selectionStart ?? el.value.length
     el.focus()
     el.setRangeText(`{{${tag}}}`, start, el.selectionEnd ?? start, 'end')
@@ -214,33 +213,33 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
     const copy = JSON.parse(JSON.stringify(ex.blocks)) as AutoBlock[]
     const next = how === 'replace' ? copy : [...blocks, ...copy]
     const checked = validateAutoBlocks(next)
-    if (checked.ok === false) return setNotice({ tone: 'error', text: checked.error })
+    if (checked.ok === false) return toast({ text: checked.error, error: true })
     edit(checked.blocks)
     setSelected(null)
-    setNotice({ tone: 'ok', text: how === 'replace' ? `Started from "${ex.name}". Undo brings your design back.` : `"${ex.name}" added at the end.` })
+    toast({ text: how === 'replace' ? `Started from "${ex.name}". Undo brings your design back.` : `"${ex.name}" added at the end.` })
   }
 
   const insertPart = (part: EmailPart) => {
     const at = selected ? selected[0]! + 1 : blocks.length
     const checked = validateAutoBlocks(applyPart(blocks, part, at))
-    if (checked.ok === false) return setNotice({ tone: 'error', text: checked.error })
+    if (checked.ok === false) return toast({ text: checked.error, error: true })
     edit(checked.blocks)
     setSelected(null)
-    setNotice({ tone: 'ok', text: `${PART_LABELS[part.kind]} "${part.name}" added ${part.kind === 'header' ? 'at the top' : part.kind === 'footer' ? 'at the end' : selected ? 'after the selected block' : 'at the end'}.` })
+    toast({ text: `${PART_LABELS[part.kind]} "${part.name}" added ${part.kind === 'header' ? 'at the top' : part.kind === 'footer' ? 'at the end' : selected ? 'after the selected block' : 'at the end'}.` })
   }
 
   const savePartFromEmail = async () => {
     const source = partSource === 'selected' && sel ? [sel] : blocks
-    if (!partName.trim()) return setNotice({ tone: 'error', text: 'Give the saved part a name.' })
-    if (source.length === 0) return setNotice({ tone: 'error', text: 'Add some blocks first.' })
+    if (!partName.trim()) return toast({ text: 'Give the saved part a name.', error: true })
+    if (source.length === 0) return toast({ text: 'Add some blocks first.', error: true })
     setBusy(true)
     try {
       const response = await fetch('/api/admin-email-parts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'save', item: { id: newPartId(), name: partName.trim(), kind: partSave, blocks: source } }), cache: 'no-store' })
       const data = (await response.json().catch((): null => null)) as { error?: string; list?: EmailPart[] } | null
-      if (!response.ok) return setNotice({ tone: 'error', text: data?.error || 'It could not be saved. Try again.' })
+      if (!response.ok) return toast({ text: data?.error || 'It could not be saved. Try again.', error: true })
       if (data?.list) setParts(data.list)
       setPartName('')
-      setNotice({ tone: 'ok', text: `Saved as a ${partSave}. Find it under Templates, Email headers and footers.` })
+      toast({ text: `Saved as a ${partSave}. Find it under Templates, Email headers and footers.` })
     } finally {
       setBusy(false)
     }
@@ -253,40 +252,40 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
       const payload = partKind ? { id: item.id, name, kind: partKind, blocks } : { ...item, blocks }
       const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'save', item: payload }), cache: 'no-store' })
       const data = (await response.json().catch((): null => null)) as { error?: string; list?: Array<{ id: string; blocks: AutoBlock[] }> } | null
-      if (!response.ok) return setNotice({ tone: 'error', text: data?.error || 'It could not be saved. Try again.' })
+      if (!response.ok) return toast({ text: data?.error || 'It could not be saved. Try again.', error: true })
       const stored = data?.list?.find((a) => a.id === item.id)
       if (stored) { setBlocks(stored.blocks); setSaved(stored.blocks) } else setSaved(blocks)
       setSavedName(name)
-      setNotice({ tone: 'ok', text: 'Saved. Code blocks were cleaned the way an email service cleans them.' })
+      toast({ text: 'Saved. Code blocks were cleaned the way an email service cleans them.' })
     } finally {
       setBusy(false)
     }
   }
 
-  const copy = (text: string, what: string) => navigator.clipboard.writeText(text).then(() => setNotice({ tone: 'ok', text: `${what} copied.` }), () => setNotice({ tone: 'error', text: 'Copy failed. Select the text and copy it yourself.' }))
+  const copy = (text: string, what: string) => navigator.clipboard.writeText(text).then(() => toast({ text: `${what} copied.` }), () => toast({ text: 'Copy failed. Select the text and copy it yourself.', error: true }))
   const fileName = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'email'
 
   /** Pasted or uploaded HTML becomes one cleaned Code block at the end. Pasted design JSON replaces the design. */
   const importText = (text: string) => {
     const value = text.trim()
-    if (!value) return setNotice({ tone: 'error', text: 'Paste some HTML first, or choose a file.' })
+    if (!value) return toast({ text: 'Paste some HTML first, or choose a file.', error: true })
     if (value.startsWith('[')) {
       let parsed: unknown
-      try { parsed = JSON.parse(value) } catch { return setNotice({ tone: 'error', text: 'That is not valid design data.' }) }
+      try { parsed = JSON.parse(value) } catch { return toast({ text: 'That is not valid design data.', error: true }) }
       const result = validateAutoBlocks(parsed)
-      if (!result.ok) return setNotice({ tone: 'error', text: result.error })
+      if (!result.ok) return toast({ text: result.error, error: true })
       edit(result.blocks)
       setSelected(null)
       setPasted('')
-      return setNotice({ tone: 'ok', text: 'Design imported.' })
+      return toast({ text: 'Design imported.' })
     }
     const cleaned = sanitizeEmailHtml(value.length > 20000 ? value.slice(0, 20000) : value)
     const next = insertBlock(blocks, TOP, blocks.length, { type: 'html', html: cleaned.html })
-    if (next === blocks) return setNotice({ tone: 'error', text: 'Too many blocks to add more.' })
+    if (next === blocks) return toast({ text: 'Too many blocks to add more.', error: true })
     edit(next)
     setSelected([next.length - 1])
     setPasted('')
-    setNotice({ tone: 'ok', text: cleaned.removed.length > 0 ? `HTML added as a Code block. Removed: ${cleaned.removed.join('; ')}.` : 'HTML added as a Code block.' })
+    toast({ text: cleaned.removed.length > 0 ? `HTML added as a Code block. Removed: ${cleaned.removed.join('; ')}.` : 'HTML added as a Code block.' })
   }
 
   const inspector = () => {
@@ -393,7 +392,6 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
           <button type="button" className="ed-button ed-button--primary" disabled={busy || !dirty} onClick={save}>{busy ? 'Saving...' : dirty ? 'Save' : 'Saved'}</button>
         </div>
       </header>
-      {notice && <p className={`ed-notice ed-notice--${notice.tone}`} role="status">{notice.text}</p>}
 
       <div className="eb-layout">
         <aside className="eb-side" aria-label="Builder tools">
@@ -520,7 +518,7 @@ export function EmailBuilderClient({ item, brand, parts: initialParts = [], part
                 <button type="button" className="ed-button ed-button--primary" onClick={() => importText(pasted)}>Import</button>
                 <label className="ed-button ed-button--quiet eb-file">
                   Choose file
-                  <input type="file" accept=".html,.htm,.json,text/html,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) f.text().then((t) => importText(t), () => setNotice({ tone: 'error', text: 'That file could not be read.' })) }} />
+                  <input type="file" accept=".html,.htm,.json,text/html,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) f.text().then((t) => importText(t), () => toast({ text: 'That file could not be read.', error: true })) }} />
                 </label>
               </div>
             </div>

@@ -1,4 +1,5 @@
 import { getAdminRoot } from '@/features/security/settings'
+import { EmptyState } from '@/admin/ui/EmptyState'
 import { adminCollectionPath } from '@/admin/adminPaths'
 import Link from 'next/link'
 import type { Engine, EngineRequest } from '@/engine'
@@ -326,9 +327,7 @@ export async function EventsCalendarView(props: EventsCalendarViewProps) {
       </div>
 
       {docs.length === 0 ? (
-        <p className="m-0 rounded-[4px] border border-dashed border-[var(--theme-elevation-200)] p-[calc(var(--base)*1.25)] text-[calc(var(--base)*0.82)] text-[var(--theme-elevation-600)]">
-          {currentSearch ? `No events match "${currentSearch}".` : 'No events yet.'}
-        </p>
+        <EmptyState art="create" title={currentSearch ? `No events match "${currentSearch}".` : 'No events yet.'} />
       ) : (
         <div className="overflow-x-auto rounded-[4px] border border-[var(--theme-elevation-150)]">
           <table className="w-full border-collapse text-[calc(var(--base)*0.8)]">

@@ -189,7 +189,7 @@ export async function MonetizeView({ searchParams }: { searchParams?: Record<str
     <div className="list-view" style={{ padding: 24, maxWidth: 960 }}>
       <AreaHeader slug="monetize"><h1>Monetize</h1></AreaHeader>
       <ListSectionTabs activeKey={active.key} label="Monetize sections" tabs={tabs} />
-      <div aria-labelledby={sectionTabId(active.key)} className="lst-panel" id={SECTION_PANEL_ID} role="tabpanel">
+      <div key={active.key} aria-labelledby={sectionTabId(active.key)} className="lst-panel ac-enter" id={SECTION_PANEL_ID} role="tabpanel">
         {panel}
       </div>
     </div>

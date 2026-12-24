@@ -9,6 +9,7 @@ import { buildResults } from '../results'
 import { abTestingEnabled } from '../settings'
 import { AB_TESTS_SLUG } from '../slugs'
 import type { ActiveTest, GoalResult } from '../types'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 /**
  * The results screen.
@@ -181,7 +182,7 @@ export const ABResultsView: React.FC<AdminViewServerProps> = async () => {
       </header>
 
       {cards.length === 0 ? (
-        <p className={mutedClassName}>No tests have been created yet.</p>
+        <EmptyState art="grow" title="No tests have been created yet." />
       ) : (
         cards.map((card) => (
           <TestCard key={card.test.id} test={card.test} status={card.status} goals={card.goals} />

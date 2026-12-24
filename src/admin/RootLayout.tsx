@@ -40,12 +40,14 @@ import { THEME_SCRIPT } from '@/admin/context/themeScript'
 import { ImpersonationBanner } from '@/features/impersonation/components/ImpersonationBanner'
 import { StagingBanner } from '@/admin/components/StagingBanner'
 import { AdminUiProvider } from './i18n/AdminUiProvider'
+import { ResponsiveTables } from './ui/ResponsiveTables'
 import { AppDialogHost } from './components/AppDialog'
 import { AdminRouteProvider } from './adminRoute/AdminRouteProvider'
 import { getAdminRoot } from '@/features/security/settings'
 import { isDefaultAdminEmail } from '@/features/security/defaultAdmin'
 import { getAdminUi } from './i18n/serverUi'
 import { loadRewardsState } from '@/features/rewards/state'
+import { ToastHost } from '@/admin/ui/ToastHost'
 import { MilestoneHost } from '@/features/rewards/ui/MilestoneHost'
 import { PointsCounter } from '@/features/rewards/ui/PointsCounter'
 import { PointsListener } from '@/features/rewards/ui/PointsListener'
@@ -90,7 +92,7 @@ export async function RootLayout({ children }: { children: ReactNode; config?: u
                   <SessionWatch />
                   <AdminProgressBar />
                   {rewards ? <PointsListener total={rewards.total} lastId={rewards.lastId} /> : null}
-                  {rewards?.cheers ? <MilestoneHost waiting={rewards.cheers} /> : null}
+                  <ToastHost>{rewards?.cheers ? <MilestoneHost waiting={rewards.cheers} /> : null}</ToastHost>
                   <AdminTour autoStart={tourAutoStart} />
                   <AdminShell>
                     <AdminNav i18n={context.i18n} engine={context.engine} permissions={context.permissions} visibleEntities={context.visibleEntities} user={context.user} siteName={siteName} points={rewards?.total ?? null} />
@@ -109,6 +111,7 @@ export async function RootLayout({ children }: { children: ReactNode; config?: u
                       <StagingBanner />
                       <ImpersonationBanner />
                       <main className="admin-shell__content">{children}</main>
+                      <ResponsiveTables />
                     </div>
                   </AdminShell>
                 </>

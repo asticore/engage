@@ -33,6 +33,7 @@ function lazyView(load: () => Promise<unknown>): ComponentType<AdminViewServerPr
 }
 
 const Dashboard = lazyView(() => import('@/views/dashboard/Dashboard').then((mod) => mod.Dashboard))
+const SiteScoreView = lazyView(() => import('@/admin/views/SiteScoreView').then((mod) => mod.SiteScoreView))
 const SettingsHubView = lazyView(() => import('@/admin/views/SettingsHubView').then((mod) => mod.SettingsHubView))
 const TranslationsView = lazyView(() => import('@/features/multilingual/views/TranslationsView').then((mod) => mod.TranslationsView))
 const DatabaseView = lazyView(() => import('@/features/cleanup/DatabaseView').then((mod) => mod.DatabaseView))
@@ -45,6 +46,7 @@ const RolesView = lazyView(() => import('@/admin/views/RolesView').then((mod) =>
 const SettingsTransferView = lazyView(() => import('@/admin/views/SettingsTransferView').then((mod) => mod.SettingsTransferView))
 const InterfaceLanguagesView = lazyView(() => import('@/admin/views/InterfaceLanguagesView').then((mod) => mod.InterfaceLanguagesView))
 const AiWritingView = lazyView(() => import('@/admin/views/AiWritingView').then((mod) => mod.AiWritingView))
+const AdminAccentView = lazyView(() => import('@/admin/views/AdminAccentView').then((mod) => mod.AdminAccentView))
 const RewardsSettingsView = lazyView(() => import('@/admin/views/RewardsSettingsView').then((mod) => mod.RewardsSettingsView))
 const FindReplaceView = lazyView(() => import('@/admin/views/FindReplaceView').then((mod) => mod.FindReplaceView))
 const SeoAuditView = lazyView(() => import('@/admin/views/SeoAuditView').then((mod) => mod.SeoAuditView))
@@ -349,6 +351,15 @@ export const CUSTOM_ADMIN_VIEWS = [
     },
   },
   {
+    key: 'adminAccent',
+    Component: AdminAccentView,
+    path: '/admin-accent',
+    meta: {
+      title: 'Admin colour',
+      description: 'Pick the admin accent from a brand colour. It is used only where it passes the contrast check.',
+    },
+  },
+  {
     key: 'findReplace',
     Component: FindReplaceView,
     path: '/find-replace',
@@ -441,6 +452,7 @@ export const CUSTOM_ADMIN_VIEWS = [
     path: '/email-designer',
     meta: { title: 'Email designer', description: 'Design the look of automatic emails: logo, colours, buttons and content blocks.' },
   },
+  { key: 'siteScore', Component: SiteScoreView, path: '/site-score', meta: { title: 'Site health score', description: 'One number from 0 to 100 and what to fix to raise it.' } },
   {
     key: 'siteHealth',
     Component: SiteHealthView,

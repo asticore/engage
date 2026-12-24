@@ -24,7 +24,7 @@ vi.mock('@/features/siteScore/store', () => ({ loadSiteScore: async () => db.sco
 
 const tasks = vi.hoisted(() => new Map<string, boolean>())
 const gap = (key: ScorePart, lost: number, count: number): ScoreGap => ({ key, lost, count, path: `/${key}` })
-const scoreOf = (gaps: ScoreGap[], unchecked: ScorePart[] = []): SiteScore => ({ score: 50, gaps, unchecked, measuredAt: '', history: [] })
+const scoreOf = (gaps: ScoreGap[], good: ScorePart[] = []): SiteScore => ({ score: 50, gaps, good, measuredAt: '', history: [] })
 const admin = { isAdmin: true, can: () => true }
 const editor = { isAdmin: false, can: () => true }
 const keys = (goals: { key: string }[] | null) => goals?.map((goal) => goal.key)
@@ -55,11 +55,12 @@ describe('progress', () => {
   const week: GoalWeek = { week: '2026-12-21', after: 0, goals: [{ key: 'alt', path: '', target: 5, open: 12, done: 2 }, { key: 'security', path: '', target: 1, open: 1, done: 0 }] }
 
   it('counts own work or a smaller gap, whichever is more', () => {
-    expect(updateGoals(week, new Map([['alt.fix', 3]]), scoreOf([gap('alt', 5, 8)])).goals.map((goal) => goal.done)).toEqual([4, 1])
+    expect(updateGoals(week, new Map([['alt.fix', 3]]), scoreOf([gap('alt', 5, 8)], ['security'])).goals.map((goal) => goal.done)).toEqual([4, 1])
     expect(updateGoals(week, new Map([['alt.fix', 9]]), null).goals.map((goal) => goal.done)).toEqual([5, 0])
   })
   it('never goes down, and a part that is not measured counts for nothing', () => {
-    expect(updateGoals(week, new Map(), scoreOf([gap('alt', 20, 40)], ['security']))).toBe(week)
+    expect(updateGoals(week, new Map(), scoreOf([gap('alt', 20, 40), gap('security', 15, 0)]))).toBe(week)
+    expect(updateGoals(week, new Map(), scoreOf([], ['alt'])).goals.map((goal) => goal.done)).toEqual([5, 0])
   })
   it('ignores saved goals it cannot use', () => {
     expect(parseGoalWeek('{')).toBeNull()

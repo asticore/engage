@@ -1,0 +1,67 @@
+/* Admin tables as cards on phones (63ao). `data-cards` is set by ResponsiveTables. */
+@media (max-width: 640px) {
+  table[data-cards],
+  table[data-cards] > :is(caption, tbody, tfoot),
+  table[data-cards] > :is(tbody, tfoot) > tr,
+  table[data-cards] > :is(tbody, tfoot) > tr > :is(td, th) {
+    display: block;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+
+  /* The header row stays as a strip of its sort links and select-all box; names move to the cells. */
+  table[data-cards] > thead {
+    display: block;
+  }
+  table[data-cards] > thead > tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+  table[data-cards] > thead > tr > th {
+    display: block;
+    width: auto !important;
+    padding: 0.5rem 0;
+    border: 0;
+  }
+  table[data-cards] > thead > tr > th:not(:has(a, button, input)) {
+    position: absolute;
+    width: 1px !important;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  table[data-cards] > :is(tbody, tfoot) > tr {
+    margin-block-end: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 0.75rem;
+    background: var(--theme-elevation-0);
+  }
+  table[data-cards] > :is(tbody, tfoot) > tr[hidden] {
+    display: none;
+  }
+  table[data-cards] > :is(tbody, tfoot) > tr > :is(td, th) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding: 0.35rem 0;
+    border: 0;
+    text-align: end;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  table[data-cards] > :is(tbody, tfoot) > tr > :is(td, th):empty {
+    display: none;
+  }
+  table[data-cards] > :is(tbody, tfoot) > tr > [data-label]:not([data-label=''])::before {
+    content: attr(data-label);
+    font-weight: 600;
+    text-align: start;
+    color: var(--theme-elevation-600);
+  }
+}

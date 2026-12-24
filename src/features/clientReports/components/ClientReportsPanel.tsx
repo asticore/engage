@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
 import type { Cadence, Preset, SectionKey } from '../core'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type Row = { id: number; name: string; preset: Preset; recipients: string; cadence: Cadence; lastSentAt: string | null; revoked: boolean; link: string; sections: SectionKey[]; rangeFrom: string; rangeTo: string }
 type Loaded = { reports: Row[]; presets: { value: Preset; label: string }[]; cadences: { value: Cadence; label: string }[]; sections: { value: SectionKey; label: string }[] }
@@ -91,7 +92,7 @@ export const ClientReportsPanel: React.FC = () => {
         <button type="submit" disabled={busy}>Create report</button>
       </form>
 
-      {data && data.reports.length === 0 && <p>No reports yet. Make one above, then copy its link for the client.</p>}
+      {data && data.reports.length === 0 && <EmptyState art="automate" title="No reports yet." hint="Make one above, then copy its link for the client." />}
       {data && data.reports.length > 0 && (
         <table>
           <thead>

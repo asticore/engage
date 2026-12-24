@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { toast } from '@/admin/ui/toast'
 import { describeColourOverrides, sanitizeThemeOverrides, NO_THEME_OVERRIDES, type ThemeOverrides } from '@/features/themeStyles/inherit'
 import type { ThemeColour, ThemeStyles } from '@/features/themeStyles/types'
 
@@ -19,7 +20,6 @@ export function DomainThemeControls({ styles }: Props) {
   const [listing, setListing] = useState<Listing | null>(null)
   const [host, setHost] = useState('')
   const [draft, setDraft] = useState<ThemeOverrides>(NO_THEME_OVERRIDES)
-  const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -45,7 +45,6 @@ export function DomainThemeControls({ styles }: Props) {
 
   const choose = (next: string) => {
     setHost(next)
-    setMessage('')
     setDraft(sanitizeThemeOverrides(listing?.domains?.find((d) => d.host === next)?.overrides))
   }
 
@@ -63,19 +62,18 @@ export function DomainThemeControls({ styles }: Props) {
 
   const save = async () => {
     setBusy(true)
-    setMessage('')
     try {
       const res = await fetch('/api/admin-theme-domains', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ host, overrides: draft }) })
       const json = (await res.json().catch((): { ok?: boolean; error?: string; overrides?: ThemeOverrides } => ({}))) as { ok?: boolean; error?: string; overrides?: ThemeOverrides }
-      if (!res.ok || json.ok === false) setMessage(json.error || 'Could not save.')
+      if (!res.ok || json.ok === false) toast({ text: json.error || 'Could not save.', error: true })
       else {
         const saved = sanitizeThemeOverrides(json.overrides)
         setDraft(saved)
         setListing((current) => (current ? { ...current, domains: current.domains?.map((d) => (d.host === host ? { ...d, overrides: saved } : d)) } : current))
-        setMessage(`Saved the theme for ${host}.`)
+        toast({ text: `Saved the theme for ${host}.` })
       }
     } catch {
-      setMessage('Could not save.')
+      toast({ text: 'Could not save.', error: true })
     }
     setBusy(false)
   }
@@ -141,7 +139,6 @@ export function DomainThemeControls({ styles }: Props) {
         <button type="button" className="ts-btn ts-btn--primary" disabled={busy} onClick={() => void save()}>Save domain theme</button>
         <button type="button" className="ts-btn" disabled={busy} onClick={() => setDraft(NO_THEME_OVERRIDES)}>Inherit everything</button>
       </div>
-      {message ? <p role="status">{message}</p> : null}
     </div>
   )
 }

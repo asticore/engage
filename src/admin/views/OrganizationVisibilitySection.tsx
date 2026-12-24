@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from 'react'
 
+import { toast } from '@/admin/ui/toast'
+
 type Payload = { enabled: boolean; organizationId: string | null; organizations: { id: string; name: string }[] } | null
 
 /**
@@ -15,7 +17,6 @@ export const OrganizationVisibilitySection: React.FC<{ collectionSlug: string; i
   const [organizations, setOrganizations] = useState<{ id: string; name: string }[]>([])
   const [organizationId, setOrganizationId] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
 
   useEffect(() => {
     if (!id) return
@@ -38,7 +39,6 @@ export const OrganizationVisibilitySection: React.FC<{ collectionSlug: string; i
 
   const change = async (next: string) => {
     setBusy(true)
-    setError('')
     try {
       const response = next
         ? await fetch('/api/admin-visibility-org', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ collection: collectionSlug, id, organizationId: next }) })
@@ -46,7 +46,7 @@ export const OrganizationVisibilitySection: React.FC<{ collectionSlug: string; i
       if (!response.ok) throw new Error('Could not save')
       setOrganizationId(next)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not save')
+      toast({ text: caught instanceof Error ? caught.message : 'Could not save', error: true })
     } finally {
       setBusy(false)
     }
@@ -65,7 +65,6 @@ export const OrganizationVisibilitySection: React.FC<{ collectionSlug: string; i
           </option>
         ))}
       </select>
-      {error ? <div role="alert" style={{ marginTop: '6px', color: '#c62828', fontSize: '0.85rem' }}>{error}</div> : null}
     </div>
   )
 }

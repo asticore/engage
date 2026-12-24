@@ -26,6 +26,7 @@ import {
   type WorkflowRecord,
 } from '@/features/approval/workflowForm'
 import { flowSentence } from '@/features/approval/flowSummary'
+import { EmptyState } from '@/admin/ui/EmptyState'
 import './roles-workflows.css'
 
 type RoleRow = { id: number; name: string; slug: string; builtIn?: boolean; permissions?: Record<string, Record<string, boolean | string | undefined>> | null }
@@ -547,7 +548,14 @@ export function ApprovalWorkflowsPanel({ workflows: initial, roles, people = [],
         </section>
       )}
 
-      {workflows.length === 0 && !creating && <p className="rw-empty">No approval workflows yet. Content types without one use the approvals count in the Content approval rules.</p>}
+      {workflows.length === 0 && !creating && (
+        <EmptyState
+          art="automate"
+          title="No approval workflows yet."
+          hint="Content types without one use the approvals count in the Content approval rules."
+          action={canEdit ? <button type="button" className="btn btn--primary" onClick={() => setCreating(emptyDraft())}>New workflow</button> : undefined}
+        />
+      )}
 
       {workflows.map((workflow) => {
         const draft = drafts[workflow.id] ?? draftFromRecord(workflow)

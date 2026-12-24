@@ -2,12 +2,13 @@
 
 import React, { useEffect, useState } from 'react'
 
+import { toast } from '@/admin/ui/toast'
 import { SKILL_NAME_MAX, SKILL_TEXT_MAX, SKILLS_MAX, type AiSkill } from '@/features/ai/writing/skills'
 
 export function AiSkillsSection() {
   const [skills, setSkills] = useState<AiSkill[]>([])
-  const [status, setStatus] = useState<'loading' | 'idle' | 'saving' | 'saved' | 'error'>('loading')
-  const [error, setError] = useState('')
+  const [status, setStatus] = useState<'loading' | 'idle' | 'saving' | 'error'>('loading')
+  const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
     let live = true
@@ -21,7 +22,7 @@ export function AiSkillsSection() {
       })
       .catch(() => {
         // Stay disabled: saving an unloaded list would wipe the stored skills.
-        if (live) setError('Could not load the skills. Reload the page.')
+        if (live) setLoadError('Could not load the skills. Reload the page.')
       })
     return () => {
       live = false
@@ -31,22 +32,21 @@ export function AiSkillsSection() {
   const change = (next: AiSkill[]) => {
     setSkills(next)
     setStatus('idle')
-    setError('')
   }
   const edit = (i: number, patch: Partial<AiSkill>) => change(skills.map((s, j) => (j === i ? { ...s, ...patch } : s)))
 
   const save = async () => {
     setStatus('saving')
-    setError('')
     try {
       const res = await fetch('/api/admin-ai-skills', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ skills }) })
       const data = (await res.json().catch((): null => null)) as { error?: string; skills?: AiSkill[] } | null
       if (!res.ok) throw new Error(data?.error ?? 'Could not save.')
       setSkills(data?.skills ?? skills)
-      setStatus('saved')
+      toast({ text: 'Saved.' })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save.')
-      setStatus('error')
+      toast({ text: e instanceof Error ? e.message : 'Could not save.', error: true })
+    } finally {
+      setStatus('idle')
     }
   }
 
@@ -89,7 +89,7 @@ export function AiSkillsSection() {
         <button type="button" onClick={save} disabled={busy}>
           {status === 'saving' ? 'Saving...' : 'Save skills'}
         </button>{' '}
-        <span role="status">{status === 'saved' ? 'Saved.' : error}</span>
+        {loadError ? <span role="status">{loadError}</span> : null}
       </p>
     </div>
   )

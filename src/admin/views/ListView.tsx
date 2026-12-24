@@ -23,6 +23,8 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getAdminContext, getCollectionConfig, hasAdminPanelAccess } from '@/admin/auth'
 import { AreaHeader } from '@/admin/ui/AreaHeader'
+import { EmptyState } from '@/admin/ui/EmptyState'
+import { areaForSlug } from '@/admin/adminArea'
 import { resolveCellFormatter } from '@/admin/cellRegistry'
 import {
   parseListSearchParams,
@@ -148,7 +150,7 @@ export async function ListView({
         </AreaHeader>
         {tabBar}
 
-        <div aria-labelledby={sectionTabId(activeSection.key)} className="lst-panel" id={SECTION_PANEL_ID} role="tabpanel">
+        <div key={activeSection.key} aria-labelledby={sectionTabId(activeSection.key)} className="lst-panel ac-enter" id={SECTION_PANEL_ID} role="tabpanel">
           {panel}
         </div>
       </div>
@@ -384,6 +386,27 @@ export async function ListView({
     }
   }
 
+  // A list with nothing in it says why: no match, an empty trash, or nothing added yet.
+  const narrowed = Boolean(effectiveState.q || effectiveState.filters.length > 0 || extraClause)
+  const emptyArt = collectionSlug === 'courses' ? 'courses' : areaForSlug(collectionSlug)
+  const things = ui.locale === 'en' ? label.toLowerCase() : label
+  const emptyList = trashView ? (
+    <EmptyState art={emptyArt} title={ui.t('list.trashEmpty')} />
+  ) : narrowed ? (
+    <EmptyState
+      art={emptyArt}
+      title={ui.t('list.emptyNoMatch')}
+      action={<Link className="btn" href={adminCollectionPath(collectionSlug)}>{ui.t('list.emptyClear')}</Link>}
+    />
+  ) : (
+    <EmptyState
+      art={emptyArt}
+      title={ui.t('list.emptyTitle', { things })}
+      hint={canCreate ? ui.t(collectionSlug === 'products' ? 'list.emptyHintImport' : 'list.emptyHint') : undefined}
+      action={canCreate ? <Link className="btn btn--primary" href={`${adminCollectionPath(collectionSlug)}/create`}>{ui.t('list.emptyAction')}</Link> : undefined}
+    />
+  )
+
   return (
     <div className="list-view">
       <AreaHeader
@@ -540,7 +563,7 @@ export async function ListView({
             />
           )}
           {result.docs.length === 0 ? (
-            <p className="list-empty">{trashView ? ui.t('list.trashEmpty') : ui.t('list.empty')}</p>
+            emptyList
           ) : (
             <div className="list-table-wrapper">
               <table className="list-table">

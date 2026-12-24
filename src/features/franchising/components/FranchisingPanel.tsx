@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
 import type { FranchiseStatus, LockChoice } from '../core'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type Row = { id: number; name: string; host: string; ownerEmail: string; status: FranchiseStatus; pages: number; lastRolledAt: string | null }
 type Loaded = {
@@ -68,7 +69,7 @@ export const FranchisingPanel: React.FC = () => {
         <button type="submit" disabled={busy}>Add franchise</button>
       </form>
 
-      {data && data.franchises.length === 0 && <p>No franchises yet.</p>}
+      {data && data.franchises.length === 0 && <EmptyState art="grow" title="No franchises yet." />}
       {data && data.franchises.length > 0 && (
         <table>
           <thead>

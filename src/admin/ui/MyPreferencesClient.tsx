@@ -29,6 +29,7 @@ export function MyPreferencesClient({
   displayName,
   photoUrl,
   rewards,
+  badges,
   sidebar,
 }: {
   userId: number | string | null | undefined
@@ -37,6 +38,8 @@ export function MyPreferencesClient({
   photoUrl?: string | null
   /** Left out when the site or the person's role has points and streaks off. */
   rewards?: OwnRewards
+  /** The badge grid, drawn on the server. */
+  badges?: React.ReactNode
   sidebar?: LayoutGroupView<{ slug: string; label: string }>[]
 }) {
   const t = useAdminT()
@@ -76,6 +79,8 @@ export function MyPreferencesClient({
       </section>
 
       {rewards ? <RewardsPreferences initial={rewards} /> : null}
+
+      {badges}
 
       {sidebar && sidebar.length > 0 ? (
         <section className="my-prefs__card">

@@ -6,6 +6,7 @@ import { loadAuditRows, type AuditFindEngine } from '@/features/seo/auditLoader'
 import { parseSeoEdits, seoEditData, type SeoEditRow } from '@/features/seo/auditEdits'
 import { currentSiteStatus } from '@/features/site/visibility'
 import { award, type Award } from '@/features/rewards/award'
+import { noteSiteFacts } from '@/features/rewards/badgeStore'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,6 +49,11 @@ export async function GET(): Promise<Response> {
     // The static page shows the "hidden from search engines" notice the server page used to draw itself.
     const status = await currentSiteStatus().catch((): null => null)
     const siteStatus = status ? { hidden: status.hidden, summary: status.summary } : null
+    if (context.isAdmin) {
+      // Pages kept out of search on purpose do not count for the SEO badge.
+      const inSearch = rows.filter((row) => !row.noIndex)
+      noteSiteFacts(context.user, { seoGood: inSearch.filter((row) => row.seoScore === 'good').length, seoTotal: inSearch.length })
+    }
     return json({ rows, summary: summariseAuditRows(rows), sitewide, siteStatus })
   } catch (error) {
     console.error('admin-seo-audit GET error:', error)

@@ -82,8 +82,9 @@ export function updateGoals(saved: GoalWeek, actions: ReadonlyMap<string, number
   let changed = false
   const goals = saved.goals.map((goal) => {
     const own = GOAL_RULES[goal.key].actions.reduce((sum, action) => sum + (actions.get(action) ?? 0), 0)
-    const measured = score !== null && goal.open !== null && !(score.unchecked as string[]).includes(goal.key)
-    const closed = measured ? (goal.open ?? 0) - (score.gaps.find((gap) => gap.key === goal.key)?.count ?? 0) : 0
+    // Only a part that was looked at counts: all good, or a gap with items left (0 items means never checked).
+    const left = score?.good.includes(goal.key as ScorePart) ? 0 : score?.gaps.find((gap) => gap.key === goal.key)?.count || null
+    const closed = goal.open !== null && left !== null ? goal.open - left : 0
     const done = Math.min(goal.target, Math.max(goal.done, own, closed))
     if (done === goal.done) return goal
     changed = true

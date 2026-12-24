@@ -3,7 +3,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { AdminBarChart, axisTicks } from '@/admin/charts/AdminBarChart'
+import { AdminBarChart, axisTicks, labelledIndexes } from '@/admin/charts/AdminBarChart'
 
 describe('shared admin bar chart', () => {
   it('ticks are 0, half and the top value', () => {
@@ -51,5 +51,24 @@ describe('shared admin bar chart', () => {
     )
     expect(html).toContain('<svg')
     expect(html).toContain('All zero')
+  })
+})
+
+describe('direct value labels', () => {
+  it('labels every non-zero bar in a short series', () => {
+    expect([...labelledIndexes([3, 0, 5])]).toEqual([0, 2])
+  })
+  it('labels only the highest and the latest in a long series', () => {
+    const values = Array.from({ length: 30 }, () => 1)
+    values[4] = 9
+    expect([...labelledIndexes(values)]).toEqual([4, 29])
+  })
+  it('keeps one label when the highest and the latest would overlap', () => {
+    const values = Array.from({ length: 30 }, () => 1)
+    values[28] = 9
+    expect([...labelledIndexes(values)]).toEqual([28])
+  })
+  it('labels nothing when every value is zero', () => {
+    expect(labelledIndexes([0, 0]).size).toBe(0)
   })
 })

@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { parseCreativeIds, setupSteps, shareKit, toConsentCategory } from '../core'
 import type { AffiliateSettings, Affiliate, CommissionRow } from '../store'
 import { confirmInPage, promptInPage } from '@/admin/ui/inPageDialog'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type Row = Affiliate & { pending: number; owed: number; paid: number; orders: number; salesCents: number; conversionPct: number }
 type Payout = { id: number; affiliateId: number; amountCents: number; note: string; createdAt: string }
@@ -309,7 +310,7 @@ export const AffiliatesPanel: React.FC<{ origin: string }> = ({ origin }) => {
       </section>
 
       {rows.length === 0 ? (
-        <p>No affiliates yet. Add one, then share their link.</p>
+        <EmptyState art="grow" title="No affiliates yet." hint="Add one, then share their link." />
       ) : (
         <table>
           <thead>

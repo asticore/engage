@@ -189,23 +189,13 @@ Full review of the admin portal outside the visual builder (Task 62, done, cover
 
 **C. Gamify creation (Duolingo, adapted for site owners)**
 Rules taken from the sources: keep the daily goal small and simple (Duolingo found "one lesson a day" beat XP-based streaks); the first 7 days decide retention; reward real outcomes, not clicks (speed-running easy tasks is the known failure); always give a way out (streak freeze, opt-out); celebrate often but briefly; gamification amplifies a good product but cannot replace it. **Guard rails for every item below: agent-reference section 7.**
-- [ ] 63u (High) Site score (the XP that means something): one 0 to 100 "Site health" number built from facts the platform already checks: SEO audit, broken links, PageSpeed, security audit, site health, missing alt text, content freshness (pages not updated in 6 months), automations on. Each point lost lists the fix and a button. Raising the score is the main loop; it rewards real outcomes, so it avoids the speed-running problem.
 - [ ] 63w leftovers (Low): built (ADM-069), live check in Task 2. The site path (63t) still has to call `award(user, { action: 'stage.finish', itemId: 'stage:<n>' })` when a stage finishes, and the site score (63u) `award(user, ...scoreAwards(score))` when a score is worked out.
-- [ ] 63x (Medium) Badges and milestones on the profile and Home: first page, 10 posts, first sale, 100 orders, 1,000 visitors, 5 automations, a perfect SEO audit, a full year streak. Shown as a small grid, earned ones in colour, the next one greyed with a progress line ("7 of 10 posts").
 - [ ] 63z (Medium) Nudges that respect the user: one weekly email or push "Your site this week" with the streak, score change, time saved, and one suggested next step. Copy test ideas from Duolingo ("Commit to my goal" beat "Continue"). Never more than one nudge a week; one click to stop.
 
 **D. Colours and visual design** (Matt, 21 Dec 2026: today's colours are plain and boring; go bold and playful, Duolingo-level colour, not grey boxes with one accent)
-- [ ] 63ae leftovers (High; Home itself is built, ADM-065): fill the empty places in `src/views/dashboard/homeSlots.tsx` when their items land: site score ring (63u) and time saved (63n). Take "Your next step" (`nextStep.ts`) from the site path once 63t exists; today it picks from the homepage tasks.
-- [ ] 63af (Medium) Friendly empty states with a small illustration in the area colour and one action: "No products yet. Add your first product or import a CSV." Every list and hub (today many are blank tables).
-- [ ] 63ah (Medium) Motion with purpose: view transitions between hub tabs (same-document transitions), skeleton loading for stat tiles and lists so the layout does not jump, progress rings that fill when the page opens. All of it compositor-only and off under `prefers-reduced-motion` (Modern Web Guidance: Motion, Skeleton loading).
-- [ ] 63ai (Medium, the dashboard is done with 63ae) Move the new hub screens off Tailwind arbitrary classes onto Shine classes and tokens (design decision in agent-reference section 5).
-- [ ] 63aj (Low) Charts: use the area colours for series, label values directly, and keep the light and dark checks from the dataviz rules.
-- [ ] 63ak (Low) Owner can pick the admin accent from their brand colour (Settings > Design already holds brand colours), with a contrast check that falls back to navy when the pick fails.
+- [ ] 63ae leftovers (High; Home itself is built, ADM-065): fill the empty places in `src/views/dashboard/homeSlots.tsx` when their items land: time saved (63n).
 
 **E. Platform hygiene found along the way (Modern Web Guidance)**
-- [ ] 63am (Medium) Toasts for every save, publish and automation result through one `popover="manual"` stack (Toasts guide), not inline status lines that push content (the two-factor notice in `RootPage.tsx` is an inline bordered box above the page).
-- [ ] 63an (Medium) Defer heavy Home parts (charts, sign-in stats, review queue) with `content-visibility: auto` or streaming, so Home paints fast even on big sites (Defer rendering heavy content guide; Home runs many reads in `Dashboard.tsx`).
-- [ ] 63ao (Low) Tables on hubs use the Responsive table pattern (header semantics, card layout on phones) and sort as progressive enhancement.
 
 **F. Points, rewards and memes (Matt, 21 Dec 2026: people should feel they are getting things done)**
 Pattern sources: Asana's celebration creatures (a unicorn, narwhal, yeti, phoenix or otter flies across the screen on task completion, only some of the time, a variable reward; a Display setting "Show occasional celebrations" turns it off); Duolingo's XP, gems, chests and quests (rewards given at random after lessons; a daily chest that must be claimed later brings people back). Earlier rule still holds: reward real outcomes only (agent-reference section 7).
