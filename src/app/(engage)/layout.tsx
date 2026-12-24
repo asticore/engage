@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import React from 'react'
 
 import { RpcProvider } from '@/features/rpc/RpcProvider'
+import { readAdminAccentCss } from '@/features/themeStyles/adminAccentStore'
 
 // The admin's one font is Open Sans from the jsDelivr CDN (no font package is bundled): see buildBuiltInFontCss.
 import { buildBuiltInFontCss } from '@/features/fonts/builtIn'
@@ -27,9 +28,11 @@ type Args = {
   children: React.ReactNode
 }
 
-const Layout = ({ children }: Args) => (
+// The owner's admin accent (Settings > Design > Theme). Empty unless a passing pick is saved; never throws.
+const Layout = async ({ children }: Args) => (
   <RootLayout>
     <style dangerouslySetInnerHTML={{ __html: ADMIN_FONT_CSS }} />
+    <style dangerouslySetInnerHTML={{ __html: await readAdminAccentCss() }} />
     <RpcProvider />
     {children}
   </RootLayout>
