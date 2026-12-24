@@ -4350,6 +4350,8 @@ const nl: UiDictionary = {
   'home.teamYou': '{name} (jij)',
   'home.teamEmpty': 'Deze week is nog niets gepubliceerd of verbeterd.',
   'home.teamLeave': 'Om de lijst te verlaten, schakel je punten uit bij Mijn voorkeuren.',
+  'home.recap': 'Vorige week',
+  'home.recapLine': 'Je hebt {points} punten verdiend. Nieuwe badges: {badges}.',
   'label.field.metaPixel.enabled': 'Gebeurtenissen naar Meta sturen',
   'label.field.metaPixel.consentCategory': 'Toestemmingscategorie',
   'label.field.metaPixel.pixelId': 'Meta-pixel-ID',

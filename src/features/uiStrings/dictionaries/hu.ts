@@ -838,6 +838,8 @@ const hu: UiDictionary = {
   'home.teamYou': '{name} (Ön)',
   'home.teamEmpty': 'Ezen a héten még nincs közzétett vagy javított elem.',
   'home.teamLeave': 'A lista elhagyásához kapcsolja ki a pontokat a Saját beállításaim menüpontban.',
+  'home.recap': 'Múlt hét',
+  'home.recapLine': '{points} pontot szereztél. Új jelvények: {badges}.',
   'chart.trendOrders': 'Rendelések',
   'chart.trendSubmissions': 'Űrlap-beküldések',
   'chart.trendTip': '{day}: {count}',

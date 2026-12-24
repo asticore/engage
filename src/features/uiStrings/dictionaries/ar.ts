@@ -4350,6 +4350,8 @@ const ar: UiDictionary = {
   'home.teamYou': '{name} (أنت)',
   'home.teamEmpty': 'لم يُنشر أو يُحسَّن شيء بعد هذا الأسبوع.',
   'home.teamLeave': 'لمغادرة القائمة، أوقف تفعيل النقاط في تفضيلاتي.',
+  'home.recap': 'الأسبوع الماضي',
+  'home.recapLine': 'لقد كسبت {points} من النقاط. شارات جديدة: {badges}.',
   'label.field.metaPixel.enabled': 'إرسال الأحداث إلى Meta',
   'label.field.metaPixel.consentCategory': 'فئة الموافقة',
   'label.field.metaPixel.pixelId': 'معرّف بكسل Meta',

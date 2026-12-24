@@ -838,6 +838,8 @@ const fa: UiDictionary = {
   'home.teamYou': '{name} (شما)',
   'home.teamEmpty': 'هنوز در این هفته چیزی منتشر یا بهبود داده نشده است.',
   'home.teamLeave': 'برای خروج از فهرست، امتیاز را در تنظیمات من خاموش کنید.',
+  'home.recap': 'هفته گذشته',
+  'home.recapLine': 'شما {points} امتیاز کسب کردید. نشان‌های جدید: {badges}.',
   'chart.trendOrders': 'سفارش‌ها',
   'chart.trendSubmissions': 'ارسال‌های فرم',
   'chart.trendTip': '{day}: {count}',

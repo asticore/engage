@@ -838,6 +838,8 @@ const sv: UiDictionary = {
   'home.teamYou': '{name} (du)',
   'home.teamEmpty': 'Inget har publicerats eller förbättrats ännu den här veckan.',
   'home.teamLeave': 'För att lämna listan, stäng av poäng under Mina inställningar.',
+  'home.recap': 'Förra veckan',
+  'home.recapLine': 'Du tjänade {points} poäng. Nya märken: {badges}.',
   'chart.trendOrders': 'Ordrar',
   'chart.trendSubmissions': 'Formulärinlämningar',
   'chart.trendTip': '{day}: {count}',

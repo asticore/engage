@@ -4350,6 +4350,8 @@ const ja: UiDictionary = {
   'home.teamYou': '{name}（あなた）',
   'home.teamEmpty': '今週はまだ公開または改善されたものがありません。',
   'home.teamLeave': 'リストから外れるには、個人設定でポイントをオフにしてください。',
+  'home.recap': '先週',
+  'home.recapLine': '{points} ポイントを獲得しました。新しいバッジ: {badges}。',
   'label.field.metaPixel.enabled': 'Metaにイベントを送信',
   'label.field.metaPixel.consentCategory': '同意カテゴリ',
   'label.field.metaPixel.pixelId': 'Metaピクセル ID',

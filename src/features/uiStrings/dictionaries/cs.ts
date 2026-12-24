@@ -838,6 +838,8 @@ const cs: UiDictionary = {
   'home.teamYou': '{name} (vy)',
   'home.teamEmpty': 'Tento týden zatím nic nebylo zveřejněno ani vylepšeno.',
   'home.teamLeave': 'Chcete-li seznam opustit, vypněte body v nabídce Moje předvolby.',
+  'home.recap': 'Minulý týden',
+  'home.recapLine': 'Získali jste {points} bodů. Nové odznaky: {badges}.',
   'chart.trendOrders': 'Objednávky',
   'chart.trendSubmissions': 'Odeslané formuláře',
   'chart.trendTip': '{day}: {count}',

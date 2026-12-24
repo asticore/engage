@@ -838,6 +838,8 @@ const tr: UiDictionary = {
   'home.teamYou': '{name} (siz)',
   'home.teamEmpty': 'Bu hafta henüz yayımlanan veya geliştirilen bir şey yok.',
   'home.teamLeave': 'Listeden çıkmak için Tercihlerim bölümünde puanları kapatın.',
+  'home.recap': 'Geçen hafta',
+  'home.recapLine': '{points} puan kazandınız. Yeni rozetler: {badges}.',
   'chart.trendOrders': 'Siparişler',
   'chart.trendSubmissions': 'Form gönderimleri',
   'chart.trendTip': '{day}: {count}',
