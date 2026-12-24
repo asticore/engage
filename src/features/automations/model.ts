@@ -8,6 +8,7 @@ import { BLOG_LENGTH_WORDS, BLOG_TONES, type BlogLength, type BlogTone } from '@
 import { APPROVAL_COLLECTIONS, type ApprovalCollection } from '@/features/approval/workflows'
 import { daysInMonth, fromDayNumber, toDayNumber, wallTimeIn, weekdayOfDay, zonedToUtc } from '@/features/editScreens/timeZone'
 import { MERGE_TAGS, type MergeTag } from '@/features/notifications/triggers'
+import { isGoalKey, type GoalKey } from '@/features/rewards/goals'
 
 export const MAX_STEPS = 10
 export const MAX_TOPICS = 50
@@ -37,7 +38,9 @@ export type ApprovalStep = { type: 'request_approval'; approverId: number | null
 export type TaskStep = { type: 'create_task'; title: string; description: string; assigneeId: number | null; dueDays: number | null }
 export type EmailStep = { type: 'send_email'; to: 'person' | 'requester' | 'approver' | 'custom'; personId: number | null; customTo: string; subject: string; body: string }
 export type PublishStep = { type: 'publish' }
-export type AutomationStep = WritePostStep | ApprovalStep | TaskStep | EmailStep | PublishStep
+/** The built-in step of a weekly goal automation (features/rewards/goalAutomations.ts). */
+export type GoalStep = { type: 'weekly_goal'; goal: GoalKey }
+export type AutomationStep = WritePostStep | ApprovalStep | TaskStep | EmailStep | PublishStep | GoalStep
 export type StepType = AutomationStep['type']
 
 export type AutomationInput = { id?: number; name: string; enabled: boolean; trigger: AutomationTrigger; steps: AutomationStep[] }
@@ -50,6 +53,7 @@ export const STEP_LABELS: Record<StepType, string> = {
   create_task: 'Create a task',
   send_email: 'Send an email',
   publish: 'Publish it',
+  weekly_goal: 'Add a weekly goal to tasks',
 }
 
 export const blankStep = (type: StepType): AutomationStep => {
@@ -64,6 +68,8 @@ export const blankStep = (type: StepType): AutomationStep => {
       return { type, to: 'person', personId: null, customTo: '', subject: '', body: '' }
     case 'publish':
       return { type }
+    case 'weekly_goal':
+      return { type, goal: 'post' }
   }
 }
 
@@ -142,6 +148,9 @@ function parseStep(input: unknown): Result<AutomationStep> {
     }
     case 'publish':
       return { ok: true, value: { type: 'publish' } }
+    case 'weekly_goal':
+      if (!isGoalKey(s.goal)) return no('that goal does not exist.')
+      return { ok: true, value: { type: 'weekly_goal', goal: s.goal } }
     default:
       return no('choose what this step does.')
   }
@@ -241,6 +250,8 @@ export function stepSentence(step: AutomationStep, people: readonly Person[]): s
       return `email ${step.to === 'custom' ? step.customTo : step.to === 'person' ? who(step.personId) : `the ${step.to}`}`
     case 'publish':
       return 'publish it'
+    case 'weekly_goal':
+      return "put this week's goal on the task list of the people who have it"
   }
 }
 
