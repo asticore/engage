@@ -197,7 +197,6 @@ Rules taken from the sources: keep the daily goal small and simple (Duolingo fou
 
 **D. Colours and visual design** (Matt, 21 Dec 2026: today's colours are plain and boring; go bold and playful, Duolingo-level colour, not grey boxes with one accent)
 - [ ] 63ae leftovers (High; Home itself is built, ADM-065): fill the empty places in `src/views/dashboard/homeSlots.tsx` when their items land: site score ring (63u), time saved (63n), weekly goals (63v).
-- [ ] 63ai (Medium, the dashboard is done with 63ae) Move the new hub screens off Tailwind arbitrary classes onto Shine classes and tokens (design decision in agent-reference section 5).
 - [ ] 63aj (Low) Charts: use the area colours for series, label values directly, and keep the light and dark checks from the dataviz rules.
 - [ ] 63ak (Low) Owner can pick the admin accent from their brand colour (Settings > Design already holds brand colours), with a contrast check that falls back to navy when the pick fails.
 
