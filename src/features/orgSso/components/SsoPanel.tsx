@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useState } from 'react'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type Rec = { domain: string; verified: boolean; name: string; value: string }
 type Conn = {
@@ -155,7 +156,7 @@ export const SsoPanel: React.FC<{ endpoint?: string; orgId?: string }> = ({ endp
       </form>
 
       <h2>Connections</h2>
-      {data.connections.length === 0 ? <p>No connections yet.</p> : null}
+      {data.connections.length === 0 ? <EmptyState art="system" title="No connections yet." /> : null}
       {data.connections.map((c) => (
         <section key={c.id} style={{ marginBottom: 24 }}>
           <h3>

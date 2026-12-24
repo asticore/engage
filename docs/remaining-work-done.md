@@ -4759,6 +4759,12 @@ The setup steps on Home are now five stages: Launch, Get found, Sell or sign up,
 **Where to find it:** admin Home, above Tasks
 
 <a id="adm-069"></a>
+#### ADM-071 · Friendly empty states (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63af)_
+
+Empty lists and hubs show a small drawing in the area colour, one sentence and, where there is a next step, one action (`src/admin/ui/EmptyState.tsx`). Collection lists tell apart nothing added yet, no search match and an empty trash. Products mention CSV import. Admin only, so no PageSpeed check.
+
 #### ADM-069 · Milestone celebrations (built 24 Dec 2026)
 
 _Date: 24 Dec 2026 · Original group: Task 63 (63w)_
@@ -4779,6 +4785,7 @@ A small card in the corner with a burst of the accent colours for: a page first 
 
 - [ADM-068](#adm-068) Weekly team board (63y)
 - [ADM-069](#adm-069) Milestone celebrations (63w)
+- [ADM-071](#adm-071) Friendly empty states (63af)
 - [ADM-070](#adm-070) Site path on Home (63t)
 - [ADM-066](#adm-066) Points for real actions (63ap)
 - [ADM-068](#adm-068) Rounder, warmer admin cards (63ag)

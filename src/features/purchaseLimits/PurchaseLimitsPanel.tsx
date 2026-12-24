@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type Rule = { id: number; title: string; productId: number | null; maxQty: number | null; windowDays: number; cooldownHours: number; requireVerified: boolean; active: boolean; message: string; exemptEmails: string }
 type Block = { id: number; productId: number | null; reason: string; emailKey: string; detail: string; createdAt: string }
@@ -49,7 +50,7 @@ export function PurchaseLimitsPanel() {
       {message ? <p role="alert" className="badge">{message}</p> : null}
       <p className="text-muted">A person is matched by account, by email (ignoring +tags and Gmail dots) and by delivery address. Orders waiting for payment count. Event tickets are products, so a rule on the ticket product limits tickets.</p>
       <h2>Rules</h2>
-      {data.rules.length === 0 ? <p className="text-muted">No rules yet.</p> : null}
+      {data.rules.length === 0 ? <EmptyState art="shop" title="No rules yet." /> : null}
       {data.rules.map((r) => (
         <div key={r.id} className="card">
           <div className="card-body stack">

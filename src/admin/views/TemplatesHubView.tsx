@@ -35,6 +35,7 @@ import { ListToolbar } from './ListToolbar.nossr'
 import { MenusEditor } from '@/features/siteLists/admin/MenusEditor'
 import { EmailPartsPanel } from '@/features/templatesHub/admin/EmailPartsPanel'
 import { readParts } from '@/features/emailAutomations/store'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 const HUB_READ_LIMIT = 1000
 const libraryLink = '/settings/template-libraries'
@@ -226,7 +227,7 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
         )}
 
         {!hasAnyRows ? (
-          <p className="list-empty">No templates yet. Create a site template from the suggestions below, or add a page template or reusable section.</p>
+          <EmptyState art="create" title="No templates yet." hint="Create a site template from the suggestions below, or add a page template or reusable section." />
         ) : matching.length === 0 ? (
           <p className="list-empty">No templates match this search or filter.</p>
         ) : (

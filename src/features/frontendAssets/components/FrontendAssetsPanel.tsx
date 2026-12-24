@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import type { AssetPreset } from '../builtin'
 import { EMPTY_FONT_AWESOME, type FontAwesomeConfig } from '../fontAwesome'
 import { EMPTY_FRONTEND_ASSETS, type FrontendAsset, type FrontendAssetsConfig } from '../config'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type Loaded = { config?: FrontendAssetsConfig; presets?: AssetPreset[]; builtin?: { shine: { version: string; url: string }; spark: { version: string; url: string } }; error?: string }
 
@@ -119,7 +120,13 @@ export const FrontendAssetsPanel: React.FC = () => {
           Add any stylesheet or script by its https address: Bootstrap, Tailwind, Font Awesome, a widget. They load on the public site and the customer portal only, never in the admin. Add an integrity value (sha384-...) when the provider publishes one, so a changed file is refused. Only add files you trust: a script can do anything on your pages.
         </p>
 
-        {config.assets.length === 0 && <p>No files added yet.</p>}
+        {config.assets.length === 0 && (
+          <EmptyState
+            art="create"
+            title="No files added yet."
+            action={<button type="button" className="btn btn--primary" onClick={() => edit([...config.assets, blank()])}>Add your own address</button>}
+          />
+        )}
         {config.assets.map((a) => (
           <fieldset key={a.id} style={{ display: 'grid', gap: '0.5rem', padding: '0.75rem', maxWidth: '48rem' }}>
             <legend>{a.label || 'New file'}</legend>

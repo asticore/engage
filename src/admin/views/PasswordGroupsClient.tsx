@@ -1,6 +1,7 @@
 'use client'
 
 import { appConfirm } from '@/admin/components/AppDialog'
+import { EmptyState } from '@/admin/ui/EmptyState'
 import React, { useCallback, useEffect, useState } from 'react'
 
 import './password-groups.css'
@@ -170,7 +171,7 @@ export const PasswordGroupsClient: React.FC = () => {
         </form>
       )}
 
-      {data && data.groups.length === 0 && <p className="pwg__empty">No password groups yet.</p>}
+      {data && data.groups.length === 0 && <EmptyState art="system" title="No password groups yet." />}
       <ul className="pwg__list">
         {data?.groups.map((g) => (
           <li className="pwg__card" key={g.id}>
