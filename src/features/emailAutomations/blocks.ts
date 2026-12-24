@@ -1,6 +1,6 @@
-import { cleanColor, isHexColor, type EmailBrand, fontCss } from '@/features/email/design/brand'
+import { cleanColor, contrastRatio, isHexColor, type EmailBrand, fontCss } from '@/features/email/design/brand'
 import { inlineToHtml } from '@/features/email/design/inline'
-import { renderInner, renderRows, type RenderContext } from '@/features/email/design/renderBlocks'
+import { readableOn, renderInner, renderRows, type RenderContext } from '@/features/email/design/renderBlocks'
 import type { EmailBlock } from '@/features/email/design/types'
 import { renderEmailDocument, type RenderEmailOptions } from '@/features/email/design/render'
 import { validateEmailBlocks } from '@/features/email/design/validate'
@@ -169,10 +169,14 @@ export function flatten(blocks: AutoBlock[]): AutoBlock[] {
 
 const textStyle = (brand: EmailBrand, extra = ''): string => `font-family:${fontCss(brand.fontStack)};font-size:16px;line-height:1.5;color:${brand.textColor};${extra}`
 
+/** The brand for text on a coloured box. Theme text can be light, so it switches to dark or white when it would not be readable there. */
+const onBox = (brand: EmailBrand, box: string): EmailBrand =>
+  box && contrastRatio(brand.textColor, box) < 3 ? { ...brand, contentBackground: box, textColor: readableOn(box) } : { ...brand, contentBackground: box || brand.contentBackground }
+
 function renderTable(block: TableBlock, ctx: RenderContext): string {
   const b = block.borderColor
   const cell = (text: string, head: boolean) => {
-    const style = `padding:8px 10px;border:1px solid ${b};${textStyle(ctx.brand, `font-size:14px;text-align:left;${head ? `font-weight:bold;background-color:${block.headerBackground};` : ''}`)}`
+    const style = `padding:8px 10px;border:1px solid ${b};${textStyle(head ? onBox(ctx.brand, block.headerBackground) : ctx.brand, `font-size:14px;text-align:left;${head ? `font-weight:bold;background-color:${block.headerBackground};` : ''}`)}`
     const inner = text.split('\n').map((line) => inlineToHtml(line, ctx.vars, `color:${ctx.brand.accent};text-decoration:underline;`, 'font-weight:bold;')).join('<br />')
     return `<${head ? 'th' : 'td'} align="left" valign="top" style="${style}">${inner || '&#160;'}</${head ? 'th' : 'td'}>`
   }
@@ -202,7 +206,7 @@ export function renderInnerAuto(block: AutoBlock, ctx: RenderContext): string {
     case 'section': {
       const bg = block.background ? `background-color:${block.background};` : ''
       const bgAttr = block.background ? ` bgcolor="${block.background}"` : ''
-      return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td${bgAttr} style="${bg}padding:${block.padding}px;">${renderStack(block.children, ctx)}</td></tr></table>`
+      return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td${bgAttr} style="${bg}padding:${block.padding}px;">${renderStack(block.children, { ...ctx, brand: onBox(ctx.brand, block.background) })}</td></tr></table>`
     }
     case 'columns': {
       const n = block.cells.length

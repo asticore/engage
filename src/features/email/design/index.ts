@@ -5,7 +5,7 @@
  */
 
 export { type EmailBlock, type EmailBlockType, type EmailAlign, type ColumnBlock, type SocialNetwork, EMAIL_BLOCK_TYPES, EMAIL_LIMITS, SOCIAL_NETWORKS } from './types'
-export { type EmailBrand, type EmailFontKey, DEFAULT_EMAIL_BRAND, EMAIL_FONT_OPTIONS, brandFrom, cleanColor, fontCss, isHexColor } from './brand'
+export { type EmailBrand, type EmailFontKey, type EmailColours, DEFAULT_EMAIL_BRAND, EMAIL_FONT_OPTIONS, brandFrom, cleanColor, fontCss, isHexColor } from './brand'
 export { renderEmailHtml, renderEmailDocument, type RenderEmailOptions } from './render'
 export { renderEmailText } from './renderText'
 export { validateEmailBlocks, type EmailBlocksResult } from './validate'

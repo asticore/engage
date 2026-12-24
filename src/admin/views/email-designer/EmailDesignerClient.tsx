@@ -6,6 +6,7 @@ import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import React, { useMemo, useState } from 'react'
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
 import { lintEmail, renderEmailHtml, type EmailBlock, type EmailBrand } from '@/features/email/design'
+import { brandFrom, type EmailColours } from '@/features/email/design/brand'
 import { BlockList } from './BlockList'
 import { BrandPanel } from './BrandPanel'
 import { type LogoChoice } from './LogoPicker'
@@ -25,7 +26,14 @@ export type DesignerTemplate = {
   blocks: EmailBlock[]
 }
 
-type Props = { templates: DesignerTemplate[]; brand: EmailBrand; logo: LogoChoice | null }
+type Props = {
+  templates: DesignerTemplate[]
+  /** The brand as stored: a blank colour follows the theme. */
+  brand: EmailBrand
+  /** The theme colours a blank one takes. */
+  colours: EmailColours
+  logo: LogoChoice | null
+}
 
 type Draft = { subject: string; blocks: EmailBlock[]; designed: boolean }
 /** The brand look and the chosen logo, saved together. The brand's logoUrl always follows the logo. */
@@ -56,7 +64,7 @@ const post = async (payload: Record<string, unknown>): Promise<string | null> =>
 const draftFor = (template: DesignerTemplate): Draft => ({ subject: template.subject, blocks: template.blocks, designed: template.hasDesign })
 
 /** The Email designer screen: pick an email, edit its subject and blocks, see the preview, save. */
-export function EmailDesignerClient({ templates, brand: initialBrand, logo: initialLogo }: Props) {
+export function EmailDesignerClient({ templates, brand: initialBrand, colours, logo: initialLogo }: Props) {
   const t = useAdminT()
   const [key, setKey] = useState(templates[0]?.key ?? '')
   const [saved, setSaved] = useState<Record<string, Draft>>(() => Object.fromEntries(templates.map((t) => [t.key, draftFor(t)])))
@@ -69,7 +77,7 @@ export function EmailDesignerClient({ templates, brand: initialBrand, logo: init
   const [notice, setNotice] = useState<Notice>(null)
   const [histories, setHistories] = useState<Record<string, History<Draft>>>({})
 
-  const brand = brandDraft.brand
+  const brand = useMemo(() => brandFrom(brandDraft.brand, colours), [brandDraft.brand, colours])
   const template = templates.find((t) => t.key === key)
   const draft: Draft = drafts[key] ?? { subject: '', blocks: [], designed: false }
   const dirty = !same(draft, saved[key])
@@ -211,7 +219,7 @@ export function EmailDesignerClient({ templates, brand: initialBrand, logo: init
           </CollapsibleCard>
 
           <CollapsibleCard id="email-designer-brand" title="Brand look">
-            <BrandPanel brand={brand} logo={brandDraft.logo} dirty={brandDirty} saving={busy} onChange={setBrand} onLogo={setLogo} onSave={saveBrand} />
+            <BrandPanel brand={brandDraft.brand} colours={colours} logo={brandDraft.logo} dirty={brandDirty} saving={busy} onChange={setBrand} onLogo={setLogo} onSave={saveBrand} />
           </CollapsibleCard>
 
           <CollapsibleCard id="email-designer-checks" title={`Checks (${warnings.length})`}>

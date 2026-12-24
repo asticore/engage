@@ -1,5 +1,7 @@
 import { EmailBrand } from '@/globals/EmailBrand'
 
+import { dropUntouchedColours } from '@/features/email/design/brand'
+
 import { createGlobalOps } from '../generic'
 import { emailBrand } from '../schema'
 
@@ -26,7 +28,8 @@ export type EmailBrandDoc = {
 
 const ops = createGlobalOps(emailBrand, EmailBrand, {}, {})
 
-export const findEmailBrand = ops.find as unknown as () => Promise<EmailBrandDoc | null>
+/** Blank colours follow the theme, and the built-in ones an older version stored read as blank. */
+export const findEmailBrand = async (): Promise<EmailBrandDoc | null> => dropUntouchedColours((await ops.find()) as unknown as EmailBrandDoc | null)
 export const updateEmailBrand = ops.update as unknown as (
   data: Partial<Omit<EmailBrandDoc, 'id' | 'updatedAt' | 'createdAt'>>,
 ) => Promise<EmailBrandDoc>

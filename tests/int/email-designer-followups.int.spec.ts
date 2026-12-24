@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { COALESCE_MS, emptyHistory, HISTORY_LIMIT, recordEdit, redo, undo } from '@/admin/views/email-designer/designerHistory'
-import { DEFAULT_EMAIL_BRAND } from '@/features/email/design/brand'
-import { contrastRatio, lintEmail } from '@/features/email/design/lint'
+import { contrastRatio, DEFAULT_EMAIL_BRAND } from '@/features/email/design/brand'
+import { lintEmail } from '@/features/email/design/lint'
 import type { EmailBlock } from '@/features/email/design/types'
 
 const text = (t: string): EmailBlock => ({ type: 'text', text: t, align: 'left' })
