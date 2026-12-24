@@ -3,7 +3,7 @@
  * deliverability or clarity. The admin page shows them; saving is still allowed.
  */
 
-import { DEFAULT_EMAIL_BRAND, type EmailBrand } from './brand'
+import { contrastRatio, DEFAULT_EMAIL_BRAND, type EmailBrand } from './brand'
 import { splitInline } from './inline'
 import { renderEmailHtml } from './render'
 import type { ColumnBlock, EmailBlock } from './types'
@@ -24,22 +24,6 @@ export type LintOptions = {
 const MAX_BYTES = 100 * 1024
 
 const VAGUE = /^(click here|here|link|this link|read more|more|click)$/i
-
-/** WCAG relative luminance of a #rrggbb colour. Anything that is not six hex digits counts as mid grey. */
-const luminance = (hex: string): number => {
-  const m = /^#([0-9a-f]{6})$/i.exec(hex.trim())
-  if (!m) return 0.2
-  const channel = (i: number) => {
-    const v = parseInt(m[1].slice(i, i + 2), 16) / 255
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
-  }
-  return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4)
-}
-
-export const contrastRatio = (a: string, b: string): number => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-  return (hi + 0.05) / (lo + 0.05)
-}
 
 /** The page colour many mail apps draw behind an email in dark mode (close to #1d1d1f). */
 const DARK_PAGE = '#1d1d1f'

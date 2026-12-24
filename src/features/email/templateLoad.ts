@@ -3,6 +3,7 @@ import { getEngine } from '@/lib/engine'
 import { type EmailBrand, brandFrom } from './design/brand'
 import { brandFromStored, designedBlocks, renderWithDesign } from './designRender'
 import { type RenderedEmail, type StoredTemplates, type TemplateValues, templateFrom } from './renderTemplate'
+import { loadEmailColours } from './themeColours'
 import { builtInEmailTemplates } from './builtInTemplates'
 import { wordingFor } from './languageWording'
 import type { EmailTemplateKey } from './templateDefaults'
@@ -13,7 +14,7 @@ type Reader = { findGlobal: (args: never) => Promise<unknown> }
 const readBrand = async (reader: Reader): Promise<EmailBrand> => {
   try {
     const doc = await reader.findGlobal({ slug: 'email-brand', depth: 1 } as never)
-    return brandFromStored(doc)
+    return brandFromStored(doc, await loadEmailColours())
   } catch {
     return brandFrom(null)
   }

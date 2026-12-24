@@ -5,7 +5,7 @@
 
 import type { TemplateValues } from '../renderTemplate'
 
-import { type EmailBrand, brandFrom, fontCss } from './brand'
+import { type EmailBrand, brandFrom, fontCss, mutedOn } from './brand'
 import { escapeHtml, fillHtml } from './inline'
 import { renderRows, type RenderContext } from './renderBlocks'
 import type { EmailBlock } from './types'
@@ -34,8 +34,9 @@ const logoRow = (brand: EmailBrand): string => {
 const footerRows = (brand: EmailBrand, vars: TemplateValues): string => {
   if (!brand.footerText && !brand.address) return ''
   const font = fontCss(brand.fontStack)
-  const footer = brand.footerText ? `<p style="margin:0 0 8px 0;font-family:${font};font-size:12px;line-height:1.5;color:#666666;">${fillHtml(brand.footerText, vars)}</p>` : ''
-  const address = brand.address ? `<p style="margin:0;font-family:${font};font-size:12px;line-height:1.5;color:#666666;">${fillHtml(brand.address, vars)}</p>` : ''
+  const muted = mutedOn(brand.contentBackground, brand.textColor)
+  const footer = brand.footerText ? `<p style="margin:0 0 8px 0;font-family:${font};font-size:12px;line-height:1.5;color:${muted};">${fillHtml(brand.footerText, vars)}</p>` : ''
+  const address = brand.address ? `<p style="margin:0;font-family:${font};font-size:12px;line-height:1.5;color:${muted};">${fillHtml(brand.address, vars)}</p>` : ''
   return `<tr><td class="pad" align="center" style="padding:16px 24px 24px 24px;border-top:1px solid #e5e5e5;">${footer}${address}</td></tr>`
 }
 

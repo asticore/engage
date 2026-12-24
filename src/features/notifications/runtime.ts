@@ -30,7 +30,8 @@ export async function notifyEvent(event: string, data: Record<string, unknown>):
         },
         brand: async () => {
           const { brandFromStored } = await import('@/features/email/designRender')
-          return brandFromStored(await engine.findGlobal({ slug: 'email-brand', depth: 1, overrideAccess: true }))
+          const { loadEmailColours } = await import('@/features/email/themeColours')
+          return brandFromStored(await engine.findGlobal({ slug: 'email-brand', depth: 1, overrideAccess: true }), await loadEmailColours())
         },
         sendEmail: (args) => sendEmail(args),
         sendPush: async (args) => {

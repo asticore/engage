@@ -54,6 +54,32 @@ export const DEFAULT_EMAIL_BRAND: EmailBrand = {
   address: '',
 }
 
+/** The four colours that follow Theming until the site owner picks their own. */
+export type EmailColours = Pick<EmailBrand, 'accent' | 'textColor' | 'background' | 'contentBackground'>
+export const EMAIL_COLOUR_KEYS = ['accent', 'textColor', 'background', 'contentBackground'] as const satisfies readonly (keyof EmailColours)[]
+
+/** Blank stands for "use the theme colour". Pass to brandFrom to read what is stored without filling it in. */
+export const FOLLOW_THEME: EmailColours = { accent: '', textColor: '', background: '', contentBackground: '' }
+
+/** The built-in email colours, used until a theme is saved. */
+export const BUILT_IN_EMAIL_COLOURS: EmailColours = {
+  accent: DEFAULT_EMAIL_BRAND.accent,
+  textColor: DEFAULT_EMAIL_BRAND.textColor,
+  background: DEFAULT_EMAIL_BRAND.background,
+  contentBackground: DEFAULT_EMAIL_BRAND.contentBackground,
+}
+
+/**
+ * Before the colours followed the theme, saving any brand setting also stored the four built-in colours.
+ * A record still holding exactly those four was never given its own colours, so they read as blank.
+ */
+export const dropUntouchedColours = <T>(doc: T): T => {
+  if (!doc || typeof doc !== 'object') return doc
+  const source = doc as Record<string, unknown>
+  const untouched = EMAIL_COLOUR_KEYS.every((key) => cleanColor(source[key], '') === BUILT_IN_EMAIL_COLOURS[key])
+  return untouched ? { ...doc, ...FOLLOW_THEME } : doc
+}
+
 export const fontCss = (key: EmailFontKey): string =>
   (EMAIL_FONT_OPTIONS.find((option) => option.value === key) ?? EMAIL_FONT_OPTIONS[0]).css
 
@@ -84,9 +110,10 @@ const cleanText = (value: unknown, max: number): string => (typeof value === 'st
 
 /**
  * Brand settings from stored or submitted data. Anything wrong is replaced by
- * the default, so a bad value can never break an email.
+ * the default, so a bad value can never break an email. A blank colour takes the
+ * one in `colours`: the theme's (themeColours.ts), or the built-in ones.
  */
-export const brandFrom = (raw: unknown): EmailBrand => {
+export const brandFrom = (raw: unknown, colours: EmailColours = BUILT_IN_EMAIL_COLOURS): EmailBrand => {
   const source = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const d = DEFAULT_EMAIL_BRAND
   const font = EMAIL_FONT_OPTIONS.find((option) => option.value === source.fontStack)
@@ -95,13 +122,32 @@ export const brandFrom = (raw: unknown): EmailBrand => {
     enabled: source.enabled === true,
     logoUrl: /^https?:\/\//i.test(logo) ? logo : '',
     logoWidth: clampInt(source.logoWidth, 40, 400, d.logoWidth),
-    accent: cleanColor(source.accent, d.accent),
-    textColor: cleanColor(source.textColor, d.textColor),
-    background: cleanColor(source.background, d.background),
-    contentBackground: cleanColor(source.contentBackground, d.contentBackground),
+    accent: cleanColor(source.accent, colours.accent),
+    textColor: cleanColor(source.textColor, colours.textColor),
+    background: cleanColor(source.background, colours.background),
+    contentBackground: cleanColor(source.contentBackground, colours.contentBackground),
     fontStack: font ? font.value : d.fontStack,
     buttonRadius: clampInt(source.buttonRadius, 0, 30, d.buttonRadius),
     footerText: cleanText(source.footerText, 500),
     address: cleanText(source.address, 300),
   }
 }
+
+/** WCAG relative luminance of a #rrggbb colour. Anything that is not six hex digits counts as mid grey. */
+const luminance = (hex: string): number => {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex.trim())
+  if (!m) return 0.2
+  const channel = (i: number) => {
+    const v = parseInt(m[1].slice(i, i + 2), 16) / 255
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4)
+}
+
+export const contrastRatio = (a: string, b: string): number => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+/** The colour of small print on a background: grey, or the text colour where grey is too faint to read (a dark theme). */
+export const mutedOn = (background: string, textColor: string): string => (contrastRatio('#666666', background) >= 4.5 ? '#666666' : textColor)
