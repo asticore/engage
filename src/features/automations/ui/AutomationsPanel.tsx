@@ -13,11 +13,13 @@ import { isFailing, PAUSE_AFTER } from '../health'
 import type { Estimates } from '@/features/timeSaved/model'
 import { TimeSavedEstimates } from './TimeSavedEstimates'
 import { FlowBuilder } from './FlowBuilder'
+import { TipLine } from './TipLine'
+import type { Tip } from '../tips'
 import './automations.css'
 
 type RunRow = { id: number; automationId: number; status: 'queued' | 'running' | 'waiting' | 'done' | 'failed' | 'stopped'; step: number; error: string; title: string; startedAt: string; finishedAt: string | null }
 type Saved = AutomationInput & { id: number; nextRunAt: string | null; failures: number; stats: RunStats }
-type Data = { items: ListItem[]; automations: Saved[]; recipes: Record<string, boolean>; runs: RunRow[]; people: Person[]; webhooks: Person[]; me: number; timeZone: string; estimates: Estimates; savedMinutes: number }
+type Data = { items: ListItem[]; automations: Saved[]; recipes: Record<string, boolean>; tip?: Tip | null; runs: RunRow[]; people: Person[]; webhooks: Person[]; me: number; timeZone: string; estimates: Estimates; savedMinutes: number }
 
 const STATUS: Record<RunRow['status'], string> = { queued: 'Starting', running: 'Working', waiting: 'Waiting for approval', done: 'Done', failed: 'Failed', stopped: 'Stopped' }
 const ACTIVE: RunRow['status'][] = ['queued', 'running']
@@ -100,6 +102,7 @@ export function AutomationsPanel() {
   const nameOf = (id: number): string => data.automations.find((a) => a.id === id)?.name ?? 'Deleted automation'
   return (
     <div className="au">
+      {data.tip && <TipLine key={data.tip.kind} tip={data.tip} onChange={() => void load()} />}
       <div className="au-bar">
         <button type="button" className="btn btn--primary" onClick={() => setDraft({ name: '', enabled: false, trigger: { kind: 'schedule', every: 'week', weekday: 1, day: 1, time: '09:00' }, steps: [blankStep('create_task')] })}>New automation</button>
       </div>

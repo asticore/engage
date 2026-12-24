@@ -6,6 +6,9 @@ import type { AdminUiServer } from '@/admin/i18n/serverUi'
 import { SiteScoreChip } from '@/admin/ui/SiteScoreChip'
 import { StreakChip } from '@/admin/ui/StreakChip'
 import { resolveD1Binding } from '@/cms/db/connect'
+import { nextTip } from '@/features/automations/tips'
+import { TipLine } from '@/features/automations/ui/TipLine'
+import '@/features/automations/ui/automations.css'
 import type { Engine, TypedUser } from '@/engine'
 import type { FeatureFlags } from '@/features/registry'
 import { goalRights } from '@/features/rewards/goalAutomations'
@@ -41,14 +44,14 @@ import { WeeklyGoals } from './WeeklyGoals'
  *
  * Streak, goals, badges and the team board belong to the game layer: ask `src/features/rewards/gate.ts` before filling them.
  */
-export type HomeSlots = { streak?: ReactNode; score?: ReactNode; timeSaved?: ReactNode; alert?: ReactNode; recap?: ReactNode; goals?: ReactNode; team?: ReactNode; badges?: ReactNode }
+export type HomeSlots = { streak?: ReactNode; score?: ReactNode; timeSaved?: ReactNode; alert?: ReactNode; recap?: ReactNode; goals?: ReactNode; team?: ReactNode; badges?: ReactNode; tip?: ReactNode }
 
 export type HomeSlotArgs = { engine: Engine; user: TypedUser | null; flags: Partial<FeatureFlags>; t: AdminUiServer['t'] }
 
-export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<HomeSlots> {
+export async function loadHomeSlots({ engine, user, flags, t }: HomeSlotArgs): Promise<HomeSlots> {
   // The gate is asked inside, and the read is shared with the sidebar's chip. A failure must not take Home down.
   const person = user as unknown as LockUser
-  const [streak, goals, board, badges, ui, score, recap, failing, savedMinutes] = await Promise.all([
+  const [streak, goals, board, badges, ui, score, recap, failing, savedMinutes, tip] = await Promise.all([
     loadStreak(person).catch((): null => null),
     loadGoalsSlot(person, flags).catch((): null => null),
     user ? loadTeamBoard(person) : null,
@@ -58,9 +61,11 @@ export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<H
     loadMondayRecap(person).catch((): null => null),
     loadFailing(),
     resolveD1Binding().then((d1) => minutesSavedThisMonth(d1)).catch((): number => 0),
+    loadTip(engine).catch((): null => null),
   ])
   const trophies = badges ? await loadTrophyStats(person) : null
   return {
+    ...(tip ? { tip: <TipLine tip={tip} /> } : {}),
     ...(streak ? { streak: <StreakChip initial={streak} /> } : {}),
     ...(goals ? { goals } : {}),
     ...(score ? { score: <SiteScoreChip score={score.score} /> } : {}),
@@ -89,6 +94,12 @@ async function loadFailing(): Promise<number> {
   } catch {
     return 0
   }
+}
+
+/** Admins only, as switching a recipe on is. */
+async function loadTip(engine: Engine) {
+  if (!(await getAdminContext()).isAdmin) return null
+  return nextTip(engine, (await resolveD1Binding()) as never)
 }
 
 /** The saved score, for people who can fix part of it. */

@@ -4937,11 +4937,15 @@ _Date: 24 Dec 2026 · Original group: Task 63n_
 - Counting starts with this release; earlier runs are not counted.
 - Security: same admin-only route with the origin guard, bound SQL only, no new packages. PageSpeed skipped (admin only).
 
+#### ADM-095 · Automation tips from behaviour (built 24 Dec 2026)
+
+- [x] 63o From the third manual CSV export, shipment or email resend, admins see one "Do this automatically?" line on Home and Settings > Automations, switching the matching recipe on or dismissing it for good. Counts and dismissals are `eg_engage_meta` rows: no new table or migration. Code: `src/features/automations/tips.ts`, `ui/TipLine.tsx`. Security: admin-only route with the origin guard, bound SQL only, no new packages. PageSpeed skipped (admin only).
 
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-095](#adm-095) Automation tips from behaviour (63o)
 - [ADM-093](#adm-093) Draft with AI (63p)
 - [ADM-092](#adm-092) Automation health (63q)
 - [ADM-094](#adm-094) Time saved counter (63n)

@@ -1,3 +1,5 @@
+import { countManual } from '@/features/automations/tips'
+
 import { audit, auditContext } from './auditLog'
 import { readSecuritySettingsFromD1 } from './settings'
 
@@ -7,6 +9,7 @@ import { readSecuritySettingsFromD1 } from './settings'
  * better than a failed export. `what` is the short name of the file.
  */
 export async function auditExport(request: Request, user: unknown, what: string): Promise<void> {
+  await countManual('export')
   try {
     const actor = user as { id?: number | string; email?: string } | null | undefined
     const settings = await readSecuritySettingsFromD1()

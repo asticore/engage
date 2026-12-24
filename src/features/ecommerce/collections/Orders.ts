@@ -68,6 +68,16 @@ export const Orders: CollectionConfig = {
         return runOrderAfterChange(args as never)
       },
       webhookOrderAfterChange,
+      async ({ doc, previousDoc, operation, req }) => {
+        // A person adding tracking or completing an order counts towards the "Do this automatically?" tip (63o).
+        const now = doc as { status?: string; trackingNumber?: string }
+        const before = previousDoc as { status?: string; trackingNumber?: string } | undefined
+        if (operation === 'update' && (req as { user?: unknown } | undefined)?.user && ((now.trackingNumber && !before?.trackingNumber) || (now.status === 'completed' && before?.status !== 'completed' && !before?.trackingNumber))) {
+          const { countManual } = await import('@/features/automations/tips')
+          await countManual('shipped')
+        }
+        return doc
+      },
       async ({ doc, previousDoc, operation }) => {
         // Affiliates (off by default): remember who sent a new order, and start the commission once it is paid.
         const affiliates = await import('@/features/affiliates/service')

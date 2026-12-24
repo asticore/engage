@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { getAdminContext } from '@/admin/auth'
+import { countManual } from '@/features/automations/tips'
 import { parseId } from '@/admin/views/results/rows'
 import { sendEmail } from '@/features/email'
 import { EMAIL_LOG_SLUG, RESEND_INTERVAL_MS, resendRefusal, type ResendRefusal } from '@/features/email/emailLog'
@@ -74,6 +75,7 @@ export async function POST(request: Request): Promise<Response> {
       const status = result.reason === 'provider-rejected' ? 502 : 409
       return json({ error: result.error || 'The email could not be sent.', reason: result.reason }, status)
     }
+    await countManual('resend')
     return json({ ok: true, provider: result.provider ?? null })
   } catch (error) {
     console.error('admin-email-resend POST error:', error)
