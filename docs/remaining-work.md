@@ -207,7 +207,6 @@ Pattern sources: Asana's celebration creatures (a unicorn, narwhal, yeti, phoeni
 
 ### Task 64. Built-in writing checker, like Grammarly (Matt, 24 Dec 2026)
 Built in `src/features/writing/` and recorded in the done file. It runs on admin text boxes: underlines, suggestion card, accept all, dismiss, dictionaries, clarity and style checks, score, AI habit level and AI actions. No key needed except for the AI actions. English spelling and grammar come from Harper in the browser; other languages use the browser's own spellcheck.
-- [ ] 64 leftovers: spelling and grammar in other languages, a goals setting (audience, formality, intent), synonyms, snippets, citations.
 - [ ] 64f Originality: plagiarism check (needs a paid outside search service, so Matt picks one).
 - [ ] 64h Live check: on the test site, type in a page text field and a builder text box, accept a spelling fix, add a word, run one AI action.
 

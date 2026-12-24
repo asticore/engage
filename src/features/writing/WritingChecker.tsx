@@ -10,10 +10,14 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AI_ACTIONS, MAX_ACTION_TEXT, type AiAction } from './aiActions'
 import { applyAll, report, styleIssues, type Issue, type IssueKind } from './checks'
 import { addWords, harperIssues } from './engine'
+import { Extras } from './Extras'
+import { cleanGoals, DEFAULT_GOALS, goalIssues, GOALS, type Goals } from './goals'
 import { boxesFor, checkable, replaceRange, selectionOf, textOf, type Box, type Field } from './field'
+import type { Snippet } from './snippets'
 import './writing.css'
 
 const OFF_KEY = 'eg-writing-off'
+const GOALS_KEY = 'eg-writing-goals'
 const MAX_CHECK = 20_000
 const LABEL: Record<IssueKind, string> = { spelling: 'Spelling', grammar: 'Grammar', clarity: 'Clarity', style: 'Style' }
 
@@ -31,12 +35,20 @@ export function WritingChecker() {
   const [words, setWords] = useState<Set<string>>(() => new Set())
   const [canAddForSite, setCanAddForSite] = useState(false)
   const [ai, setAi] = useState<{ busy?: boolean; result?: string; error?: string; start?: number; end?: number; from?: string }>({})
+  const [goals, setGoals] = useState<Goals>(DEFAULT_GOALS)
+  const [snippets, setSnippets] = useState<Snippet[]>([])
+  const caret = useRef<{ start: number; end: number } | null>(null)
   const loaded = useRef(false)
   const badge = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setOff(localStorage.getItem(OFF_KEY) === '1')
+    try {
+      setGoals(cleanGoals(JSON.parse(localStorage.getItem(GOALS_KEY) ?? '{}')))
+    } catch {
+      // A broken stored value means the defaults.
+    }
     const onFocus = (e: FocusEvent) => {
       const target = e.target
       if (target instanceof Element && target.closest('.eg-writing')) return
@@ -62,11 +74,12 @@ export function WritingChecker() {
     void fetch('/api/admin-writing', { cache: 'no-store' })
       .then((r): Promise<unknown> => (r.ok ? r.json() : Promise.resolve(null)))
       .then(async (raw) => {
-        const data = raw as { site?: string[]; mine?: string[]; canAddForSite?: boolean } | null
+        const data = raw as { site?: string[]; mine?: string[]; canAddForSite?: boolean; snippets?: Snippet[] } | null
         if (!data) return
         const all = [...(data.site ?? []), ...(data.mine ?? [])]
         setWords(new Set(all.map((w) => w.toLowerCase())))
         setCanAddForSite(Boolean(data.canAddForSite))
+        setSnippets(data.snippets ?? [])
         await addWords(all)
       })
       .catch(() => {})
@@ -106,8 +119,8 @@ export function WritingChecker() {
   }, [field, off])
 
   const issues = useMemo(
-    () => found.filter((i) => !dismissed.has(keyOf(text, i)) && !(i.kind === 'spelling' && words.has(text.slice(i.start, i.end).toLowerCase()))),
-    [found, dismissed, words, text],
+    () => [...found, ...goalIssues(text, goals)].sort((a, b) => a.start - b.start).filter((i) => !dismissed.has(keyOf(text, i)) && !(i.kind === 'spelling' && words.has(text.slice(i.start, i.end).toLowerCase()))),
+    [found, dismissed, words, text, goals],
   )
   const stats = useMemo(() => report(text, issues), [text, issues])
 
@@ -195,7 +208,7 @@ export function WritingChecker() {
     const from = textOf(field).slice(range.start, range.end)
     setAi({ busy: true })
     try {
-      const response = await fetch('/api/admin-writing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, text: from }) })
+      const response = await fetch('/api/admin-writing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, text: from, goals }) })
       const data = (await response.json().catch((): null => null)) as { text?: string; error?: string } | null
       if (response.ok && data?.text) setAi({ result: data.text, from, ...range })
       else setAi({ error: data?.error || 'It could not be done. Try again.' })
@@ -210,12 +223,40 @@ export function WritingChecker() {
     setAi({})
   }
 
+  const setGoal = (key: keyof Goals, value: string) => {
+    const next = { ...goals, [key]: value }
+    localStorage.setItem(GOALS_KEY, JSON.stringify(next))
+    setGoals(next)
+  }
+  // Read the cursor before focus can move into the panel's own boxes.
+  const insert = (value: string) => {
+    const at = caret.current ?? { start: textOf(field).length, end: textOf(field).length }
+    replaceRange(field, at.start, at.end, value)
+    caret.current = { start: at.start + value.length, end: at.start + value.length }
+  }
+  const saveSnippet = async (name: string, body: string) => {
+    const response = await fetch('/api/admin-writing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ snippet: name, body }) }).catch((): null => null)
+    const data = (await response?.json().catch((): null => null)) as { snippets?: Snippet[] } | null | undefined
+    if (data?.snippets) setSnippets(data.snippets)
+  }
+  const selectedText = () => {
+    const at = caret.current
+    return at ? textOf(field).slice(at.start, at.end) : ''
+  }
+
   const shown = active !== null && issues[active] ? [issues[active]!] : issues
   const fixable = issues.filter((i) => i.fixes.length).length
 
   return (
     // Buttons must not take focus, or the field loses its selection.
-    <div className="eg-writing" onMouseDown={(e) => e.preventDefault()}>
+    <div
+      className="eg-writing"
+      onMouseDown={(e) => {
+        const typing = (e.target as Element).closest('input, select, textarea')
+        if (document.activeElement === field) caret.current = selectionOf(field, true)
+        if (!typing) e.preventDefault()
+      }}
+    >
       {boxes.map((b, n) => <span key={n} aria-hidden="true" className={`eg-writing__line eg-writing__line--${issues[b.index]?.kind}`} style={{ left: b.left, top: b.top + b.height - 2, width: b.width }} />)}
       <button
         ref={badge}
@@ -262,6 +303,20 @@ export function WritingChecker() {
                 ))}
                 {!issues.length && <li>No suggestions.</li>}
               </ul>
+              <details>
+                <summary>Goals</summary>
+                <div className="eg-writing__row">
+                  {(Object.keys(GOALS) as (keyof Goals)[]).map((key) => (
+                    <label key={key}>
+                      {key[0]!.toUpperCase() + key.slice(1)}{' '}
+                      <select value={goals[key]} onChange={(e) => setGoal(key, e.target.value)}>
+                        {GOALS[key].map((option) => <option key={option}>{option}</option>)}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+              </details>
+              <Extras snippets={snippets} selected={selectedText} insert={insert} save={saveSnippet} />
               <details>
                 <summary>AI help (selected text, or all of it)</summary>
                 <div className="eg-writing__row">

@@ -4,5 +4,5 @@ import { actionPrompt, type AiAction } from '@/features/writing/aiActions'
 
 import { runWritingPrompt, type FieldDraft } from './fieldDraft'
 
-export const runAction = (action: AiAction, text: string, userId: string | null): Promise<FieldDraft> =>
-  runWritingPrompt(actionPrompt(action, text), { tokens: 1800, max: 12_000 }, userId)
+export const runAction = (action: AiAction, text: string, userId: string | null, goals = ''): Promise<FieldDraft> =>
+  runWritingPrompt(actionPrompt(action, text, goals), { tokens: 1800, max: 12_000 }, userId)
