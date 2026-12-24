@@ -13,7 +13,10 @@ import { cleanProse } from './slop'
 
 export type FieldDraft = { ok: true; text: string } | { ok: false; error: string }
 
-export async function draftField(kind: DraftKind, context: string, userId: string | null): Promise<FieldDraft> {
+export const draftField = (kind: DraftKind, context: string, userId: string | null): Promise<FieldDraft> =>
+  runWritingPrompt(draftPrompt(kind, context), DRAFT_KINDS[kind], userId)
+
+export async function runWritingPrompt(prompt: string, limits: { tokens: number; max: number }, userId: string | null): Promise<FieldDraft> {
   let provider: (typeof AI_PROVIDERS)[number] | undefined
   let apiKey = ''
   for (const candidate of AI_PROVIDERS) {
@@ -30,18 +33,17 @@ export async function draftField(kind: DraftKind, context: string, userId: strin
   const model = resolveBuilderModel(provider, settings.models[provider])
   const profile = await readBrandProfile(await readSiteContext())
   const system = `${writingRules(profile)}${settings.brandVoice ? `\n\nBrand voice: ${settings.brandVoice}` : ''}`
-  const prompt = draftPrompt(kind, context)
   const usage = (input: number, output: number, ok: boolean, estimated: boolean) =>
     recordUsage({ userId, provider, model, mode: 'assistant', inputTokens: input, outputTokens: output, ok, estimated })
   try {
-    const reply = await callAiDetailed({ provider, model, system, prompt, maxTokens: DRAFT_KINDS[kind].tokens }, { apiKey })
+    const reply = await callAiDetailed({ provider, model, system, prompt, maxTokens: limits.tokens }, { apiKey })
     await usage(
       reply.usage?.inputTokens ?? estimateTokensFromChars(system.length + prompt.length),
       reply.usage?.outputTokens ?? estimateTokensFromChars(reply.text.length),
       true,
       !reply.usage,
     )
-    const text = cleanProse(reply.text).trim().replace(/^"([\s\S]*)"$/, '$1').slice(0, DRAFT_KINDS[kind].max).trim()
+    const text = cleanProse(reply.text).trim().replace(/^"([\s\S]*)"$/, '$1').slice(0, limits.max).trim()
     return text ? { ok: true, text } : { ok: false, error: 'The AI sent nothing back. Try again.' }
   } catch {
     await usage(estimateTokensFromChars(system.length + prompt.length), 0, false, true)

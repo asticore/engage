@@ -1,0 +1,18 @@
+.eg-writing__line { position: fixed; z-index: 1900; height: 2px; pointer-events: none; background: currentColor; }
+.eg-writing__line--spelling, .eg-writing__kind--spelling { color: #d93025; }
+.eg-writing__line--grammar, .eg-writing__kind--grammar { color: #b06000; }
+.eg-writing__line--clarity, .eg-writing__kind--clarity { color: #1a73e8; }
+.eg-writing__line--style, .eg-writing__kind--style { color: #8430ce; }
+.eg-writing__badge { position: fixed; z-index: 1901; min-width: 24px; height: 24px; padding: 0 6px; border: 0; border-radius: 12px; background: #b06000; color: #fff; font-size: 12px; line-height: 24px; cursor: pointer; }
+.eg-writing__badge--clear { background: #188038; opacity: 0.85; }
+.eg-writing__panel { position: fixed; z-index: 1902; right: 16px; bottom: 16px; width: min(360px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow: auto; padding: 12px; border: 1px solid rgba(128, 128, 128, 0.4); border-radius: 12px; background: var(--theme-bg, #fff); color: var(--theme-text, #111); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25); font-size: 13px; }
+.eg-writing__head { display: flex; gap: 8px; align-items: center; }
+.eg-writing__head strong { margin-right: auto; }
+.eg-writing__stats { opacity: 0.8; }
+.eg-writing__list { list-style: none; margin: 8px 0; padding: 0; }
+.eg-writing__list li { padding: 8px 0; border-top: 1px solid rgba(128, 128, 128, 0.25); }
+.eg-writing__list q { display: block; opacity: 0.75; overflow-wrap: anywhere; }
+.eg-writing__kind { font-weight: 600; }
+.eg-writing__row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.eg-writing__result { white-space: pre-wrap; }
+@media (pointer: coarse) { .eg-writing__badge { min-width: 44px; height: 44px; line-height: 44px; border-radius: 22px; } }

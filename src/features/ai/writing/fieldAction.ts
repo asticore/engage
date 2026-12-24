@@ -1,0 +1,8 @@
+/** One writing action on selected text, through the shared writing rules, key and monthly spend cap. Server only. */
+
+import { actionPrompt, type AiAction } from '@/features/writing/actions'
+
+import { runWritingPrompt, type FieldDraft } from './fieldDraft'
+
+export const runAction = (action: AiAction, text: string, userId: string | null): Promise<FieldDraft> =>
+  runWritingPrompt(actionPrompt(action, text), { tokens: 1800, max: 12_000 }, userId)

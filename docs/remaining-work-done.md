@@ -4945,6 +4945,7 @@ _Date: 24 Dec 2026 · Original group: Task 63n_
 
 ### 24 Dec 2026
 
+- [ADM-096](#adm-096) Built-in writing checker (64)
 - [ADM-095](#adm-095) Automation tips from behaviour (63o)
 - [ADM-093](#adm-093) Draft with AI (63p)
 - [ADM-092](#adm-092) Automation health (63q)
@@ -6500,4 +6501,15 @@ _Date: 24 Dec 2026 · Original group: Task 63l_
 - No table or migration change: conditions are kept in the trigger.
 - Security: same admin-only route with the origin guard, bound SQL only, webhooks go through the existing address checks, no new packages. PageSpeed skipped (admin only).
 
+<a id="adm-096"></a>
+#### ADM-096 · Built-in writing checker (24 Dec 2026)
 
+_Date: 24 Dec 2026 · Original group: Task 64_
+
+- Runs on admin text boxes and builder text: underlines, suggestion card, accept, dismiss, accept all, per-person off switch.
+- English spelling and grammar from Harper 3.2.0 (Apache-2.0), loaded from jsDelivr only when someone types. Text is checked on the device.
+- Own checks: wordy and filler phrases, passive voice, long sentences, repeated words, spacing, mixed US and UK spelling, inclusive wording, stock phrases, reading ease, tone, score, AI habit level.
+- Personal and site dictionaries in `eg_engage_meta`. AI actions (rewrite, shorten, expand, tone, remove AI habits, draft, reply, ideas) through the existing AI key, rules and spend cap.
+- Compared with Grammarly: everything above except AI actions runs with no key or paid service. Not built: other-language grammar, goals, synonyms, snippets, citations, plagiarism check.
+- No table or migration change, so fresh installs and updates need nothing.
+- Security: signed-in editors only, origin guard, rate limits, site dictionary admin only, third-party script pinned by version (a dynamic import cannot carry an integrity hash), no new packages. PageSpeed skipped (admin only).
