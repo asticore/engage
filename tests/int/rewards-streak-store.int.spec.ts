@@ -69,9 +69,9 @@ describe('streak store', () => {
     expect(await ownRewardsChoice(user)).toEqual({ on: true })
     expect(await loadStreak(user)).toMatchObject({ weeks: 1, status: 'open', pauseFree: true })
     await act('2026-11-30')
-    await saveRewardsSettings({ on: false, roles: ['admin', 'editor'] })
+    await saveRewardsSettings({ on: false, roles: ['admin', 'editor'], board: false })
     at('2026-12-28T00:00:00Z')
-    await saveRewardsSettings({ on: true, roles: ['admin', 'editor'] })
+    await saveRewardsSettings({ on: true, roles: ['admin', 'editor'], board: false })
     expect(await loadStreak({ ...user })).toMatchObject({ weeks: 2, pauseFree: true })
   })
 

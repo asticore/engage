@@ -138,7 +138,7 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
     getRecentActivity(engine, groups, RECENT_LIMIT, req),
     ordersCreated,
     flags.forms ? getCreatedTimes(engine, 'form-submissions', trendSince, req) : Promise.resolve(null),
-    loadHomeSlots({ engine, user: user as TypedUser | null, flags }),
+    loadHomeSlots({ engine, user: user as TypedUser | null, flags, t: ui.t }),
     loadSiteDetails().then((details) => details.timezone, (): null => null),
   ])
   const ordersTrend = countByDay(orderTimes, TREND_DAYS, now)
@@ -250,6 +250,8 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
           />
         </section>
       )}
+
+      {slots.team}
 
       <section>
         <h2 className="eg-home__heading">Recent activity</h2>
