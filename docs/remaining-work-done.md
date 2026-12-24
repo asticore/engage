@@ -4848,7 +4848,7 @@ Settings, product and Edit/Results tabs cross-fade with a same-document view tra
 - [ADM-071](#adm-071) Friendly empty states (63af)
 - [ADM-070](#adm-070) Site path on Home (63t)
 - [ADM-071](#adm-071) Badges and milestones (63x)
-- [ADM-073](#adm-073) Site health score (63u)
+- [ADM-074](#adm-074) Site health score (63u)
 - [ADM-066](#adm-066) Points for real actions (63ap)
 - [ADM-068](#adm-068) Rounder, warmer admin cards (63ag)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)
