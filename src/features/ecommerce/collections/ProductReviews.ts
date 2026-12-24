@@ -2,6 +2,7 @@ import type { CollectionConfig } from '@/engine'
 
 import { roleAccess } from '@/access/ecommerceAccess'
 import { resolveAccess } from '@/features/roles/permissions'
+import { rewardAfterChange } from '@/features/rewards/contentHook'
 
 import { reviewEndpoint } from '../reviewEndpoint'
 import { refreshRatingSummary } from '../reviewSummary'
@@ -68,6 +69,7 @@ export const ProductReviews: CollectionConfig = {
         if (previousProduct && previousProduct !== productId) await refreshRatingSummary(req.engine, previousProduct)
         return doc
       },
+      rewardAfterChange('product-reviews'),
     ],
     afterDelete: [
       async ({ doc, req }) => {

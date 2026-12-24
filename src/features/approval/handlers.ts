@@ -430,6 +430,16 @@ export async function handleReviewPost(args: {
     else if (loaded.state.step) data.reviewStep = 0
     if (result.publish) data._status = 'published'
     await args.engine.update({ collection: ref.collection, id: ref.id, data, overrideAccess: true })
+    if (result.publish && loaded.state.requestedBy && (ref.collection === 'pages' || ref.collection === 'posts')) {
+      try {
+        const [{ awardUser }, { contentAward }] = await Promise.all([import('@/features/rewards/award'), import('@/features/rewards/contentHook')])
+        const doc = loaded.doc as Record<string, unknown>
+        const action = contentAward(ref.collection, { ...doc, _status: 'published' }, doc)
+        if (action) awardUser(args.engine, loaded.state.requestedBy, { action, itemId: `${ref.collection}:${ref.id}` })
+      } catch {
+        // Points never block a publish.
+      }
+    }
   }
 
   for (const event of result.events) {

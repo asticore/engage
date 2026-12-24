@@ -7,6 +7,7 @@ import { aiKeyAvailability, readAiKey, readBuilderSettings } from '@/features/ai
 import { estimateTokensFromChars, readUsageSummary, recordUsage } from '@/features/ai/builderUsage'
 import { adminRequestRefusal } from '@/features/forms/origin'
 import { authorizeMedia } from '@/features/media/access'
+import { award } from '@/features/rewards/award'
 import { readMediaObject } from '@/localapi/storage'
 import { cleanAltText } from '@/features/media/library'
 import { loadMedia, mediaUpdater, parseIdList, readJsonBody, type MediaEngine } from '@/features/media/store'
@@ -109,5 +110,7 @@ export async function POST(request: Request): Promise<Response> {
     results.push(...(await Promise.all(ids.slice(i, i + 4).map(describe))))
   }
 
+  const firstUpdated = results.find((item) => item.status === 'updated')
+  if (firstUpdated) award(auth.context.user, { action: 'alt.fix', itemId: `media:${firstUpdated.id}` })
   return NextResponse.json({ ok: results.every((item) => item.status !== 'failed'), provider, results })
 }

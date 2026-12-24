@@ -13,6 +13,7 @@ import { pageSpeedFields } from '@/features/pagespeed/fields'
 import { pageSpeedAfterChange, pageSpeedBeforeChange } from '@/features/pagespeed/hooks'
 import { indexNowAfterChange, indexNowAfterDelete } from '@/features/seo/indexNowHook'
 import { webhookContentAfterChange } from '@/features/webhooks/hooks'
+import { rewardAfterChange } from '@/features/rewards/contentHook'
 import type { CollectionConfig, EngineRequest } from '@/engine'
 import { excludeProtectedAccess } from '@/features/visibility/excludeProtected'
 
@@ -208,7 +209,7 @@ export const Pages: CollectionConfig = {
         return data
       },
     ],
-    afterChange: [publishAfterChange('pages'), pageSlugRedirectAfterChange, pageSpeedAfterChange('pages'), indexNowAfterChange('pages'), machineAutoDraftAfterChange('pages'), outdatedAfterChange('pages'), webhookContentAfterChange('pages')],
+    afterChange: [publishAfterChange('pages'), pageSlugRedirectAfterChange, pageSpeedAfterChange('pages'), indexNowAfterChange('pages'), machineAutoDraftAfterChange('pages'), outdatedAfterChange('pages'), webhookContentAfterChange('pages'), rewardAfterChange('pages')],
     afterDelete: [indexNowAfterDelete('pages')],
     beforeChange: [
       domainSiteDefault,

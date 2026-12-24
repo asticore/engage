@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { bulkPermissions, isEligibleAuthor } from '@/features/editScreens/authors'
 import { actionRefusal, parseBulkRequest, runBulk, summariseResults, type BulkEngine } from '@/features/editScreens/bulk'
+import { award } from '@/features/rewards/award'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,6 +39,11 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const results = await runBulk(context.engine as unknown as BulkEngine, context.user, bulk)
+    if (bulk.action === 'publish' && (bulk.collection === 'pages' || bulk.collection === 'posts')) {
+      const published = results.filter((r) => r.ok && r.published).map((r) => r.id)
+      if (published.length === 1) award(context.user, { action: bulk.collection === 'pages' ? 'page.publish' : 'post.publish', itemId: `${bulk.collection}:${published[0]}` })
+      else if (published.length > 1) award(context.user, { action: 'content.bulk', itemId: `bulk:${bulk.collection}` })
+    }
     return json({ message: summariseResults(results), results })
   } catch (error) {
     console.error('admin-bulk POST error:', error)

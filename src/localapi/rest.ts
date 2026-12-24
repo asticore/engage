@@ -575,6 +575,11 @@ function buildTrustedDeviceCookie(token: string, maxAgeSeconds: number): string 
   return `${TRUSTED_DEVICE_COOKIE}=${token}; Max-Age=${maxAgeSeconds}; Path=/; HttpOnly; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`
 }
 
+/** Only a signed-in person earns points: an API key has no person behind it. */
+function rewardableReq(request: Request): { rewardable?: true } {
+  return presentedApiKey(request.headers) ? {} : { rewardable: true }
+}
+
 /**
  * `?secret=` threaded onto `req.query.secret` for every collection (cheap,
  * ignored by every access function except the ecommerce ones) so a guest
@@ -602,7 +607,7 @@ async function handleCount(engine: Engine, collection: string, request: Request,
 async function handleCreate(engine: Engine, collection: string, request: Request, user: Parameters<Engine['find']>[0]['user']): Promise<Response> {
   const { data, file } = await readRequestBody(request)
   const query = parseSearchParams(new URL(request.url).searchParams)
-  const doc = await engine.create({ collection, data, draft: query.draft, user, file, req: { headers: request.headers } })
+  const doc = await engine.create({ collection, data, draft: query.draft, user, file, req: { headers: request.headers, ...rewardableReq(request) } })
   return Response.json({ doc, message: 'Successfully created.' }, { status: 201 })
 }
 
@@ -611,7 +616,7 @@ async function handleUpdateByID(engine: Engine, collection: string, id: number, 
   const query = parseSearchParams(new URL(request.url).searchParams)
   // `currentSessionId` lets the Users password hook keep the caller's own session: a
   // string is their device session, null is a token issued before session management.
-  const req = collection === AUTH_COLLECTION_SLUG ? { ...secretReq(request), currentSessionId: sessionIdFromToken(extractTokenFromRequest(request)) } : secretReq(request)
+  const req = { ...(collection === AUTH_COLLECTION_SLUG ? { ...secretReq(request), currentSessionId: sessionIdFromToken(extractTokenFromRequest(request)) } : secretReq(request)), ...rewardableReq(request) }
   const doc = await engine.update({ collection, id, data, draft: query.draft, user, file, req: req as never })
   return Response.json({ doc, message: 'Updated successfully.' }, { status: 200 })
 }

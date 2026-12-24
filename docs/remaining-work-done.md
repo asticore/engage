@@ -4701,10 +4701,27 @@ Counts the weeks (Monday to Sunday, site time zone) in which a person did at lea
 
 **Where to find it:** the sidebar above your name; My preferences > Points and streak
 
+<a id="adm-066"></a>
+#### ADM-066 · Points for real actions (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63ap)_
+
+People earn points for finished work. The name is "Points" (Matt, 24 Dec 2026), held in the `rewards.*` UI strings.
+- The table is `src/features/rewards/rewardActions.ts`: publish a page 20, publish a post 15, add a product 10, update a page or post 5 (25 a day), turn on an automation 30 (60 a day), an automation run 1 (10 a day), reply to a comment 5, approve a review 5, fill in a missing search title or description 5, describe a picture 5, fix a broken link 10 (each 50 a day), publish or import several items at once 20 for the whole batch, first sale 100 for each admin.
+- Publishing, adding, turning on and fixing earn once ever per item. Updates earn once a day per item and only when the content changed. Drafts, blank pages, an unchanged starter template, settings, version restores, imports row by row, AI agents, API keys and timers earn nothing.
+- Awards are given on the server after the save, after the response, and cannot fail or slow it. A page or post published through approval earns for the person who asked for the review.
+- The counter sits after the streak flame above the person's name in the sidebar and in the phone top bar. A press opens the table. "+20" flies from the button to the counter; with reduced motion it only shows. Each award sends the `engage:celebrate` browser event.
+- Not included: "send a campaign" (Engage has no campaign sender yet: add a key to `actions.ts` and call `award` when it does), and a post that goes live on a schedule or in a release.
+- Code: `src/features/rewards/{actions,award,contentHook,state}.ts`, `src/features/rewards/ui/`, `/api/admin-rewards`. To award something new, add a row to `actions.ts` and call `award(user, { action, itemId })` after the save.
+- Security: the endpoint only reads the signed-in person's own points, the browser never sends a value, and every query value is a bound parameter. PageSpeed skipped: admin only.
+
+**Where to find it:** the sidebar above your name; press the star
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-066](#adm-066) Points for real actions (63ap)
 - [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)
 - [ADM-063](#adm-063) Weekly creation streak (63s)
 - [ADM-061](#adm-061) Admin colour roles (63ad)

@@ -9,6 +9,7 @@ import { processRuns } from '@/features/automations/runner'
 import * as store from '@/features/automations/store'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import { adminRequestRefusal } from '@/features/forms/origin'
+import { award } from '@/features/rewards/award'
 import { audit, auditContext } from '@/features/security/auditLog'
 import { getSecuritySettings } from '@/features/security/settings'
 import { loadSiteDetails } from '@/features/site/details'
@@ -141,9 +142,11 @@ export async function POST(request: Request): Promise<Response> {
       }
     }
     if (automation.steps.some((s) => s.type === 'write_post')) await needFeature(engine, ctx.user, 'blog')
+    const stored = automation.id ? await store.getAutomation(d1, automation.id) : null
     const next = nextRunAt(automation.trigger, now, (await loadSiteDetails()).timezone)
     const id = await store.saveAutomation(d1, automation, next?.toISOString() ?? null, me, nowIso)
     if (id === null) return json({ error: 'That automation was deleted.' }, 404)
+    if (automation.enabled && !stored?.enabled) award(ctx.user, { action: 'automation.on', itemId: `automations:${id}` })
     await log(automation.id ? 'update' : 'create', `Automation ${id}: ${automation.name}`)
     return json({ ok: true, id })
   }
@@ -162,6 +165,7 @@ export async function POST(request: Request): Promise<Response> {
   if (body?.action === 'toggle') {
     const next = nextRunAt(automation.trigger, now, (await loadSiteDetails()).timezone)
     await store.setEnabled(d1, id, !automation.enabled, next?.toISOString() ?? null, nowIso)
+    if (!automation.enabled) award(ctx.user, { action: 'automation.on', itemId: `automations:${id}` })
     await log('update', `Automation ${id} switched ${automation.enabled ? 'off' : 'on'}: ${automation.name}`)
     return json({ ok: true })
   }

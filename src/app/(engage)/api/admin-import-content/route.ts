@@ -17,6 +17,7 @@ import { parseImportText } from '@/features/importContent/parse'
 import { planItems } from '@/features/importContent/plan'
 import { conversionTotals, loadExisting, runImport, type ImportEngine } from '@/features/importContent/run'
 import { CONFLICT_MODES, IMPORT_MAX_BYTES, IMPORT_MAX_ITEMS, PREVIEW_ROW_LIMIT, type ConflictMode } from '@/features/importContent/types'
+import { award } from '@/features/rewards/award'
 
 export const dynamic = 'force-dynamic'
 
@@ -123,6 +124,7 @@ export async function POST(request: Request): Promise<Response> {
         for (const doc of found.docs) authorIdByEmail.set(String(doc.email ?? '').toLowerCase(), Number(doc.id))
       }
       const result = await runImport(engine, context.user, parsed.items, options, { copyMedia, createRedirects: wantRedirects, saveComments, saveMenu, menu: parsed.menu, authorIdByEmail })
+      if (result.created > 0) award(context.user, { action: 'content.bulk', itemId: 'bulk:import' })
       return json({ ...result, parseErrors: parsed.errors, parseWarnings: parsed.warnings })
     }
 

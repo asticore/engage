@@ -139,6 +139,14 @@ async function advance(work: Work): Promise<void> {
     }
     await finish('done')
     await recordResult(d1, automation.id, true)
+    if (automation.createdBy) {
+      try {
+        const { awardUser } = await import('@/features/rewards/award')
+        awardUser(engine, automation.createdBy, { action: 'automation.run', itemId: `automation-runs:${run.id}` })
+      } catch {
+        // A points problem must never mark a finished run as failed.
+      }
+    }
   } catch (error) {
     const message = (error instanceof Error ? error.message : 'Something went wrong.').slice(0, 500)
     run.attempts += 1

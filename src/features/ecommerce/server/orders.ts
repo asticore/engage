@@ -313,6 +313,10 @@ export async function markOrderPaid(engine: Engine, orderId: number, info: { pay
   try {
     await (await import('@/features/affiliates/service')).affiliateOrderPaid(fresh)
   } catch { /* commissions never block a payment */ }
+  try {
+    const { awardFirstSale } = await import('@/features/rewards/award')
+    awardFirstSale(orderId)
+  } catch { /* points never block a payment */ }
   return { firstTime: true, order: fresh }
 }
 

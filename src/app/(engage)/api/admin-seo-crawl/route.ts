@@ -7,6 +7,7 @@ import { crawlStep, startCrawl } from '@/features/seo/crawl/runner'
 import { buildCrawlTargets } from '@/features/seo/crawl/targets'
 import { latestRuns, listPages, readSchedule, writeSchedule } from '@/features/seo/crawl/store'
 import { ISSUE_CATALOG } from '@/features/seo/crawl/issues'
+import { award, type Award } from '@/features/rewards/award'
 import { configuredSiteOrigin } from '@/utilities/siteOrigin'
 
 export const dynamic = 'force-dynamic'
@@ -108,14 +109,17 @@ export async function POST(request: Request): Promise<Response> {
       if (!to || !(to.startsWith('/') || /^https:\/\//i.test(to))) return json({ error: 'Send a place to redirect to: a path starting with / or an https address.' }, 400)
       const froms = (Array.isArray(body?.rows) ? body.rows : []).map((r) => String((r as { from?: unknown })?.from ?? '')).filter((f) => f.startsWith('/') && f !== '/' && f !== to).slice(0, 100)
       const results: { from: string; ok: boolean; error?: string }[] = []
+      const fixes: Award[] = []
       for (const from of froms) {
         try {
           await engine.create({ collection: 'redirects', data: { fromPath: from, toPath: to, redirectType: '301', enabled: true, note: 'Added from the site audit' }, user: context.user, overrideAccess: false })
           results.push({ from, ok: true })
+          fixes.push({ action: 'link.fix', itemId: `redirect:${from}` })
         } catch (error) {
           results.push({ from, ok: false, error: error instanceof Error ? error.message : 'Could not add the redirect.' })
         }
       }
+      award(context.user, ...fixes)
       return json({ results })
     }
     return json({ error: 'Unknown action.' }, 400)

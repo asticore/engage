@@ -28,6 +28,7 @@ import { readNavLayout } from '@/features/adminNav/store'
 import { CommandPalette, CommandPaletteButton } from '@/components/admin/nav/CommandPalette'
 import { adminCollectionPath } from '@/admin/adminPaths'
 import { SettingsRefresh } from '@/components/admin/shared/SettingsRefresh'
+import { PointsCounter } from '@/features/rewards/ui/PointsCounter'
 
 const baseClass = 'nav'
 
@@ -54,10 +55,12 @@ type AdminNavProps = {
   user?: TypedUser | null
   /** Shown in the brand row at the top of the sidebar. */
   siteName?: string
+  /** The person's points total. The counter shows only when this is set. */
+  points?: number | null
 }
 
 export const AdminNav: React.FC<AdminNavProps> = async (props) => {
-  const { i18n, engine, permissions, req, visibleEntities, user, siteName } = props
+  const { i18n, engine, permissions, req, visibleEntities, user, siteName, points } = props
 
   if (!engine?.config) return null
 
@@ -125,6 +128,7 @@ export const AdminNav: React.FC<AdminNavProps> = async (props) => {
         <div className={`${baseClass}__controls`}>
           <div className={`${baseClass}__rewards`}>
             <StreakSlot user={user} />
+            {points != null ? <PointsCounter id="nav" total={points} /> : null}
           </div>
           <MyPreferencesLink name={(user as { displayName?: string | null } | null)?.displayName} photoUrl={photoUrl} />
           <TourHelpButton />

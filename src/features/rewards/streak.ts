@@ -8,9 +8,6 @@ import type { LockUser } from '@/features/roles/locks'
 
 import { rewardsAllowed, type RewardsSettings } from './settings'
 
-/** Recorded awards that happen without the person doing anything. They must not keep a streak alive. */
-export const PASSIVE_ACTIONS: readonly string[] = ['automation.run', 'sale.first']
-
 /** Days from `from` up to, not including, `until`. */
 export type Span = { from: string; until: string }
 export type Holiday = { from: string; to: string }

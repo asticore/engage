@@ -5,6 +5,7 @@ import { AUDIT_COLLECTIONS, summariseAuditRows, type AuditCollection } from '@/f
 import { loadAuditRows, type AuditFindEngine } from '@/features/seo/auditLoader'
 import { parseSeoEdits, seoEditData, type SeoEditRow } from '@/features/seo/auditEdits'
 import { currentSiteStatus } from '@/features/site/visibility'
+import { award, type Award } from '@/features/rewards/award'
 
 export const dynamic = 'force-dynamic'
 
@@ -75,6 +76,7 @@ export async function POST(request: Request): Promise<Response> {
       update(args: Record<string, unknown>): Promise<unknown>
     }
     const results: { collection: string; id: number | string; ok: boolean; error?: string }[] = []
+    const fixes: Award[] = []
     for (const row of parsed.rows as SeoEditRow[]) {
       const permissions = bulkPermissions(context as never, row.collection)
       if (!permissions.update) {
@@ -87,12 +89,16 @@ export async function POST(request: Request): Promise<Response> {
           results.push({ collection: row.collection, id: row.id, ok: false, error: 'Not found or not yours to change.' })
           continue
         }
+        const seo = (current.seo ?? {}) as Record<string, unknown>
+        const blankBefore = (was: unknown, now: string | undefined): boolean => !String(was ?? '').trim() && Boolean(now)
         await engine.update({ collection: row.collection, id: row.id, data: seoEditData(current, row), user: context.user, overrideAccess: false })
+        if (blankBefore(seo.metaTitle, row.metaTitle) || blankBefore(seo.metaDescription, row.metaDescription)) fixes.push({ action: 'seo.fix', itemId: `${row.collection}:${row.id}` })
         results.push({ collection: row.collection, id: row.id, ok: true })
       } catch (error) {
         results.push({ collection: row.collection, id: row.id, ok: false, error: error instanceof Error ? error.message : 'Could not save.' })
       }
     }
+    award(context.user, ...fixes)
     return json({ results })
   } catch (error) {
     console.error('admin-seo-audit POST error:', error)

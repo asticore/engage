@@ -12,6 +12,7 @@
  * permission up front, and who may be made the author.
  */
 
+import { contentAward } from '@/features/rewards/contentHook'
 import { isOrderStatus, transitionError } from '@/features/ecommerce/lib/orderStatus'
 
 export const BULK_COLLECTIONS = ['pages', 'posts', 'events', 'products', 'orders'] as const
@@ -42,7 +43,11 @@ export type BulkRequest = {
   brand?: number | null
 }
 
-export type BulkRowResult = { id: number; ok: boolean; error?: string }
+/** `published` marks a page or post with content that this action put live, for the points. */
+export type BulkRowResult = { id: number; ok: boolean; error?: string; published?: true }
+
+const earnsPublish = (collection: string, before: Record<string, unknown>): boolean =>
+  (collection === 'pages' || collection === 'posts') && before._status !== 'published' && contentAward(collection, { ...before, _status: 'published' }, before) !== null
 
 const isCollection = (value: unknown): value is BulkCollection => typeof value === 'string' && (BULK_COLLECTIONS as readonly string[]).includes(value)
 const isAction = (value: unknown): value is BulkAction => typeof value === 'string' && (BULK_ACTIONS as readonly string[]).includes(value)
@@ -229,7 +234,7 @@ export async function runBulk(engine: BulkEngine, user: unknown, request: BulkRe
             continue
           }
           await engine.update({ collection: request.collection, id, data: { _status: 'published' }, user, overrideAccess: false })
-          results.push({ id, ok: true })
+          results.push({ id, ok: true, ...(earnsPublish(request.collection, current) ? { published: true as const } : {}) })
           continue
         }
         if (!current.trashedAt || current.isHomepage) {
