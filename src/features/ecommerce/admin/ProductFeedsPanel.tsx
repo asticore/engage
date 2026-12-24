@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { FEED_MAP_FIELDS, FEED_MAP_LABELS, REFRESH_CHOICES, type FeedMapping } from '../lib/feedMapping'
 import { FEED_CHANNELS, FEED_CHANNEL_LABELS, type FeedChannel, type FeedProblem } from '../lib/feedRecords'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type Feed = { id: number; name: string; channel: FeedChannel; token: string; currency: string; priceTier: string; category: string; tag: string; includeOutOfStock: boolean; enabled: boolean; mapping: FeedMapping; refreshMinutes: number; url: string }
 type Preview = { total: number; problems: FeedProblem[]; sample: string }
@@ -58,7 +59,7 @@ export function ProductFeedsPanel() {
   return (
     <div className="stack">
       {message ? <p role="alert" className="badge">{message}</p> : null}
-      {feeds.length === 0 ? <p className="text-muted">No feeds yet. Add one below.</p> : null}
+      {feeds.length === 0 ? <EmptyState art="shop" title="No feeds yet." hint="Add one below." /> : null}
       {feeds.map((f) => (
         <div key={f.id} className="card">
           <div className="card-body stack">

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type Trigger = { key: string; label: string; recipients: string[] }
 type Rule = { id?: number; name: string; event: string; channel: 'email' | 'push'; recipient: string; customTo: string; subject: string; body: string; layout: 'plain' | 'brand'; enabled: boolean }
@@ -102,7 +103,14 @@ export function NotificationsPanel() {
           <button type="button" className="btn" onClick={turnOnPush}>Turn on push in this browser</button>
         )}
       </div>
-      {data.rules.length === 0 && !draft ? <p className="text-muted">No notifications yet. Add one to send an email or push when something happens.</p> : null}
+      {data.rules.length === 0 && !draft ? (
+        <EmptyState
+          art="automate"
+          title="No notifications yet."
+          hint="Add one to send an email or push when something happens."
+          action={<button type="button" className="btn btn--primary" onClick={() => setDraft(blank(data.triggers[0]?.key ?? 'order.paid'))}>Add notification</button>}
+        />
+      ) : null}
       {data.rules.map((rule) => (
         <div className="card" key={rule.id}>
           <div className="card-body cluster">

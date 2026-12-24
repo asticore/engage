@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { splitCsv } from './logic'
 import { confirmInPage } from '@/admin/ui/inPageDialog'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type Tag = { id: number; name: string; parentId: number | null; color: string }
 type Node = Tag & { count: number; total: number; children: Node[] }
@@ -78,7 +79,7 @@ export function MediaTagsPanel() {
       {message ? <p role="alert" className="badge">{message}</p> : null}
       <p className="text-muted">Tags are a second way to organise files, next to folders. A file can have many tags. Filtering by a tag also shows files with any of its sub-tags. Tag files from the Media page: select files, pick a tag, press Add tag.</p>
       <h2>Tags</h2>
-      {tree.length === 0 ? <p className="text-muted">No tags yet.</p> : <ul className="stack" style={{ margin: 0, padding: 0 }}>{tree.map((n) => row(n, 0))}</ul>}
+      {tree.length === 0 ? <EmptyState art="create" title="No tags yet." /> : <ul className="stack" style={{ margin: 0, padding: 0 }}>{tree.map((n) => row(n, 0))}</ul>}
       <div className="card">
         <div className="card-body stack">
           <strong>{form.id ? 'Edit tag' : 'Add a tag'}</strong>

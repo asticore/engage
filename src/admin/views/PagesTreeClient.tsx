@@ -22,6 +22,7 @@ import {
 import type { TreePage, TreeNode, PlannedMove, PlanError } from '@/features/pagesTree/plan'
 import { buildTree, planMoves, pagePath } from '@/features/pagesTree/plan'
 import { applyDrop, dropZone, type ArrangementEntry } from './pagesTreeArrangement'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type Arrangement = Map<number, ArrangementEntry>
 
@@ -329,12 +330,11 @@ export function PagesTreeClient({ pages, canEdit, newDocumentURL }: PagesTreeCli
   if (pages.length === 0) {
     return (
       <div className="pages-tree pages-tree--empty">
-        <p className="pages-tree__empty-message">No pages yet</p>
-        {newDocumentURL && (
-          <AdminLink href={newDocumentURL} className="pages-tree__create-link">
-            Create first page
-          </AdminLink>
-        )}
+        <EmptyState
+          art="create"
+          title="No pages yet"
+          action={newDocumentURL ? <AdminLink href={newDocumentURL} className="btn btn--primary">Create first page</AdminLink> : undefined}
+        />
       </div>
     )
   }
