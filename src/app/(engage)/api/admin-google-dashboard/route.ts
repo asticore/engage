@@ -6,7 +6,8 @@ import { getAdminContext } from '@/admin/auth'
 import type { Drizzle } from '@/localapi/migrate'
 import type { EngineArg } from '@/features/google/dashboard/connection'
 import { loadWidget } from '@/features/google/dashboard/widgets'
-import { isWidgetKind } from '@/features/google/dashboard/types'
+import { isWidgetKind, type MonthData } from '@/features/google/dashboard/types'
+import { noteSiteFacts } from '@/features/rewards/badgeStore'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,6 +30,10 @@ export async function GET(request: Request): Promise<Response> {
     const { env } = await getCloudflareContext({ async: true })
     const db = drizzle(env.D1) as unknown as Drizzle
     const result = await loadWidget(raw, context.engine as unknown as EngineArg, db)
+    if (raw === 'month' && result.state === 'ok') {
+      const { visitors } = (result.data as MonthData).totals
+      if (visitors !== undefined) noteSiteFacts(context.user, { visitors })
+    }
     return NextResponse.json(result, { status: 200, headers: noStore })
   } catch (error) {
     console.error('admin-google-dashboard GET error:', error)

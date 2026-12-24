@@ -65,7 +65,8 @@ export type MonthDay = { day: string; views: number; avgSeconds: number }
 export type MonthData = {
   range: DateRange
   days: MonthDay[]
-  totals: { views: number; sessions: number; avgSeconds: number }
+  /** `visitors` is left out when Google sends no total. A visitor who came on several days counts once. */
+  totals: { views: number; sessions: number; avgSeconds: number; visitors?: number }
 }
 
 export type SpeedSummary = {

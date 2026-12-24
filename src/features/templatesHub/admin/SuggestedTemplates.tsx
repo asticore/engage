@@ -15,8 +15,6 @@ export type SuggestionWarning = {
   message: string
 }
 
-const panel = 'rounded-[6px] border border-[var(--theme-elevation-150,#cac7d1)] p-[12px]'
-
 /**
  * "Suggested missing" under the hub table. Missing kinds get a Create button that opens the
  * New template flow (starter or Blank) with the type preselected. Partial and overlap notes are
@@ -58,7 +56,7 @@ export const SuggestedTemplates: React.FC<{ warnings: SuggestionWarning[]; showC
   const notes = warnings.filter((w) => w.code !== 'missing')
 
   return (
-    <section aria-label="Suggested missing" className={panel} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <section aria-label="Suggested missing" className="eg-hub-panel" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
         <strong>Suggested missing</strong>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'flex-start' }}>

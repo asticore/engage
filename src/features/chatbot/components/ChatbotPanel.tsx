@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 
 import { PROVIDER_CHOICES, TONES, type ChatbotSettings } from '../core'
 import type { AdminConversation } from '../store'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type Filter = 'all' | 'handoff' | 'unhelpful'
 type Loaded = {
@@ -184,7 +185,7 @@ export const ChatbotPanel: React.FC = () => {
             </button>
           ))}
         </div>
-        {data.conversations.length === 0 && <p>No conversations yet.</p>}
+        {data.conversations.length === 0 && <EmptyState art="people" title="No conversations yet." />}
         {data.conversations.map((c) => (
           <details key={c.id} style={{ borderTop: '1px solid var(--color-line, #ddd)', padding: '0.5rem 0' }}>
             <summary>

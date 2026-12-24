@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { adminCollectionPath } from '@/admin/adminPaths'
 import { MEMBERSHIP_TIERS_SLUG } from '../slugs'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type TierRow = { id: number | string; name?: unknown; rank?: unknown; price?: unknown; interval?: unknown; active?: unknown }
 
@@ -20,7 +21,11 @@ export function MembershipTiersTab({ tiers, canCreate }: { tiers: TierRow[]; can
         </p>
       ) : null}
       {tiers.length === 0 ? (
-        <p className="list-empty">No membership tiers yet.</p>
+        <EmptyState
+          art="people"
+          title="No membership tiers yet."
+          action={canCreate ? <Link className="btn btn--primary" href={`${base}/create`}>Add a tier</Link> : undefined}
+        />
       ) : (
         <div className="list-table-wrapper">
           <table className="list-table">

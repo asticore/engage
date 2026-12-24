@@ -25,6 +25,13 @@ describe('shapeMonth', () => {
   })
 })
 
+describe('month visitors', () => {
+  it("takes Google's own total, which counts a returning visitor once", () => {
+    const totals = [{ metricValues: [{ value: '12' }, { value: '5' }, { value: '350' }, { value: '1040' }] }]
+    expect(shapeMonth({ rows: [], totals }, '2026-12-01', '2026-12-02').totals.visitors).toBe(1040)
+  })
+})
+
 describe('formatDuration', () => {
   it('shows seconds under a minute and minutes after', () => {
     expect(formatDuration(45)).toBe('45s')

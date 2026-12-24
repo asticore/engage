@@ -1,4 +1,5 @@
 import { getAdminRoot } from '@/features/security/settings'
+import { EmptyState } from '@/admin/ui/EmptyState'
 import { adminCollectionPath } from '@/admin/adminPaths'
 import { getAdminUi } from '@/admin/i18n/serverUi'
 import Link from 'next/link'
@@ -489,9 +490,7 @@ export async function MediaGalleryView(props: MediaGalleryViewProps) {
         <MediaFolderTree canEdit={Boolean(hasCreatePermission)} />
         <div className="flex min-w-0 flex-1 flex-col gap-[var(--base)]">
       {galleryDocs.length === 0 ? (
-        <p className="m-0 rounded-[4px] border border-dashed border-[var(--theme-elevation-200)] p-[calc(var(--base)*1.25)] text-[calc(var(--base)*0.82)] text-[var(--theme-elevation-600)]">
-          {currentSearch ? `No files match "${currentSearch}".` : 'No media uploaded yet. Use Upload files above, or drop files onto this page.'}
-        </p>
+        <EmptyState art="create" title={currentSearch ? `No files match "${currentSearch}".` : 'No media uploaded yet.'} hint={currentSearch ? undefined : 'Use Upload files above, or drop files onto this page.'} />
       ) : embedded || view === 'gallery' ? (
         <MediaGalleryGrid
           docs={galleryDocs}

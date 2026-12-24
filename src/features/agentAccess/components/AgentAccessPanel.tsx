@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 
 import type { AgentAction } from '../core'
 import { appPrompt } from '@/admin/components/AppDialog'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type GrantView = {
   id: number
@@ -160,7 +161,7 @@ export const AgentAccessPanel: React.FC = () => {
       ) : null}
 
       <h2>Agent tokens</h2>
-      {data.grants.length === 0 ? <p>No agent tokens yet.</p> : null}
+      {data.grants.length === 0 ? <EmptyState art="system" title="No agent tokens yet." /> : null}
       <table>
         <thead>
           <tr>
