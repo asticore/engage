@@ -69,14 +69,14 @@
 /* Buttons on a band are white, so they stand out on every area colour. */
 .area-band__actions .btn,
 .area-band__actions .btn:is(:hover, :focus-visible) {
-  --btn-edge: color-mix(in oklch, var(--ac-navy) 35%, #ffffff);
+  --btn-edge: color-mix(in oklch, var(--ac-navy-strong) 35%, #ffffff);
   border-color: transparent;
   background-color: #ffffff;
-  color: var(--ac-navy);
+  color: var(--ac-navy-strong);
 }
 
 .area-band__actions .btn:hover {
-  background-color: color-mix(in oklch, var(--ac-navy) 10%, #ffffff);
+  background-color: color-mix(in oklch, var(--ac-navy-strong) 10%, #ffffff);
 }
 
 .area-band :is(a, button, input):focus-visible {
