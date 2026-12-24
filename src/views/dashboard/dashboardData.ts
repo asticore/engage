@@ -18,11 +18,18 @@ const STAT_SLUGS = ['pages', 'posts', 'products', 'orders', 'events', 'media'] a
 /** Collections whose recent edits are worth listing, and how to label the type. */
 const ACTIVITY_SLUGS = ['pages', 'posts', 'products', 'events'] as const
 
+/** Records created over the last 7 days (one number per 24 hours, oldest first) and the 7 days before that. */
+export type WeekTrend = { days: number[]; thisWeek: number; lastWeek: number }
+
 export type StatTile = {
   slug: string
   label: string
   href: string
+  /** The headline number: everything there is, or the last 7 days when `weekly` is set. */
   count: number
+  weekly: boolean
+  /** Null when the dates could not be read, so the tile shows its number alone. */
+  trend: WeekTrend | null
 }
 
 export type ActivityRow = {
@@ -43,37 +50,49 @@ const findEntity = (groups: ResolvedGroup[], slug: string): ResolvedEntity | und
 }
 
 /**
- * Counts for each headline collection the user can actually see. Runs the
+ * Tiles for each headline collection the user can actually see. Runs the
  * queries together rather than in sequence - on Workers each one is a separate
  * D1 round trip, and six in series is a visible pause on first paint.
+ *
+ * Orders show the last 7 days, because an all-time total says nothing about
+ * how the shop is doing. The dashboard already reads the orders of the last 30
+ * days for its chart, so those dates are passed in instead of read again.
  */
 export async function getStatTiles(
   engine: Engine,
   groups: ResolvedGroup[],
-  req?: EngineRequest,
+  now: Date,
+  ordersCreated: Promise<string[] | null>,
+  req: EngineRequest,
 ): Promise<StatTile[]> {
   const targets = STAT_SLUGS.map((slug) => findEntity(groups, slug)).filter(
     (entity): entity is ResolvedEntity => Boolean(entity),
   )
+  const count = (slug: string): Promise<number | null> =>
+    engine
+      .count({ collection: slug as CollectionSlug, req: req as never, overrideAccess: false })
+      .then((result) => result.totalDocs)
+      .catch((): null => null)
 
-  const counts = await Promise.all(
-    targets.map((entity) =>
-      engine
-        .count({ collection: entity.slug as CollectionSlug, req: req as never, overrideAccess: false })
-        .then((result) => result.totalDocs)
-        .catch((): null => null),
-    ),
+  const tiles = await Promise.all(
+    targets.map(async (entity): Promise<StatTile | null> => {
+      const base = { slug: entity.slug, label: entity.label, href: entity.href }
+      if (entity.slug === 'orders') {
+        const trend = weekTrend(await ordersCreated, now, CREATED_LIMIT)
+        if (trend) return { ...base, count: trend.thisWeek, weekly: true, trend }
+        const total = await count(entity.slug)
+        return total === null ? null : { ...base, count: total, weekly: false, trend: null }
+      }
+      const since = new Date(now.getTime() - 14 * DAY_MS)
+      const [total, created] = await Promise.all([
+        count(entity.slug),
+        getCreatedTimes(engine, entity.slug, since, req, TILE_LIMIT),
+      ])
+      return total === null ? null : { ...base, count: total, weekly: false, trend: weekTrend(created, now, TILE_LIMIT) }
+    }),
   )
 
-  return targets
-    .map((entity, index) => ({ entity, count: counts[index] }))
-    .filter((row): row is { entity: ResolvedEntity; count: number } => row.count !== null)
-    .map(({ entity, count }) => ({
-      slug: entity.slug,
-      label: entity.label,
-      href: entity.href,
-      count,
-    }))
+  return tiles.filter((tile): tile is StatTile => tile !== null)
 }
 
 /**
@@ -85,7 +104,7 @@ export async function getRecentActivity(
   engine: Engine,
   groups: ResolvedGroup[],
   limit: number,
-  req?: EngineRequest,
+  req: EngineRequest,
 ): Promise<ActivityRow[]> {
   const targets = ACTIVITY_SLUGS.map((slug) => findEntity(groups, slug)).filter(
     (entity): entity is ResolvedEntity => Boolean(entity),
@@ -188,25 +207,26 @@ export function lastDays(days: number, now: Date): string[] {
   return out
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000
+/** Most rows read for the 30-day charts, and for one tile. A bulk import past the tile limit drops its trend, not its total. */
+const CREATED_LIMIT = 5000
+const TILE_LIMIT = 300
+
 /**
- * Documents created per day over the last `days` days, for one collection, read with the
- * viewer's own access. Returns null when the read fails, so the chart is left out rather than
- * drawn as a flat line of zeros. Counts are capped by `limit`; the newest rows are the ones kept.
+ * When each document created since `since` was created, newest first, read with the viewer's own
+ * access. Null when the read fails, so a chart is left out rather than drawn as a flat line of zeros.
  */
-export async function getDailyCounts(
+export async function getCreatedTimes(
   engine: Engine,
   collection: string,
-  days: number,
-  now: Date,
-  req?: EngineRequest,
-  limit = 5000,
-): Promise<DailyCount[] | null> {
-  const dayList = lastDays(days, now)
-  const since = `${dayList[0]}T00:00:00.000Z`
+  since: Date,
+  req: EngineRequest,
+  limit = CREATED_LIMIT,
+): Promise<string[] | null> {
   try {
     const result = await engine.find({
       collection: collection as CollectionSlug,
-      where: { createdAt: { greater_than_equal: since } },
+      where: { createdAt: { greater_than_equal: since.toISOString() } },
       depth: 0,
       limit,
       sort: '-createdAt',
@@ -214,13 +234,41 @@ export async function getDailyCounts(
       req: req as never,
       overrideAccess: false,
     })
-    const counts = new Map(dayList.map((day) => [day, 0]))
-    for (const doc of result.docs as Record<string, unknown>[]) {
-      const created = typeof doc.createdAt === 'string' ? doc.createdAt.slice(0, 10) : ''
-      if (counts.has(created)) counts.set(created, (counts.get(created) ?? 0) + 1)
-    }
-    return dayList.map((day) => ({ day, count: counts.get(day) ?? 0 }))
+    return (result.docs as Record<string, unknown>[]).flatMap((doc) => (typeof doc.createdAt === 'string' ? [doc.createdAt] : []))
   } catch {
     return null
   }
+}
+
+/** The first moment of the oldest day that `lastDays` returns. */
+export const startOfDays = (days: number, now: Date): Date => new Date(`${lastDays(days, now)[0]}T00:00:00.000Z`)
+
+/** Counts per UTC day over the last `days` days, oldest first. */
+export function countByDay(times: string[] | null, days: number, now: Date): DailyCount[] | null {
+  if (!times) return null
+  const counts = new Map(lastDays(days, now).map((day) => [day, 0]))
+  for (const time of times) {
+    const day = time.slice(0, 10)
+    if (counts.has(day)) counts.set(day, (counts.get(day) ?? 0) + 1)
+  }
+  return [...counts].map(([day, count]) => ({ day, count }))
+}
+
+/**
+ * The last 7 days against the 7 before. Periods are 24 hours counted back from now, not calendar
+ * days: a half-finished today would make every week look worse than the last one. Null when `limit`
+ * cut the list short inside the 14 days, because the comparison would then be wrong.
+ */
+export function weekTrend(times: string[] | null, now: Date, limit: number): WeekTrend | null {
+  if (!times) return null
+  const ages = times.map((time) => Math.floor((now.getTime() - Date.parse(time)) / DAY_MS))
+  if (times.length >= limit && ages[ages.length - 1]! < 14) return null
+  const days = Array.from({ length: 7 }, () => 0)
+  let lastWeek = 0
+  for (const age of ages) {
+    // A clock a little ahead of the server still counts as today.
+    if (age < 7) days[6 - Math.max(0, age)]! += 1
+    else if (age < 14) lastWeek += 1
+  }
+  return { days, thisWeek: days.reduce((sum, value) => sum + value, 0), lastWeek }
 }

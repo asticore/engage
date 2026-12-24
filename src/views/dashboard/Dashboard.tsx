@@ -1,7 +1,7 @@
 import { getAdminRoot } from '@/features/security/settings'
 import React from 'react'
 import Link from 'next/link'
-import type { AdminViewServerProps, Engine, TypedUser } from '@/engine'
+import type { AdminViewServerProps, Engine, EngineRequest, TypedUser } from '@/engine'
 
 import {
   readFeatureFlags,
@@ -11,11 +11,13 @@ import {
 } from '@/components/admin/shared/resolveEntities'
 
 import {
+  countByDay,
   formatRelativeTime,
-  getDailyCounts,
+  getCreatedTimes,
   getRecentActivity,
   getStatTiles,
   greetingFor,
+  startOfDays,
   type DailyCount,
 } from './dashboardData'
 import { AdminBarChart, type AdminBarDatum } from '@/admin/charts/AdminBarChart'
@@ -31,15 +33,23 @@ import { loadHomeTasks } from '@/features/gettingStarted/homeTasks'
 import { HomeTaskList } from '@/features/taskboard/HomeTaskList'
 import { SetupQuestionnaireHost } from '@/admin/views/setup/SetupQuestionnaireHost'
 import { setupQuestionnairePending } from '@/features/setup/load'
+import { areaForSlug } from '@/admin/adminArea'
+import { AdminLink } from '@/admin/adminRoute/AdminLink'
+
+import { HomeIcon } from './HomeIcon'
+import { loadHomeSlots } from './homeSlots'
+import { pickNextStep } from './nextStep'
+import { StatTileLink } from './StatTileLink'
+import './home.css'
 
 /**
  * The portal's landing page.
  *
  * Replaces the engine's default card grid, which listed every collection and
  * global as an equally-sized box - fine as a directory, useless as a starting
- * point. This is laid out the way a CMS dashboard normally is: how the site is
- * doing, what you most likely came to do, what needs you, what changed, and
- * then setup help and the charts. The sidebar already links every page, so
+ * point. The coloured band greets you, one card names the next thing to do, and
+ * then come the numbers, what you most likely came to do, what needs you, what
+ * changed, and the charts. The sidebar already links every page, so
  * there is no second index here.
  *
  * Everything is rendered on the server so counts and recent edits are real at
@@ -54,12 +64,6 @@ const QUICK_CREATE_SLUGS = ['pages', 'posts', 'products', 'events', 'media']
 const RECENT_LIMIT = 8
 /** Days in the trend charts. */
 const TREND_DAYS = 30
-
-const PlusIcon: React.FC = () => (
-  <svg aria-hidden="true" className="h-[calc(var(--base)*0.85)] w-[calc(var(--base)*0.85)] shrink-0" viewBox="0 0 16 16">
-    <path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
-  </svg>
-)
 
 const findEntity = (groups: ResolvedGroup[], slug: string): ResolvedEntity | undefined => {
   for (const group of groups) {
@@ -78,8 +82,8 @@ const TrendCard: React.FC<{ title: string; series: DailyCount[]; ui: AdminUiServ
     tip: ui.t('chart.trendTip', { day: point.day, count: point.count }),
   }))
   return (
-    <div className="rounded-[4px] border border-[var(--theme-elevation-150)] bg-[var(--ac-surface)] p-[calc(var(--base)*0.9)]">
-      <h3 className="m-0 mb-[calc(var(--base)*0.5)] text-[calc(var(--base)*0.8)] font-semibold text-[var(--theme-elevation-800)]">{title}</h3>
+    <div className="eg-home__panel">
+      <h3 className="eg-home__panel-title">{title}</h3>
       <AdminBarChart
         data={data}
         ariaLabel={ui.t('chart.trendAria', { metric: title })}
@@ -94,7 +98,8 @@ const TrendCard: React.FC<{ title: string; series: DailyCount[]; ui: AdminUiServ
 export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
   const ui = await getAdminUi()
   const { i18n, engine: realEngine, permissions, user, visibleEntities } = props
-  const req = props.initPageResult?.req
+  // Every read below is checked against this person's access. Without the user they run as an anonymous visitor.
+  const req = { user } as unknown as EngineRequest
 
   if (!realEngine?.config) return null
 
@@ -119,12 +124,23 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
     visibleEntities,
   })
 
-  // Both are read-only and independent, so there is no reason to wait for one
-  // before starting the other.
-  const [stats, recent] = await Promise.all([
-    getStatTiles(engine, groups, req),
+  const now = new Date()
+  // Read once for both the 30-day chart and the orders tile.
+  const trendSince = startOfDays(TREND_DAYS, now)
+  const ordersCreated = flags.ecommerce ? getCreatedTimes(engine, 'orders', trendSince, req) : Promise.resolve(null)
+
+  // All read-only and independent, so there is no reason to wait for one
+  // before starting the other. The 30-day trend exists only while its feature
+  // is on, and is left out when the read is refused.
+  const [stats, recent, orderTimes, submissionTimes, slots] = await Promise.all([
+    getStatTiles(engine, groups, now, ordersCreated, req),
     getRecentActivity(engine, groups, RECENT_LIMIT, req),
+    ordersCreated,
+    flags.forms ? getCreatedTimes(engine, 'form-submissions', trendSince, req) : Promise.resolve(null),
+    loadHomeSlots({ engine, user: user as TypedUser | null, flags }),
   ])
+  const ordersTrend = countByDay(orderTimes, TREND_DAYS, now)
+  const submissionsTrend = countByDay(submissionTimes, TREND_DAYS, now)
 
   // The review card appears only while content approval is on, and only for people who can read the queue.
   const reviewContext = await getAdminContext()
@@ -140,19 +156,13 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
   const tasked = new Set((homeTasks?.tasks ?? []).filter((task) => task.kind === 'approval').map((task) => `${task.meta.collection}:${task.meta.docId}`))
   const reviews = (reviewRows ?? []).filter((row) => !tasked.has(`${row.collection}:${row.id}`))
 
+  const nextStep = homeTasks ? pickNextStep(homeTasks.tasks, homeTasks.me, now.toISOString().slice(0, 10)) : null
+
   const isAdmin = Boolean(reviewContext.isAdmin)
   // Fresh-install questions: admins only. Pending until answered or skipped; ?setup=1 runs them again.
   const showSetup = Boolean(reviewContext.isAdmin)
   const setupPending = showSetup ? await setupQuestionnairePending(engine as never) : false
   const setupRequested = String(props.searchParams?.setup ?? '') === '1'
-
-  const now = new Date()
-
-  // The 30-day trend exists only while its feature is on, and is left out when the read is refused.
-  const [ordersTrend, submissionsTrend] = await Promise.all([
-    flags.ecommerce ? getDailyCounts(engine, 'orders', TREND_DAYS, now, req) : Promise.resolve(null),
-    flags.forms ? getDailyCounts(engine, 'form-submissions', TREND_DAYS, now, req) : Promise.resolve(null),
-  ])
 
   const quickCreates = QUICK_CREATE_SLUGS.map((slug) => findEntity(groups, slug)).filter(
     (entity): entity is ResolvedEntity & { createHref: string } => Boolean(entity?.createHref),
@@ -163,46 +173,53 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
   const account = user as { email?: string; name?: string; displayName?: string | null } | null | undefined
   const displayName = account?.displayName?.trim() || account?.name || account?.email?.split('@')[0] || 'there'
 
-  const sectionTitleClassName =
-    'mb-[calc(var(--base)*0.6)] mt-0 text-[calc(var(--base)*0.7)] font-semibold uppercase tracking-[0.08em] text-[var(--theme-elevation-500)]'
-  const mutedClassName = 'whitespace-nowrap text-[var(--theme-elevation-600)]'
+  const bandSlots = [slots.streak, slots.score, slots.timeSaved].filter(Boolean)
 
   return (
-    <div className="flex flex-col gap-[calc(var(--base)*1.75)] px-[var(--gutter-h)] pt-[calc(var(--base)*1.5)] pb-[calc(var(--base)*3)] max-w-[1600px]">
-      <header className="flex flex-wrap items-end justify-between gap-[var(--base)] border-b border-[var(--theme-elevation-150)] pb-[calc(var(--base)*0.75)]">
-        <div>
-          <h1 className="m-0 text-[calc(var(--base)*1.5)] leading-[1.2] font-semibold max-md:text-[calc(var(--base)*1.25)]">
+    <div className="eg-home">
+      <header className="eg-home__band">
+        <div className="eg-home__greeting">
+          <h1>
             {greetingFor(now)}, {displayName}
           </h1>
-          <p className="mx-0 mb-0 mt-[calc(var(--base)*0.25)] text-[calc(var(--base)*0.8)] text-[var(--theme-elevation-600)]">
-            Here is what is happening across your site.
-          </p>
+          <p>Here is what is happening across your site.</p>
         </div>
-        <a
-          className="rounded-[4px] border border-[var(--theme-elevation-200)] px-[calc(var(--base)*0.8)] py-[calc(var(--base)*0.4)] text-[calc(var(--base)*0.8)] text-[var(--theme-elevation-700)] no-underline [transition:border-color_0.15s_ease,color_0.15s_ease] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)]"
-          href="/"
-          rel="noreferrer"
-          target="_blank"
-        >
+        {bandSlots.length > 0 && (
+          <div className="eg-home__band-slots">
+            {bandSlots.map((slot, index) => (
+              <React.Fragment key={index}>{slot}</React.Fragment>
+            ))}
+          </div>
+        )}
+        <a className="eg-home__view-site" href="/" rel="noreferrer" target="_blank">
           View site
         </a>
       </header>
 
+      {nextStep && (
+        <section aria-labelledby="eg-home-next" className="eg-home__next">
+          <span className="eg-home__next-icon">
+            <HomeIcon name="flag" />
+          </span>
+          <div className="eg-home__next-text">
+            <h2 id="eg-home-next">{ui.t('home.nextStep')}</h2>
+            <p className="eg-home__next-title">{nextStep.title}</p>
+            {nextStep.description && <p className="eg-home__next-help">{nextStep.description}</p>}
+          </div>
+          <AdminLink aria-label={`${ui.t('home.nextStepStart')}: ${nextStep.title}`} className="btn btn--primary" path={nextStep.href}>
+            {ui.t('home.nextStepStart')}
+          </AdminLink>
+        </section>
+      )}
+
+      {slots.goals}
+
       {stats.length > 0 && (
         <section>
-          <h2 className={sectionTitleClassName}>At a glance</h2>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-[calc(var(--base)*0.5)] max-md:grid-cols-[repeat(auto-fill,minmax(120px,1fr))]">
+          <h2 className="eg-home__heading">{ui.t('home.numbers')}</h2>
+          <div className="eg-home__tiles">
             {stats.map((stat) => (
-              <Link
-                className="flex flex-col gap-[calc(var(--base)*0.15)] rounded-[4px] border border-[var(--theme-elevation-150)] bg-[var(--ac-surface)] px-[calc(var(--base)*0.9)] py-[calc(var(--base)*0.75)] no-underline [transition:border-color_0.15s_ease] hover:border-[var(--ac-accent)]"
-                href={stat.href}
-                key={stat.slug}
-              >
-                <span className="text-[calc(var(--base)*1.4)] font-semibold leading-[1.1] text-[var(--theme-elevation-900)]">
-                  {stat.count.toLocaleString()}
-                </span>
-                <span className="text-[calc(var(--base)*0.72)] text-[var(--theme-elevation-600)]">{stat.label}</span>
-              </Link>
+              <StatTileLink key={stat.slug} locale={ui.locale} t={ui.t} tile={stat} />
             ))}
           </div>
         </section>
@@ -210,15 +227,11 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
 
       {quickCreates.length > 0 && (
         <section>
-          <h2 className={sectionTitleClassName}>Create</h2>
-          <div className="flex flex-wrap gap-[calc(var(--base)*0.5)]">
+          <h2 className="eg-home__heading">Create</h2>
+          <div className="eg-home__creates">
             {quickCreates.map((entity) => (
-              <Link
-                className="inline-flex items-center gap-[calc(var(--base)*0.35)] rounded-[4px] border border-[var(--ac-accent)] px-[calc(var(--base)*0.9)] py-[calc(var(--base)*0.5)] text-[calc(var(--base)*0.82)] font-medium text-[var(--ac-accent)] no-underline [transition:background-color_0.15s_ease,color_0.15s_ease] hover:bg-[var(--ac-accent)] hover:text-[var(--theme-elevation-0)]"
-                href={entity.createHref}
-                key={entity.slug}
-              >
-                <PlusIcon />
+              <Link className="eg-home__create" data-area={areaForSlug(entity.slug)} href={entity.createHref} key={entity.slug}>
+                <HomeIcon name="plus" />
                 <span>New {entity.singular.toLowerCase()}</span>
               </Link>
             ))}
@@ -228,7 +241,7 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
 
       {(homeTasks || reviews.length > 0) && (
         <section>
-          <h2 className={sectionTitleClassName}>Tasks</h2>
+          <h2 className="eg-home__heading">Tasks</h2>
           <HomeTaskList
             {...(homeTasks ?? { tasks: [], people: [], me: { id: Number((user as { id?: unknown } | null)?.id), isAdmin }, taskboardOn: false })}
             reviews={reviews}
@@ -237,80 +250,39 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
       )}
 
       <section>
-        <h2 className={sectionTitleClassName}>Recent activity</h2>
+        <h2 className="eg-home__heading">Recent activity</h2>
         {recent.length === 0 ? (
-          <p className="m-0 rounded-[4px] border border-dashed border-[var(--theme-elevation-200)] p-[calc(var(--base)*1.25)] text-[calc(var(--base)*0.82)] text-[var(--theme-elevation-600)]">
-            Nothing has been edited yet. Create a page to get started.
-          </p>
+          <p className="eg-home__empty">Nothing has been edited yet. Create a page to get started.</p>
         ) : (
-          <div className="overflow-x-auto rounded-[4px] border border-[var(--theme-elevation-150)] bg-[var(--ac-surface)]">
-            <table className="w-full border-collapse text-[calc(var(--base)*0.8)]">
+          <div className="eg-home__table-wrap">
+            <table className="eg-home__table">
               <thead>
                 <tr>
-                  <th
-                    className="whitespace-nowrap border-b border-[var(--theme-elevation-150)] px-[calc(var(--base)*0.8)] py-[calc(var(--base)*0.55)] text-left text-[calc(var(--base)*0.68)] font-semibold uppercase tracking-[0.06em] text-[var(--theme-elevation-500)]"
-                    scope="col"
-                  >
-                    Title
-                  </th>
-                  <th
-                    className="whitespace-nowrap border-b border-[var(--theme-elevation-150)] px-[calc(var(--base)*0.8)] py-[calc(var(--base)*0.55)] text-left text-[calc(var(--base)*0.68)] font-semibold uppercase tracking-[0.06em] text-[var(--theme-elevation-500)]"
-                    scope="col"
-                  >
-                    Type
-                  </th>
-                  <th
-                    className="whitespace-nowrap border-b border-[var(--theme-elevation-150)] px-[calc(var(--base)*0.8)] py-[calc(var(--base)*0.55)] text-left text-[calc(var(--base)*0.68)] font-semibold uppercase tracking-[0.06em] text-[var(--theme-elevation-500)]"
-                    scope="col"
-                  >
-                    Status
-                  </th>
-                  <th
-                    className="whitespace-nowrap border-b border-[var(--theme-elevation-150)] px-[calc(var(--base)*0.8)] py-[calc(var(--base)*0.55)] text-left text-[calc(var(--base)*0.68)] font-semibold uppercase tracking-[0.06em] text-[var(--theme-elevation-500)]"
-                    scope="col"
-                  >
-                    Updated
-                  </th>
+                  <th scope="col">Title</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Updated</th>
                 </tr>
               </thead>
               <tbody>
-                {recent.map((row, index) => {
-                  const isLast = index === recent.length - 1
-                  const tdClassName = `px-[calc(var(--base)*0.8)] py-[calc(var(--base)*0.55)] align-middle ${
-                    isLast ? '' : 'border-b border-[var(--theme-elevation-100)]'
-                  }`
-                  return (
-                    <tr key={row.id} className="hover:bg-[var(--ac-ground)]">
-                      <td className={tdClassName}>
-                        <Link
-                          className="font-medium text-[var(--theme-elevation-900)] no-underline hover:text-[var(--ac-accent)]"
-                          href={row.href}
-                        >
-                          {row.title}
-                        </Link>
-                      </td>
-                      <td className={`${tdClassName} ${mutedClassName}`}>{row.typeLabel}</td>
-                      <td className={tdClassName}>
-                        {row.status ? (
-                          <span
-                            className={`inline-block whitespace-nowrap rounded-[3px] px-[calc(var(--base)*0.45)] py-[calc(var(--base)*0.15)] text-[calc(var(--base)*0.68)] font-medium ${
-                              row.status === 'published'
-                                ? 'bg-[color-mix(in_srgb,var(--ac-accent)_14%,transparent)] text-[var(--ac-accent)]'
-                                : 'bg-[var(--theme-elevation-100)] text-[var(--theme-elevation-600)]'
-                            }`}
-                          >
-                            {row.status === 'published' ? 'Published' : 'Draft'}
-                          </span>
-                        ) : (
-                          <span className={mutedClassName}>-</span>
-                        )}
-                      </td>
-                      <td className={`${tdClassName} ${mutedClassName}`}>
-                        {formatRelativeTime(row.updatedAt, now.getTime())}
-                      </td>
-                    </tr>
-                  )
-                })}
+                {recent.map((row) => (
+                  <tr key={row.id}>
+                    <td>
+                      <Link href={row.href}>{row.title}</Link>
+                    </td>
+                    <td className="eg-home__muted">{row.typeLabel}</td>
+                    <td>
+                      {row.status ? (
+                        <span className={`eg-home__status eg-home__status--${row.status}`}>
+                          {row.status === 'published' ? 'Published' : 'Draft'}
+                        </span>
+                      ) : (
+                        <span className="eg-home__muted">-</span>
+                      )}
+                    </td>
+                    <td className="eg-home__muted">{formatRelativeTime(row.updatedAt, now.getTime())}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -321,15 +293,15 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
 
       {isAdmin && (
         <section>
-          <h2 className={sectionTitleClassName}>Website, last 30 days</h2>
+          <h2 className="eg-home__heading">Website, last 30 days</h2>
           <GoogleMonthCharts />
         </section>
       )}
 
       {(ordersTrend || submissionsTrend) && (
         <section>
-          <h2 className={sectionTitleClassName}>{ui.t('chart.trendTitle')}</h2>
-          <div className="grid grid-cols-1 gap-[calc(var(--base)*1)] md:grid-cols-2">
+          <h2 className="eg-home__heading">{ui.t('chart.trendTitle')}</h2>
+          <div className="eg-home__charts">
             {ordersTrend && <TrendCard title={ui.t('chart.trendOrders')} series={ordersTrend} ui={ui} />}
             {submissionsTrend && <TrendCard title={ui.t('chart.trendSubmissions')} series={submissionsTrend} ui={ui} />}
           </div>
