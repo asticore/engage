@@ -1,6 +1,7 @@
 'use client'
 
 import { appConfirm } from '@/admin/components/AppDialog'
+import { toast } from '@/admin/ui/toast'
 import React, { useRef, useState } from 'react'
 import { type EmailBrand } from '@/features/email/design'
 import { useAdminHref } from '@/admin/adminRoute/AdminRouteProvider'
@@ -27,7 +28,6 @@ import '../email-designer.css'
 import '../email-automations.css'
 
 type Props = { initial: Automation[]; brand: EmailBrand; smsConnected: boolean }
-type Notice = { tone: 'ok' | 'error'; text: string } | null
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
 
@@ -48,29 +48,26 @@ export function EmailAutomationsClient({ initial, brand, smsConnected }: Props) 
   const [list, setList] = useState<Automation[]>(initial)
   const [editing, setEditing] = useState<Automation | null>(null)
   const [isNew, setIsNew] = useState(false)
-  const [notice, setNotice] = useState<Notice>(null)
   const [busy, setBusy] = useState(false)
 
   const start = (channel: Channel) => {
     setEditing(blankAutomation(channel))
     setIsNew(true)
-    setNotice(null)
   }
   const openItem = (item: Automation) => {
     setEditing(structuredClone(item))
     setIsNew(false)
-    setNotice(null)
   }
   const send = async (payload: Record<string, unknown>, okText: string): Promise<boolean> => {
     setBusy(true)
     const result = await post(payload)
     setBusy(false)
     if (result.error) {
-      setNotice({ tone: 'error', text: result.error })
+      toast({ text: result.error, error: true })
       return false
     }
     if (result.list) setList(result.list)
-    setNotice({ tone: 'ok', text: okText })
+    toast({ text: okText })
     return true
   }
   const toggle = async (item: Automation) => {
@@ -93,8 +90,7 @@ export function EmailAutomationsClient({ initial, brand, smsConnected }: Props) 
         brand={brand}
         smsConnected={smsConnected}
         busy={busy}
-        notice={notice}
-        onCancel={() => { setEditing(null); setNotice(null) }}
+        onCancel={() => { setEditing(null) }}
         onSave={async (item, thenBuilder) => {
           const ok = await send({ kind: 'save', item }, 'Saved.')
           if (ok && thenBuilder) { window.location.assign(adminHref(`/email-builder?id=${encodeURIComponent(item.id)}`)); return }
@@ -114,7 +110,6 @@ export function EmailAutomationsClient({ initial, brand, smsConnected }: Props) 
         <button type="button" className="ed-button ed-button--primary" onClick={() => start('email')}>New email</button>
         <button type="button" className="ed-button ed-button--quiet" onClick={() => start('sms')}>New text message</button>
       </div>
-      {notice && <p className={`ed-notice ed-notice--${notice.tone}`} role="status">{notice.text}</p>}
       {list.length === 0 ? (
         <p className="ed-muted">Nothing here yet. Press New email to make the first one.</p>
       ) : (
@@ -143,9 +138,9 @@ export function EmailAutomationsClient({ initial, brand, smsConnected }: Props) 
   )
 }
 
-type EditorProps = { value: Automation; isNew: boolean; brand: EmailBrand; smsConnected: boolean; busy: boolean; notice: Notice; onCancel: () => void; onSave: (item: Automation, thenBuilder?: boolean) => void | Promise<void> }
+type EditorProps = { value: Automation; isNew: boolean; brand: EmailBrand; smsConnected: boolean; busy: boolean; onCancel: () => void; onSave: (item: Automation, thenBuilder?: boolean) => void | Promise<void> }
 
-function Editor({ value, isNew, brand, smsConnected, busy, notice, onCancel, onSave }: EditorProps) {
+function Editor({ value, isNew, brand, smsConnected, busy, onCancel, onSave }: EditorProps) {
   const [draft, setDraft] = useState<Automation>(value)
   const [saved] = useState<Automation>(value)
   const [phoneStyle, setPhoneStyle] = useState<'ios' | 'android'>('ios')
@@ -277,7 +272,6 @@ function Editor({ value, isNew, brand, smsConnected, busy, notice, onCancel, onS
             <button type="button" className="ed-button ed-button--primary" disabled={busy || !draft.name.trim() || (!dirty && !isNew)} onClick={() => onSave(draft)}>{busy ? 'Saving...' : 'Save'}</button>
             <button type="button" className="ed-button ed-button--quiet" disabled={busy} onClick={onCancel}>{dirty ? 'Discard changes' : 'Close'}</button>
           </div>
-          {notice && <p className={`ed-notice ed-notice--${notice.tone}`} role="status">{notice.text}</p>}
         </div>
 
         <aside className="ed-side">

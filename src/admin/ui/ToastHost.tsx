@@ -81,7 +81,7 @@ function Card({ item, onDone }: { item: Item; onDone: () => void }) {
 }
 
 /** A notice the server decides on (two-step deadline): shown while this is on the page. */
-export function StickyToast({ text, href }: { text: string; href: string }) {
+export function StickyToast({ text, href }: { text: string; href: string }): null {
   useEffect(() => {
     toast({ text, href, sticky: true, key: 'sticky' })
     return () => dismissToast('sticky')

@@ -4,6 +4,7 @@ import { appConfirm } from '@/admin/components/AppDialog'
 import React, { useState } from 'react'
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { toast } from '@/admin/ui/toast'
 import type { UiStringKey } from '@/features/uiStrings'
 import './settings-transfer.css'
 import {
@@ -150,14 +151,12 @@ export function SettingsTransferClient() {
   const [includeSecrets, setIncludeSecrets] = useState(false)
   const [exportPassword, setExportPassword] = useState('')
   const [exportBusy, setExportBusy] = useState(false)
-  const [exportError, setExportError] = useState<string | null>(null)
 
   const [importFile, setImportFile] = useState<ImportFile | null>(null)
   const [importPassword, setImportPassword] = useState('')
   const [importSections, setImportSections] = useState<ImportSection[]>([...IMPORT_SECTIONS])
   const [allowAdmins, setAllowAdmins] = useState(false)
   const [importBusy, setImportBusy] = useState(false)
-  const [importError, setImportError] = useState<string | null>(null)
   const [plan, setPlan] = useState<Plan | null>(null)
   const [applied, setApplied] = useState<ImportReport | null>(null)
 
@@ -185,7 +184,6 @@ export function SettingsTransferClient() {
 
   async function handleExport() {
     setExportBusy(true)
-    setExportError(null)
     try {
       const body = {
         settings: choices.settings,
@@ -212,7 +210,7 @@ export function SettingsTransferClient() {
       })
       if (!res.ok) {
         const data = (await res.json().catch((): null => null)) as { error?: string } | null
-        setExportError(data?.error ?? t('st.exportFailed'))
+        toast({ text: data?.error ?? t('st.exportFailed'), error: true })
         return
       }
 
@@ -227,7 +225,7 @@ export function SettingsTransferClient() {
       link.remove()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch {
-      setExportError(t('st.exportNetwork'))
+      toast({ text: t('st.exportNetwork'), error: true })
     } finally {
       setExportBusy(false)
     }
@@ -237,7 +235,6 @@ export function SettingsTransferClient() {
     const picked = event.target.files?.[0]
     setPlan(null)
     setApplied(null)
-    setImportError(null)
     setImportFile(null)
     if (!picked) return
 
@@ -247,14 +244,13 @@ export function SettingsTransferClient() {
       setImportFile({ name: picked.name, data, encrypted })
       setImportSections([...IMPORT_SECTIONS])
     } catch {
-      setImportError(t('st.notJson'))
+      toast({ text: t('st.notJson'), error: true })
     }
   }
 
   async function handleDryRun() {
     if (!importFile) return
     setImportBusy(true)
-    setImportError(null)
     setApplied(null)
     try {
       const report = await postImport({
@@ -267,7 +263,7 @@ export function SettingsTransferClient() {
       setPlan({ report, file: importFile.data, password: importPassword, sectionsKey, allowAdmins })
     } catch (error) {
       setPlan(null)
-      setImportError(error instanceof Error && error.message ? error.message : t('st.checkFailed'))
+      toast({ text: error instanceof Error && error.message ? error.message : t('st.checkFailed'), error: true })
     } finally {
       setImportBusy(false)
     }
@@ -277,7 +273,6 @@ export function SettingsTransferClient() {
     if (!importFile || !planClean) return
     if (!(await appConfirm(t('st.confirmApply'), { danger: true }))) return
     setImportBusy(true)
-    setImportError(null)
     try {
       const report = await postImport({
         file: importFile.data,
@@ -289,7 +284,7 @@ export function SettingsTransferClient() {
       setApplied(report)
       setPlan(null)
     } catch (error) {
-      setImportError(error instanceof Error && error.message ? error.message : t('st.importFailed'))
+      toast({ text: error instanceof Error && error.message ? error.message : t('st.importFailed'), error: true })
     } finally {
       setImportBusy(false)
     }
@@ -366,8 +361,6 @@ export function SettingsTransferClient() {
           ) : null}
         </div>
 
-        {exportError ? <p className={`eg-roles-error st-error`} role="alert">{exportError}</p> : null}
-
         <div className="st-actions">
           <button type="button" className="eg-roles-btnPrimary" onClick={handleExport} disabled={exportDisabled}>
             {exportBusy ? t('st.preparing') : t('st.download')}
@@ -440,8 +433,6 @@ export function SettingsTransferClient() {
             </label>
           </fieldset>
         ) : null}
-
-        {importError ? <p className={`eg-roles-error st-error`} role="alert">{importError}</p> : null}
 
         <div className="st-actions">
           <button

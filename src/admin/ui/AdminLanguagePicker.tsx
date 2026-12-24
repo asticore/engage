@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { toast } from '@/admin/ui/toast'
 import { ADMIN_UI_LOCALES, ADMIN_UI_LOCALE_LABELS } from '@/features/uiStrings/locales'
 
 export function AdminLanguagePicker({
@@ -26,7 +27,7 @@ export function AdminLanguagePicker({
   const t = useAdminT()
   const router = useRouter()
   const [value, setValue] = useState(current && current !== 'auto' ? current : 'auto')
-  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
 
   if (userId === null || userId === undefined) return null
 
@@ -43,7 +44,8 @@ export function AdminLanguagePicker({
       setStatus('saved')
       router.refresh()
     } catch {
-      setStatus('error')
+      toast({ text: t('profile.interfaceLanguageError'), error: true })
+      setStatus('idle')
     }
   }
 
@@ -74,7 +76,6 @@ export function AdminLanguagePicker({
           ? t('profile.interfaceLanguageSaved')
           : t('profile.interfaceLanguageSave')}
       </button>
-      {status === 'error' ? <span role="alert">{t('profile.interfaceLanguageError')}</span> : null}
     </div>
   )
 }

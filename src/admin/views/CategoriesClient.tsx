@@ -3,6 +3,7 @@
 import { appConfirm } from '@/admin/components/AppDialog'
 import { useCallback, useState } from 'react'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { toast } from '@/admin/ui/toast'
 import type { UiStringKey } from '@/features/uiStrings'
 import { flattenTree, descendantIds, type CategoryRow, type CategoryScope } from '@/features/categories/tree'
 
@@ -20,7 +21,6 @@ export function CategoriesClient({ initial, products, shopEnabled, blogEnabled }
   const t = useAdminT()
   const [scope, setScope] = useState<CategoryScope>(shopEnabled || !blogEnabled ? 'shop' : 'blog')
   const [rows, setRows] = useState(initial)
-  const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [newName, setNewName] = useState('')
   const [newParent, setNewParent] = useState('')
@@ -38,18 +38,17 @@ export function CategoriesClient({ initial, products, shopEnabled, blogEnabled }
 
   const send = async (body: Record<string, unknown>): Promise<boolean> => {
     setBusy(true)
-    setError(null)
     try {
       const res = await fetch('/api/admin-categories', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scope, ...body }) })
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }
       if (!res.ok || !data.ok) {
-        setError(t(ERRORS[data.error ?? ''] ?? 'cat.error.generic'))
+        toast({ text: t(ERRORS[data.error ?? ''] ?? 'cat.error.generic'), error: true })
         return false
       }
       await reload(scope)
       return true
     } catch {
-      setError(t('cat.error.generic'))
+      toast({ text: t('cat.error.generic'), error: true })
       return false
     } finally {
       setBusy(false)
@@ -75,13 +74,12 @@ export function CategoriesClient({ initial, products, shopEnabled, blogEnabled }
       <p className="doc-muted">{t('cat.intro')}</p>
       <div className="list-toolbar" role="tablist" aria-label={t('cat.scope')}>
         {(['shop', 'blog'] as const).map((s) => (
-          <button key={s} type="button" role="tab" aria-selected={scope === s} className="list-toolbar-btn" onClick={() => { setScope(s); setRenaming(null); setAssign(null); setError(null) }}>
+          <button key={s} type="button" role="tab" aria-selected={scope === s} className="list-toolbar-btn" onClick={() => { setScope(s); setRenaming(null); setAssign(null) }}>
             {t(s === 'shop' ? 'cat.scope.shop' : 'cat.scope.blog')}
           </button>
         ))}
       </div>
       {scope === 'blog' && <p className="doc-muted">{t('cat.blogNote')}</p>}
-      {error && <p role="alert" className="doc-muted">{error}</p>}
 
       <form onSubmit={add} className="list-toolbar" aria-label={t('cat.add')}>
         <label htmlFor="cat-new-name">{t('cat.name')}</label>{' '}

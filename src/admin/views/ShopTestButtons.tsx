@@ -1,6 +1,7 @@
 'use client'
 
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
+import { toast } from '@/admin/ui/toast'
 import React, { useState } from 'react'
 
 import { CARRIERS } from '@/features/ecommerce/shipping/catalogue'
@@ -20,7 +21,6 @@ async function post(url: string, body: unknown): Promise<Result> {
 
 function TestRow({ label, url, body, hint }: { label: string; url: string; body: unknown; hint?: React.ReactNode }) {
   const [busy, setBusy] = useState(false)
-  const [result, setResult] = useState<Result | null>(null)
   return (
     <div className="shop-test-row">
       <button
@@ -29,18 +29,14 @@ function TestRow({ label, url, body, hint }: { label: string; url: string; body:
         disabled={busy}
         onClick={async () => {
           setBusy(true)
-          setResult(await post(url, body))
+          const result = await post(url, body)
+          toast({ text: result.message, error: !result.ok })
           setBusy(false)
         }}
       >
         {busy ? 'Testing...' : label}
       </button>
       {hint}
-      {result && (
-        <span role="status" className={result.ok ? 'shop-test-row__ok' : 'shop-test-row__bad'}>
-          {result.message}
-        </span>
-      )}
     </div>
   )
 }

@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
 import { CONFLICT_LABELS, CONFLICT_MODES, IMPORT_MAX_BYTES, PREVIEW_ROW_LIMIT, type ConflictMode } from '@/features/importContent/types'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { toast } from '@/admin/ui/toast'
 import './import-content.css'
 
 type PreviewRow = { ref: string; title: string; type: 'page' | 'post'; slug: string; status: 'published' | 'draft'; action: string; reason: string; conflict: boolean }
@@ -106,7 +107,7 @@ export function ImportContentClient() {
     const response = await post(buildForm(action))
     setBusy(null)
     if (!response.ok) {
-      setError(response.message)
+      toast({ text: response.message, error: true })
       return
     }
     if (action === 'preview') setPreview(response.data as PreviewReport)

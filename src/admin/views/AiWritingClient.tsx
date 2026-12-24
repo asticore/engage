@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 
+import { toast } from '@/admin/ui/toast'
 import { AiSkillsSection } from './AiSkillsSection'
 
 const PLACEHOLDER = `[avoid]
@@ -22,8 +23,8 @@ export function AiWritingClient() {
   const [text, setText] = useState('')
   const [builtIn, setBuiltIn] = useState<string[]>([])
   const [max, setMax] = useState(7000)
-  const [status, setStatus] = useState<'loading' | 'idle' | 'saving' | 'saved' | 'error'>('loading')
-  const [error, setError] = useState('')
+  const [status, setStatus] = useState<'loading' | 'idle' | 'saving' | 'error'>('loading')
+  const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
     let live = true
@@ -38,7 +39,7 @@ export function AiWritingClient() {
       })
       .catch(() => {
         if (live) {
-          setError('Could not load the rules.')
+          setLoadError('Could not load the rules.')
           setStatus('error')
         }
       })
@@ -49,15 +50,15 @@ export function AiWritingClient() {
 
   const save = async () => {
     setStatus('saving')
-    setError('')
     try {
       const res = await fetch('/api/admin-ai-writing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) })
       const data = (await res.json().catch((): null => null)) as { error?: string } | null
       if (!res.ok) throw new Error(data?.error ?? 'Could not save.')
-      setStatus('saved')
+      toast({ text: 'Saved.' })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save.')
-      setStatus('error')
+      toast({ text: e instanceof Error ? e.message : 'Could not save.', error: true })
+    } finally {
+      setStatus('idle')
     }
   }
 
@@ -91,7 +92,7 @@ export function AiWritingClient() {
           <button type="button" onClick={save} disabled={status === 'loading' || status === 'saving'}>
             {status === 'saving' ? 'Saving...' : 'Save'}
           </button>{' '}
-          <span role="status">{status === 'saved' ? 'Saved.' : error}</span>
+          {loadError ? <span role="status">{loadError}</span> : null}
         </p>
         <details>
           <summary>Built-in phrases the AI avoids ({builtIn.length})</summary>

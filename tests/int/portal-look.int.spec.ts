@@ -1,6 +1,7 @@
+import { ToastHost } from '@/admin/ui/ToastHost'
 import { createElement as h } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
 import { PortalLookClient } from '@/admin/views/PortalLookClient'
 import { NO_THEME_OVERRIDES } from '@/features/themeStyles/inherit'
@@ -41,10 +42,11 @@ describe('Portal look screen', () => {
     vi.stubGlobal('fetch', fetchMock)
     const colours = sanitizeThemeStyles(null).colours.filter((c) => c.system)
     const primary = colours.find((c) => c.id === 'primary')!
+    render(h(ToastHost))
     render(h(PortalLookClient, { colours, headingFonts: [{ id: 'opensans', label: 'Open Sans' }], bodyFonts: [], initial: NO_THEME_OVERRIDES }))
     fireEvent.change(screen.getByLabelText(`${primary.name}, light mode`), { target: { value: '#123456' } })
     fireEvent.click(screen.getByText('Save portal look'))
-    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy())
+    expect(await screen.findByText(/^Saved\. The portal/)).toBeTruthy()
     expect(JSON.parse(String(fetchMock.mock.calls[0][1].body)).overrides).toEqual({ ...NO_THEME_OVERRIDES, colours: { primary: { value: '#123456' } } })
     fireEvent.click(screen.getByText('Use the website look'))
     expect((screen.getByLabelText(`${primary.name}, light mode`) as HTMLInputElement).value).toBe('')

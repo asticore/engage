@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { toast } from '@/admin/ui/toast'
 
 export function ProfileNamePhoto({
   userId,
@@ -24,7 +25,7 @@ export function ProfileNamePhoto({
   const [name, setName] = useState(displayName ?? '')
   const [file, setFile] = useState<File | null>(null)
   const [removePhoto, setRemovePhoto] = useState(false)
-  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
 
   if (userId === null || userId === undefined) return null
 
@@ -58,7 +59,8 @@ export function ProfileNamePhoto({
       setStatus('saved')
       router.refresh()
     } catch {
-      setStatus('error')
+      toast({ text: t('profile.nameError'), error: true })
+      setStatus('idle')
     }
   }
 
@@ -104,7 +106,6 @@ export function ProfileNamePhoto({
       <button className="btn" disabled={status === 'saving'} onClick={onSave} type="button">
         {status === 'saved' ? t('profile.nameSaved') : t('profile.nameSave')}
       </button>
-      {status === 'error' ? <span role="alert">{t('profile.nameError')}</span> : null}
     </div>
   )
 }
