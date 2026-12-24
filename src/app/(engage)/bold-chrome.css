@@ -1,0 +1,338 @@
+/*
+ * The bold parts of the admin: hub header bands, sidebar chips and pill, primary buttons, progress bars and rings.
+ * Colours come from palette.css: `data-area` on an element sets the --ac-area-* values used here.
+ * No gradients: those are kept for the Home top band and celebrations.
+ */
+
+/* ---- Hub header band ---- */
+.area-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  border-radius: 16px;
+  border-bottom: 4px solid var(--ac-area-edge);
+  background-color: var(--ac-area);
+  color: var(--ac-on-area);
+}
+
+.area-band__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background-color: var(--ac-on-area);
+  color: var(--ac-area);
+}
+
+.area-band__text {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.area-band h1 {
+  margin: 0;
+  font-size: calc(var(--base) * 1.7);
+  font-weight: 700;
+  line-height: 1.2;
+  color: inherit;
+}
+
+.area-band :is(.settings-page__description, .settings-page__last-change) {
+  max-width: 75ch;
+  margin-top: 6px;
+  color: inherit;
+}
+
+.area-band__stat {
+  margin: 0;
+  font-weight: 600;
+}
+
+.area-band__stat strong {
+  font-size: calc(var(--base) * 1.9);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.area-band__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Buttons on a band are white, so they stand out on every area colour. */
+.area-band .area-band__actions .btn,
+.area-band .area-band__actions .btn:is(:hover, :focus-visible) {
+  --btn-edge: color-mix(in oklch, var(--ac-navy-strong) 35%, #ffffff);
+  border-color: transparent;
+  background-color: #ffffff;
+  color: var(--ac-navy-strong);
+}
+
+.area-band .area-band__actions .btn:hover {
+  background-color: color-mix(in oklch, var(--ac-navy-strong) 10%, #ffffff);
+}
+
+.area-band :is(a, button, input):focus-visible {
+  outline: 2px solid var(--ac-on-area);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .area-band {
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .area-band__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  .area-band__icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .area-band__text {
+    flex-basis: 180px;
+  }
+}
+
+/* ---- Sidebar: a coloured chip per area, a coloured pill for the current screen ---- */
+.nav-group__chip {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background-color: var(--ac-area);
+  color: var(--ac-on-area);
+}
+
+.nav-group__label {
+  flex: 1;
+  margin-inline-start: 10px;
+  text-align: start;
+}
+
+.nav-group__rail-trigger .nav-group__chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+}
+
+.nav .nav__link--active,
+.nav .nav__link--active:hover,
+.nav .ac-nav-dashboard--active,
+.nav .ac-nav-dashboard--active:hover {
+  border-color: transparent;
+  background-color: var(--ac-area);
+  color: var(--ac-on-area);
+  font-weight: 700;
+}
+
+.nav .nav__link--active {
+  border-radius: 10px;
+}
+
+.nav .ac-nav-dashboard--active svg {
+  color: inherit;
+}
+
+/* ---- Primary buttons: big, round, full colour, with a darker bottom edge that is pressed in on click ----
+   The edge is an inset shadow, so pressing moves nothing around the button. */
+.btn {
+  border-radius: 12px;
+}
+
+.btn:is(.btn--primary, .btn--style-primary) {
+  --btn-edge: color-mix(in oklch, var(--ac-accent) 72%, #000000);
+  min-height: 44px;
+  border: 0;
+  padding: calc(var(--base) * 0.5) calc(var(--base) * 1.2) calc(var(--base) * 0.5 + 4px);
+  justify-content: center;
+  font-weight: 700;
+  box-shadow: inset 0 -4px 0 var(--btn-edge);
+  transition: background-color 100ms ease, border-color 100ms ease, color 100ms ease, box-shadow 80ms ease, transform 80ms ease;
+}
+
+.btn:is(.btn--primary, .btn--style-primary):active:not(:disabled, [aria-disabled='true']) {
+  box-shadow: inset 0 0 0 var(--btn-edge);
+  transform: translateY(3px);
+}
+
+.btn:is(.btn--primary, .btn--style-primary):is(:hover, :focus-visible) {
+  --btn-edge: color-mix(in oklch, var(--ac-accent-soft) 72%, #000000);
+}
+
+/* Smaller primary buttons in lists, the Site planner, Theming and the tour: same colour and edge, own size. */
+.list-quick-edit-save-btn,
+.list-filter-apply-btn,
+.pages-tree__create-link,
+.pages-tree__btn--primary,
+.sp-btn.sp-btn--primary,
+.ts-btn.ts-btn--primary,
+.admin-tour__btn.admin-tour__btn--primary {
+  border-color: transparent;
+  border-radius: 10px;
+  background-color: var(--ac-accent);
+  color: var(--ac-accent-contrast);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 color-mix(in oklch, var(--ac-accent) 72%, #000000);
+}
+
+:is(.list-quick-edit-save-btn, .list-filter-apply-btn, .pages-tree__create-link, .pages-tree__btn--primary, .sp-btn--primary, .ts-btn--primary, .admin-tour__btn--primary):active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+
+/* ---- Progress bars and rings ----
+   Leaf alone is too light on white, so the fill carries a darker Leaf outline (3:1 against the page). */
+.ac-meter {
+  position: relative;
+  flex: 1;
+  min-width: 80px;
+}
+
+.ac-meter__track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: var(--theme-elevation-150);
+}
+
+.ac-meter__fill {
+  box-sizing: border-box;
+  height: 100%;
+  border: 1.5px solid var(--ac-leaf-ink);
+  border-radius: inherit;
+  background-color: var(--ac-leaf);
+  transition: width 0.3s ease;
+}
+
+.ac-meter__fill[style*='width: 0%'] {
+  border: 0;
+}
+
+.admin-shell progress {
+  appearance: none;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--theme-elevation-150);
+}
+
+.admin-shell progress::-webkit-progress-bar {
+  background-color: transparent;
+}
+
+.admin-shell progress::-webkit-progress-value {
+  border-radius: 999px;
+  background-color: var(--ac-leaf);
+  box-shadow: inset 0 0 0 1.5px var(--ac-leaf-ink);
+}
+
+.admin-shell progress::-moz-progress-bar {
+  border-radius: 999px;
+  background-color: var(--ac-leaf);
+  box-shadow: inset 0 0 0 1.5px var(--ac-leaf-ink);
+}
+
+.ac-ring {
+  position: relative;
+  display: inline-block;
+  width: 72px;
+  height: 72px;
+}
+
+.ac-ring__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ac-ring__track,
+.ac-ring__value {
+  fill: none;
+  stroke-width: 9;
+}
+
+.ac-ring__track {
+  stroke: var(--theme-elevation-150);
+}
+
+.ac-ring__value {
+  stroke: var(--ac-leaf-ink);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.ac-ring__text {
+  fill: var(--theme-elevation-900);
+  font-size: 20px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.ac-sparkles {
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+}
+
+.ac-sparkles__star {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  fill: var(--ac-sun);
+  stroke: var(--ac-sun-edge);
+  stroke-width: 0.8;
+  overflow: visible;
+}
+
+.ac-sparkles__star:nth-child(1) { top: 5px; left: 4px; }
+.ac-sparkles__star:nth-child(2) { top: 0; right: 0; width: 9px; height: 9px; }
+.ac-sparkles__star:nth-child(3) { right: 0; bottom: 0; width: 8px; height: 8px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ac-sparkles__star { animation: ac-sparkle 0.6s ease-out backwards; }
+  .ac-sparkles__star:nth-child(2) { animation-delay: 0.12s; }
+  .ac-sparkles__star:nth-child(3) { animation-delay: 0.24s; }
+}
+
+@keyframes ac-sparkle {
+  from { opacity: 0; transform: scale(0); }
+  60% { opacity: 1; transform: scale(1.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:is(.btn--primary, .btn--style-primary) { transition: none; }
+  .btn:is(.btn--primary, .btn--style-primary):active { transform: none; }
+  .ac-meter__fill { transition: none; }
+}
+
+/* Forced Colors drops fills, so the band, the current link and the bars get a border or a system colour instead. */
+@media (forced-colors: active) {
+  .area-band,
+  .nav-group__chip,
+  .ac-meter__track { border: 1px solid CanvasText; }
+  .nav .nav__link--active { outline: 2px solid Highlight; }
+  .ac-meter__fill { background-color: Highlight; forced-color-adjust: none; }
+  .ac-ring__track { stroke: GrayText; }
+  .ac-ring__value { stroke: Highlight; }
+}

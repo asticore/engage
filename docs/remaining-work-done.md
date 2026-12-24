@@ -4620,8 +4620,8 @@ Matt (24 Dec): finish the Task 61 leftovers, and keep the customer portal custom
 
 Settings > System > AI writing has an AI skills list: up to 10 named instructions with an on/off box, saved in `eg_engage_meta` key `ai_skills` through `/api/admin-ai-skills` (admin only, rate limited). They join every prompt that already carries the writing rules (`src/features/ai/writing/skills.ts`), 6000 characters at most. PageSpeed check skipped: admin only.
 
-<a id="adm-064"></a>
-#### ADM-064 · Home in colour (24 Dec 2026)
+<a id="adm-065"></a>
+#### ADM-065 · Home in colour (24 Dec 2026)
 
 Task 63ae. Home opens with a gradient band (greeting, View site), then one "Your next step" card, then the number tiles, Create, Tasks, Recent activity and the charts.
 - The next step is the first open task this person can do: an approval someone waits on, then overdue work, then the setup steps in order (`src/views/dashboard/nextStep.ts`).
@@ -4631,6 +4631,11 @@ Task 63ae. Home opens with a gradient band (greeting, View site), then one "Your
 - Fixed: the numbers, recent activity and 30-day charts were read as an anonymous visitor, so drafts were left out and the orders tile and both charts never showed. They are now read with the signed-in person's access.
 - The greeting follows the site's time zone (Site details), not the server's UTC.
 - Dashboard styles moved from Tailwind classes to `home.css` with the palette colours. Tests: `tests/int/admin-home.int.spec.ts`. PageSpeed check skipped: admin only.
+
+<a id="adm-064"></a>
+#### ADM-064 · Colour on admin headers, sidebar, buttons and progress (24 Dec 2026)
+
+Task 63al. `src/app/(engage)/bold-chrome.css` holds the styles. Every screen in the sidebar (lists, Settings, Templates, SEO, Monetize, reports and tools) opens with a solid band in its area colour with a large icon (`AreaHeader`). The band shows one key number where one is cheap to read: orders today on Orders, the size of an unfiltered list, templates, items waiting in the review queue, and clicks in 30 days. The sidebar has a coloured icon chip per group and a coloured pill on the open item. Primary buttons are at least 44 px high with 12 px corners and a darker bottom edge that presses in on click; smaller primary buttons in lists, the Site planner, Theming and the tour share the colour and edge. `ProgressBar` and `ProgressRing` (`src/admin/ui/ProgressMeter.tsx`) are 9 to 10 px thick in Leaf, with Sun sparkles at 100%. Score rings keep amber and red for low scores. No gradients. The visual builder and the thin page-loading line are unchanged. The hubs from 63a to 63f are not built yet; they use `AreaHeader` when they are. `tests/int/bold-chrome.int.spec.tsx` checks contrast in both themes. PageSpeed check skipped: admin only.
 
 <a id="adm-062"></a>
 #### ADM-062 · Bold admin colour system (24 Dec 2026)
@@ -4700,13 +4705,14 @@ Counts the weeks (Monday to Sunday, site time zone) in which a person did at lea
 
 ### 24 Dec 2026
 
+- [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)
 - [ADM-063](#adm-063) Weekly creation streak (63s)
 - [ADM-061](#adm-061) Admin colour roles (63ad)
 - [ADM-060](#adm-060) Rewards event table
 - [ADM-059](#adm-059) 63ab Guard rails for the admin game layer
 - [BLD-103](#bld-103) Task 62 leftovers: translated builder and menus, removed people locked out, clearer sidebar
 - [BLD-102](#bld-102) Live check page fixes
-- [ADM-064](#adm-064) Home in colour (63ae)
+- [ADM-065](#adm-065) Home in colour (63ae)
 - [ADM-062](#adm-062) Bold admin colour system (63ac)
 - [ADM-058](#adm-058) AI skills
 - [COM-064](#com-064) Coupon limits and verified buyers fixed, failing int specs back in CI

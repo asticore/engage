@@ -1,5 +1,6 @@
 'use client'
 
+import { Sparkles } from '@/admin/ui/ProgressMeter'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
@@ -62,6 +63,7 @@ function Ring({ label, help, score, previous }: { label: string; help: string; s
           {score === null ? '-' : score}
         </text>
       </svg>
+      {score === 100 ? <Sparkles /> : null}
       <span className="ps-ring__label">{label}</span>
       {delta && (
         <Tooltip text={t('tip.changeSinceThePreviousTest')}><span className={`ps-delta ps-delta--${delta.direction}`}>

@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import { redirect } from 'next/navigation'
@@ -14,10 +15,10 @@ export async function PurchaseLimitsView() {
   if (!(await getFeatureFlags()).limits) return <p>Switch Purchase limits on in Site Settings, under Features, to use this page.</p>
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="purchase-limits">
         <h1 className="settings-page__title">Purchase limits</h1>
         <p className="settings-page__description">Stop one person buying all the stock or tickets, and see what was refused.</p>
-      </div>
+      </AreaHeader>
       <PurchaseLimitsPanel />
     </div>
   )

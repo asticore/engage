@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState, type ComponentType } from 'react'
 
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
+import { ProgressBar } from '@/admin/ui/ProgressMeter'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { ApprovalTaskActions } from '@/features/automations/ui/ApprovalTaskActions'
 
@@ -149,7 +150,7 @@ export function HomeTaskList({ tasks, people, me, taskboardOn, reviews = [] }: P
         <>
           <p className="eg-gs-subtitle">{done.length} of {tasks.length} tasks complete</p>
           <div className="eg-gs-progressContainer">
-            <div className="eg-gs-progressBar"><div className="eg-gs-progressFill" style={{ width: `${percent}%` }} /></div>
+            <ProgressBar label="Tasks complete" value={done.length} max={tasks.length} />
             <span className="eg-gs-progressLabel">{percent}%</span>
           </div>
         </>

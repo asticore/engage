@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { redirect } from 'next/navigation'
 
 import { getAdminContext } from '@/admin/auth'
@@ -14,10 +15,10 @@ export async function DemosView() {
   if (!(await getFeatureFlags()).demos) return <p>Switch Agency demos on in Site Settings, under Features, to use this page.</p>
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="demos">
         <h1 className="settings-page__title">Agency demos</h1>
         <p className="settings-page__description">Use this site as a demo for clients. Save the demo as a copy, put it back to that copy by hand or on a schedule, give a client a view-only account, and download the copy as a package to import on their own site later.</p>
-      </div>
+      </AreaHeader>
       <DemosPanel />
     </div>
   )

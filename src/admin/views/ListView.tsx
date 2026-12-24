@@ -22,6 +22,7 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getAdminContext, getCollectionConfig, hasAdminPanelAccess } from '@/admin/auth'
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { resolveCellFormatter } from '@/admin/cellRegistry'
 import {
   parseListSearchParams,
@@ -142,9 +143,9 @@ export async function ListView({
     }
     return (
       <div className="list-view">
-        <div className="list-header">
+        <AreaHeader slug={collectionSlug}>
           <h1>{sectionLabel}</h1>
-        </div>
+        </AreaHeader>
         {tabBar}
 
         <div aria-labelledby={sectionTabId(activeSection.key)} className="lst-panel" id={SECTION_PANEL_ID} role="tabpanel">
@@ -305,6 +306,19 @@ export async function ListView({
   const showActionsCell = showRowActions || signInAsMaxMinutes !== null
   const label = adminLabel('collection', collectionSlug, typeof collection.labels?.plural === 'string' ? collection.labels.plural : collectionSlug, ui)
 
+  // The one number in the header band: orders so far today (UTC days, like the Home charts), or the size of an unfiltered list.
+  const plainList = !effectiveState.q && effectiveState.filters.length === 0 && !trashView && !extraClause
+  let headerStat: { value: number; label: string } | null = null
+  if (collectionSlug === 'orders') {
+    const since = `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`
+    const today = await context.engine
+      .count({ collection: 'orders', where: { createdAt: { greater_than_equal: since } } as Where, user: context.user })
+      .catch((): null => null)
+    if (today) headerStat = { value: today.totalDocs, label: ui.t(today.totalDocs === 1 ? 'list.stat.orderToday' : 'list.stat.ordersToday') }
+  } else if (plainList && result.totalDocs > 0) {
+    headerStat = { value: result.totalDocs, label: ui.t('list.stat.inTotal') }
+  }
+
   const recordLinks: { slug: string; label: string; href: string }[] = []
   if (ORDER_RECORD_LISTS.includes(collectionSlug)) {
     const root = await getAdminRoot()
@@ -372,20 +386,27 @@ export async function ListView({
 
   return (
     <div className="list-view">
-      <div className="list-header">
+      <AreaHeader
+        slug={collectionSlug}
+        stat={headerStat}
+        actions={
+          <>
+            {canCreate && collectionSlug === 'pages' && <AddSeveralPages canPublish={Boolean(context.isAdmin || context.can('pages', 'publish'))} />}
+            {collectionSlug === 'forms' && context.permissions.collections?.forms?.create && (
+              <NewFormButton label={ui.t('formEl.newForm')} title={ui.t('formEl.newForm')} editorBase={adminHref('/visual-editor/collection/forms/', await getAdminRoot())} />
+            )}
+            {collectionSlug === 'users' && membersOn && context.isAdmin && <MemberImportDialog />}
+            {/* The media gallery adds files with its Upload files button and drop zone, so a second "Create new" there would be the same job twice. */}
+            {canCreate && !(collectionSlug === 'media' && activeTab.view === 'gallery') && (
+              <Link className="btn btn--primary" href={`${adminCollectionPath(collectionSlug)}/create`}>
+                Create new
+              </Link>
+            )}
+          </>
+        }
+      >
         <h1>{label}</h1>
-        {canCreate && collectionSlug === 'pages' && <AddSeveralPages canPublish={Boolean(context.isAdmin || context.can('pages', 'publish'))} />}
-        {collectionSlug === 'forms' && context.permissions.collections?.forms?.create && (
-          <NewFormButton label={ui.t('formEl.newForm')} title={ui.t('formEl.newForm')} editorBase={adminHref('/visual-editor/collection/forms/', await getAdminRoot())} />
-        )}
-        {collectionSlug === 'users' && membersOn && context.isAdmin && <MemberImportDialog />}
-        {/* The media gallery adds files with its Upload files button and drop zone, so a second "Create new" there would be the same job twice. */}
-        {canCreate && !(collectionSlug === 'media' && activeTab.view === 'gallery') && (
-          <Link className="btn btn--primary" href={`${adminCollectionPath(collectionSlug)}/create`}>
-            Create new
-          </Link>
-        )}
-      </div>
+      </AreaHeader>
 
       {tabBar}
 
