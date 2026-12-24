@@ -15,7 +15,8 @@ import { after } from '@/features/webhooks/after'
 import { BADGE_IDS, badgeAction, measureBadges, newlyEarned, visibleBadges, type Badge, type Earned, type Measures, type SiteFacts, type WorkCounts } from './badges'
 import { siteToday } from './breaks'
 import { rewardsOn } from './gate'
-import { recordReward, type RewardsD1 } from './store'
+import { weekOf } from './streak'
+import { pointsBetween, recordReward, type RewardsD1 } from './store'
 import { loadStreak } from './streakStore'
 
 const FACTS_KEY = 'rewards_facts'
@@ -125,4 +126,17 @@ export function noteSiteFacts(user: unknown, facts: SiteFacts): void {
       console.error('badge progress could not be saved', error)
     }),
   )
+}
+
+/** The numbers at the top of the trophy room. The caller has asked the gate (`loadBadges` returned a list). */
+export async function loadTrophyStats(user: LockUser): Promise<{ weekPoints: number; longest: number } | null> {
+  try {
+    if (!user?.id) return null
+    const [db, today, streak] = await Promise.all([resolveD1Binding(), siteToday(), loadStreak(user)])
+    const weekPoints = await pointsBetween(db as unknown as RewardsD1, Number(user.id), weekOf(today), today)
+    return { weekPoints, longest: streak?.longest ?? 0 }
+  } catch (error) {
+    console.error('Could not read the trophy room:', error)
+    return null
+  }
 }

@@ -8,7 +8,7 @@ import { StreakChip } from '@/admin/ui/StreakChip'
 import type { Engine, TypedUser } from '@/engine'
 import type { FeatureFlags } from '@/features/registry'
 import { loadTeamBoard } from '@/features/rewards/teamBoard'
-import { loadBadges } from '@/features/rewards/badgeStore'
+import { loadBadges, loadTrophyStats } from '@/features/rewards/badgeStore'
 import { loadStreak } from '@/features/rewards/streakStore'
 import { BadgeSection } from '@/features/rewards/ui/BadgeSection'
 import type { LockUser } from '@/features/roles/locks'
@@ -41,11 +41,12 @@ export async function loadHomeSlots({ user, flags, t }: HomeSlotArgs): Promise<H
     getAdminUi(),
     loadHomeScore().catch((): null => null),
   ])
+  const trophies = badges ? await loadTrophyStats(person) : null
   return {
     ...(streak ? { streak: <StreakChip initial={streak} /> } : {}),
     ...(score ? { score: <SiteScoreChip score={score.score} /> } : {}),
     ...(board ? { team: <TeamBoard rows={board} me={Number((user as { id?: unknown } | null)?.id)} t={t} /> } : {}),
-    ...(badges ? { badges: <BadgeSection badges={badges} ui={ui} /> } : {}),
+    ...(badges ? { badges: <BadgeSection badges={badges} stats={trophies} ui={ui} /> } : {}),
   }
 }
 

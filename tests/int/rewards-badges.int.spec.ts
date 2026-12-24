@@ -160,3 +160,12 @@ describe('badge grid', () => {
     expect(html).not.toContain('are green')
   })
 })
+
+describe('trophy room', () => {
+  it('shows the numbers, the earned badges and what comes next', () => {
+    const ui = { locale: 'en', t: (key: string) => UI_STRING_SOURCE[key as UiStringKey] ?? key } as unknown as AdminUiServer
+    const badges = measureBadges({ 'first-page': '2026-12-24' }, { counts: { pages: 1, posts: 7, automations: 0 } })
+    const html = renderToStaticMarkup(createElement(BadgeSection, { badges, stats: { weekPoints: 340, longest: 6 }, ui }))
+    for (const text of ['Trophy room', 'Points this week', '340', 'Longest streak (weeks)', 'First page', 'Next up', '10 posts']) expect(html).toContain(text)
+  })
+})
