@@ -4634,10 +4634,20 @@ Matt (24 Dec): finish the Task 62 leftovers.
 
 **Where to find it:** the visual builder in any admin language; admin sidebar > Tools; Shop > Orders; live check in `live-checks.md`
 
+<a id="adm-059"></a>
+#### ADM-059 · 63ab Guard rails for the admin game layer (written 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63_
+
+Rules for streaks, points, badges and celebrations, written before any of them is built: what earns, no loss shown for a missed week, which roles see it, and one switch for all of it. Text only, no code. Security scan and PageSpeed skipped: docs only.
+
+**Where to find it:** No UI (backend only), `docs/agent-reference.md` section 7
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-059](#adm-059) 63ab Guard rails for the admin game layer
 - [BLD-103](#bld-103) Task 62 leftovers: translated builder and menus, removed people locked out, clearer sidebar
 - [BLD-102](#bld-102) Live check page fixes
 - [ADM-058](#adm-058) AI skills

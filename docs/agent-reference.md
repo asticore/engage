@@ -74,3 +74,30 @@ Moved here from project memory to keep memory small. Read only the section that 
 - Signed-in speed, part 2: `getSiteSnapshot` (site settings, header, footer, shop settings) and `cachedDataDoc` (theme styles, site pages, homepage) also use the R2 data documents for signed-in visitors; saves already drop them. Per-instance memory memo (`memoByEpoch`) stays anonymous-only.
 - Signed-in speed, part 3: `findGlobal` reads with no user or request context (header, footer, site settings, ...) share the per-instance memo with signed-in requests (`memoByEpoch(..., { anyVisitor: true })`); the header global at depth 1 hydrated every linked page (about 20 page-block reads per request). Still open on QJBD after 1.5.25: portal pages about 3 s.
 - Signed-in speed, part 4 (found with the compact trace, 15 Dec): `loadSiteTemplate` read each winning template at depth 2, which loads every linked page with all blocks (about 250 reads per request). Templates (index and winners) are kept per instance with `memoByEpoch(..., { anyVisitor: true })`; saving a template renews the cache version (purgeCache in SiteTemplates afterChange). Read the trace with `x-eg-timing: 2` on a `?z<ts>` URL; it now lists KIND table per read.
+
+## 7. Game layer guard rails (Task 63)
+
+Rules for streaks, points, levels, badges, goals, celebrations and nudges in the admin. Read before building any 63 item in groups C, D or F. If a task line in `remaining-work.md` disagrees, this section wins.
+
+**What earns**
+- Only a finished, real result earns: publish or update a page or post, add a product, send a campaign, turn on an automation, answer a review or comment, fix a site-score item. The points table lives with 63ap.
+- Never earn: page views, sign-ins, draft saves, autosaves, settings toggles, undo and redo, a save that changes nothing, publishing an empty or untouched starter page.
+- One person earns once per item, per action, per day. Unpublish and publish again, or off and on again, on the same day earns nothing. "First" awards (first page, first sale) are given once ever.
+- Imports, bulk create, demo content and AI batches count as one action, not one per item. Migrations, seeds and API keys earn nothing.
+- The server decides and records the award after the save has succeeded. The browser never sends a point value. A failed award never blocks, slows or undoes the save.
+
+**Never punish**
+- Points, levels and badges never go down, also when the item is deleted later.
+- A missed week says "Start a new streak" in a neutral colour. No red, Coral, broken flame, countdown, or "you lost" copy. A streak at risk uses the Flame colour (this replaces "at-risk streak" under Coral in 63ac); Coral is for real errors.
+- Nothing useful is locked behind points. Rewards are cosmetic or helpful extras.
+- Celebrations never block work: no modal dialog, nothing that takes focus, a still image under `prefers-reduced-motion`. At most one nudge a week, with one click to stop.
+- One person's points and streak are not shown to others unless the team board (63y) is turned on.
+
+**Who sees it**
+- On by default for the built-in Admin and Editor roles. Off by default for Viewer and every custom role until the owner turns that role on. Customer accounts and the customer portal never get it.
+- Everyone who has it can turn it off for themselves in My preferences.
+
+**One switch**
+- Settings > System has one switch for the whole layer. Off means no interface, no new records, no emails or pushes, and no extra database reads beyond the switch itself. Earned history is kept, and time spent off counts as a pause, not as missed weeks.
+- One shared gate answers "is the game layer on for this person?": switch, then role, then own preference. It lives in `src/features/rewards/gate.ts` and is built with 63ay, storing the switch and allowed roles in `eg_engage_meta` key `rewards_settings`. Every screen, award and nudge asks it, on the server; no feature adds a second switch. If the setting cannot be read, treat the layer as off.
+- Colours, tokens and layout (63ac, 63ad, 63al) are not part of the game layer and stay when it is off. Home (63ae) must look complete without the streak, points and goals.
