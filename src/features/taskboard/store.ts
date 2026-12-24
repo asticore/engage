@@ -43,6 +43,7 @@ export const toCard = (r: Row): Card => ({
   key: r.task_key ? String(r.task_key) : null,
   href: r.href ? String(r.href) : null,
   meta: toMeta(r.meta),
+  createdBy: r.created_by === null || r.created_by === undefined ? null : Number(r.created_by),
 })
 
 export type Column = { id: number; boardId: number; name: string; position: number }
@@ -205,6 +206,10 @@ export async function listComments(d1: D1, cardId: number): Promise<Comment[]> {
 
 export async function addComment(d1: D1, cardId: number, userId: number, body: string, nowIso: string): Promise<void> {
   await run(d1, 'INSERT INTO eg_task_comments (card_id, user_id, body, created_at) VALUES (?1,?2,?3,?4)', cardId, userId, body, nowIso)
+}
+
+export async function setMeta(d1: D1, id: number, meta: Record<string, unknown>, nowIso: string): Promise<void> {
+  await run(d1, 'UPDATE eg_task_cards SET meta = ?1, updated_at = ?2 WHERE id = ?3', JSON.stringify(meta), nowIso, id)
 }
 
 /** Archives a card (hidden from the board) or, with null, restores it. */

@@ -1,4 +1,4 @@
-import { assignablePeople, assignmentEmail, canAccessBoard, moveCard, parseBoardName, parseCardInput, parseColumns, parseComment, parseMemberIds, type Board } from './logic'
+import { assignablePeople, assignmentEmail, canAccessBoard, canDecideReassign, initiatorId, pendingReassign, moveCard, parseBoardName, parseCardInput, parseColumns, parseComment, parseMemberIds, type Board } from './logic'
 import type { OrgAccess } from '@/features/organizations/access'
 import { homeColumns, setTaskDone } from './homeTasks'
 import * as store from './store'
@@ -38,28 +38,56 @@ async function notifyAssignee(deps: Deps, actor: Actor, board: Board, card: { id
 }
 
 /** The homepage task list's writes. They work while the Taskboard section is off. */
-export const HOME_ACTIONS: readonly string[] = ['complete-task', 'reopen-task', 'assign-task']
+export const HOME_ACTIONS: readonly string[] = ['complete-task', 'reopen-task', 'assign-task', 'approve-reassign', 'reject-reassign']
 
 const APPROVAL_REFUSAL = 'Approve this or ask for changes from the task itself.'
 
-/** Mark a homepage task complete or open again (an admin, or the person it is given to), or give it to someone (admin only). */
+/**
+ * Mark a homepage task complete or open again (an admin, or the person it is given to). Giving it to someone else is
+ * asked for first (by an admin, the person it is given to, or whoever started it) and happens when an admin or the
+ * starter approves.
+ */
 async function runHomeAction(deps: Deps, actor: Actor, action: string, body: Record<string, unknown>): Promise<Result> {
   const { d1, nowIso } = deps
   const card = await store.getCard(d1, Number(body.cardId))
   const board = card ? await store.getBoard(d1, card.boardId) : null
-  if (!card || !board?.systemKey || card.archived || (!actor.isAdmin && card.assigneeId !== actor.id)) return fail(404, 'That task is not available to you.')
+  const mine = card ? card.assigneeId === actor.id : false
+  const started = card ? initiatorId(card) === actor.id : false
+  if (!card || !board?.systemKey || card.archived || (!actor.isAdmin && !mine && !started)) return fail(404, 'That task is not available to you.')
+  const log = (detail: string) => store.logActivity(d1, { boardId: card.boardId, cardId: card.id, userId: actor.id, action: 'card.assigned', detail }, nowIso)
+  const { reassign: _old, ...meta } = card.meta
+
+  if (action === 'approve-reassign' || action === 'reject-reassign') {
+    const pending = pendingReassign(card)
+    if (!pending) return fail(409, 'Nothing is waiting for approval on this task.')
+    if (!canDecideReassign(card, actor)) return fail(403, 'Only an admin or the person who started the task can decide this.')
+    if (action === 'reject-reassign') {
+      await store.setMeta(d1, card.id, meta, nowIso)
+      await log('change of person turned down')
+      return ok({ id: card.id })
+    }
+    if (pending.to !== null && !(await store.listPeople(d1)).some((p) => p.id === pending.to)) return fail(400, 'That person is no longer on the team.')
+    await store.updateCard(d1, card.id, { ...card, assigneeId: pending.to }, nowIso)
+    await store.setMeta(d1, card.id, meta, nowIso)
+    await notifyAssignee(deps, actor, board, card, pending.to)
+    return ok({ id: card.id })
+  }
   if (action === 'assign-task') {
-    if (!actor.isAdmin) return fail(403, 'Only an admin can give this task to someone else.')
-    // An approval belongs to the approver its flow picked.
+    // Handing over an approval goes through the review itself, which asks the new person.
     if (card.kind === 'approval') return fail(409, APPROVAL_REFUSAL)
     const assigneeId = body.assigneeId === null || body.assigneeId === '' || body.assigneeId === undefined ? null : Number(body.assigneeId)
     if (assigneeId !== null && !(await store.listPeople(d1)).some((p) => p.id === assigneeId)) return fail(400, 'Pick a person from the list.')
-    if (assigneeId === card.assigneeId) return ok({ id: card.id })
-    await store.updateCard(d1, card.id, { ...card, assigneeId }, nowIso)
-    await notifyAssignee(deps, actor, board, card, assigneeId)
-    return ok({ id: card.id })
+    if (assigneeId === card.assigneeId) {
+      // Picking the current person takes a waiting request back.
+      if (pendingReassign(card)) await store.setMeta(d1, card.id, meta, nowIso)
+      return ok({ id: card.id })
+    }
+    await store.setMeta(d1, card.id, { ...meta, reassign: { to: assigneeId, by: actor.id } }, nowIso)
+    await log(assigneeId ? `asked to give to user ${assigneeId}` : 'asked to unassign')
+    return ok({ id: card.id, pending: true })
   }
   if (card.kind === 'approval') return fail(409, APPROVAL_REFUSAL)
+  if (!actor.isAdmin && !mine) return fail(403, 'Only the person doing this task can finish it.')
   await setTaskDone(d1, card.id, action === 'complete-task', nowIso, actor.id)
   return ok({ id: card.id })
 }

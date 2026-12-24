@@ -55,6 +55,8 @@ export type HomeTaskInput = {
   priority?: Priority
   dueDate?: string | null
   meta?: Record<string, unknown>
+  /** Who started it, for the "Started by me" filter. */
+  createdBy?: number | null
   /** Add it already finished (a setup step the site has done). */
   done?: boolean
 }
@@ -65,8 +67,8 @@ export async function addHomeTask(d1: D1, task: HomeTaskInput, nowIso: string, b
   const columnId = task.done ? columns.done : columns.first
   await run(
     d1,
-    'INSERT OR IGNORE INTO eg_task_cards (board_id, column_id, title, description, assignee_id, due_date, priority, position, task_key, kind, href, meta, updated_at, created_at) VALUES (?1,?2,?3,?4,?5,?6,?7,(SELECT COALESCE(MAX(position), -1) + 1 FROM eg_task_cards WHERE column_id = ?2),?8,?9,?10,?11,?12,?12)',
-    boardId, columnId, task.title.slice(0, 200), (task.description ?? '').slice(0, 5000), task.assigneeId, task.dueDate ?? null, task.priority ?? 'normal', task.key, task.kind, task.href ?? null, JSON.stringify(task.meta ?? {}), nowIso,
+    'INSERT OR IGNORE INTO eg_task_cards (board_id, column_id, title, description, assignee_id, due_date, priority, position, task_key, kind, href, meta, updated_at, created_at, created_by) VALUES (?1,?2,?3,?4,?5,?6,?7,(SELECT COALESCE(MAX(position), -1) + 1 FROM eg_task_cards WHERE column_id = ?2),?8,?9,?10,?11,?12,?12,?13)',
+    boardId, columnId, task.title.slice(0, 200), (task.description ?? '').slice(0, 5000), task.assigneeId, task.dueDate ?? null, task.priority ?? 'normal', task.key, task.kind, task.href ?? null, JSON.stringify(task.meta ?? {}), nowIso, task.createdBy ?? null,
   )
   const card = await getTaskByKey(d1, task.key)
   if (!card) throw new Error('The task could not be added.')
@@ -94,14 +96,14 @@ export async function closeHomeTasksByPrefix(d1: D1, keyPrefix: string, nowIso: 
   for (const row of rows) await setTaskDone(d1, Number(row.id), true, nowIso, userId)
 }
 
-export type HomeTask = Pick<Card, 'id' | 'title' | 'description' | 'assigneeId' | 'dueDate' | 'priority' | 'kind' | 'key' | 'href' | 'meta'> & { done: boolean }
+export type HomeTask = Pick<Card, 'id' | 'title' | 'description' | 'assigneeId' | 'dueDate' | 'priority' | 'kind' | 'key' | 'href' | 'meta' | 'createdBy'> & { done: boolean }
 
 /** Every task on the homepage board, put-away ones included so seeding knows about them. Null before the board exists. */
 export async function readHomeCards(d1: D1): Promise<(HomeTask & { archived: boolean })[] | null> {
   const boardId = await homeBoardId(d1)
   if (boardId === null) return null
   const [columns, rows] = await Promise.all([homeColumns(d1, boardId), all(d1, 'SELECT * FROM eg_task_cards WHERE board_id = ?1 ORDER BY position, id', boardId)])
-  return rows.map(toCard).map(({ id, title, description, assigneeId, dueDate, priority, kind, key, href, meta, archived, columnId }) => ({ id, title, description, assigneeId, dueDate, priority, kind, key, href, meta, archived, done: columnId === columns?.done }))
+  return rows.map(toCard).map(({ id, title, description, assigneeId, dueDate, priority, kind, key, href, meta, createdBy, archived, columnId }) => ({ createdBy, id, title, description, assigneeId, dueDate, priority, kind, key, href, meta, archived, done: columnId === columns?.done }))
 }
 
 /** The admin the seeded tasks are given to: the first one the site had. */

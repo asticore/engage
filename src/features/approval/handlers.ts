@@ -510,6 +510,7 @@ export type ReviewQueueRow = {
   id: number
   title: string
   requestedBy: string
+  requestedById?: number
   requestedAt: string | null
   href: string
   /** Workflow step the document waits at ("Step 2 of 3: Legal review"), when a workflow is active. */
@@ -585,6 +586,7 @@ export async function loadReviewQueue({
         id,
         title: titleOf(doc, id),
         requestedBy,
+        requestedById: relationId(doc.reviewRequestedBy) ?? undefined,
         requestedAt,
         href: `${adminCollectionPath(collection, adminRoot)}/${id}`,
         ...(awaiting ? { awaiting } : {}),

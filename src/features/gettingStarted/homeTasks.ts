@@ -2,7 +2,7 @@ import type { Engine, TypedUser } from '@/engine'
 import { rawD1 } from '@/features/ecommerce/server/db'
 import type { FeatureFlags } from '@/features/registry'
 import { addHomeTask, ensureHomeBoard, firstAdminId, readHomeCards, type HomeTask } from '@/features/taskboard/homeTasks'
-import type { Person } from '@/features/taskboard/logic'
+import { initiatorId, type Person } from '@/features/taskboard/logic'
 import { listPeople, type D1 } from '@/features/taskboard/store'
 
 import { loadDoneIds } from './detect'
@@ -24,12 +24,12 @@ export async function seedSetupTasks(d1: D1, args: { flags: Partial<FeatureFlags
   return missing.length
 }
 
-/** The tasks one person sees on the homepage: an admin sees all of them, anyone else the ones given to them. */
+/** The tasks one person sees on the homepage: an admin sees all of them, anyone else the ones given to them or started by them. */
 export function visibleHomeTasks(cards: (HomeTask & { archived: boolean })[], viewer: { id: number; isAdmin: boolean }, flags: Partial<FeatureFlags>): HomeTask[] {
   return cards.flatMap(({ archived, ...task }) => {
     const item = itemFor(task.key)
     // A finished approval is history, not progress: it would bury the setup steps.
-    if (archived || (task.kind === 'approval' && task.done) || (!viewer.isAdmin && task.assigneeId !== viewer.id) || (item && !applies(item, flags))) return []
+    if (archived || (task.kind === 'approval' && task.done) || (!viewer.isAdmin && task.assigneeId !== viewer.id && initiatorId(task) !== viewer.id) || (item && !applies(item, flags))) return []
     return [item ? { ...task, href: item.href } : task]
   })
 }
@@ -50,7 +50,7 @@ export async function loadHomeTasks(args: { engine: Engine; user: TypedUser | nu
     }
     const tasks = visibleHomeTasks(cards ?? [], me, args.flags)
     if (tasks.length === 0) return null
-    return { tasks, people: me.isAdmin ? await listPeople(d1) : [], me, taskboardOn: Boolean(args.flags.taskboard) }
+    return { tasks, people: await listPeople(d1), me, taskboardOn: Boolean(args.flags.taskboard) }
   } catch (error) {
     console.error('The homepage tasks could not be loaded:', error)
     return null
