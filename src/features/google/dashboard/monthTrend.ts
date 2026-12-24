@@ -37,7 +37,8 @@ export function shapeMonth(json: unknown, from: string, to: string): MonthData {
     seconds += row?.seconds ?? 0
     days.push({ day, views: row?.views ?? 0, avgSeconds: row && row.views > 0 ? Math.round(row.seconds / row.views) : 0 })
   }
-  return { range: { from, to }, days, totals: { views, sessions, avgSeconds: views > 0 ? Math.round(seconds / views) : 0 } }
+  const [total] = shapeReport({ rows: (json as { totals?: unknown } | null)?.totals })
+  return { range: { from, to }, days, totals: { views, sessions, avgSeconds: views > 0 ? Math.round(seconds / views) : 0, visitors: total?.metrics[3] } }
 }
 
 export async function fetchMonth(engine: EngineArg, property: string, today: Date, req: GoogleRequester = liveRequester): Promise<MonthData> {
@@ -46,7 +47,8 @@ export async function fetchMonth(engine: EngineArg, property: string, today: Dat
   const json = await req.post(engine, RUN_REPORT(property), {
     dateRanges: [{ startDate: from, endDate: to }],
     dimensions: [{ name: 'date' }],
-    metrics: [{ name: 'screenPageViews' }, { name: 'sessions' }, { name: 'userEngagementDuration' }],
+    metrics: [{ name: 'screenPageViews' }, { name: 'sessions' }, { name: 'userEngagementDuration' }, { name: 'activeUsers' }],
+    metricAggregations: ['TOTAL'],
     orderBys: [{ dimension: { dimensionName: 'date' } }],
     limit: MONTH_DAYS + 1,
   })

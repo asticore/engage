@@ -897,3 +897,10 @@
   display: flex;
   justify-content: flex-end;
 }
+
+/* Bordered box on the Templates hub: Suggested missing, New loop, Find a design (63ai). */
+.eg-hub-panel {
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 6px;
+  padding: 12px;
+}

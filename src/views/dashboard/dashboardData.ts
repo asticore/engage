@@ -58,6 +58,8 @@ const findEntity = (groups: ResolvedGroup[], slug: string): ResolvedEntity | und
  * how the shop is doing. The dashboard already reads the orders of the last 30
  * days for its chart, so those dates are passed in instead of read again.
  */
+export const statTileCount = (groups: ResolvedGroup[]): number => STAT_SLUGS.filter((slug) => findEntity(groups, slug)).length
+
 export async function getStatTiles(
   engine: Engine,
   groups: ResolvedGroup[],

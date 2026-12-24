@@ -7,8 +7,6 @@ import { templateButtonClass } from '@/features/siteTemplates/admin/NewTemplate'
 type Placed = { kind: string; label: string; editorUrl: string; created: boolean; replaced: boolean; already: boolean }
 type Result = { loop: { editorUrl: string }; placed: Placed[] }
 
-const panel = 'rounded-[6px] border border-[var(--theme-elevation-150,#cac7d1)] p-[12px]'
-
 /**
  * New loop (Task 14, 33f): name it, say what fills it (posts, products or events) and the filter, sort and count, then
  * choose the archives it goes on. The card is made for the source and a Loop grid with this query is placed on each
@@ -43,7 +41,7 @@ export const NewLoop: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   )
 
   return (
-    <section aria-label="New loop" className={panel} style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 620 }}>
+    <section aria-label="New loop" className="eg-hub-panel" style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 620 }}>
       <strong>New loop</strong>
       {field('Name', <input value={form.name} onChange={(e) => set('name', e.target.value)} style={{ maxWidth: 280 }} />)}
       {field('What fills it', (

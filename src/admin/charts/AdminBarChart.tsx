@@ -4,7 +4,8 @@ import './admin-chart.css'
 
 /**
  * The one bar chart for admin screens. Draws a value axis (0, half and the top value, with grid
- * lines), one bar per datum with a native tooltip, and at most about eight x labels. Plain SVG,
+ * lines), one bar per datum with a native tooltip, values written on the bars, and at most about
+ * eight x labels. Plain SVG,
  * server- or client-rendered. Callers pass already-formatted text, so no formatter crosses the
  * server/client boundary.
  */
@@ -34,6 +35,19 @@ export type AdminBarChartProps = {
   axisMax?: number
 }
 
+/**
+ * The indexes that get their value written on them. A short series labels every non-zero value; a long
+ * one only its highest and its latest, because a number on every bar cannot be read.
+ */
+export function labelledIndexes(values: number[]): Set<number> {
+  const shown = values.map((value, i) => (value > 0 ? i : -1)).filter((i) => i >= 0)
+  if (values.length <= 8 || shown.length === 0) return new Set(shown)
+  const highest = shown.reduce((best, i) => (values[i]! >= values[best]! ? i : best))
+  const latest = shown[shown.length - 1]!
+  // Two labels closer than a few slots would overlap; the highest one wins.
+  return new Set(Math.abs(latest - highest) < values.length / 8 ? [highest] : [highest, latest])
+}
+
 /** Value-axis ticks (0, half, top) for a chart whose largest bar is `max`. */
 export function axisTicks(max: number): number[] {
   const top = Math.max(1, Math.ceil(max))
@@ -45,7 +59,7 @@ export function AdminBarChart({ data, ariaLabel, formatTick, emptyText, allZeroT
 
   const width = 640
   const height = 200
-  const top = 12
+  const top = 16
   const bottom = 26
   const left = 64
   const right = 8
@@ -58,6 +72,7 @@ export function AdminBarChart({ data, ariaLabel, formatTick, emptyText, allZeroT
   const barWidth = Math.max(2, slot * 0.7)
   const labelEvery = Math.max(1, Math.ceil(data.length / 8))
   const allZero = data.every((d) => d.value <= 0)
+  const labelled = labelledIndexes(data.map((d) => d.value))
 
   return (
     <div className="admin-chart">
@@ -81,6 +96,11 @@ export function AdminBarChart({ data, ariaLabel, formatTick, emptyText, allZeroT
               <rect className="admin-chart__bar" x={x} y={height - bottom - h} width={barWidth} height={h}>
                 <title>{d.tip}</title>
               </rect>
+              {labelled.has(i) ? (
+                <text className="admin-chart__value" x={x > width - 48 ? x + barWidth : x + barWidth / 2} y={height - bottom - h - 4} textAnchor={x > width - 48 ? 'end' : 'middle'}>
+                  {formatTick(d.value)}
+                </text>
+              ) : null}
               {i % labelEvery === 0 ? (
                 <text className="admin-chart__axis" x={x + barWidth / 2} y={height - 6} textAnchor="middle">
                   {d.label}
