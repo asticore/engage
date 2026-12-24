@@ -91,6 +91,16 @@ export const AdminNavClient: React.FC<{
       cancelled = true
     }
   }, [translationBadge])
+  // Red count on Automations when something there is failing. The server answers only for admins.
+  const hasAutomations = groups.some((group) => group.entities.some((entity) => entity.slug === 'settings-automations'))
+  const [failing, setFailing] = React.useState(0)
+  React.useEffect(() => {
+    if (!hasAutomations) return
+    fetch('/api/admin-automations?health=1', { credentials: 'include' })
+      .then((res): Promise<{ failing?: number } | null> => (res.ok ? res.json() : Promise.resolve(null)))
+      .then((body) => setFailing(body?.failing ?? 0))
+      .catch((): void => undefined)
+  }, [hasAutomations])
   const pathname = usePathname()
   // Accordion: label of the one open group, or null. Starts closed on every load.
   const [openLabel, setOpenLabel] = React.useState<string | null>(null)
@@ -109,6 +119,11 @@ export const AdminNavClient: React.FC<{
           {initialOf(entity.label)}
         </span>
         <span className={`${baseClass}__link-label`}>{entity.label}</span>
+        {entity.slug === 'settings-automations' && failing > 0 ? (
+          <span aria-label={`${failing} failing`} style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 600, borderRadius: 999, padding: '0 7px', background: '#b91c1c', color: '#fff' }}>
+            {failing}
+          </span>
+        ) : null}
         {badges[entity.slug] ? (
           <span className={`${baseClass}__link-count`} aria-label={`${badges[entity.slug]} to do`} style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 600, borderRadius: 999, padding: '0 7px', background: 'var(--theme-warning-500, #d97706)', color: '#fff' }}>
             {badges[entity.slug]}

@@ -1,3 +1,4 @@
+import { isFailing, PAUSE_AFTER } from './health'
 import { parseAutomation, type AutomationInput } from './model'
 
 /** Automations and their runs, in plain SQL on D1. Tables: migration 20270417_100000_automations. */
@@ -132,6 +133,22 @@ export async function recordResult(d1: D1, automationId: number, ok: boolean): P
 
 export async function setEnabled(d1: D1, id: number, enabled: boolean, nextRunAt: string | null, nowIso: string): Promise<void> {
   await run(d1, 'UPDATE eg_automations SET enabled = ?1, next_run_at = ?2, updated_at = ?3, failures = CASE WHEN ?1 = 1 THEN 0 ELSE failures END WHERE id = ?4', enabled ? 1 : 0, enabled ? nextRunAt : null, nowIso, id)
+}
+
+export { isFailing, PAUSE_AFTER }
+
+export async function countFailing(d1: D1): Promise<number> {
+  return Number((await all(d1, 'SELECT COUNT(*) AS n FROM eg_automations WHERE failures > 0 AND (enabled = 1 OR failures >= ?1)', PAUSE_AFTER))[0]?.n ?? 0)
+}
+
+/** Takes the failure mark off, for someone who has seen it and switched the automation off. */
+export async function clearFailures(d1: D1, id: number): Promise<void> {
+  await run(d1, 'UPDATE eg_automations SET failures = 0 WHERE id = ?1', id)
+}
+
+/** Puts the latest failed run back in the queue at the step that failed, so finished steps are not done twice. False when there is none. */
+export async function retryRun(d1: D1, automationId: number, nowIso: string): Promise<boolean> {
+  return ((await run(d1, "UPDATE eg_automation_runs SET status = 'queued', attempts = 0, error = '', locked_until = NULL, finished_at = NULL, updated_at = ?1 WHERE status = 'failed' AND id = (SELECT MAX(id) FROM eg_automation_runs WHERE automation_id = ?2)", nowIso, automationId)).changes ?? 0) > 0
 }
 
 /** Finished runs are kept for 90 days. */

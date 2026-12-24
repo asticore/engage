@@ -62,14 +62,16 @@ async function turnApprovalOn(engine: Engine, user: unknown): Promise<void> {
 /**
  * Settings > Automations. Admin only.
  * GET: the automations, every other kind of automatic thing, the latest runs, who can be picked, and whether content approval is on.
- * POST: { action: 'save', automation } | { action: 'toggle' | 'delete' | 'run', id } | { action: 'stop', id: <run id> }
+ * POST: { action: 'save', automation } | { action: 'toggle' | 'delete' | 'run' | 'retry' | 'dismiss', id } | { action: 'stop', id: <run id> }
  *   | { action: 'toggle-item', key, enabled } (any other kind in the list, see features/automations/list.ts)
  *   | { action: 'quick-approval', collection, approverId } (turns approval on with a one-step flow for one content type).
  */
-export async function GET(): Promise<Response> {
+export async function GET(request?: Request): Promise<Response> {
   const access = await guard()
   if (!access.ctx) return access.response!
   const d1 = (await rawD1()) as unknown as store.D1
+  // The sidebar's red badge asks for the number alone.
+  if (request && new URL(request.url).searchParams.has('health')) return json({ failing: await store.countFailing(d1).catch((): number => 0) })
   // The built-in weekly goal automations show here even before anyone has opened Home.
   if (await rewardsOn(access.ctx.user as LockUser)) await ensureGoalAutomations(d1).catch((error: unknown) => console.error('Could not add the weekly goal automations:', error))
   await ensureNoteAutomation(d1).catch((error: unknown) => console.error('Could not add the weekly note automation:', error))
@@ -197,6 +199,7 @@ export async function POST(request: Request): Promise<Response> {
     if (existing) {
       const next = nextRunAt(existing.trigger, now, (await loadSiteDetails()).timezone)
       await store.setEnabled(d1, existing.id, on, next?.toISOString() ?? null, nowIso)
+      if (!on) await store.clearFailures(d1, existing.id)
       if (on && !existing.enabled) award(ctx.user, { action: 'automation.on', itemId: `automations:${existing.id}` })
       await log('update', `Automation ${existing.id} switched ${on ? 'on' : 'off'}: ${existing.name}`)
       return json({ ok: true })
@@ -221,8 +224,19 @@ export async function POST(request: Request): Promise<Response> {
   if (body?.action === 'toggle') {
     const next = nextRunAt(automation.trigger, now, (await loadSiteDetails()).timezone)
     await store.setEnabled(d1, id, !automation.enabled, next?.toISOString() ?? null, nowIso)
+    if (automation.enabled) await store.clearFailures(d1, id)
     if (!automation.enabled && automation.steps.some((s) => !isBuiltInStep(s))) award(ctx.user, { action: 'automation.on', itemId: `automations:${id}` })
     await log('update', `Automation ${id} switched ${automation.enabled ? 'off' : 'on'}: ${automation.name}`)
+    return json({ ok: true })
+  }
+  if (body?.action === 'dismiss') {
+    await store.clearFailures(d1, id)
+    return json({ ok: true })
+  }
+  if (body?.action === 'retry') {
+    if (await store.isWorking(d1, id)) return json({ error: 'It is already running. Wait for it to finish.' }, 409)
+    if (!(await store.retryRun(d1, id, nowIso))) return json({ error: 'The latest run did not fail, so there is nothing to retry.' }, 409)
+    after(processRuns(engine as never, d1, now, { budgetMs: 15_000, writing: false }).catch((): number => 0))
     return json({ ok: true })
   }
   if (body?.action === 'run') {

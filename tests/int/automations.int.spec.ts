@@ -178,9 +178,23 @@ describe('running automations', () => {
       await store.startRun(d1, id, { vars: {} }, NOW.toISOString())
       await processRuns(engine, d1, NOW, { deps: fakeDeps().deps, clock })
     }
-    expect((await store.recentRuns(d1)).map((r) => r.status)).toEqual(['failed', 'failed', 'failed'])
+    expect((await store.recentRuns(d1)).map((r) => r.status)).toEqual(Array(PAUSE_AFTER).fill('failed'))
     expect((await store.getAutomation(d1, id))?.enabled).toBe(false)
     expect((await tasksOf(d1)).map((t) => t.title)).toContain('Automation switched off: Test')
+  })
+  it('marks a failing one, retries the same run, and clears the mark when turned off', async () => {
+    const { d1 } = await database()
+    const { engine } = fakeEngine()
+    const id = (await store.saveAutomation(d1, input({ trigger: { kind: 'manual' } }), null, EDITOR, NOW.toISOString()))!
+    const runId = await store.startRun(d1, id, { vars: { title: 'Kept' } }, NOW.toISOString())
+    await processRuns(engine, d1, NOW, { deps: fakeDeps().deps, clock })
+    expect(await store.countFailing(d1)).toBe(1)
+    expect(await store.retryRun(d1, id, NOW.toISOString())).toBe(true)
+    expect(await store.readyRuns(d1, NOW.toISOString())).toMatchObject([{ id: runId, context: { vars: { title: 'Kept' } } }])
+    expect(await store.retryRun(d1, id, NOW.toISOString())).toBe(false)
+    await store.setEnabled(d1, id, false, null, NOW.toISOString())
+    await store.clearFailures(d1, id)
+    expect(await store.countFailing(d1)).toBe(0)
   })
   it('gives up on a run that keeps being cut off', async () => {
     const { d1, raw } = await database()
