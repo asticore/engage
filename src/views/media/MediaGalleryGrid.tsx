@@ -348,7 +348,7 @@ export function MediaGalleryGrid({
       aria-pressed={size === option}
       suppressHydrationWarning
       className={`rounded-[4px] border px-[calc(var(--base)*0.5)] py-[calc(var(--base)*0.25)] text-[calc(var(--base)*0.72)] uppercase tracking-[0.04em] [transition:border-color_0.15s_ease,color_0.15s_ease] ${
-        size === option ? 'border-[var(--ac-gold)] text-[var(--ac-gold)]' : 'border-[var(--theme-elevation-200)] text-[var(--theme-elevation-600)] hover:border-[var(--theme-elevation-400)]'
+        size === option ? 'border-[var(--ac-accent)] text-[var(--ac-accent)]' : 'border-[var(--theme-elevation-200)] text-[var(--theme-elevation-600)] hover:border-[var(--theme-elevation-400)]'
       }`}
     >
       <span aria-hidden="true">{option}</span>
@@ -357,7 +357,7 @@ export function MediaGalleryGrid({
   ))
 
   const buttonClass =
-    'rounded-[4px] border border-[var(--theme-elevation-200)] px-[10px] py-[5px] text-[12px] text-[var(--theme-elevation-800)] hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)] disabled:opacity-50'
+    'rounded-[4px] border border-[var(--theme-elevation-200)] px-[10px] py-[5px] text-[12px] text-[var(--theme-elevation-800)] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)] disabled:opacity-50'
 
   return (
     <div className="flex flex-col gap-[calc(var(--base)*0.75)]">
@@ -386,7 +386,7 @@ export function MediaGalleryGrid({
       </div>
 
       {selectedIds.length > 0 ? (
-        <div role="toolbar" aria-label="Bulk actions" className="flex flex-wrap items-center gap-[10px] rounded-[6px] border border-[var(--ac-gold)] p-[10px]">
+        <div role="toolbar" aria-label="Bulk actions" className="flex flex-wrap items-center gap-[10px] rounded-[6px] border border-[var(--ac-accent)] p-[10px]">
           <span className="text-[12px] font-medium text-[var(--theme-elevation-800)]">{selectedIds.length} selected</span>
           <button type="button" className={buttonClass} disabled={busy !== null} onClick={() => optimiseIds(selectedIds)} title={optimisationOn ? undefined : 'Pictures need optimisation switched on in Media settings. Videos need Cloudflare Stream.'}>
             {busy === 'optimise' ? 'Optimising...' : 'Optimise'}
@@ -499,7 +499,7 @@ export function MediaGalleryGrid({
               Move to folder
             </button>
           </form>
-          <button type="button" className="text-[12px] text-[var(--theme-elevation-500)] hover:text-[var(--ac-gold)]" onClick={() => setSelected(new Set())}>
+          <button type="button" className="text-[12px] text-[var(--theme-elevation-500)] hover:text-[var(--ac-accent)]" onClick={() => setSelected(new Set())}>
             Clear selection
           </button>
         </div>
@@ -538,7 +538,7 @@ export function MediaGalleryGrid({
                 const ids = selected.has(doc.id) && selectedIds.length > 0 ? selectedIds : [Number(doc.id)]
                 e.dataTransfer.setData('application/x-engage-media-ids', ids.join(','))
               }}
-              className="group relative flex flex-col overflow-hidden rounded-[4px] border border-[var(--theme-elevation-150)] bg-[var(--ac-surface)] [transition:border-color_0.15s_ease] hover:border-[var(--ac-gold)]"
+              className="group relative flex flex-col overflow-hidden rounded-[4px] border border-[var(--theme-elevation-150)] bg-[var(--ac-surface)] [transition:border-color_0.15s_ease] hover:border-[var(--ac-accent)]"
             >
               <label className="absolute left-[6px] top-[6px] z-10 flex h-[18px] w-[18px] items-center justify-center rounded-[3px] bg-[var(--theme-elevation-0)]/80">
                 <input

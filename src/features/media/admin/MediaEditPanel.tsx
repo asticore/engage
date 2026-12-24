@@ -34,7 +34,7 @@ type OptimiseResponse = {
 }
 
 const buttonClass =
-  'rounded-[4px] border border-[var(--theme-elevation-200)] px-[10px] py-[6px] text-[12px] text-[var(--theme-elevation-800)] hover:border-[var(--ac-gold)] hover:text-[var(--ac-gold)] disabled:opacity-50'
+  'rounded-[4px] border border-[var(--theme-elevation-200)] px-[10px] py-[6px] text-[12px] text-[var(--theme-elevation-800)] hover:border-[var(--ac-accent)] hover:text-[var(--ac-accent)] disabled:opacity-50'
 
 /**
  * Tools shown above the form on a media document: replace the file, copy its
@@ -272,7 +272,7 @@ function MediaEditPanelInner({ id }: { id: number }) {
               <ul className="m-0 flex list-none flex-col gap-[3px] p-0">
                 {usage.references.map((reference, index) => (
                   <li key={`${reference.collection}-${reference.field}-${index}`}>
-                    <a href={reference.editUrl} className="text-[var(--ac-gold)] no-underline hover:underline">
+                    <a href={reference.editUrl} className="text-[var(--ac-accent)] no-underline hover:underline">
                       {reference.title}
                     </a>{' '}
                     <span className="text-[var(--theme-elevation-500)]">

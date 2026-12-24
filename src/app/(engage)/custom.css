@@ -39,15 +39,15 @@
  * Brand tokens, density, and the neutral + status ramps              *
  * ---------------------------------------------------------------- */
 :root {
-  --ac-gold: #2e3192;
-  --ac-gold-soft: #00a9ff;
-  /* --ac-gold is a dark navy in light theme (needs light text) but a bright
-     cyan-blue in dark theme (needs dark text); --ac-gold-soft is the
-     opposite lightness of --ac-gold in EVERY theme - so each needs its own
+  --ac-accent: #2e3192;
+  --ac-accent-soft: #00a9ff;
+  /* --ac-accent is a dark navy in light theme (needs light text) but a bright
+     cyan-blue in dark theme (needs dark text); --ac-accent-soft is the
+     opposite lightness of --ac-accent in EVERY theme - so each needs its own
      contrast color, computed, not assumed: white-on-#2e3192 ~10.7:1,
      black-on-#00a9ff ~7.4:1. */
-  --ac-gold-contrast: #ffffff;
-  --ac-gold-soft-contrast: #0f0f14;
+  --ac-accent-contrast: #ffffff;
+  --ac-accent-soft-contrast: #0f0f14;
 
   /* Spacing unit, reimplemented from scratch (the vendor's own stylesheet
      used to compute this from these same two inputs - dropping that
@@ -145,9 +145,9 @@
   --color-blue-250: #778ee3;
   --color-blue-300: #5572db;
   --color-blue-350: #4664d0;
-  --color-blue-400: var(--ac-gold-soft);
-  --color-blue-450: var(--ac-gold);
-  --color-blue-500: var(--ac-gold);
+  --color-blue-400: var(--ac-accent-soft);
+  --color-blue-450: var(--ac-accent);
+  --color-blue-500: var(--ac-accent);
   --color-blue-550: #3751b1;
   --color-blue-600: #2e469e;
   --color-blue-650: #253c8c;
@@ -235,10 +235,10 @@
   --color-blue-450: #00a9ff;
   --color-blue-500: #00a9ff;
   --color-blue-550: #4e6bd2;
-  --ac-gold: #00a9ff;
-  --ac-gold-soft: #4fc3ff;
-  --ac-gold-contrast: #0f0f14;
-  --ac-gold-soft-contrast: #0f0f14;
+  --ac-accent: #00a9ff;
+  --ac-accent-soft: #4fc3ff;
+  --ac-accent-contrast: #0f0f14;
+  --ac-accent-soft-contrast: #0f0f14;
 }
 
 /* Auto — no data-theme attribute, so follow the OS. Guarded so an explicit
@@ -273,10 +273,10 @@
     --color-blue-450: #00a9ff;
     --color-blue-500: #00a9ff;
     --color-blue-550: #4e6bd2;
-    --ac-gold: #00a9ff;
-    --ac-gold-soft: #4fc3ff;
-    --ac-gold-contrast: #0f0f14;
-    --ac-gold-soft-contrast: #0f0f14;
+    --ac-accent: #00a9ff;
+    --ac-accent-soft: #4fc3ff;
+    --ac-accent-contrast: #0f0f14;
+    --ac-accent-soft-contrast: #0f0f14;
   }
 }
 
@@ -312,10 +312,10 @@ h2 {
 /* In `@layer base` (not unlayered): an unlayered `a { color }` beats EVERY
    Tailwind utility (utilities live in a cascade layer), so any anchor styled
    with `text-*` / `hover:text-*` silently kept the brand colour - e.g. the
-   dashboard "+ New ..." links went gold-on-gold on hover. See contrast.css. */
+   dashboard "+ New ..." links went accent-on-accent on hover. See contrast.css. */
 @layer base {
   a {
-    color: var(--ac-gold);
+    color: var(--ac-accent);
   }
 }
 
@@ -334,14 +334,14 @@ select {
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: var(--ac-gold);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac-gold) 22%, transparent);
+  border-color: var(--ac-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac-accent) 22%, transparent);
   outline: none;
 }
 
 input[type='checkbox'][role='switch'] {
   width: auto;
-  accent-color: var(--ac-gold);
+  accent-color: var(--ac-accent);
 }
 
 /* On/off switch used on settings (global) pages. Plain checkboxes elsewhere. */
@@ -373,7 +373,7 @@ input[type='checkbox'][role='switch'].eg-switch::before {
 }
 
 input[type='checkbox'][role='switch'].eg-switch:checked {
-  background-color: var(--ac-gold);
+  background-color: var(--ac-accent);
 }
 
 input[type='checkbox'][role='switch'].eg-switch:checked::before {
@@ -381,7 +381,7 @@ input[type='checkbox'][role='switch'].eg-switch:checked::before {
 }
 
 input[type='checkbox'][role='switch'].eg-switch:focus-visible {
-  outline: 2px solid var(--ac-gold);
+  outline: 2px solid var(--ac-accent);
   outline-offset: 2px;
 }
 
@@ -463,17 +463,17 @@ input[type='checkbox'][role='switch'].eg-switch:disabled {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--ac-gold);
+  background: var(--ac-accent);
   transform: scale(0);
   transition: transform 120ms ease;
 }
 :where(input:not([role='switch']))[type='checkbox']:checked,
 :where(input:not([role='switch']))[type='checkbox']:indeterminate {
-  background: var(--ac-gold);
-  border-color: var(--ac-gold);
+  background: var(--ac-accent);
+  border-color: var(--ac-accent);
 }
 :where(input)[type='radio']:checked {
-  border-color: var(--ac-gold);
+  border-color: var(--ac-accent);
 }
 :where(input:not([role='switch']))[type='checkbox']:checked::before,
 :where(input)[type='radio']:checked::before {
@@ -486,7 +486,7 @@ input[type='checkbox'][role='switch'].eg-switch:disabled {
 }
 :where(input:not([role='switch']))[type='checkbox']:hover:not(:disabled),
 :where(input)[type='radio']:hover:not(:disabled) {
-  border-color: var(--ac-gold);
+  border-color: var(--ac-accent);
 }
 :where(input:not([role='switch']))[type='checkbox']:focus,
 :where(input)[type='radio']:focus {
@@ -494,7 +494,7 @@ input[type='checkbox'][role='switch'].eg-switch:disabled {
 }
 :where(input:not([role='switch']))[type='checkbox']:focus-visible,
 :where(input)[type='radio']:focus-visible {
-  outline: 2px solid var(--ac-gold);
+  outline: 2px solid var(--ac-accent);
   outline-offset: 2px;
 }
 :where(input:not([role='switch']))[type='checkbox']:disabled,
@@ -558,23 +558,23 @@ button {
 }
 
 .btn--primary {
-  background-color: var(--ac-gold);
-  border-color: var(--ac-gold);
-  color: var(--ac-gold-contrast);
+  background-color: var(--ac-accent);
+  border-color: var(--ac-accent);
+  color: var(--ac-accent-contrast);
 }
 
 .btn--primary:hover {
-  background-color: var(--ac-gold-soft);
-  border-color: var(--ac-gold-soft);
-  color: var(--ac-gold-soft-contrast);
+  background-color: var(--ac-accent-soft);
+  border-color: var(--ac-accent-soft);
+  color: var(--ac-accent-soft-contrast);
 }
 
 /* Kept for compatibility with the vendor class-name shape (unused by any
    component we render today, harmless to keep). */
 .btn--style-primary {
-  background-color: var(--ac-gold);
-  border-color: var(--ac-gold);
-  color: var(--ac-gold-contrast);
+  background-color: var(--ac-accent);
+  border-color: var(--ac-accent);
+  color: var(--ac-accent-contrast);
 }
 
 /* ---------------------------------------------------------------- *
@@ -644,8 +644,8 @@ button {
 }
 
 .pill--accent {
-  background-color: color-mix(in srgb, var(--ac-gold) 14%, transparent);
-  color: var(--ac-gold);
+  background-color: color-mix(in srgb, var(--ac-accent) 14%, transparent);
+  color: var(--ac-accent);
 }
 
 /* ---------------------------------------------------------------- *
@@ -1038,7 +1038,7 @@ button {
   width: 3px;
   height: 60%;
   border-radius: 2px;
-  background-color: var(--ac-gold);
+  background-color: var(--ac-accent);
 }
 
 .nav--collapsed .nav__link-label {
@@ -1078,8 +1078,8 @@ button {
 }
 
 .nav__link:hover .nav__link-badge {
-  background-color: var(--ac-gold);
-  color: var(--ac-gold-contrast);
+  background-color: var(--ac-accent);
+  color: var(--ac-accent-contrast);
 }
 
 /* Stage 13: inside a collapsed-rail group's flyout there's room for the full
@@ -1134,7 +1134,7 @@ button {
 }
 
 .ac-nav-dashboard:hover {
-  border-color: var(--ac-gold);
+  border-color: var(--ac-accent);
   color: var(--theme-elevation-1000);
   text-decoration: none;
 }
@@ -1148,14 +1148,14 @@ button {
 }
 
 .ac-nav-dashboard--active {
-  background-color: color-mix(in srgb, var(--ac-gold) 14%, transparent);
-  border-color: var(--ac-gold);
+  background-color: color-mix(in srgb, var(--ac-accent) 14%, transparent);
+  border-color: var(--ac-accent);
   color: var(--theme-elevation-1000);
 }
 
 .ac-nav-dashboard svg {
   flex-shrink: 0;
-  color: var(--ac-gold);
+  color: var(--ac-accent);
 }
 
 /* ---------------------------------------------------------------- *
@@ -1211,8 +1211,8 @@ button {
 }
 
 .nav-toggler:hover {
-  border-color: var(--ac-gold);
-  color: var(--ac-gold);
+  border-color: var(--ac-accent);
+  color: var(--ac-accent);
 }
 
 /* ---------------------------------------------------------------- *
@@ -1264,7 +1264,7 @@ button {
   }
 
   .admin-topbar__menu:focus-visible {
-    outline: 2px solid var(--ac-gold);
+    outline: 2px solid var(--ac-accent);
     outline-offset: 2px;
   }
 
@@ -1521,7 +1521,7 @@ button {
 }
 
 .doc-breadcrumb a:hover {
-  color: var(--ac-gold);
+  color: var(--ac-accent);
   text-decoration: underline;
 }
 
@@ -1666,7 +1666,7 @@ button {
   font: inherit;
   font-size: calc(var(--base) * 0.75);
   font-weight: 600;
-  color: var(--ac-gold);
+  color: var(--ac-accent);
   text-decoration: none;
 }
 
@@ -1781,7 +1781,7 @@ button {
 }
 
 .doc-seo-card__tab[aria-selected='true'] {
-  color: var(--ac-gold);
+  color: var(--ac-accent);
   font-weight: 500;
 }
 
@@ -1792,7 +1792,7 @@ button {
   left: 0;
   right: 0;
   height: 2px;
-  background-color: var(--ac-gold);
+  background-color: var(--ac-accent);
 }
 
 .seo-snippet {
@@ -2090,8 +2090,8 @@ button {
 }
 
 .list-tab--active {
-  color: var(--ac-gold);
-  border-bottom-color: var(--ac-gold);
+  color: var(--ac-accent);
+  border-bottom-color: var(--ac-accent);
 }
 
 .list-empty {
@@ -2126,7 +2126,7 @@ button {
 }
 
 .list-sort-link {
-  color: var(--ac-gold);
+  color: var(--ac-accent);
   text-decoration: none;
   cursor: pointer;
 }
@@ -2150,7 +2150,7 @@ button {
 }
 
 .list-link {
-  color: var(--ac-gold);
+  color: var(--ac-accent);
   text-decoration: none;
 }
 
@@ -2173,7 +2173,7 @@ button {
   border: 1px solid var(--theme-elevation-200);
   border-radius: var(--style-radius-s);
   background-color: var(--ac-surface);
-  color: var(--ac-gold);
+  color: var(--ac-accent);
   cursor: pointer;
   text-decoration: none;
 }
@@ -2240,7 +2240,7 @@ button {
 .list-filter-badge {
   display: inline-block;
   margin-left: calc(var(--base) * 0.2);
-  background-color: var(--ac-gold);
+  background-color: var(--ac-accent);
   color: white;
   border-radius: 50%;
   width: 1.2em;
@@ -2325,15 +2325,15 @@ button {
 }
 
 .list-filter-apply-btn {
-  background-color: var(--ac-gold);
-  color: var(--ac-gold-contrast);
-  border-color: var(--ac-gold);
+  background-color: var(--ac-accent);
+  color: var(--ac-accent-contrast);
+  border-color: var(--ac-accent);
 }
 
 .list-filter-apply-btn:hover {
-  background-color: var(--ac-gold-soft);
-  border-color: var(--ac-gold-soft);
-  color: var(--ac-gold-soft-contrast);
+  background-color: var(--ac-accent-soft);
+  border-color: var(--ac-accent-soft);
+  color: var(--ac-accent-soft-contrast);
 }
 
 /* Active Filters Chips */
@@ -2414,7 +2414,7 @@ button {
   cursor: pointer;
 }
 .field-multi-pick__chip button:hover { background: var(--theme-elevation-200); }
-.field-multi-pick__chip button:focus-visible { outline: 2px solid var(--ac-gold, currentColor); outline-offset: 1px; }
+.field-multi-pick__chip button:focus-visible { outline: 2px solid var(--ac-accent, currentColor); outline-offset: 1px; }
 .field-multi-pick__empty { color: var(--theme-elevation-500); font-size: 13px; margin: 0; }
 .field-multi-pick__search { width: 100%; margin-bottom: 6px; }
 .field-multi-pick__list {

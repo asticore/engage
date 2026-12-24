@@ -48,7 +48,7 @@ export const ReviewQueueTable: React.FC<{ rows: ReviewQueueRow[]; now?: number; 
     },
     cells: {
       title: (
-        <Link className="font-medium text-[var(--ac-gold)] no-underline hover:underline" href={row.href}>
+        <Link className="font-medium text-[var(--ac-accent)] no-underline hover:underline" href={row.href}>
           {row.title}
         </Link>
       ),

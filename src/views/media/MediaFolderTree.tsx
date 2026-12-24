@@ -158,13 +158,13 @@ export function MediaFolderTree({ canEdit }: { canEdit: boolean }) {
     event.preventDefault()
   }
 
-  const btn = 'rounded-[3px] border border-[var(--theme-elevation-200)] px-[6px] py-[2px] text-[calc(var(--base)*0.65)] text-[var(--theme-elevation-700)] hover:border-[var(--ac-gold)]'
+  const btn = 'rounded-[3px] border border-[var(--theme-elevation-200)] px-[6px] py-[2px] text-[calc(var(--base)*0.65)] text-[var(--theme-elevation-700)] hover:border-[var(--ac-accent)]'
   return (
     <nav aria-label="Media folders" className="flex w-full flex-col gap-[calc(var(--base)*0.4)] md:w-[240px] md:shrink-0">
       <ol className="m-0 flex flex-wrap items-center gap-[4px] p-0 text-[calc(var(--base)*0.72)] text-[var(--theme-elevation-600)]" style={{ listStyle: 'none' }} aria-label="Breadcrumb">
-        <li><button type="button" className="border-0 bg-transparent p-0 text-[var(--ac-gold)]" onClick={() => go('')}>All files</button></li>
+        <li><button type="button" className="border-0 bg-transparent p-0 text-[var(--ac-accent)]" onClick={() => go('')}>All files</button></li>
         {breadcrumb(current).map((b) => (
-          <li key={b.path}>/ <button type="button" className="border-0 bg-transparent p-0 text-[var(--ac-gold)]" onClick={() => go(b.path)}>{b.name}</button></li>
+          <li key={b.path}>/ <button type="button" className="border-0 bg-transparent p-0 text-[var(--ac-accent)]" onClick={() => go(b.path)}>{b.name}</button></li>
         ))}
       </ol>
       <ul role="tree" className="m-0 flex flex-col gap-[1px] p-0" style={{ listStyle: 'none' }}>
@@ -181,7 +181,7 @@ export function MediaFolderTree({ canEdit }: { canEdit: boolean }) {
               style={{ paddingLeft: item.depth * 12 }}
             >
               <div
-                className={`group flex items-center gap-[4px] rounded-[3px] ${over === item.path ? 'bg-[var(--ac-gold)]/20' : current === item.path ? 'bg-[var(--theme-elevation-100)]' : ''}`}
+                className={`group flex items-center gap-[4px] rounded-[3px] ${over === item.path ? 'bg-[var(--ac-accent)]/20' : current === item.path ? 'bg-[var(--theme-elevation-100)]' : ''}`}
                 draggable={canEdit && Boolean(item.path)}
                 onDragStart={(e) => e.dataTransfer.setData(FOLDER_TYPE, item.path)}
                 onDragOver={(e) => {

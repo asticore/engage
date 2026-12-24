@@ -7,11 +7,11 @@
   .aspect-\[4\/3\]{aspect-ratio:4/3}
   .aspect-\[4\/5\]{aspect-ratio:4/5}
   .bg-\[\#2e3192\]{background-color:#2e3192}
-  .bg-\[color-mix\(in_srgb\,var\(--ac-gold\)_14\%\,transparent\)\]{background-color:color-mix(in srgb,var(--ac-gold) 14%,transparent)}
+  .bg-\[color-mix\(in_srgb\,var\(--ac-accent\)_14\%\,transparent\)\]{background-color:color-mix(in srgb,var(--ac-accent) 14%,transparent)}
   .bg-\[image\:linear-gradient\(135deg\,var\(--color-cream-dim\)\,var\(--color-gold-light\)\)\]{background-image:linear-gradient(135deg,var(--color-cream-dim),var(--color-gold-light))}
   .bg-\[rgba\(0\,0\,0\,0\.02\)\]{background-color:rgba(0,0,0,0.02)}
-  .bg-\[var\(--ac-gold\)\]{background-color:var(--ac-gold)}
-  .bg-\[var\(--ac-gold\)\]\/20{background-color:color-mix(in oklab, var(--ac-gold) 20%, transparent)}
+  .bg-\[var\(--ac-accent\)\]{background-color:var(--ac-accent)}
+  .bg-\[var\(--ac-accent\)\]\/20{background-color:color-mix(in oklab, var(--ac-accent) 20%, transparent)}
   .bg-\[var\(--ac-surface\)\]{background-color:var(--ac-surface)}
   .bg-\[var\(--color-bg\,\#fff\)\]{background-color:var(--color-bg,#fff)}
   .bg-\[var\(--color-cream\)\]{background-color:var(--color-cream)}
@@ -30,14 +30,14 @@
   .bg-\[var\(--theme-error-100\,\#fde8e8\)\]{background-color:var(--theme-error-100,#fde8e8)}
   .bg-\[var\(--theme-input-bg\,\#fff\)\]{background-color:var(--theme-input-bg,#fff)}
   .bg-\[var\(--theme-input-bg\,var\(--theme-elevation-0\)\)\]{background-color:var(--theme-input-bg,var(--theme-elevation-0))}
-  .bg-accent{background-color:var(--ac-gold)}
+  .bg-accent{background-color:var(--ac-accent)}
   .bg-black\/40{background-color:color-mix(in oklab, #000 40%, transparent)}
   .bg-black\/60{background-color:color-mix(in oklab, #000 60%, transparent)}
   .bg-none{background-image:none}
   .bg-surface{background-color:var(--ac-surface)}
   .border-\[\#2e3192\]{border-color:#2e3192}
   .border-\[\#b3453a\]{border-color:#b3453a}
-  .border-\[var\(--ac-gold\)\]{border-color:var(--ac-gold)}
+  .border-\[var\(--ac-accent\)\]{border-color:var(--ac-accent)}
   .border-\[var\(--color-gold\)\]{border-color:var(--color-gold)}
   .border-\[var\(--color-ink\)\]{border-color:var(--color-ink)}
   .border-\[var\(--color-line\)\]{border-color:var(--color-line)}
@@ -64,7 +64,7 @@
   .cursor-crosshair{cursor:crosshair}
   .flex-\[1_1_100\%\]{flex:1 1 100%}
   .flex-\[1_1_260px\]{flex:1 1 260px}
-  .focus\:border-\[var\(--ac-gold\)\]:focus{border-color:var(--ac-gold)}
+  .focus\:border-\[var\(--ac-accent\)\]:focus{border-color:var(--ac-accent)}
   .font-\[family-name\:var\(--font-body\)\]{font-family:var(--font-body)}
   .font-\[family-name\:var\(--font-display\)\]{font-family:var(--font-display)}
   .gap-14{gap:calc(var(--sh-space) * 14)}
@@ -115,14 +115,14 @@
   .h-\[7px\]{height:7px}
   .h-\[calc\(var\(--base\)\*0\.85\)\]{height:calc(var(--base)*0.85)}
   .h-\[calc\(var\(--base\)\*2\.2\)\]{height:calc(var(--base)*2.2)}
-  .hover\:bg-\[var\(--ac-gold\)\]:hover{background-color:var(--ac-gold)}
+  .hover\:bg-\[var\(--ac-accent\)\]:hover{background-color:var(--ac-accent)}
   .hover\:bg-\[var\(--ac-ground\)\]:hover{background-color:var(--ac-ground)}
   .hover\:bg-\[var\(--theme-elevation-50\)\]:hover{background-color:var(--theme-elevation-50)}
   .hover\:border-\[\#2e3192\]:hover{border-color:#2e3192}
-  .hover\:border-\[var\(--ac-gold\)\]:hover{border-color:var(--ac-gold)}
+  .hover\:border-\[var\(--ac-accent\)\]:hover{border-color:var(--ac-accent)}
   .hover\:border-\[var\(--color-gold\)\]:hover{border-color:var(--color-gold)}
   .hover\:border-\[var\(--theme-elevation-400\)\]:hover{border-color:var(--theme-elevation-400)}
-  .hover\:text-\[var\(--ac-gold\)\]:hover{color:var(--ac-gold)}
+  .hover\:text-\[var\(--ac-accent\)\]:hover{color:var(--ac-accent)}
   .hover\:text-\[var\(--theme-elevation-0\)\]:hover{color:var(--theme-elevation-0)}
   .leading-\[1\.1\]{line-height:1.1}
   .leading-\[1\.2\]{line-height:1.2}
@@ -322,7 +322,7 @@
   .text-\[calc\(var\(--base\)\*1\.5\)\]{font-size:calc(var(--base)*1.5)}
   .text-\[rgba\(20\,17\,15\,0\.6\)\]{color:rgba(20,17,15,0.6)}
   .text-\[rgba\(20\,17\,15\,0\.7\)\]{color:rgba(20,17,15,0.7)}
-  .text-\[var\(--ac-gold\)\]{color:var(--ac-gold)}
+  .text-\[var\(--ac-accent\)\]{color:var(--ac-accent)}
   .text-\[var\(--color-cream\)\]{color:var(--color-cream)}
   .text-\[var\(--color-gold\)\]{color:var(--color-gold)}
   .text-\[var\(--color-ink\)\]{color:var(--color-ink)}
@@ -347,7 +347,7 @@
   .text-\[var\(--theme-success-600\,\#2f855a\)\]{color:var(--theme-success-600,#2f855a)}
   .text-\[var\(--theme-warning-500\,\#d97706\)\]{color:var(--theme-warning-500,#d97706)}
   .text-\[var\(--theme-warning-500\,var\(--theme-elevation-600\)\)\]{color:var(--theme-warning-500,var(--theme-elevation-600))}
-  .text-accent{color:var(--ac-gold)}
+  .text-accent{color:var(--ac-accent)}
   .text-inherit{color:inherit}
   .text-ink{color:var(--theme-elevation-900)}
   .text-red-700{color:#b91c1c}
