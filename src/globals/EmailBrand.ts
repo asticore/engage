@@ -7,7 +7,7 @@ import { isAdmin } from '../access/ecommerceAccess'
 /**
  * The brand every designed email is wrapped in: logo, colours, font and footer.
  * Used only by emails that have a design (see Email design) or when the layout is switched on here.
- * Defaults match the built-in look, so a fresh install changes no email.
+ * Blank colours follow Theming once a theme is saved; until then the built-in look is used, so a fresh install changes no email.
  */
 export const EmailBrand: GlobalConfig = {
   slug: 'email-brand',
@@ -47,29 +47,25 @@ export const EmailBrand: GlobalConfig = {
       name: 'accent',
       type: 'text',
       label: 'Button and link colour',
-      defaultValue: DEFAULT_EMAIL_BRAND.accent,
-      admin: { description: 'A hex colour such as #1a5c4f.' },
+      admin: { description: 'Leave blank to use the Accent colour from Theming, or enter a hex colour such as #1a5c4f.' },
     },
     {
       name: 'textColor',
       type: 'text',
       label: 'Text colour',
-      defaultValue: DEFAULT_EMAIL_BRAND.textColor,
-      admin: { description: 'A hex colour such as #222222.' },
+      admin: { description: 'Leave blank to use the Text colour from Theming, or enter a hex colour such as #222222.' },
     },
     {
       name: 'background',
       type: 'text',
       label: 'Background colour',
-      defaultValue: DEFAULT_EMAIL_BRAND.background,
-      admin: { description: 'The colour behind the email. A hex colour such as #f4f4f4.' },
+      admin: { description: 'The colour behind the email. Leave blank to use the Background colour from Theming, or enter a hex colour such as #f4f4f4.' },
     },
     {
       name: 'contentBackground',
       type: 'text',
       label: 'Email panel colour',
-      defaultValue: DEFAULT_EMAIL_BRAND.contentBackground,
-      admin: { description: 'The colour of the main panel. A hex colour such as #ffffff.' },
+      admin: { description: 'The colour of the main panel. Leave blank to use the Surface colour from Theming, or enter a hex colour such as #ffffff.' },
     },
     {
       name: 'fontStack',

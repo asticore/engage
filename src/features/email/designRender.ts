@@ -4,7 +4,7 @@
  * plain wording as before. Pure apart from reading process.env.SITE_URL for logo links.
  */
 
-import { type EmailBrand, brandFrom } from './design/brand'
+import { type EmailBrand, type EmailColours, FOLLOW_THEME, brandFrom, dropUntouchedColours } from './design/brand'
 import { renderEmailHtml } from './design/render'
 import { renderEmailText } from './design/renderText'
 import type { EmailBlock } from './design/types'
@@ -51,8 +51,14 @@ export const storedLogo = (doc: unknown): { id: number; url: string } | null => 
   return { id, url: /^https?:\/\//i.test(absolute) ? absolute : '' }
 }
 
-/** Brand settings from the `email-brand` global read at depth 1, with the logo turned into an absolute link. */
-export const brandFromStored = (doc: unknown): EmailBrand => {
-  const source = (doc && typeof doc === 'object' ? doc : {}) as Record<string, unknown>
-  return brandFrom({ ...source, logoUrl: storedLogo(doc)?.url ?? '' })
+/**
+ * Brand settings from the `email-brand` global read at depth 1, with the logo turned into an absolute link.
+ * `colours` fills every colour the owner left blank: pass loadEmailColours() (themeColours.ts) so emails follow the theme.
+ */
+export const brandFromStored = (doc: unknown, colours?: EmailColours): EmailBrand => {
+  const source = (doc && typeof doc === 'object' ? dropUntouchedColours(doc) : {}) as Record<string, unknown>
+  return brandFrom({ ...source, logoUrl: storedLogo(doc)?.url ?? '' }, colours)
 }
+
+/** The same, with colours that follow the theme left blank. For the screens that edit the brand. */
+export const brandSettingsFromStored = (doc: unknown): EmailBrand => brandFromStored(doc, FOLLOW_THEME)

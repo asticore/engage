@@ -267,10 +267,6 @@ Pattern sources: Asana's celebration creatures (a unicorn, narwhal, yeti, phoeni
 - [ ] Matt: mark each item Go, Change or Skip. Nothing is built until he does.
 - [ ] Build the approved items, High first. Each one ends with the security and PageSpeed steps and a live check line.
 
-### Task 60 leftovers: theme builder
-- [ ] Email brand and Email design colours still hold their own colours; make them read the theme colours by default with an override (the portal colours already stop applying once Theming is saved).
-- [ ] Live check fixes found in the Task 60 live check (see `live-checks.md`) go here.
-
 ### Task 61 leftovers: settings redesign
 Built 14 and 15 Dec 2026 (PRs 952, 958 and the follow-up PR); details in `remaining-work-done.md` (ADM-051). Live checks are in `live-checks.md`.
 - [ ] More status chips: plain on/off switches have one (backups, payments, tracking, email brand, cookie consent, languages, page caching); add others as sections get a clear state.

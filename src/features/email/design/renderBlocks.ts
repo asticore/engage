@@ -6,7 +6,7 @@
 
 import type { TemplateValues } from '../renderTemplate'
 
-import { type EmailBrand, cleanColor, fontCss } from './brand'
+import { type EmailBrand, cleanColor, fontCss, mutedOn } from './brand'
 import { escapeHtml, fillHtml, inlineToHtml, isSafeUrl } from './inline'
 import { SOCIAL_NETWORKS, type ColumnBlock, type EmailAlign, type EmailBlock, type SocialNetwork } from './types'
 
@@ -111,7 +111,7 @@ export const renderInner = (block: EmailBlock | ColumnBlock, ctx: RenderContext)
     case 'social':
       return `<div style="text-align:center;">${social(block, ctx)}</div>`
     case 'footerNote':
-      return `<p style="margin:0;font-family:${fontCss(ctx.brand.fontStack)};font-size:12px;line-height:1.5;color:#666666;">${fillHtml(block.text, ctx.vars)}</p>`
+      return `<p style="margin:0;font-family:${fontCss(ctx.brand.fontStack)};font-size:12px;line-height:1.5;color:${mutedOn(ctx.brand.contentBackground, ctx.brand.textColor)};">${fillHtml(block.text, ctx.vars)}</p>`
     default:
       return ''
   }

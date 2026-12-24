@@ -1,4 +1,4 @@
-import { brandFrom, type EmailBrand } from './design/brand'
+import { brandFrom, FOLLOW_THEME, type EmailBrand } from './design/brand'
 import { validateEmailBlocks } from './design/validate'
 import type { EmailBlock } from './design/types'
 import { EMAIL_TEMPLATE_DEFAULTS } from './templateDefaults'
@@ -46,7 +46,7 @@ export const parseDesignSave = (body: unknown): ParsedDesignSave => {
   const data = body as Record<string, unknown>
 
   if (data.kind === 'brand') {
-    return { ok: true, request: { kind: 'brand', brand: brandFrom(data.brand), logo: logoIdFrom(data.logo) } }
+    return { ok: true, request: { kind: 'brand', brand: brandFrom(data.brand, FOLLOW_THEME), logo: logoIdFrom(data.logo) } }
   }
 
   if (!isKnownKey(data.key)) return { ok: false, error: 'That email template does not exist.' }
@@ -84,16 +84,17 @@ export const resetPatch = (key: string): Record<string, unknown> => ({
 
 /**
  * The fields to write to the email-brand global. The logo is a media relationship
- * (`logo`, an id), not a web address: the global has no logoUrl field.
+ * (`logo`, an id), not a web address: the global has no logoUrl field. A blank
+ * colour is stored as null and follows the theme.
  */
 export const brandPatch = (brand: EmailBrand, logo: number | null): Record<string, unknown> => ({
   enabled: brand.enabled,
   logo,
   logoWidth: brand.logoWidth,
-  accent: brand.accent,
-  textColor: brand.textColor,
-  background: brand.background,
-  contentBackground: brand.contentBackground,
+  accent: brand.accent || null,
+  textColor: brand.textColor || null,
+  background: brand.background || null,
+  contentBackground: brand.contentBackground || null,
   fontStack: brand.fontStack,
   buttonRadius: brand.buttonRadius,
   footerText: brand.footerText,
