@@ -4634,10 +4634,25 @@ Matt (24 Dec): finish the Task 62 leftovers.
 
 **Where to find it:** the visual builder in any admin language; admin sidebar > Tools; Shop > Orders; live check in `live-checks.md`
 
+<a id="adm-059"></a>
+#### ADM-059 · Rewards event table (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63ay)_
+
+Storage for points and streaks. Nothing writes to it yet; the points (63ap) and streak (63s) items do.
+- `eg_rewards_events` holds one row per user, action, item and day. The unique key means the same action on the same item counts once a day. A "first" award (`once`) is stored a single time per user, and an optional daily cap limits one action. All three are decided inside one INSERT, so two requests at once cannot both earn.
+- `eg_rewards_totals` caches the points total per user and is worked out again from the events after each award.
+- Both are core tables, created on every install, and a privacy erasure deletes both.
+- Code: `src/features/rewards/store.ts` (`recordReward`, `totalPoints`, `pointsBetween`, `activeDays`). The day comes from the caller, in the site's time zone.
+- Security: no public endpoint and no dependency changes; every value is a bound parameter. PageSpeed skipped: nothing on the site or in the admin reads it yet.
+
+**Where to find it:** no screen yet, database tables only.
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-059](#adm-059) Rewards event table
 - [BLD-103](#bld-103) Task 62 leftovers: translated builder and menus, removed people locked out, clearer sidebar
 - [BLD-102](#bld-102) Live check page fixes
 - [ADM-058](#adm-058) AI skills
