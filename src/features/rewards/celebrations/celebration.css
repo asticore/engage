@@ -1,0 +1,138 @@
+/* Celebration card. Loaded with the card itself, not with the admin. The mascot stands in a coloured stage and
+   her ears stick out over the top edge; the words sit below on the admin's own surface colour. */
+.eg-celebration {
+  --stage: #1899d6;
+  --stage-light: #49c0f8;
+  position: fixed;
+  inset: auto;
+  inset-block-end: 24px;
+  inset-inline-end: 24px;
+  z-index: 3000;
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 32px));
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 24px;
+  background: var(--theme-elevation-0, #fff);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--stage) 70%, #000), 0 18px 40px rgb(11 23 48 / 0.35);
+  color: var(--theme-elevation-1000, #14172b);
+  text-align: center;
+}
+.eg-celebration[data-pose='dancing'],
+.eg-celebration[data-pose='deal-with-it'] { --stage: #9333ea; --stage-light: #b974f5; }
+.eg-celebration[data-pose='flexing'],
+.eg-celebration[data-pose='all-fine'] { --stage: #46a302; --stage-light: #6fd61c; }
+.eg-celebration[data-pose='chefs-kiss'],
+.eg-celebration[data-pose='mind-blown'] { --stage: #f0651f; --stage-light: #ff9445; }
+.eg-celebration[data-pose='rocket'] { --stage: #2e3192; --stage-light: #4a4fc4; }
+
+.eg-celebration--milestone { outline: 4px solid #ffc800; }
+
+.eg-celebration__stage { position: absolute; inset: 0 0 auto; height: 262px; overflow: hidden; border-radius: 24px 24px 0 0; background: var(--stage); }
+.eg-celebration__rays { position: absolute; inset: -60%; background: repeating-conic-gradient(var(--stage-light) 0 15deg, transparent 15deg 30deg); opacity: 0.55; mask-image: radial-gradient(circle, #000 20%, transparent 62%); }
+.eg-celebration__confetti { position: absolute; inset-block-start: 12%; width: 8px; height: 12px; border-radius: 2px; }
+.eg-celebration__confetti:nth-child(odd) { inset-block-start: 42%; border-radius: 50%; height: 8px; }
+/* Taller than the stage, so ears and hats show above the card while the body is cut off at the stage floor. */
+.eg-celebration__window { position: relative; height: 262px; clip-path: inset(-90px -30px 0 -30px); }
+.eg-celebration__art { position: absolute; inset-block-end: -8px; inset-inline-start: calc(50% - 94px); width: 188px; height: 287px; overflow: visible; }
+.eg-celebration__words { padding: 14px 18px 18px; font-family: ui-rounded, 'Nunito', 'Arial Rounded MT Bold', system-ui, sans-serif; }
+.eg-celebration__words p { margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.eg-celebration__title { color: inherit; font-size: 22px; font-weight: 900; line-height: 1.2; }
+.eg-celebration__words .eg-celebration__line { margin-block-start: 4px; color: var(--theme-elevation-700, #4b4f63); font-size: 16px; font-weight: 700; line-height: 1.35; }
+.eg-celebration__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.eg-celebration__close {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  cursor: pointer;
+}
+.eg-celebration__close:hover { background: rgb(0 0 0 / 0.75); }
+.eg-celebration__close:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+@media (pointer: coarse) { .eg-celebration__close { width: 44px; height: 44px; } }
+@media (forced-colors: active) { .eg-celebration { border: 2px solid CanvasText; } }
+
+/* Resting state, which is also the still picture for people who prefer reduced motion. */
+.eg-kira [class^='eg-kira__'] { transform-box: view-box; transform-origin: 245px 748px; }
+.eg-kira .eg-kira__blink { opacity: 0; }
+.eg-kira .eg-kira__shine { opacity: 0; }
+.eg-kira .eg-kira__mouth { transform: translateX(290px); }
+.eg-kira--deal-with-it .eg-kira__mouth, .eg-kira--all-fine .eg-kira__mouth, .eg-kira--chefs-kiss .eg-kira__mouth { transform: translateX(-580px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .eg-celebration { animation: eg-celebration-in 0.4s cubic-bezier(0.2, 1.3, 0.4, 1); }
+  .eg-celebration__rays { animation: eg-celebration-turn 24s linear infinite; }
+  .eg-celebration__confetti { animation: eg-celebration-fall 1.7s linear infinite; }
+  .eg-celebration__words { animation: eg-celebration-words 0.35s 0.35s ease-out backwards; }
+  .eg-kira .eg-kira__enter { animation: eg-kira-enter 0.75s 0.15s cubic-bezier(0.3, 0, 0.3, 1) backwards; }
+  .eg-kira .eg-kira__move { animation: eg-kira-breathe 0.9s 0.9s ease-in-out infinite alternate; }
+  .eg-kira .eg-kira__head { transform-origin: 245px 610px; animation: eg-kira-tilt 2.6s 0.7s ease-in-out infinite; }
+  .eg-kira .eg-kira__ear-left { transform-origin: 130px 200px; animation: eg-kira-ear 1.7s 0.6s ease-in-out infinite; }
+  .eg-kira .eg-kira__ear-right { transform-origin: 350px 200px; animation: eg-kira-ear 2.3s 1.1s ease-in-out infinite reverse; }
+  .eg-kira .eg-kira__gaze { animation: eg-kira-gaze 3.4s 0.6s ease-in-out infinite; }
+  .eg-kira .eg-kira__blink { animation: eg-kira-blink 2.4s 0.4s steps(1) infinite; }
+  .eg-kira .eg-kira__mouth { animation: eg-kira-pant 0.26s steps(5, jump-none) infinite alternate; }
+  .eg-kira .eg-kira__medal { transform-origin: 245px 520px; animation: eg-kira-medal 1.5s 0.75s ease-out backwards; }
+  .eg-kira .eg-kira__shine { animation: eg-kira-shine 1.5s 1.5s ease-in-out infinite backwards; }
+  .eg-kira .eg-kira__twinkle { transform-box: fill-box; transform-origin: 50% 50%; animation: eg-kira-pulse 0.5s ease-in-out infinite alternate; }
+  .eg-kira .eg-kira__float { animation: eg-kira-float 0.9s ease-in-out infinite alternate; }
+  .eg-kira .eg-kira__burst { transform-origin: 245px 110px; animation: eg-kira-pulse 0.22s ease-in-out infinite alternate; }
+  .eg-kira .eg-kira__shades { animation: eg-kira-shades 0.6s 1.1s cubic-bezier(0.3, 1.3, 0.5, 1) backwards; }
+  .eg-kira .eg-kira__tears { transform-origin: 245px 300px; animation: eg-kira-tears 0.45s ease-in-out infinite alternate; }
+
+  .eg-kira--dancing .eg-kira__move, .eg-kira--party-hat .eg-kira__move { animation: eg-kira-dance 0.84s 0.8s ease-in-out infinite; }
+  .eg-kira--dancing .eg-kira__head { animation: eg-kira-bop 0.42s 0.8s ease-in-out infinite alternate; }
+  .eg-kira--rocket .eg-kira__move { animation: eg-kira-drift 1.6s 0.8s ease-in-out infinite; }
+  .eg-kira--mind-blown .eg-kira__head { animation: eg-kira-shake 0.12s 0.8s linear infinite; }
+  .eg-kira--flexing .eg-kira__move { animation: eg-kira-pump 0.5s 0.8s ease-in-out infinite alternate; }
+  .eg-kira--mind-blown .eg-kira__mouth { animation: none; }
+  .eg-kira--deal-with-it .eg-kira__mouth, .eg-kira--all-fine .eg-kira__mouth, .eg-kira--chefs-kiss .eg-kira__mouth { animation: eg-kira-smile 0.8s steps(2, jump-none) infinite alternate; }
+  .eg-kira--deal-with-it .eg-kira__head { animation: eg-kira-nod 1.1s 1.7s ease-in-out infinite; }
+}
+
+@keyframes eg-celebration-in { from { opacity: 0; transform: translateY(60%) scale(0.8); } }
+@keyframes eg-celebration-turn { to { transform: rotate(1turn); } }
+@keyframes eg-celebration-fall { from { transform: translateY(-140px) rotate(0); } to { transform: translateY(240px) rotate(1.5turn); } }
+@keyframes eg-celebration-words { from { opacity: 0; transform: translateY(12px); } }
+@keyframes eg-kira-enter {
+  0% { transform: translateY(800px) scale(0.9, 1.15); }
+  45% { transform: translateY(-46px) scale(0.93, 1.09); }
+  65% { transform: translateY(0) scale(1.08, 0.91); }
+  82% { transform: translateY(0) scale(0.98, 1.03); }
+}
+@keyframes eg-kira-breathe { to { transform: scale(1.012, 0.982); } }
+@keyframes eg-kira-tilt { 0%, 100% { transform: rotate(0); } 22%, 40% { transform: rotate(-5deg); } 62%, 82% { transform: rotate(4.5deg); } }
+@keyframes eg-kira-bop { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes eg-kira-ear { 0%, 60%, 100% { transform: rotate(0); } 68%, 84% { transform: rotate(-6deg); } 76%, 92% { transform: rotate(4deg); } }
+@keyframes eg-kira-gaze { 0%, 26%, 100% { transform: translate(0, 0); } 32%, 52% { transform: translate(-7px, 1px); } 58%, 80% { transform: translate(7px, -3px); } }
+@keyframes eg-kira-blink { 0%, 100% { opacity: 0; } 40% { opacity: 1; } 45% { opacity: 0; } 90% { opacity: 1; } 94% { opacity: 0; } }
+@keyframes eg-kira-pant { from { transform: translateX(290px); } to { transform: translateX(-870px); } }
+@keyframes eg-kira-smile { from { transform: translateX(-580px); } to { transform: translateX(-870px); } }
+@keyframes eg-kira-medal {
+  0% { transform: translateY(-420px) rotate(0); opacity: 0; }
+  1% { opacity: 1; }
+  24% { transform: translateY(14px) rotate(0); }
+  38% { transform: rotate(8deg); }
+  56% { transform: rotate(-6deg); }
+  76% { transform: rotate(3deg); }
+}
+@keyframes eg-kira-shine { 0% { transform: translateX(-40px); opacity: 0.7; } 45%, 100% { transform: translateX(170px); opacity: 0.7; } }
+@keyframes eg-kira-pulse { to { transform: scale(1.12); } }
+@keyframes eg-kira-float { to { transform: translateY(-18px); } }
+@keyframes eg-kira-shades { 0% { opacity: 0; transform: translateY(-420px) rotate(-14deg); } 1% { opacity: 1; } }
+@keyframes eg-kira-tears { to { transform: scaleY(1.14); } }
+@keyframes eg-kira-dance { 0%, 100% { transform: translateX(-14px) rotate(-4deg); } 25%, 75% { transform: scale(1.03, 0.95); } 50% { transform: translateX(14px) rotate(4deg); } }
+@keyframes eg-kira-drift { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-22px) rotate(2deg); } }
+@keyframes eg-kira-shake { 0%, 100% { transform: translate(-3px, 0) rotate(-0.6deg); } 50% { transform: translate(3px, -2px) rotate(0.6deg); } }
+@keyframes eg-kira-pump { to { transform: scale(1.05, 0.95); } }
+@keyframes eg-kira-nod { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(12px) rotate(1deg); } }

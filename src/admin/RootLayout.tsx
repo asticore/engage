@@ -45,6 +45,7 @@ import { AdminRouteProvider } from './adminRoute/AdminRouteProvider'
 import { getAdminRoot } from '@/features/security/settings'
 import { isDefaultAdminEmail } from '@/features/security/defaultAdmin'
 import { getAdminUi } from './i18n/serverUi'
+import { CelebrationHost } from '@/features/rewards/celebrations/CelebrationHost'
 
 export async function RootLayout({ children }: { children: ReactNode; config?: unknown; importMap?: unknown; serverFunction?: unknown }) {
   const context = await getAdminContext()
@@ -83,6 +84,7 @@ export async function RootLayout({ children }: { children: ReactNode; config?: u
                   <SessionWatch />
                   <AdminProgressBar />
                   <AdminTour autoStart={tourAutoStart} />
+                  <CelebrationHost />
                   <AdminShell>
                     <AdminNav i18n={context.i18n} engine={context.engine} permissions={context.permissions} visibleEntities={context.visibleEntities} user={context.user} siteName={siteName} />
                     <div className="admin-shell__main">
