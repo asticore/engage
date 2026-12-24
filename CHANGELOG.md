@@ -7,6 +7,7 @@ Release notes for Engage. The update popup's Changelog link opens the matching G
 - **Update tables is much faster.** It asks the database far fewer questions, so a site with nothing to change no longer spends about a minute on it.
 - **Update check.** The latest version is read from the release itself, so GitHub's rate limit can no longer offer a version that has not been released.
 - **Update window.** It waits for the new version after Update and says when the build did not finish. Sites deployed straight from the Engage repository are no longer asked for a GitHub token. Forks can now connect.
+- **Tasks.** Filter by tasks you started, tasks for you and open tasks, open a task to see its details, and reassign it with approval. Content waiting for approval shows in the list.
 - **Also new.** Homepage checklist tasks you can assign, Settings, Automations, approving from the task list, a Monetize page, menu drag and drop, and a reworked dashboard.
 
 ## 1.5.32
