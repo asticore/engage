@@ -53,6 +53,7 @@ const ScheduledTasksView = lazyView(() => import('@/admin/views/ScheduledTasksVi
 const CacheToolsView = lazyView(() => import('@/admin/views/CacheToolsView').then((mod) => mod.CacheToolsView))
 const GoogleConnectionView = lazyView(() => import('@/admin/views/GoogleConnectionView').then((mod) => mod.GoogleConnectionView))
 const SetupWizardView = lazyView(() => import('@/admin/views/SetupWizardView').then((mod) => mod.SetupWizardView))
+const PortalLookView = lazyView(() => import('@/admin/views/PortalLookView').then((mod) => mod.PortalLookView))
 const ThemeStylesView = lazyView(() => import('@/admin/views/ThemeStylesView').then((mod) => mod.ThemeStylesView))
 const EmailTestingView = lazyView(() => import('@/admin/views/EmailTestingView').then((mod) => mod.EmailTestingView))
 const EmailSuppressionsView = lazyView(() => import('@/admin/views/EmailSuppressionsView').then((mod) => mod.EmailSuppressionsView))
@@ -363,6 +364,12 @@ export const CUSTOM_ADMIN_VIEWS = [
     Component: SetupWizardView,
     path: '/setup',
     meta: { title: 'Setup', description: 'One-time site setup, or add another website.' },
+  },
+  {
+    key: 'portalLook',
+    Component: PortalLookView,
+    path: '/portal-look',
+    meta: { title: 'Portal look', description: 'Colours, fonts and corners for the customer portal only, separate from the website theme.' },
   },
   {
     key: 'themeStyles',

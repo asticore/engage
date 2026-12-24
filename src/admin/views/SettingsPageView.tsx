@@ -4,17 +4,21 @@ import { getAdminRoot } from '@/features/security/settings'
 import type React from 'react'
 import { notFound, redirect } from 'next/navigation'
 import type { Field } from '@/engine'
-import { getAdminContext, hasAdminPanelAccess, getGlobalConfig, isAdminUser } from '@/admin/auth'
+import { getAdminContext, hasAdminPanelAccess, getGlobalConfig, isAdminUser, type AdminContext } from '@/admin/auth'
 import { readFeatureFlags } from '@/components/admin/shared/resolveEntities'
 import { isGlobalEnabled } from '@/features/registry'
 import { sanitizeFieldsForClient } from '@/admin/fields/shared'
-import { SETTINGS_PAGES, LEGACY_SETTINGS_PATHS, pageSections, type SettingsPage, type GlobalSection, type LinkSection } from '@/admin/settingsPages'
+import { SETTINGS_PAGES, LEGACY_SETTINGS_PATHS, embedSectionKey, pageSections, type SettingsPage, type GlobalSection, type LinkSection } from '@/admin/settingsPages'
 import { SettingsEmbedBoundary, SettingsEmbedPending } from './SettingsEmbedBoundary'
 import { SettingsPageClient, type SettingsPageSection, type SettingsPageTab } from './SettingsPageClient'
 import { trackingDomainContext } from '@/features/tracking/editor/domainContext'
 import { latestSettingsChanges, type SettingsChange } from '@/features/security/auditStore'
 import { settingsFieldsWithHelp } from '@/admin/settings/settingsFields'
-import { globalStatus, linkStatus, LINK_STATUS_GLOBALS, type SectionStatus } from '@/admin/settings/sectionStatus'
+import { globalStatus, groupStatus, linkStatus, LINK_STATUS_GLOBALS, type SectionStatus } from '@/admin/settings/sectionStatus'
+import { readEmbedQuery } from '@/admin/settings/embedQuery'
+import { EmbedFrame } from '@/admin/settings/EmbedFrame'
+import { hideReplacedLook } from '@/admin/settings/replacedLook'
+import { loadThemeStyles } from '@/features/themeStyles/store'
 
 /**
  * Settings page view factory. Creates server components for each page in
@@ -45,6 +49,9 @@ export async function SettingsPageView({ pageKey, searchParams }: { pageKey: str
   const collectionExists = (slug: string) =>
     Boolean(context.permissions.collections?.[slug]?.read)
 
+  // Once a theme is saved, the three old colours are not used any more, so their fields are left out.
+  const themeSaved = page.key === 'design' ? (await loadThemeStyles()).saved : false
+
   // Load all globals of every tab in parallel
   const loadedGlobals = await Promise.all(
     pageSections(page)
@@ -63,7 +70,7 @@ export async function SettingsPageView({ pageKey, searchParams }: { pageKey: str
         return {
           slug: section.slug,
           label: typeof globalConfig.label === 'string' ? globalConfig.label : section.slug,
-          fields: settingsFieldsWithHelp(section.slug, sanitizeFieldsForClient(globalConfig.fields)),
+          fields: hideReplacedLook(section.slug, settingsFieldsWithHelp(section.slug, sanitizeFieldsForClient(globalConfig.fields)), themeSaved),
           doc,
         }
       })
@@ -93,10 +100,10 @@ export async function SettingsPageView({ pageKey, searchParams }: { pageKey: str
           if (parts) {
             const heading = section.heading ?? section.title ?? global.label
             for (const part of parts) {
-              sections.push({ kind: 'global', slug: global.slug, anchor: part.key, label: part.title, fields: global.fields, doc: global.doc, onlyGroups: part.onlyGroups, excludeGroups: part.excludeGroups, description: part.description, split: true, heading, statusChip: part.first })
+              sections.push({ kind: 'global', slug: global.slug, anchor: part.key, label: part.title, fields: global.fields, doc: global.doc, onlyGroups: part.onlyGroups, excludeGroups: part.excludeGroups, description: part.description, split: true, heading, statusChip: part.first, status: groupStatus(global.slug, part.onlyGroups, global.fields, global.doc as Record<string, unknown>) ?? undefined })
             }
           } else {
-            sections.push({ kind: 'global', slug: global.slug, anchor: section.key ?? global.slug, label: section.title ?? global.label, fields: global.fields, doc: global.doc, onlyGroups: section.onlyGroups, excludeGroups: section.excludeGroups, onlyFields: section.onlyFields, description: section.description, split: Boolean(section.title), heading: section.heading })
+            sections.push({ kind: 'global', slug: global.slug, anchor: section.key ?? global.slug, label: section.title ?? global.label, fields: global.fields, doc: global.doc, onlyGroups: section.onlyGroups, excludeGroups: section.excludeGroups, onlyFields: section.onlyFields, description: section.description, split: Boolean(section.title), heading: section.heading, status: groupStatus(global.slug, section.onlyGroups, global.fields, global.doc as Record<string, unknown>) ?? undefined })
           }
           hasAccessToAnyGlobal = true
         }
@@ -108,16 +115,28 @@ export async function SettingsPageView({ pageKey, searchParams }: { pageKey: str
           if (!collectionExists(slug)) continue
         }
         if (link.embed && context.isAdmin) {
-          if (!loadedTabs.has(tab.key)) {
-            if (await embedExists(link.href)) {
-              lazy = true
-              sections.push({ ...link, node: <SettingsEmbedPending /> })
+          const key = embedSectionKey(link.label)
+          const ownQuery = readEmbedQuery(searchParams, key)
+          const load = loadedTabs.has(tab.key) && (!link.onOpen || loadedTabs.has(key) || Object.keys(ownQuery).length > 0)
+          if (!load) {
+            if (await embedExists(link)) {
+              if (!link.onOpen) lazy = true
+              sections.push({ ...link, pendingKey: link.onOpen ? key : undefined, node: <SettingsEmbedPending /> })
               continue
             }
           } else {
-            const node = await embedNode(link.href)
+            const node = await embedNode(link, ownQuery, context)
             if (node) {
-              sections.push({ ...link, node: <SettingsEmbedBoundary href={link.href}>{node}</SettingsEmbedBoundary> })
+              const query = typeof searchParams?.[key] === 'string' ? searchParams[key] : ''
+              sections.push({
+                ...link,
+                node: (
+                  // A list screen updates in place, as on its own page. Other screens start fresh for each new search, so their filter boxes match the address.
+                  <SettingsEmbedBoundary key={link.type === 'collection' || link.href === '/translations' ? undefined : query} href={link.href}>
+                    <EmbedFrame screen={link.href} sectionKey={key} tabKey={tab.key} query={query}>{node}</EmbedFrame>
+                  </SettingsEmbedBoundary>
+                ),
+              })
               continue
             }
           }
@@ -160,20 +179,26 @@ export async function SettingsPageView({ pageKey, searchParams }: { pageKey: str
   return <SettingsPageClient page={{ key: page.key, path: page.path, title: page.title, description: page.description }} tabs={visibleTabs} statuses={statuses} trackingContext={trackingContext} lastChange={lastChange} />
 }
 
-/** True when a registered admin screen has this path. */
-async function embedExists(href: string): Promise<boolean> {
+/** True when the screen can be shown in a tab: a collection list (its read permission is already checked) or a registered admin screen. */
+async function embedExists(link: LinkSection): Promise<boolean> {
+  if (link.type === 'collection') return true
   const { CUSTOM_ADMIN_VIEWS } = await import('@/admin/adminViewRegistry')
-  return CUSTOM_ADMIN_VIEWS.some((v) => v.path === href)
+  return CUSTOM_ADMIN_VIEWS.some((v) => v.path === link.href)
 }
 
-/** The registered admin screen at `href`, as an element to show inside a tab. Null when no screen has that path. */
-async function embedNode(href: string): Promise<React.ReactNode | null> {
+/** The admin screen behind a link card, as an element to show inside a tab, with its own part of the address as its query. Null when no screen has that path. */
+async function embedNode(link: LinkSection, searchParams: Record<string, string | string[]>, context: AdminContext): Promise<React.ReactNode | null> {
   // Imported here, not at the top: the registry imports this file.
+  if (link.type === 'collection') {
+    const { ListView } = await import('./ListView')
+    return <ListView collectionSlug={link.href.split('/').pop() ?? ''} searchParams={searchParams} />
+  }
   const { CUSTOM_ADMIN_VIEWS } = await import('@/admin/adminViewRegistry')
-  const view = CUSTOM_ADMIN_VIEWS.find((v) => v.path === href)
+  const view = CUSTOM_ADMIN_VIEWS.find((v) => v.path === link.href)
   if (!view) return null
-  const Screen = view.Component as React.ComponentType<Record<string, never>>
-  return <Screen />
+  const Screen = view.Component as React.ComponentType<Record<string, unknown>>
+  // The same props the screen gets on its own page (see buildViewProps in RootPage), plus `embedded`.
+  return <Screen i18n={context.i18n} engine={context.engine} permissions={context.permissions} user={context.user} visibleEntities={context.visibleEntities} searchParams={searchParams} embedded />
 }
 
 /** The newest save across this page's globals, formatted for the page header. Never throws: a log that cannot be read just means no line. */

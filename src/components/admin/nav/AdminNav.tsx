@@ -104,6 +104,7 @@ export const AdminNav: React.FC<AdminNavProps> = async (props) => {
           product: canFn('products', 'create') ? `${adminCollectionPath('products', adminRoute)}/create` : undefined,
         }}
         sites={switcherSites}
+        isAdmin={isAdmin}
       />
       <nav className={`${baseClass}__wrap`} id="admin-nav">
         <div className={`${baseClass}__brand`}>

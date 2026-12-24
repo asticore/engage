@@ -19,7 +19,7 @@ import { TrackingConnectionsClient } from './TrackingConnectionsClient.nossr'
  * tracking permission may open it. Secrets never leave the server: the client
  * gets only the non-secret status and the redirect addresses.
  */
-export async function TrackingConnectionsView() {
+export async function TrackingConnectionsView({ embedded = false }: { embedded?: boolean } = {}) {
   const context = await getAdminContext()
   if (!hasAdminPanelAccess(context.user)) redirect(adminHref('/login', await getAdminRoot()))
   const canOpen = context.isAdmin || context.can('tracking', 'update')
@@ -42,6 +42,7 @@ export async function TrackingConnectionsView() {
       status={status}
       google={google}
       isAdmin={context.isAdmin}
+      googleElsewhere={embedded}
       engageSecretSet={Boolean(process.env.ENGAGE_SECRET)}
       versions={versions}
       redirectUris={{

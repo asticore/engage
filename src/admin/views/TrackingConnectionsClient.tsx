@@ -25,6 +25,8 @@ type Props = {
   isAdmin: boolean
   /** Whether ENGAGE_SECRET is set on the server. A yes or no only; the value never reaches the browser. */
   engageSecretSet: boolean
+  /** The Google connection card is on the same settings tab, so the Google sign-in is not shown twice. */
+  googleElsewhere?: boolean
   /** The versions of the globals this screen writes when it loaded (stale-tab check, Task 9c). */
   versions: ConnectionVersions
 }
@@ -492,7 +494,7 @@ function SetupList({ title, checks, labels, t }: { title: string; checks: SetupC
   )
 }
 
-function Body({ status, google, redirectUris, isAdmin, engageSecretSet }: Props) {
+function Body({ status, google, redirectUris, isAdmin, engageSecretSet, googleElsewhere }: Props) {
   const t = useAdminT()
   const search = useSearchParams()
   const notice = noticeText(t, search.get('notice') ?? '', (p) => (p === 'tiktok' ? 'TikTok' : 'Facebook'))
@@ -534,7 +536,13 @@ function Body({ status, google, redirectUris, isAdmin, engageSecretSet }: Props)
         <SetupList title={t('tconnect.card_meta')} checks={setup.meta} labels={setupLabels} t={t} />
         <SetupList title={t('tconnect.card_tiktok')} checks={setup.tiktok} labels={setupLabels} t={t} />
       </section>
-      <GoogleCard google={google} redirectUri={redirectUris.google} isAdmin={isAdmin} t={t} connected={googleConnected} setConnected={setGoogleConnected} />
+      {googleElsewhere ? (
+        <p className="google-connection__help">
+          <a href="#tracking/embed-google-connection">{t('tconnect.open_google_connection')}</a>
+        </p>
+      ) : (
+        <GoogleCard google={google} redirectUri={redirectUris.google} isAdmin={isAdmin} t={t} connected={googleConnected} setConnected={setGoogleConnected} />
+      )}
       <PlatformCard
         provider="meta"
         name="Facebook"

@@ -1,7 +1,8 @@
 'use client'
 import { adminCollectionPath } from '@/admin/adminPaths'
 
-import { useRouter, usePathname, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
+import { useScreenNav } from '@/admin/settings/EmbedFrame'
 import { useState, useRef, useEffect } from 'react'
 import { appAlert } from '@/admin/components/AppDialog'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
@@ -39,9 +40,8 @@ export function ListToolbar({
   view,
 }: ListToolbarProps) {
   const t = useAdminT()
-  const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
+  const router = useScreenNav()
+  const { pathname, searchParams } = router
   // The trash view (?trash=1) is part of the address, not of the list state: keep it across searches and filters.
   const withTrash = (query: string): string => (searchParams.get('trash') === '1' ? `${query}${query ? '&' : ''}trash=1` : query)
   const [showColumnPicker, setShowColumnPicker] = useState(false)

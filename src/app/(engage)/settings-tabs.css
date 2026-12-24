@@ -308,7 +308,9 @@
 .settings-embed .settings-page__header,
 .settings-embed .list-header h1,
 .settings-embed > h1,
-.settings-embed > div > h1:first-child {
+.settings-embed__frame > h1,
+.settings-embed__frame > div > h1:first-child,
+.settings-embed__frame > div > header > h1:first-child {
   display: none;
 }
 

@@ -292,7 +292,7 @@ export const ShopExtraSettings: GlobalConfig = {
             { label: 'Signed-out visitors', value: 'guests' },
             { label: 'Everyone except approved wholesale accounts', value: 'non-wholesale' },
           ],
-          admin: { condition: (data) => Boolean(data?.wholesaleHidePrices) },
+          admin: { condition: (data) => Boolean(data?.wholesaleHidePrices), description: 'Who sees the text below instead of a price.' },
         },
         { name: 'wholesaleHiddenPriceText', type: 'text', label: 'Text shown instead of a price', admin: { condition: (data) => Boolean(data?.wholesaleHidePrices), description: 'For example "Sign in to see prices". Blank uses that wording.' } },
         { name: 'wholesaleMinOrder', type: 'number', label: 'Minimum order value for wholesale accounts', min: 0, admin: { description: 'Dollars, before shipping and tax. A wholesale account cannot check out with less. Blank or 0 means no minimum. Retail customers are not affected.' } },
