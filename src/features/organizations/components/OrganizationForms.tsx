@@ -3,6 +3,7 @@
 import React, { useActionState } from 'react'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { confirmFormSubmit } from '@/admin/ui/inPageDialog'
 
 import { Note, SubmitButton } from '@/features/accounts/components/FormBits'
 import { usePortalText } from '@/features/accounts/components/PortalText'
@@ -146,7 +147,7 @@ export const InviteForm: React.FC<{ organizationId: string; roles: string[]; tea
 }
 
 /** One small form per row action: a hidden-field form with a single button. */
-const RowForm: React.FC<{ action: Action; fields: Record<string, string>; label: PortalStringKey; variant?: 'primary' | 'ghost'; confirm?: PortalStringKey; children?: React.ReactNode }> = ({ action, fields, label, variant = 'ghost', confirm, children }) => {
+const RowForm: React.FC<{ action: Action; fields: Record<string, string>; label: PortalStringKey; variant?: 'primary' | 'ghost'; confirm?: PortalStringKey; dismiss?: PortalStringKey; children?: React.ReactNode }> = ({ action, fields, label, variant = 'ghost', confirm, dismiss = 'panel.cancel', children }) => {
   const [state, run] = useForm(action)
   const t = usePortalText()
   return (
@@ -154,7 +155,7 @@ const RowForm: React.FC<{ action: Action; fields: Record<string, string>; label:
       action={run}
       className="org-inline-form"
       onSubmit={(event) => {
-        if (confirm && !window.confirm(t(confirm))) event.preventDefault()
+        if (confirm) confirmFormSubmit(event, t(confirm), { confirmLabel: t(label), cancelLabel: t(dismiss) })
       }}
     >
       {Object.entries(fields).map(([name, value]) => (
@@ -168,7 +169,7 @@ const RowForm: React.FC<{ action: Action; fields: Record<string, string>; label:
 }
 
 export const ResendInviteForm: React.FC<{ organizationId: string; inviteId: string }> = (props) => <RowForm action={resendInviteAction} fields={props} label="orgs.resend" />
-export const CancelInviteForm: React.FC<{ organizationId: string; inviteId: string }> = (props) => <RowForm action={cancelInviteAction} fields={props} label="orgs.cancelInvite" confirm="orgs.confirmCancelInvite" />
+export const CancelInviteForm: React.FC<{ organizationId: string; inviteId: string }> = (props) => <RowForm action={cancelInviteAction} fields={props} label="orgs.cancelInvite" confirm="orgs.confirmCancelInvite" dismiss="subscriptions.keep" />
 export const RemoveMemberForm: React.FC<{ organizationId: string; userId: string }> = (props) => <RowForm action={removeMemberAction} fields={props} label="orgs.remove" confirm="orgs.confirmRemove" />
 export const TransferOwnershipForm: React.FC<{ organizationId: string; userId: string }> = (props) => (
   <RowForm action={transferOwnershipAction} fields={props} label="orgs.makeOwner" confirm="orgs.confirmTransferRequest" />
@@ -270,7 +271,7 @@ export const AdminDeleteOrganizationForm: React.FC<{ organizationId: string; nam
     <form
       action={adminDeleteOrganizationAction}
       onSubmit={(event) => {
-        if (!window.confirm(t('cu.lit.confirm_delete_org', { name }))) event.preventDefault()
+        confirmFormSubmit(event, t('cu.lit.confirm_delete_org', { name }), { confirmLabel: t('cu.lit.delete'), cancelLabel: t('common.cancel') })
       }}
     >
       <input type="hidden" name="organizationId" value={organizationId} />

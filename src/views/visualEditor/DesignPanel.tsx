@@ -368,11 +368,11 @@ export const DesignPanel: React.FC<{
 
       <Acc g="spacing" title={t('dp.section.spacing')} defaultOpen={device !== 'desktop'}>
         <UnitRow ctl={resp} k="paddingUnit" label={t('dp.lit.padding_unit')} />
-        <LinkedSides ctl={resp} keys={PADDING_SIDE_KEYS} noun="Padding" min={0} />
+        <LinkedSides ctl={resp} keys={PADDING_SIDE_KEYS} noun={t('ve.x.designPanel.padding')} min={0} />
         <HeightRows ctl={resp} />
         <SizeLimitRows ctl={resp} />
         <UnitRow ctl={resp} k="marginUnit" label={t('dp.lit.margin_unit')} />
-        <LinkedSides ctl={resp} keys={MARGIN_SIDE_KEYS} noun="Margin" />
+        <LinkedSides ctl={resp} keys={MARGIN_SIDE_KEYS} noun={t('ve.x.designPanel.margin')} />
       </Acc>
 
       <Acc g="border" title={t('dp.section.border')}>
@@ -412,7 +412,7 @@ export const DesignPanel: React.FC<{
         <SelectRow
           label={t('dp.field.shadow')}
           value={value.boxShadow || 'none'}
-          options={BOX_SHADOW_OPTIONS}
+          options={localOptions(BOX_SHADOW_OPTIONS, t)}
           applied={value.boxShadow !== undefined}
           onReset={() => set('boxShadow', undefined)}
           onChange={(v) => set('boxShadow', v === 'none' ? undefined : (v as BlockStyle['boxShadow']))}
@@ -429,7 +429,7 @@ export const DesignPanel: React.FC<{
               <SelectRow
                 label={t('dp.field.shadow')}
                 value={value.hoverBoxShadow || ''}
-                options={[{ label: t('dp.lit.same_as_normal'), value: '' }, ...BOX_SHADOW_OPTIONS]}
+                options={[{ label: t('dp.lit.same_as_normal'), value: '' }, ...localOptions(BOX_SHADOW_OPTIONS, t)]}
                 applied={value.hoverBoxShadow !== undefined}
                 onReset={() => set('hoverBoxShadow', undefined)}
                 onChange={(v) => set('hoverBoxShadow', (v || undefined) as BlockStyle['hoverBoxShadow'])}
@@ -591,7 +591,7 @@ export const DesignPanel: React.FC<{
         <TextRow
           label={t('dp.lit.anchor_id')}
           value={value.anchorId}
-          placeholder="e.g. pricing"
+          placeholder={t('ve.nav.anchorPlaceholder')}
           help={t('dp.lit.link_straight_to_this_section_with_your')}
           onChange={(v) => set('anchorId', v.replace(/[^A-Za-z0-9_-]/g, '-').replace(/^[^A-Za-z]+/, '').slice(0, 64) || undefined)}
         />
@@ -613,7 +613,7 @@ export const DesignPanel: React.FC<{
             <TextRow
               label={t('ve.lit.dp_link_label_sr')}
               value={value.wrapLinkLabel}
-              placeholder="e.g. Read the pricing page"
+              placeholder={t('ve.x.designPanel.linkLabelExample')}
               onChange={(v) => set('wrapLinkLabel', v)}
             />
             <CheckRow label={t('ve.lit.dp_open_new_tab')} checked={Boolean(value.wrapLinkNewTab)} onChange={(v) => set('wrapLinkNewTab', v || undefined)} />
@@ -716,7 +716,8 @@ export const Accordion: React.FC<{
 /** What a responsive control needs to show: which device it edits and whether that device overrides the one above. */
 export type RowResp = { device: EditDevice; overridden: boolean; onReset?: () => void }
 
-const DEVICE_LABEL: Record<EditDevice, string> = { desktop: 'Desktop', tablet: 'Tablet', mobile: 'Mobile' }
+const DEVICE_LABEL: Record<EditDevice, UiStringKey> = { desktop: 've.top.desktop', tablet: 've.top.tablet', mobile: 've.top.mobile' }
+const DEVICE_WORD: Record<EditDevice, UiStringKey> = { desktop: 'dp.lit.desktop', tablet: 'dp.device.tablet', mobile: 'dp.device.mobile' }
 
 /** A small monitor / tablet / phone glyph (inline SVG, no icon dependency). */
 export const DeviceIcon: React.FC<{ device: EditDevice }> = ({ device }) => (
@@ -769,9 +770,9 @@ export const Row: React.FC<{ label: string; help?: string; resp?: RowResp; appli
         </button></Tooltip>
       )}
       {resp && (
-        <Tooltip text={t('tip.appliesTo', { device: DEVICE_LABEL[resp.device].toLowerCase() })}><span className={`ve-dev ${resp.device !== 'desktop' ? 've-dev--on' : ''}`}>
+        <Tooltip text={t('tip.appliesTo', { device: t(DEVICE_WORD[resp.device]) })}><span className={`ve-dev ${resp.device !== 'desktop' ? 've-dev--on' : ''}`}>
           <DeviceIcon device={resp.device} />
-          <span className="ve-sr">{DEVICE_LABEL[resp.device]}</span>
+          <span className="ve-sr">{t(DEVICE_LABEL[resp.device])}</span>
         </span></Tooltip>
       )}
       {resp?.overridden && resp.onReset && (
@@ -794,7 +795,106 @@ export const Row: React.FC<{ label: string; help?: string; resp?: RowResp; appli
   )
 }
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+export const OPTION_LABEL_KEYS: Record<string, UiStringKey> = {
+  'None': 'dp.opt.none',
+  'Aurora': 've.x.designPanel.optAurora',
+  'Mesh gradient': 've.x.designPanel.optMeshGradient',
+  'Gradient shift': 've.x.designPanel.optGradientShift',
+  'Film grain': 've.x.designPanel.optFilmGrain',
+  'Dots': 've.x.designPanel.optDots',
+  'Grid': 've.x.designPanel.optGrid',
+  'Particles': 've.x.designPanel.optParticles',
+  'Normal': 'dp.state.normal',
+  'Multiply': 'dp.lit.multiply',
+  'Screen': 'dp.lit.screen',
+  'Overlay': 'dp.lit.overlay',
+  'Darken': 've.x.designPanel.optDarken',
+  'Lighten': 've.x.designPanel.optLighten',
+  'Color dodge': 've.x.designPanel.optColorDodge',
+  'Color burn': 've.x.designPanel.optColorBurn',
+  'Hard light': 've.x.designPanel.optHardLight',
+  'Soft light': 'dp.lit.soft_light',
+  'Difference': 've.x.designPanel.optDifference',
+  'Exclusion': 've.x.designPanel.optExclusion',
+  'Hue': 've.x.designPanel.optHue',
+  'Saturation': 've.x.designPanel.optSaturation',
+  'Color': 've.x.designPanel.optColor',
+  'Luminosity': 'dp.lit.luminosity',
+  'Slow': 've.x.designPanel.optSlow',
+  'Medium': 'dp.lit.medium',
+  'Fast': 've.x.designPanel.optFast',
+  'Glow': 've.x.designPanel.optGlow',
+  'Conic spin': 've.x.designPanel.optConicSpin',
+  'Small': 'dp.lit.small',
+  'Large': 'dp.lit.large',
+  'Theme heading font': 've.x.designPanel.optThemeHeadingFont',
+  'Theme body font': 've.x.designPanel.optThemeBodyFont',
+  'Lift': 'dp.lit.lift',
+  'Zoom': 'interactions.effect.zoom',
+  'Zoom in': 've.x.designPanel.optZoomIn',
+  'Zoom out': 've.x.designPanel.optZoomOut',
+  'Pan': 've.x.designPanel.optPan',
+  'Circle': 'dp.lit.circle',
+  'Rounded corners': 've.x.designPanel.optRoundedCorners',
+  'Blob': 've.x.designPanel.optBlob',
+  'Hexagon': 've.x.designPanel.optHexagon',
+  'Diamond': 've.x.designPanel.optDiamond',
+  'Arch': 've.x.designPanel.optArch',
+  'Triangle': 've.x.designPanel.optTriangle',
+  'Wave': 've.x.designPanel.optWave',
+  'Morphing blob (animated)': 've.x.designPanel.optMorphingBlob',
+  'Repel': 've.x.designPanel.optRepel',
+  'Attract': 've.x.designPanel.optAttract',
+  'Connect': 'planner.conn.connect',
+  'Spotlight': 've.x.designPanel.optSpotlight',
+  'Tilt': 've.x.designPanel.optTilt',
+  'Magnetic': 've.x.designPanel.optMagnetic',
+  'Follow the pointer': 've.x.designPanel.optFollowPointer',
+  'Static': 've.x.designPanel.optStatic',
+  'Relative': 've.x.designPanel.optRelative',
+  'Absolute': 've.x.designPanel.optAbsolute',
+  'Fixed': 've.x.designPanel.optFixed',
+  'Sticky': 've.x.designPanel.optSticky',
+  'Linear': 've.lit.dp_linear',
+  'Ease': 've.x.designPanel.optEase',
+  'Ease in': 've.x.designPanel.optEaseIn',
+  'Ease out': 've.x.designPanel.optEaseOut',
+  'Ease in-out': 've.x.designPanel.optEaseInOut',
+  'Fade': 've.lit.fp_fade',
+  'Fade up': 've.x.designPanel.optFadeUp',
+  'Fade down': 've.x.designPanel.optFadeDown',
+  'Slide from right': 've.x.designPanel.optSlideFromRight',
+  'Slide from left': 've.x.designPanel.optSlideFromLeft',
+  'Blur in': 've.x.designPanel.optBlurIn',
+  'Slide': 've.x.designPanel.optSlide',
+  'Gradient': 'dp.opt.gradient',
+  'Outline': 've.x.designPanel.optOutline',
+  'Drift': 've.x.designPanel.optDrift',
+  'Layers': 've.x.designPanel.optLayers',
+  'Float': 've.x.designPanel.optFloat',
+  'Layered waves': 've.x.designPanel.optLayeredWaves',
+  'Curve': 've.x.designPanel.optCurve',
+  'Asymmetric curve': 've.x.designPanel.optAsymmetricCurve',
+  'Arrow': 've.x.designPanel.optArrow',
+  'Zigzag': 've.x.designPanel.optZigzag',
+  'Clouds': 've.x.designPanel.optClouds',
+  'Drips': 've.x.designPanel.optDrips',
+  'Mountains': 've.x.designPanel.optMountains',
+  'Double slant': 've.x.designPanel.optDoubleSlant',
+  'Pill': 've.x.designPanel.optPill',
+  'Steps': 've.x.designPanel.optSteps',
+  'Spikes': 've.x.designPanel.optSpikes',
+  'Book': 've.x.designPanel.optBook',
+  'Split': 've.x.designPanel.optSplit',
+  'Tilt with opacity': 've.x.designPanel.optTiltOpacity',
+  'Curve with opacity': 've.x.designPanel.optCurveOpacity',
+  'Fan': 've.x.designPanel.optFan',
+}
+
+export const localOptions = (options: ReadonlyArray<{ label: string; value: string }>, t: (key: UiStringKey) => string) =>
+  options.map((o) => ({ label: OPTION_LABEL_KEYS[o.label] ? t(OPTION_LABEL_KEYS[o.label]!) : o.label, value: o.value }))
+
+const WEEKDAYS: UiStringKey[] = ['ve.x.designPanel.weekdaySun', 've.x.designPanel.weekdayMon', 've.x.designPanel.weekdayTue', 've.x.designPanel.weekdayWed', 've.x.designPanel.weekdayThu', 've.x.designPanel.weekdayFri', 've.x.designPanel.weekdaySat']
 
 const TRIGGER_KEYS = { click: 'interactions.trigger.click', hover: 'interactions.trigger.hover', 'scroll-into-view': 'interactions.trigger.scrollIntoView', 'scroll-position': 'interactions.trigger.scrollPosition' } as const
 const ACTION_KEYS = { show: 'interactions.action.show', hide: 'interactions.action.hide', 'toggle-class': 'interactions.action.toggleClass', 'open-popup': 'interactions.action.openPopup', 'open-tab': 'interactions.action.openTab', 'scroll-to-anchor': 'interactions.action.scrollToAnchor', 'play-effect': 'interactions.action.playEffect' } as const
@@ -925,7 +1025,7 @@ const ConditionControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSty
                   set({ showDays: next.length > 0 && next.length < 7 ? next.sort((a, b) => a - b).join(',') : undefined })
                 }}
               >
-                {name}
+                {t(name)}
               </button>
             )
           })}
@@ -971,7 +1071,7 @@ const ConditionControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSty
                   set({ showDevices: next.length > 0 && next.length < 3 ? next.join(',') : undefined })
                 }}
               >
-                {name}
+                {t(DEVICE_WORD[name])}
               </button>
             )
           })}
@@ -1224,13 +1324,14 @@ export const RespNumber: React.FC<{ ctl: ResponsiveCtl; k: RespKey; label: strin
   max,
   help,
 }) => {
+  const t = useAdminT()
   const own = ctl.own(k)
   const inherited = ctl.inherited(k)
   return (
     <NumberRow
       label={label}
       value={typeof own === 'number' ? own : undefined}
-      placeholder={typeof inherited === 'number' ? `${inherited} (from ${inheritNote(ctl.device)})` : undefined}
+      placeholder={typeof inherited === 'number' ? t('ve.x.designPanel.inheritedFromDevice', { value: String(inherited), device: t(inheritNote(ctl.device) === 'tablet' ? 'dp.lit.tablet' : 'dp.lit.desktop') }) : undefined}
       min={min}
       max={max}
       help={help}
@@ -1273,13 +1374,13 @@ const LinkedSides: React.FC<{
   const t = useAdminT()
   const [linked, setLinked] = useState(false)
   const { same, value } = linkedValue(keys.map((k) => ctl.own(k)))
-  const sides = ['top', 'bottom', 'left', 'right']
+  const sides: UiStringKey[] = ['ve.x.designPanel.sideTop', 've.x.designPanel.sideBottom', 've.x.designPanel.sideLeft', 've.x.designPanel.sideRight']
   return (
     <>
-      <CheckRow label={`Link all sides (${noun.toLowerCase()})`} checked={linked} applied={false} onChange={setLinked} />
+      <CheckRow label={t('ve.x.designPanel.linkAllSides', { noun })} checked={linked} applied={false} onChange={setLinked} />
       {linked ? (
         <NumberRow
-          label={`${noun}, all sides`}
+          label={t('ve.x.designPanel.nounAllSides', { noun })}
           value={value}
           placeholder={same ? undefined : t('ve.lit.dp_mixed')}
           min={min}
@@ -1287,13 +1388,13 @@ const LinkedSides: React.FC<{
           onChange={(v) => ctl.setMany(linkedPatch(keys, v))}
         />
       ) : (
-        keys.map((k, i) => <RespNumber key={k} ctl={ctl} k={k} label={`${noun} ${sides[i]}`} min={min} />)
+        keys.map((k, i) => <RespNumber key={k} ctl={ctl} k={k} label={t('ve.x.designPanel.nounSide', { noun, side: t(sides[i]!) })} min={min} />)
       )}
     </>
   )
 }
 
-const CORNER_LABELS = ['top left', 'top right', 'bottom right', 'bottom left']
+const CORNER_LABEL_KEYS: UiStringKey[] = ['ve.x.designPanel.cornerTopLeft', 've.x.designPanel.cornerTopRight', 've.x.designPanel.cornerBottomRight', 've.x.designPanel.cornerBottomLeft']
 
 /** Per-corner radius: four inputs, or one when linked (one value writes every corner in a single update). */
 const RadiusCorners: React.FC<{ ctl: ResponsiveCtl; linked: boolean; onLinked: (b: boolean) => void }> = ({ ctl, linked, onLinked }) => {
@@ -1312,7 +1413,7 @@ const RadiusCorners: React.FC<{ ctl: ResponsiveCtl; linked: boolean; onLinked: (
           onChange={(v) => ctl.setMany(linkedPatch(RADIUS_CORNER_KEYS, v))}
         />
       ) : (
-        RADIUS_CORNER_KEYS.map((k, i) => <RespNumber key={k} ctl={ctl} k={k} label={`Radius ${CORNER_LABELS[i]} (px)`} min={0} />)
+        RADIUS_CORNER_KEYS.map((k, i) => <RespNumber key={k} ctl={ctl} k={k} label={t('ve.x.designPanel.radiusCorner', { corner: t(CORNER_LABEL_KEYS[i]!) })} min={0} />)
       )}
     </>
   )
@@ -1529,17 +1630,17 @@ const DividerControls: React.FC<{
     <DividerShapeGrid label={label} shape={shape} onShape={onShape} />
     {shape && shape !== 'none' && (
       <>
-        <ColorRow label={`${label} colour`} value={color} onChange={onColor} />
-        {device === 'desktop' ? <NumberRow label={`${label} height (px)`} value={height} onChange={onHeight} min={10} max={400} /> : null}
+        <ColorRow label={t('ve.x.designPanel.labelColour', { label })} value={color} onChange={onColor} />
+        {device === 'desktop' ? <NumberRow label={t('ve.x.designPanel.labelHeightPx', { label })} value={height} onChange={onHeight} min={10} max={400} /> : null}
         <DividerDeviceRows value={styleValue} onChange={onStyle} device={device} pos={pos} />
-        <CheckRow label={`Flip ${label.toLowerCase()}`} checked={Boolean(flip)} applied={flip !== undefined} onReset={() => onFlip(undefined)} onChange={(v) => onFlip(v || undefined)} />
-        <NumberRow label={`${label} width (%)`} value={width} onChange={onWidth} min={100} max={400} />
-        <CheckRow label={`Invert ${label.toLowerCase()}`} checked={Boolean(invert)} applied={invert !== undefined} onReset={() => onInvert(undefined)} onChange={(v) => onInvert(v || undefined)} />
-        <CheckRow label={`Bring ${label.toLowerCase()} to front`} checked={Boolean(front)} applied={front !== undefined} onReset={() => onFront(undefined)} onChange={(v) => onFront(v || undefined)} />
+        <CheckRow label={t('ve.x.designPanel.flipLabel', { label })} checked={Boolean(flip)} applied={flip !== undefined} onReset={() => onFlip(undefined)} onChange={(v) => onFlip(v || undefined)} />
+        <NumberRow label={t('ve.x.designPanel.labelWidthPct', { label })} value={width} onChange={onWidth} min={100} max={400} />
+        <CheckRow label={t('ve.x.designPanel.invertLabel', { label })} checked={Boolean(invert)} applied={invert !== undefined} onReset={() => onInvert(undefined)} onChange={(v) => onInvert(v || undefined)} />
+        <CheckRow label={t('ve.x.designPanel.bringToFront', { label })} checked={Boolean(front)} applied={front !== undefined} onReset={() => onFront(undefined)} onChange={(v) => onFront(v || undefined)} />
         <SelectRow
-          label={`${label} animation`}
+          label={t('ve.x.designPanel.labelAnimation', { label })}
           value={anim || 'none'}
-          options={DIVIDER_ANIM_OPTIONS.map((o) => ({ label: o.label, value: o.value }))}
+          options={localOptions(DIVIDER_ANIM_OPTIONS, t)}
           help={t('dp.lit.gently_moves_the_divider_pure_css')}
           applied={anim !== undefined}
           onReset={() => onAnim(undefined)}
@@ -1628,7 +1729,7 @@ const TypoRange: React.FC<{
           <Tooltip text={t('dp.resetDefault')}><button
             type="button"
             className="ve-btn ve-btn--ghost"
-            aria-label={`Reset ${label}`}
+            aria-label={t('ve.lit.dp_reset_named', { name: label })}
             onClick={(e) => {
               e.preventDefault()
               const clear: Partial<Record<RespKey, unknown>> = { [k]: undefined }
@@ -1655,10 +1756,7 @@ const LETTER_SPACING_RANGE: Record<string, { min: number; max: number; step: num
   em: { min: -0.2, max: 1, step: 0.01 },
 }
 
-const WEIGHT_OPTIONS = [100, 200, 300, 400, 500, 600, 700, 800, 900].map((w) => ({
-  value: String(w),
-  label: `${w}${w === 400 ? ' (Normal)' : w === 700 ? ' (Bold)' : ''}`,
-}))
+const WEIGHT_OPTIONS = [100, 200, 300, 400, 500, 600, 700, 800, 900].map((w) => ({ value: String(w), w }))
 
 /** Shared style class picker and "Create class from this block". Classes live in the theme and are edited there. */
 const StyleClassControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => void }> = ({ value, onChange }) => {
@@ -1754,7 +1852,7 @@ const TypographyControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSt
         label={t('dp.field.family')}
         defaultLabel={t('dp.lit.site_default')}
         options={[
-          ...FONT_TOKEN_OPTIONS,
+          ...localOptions(FONT_TOKEN_OPTIONS, t),
           ...BUILT_IN_FONTS.map((font) => ({ label: font.label, value: font.value })),
           ...siteFonts.map((font) => ({ label: t('ve.lit.dp_font_installed', { family: font.family }), value: `family:${font.family}` })),
         ]}
@@ -1790,7 +1888,10 @@ const TypographyControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSt
               : t('dp.lit.inherited_from_device_value', { device: t(inheritNote(ctl.device) === 'tablet' ? 'dp.lit.tablet' : 'dp.lit.desktop'), value: String(ctl.inherited('fontWeight')) }),
             value: '',
           },
-          ...WEIGHT_OPTIONS,
+          ...WEIGHT_OPTIONS.map((o) => ({
+            value: o.value,
+            label: o.w === 400 ? t('ve.x.designPanel.weightNormal', { w: o.w }) : o.w === 700 ? t('ve.x.designPanel.weightBold', { w: o.w }) : String(o.w),
+          })),
         ]}
         resp={ctl.resp('fontWeight')}
         applied={ctl.own('fontWeight') !== undefined}
@@ -1846,8 +1947,8 @@ const TypographyControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSt
             value={lsUnit}
             onChange={(e) => patch({ letterSpacingUnit: e.target.value === 'em' ? 'em' : undefined })}
           >
-            <option value="px">px</option>
-            <option value="em">em</option>
+            <option value="px">{'px'}</option>
+            <option value="em">{'em'}</option>
           </select>
         }
       />
@@ -1870,7 +1971,7 @@ const TypographyControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSt
         label={t('dp.field.text_effect')}
         help={t('dp.lit.applies_to_the_text_inside_this_block')}
         value={value.textFx || 'none'}
-        options={TEXT_FX_OPTIONS.map((o) => ({ label: o.label, value: o.value }))}
+        options={localOptions(TEXT_FX_OPTIONS, t)}
         applied={value.textFx !== undefined}
         onReset={() => patch({ textFx: undefined })}
         onChange={(v) => patch({ textFx: v === 'none' ? undefined : v })}
@@ -1959,16 +2060,16 @@ const StateTabs: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => v
   return (
     <>
       <div role="tablist" aria-label={t('dp.state.label')} className="ve-segmented">
-        {DESIGN_STATES.map((t) => (
+        {DESIGN_STATES.map((st) => (
           <button
-            key={t.value}
+            key={st.value}
             type="button"
             role="tab"
-            aria-selected={state === t.value}
-            className={`ve-btn${state === t.value ? ' ve-btn--active' : ''}`}
-            onClick={() => setState(t.value)}
+            aria-selected={state === st.value}
+            className={`ve-btn${state === st.value ? ' ve-btn--active' : ''}`}
+            onClick={() => setState(st.value)}
           >
-            {t.label}{stateModified(value, t.value) ? ` ${String.fromCharCode(0x2022)}` : ''}
+            {t(st.labelKey)}{stateModified(value, st.value) ? ` ${String.fromCharCode(0x2022)}` : ''}
           </button>
         ))}
       </div>
@@ -1983,13 +2084,13 @@ const StateTabs: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => v
           <SelectRow
             label={t('dp.field.transform')}
             value={value.hoverTransform || 'none'}
-            options={HOVER_TRANSFORM_OPTIONS}
+            options={HOVER_TRANSFORM_OPTIONS.map((o) => ({ label: t(o.labelKey), value: o.value }))}
             applied={value.hoverTransform !== undefined} onReset={() => set('hoverTransform', undefined)} onChange={(v) => set('hoverTransform', v === 'none' ? undefined : (v as HoverTransformPreset))}
           />
           <SelectRow
             label={t('dp.field.blend_mode')}
             value={value.hoverBlendMode ?? 'normal'}
-            options={BLEND_MODE_OPTIONS}
+            options={localOptions(BLEND_MODE_OPTIONS, t)}
             applied={value.hoverBlendMode !== undefined} onReset={() => set('hoverBlendMode', undefined)} onChange={(v) => set('hoverBlendMode', v === 'normal' ? undefined : (v as BlendMode))}
           />
           <FxRange k="hoverTextStrokeWidth" label={t('ve.lit.dp_text_stroke_width')} unit="px" value={value} onChange={onChange} def={0} min={0} max={20} />
@@ -2005,7 +2106,7 @@ const StateTabs: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => v
           <ColorRow label={t('dp.field.focus_ring')} value={value.focusRing} onChange={(v) => set('focusRing', v)} />
         </>
       )}
-      {makeFxEditing(value, onChange).resetBtn([...STATE_KEYS.hover, ...STATE_KEYS.focus])}
+      {makeFxEditing(value, onChange, t).resetBtn([...STATE_KEYS.hover, ...STATE_KEYS.focus])}
     </>
   )
 }
@@ -2048,7 +2149,7 @@ const FxRange: React.FC<{
 }
 
 /** Effects are not responsive: they always write the base (desktop) value, whatever device is being edited. */
-function makeFxEditing(value: BlockStyle, onChange: (next: BlockStyle) => void) {
+function makeFxEditing(value: BlockStyle, onChange: (next: BlockStyle) => void, t: (key: UiStringKey) => string) {
   const set = <K extends keyof BlockStyle>(key: K, next: BlockStyle[K]) => {
     const updated = { ...value }
     if (next === undefined || (next as unknown) === '' || next === null) delete updated[key]
@@ -2066,7 +2167,7 @@ function makeFxEditing(value: BlockStyle, onChange: (next: BlockStyle) => void) 
           onChange(updated)
         }}
       >
-        Reset
+        {t('dp.reset')}
       </button>
     ) : null
   return { set, resetBtn }
@@ -2076,7 +2177,7 @@ function makeFxEditing(value: BlockStyle, onChange: (next: BlockStyle) => void) 
 /** Slideshow background: up to 6 images (picked like the single background image), timing and transition. */
 const SlideshowControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => void }> = ({ value, onChange }) => {
   const t = useAdminT()
-  const { set, resetBtn } = makeFxEditing(value, onChange)
+  const { set, resetBtn } = makeFxEditing(value, onChange, t)
   const urls = value.bgSlides ?? []
   const ids = value.bgSlideIds ?? []
   const write = (nextUrls: string[], nextIds: number[]) => {
@@ -2120,7 +2221,7 @@ const SlideshowControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSty
       <SelectRow
         label={t('dp.field.transition')}
         value={value.slideTransition || 'fade'}
-        options={SLIDE_TRANSITION_OPTIONS.map((o) => ({ label: o.label, value: o.value }))}
+        options={localOptions(SLIDE_TRANSITION_OPTIONS, t)}
         applied={value.slideTransition !== undefined} onReset={() => set('slideTransition', undefined)} onChange={(v) => set('slideTransition', v === 'fade' ? undefined : (v as BlockStyle['slideTransition']))}
       />
       {resetBtn(['slideInterval', 'slideTransition'])}
@@ -2130,7 +2231,7 @@ const SlideshowControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSty
 
 const ParallaxBgControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => void }> = ({ value, onChange }) => {
   const t = useAdminT()
-  const { set, resetBtn } = makeFxEditing(value, onChange)
+  const { set, resetBtn } = makeFxEditing(value, onChange, t)
   const on = value.parallax === 'background'
   return (
     <>
@@ -2171,7 +2272,7 @@ const ParallaxBgControls: React.FC<{ value: BlockStyle; onChange: (next: BlockSt
 
 const BackgroundEffectControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => void }> = ({ value, onChange }) => {
   const t = useAdminT()
-  const { set, resetBtn } = makeFxEditing(value, onChange)
+  const { set, resetBtn } = makeFxEditing(value, onChange, t)
   const fx = value.bgEffect || 'none'
   const withColors = ['aurora', 'mesh', 'gradient-shift', 'dots', 'grid', 'particles'].includes(fx)
   const twoColors = ['aurora', 'mesh', 'gradient-shift'].includes(fx)
@@ -2184,7 +2285,7 @@ const BackgroundEffectControls: React.FC<{ value: BlockStyle; onChange: (next: B
       <SelectRow
         label={t('dp.lit.background_effect')}
         value={fx}
-        options={BG_EFFECT_OPTIONS.map((o) => ({ label: o.label, value: o.value }))}
+        options={localOptions(BG_EFFECT_OPTIONS, t)}
         help={t('dp.lit.animated_or_textured_layer_behind_the_co')}
         applied={value.bgEffect !== undefined}
         onReset={() => set('bgEffect', undefined)}
@@ -2203,7 +2304,7 @@ const BackgroundEffectControls: React.FC<{ value: BlockStyle; onChange: (next: B
           <SelectRow
             label={t('dp.lit.mouse_interaction')}
             value={value.particlesInteract || 'repel'}
-            options={PARTICLE_INTERACT_OPTIONS.map((o) => ({ label: o.label, value: o.value }))}
+            options={localOptions(PARTICLE_INTERACT_OPTIONS, t)}
             help={t('dp.lit.how_particles_react_to_the_pointer')}
             applied={value.particlesInteract !== undefined} onReset={() => set('particlesInteract', undefined)} onChange={(v) => set('particlesInteract', v as BlockStyle['particlesInteract'])}
           />
@@ -2328,7 +2429,7 @@ const LinkedOffsets: React.FC<{ ctl: ResponsiveCtl }> = ({ ctl }) => {
 
 const AdvancedControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => void; ctl: ResponsiveCtl }> = ({ value, onChange, ctl }) => {
   const t = useAdminT()
-  const { set, resetBtn } = makeFxEditing(value, onChange)
+  const { set, resetBtn } = makeFxEditing(value, onChange, t)
   const positioned = ctl.effective('position') !== undefined && ctl.effective('position') !== 'static'
 
   return (
@@ -2355,7 +2456,7 @@ const AdvancedControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyl
       <SelectRow
         label={t('dp.fk.transform_curve')}
         value={value.tfEase ?? ''}
-        options={[{ label: t('dp.fk.curve_ease'), value: '' }, ...REVEAL_EASING_OPTIONS.map((o) => ({ label: o.label, value: o.value }))]}
+        options={[{ label: t('dp.fk.curve_ease'), value: '' }, ...localOptions(REVEAL_EASING_OPTIONS, t)]}
         applied={value.tfEase !== undefined}
         onReset={() => set('tfEase', undefined)}
         onChange={(v) => set('tfEase', (v || undefined) as BlockStyle['tfEase'])}
@@ -2368,7 +2469,7 @@ const AdvancedControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyl
           ctl={ctl}
           k="position"
           label={t('dp.field.position')}
-          options={POSITION_OPTIONS}
+          options={localOptions(POSITION_OPTIONS, t)}
           defaultLabel={t('dp.opt.default')}
         />
         {positioned && (
@@ -2383,7 +2484,7 @@ const AdvancedControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyl
       <p className="ve-row__label">{t('dp.field.appearance')}</p>
       <div className="ve-divider-group">
         <TypoRange ctl={ctl} k="opacity" label={`${t('dp.field.opacity')} (%)`} def={100} min={0} max={100} step={1} />
-        <RespSelect ctl={ctl} k="blendMode" label={t('dp.field.blend_mode')} defaultLabel={t('dp.lit.default')} options={BLEND_MODE_OPTIONS.map((o) => ({ label: o.label, value: o.value }))} />
+        <RespSelect ctl={ctl} k="blendMode" label={t('dp.field.blend_mode')} defaultLabel={t('dp.lit.default')} options={localOptions(BLEND_MODE_OPTIONS, t)} />
         {FILTER_ROWS.map((r) => (
           <FxRange key={String(r.k)} k={r.k} label={t(r.labelKey)} unit={r.unit} value={value} onChange={onChange} def={r.def} min={r.min} max={r.max} />
         ))}
@@ -2394,7 +2495,7 @@ const AdvancedControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyl
         <SelectRow
           label={t('dp.lit.shape')}
           value={value.maskShape ?? 'none'}
-          options={MASK_SHAPE_OPTIONS}
+          options={localOptions(MASK_SHAPE_OPTIONS, t)}
           help={t('dp.lit.clips_the_whole_block_background_and_con')}
           applied={value.maskShape !== undefined} onReset={() => set('maskShape', undefined)} onChange={(v) => set('maskShape', v === 'none' ? undefined : (v as MaskShape))}
         />
@@ -2403,7 +2504,7 @@ const AdvancedControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyl
             <SelectRow
               label={t('dp.lit.blob_speed')}
               value={value.blobMorphSpeed || 'medium'}
-              options={BLOB_SPEED_OPTIONS.map((o) => ({ label: o.label, value: o.value }))}
+              options={localOptions(BLOB_SPEED_OPTIONS, t)}
               help={t('dp.lit.live_page_only_the_editor_shows_the_rest')}
               applied={value.blobMorphSpeed !== undefined} onReset={() => set('blobMorphSpeed', undefined)} onChange={(v) => set('blobMorphSpeed', v === 'medium' ? undefined : (v as BlockStyle['blobMorphSpeed']))}
             />
@@ -2418,7 +2519,7 @@ const AdvancedControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyl
         <TextRow
           label={t('dp.lit.css_classes')}
           value={value.cssClasses}
-          placeholder="e.g. hero-card shadowed"
+          placeholder={t('ve.x.designPanel.cssClassesExample')}
           help={t('dp.lit.up_to_8_class_names_separated_by_spaces')}
           onChange={(v) => set('cssClasses', v)}
         />
@@ -2427,7 +2528,7 @@ const AdvancedControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyl
           customAttrs={value.customAttrs}
           onChange={(next) => onChange({ ...value, ...next })}
         />
-        <Row label={t('dp.lit.custom_css')} applied={Boolean(value.customCss)} onReset={() => set('customCss', undefined)} help="Use selector to target this element, e.g. selector:hover { opacity: .8 }">
+        <Row label={t('dp.lit.custom_css')} applied={Boolean(value.customCss)} onReset={() => set('customCss', undefined)} help={t('ve.x.designPanel.customCssHelp', { example: 'selector:hover { opacity: .8 }' })}>
           <textarea
             rows={6}
             maxLength={4000}
@@ -2471,7 +2572,7 @@ const AdvancedControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyl
 
 const EffectsControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle) => void; device: EditDevice }> = ({ value, onChange, device }) => {
   const t = useAdminT()
-  const { set, resetBtn } = makeFxEditing(value, onChange)
+  const { set, resetBtn } = makeFxEditing(value, onChange, t)
   const scroll = value.parallax === 'float-up' || value.parallax === 'float-down' ? value.parallax : 'none'
 
   return (
@@ -2508,7 +2609,7 @@ const EffectsControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle
         <SelectRow
           label={t('dp.lit.entrance_animation')}
           value={value.reveal || 'none'}
-          options={REVEAL_OPTIONS.map((o) => ({ label: o.label, value: o.value }))}
+          options={localOptions(REVEAL_OPTIONS, t)}
           help={t('dp.lit.plays_as_the_section_scrolls_into_view_p')}
           applied={value.reveal !== undefined} onReset={() => set('reveal', undefined)} onChange={(v) => set('reveal', v === 'none' ? undefined : (v as BlockStyle['reveal']))}
         />
@@ -2520,7 +2621,7 @@ const EffectsControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle
             <SelectRow
               label={t('dp.lit.easing')}
               value={value.revealEasing || 'linear'}
-              options={REVEAL_EASING_OPTIONS.map((o) => ({ label: o.label, value: o.value }))}
+              options={localOptions(REVEAL_EASING_OPTIONS, t)}
               applied={value.revealEasing !== undefined} onReset={() => set('revealEasing', undefined)} onChange={(v) => set('revealEasing', v === 'linear' ? undefined : (v as BlockStyle['revealEasing']))}
             />
           </>
@@ -2533,7 +2634,7 @@ const EffectsControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle
         <SelectRow
           label={t('dp.lit.hover_effect')}
           value={value.hover || 'none'}
-          options={HOVER_OPTIONS.map((o) => ({ label: o.label, value: o.value }))}
+          options={localOptions(HOVER_OPTIONS, t)}
           help={t('dp.lit.how_the_section_reacts_when_the_pointer')}
           applied={value.hover !== undefined} onReset={() => set('hover', undefined)} onChange={(v) => set('hover', v === 'none' ? undefined : (v as BlockStyle['hover']))}
         />
@@ -2565,7 +2666,7 @@ const EffectsControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle
         <SelectRow
           label={t('dp.lit.pointer_effect')}
           value={value.pointerFx || 'none'}
-          options={POINTER_FX_OPTIONS.map((o) => ({ label: o.label, value: o.value }))}
+          options={localOptions(POINTER_FX_OPTIONS, t)}
           help={t('dp.lit.reacts_to_the_mouse_over_the_block_deskt')}
           applied={value.pointerFx !== undefined} onReset={() => set('pointerFx', undefined)} onChange={(v) => set('pointerFx', v === 'none' ? undefined : (v as BlockStyle['pointerFx']))}
         />
@@ -2582,7 +2683,7 @@ const EffectsControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle
         <SelectRow
           label={t('dp.lit.ken_burns')}
           value={value.kenBurns || 'none'}
-          options={KEN_BURNS_OPTIONS.map((o) => ({ label: o.label, value: o.value }))}
+          options={localOptions(KEN_BURNS_OPTIONS, t)}
           help={value.bgType === 'image' ? t('dp.lit.slowly_zooms_or_pans_the_background_imag') : t('dp.lit.needs_an_image_background_background_ima')}
           applied={value.kenBurns !== undefined} onReset={() => set('kenBurns', undefined)} onChange={(v) => set('kenBurns', v === 'none' ? undefined : (v as BlockStyle['kenBurns']))}
         />
@@ -2596,7 +2697,7 @@ const EffectsControls: React.FC<{ value: BlockStyle; onChange: (next: BlockStyle
         <SelectRow
           label={t('dp.lit.animated_border')}
           value={value.borderFx || 'none'}
-          options={BORDER_FX_OPTIONS.map((o) => ({ label: o.label, value: o.value }))}
+          options={localOptions(BORDER_FX_OPTIONS, t)}
           help={t('dp.lit.a_ring_around_the_block_it_is_drawn_over')}
           applied={value.borderFx !== undefined} onReset={() => set('borderFx', undefined)} onChange={(v) => set('borderFx', v === 'none' ? undefined : (v as BlockStyle['borderFx']))}
         />

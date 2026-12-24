@@ -224,7 +224,7 @@ export const ElementLibrary: React.FC<{
                         <button
                           type="button"
                           className={`ve-lib-star${favs.includes(block.slug) ? ' ve-lib-star--on' : ''}`}
-                          aria-label={favs.includes(block.slug) ? `Remove ${block.label} from favourites` : `Add ${block.label} to favourites`}
+                          aria-label={favs.includes(block.slug) ? t('ve.x.elementLibrary.removeFavourite', { label: block.label }) : t('ve.x.elementLibrary.addFavourite', { label: block.label })}
                           aria-pressed={favs.includes(block.slug)}
                           draggable={false}
                           onClick={(e) => {
@@ -249,7 +249,7 @@ export const ElementLibrary: React.FC<{
             className={`ve-library__source-tab ${source === 'blocks' ? 've-library__source-tab--active' : ''}`}
             onClick={() => setSource('blocks')}
           >
-            Blocks
+            {t('label.field.blocks')}
           </button>
           {!formMode && (
             <button
@@ -259,7 +259,7 @@ export const ElementLibrary: React.FC<{
               className={`ve-library__source-tab ${source === 'templates' ? 've-library__source-tab--active' : ''}`}
               onClick={() => setSource('templates')}
             >
-              Examples
+              {t('templateLibraries.tabLibrary')}
             </button>
           )}
         </div>
@@ -306,7 +306,7 @@ export const ElementLibrary: React.FC<{
                 value={category}
                 onChange={(e) => changeCategory(e.target.value)}
               >
-                <option value="all">All categories ({allCards.length})</option>
+                <option value="all">{t('ve.lit.fs_all_categories', { n: allCards.length })}</option>
                 {categories.map((cat) => (
                   <option key={cat.key} value={cat.key}>
                     {cat.label} ({cat.count})
@@ -319,11 +319,11 @@ export const ElementLibrary: React.FC<{
       </div>
 
       <div className="ve-library__body">
-        <p className="ve-library__hint">Adding to: {targetLabel}</p>
+        <p className="ve-library__hint">{t('ve.x.elementLibrary.addingTo', { target: targetLabel })}</p>
 
         {source === 'blocks' ? (
           <>
-            {results.length === 0 && <p className="ve-library__empty">No elements match &quot;{query}&quot;.</p>}
+            {results.length === 0 && <p className="ve-library__empty">{t('ve.x.elementLibrary.noMatch', { query })}</p>}
 
             {!query.trim() && category === 'all' && favBlocks.length > 0 && (
               <Group id="favs" title={t('ve.lib.favourites')} collapsed={collapsed.includes('favs')} forceOpen={searching} onToggle={toggleGroup} className="ve-lib-recent" testId="ve-lib-favs">

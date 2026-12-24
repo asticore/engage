@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import type { BlockContext } from '@/lib/blockContext'
 import { sampleCollectionFor } from '@/lib/blockContextFrom'
 
@@ -43,12 +44,13 @@ export const PreviewAsPicker: React.FC<{ kind: unknown; onContext: (ctx: BlockCo
   const [audience, setAudience] = useState<Audience>('')
   const [itemContext, setItemContext] = useState<BlockContext | null>(null)
   const [error, setError] = useState('')
+  const t = useAdminT()
   const restoredRef = useRef('')
 
   // Loads the context of one sample item. Rejects when the item cannot be loaded.
   const fetchItem = (id: string): Promise<BlockContext | null> =>
     fetch(`/api/admin-template-sample?kind=${encodeURIComponent(String(kind))}&id=${encodeURIComponent(id)}`, { credentials: 'include' })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('Could not load that item'))))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(t('ve.x.previewAs.loadItemError')))))
       .then((d: { context?: BlockContext }) => d.context ?? null)
 
   // Keeps the choice for this page in sessionStorage, so a reload of the editor keeps the preview.
@@ -66,13 +68,13 @@ export const PreviewAsPicker: React.FC<{ kind: unknown; onContext: (ctx: BlockCo
     if (!collection) return
     let live = true
     fetch(`/api/admin-template-sample?kind=${encodeURIComponent(String(kind))}`, { credentials: 'include' })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('Could not load samples'))))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(t('ve.x.previewAs.loadSamplesError')))))
       .then((d: { items?: Array<{ id: number | string; title: string }> }) => live && setItems(d.items ?? []))
       .catch((e: Error) => live && setError(e.message))
     return () => {
       live = false
     }
-  }, [kind, collection])
+  }, [kind, collection, t])
 
   // Restores the saved choice once per storage key and kind. A picked item waits until the collection is known.
   // A stored item that no longer loads is forgotten without a message, and the audience is kept.
@@ -131,9 +133,9 @@ export const PreviewAsPicker: React.FC<{ kind: unknown; onContext: (ctx: BlockCo
     <span className="ve-preview-as-group">
       {collection ? (
         <label className="ve-preview-as">
-          <span className="ve-preview-as__label">Preview as</span>
+          <span className="ve-preview-as__label">{t('ve.x.previewAs.label')}</span>
           <select className="ve-preview-as__select" value={picked} onChange={(e) => choose(e.target.value)}>
-            <option value="">No sample (placeholders)</option>
+            <option value="">{t('ve.x.previewAs.noSample')}</option>
             {items.map((i) => (
               <option key={i.id} value={String(i.id)}>
                 {i.title}
@@ -144,11 +146,11 @@ export const PreviewAsPicker: React.FC<{ kind: unknown; onContext: (ctx: BlockCo
         </label>
       ) : null}
       <label className="ve-preview-as">
-        <span className="ve-preview-as__label">Audience</span>
-        <select className="ve-preview-as__select" aria-label="Preview audience" value={audience} onChange={(e) => chooseAudience(e.target.value as Audience)}>
-          <option value="">Any visitor</option>
-          <option value="guests">Guest (not signed in)</option>
-          <option value="members">Member (signed in)</option>
+        <span className="ve-preview-as__label">{t('siteTemplates.audienceLabel')}</span>
+        <select className="ve-preview-as__select" aria-label={t('ve.x.previewAs.audienceAria')} value={audience} onChange={(e) => chooseAudience(e.target.value as Audience)}>
+          <option value="">{t('ve.x.previewAs.anyVisitor')}</option>
+          <option value="guests">{t('ve.x.previewAs.guest')}</option>
+          <option value="members">{t('ve.x.previewAs.member')}</option>
         </select>
       </label>
     </span>

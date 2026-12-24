@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
 type Logo = { url: string; width: number; height: number } | null
 type LogoInfo = { siteName: string; logo: Logo; logos: Array<{ id: string; name: string; url: string; width?: number; height?: number }> }
@@ -24,6 +25,7 @@ export const resetSiteElementPreview = (): void => cache.clear()
  * they have on the live page, instead of a tall "reads live site data" box. Click it to edit its settings.
  */
 export const SiteElementPreview: React.FC<{ elementType: 'site-logo' | 'nav-menu'; props: Record<string, unknown> }> = ({ elementType, props }) => {
+  const t = useAdminT()
   const [logo, setLogo] = useState<LogoInfo | null>(null)
   const [items, setItems] = useState<MenuItem[] | null>(null)
   const menuId = typeof props.menuId === 'string' ? props.menuId : ''
@@ -42,15 +44,15 @@ export const SiteElementPreview: React.FC<{ elementType: 'site-logo' | 'nav-menu
     const width = Math.min(400, Math.max(40, Number(props.width) || 160))
     const picked = typeof props.logoId === 'string' && props.logoId ? logo.logos.find((l) => l.id === props.logoId) : undefined
     const url = picked?.url ?? logo.logo?.url
-    if (!url) return <span style={{ fontWeight: 700, fontSize: 20 }}>{logo.siteName || 'Site logo'}</span>
+    if (!url) return <span style={{ fontWeight: 700, fontSize: 20 }}>{logo.siteName || t('ve.x.siteElementPreview.siteLogo')}</span>
     return <img src={url} alt="" width={width} style={{ display: 'block', maxWidth: '100%', height: 'auto' }} />
   }
 
   if (!items) return <div className="ve-sample-text">…</div>
-  if (items.length === 0) return <div className="ve-sample-text">Menu: no links yet</div>
+  if (items.length === 0) return <div className="ve-sample-text">{t('ve.x.siteElementPreview.menuNoLinks')}</div>
   const vertical = props.layout === 'vertical'
   return (
-    <nav aria-label="Menu preview">
+    <nav aria-label={t('ve.x.siteElementPreview.menuPreview')}>
       <ul style={{ display: 'flex', flexDirection: vertical ? 'column' : 'row', flexWrap: 'wrap', gap: vertical ? 6 : 24, listStyle: 'none', margin: 0, padding: 0 }}>
         {items.map((item, i) => (
           <li key={i} style={{ whiteSpace: 'nowrap' }}>

@@ -124,7 +124,7 @@ function parsePath(): { mode: 'collection' | 'global'; slug: string; id?: string
 
 import { copyNodeLocks, nodeKey, pairLockKeys, parseLocks, serializeLocks, type LockEntry, type Locks, type LockUser } from '@/features/roles/locks'
 import { applyInlineEdit, inlineCandidate } from './visualEditor/inlineEdit'
-import { CONVERT_LABELS, convertNode, convertibleKinds, type ConvertKind } from './visualEditor/convertText'
+import { CONVERT_LABEL_KEYS, CONVERT_LABELS, convertNode, convertibleKinds, type ConvertKind } from './visualEditor/convertText'
 import { canInsertInto, effectiveLock, savedOnlyHere, lockedKeySet, lockKeyOf, lockMapForCanvas, withNodeLock } from './visualEditor/lockState'
 import { canConvertLegacy, convertLegacyBlock } from './visualEditor/convertLegacy'
 import type { LockUi } from './visualEditor/LockControls'
@@ -624,12 +624,12 @@ export const VisualEditorView: React.FC = () => {
     const { blocks: b, locks: l, lockUser: u } = lockCtx.current
     const lock = effectiveLock(b, path, l, u)
     if (lock?.blocked) {
-      setLockNotice(`"${lock.label}" is locked. ${lock.unlockRoles.length ? `Roles that can unlock it: ${lock.unlockRoles.join(', ')}.` : 'Only an admin can unlock it.'}`)
+      setLockNotice(lock.unlockRoles.length ? t('ve.x.visualEditor.lockedRoles', { label: lock.label, roles: lock.unlockRoles.join(', ') }) : t('ve.x.visualEditor.lockedAdmin', { label: lock.label }))
       setTimeout(() => setLockNotice(null), 5000)
       return true
     }
     return false
-  }, [])
+  }, [t])
   const insertBlocked = useCallback((containerPath: NodePath, adding?: string[]): boolean => {
     if (translateRef.current.translating) {
       setLockNotice(translateRef.current.lockedText)
@@ -638,10 +638,10 @@ export const VisualEditorView: React.FC = () => {
     }
     const { blocks: b, locks: l, lockUser: u } = lockCtx.current
     if (canInsertInto(b, containerPath, l, u, adding)) return false
-    setLockNotice(savedOnlyHere(b, containerPath, l, u) ? 'This part of the page only accepts saved sections. Add one from the Saved tab.' : 'This part of the page is locked, so nothing can be added here.')
+    setLockNotice(savedOnlyHere(b, containerPath, l, u) ? t('ve.x.visualEditor.savedOnlyHere') : t('ve.x.visualEditor.partLocked'))
     setTimeout(() => setLockNotice(null), 5000)
     return true
-  }, [])
+  }, [t])
   // For an `element` node, swap in the specific element's label/icon (from
   // the registry) so the panel header reads "Heading", not the generic
   // "Element" - the block def itself doesn't know which element it holds.
@@ -815,7 +815,7 @@ export const VisualEditorView: React.FC = () => {
     (blockType: string, containerPath: NodePath, at: number): boolean => {
       if (blockType !== 'section' && blockType !== INNER_SECTION_SLUG) return false
       if (blockType === INNER_SECTION_SLUG && containerPath.length === 0) {
-        setLockNotice('Select a column first (click an empty part of one on the canvas), then add an inner section.')
+        setLockNotice(t('ve.x.visualEditor.selectColumnFirst'))
         setTimeout(() => setLockNotice(null), 5000)
         return true
       }
@@ -823,7 +823,7 @@ export const VisualEditorView: React.FC = () => {
       setStructureTarget({ containerPath, at })
       return true
     },
-    [insertBlocked],
+    [insertBlocked, t],
   )
 
   const addBlock = useCallback(
@@ -1057,14 +1057,14 @@ export const VisualEditorView: React.FC = () => {
   /** Canvas drag of a section's top / bottom padding bar: one undo step, written for the device shown. Same rules as the Design panel. */
   const setPadding = useCallback((path: NodePath, side: 'top' | 'bottom', value: number, target: 'desktop' | 'tablet' | 'mobile') => {
     if (!userPermissions?.canEditStyle) {
-      flashNotice('Your role cannot edit styles.')
+      flashNotice(t('ve.x.visualEditor.roleCannotEditStyles'))
       return
     }
     if (lockedOut(path)) return
     const node = getNode(lockCtx.current.blocks, path)
     if (!node || !canDragPadding(node.design as { paddingUnit?: unknown } | undefined)) return
     applyBlocks((prev) => updateNode(prev, path, (n) => ({ ...n, design: applyPaddingDrag(n.design, side, value, target) })), `pad:${pathKey(path)}`, 'Padding changed')
-  }, [userPermissions, lockedOut, flashNotice, applyBlocks])
+  }, [userPermissions, lockedOut, flashNotice, applyBlocks, t])
 
   /** Revisions tab: puts a saved version's content on the canvas as one undoable edit. Nothing is saved until Save. */
   const applyRevision = useCallback((revision: RevisionRow) => {
@@ -1092,16 +1092,16 @@ export const VisualEditorView: React.FC = () => {
     (nodes: SectionNode[]): boolean => {
       if (insertBlocked([])) return false
       insertTemplateAt(nodes, [], blocksRef.current.length, undefined, 'Imported')
-      flashNotice(`Imported ${nodes.length} top-level ${nodes.length === 1 ? 'block' : 'blocks'}`, 2500)
+      flashNotice(nodes.length === 1 ? t('ve.x.visualEditor.importedBlocksOne') : t('ve.x.visualEditor.importedBlocksMany', { n: nodes.length }), 2500)
       return true
     },
-    [insertBlocked, insertTemplateAt, flashNotice],
+    [insertBlocked, insertTemplateAt, flashNotice, t],
   )
   const importReplace = useCallback(
     (nodes: SectionNode[]): boolean => {
       if (insertBlocked([])) return false
       if (Object.keys(lockCtx.current.locks.nodes).length > 0) {
-        setLockNotice('This page has section locks, so it cannot be replaced. Append instead, or remove the locks first.')
+        setLockNotice(t('ve.x.visualEditor.pageHasLocks'))
         setTimeout(() => setLockNotice(null), 5000)
         return false
       }
@@ -1109,10 +1109,10 @@ export const VisualEditorView: React.FC = () => {
       applyBlocks(() => fresh, undefined, 'Imported')
       setSelectedPath(null)
       setInsertTarget({ containerPath: [], at: fresh.length })
-      flashNotice(`Replaced the page with ${fresh.length} top-level ${fresh.length === 1 ? 'block' : 'blocks'}`, 2500)
+      flashNotice(fresh.length === 1 ? t('ve.x.visualEditor.replacedPageOne') : t('ve.x.visualEditor.replacedPageMany', { n: fresh.length }), 2500)
       return true
     },
-    [insertBlocked, applyBlocks, flashNotice],
+    [insertBlocked, applyBlocks, flashNotice, t],
   )
 
   /* Build with AI: new sections go to the end of the page, same rules and one undo step as an import. */
@@ -1120,10 +1120,10 @@ export const VisualEditorView: React.FC = () => {
     (sections: SectionNode[]): boolean => {
       if (sections.length === 0 || insertBlocked([])) return false
       insertTemplateAt(sections, [], blocksRef.current.length, undefined, 'AI insert')
-      flashNotice(`Added ${sections.length} ${sections.length === 1 ? 'section' : 'sections'} with AI`, 2500)
+      flashNotice(sections.length === 1 ? t('ve.x.visualEditor.addedSectionsAiOne') : t('ve.x.visualEditor.addedSectionsAiMany', { n: sections.length }), 2500)
       return true
     },
-    [insertBlocked, insertTemplateAt, flashNotice],
+    [insertBlocked, insertTemplateAt, flashNotice, t],
   )
 
   /* Build with AI: new sections next to or inside the selected node (one undo step, same lock rules). */
@@ -1136,15 +1136,15 @@ export const VisualEditorView: React.FC = () => {
       const isContainer = current.blockType === 'section'
       const target = placementTarget(placement, path, (current.columns?.[0]?.blocks ?? []).length, isContainer, blocksRef.current.length)
       if (!target) {
-        flashNotice('New sections can only go inside a section. Pick After the selection instead.', 3500)
+        flashNotice(t('ve.x.visualEditor.newSectionsOnlyInSection'), 3500)
         return false
       }
       if (insertBlocked(target.containerPath)) return false
       insertTemplateAt(sections, target.containerPath, target.at, undefined, 'AI insert')
-      flashNotice(`Added ${sections.length} ${sections.length === 1 ? 'section' : 'sections'} with AI`, 2500)
+      flashNotice(sections.length === 1 ? t('ve.x.visualEditor.addedSectionsAiOne') : t('ve.x.visualEditor.addedSectionsAiMany', { n: sections.length }), 2500)
       return true
     },
-    [insertBlocked, insertTemplateAt, flashNotice],
+    [insertBlocked, insertTemplateAt, flashNotice, t],
   )
 
   /* Build with AI, edit mode: swaps the selected node (section, nested section or element) for the generated blocks (one undo step). */
@@ -1160,7 +1160,7 @@ export const VisualEditorView: React.FC = () => {
         const key = nodeKey(node)
         return key !== undefined && lockedKeys.has(key)
       })) {
-        setLockNotice('This element has locked parts, so it cannot be replaced. Unlock them first.')
+        setLockNotice(t('ve.x.visualEditor.elementHasLocks'))
         setTimeout(() => setLockNotice(null), 5000)
         return false
       }
@@ -1187,10 +1187,10 @@ export const VisualEditorView: React.FC = () => {
         )
       }
       setSelectedPath(path)
-      flashNotice(`Replaced the selection with ${fresh.length} ${fresh.length === 1 ? 'block' : 'blocks'} from AI`, 2500)
+      flashNotice(fresh.length === 1 ? t('ve.x.visualEditor.replacedSelectionAiOne') : t('ve.x.visualEditor.replacedSelectionAiMany', { n: fresh.length }), 2500)
       return true
     },
-    [lockedOut, applyBlocks, flashNotice],
+    [lockedOut, applyBlocks, flashNotice, t],
   )
 
   const aiSelectedNode = selectedPath && selectedPath.length % 2 === 1 ? getNode(blocks, selectedPath) : undefined
@@ -1200,9 +1200,9 @@ export const VisualEditorView: React.FC = () => {
     const serialized = serializeSelection(blocksRef.current, path)
     if (!serialized) return false
     const where = await writeClipboard(serialized.text)
-    flashNotice(where === 'system' ? 'Copied' : 'Copied (kept inside the editor only; the browser blocked the clipboard)', 2500)
+    flashNotice(where === 'system' ? t('ve.nav.copied') : t('ve.x.visualEditor.copiedLocalOnly'), 2500)
     return true
-  }, [flashNotice])
+  }, [flashNotice, t])
 
   const cutNode = useCallback(async (path: NodePath) => {
     if (lockedOut(path)) return
@@ -1227,14 +1227,14 @@ export const VisualEditorView: React.FC = () => {
     if (!serialized) return false
     const where = await writeStyleClipboard(serialized.text)
     setHasStyleClipboard(true)
-    flashNotice(where === 'system' ? 'Style copied' : 'Style copied (kept inside the editor only)', 2500)
+    flashNotice(where === 'system' ? t('ve.x.visualEditor.styleCopied') : t('ve.x.visualEditor.styleCopiedLocalOnly'), 2500)
     return true
-  }, [device, flashNotice])
+  }, [device, flashNotice, t])
 
   const pasteStyle = useCallback(async (path: NodePath | null) => {
     if (!path || path.length === 0) return
     if (!userPermissions?.canEditStyle) {
-      flashNotice('Your role cannot edit styles.')
+      flashNotice(t('ve.x.visualEditor.roleCannotEditStyles'))
       return
     }
     if (lockedOut(path)) return
@@ -1245,7 +1245,7 @@ export const VisualEditorView: React.FC = () => {
     }
     const source = result.design
     if (!source || typeof source !== 'object' || Array.isArray(source)) {
-      flashNotice('The copied content has no design.')
+      flashNotice(t('ve.x.visualEditor.noDesignInClipboard'))
       return
     }
     // Every breakpoint comes with the copied design; the clipboard device is not needed.
@@ -1254,8 +1254,8 @@ export const VisualEditorView: React.FC = () => {
       undefined,
       'Style pasted',
     )
-    if (changed) flashNotice('Style pasted')
-  }, [userPermissions, lockedOut, flashNotice, applyBlocks])
+    if (changed) flashNotice(t('ve.x.visualEditor.stylePasted'))
+  }, [userPermissions, lockedOut, flashNotice, applyBlocks, t])
 
   /* ---------------------------------------------------------------------- */
   /* Multi-select bulk actions: each is one applyBlocks call (one undo step)  */
@@ -1322,7 +1322,7 @@ export const VisualEditorView: React.FC = () => {
     const serialized = serializeNodes(nodes)
     if (!serialized) return false
     const where = await writeClipboard(serialized.text)
-    flashNotice(where === 'system' ? t('ve.multi.copied', { n: serialized.count }) : 'Copied (kept inside the editor only; the browser blocked the clipboard)', 2500)
+    flashNotice(where === 'system' ? t('ve.multi.copied', { n: serialized.count }) : t('ve.x.visualEditor.copiedLocalOnly'), 2500)
     return true
   }, [flashNotice, t])
 
@@ -1337,7 +1337,7 @@ export const VisualEditorView: React.FC = () => {
 
   const pasteStyleMulti = useCallback(async () => {
     if (!userPermissions?.canEditStyle) {
-      flashNotice('Your role cannot edit styles.')
+      flashNotice(t('ve.x.visualEditor.roleCannotEditStyles'))
       return
     }
     const paths = editableMulti()
@@ -1349,25 +1349,25 @@ export const VisualEditorView: React.FC = () => {
     }
     const source = result.design
     if (!source || typeof source !== 'object' || Array.isArray(source)) {
-      flashNotice('The copied content has no design.')
+      flashNotice(t('ve.x.visualEditor.noDesignInClipboard'))
       return
     }
     const changed = applyBlocks((prev) => pasteStyleToNodes(prev, paths, source as BlockStyle), undefined, 'Style pasted')
-    if (changed) flashNotice('Style pasted')
-  }, [userPermissions, editableMulti, flashNotice, applyBlocks])
+    if (changed) flashNotice(t('ve.x.visualEditor.stylePasted'))
+  }, [userPermissions, editableMulti, flashNotice, applyBlocks, t])
 
   /** Context menu: drops the block's style but keeps its CSS id. One undo step. */
   const resetStyle = useCallback(
     (path: NodePath) => {
       if (!userPermissions?.canEditStyle) {
-        flashNotice('Your role cannot edit styles.')
+        flashNotice(t('ve.x.visualEditor.roleCannotEditStyles'))
         return
       }
       if (lockedOut(path)) return
       const changed = applyBlocks((prev) => updateNode(prev, path, resetStyleKeepingAnchor), undefined, 'Style reset')
-      if (changed) flashNotice('Style reset')
+      if (changed) flashNotice(t('ve.x.visualEditor.styleReset'))
     },
-    [userPermissions, lockedOut, flashNotice, applyBlocks],
+    [userPermissions, lockedOut, flashNotice, applyBlocks, t],
   )
 
   // Check style clipboard when context menu opens
@@ -1639,12 +1639,12 @@ export const VisualEditorView: React.FC = () => {
       }
       if (payload.pending) {
         // A library example is fetched as it is dropped.
-        setTemplateToast('Loading the example...')
+        setTemplateToast(t('ve.x.visualEditor.loadingExample'))
         void resolveDeferredDrag(payload.pending).then((loaded) => {
           setTemplateToast(null)
           if (loaded && Array.isArray(loaded.blocks) && loaded.blocks.length > 0) insertTemplateAt(loaded.blocks as SectionNode[], slot.containerPath, slot.at)
           else {
-            setLockNotice('That example could not be dropped.')
+            setLockNotice(t('ve.x.visualEditor.exampleNotDropped'))
             setTimeout(() => setLockNotice(null), 4000)
           }
         })
@@ -1655,11 +1655,11 @@ export const VisualEditorView: React.FC = () => {
         const templateLocks = payload.locksJson ? parseLocks(JSON.parse(payload.locksJson)) : undefined
         if (Array.isArray(parsed)) insertTemplateAt(parsed as SectionNode[], slot.containerPath, slot.at, templateLocks)
       } catch {
-        setLockNotice('That example could not be dropped.')
+        setLockNotice(t('ve.x.visualEditor.exampleNotDropped'))
         setTimeout(() => setLockNotice(null), 4000)
       }
     },
-    [addBlockAt, insertTemplateAt],
+    [addBlockAt, insertTemplateAt, t],
   )
 
   const onCanvasDrop = useCallback(
@@ -1672,13 +1672,13 @@ export const VisualEditorView: React.FC = () => {
       event.preventDefault()
       dragFallback.drop()
       if (!slot) {
-        setLockNotice('Drop it between blocks, on a block, or in an empty column.')
+        setLockNotice(t('ve.x.visualEditor.dropHint'))
         setTimeout(() => setLockNotice(null), 4000)
         return
       }
       insertDragPayload(payload, slot)
     },
-    [insertDragPayload, sendDragHover, resolveAt, dragFallback],
+    [insertDragPayload, sendDragHover, resolveAt, dragFallback, t],
   )
 
   // dragend always fires on the card, in every browser. When it ends over the canvas with no `drop` having
@@ -1721,7 +1721,7 @@ export const VisualEditorView: React.FC = () => {
         // A page built from a template can load with no title. Only a title or slug the person changed blocks the save,
         // and the message says which one, so a save never fails before any request is sent with no reason shown.
         const problems = validatePageSettings(pageSettings, pageAvail).filter((message) => (message.startsWith('Title') ? pageSettings.title !== pageInitial.title : pageSettings.slug !== pageInitial.slug))
-        if (problems.length) throw new Error(`Fix the page settings before saving: ${problems.join(' ')}`)
+        if (problems.length) throw new Error(t('ve.x.visualEditor.fixPageSettings', { problems: problems.join(' ') }))
       }
       const body: Record<string, unknown> = { [surface.blocksField]: stripEditorIds(blocks, lockedKeySet(locks)) }
       if (locksDirty && lockable) body.locks = serializeLocks(locks)
@@ -1761,7 +1761,7 @@ export const VisualEditorView: React.FC = () => {
         const failure = (await res.clone().json().catch((): null => null)) as { errors?: Array<{ message?: string; field?: string; data?: { errors?: Array<{ message?: string; path?: string }> } }> } | null
         const first = failure?.errors?.[0]
         const detail = first?.data?.errors?.[0]
-        const reason = detail?.message ? `${detail.path ? `${detail.path.replace(/^blocks\.(\d+)\./, 'Element $1 > ')}: ` : ''}${detail.message}` : first?.message
+        const reason = detail?.message ? `${detail.path ? `${detail.path.replace(/^blocks\.(\d+)\./, `${t('ve.x.visualEditor.elementPath', { n: '$1' })} > `)}: ` : ''}${detail.message}` : first?.message
         throw new Error(reason || `${res.status} ${res.statusText}`)
       }
 
@@ -2016,20 +2016,20 @@ export const VisualEditorView: React.FC = () => {
     const hideOnly = Boolean(menuLock?.blocked && menuLock.mode === 'structure' && path.length % 2 === 1)
     const canEditStyle = Boolean(userPermissions?.canEditStyle)
     return [
-      { id: 'edit', label: 'Edit' },
-      { id: 'copy', label: 'Copy', hint: `${modLabel}+C` },
-      { id: 'cut', label: 'Cut', hint: `${modLabel}+X`, disabled: locked },
-      { id: 'paste', label: 'Paste after', hint: `${modLabel}+V` },
-      { id: 'duplicate', label: 'Duplicate', hint: `${modLabel}+D`, disabled: locked },
-      { id: 'copy-style', label: 'Copy style', hint: `${modLabel}+Shift+C`, divider: true },
-      { id: 'paste-style', label: 'Paste style', hint: `${modLabel}+Shift+V`, disabled: !hasStyleClipboard || !canEditStyle || locked },
-      { id: 'reset-style', label: 'Reset style', disabled: locked || !canEditStyle },
-      { id: 'navigator', label: 'Show in Navigator' },
-      ...convertibleKinds(getNode(blocks, path)).map((kind, i) => ({ id: `convert-${kind}`, label: CONVERT_LABELS[kind], disabled: locked, divider: i === 0 })),
-      { id: 'up', label: 'Move up', hint: 'Alt+Up', disabled: locked || index <= 0 },
-      { id: 'down', label: 'Move down', hint: 'Alt+Down', disabled: locked || index >= list.length - 1 },
-      ...(formMode ? [] : [{ id: 'template', label: 'Save as example' }]),
-      { id: 'delete', label: hideOnly ? 'Hide' : 'Delete', hint: 'Del', disabled: locked && !hideOnly, danger: true },
+      { id: 'edit', label: t('common.edit') },
+      { id: 'copy', label: t('ve.multi.copy'), hint: `${modLabel}+C` },
+      { id: 'cut', label: t('ve.x.visualEditor.cut'), hint: `${modLabel}+X`, disabled: locked },
+      { id: 'paste', label: t('ve.x.visualEditor.pasteAfter'), hint: `${modLabel}+V` },
+      { id: 'duplicate', label: t('common.duplicate'), hint: `${modLabel}+D`, disabled: locked },
+      { id: 'copy-style', label: t('ve.x.visualEditor.copyStyle'), hint: `${modLabel}+Shift+C`, divider: true },
+      { id: 'paste-style', label: t('ve.multi.pasteStyle'), hint: `${modLabel}+Shift+V`, disabled: !hasStyleClipboard || !canEditStyle || locked },
+      { id: 'reset-style', label: t('ve.x.visualEditor.resetStyle'), disabled: locked || !canEditStyle },
+      { id: 'navigator', label: t('ve.x.visualEditor.showInNavigator') },
+      ...convertibleKinds(getNode(blocks, path)).map((kind, i) => ({ id: `convert-${kind}`, label: t(CONVERT_LABEL_KEYS[kind]), disabled: locked, divider: i === 0 })),
+      { id: 'up', label: t('list.moveUp'), hint: 'Alt+Up', disabled: locked || index <= 0 },
+      { id: 'down', label: t('list.moveDown'), hint: 'Alt+Down', disabled: locked || index >= list.length - 1 },
+      ...(formMode ? [] : [{ id: 'template', label: t('ve.lit.sm_save_as_example') }]),
+      { id: 'delete', label: hideOnly ? t('interactions.action.hide') : t('common.delete'), hint: 'Del', disabled: locked && !hideOnly, danger: true },
     ]
   }
 
@@ -2054,12 +2054,12 @@ export const VisualEditorView: React.FC = () => {
       />
     ) : undefined
 
-  if (loading) return <div className="ve-loading-screen">Loading visual editor</div>
+  if (loading) return <div className="ve-loading-screen">{t('ve.x.visualEditor.loading')}</div>
 
   if (error && blocks.length === 0) {
     return (
       <div className="ve-loading-screen ve-error">
-        Couldn&apos;t load this document: {error}. <a href={backHref}>Go back</a>
+        {t('ve.x.visualEditor.loadFailed', { error })} <a href={backHref}>{t('ve.x.visualEditor.goBack')}</a>
       </div>
     )
   }
@@ -2444,11 +2444,11 @@ export const VisualEditorView: React.FC = () => {
             onDragLeave={onCanvasDragLeave}
             onDrop={onCanvasDrop}
           >
-            {!frameReady && <div className="ve-canvas__loading">Loading canvas</div>}
+            {!frameReady && <div className="ve-canvas__loading">{t('ve.x.visualEditor.loadingCanvas')}</div>}
             <iframe
               ref={iframeRef}
               src="/visual-editor-canvas"
-              title="Page canvas"
+              title={t('ve.x.visualEditor.pageCanvas')}
               className="ve-canvas__frame"
               style={{ display: frameReady ? 'block' : 'none' }}
             />

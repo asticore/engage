@@ -63,10 +63,10 @@ export const StructurePicker: React.FC<{
               type="button"
               className="ve-structure__option"
               onClick={() => onPick(structure)}
-              aria-label={structure.label}
+              aria-label={t(structure.labelKey)}
             >
               <StructureIcon widths={structure.widths} />
-              <span className="ve-structure__label">{structure.label}</span>
+              <span className="ve-structure__label">{t(structure.labelKey)}</span>
             </button>
           ))}
         </div>

@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from 'react'
 
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { csvCell, parseCsv } from '@/components/blocks/elements/sparkData'
 
 /**
@@ -21,6 +22,7 @@ const normalise = (rows: string[][]): string[][] => {
 }
 
 export const DataGridInput: React.FC<{ label: string; helpText?: string; value: unknown; onChange: (next: string) => void }> = ({ label, helpText, value, onChange }) => {
+  const t = useAdminT()
   const text = typeof value === 'string' ? value : ''
   const [asText, setAsText] = useState(false)
   const [note, setNote] = useState('')
@@ -39,17 +41,18 @@ export const DataGridInput: React.FC<{ label: string; helpText?: string; value: 
     e.target.value = ''
     if (!f) return
     if (f.size > IMPORT_MAX_BYTES) {
-      setNote('That file is over 1 MB.')
+      setNote(t('ve.x.dataGridInput.fileTooBig'))
       return
     }
     const reader = new FileReader()
     reader.onload = () => {
       const parsed = parseCsv(String(reader.result ?? ''))
       if (parsed.length === 0) {
-        setNote('No rows found in that file.')
+        setNote(t('ve.x.dataGridInput.noRows'))
         return
       }
-      setNote(`Imported ${Math.min(parsed.length, MAX_ROWS)} rows.`)
+      const imported = Math.min(parsed.length, MAX_ROWS)
+      setNote(imported === 1 ? t('ve.x.dataGridInput.importedOne', { n: imported }) : t('ve.x.dataGridInput.importedMany', { n: imported }))
       commit(normalise(parsed))
     }
     reader.readAsText(f)
@@ -60,10 +63,10 @@ export const DataGridInput: React.FC<{ label: string; helpText?: string; value: 
       <span>{label}</span>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '4px 0' }}>
         <button type="button" onClick={() => setAsText((v) => !v)}>
-          {asText ? 'Edit as grid' : 'Edit as text'}
+          {asText ? t('ve.x.dataGridInput.editAsGrid') : t('ve.x.dataGridInput.editAsText')}
         </button>
         <button type="button" onClick={() => file.current?.click()}>
-          Import CSV file
+          {t('ve.x.dataGridInput.importCsv')}
         </button>
         <input ref={file} type="file" accept=".csv,text/csv,text/plain" hidden onChange={onFile} />
       </div>
@@ -77,8 +80,8 @@ export const DataGridInput: React.FC<{ label: string; helpText?: string; value: 
                 <th />
                 {rows[0]!.map((_, c) => (
                   <th key={c}>
-                    <button type="button" aria-label={`Remove column ${c + 1}`} onClick={() => dropCol(c)}>
-                      x
+                    <button type="button" aria-label={t('ve.lit.fp_remove_column_n', { n: c + 1 })} onClick={() => dropCol(c)}>
+                      {'x'}
                     </button>
                   </th>
                 ))}
@@ -88,13 +91,13 @@ export const DataGridInput: React.FC<{ label: string; helpText?: string; value: 
               {rows.map((row, r) => (
                 <tr key={r}>
                   <th scope="row">
-                    <button type="button" aria-label={`Remove row ${r + 1}`} onClick={() => dropRow(r)}>
-                      x
+                    <button type="button" aria-label={t('ve.x.dataGridInput.removeRowN', { n: r + 1 })} onClick={() => dropRow(r)}>
+                      {'x'}
                     </button>
                   </th>
                   {row.map((cell, c) => (
                     <td key={c}>
-                      <input style={{ width: '100%', minWidth: 70, fontWeight: r === 0 ? 700 : undefined }} value={cell} aria-label={`Row ${r + 1}, column ${c + 1}`} onChange={(e) => setCell(r, c, e.target.value)} />
+                      <input style={{ width: '100%', minWidth: 70, fontWeight: r === 0 ? 700 : undefined }} value={cell} aria-label={t('ve.x.dataGridInput.cellLabel', { r: r + 1, c: c + 1 })} onChange={(e) => setCell(r, c, e.target.value)} />
                     </td>
                   ))}
                 </tr>
@@ -106,10 +109,10 @@ export const DataGridInput: React.FC<{ label: string; helpText?: string; value: 
       {!asText && (
         <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
           <button type="button" onClick={addRow}>
-            Add row
+            {t('ve.x.dataGridInput.addRow')}
           </button>
           <button type="button" onClick={addCol}>
-            Add column
+            {t('ve.col.addColumn')}
           </button>
         </div>
       )}

@@ -24,7 +24,7 @@ import type { ParamDecl } from '@/lib/sectionParams'
 import { ALIGN_CONTENT_VALUES, CONTAINER_TAGS, LAYOUT_UNITS, OVERFLOW_VALUES, parseSectionLayout, safeHref, type DeviceFlow, type Dim, type LayoutUnit, type SectionLayout } from '@/lib/sectionLayout'
 
 import { Accordion, CheckRow, ColorRow, DesignPanel, HeightRows, makeResponsive, NumberRow, SelectRow, type EditDevice, type RowResp } from './DesignPanel'
-import { columnsForStructure, STRUCTURES } from './columnOps'
+import { COLUMN_WIDTH_LABEL_KEYS, columnsForStructure, STRUCTURES } from './columnOps'
 import { StructureIcon } from './StructurePicker'
 import { canEditAsPlainText, lexicalToPlainText, plainTextToLexical, RICH_TEXT_NOTICE } from './richTextUtil'
 import { MediaPicker } from './MediaPicker'
@@ -248,7 +248,10 @@ const WIDTH_KEY: Record<WidthDevice, 'widthDesktop' | 'widthTablet' | 'widthMobi
   tablet: 'widthTablet',
   mobile: 'widthMobile',
 }
-const INHERIT_FROM: Record<EditDevice, string> = { desktop: 'desktop', tablet: 'desktop', mobile: 'tablet' }
+const INHERIT_FROM: Record<EditDevice, UiStringKey> = { desktop: 'dp.lit.desktop', tablet: 'dp.lit.desktop', mobile: 'dp.lit.tablet' }
+const DEVICE_NAME_KEY: Record<EditDevice, UiStringKey> = { desktop: 'dp.lit.desktop', tablet: 'dp.device.tablet', mobile: 'dp.device.mobile' }
+const OVERFLOW_KEYS: Record<string, UiStringKey> = { visible: 've.x.fieldPanel.visible', hidden: 'se.lit.hidden', auto: 've.x.fieldKit.kwAuto', scroll: 've.x.fieldKit.kwScroll' }
+const ALIGN_CONTENT_KEYS: Record<string, UiStringKey> = { start: 've.history.start', center: 've.x.fieldKit.kwCenter', end: 've.fp.end', between: 've.fp.spaceBetween', around: 've.fp.spaceAround', evenly: 've.fp.spaceEvenly', stretch: 've.fp.stretch' }
 
 /** Drops undefined values and empty objects, at any depth, so stored JSON stays minimal. */
 function cleanDeep<T>(value: T): T | undefined {
@@ -299,13 +302,13 @@ const DimRow: React.FC<{ label: string; device: EditDevice; value?: Dim; inherit
         min={0}
         value={value?.v ?? ''}
         onChange={(e) => (e.target.value === '' ? onChange(undefined) : onChange({ v: Math.max(0, Number(e.target.value)), u: value?.u ?? 'px' }))}
-        aria-label={t('ve.lit.fp_label_value_device', { label, device })}
+        aria-label={t('ve.lit.fp_label_value_device', { label, device: t(DEVICE_NAME_KEY[device]) })}
       />
       <select
         value={value?.u ?? 'px'}
         onChange={(e) => value && onChange({ ...value, u: e.target.value as LayoutUnit })}
         disabled={!value}
-        aria-label={t('ve.lit.fp_label_unit_device', { label, device })}
+        aria-label={t('ve.lit.fp_label_unit_device', { label, device: t(DEVICE_NAME_KEY[device]) })}
       >
         {LAYOUT_UNITS.map((u) => (
           <option key={u} value={u}>
@@ -337,7 +340,7 @@ const SectionLayoutFields: React.FC<{
   const widthKey = WIDTH_KEY[device]
   const layout = parseSectionLayout(design.layout) || {}
   const ctl = makeResponsive(design, (next) => onDesignChange?.(next), device)
-  const from = INHERIT_FROM[device]
+  const from = t(INHERIT_FROM[device])
 
   const setLayout = (patch: Partial<SectionLayout>) => {
     const merged = cleanDeep({ ...layout, ...patch }) as SectionLayout | undefined
@@ -415,7 +418,7 @@ const SectionLayoutFields: React.FC<{
     <div className="ve-section-fields">
       <p className="ve-panel__hint">
         {t('ve.lit.fp_a_section_holds_columns_and_each_column')}
-        {device !== 'desktop' && (' ' + t('ve.lit.fp_you_are_editing_the_device_layout_settin', { device, from }))}
+        {device !== 'desktop' && (' ' + t('ve.lit.fp_you_are_editing_the_device_layout_settin', { device: t(DEVICE_NAME_KEY[device]), from }))}
       </p>
 
       <Accordion title={t('ve.fp.structure')} defaultOpen>
@@ -458,12 +461,12 @@ const SectionLayoutFields: React.FC<{
                   if (v === 'custom') return setWidth(index, { value: 50, unit: 'percent' })
                   setWidth(index, { value: Number(v), unit: 'fraction' })
                 }}
-                aria-label={t('ve.lit.fp_column_n_width_device', { n: index + 1, device })}
+                aria-label={t('ve.lit.fp_column_n_width_device', { n: index + 1, device: t(DEVICE_NAME_KEY[device]) })}
               >
                 {device !== 'desktop' && <option value="inherit">{t('ve.fp.inherit', { from })}</option>}
                 {COLUMN_WIDTH_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
-                    {option.label}
+                    {t(COLUMN_WIDTH_LABEL_KEYS[option.value]!)}
                   </option>
                 ))}
                 <option value="auto">{t('ve.fp.fitAuto')}</option>
@@ -485,7 +488,7 @@ const SectionLayoutFields: React.FC<{
                     aria-label={t('ve.lit.fp_column_n_custom_width_unit', { n: index + 1 })}
                   >
                     <option value="percent">%</option>
-                    <option value="px">px</option>
+                    <option value="px">{'px'}</option>
                   </select>
                 </span>
               )}
@@ -606,7 +609,7 @@ const SectionLayoutFields: React.FC<{
               value={layout.gridColumnsTablet}
               min={1}
               max={6}
-              placeholder="same"
+              placeholder={t('ve.x.fieldPanel.same')}
               onChange={(v) => setLayout({ gridColumnsTablet: v === undefined ? undefined : Math.min(6, Math.max(1, Math.round(v))) })}
             />
             <NumberRow
@@ -631,7 +634,7 @@ const SectionLayoutFields: React.FC<{
               value={layout.gridGapTablet}
               min={0}
               max={64}
-              placeholder="same"
+              placeholder={t('ve.x.fieldPanel.same')}
               onChange={(v) => setLayout({ gridGapTablet: clampField(v, 0, 64) })}
             />
             <NumberRow
@@ -640,7 +643,7 @@ const SectionLayoutFields: React.FC<{
               value={layout.gridGapMobile}
               min={0}
               max={64}
-              placeholder="same"
+              placeholder={t('ve.x.fieldPanel.same')}
               onChange={(v) => setLayout({ gridGapMobile: clampField(v, 0, 64) })}
             />
             <NumberRow
@@ -722,7 +725,7 @@ const SectionLayoutFields: React.FC<{
               onChange={(v) => setLayout({ modalStyle: v === 'link' ? 'link' : undefined })}
             />
             <p className="ve-row__help">
-              Link trigger: point any link or button at <code>#popup-</code> plus this section&apos;s Anchor ID (Design &gt; Advanced).
+              {t('ve.x.fieldPanel.linkTriggerHelp', { code: '#popup-' })}
             </p>
             <NumberRow
               label={t('ve.fp.openAfter')}
@@ -1082,14 +1085,14 @@ const SectionLayoutFields: React.FC<{
           label={t('ve.lit.fp_overflow')}
           resp={{ device, overridden: device !== 'desktop' && layout.overflow?.[device] !== undefined, onReset: () => setForDevice('overflow', undefined) }}
           value={layout.overflow?.[device] || ''}
-          options={[{ label: inheritedFirst(t('ve.lit.fp_visible_default')), value: '' }, ...OVERFLOW_VALUES.map((v) => ({ label: v.charAt(0).toUpperCase() + v.slice(1), value: v }))]}
+          options={[{ label: inheritedFirst(t('ve.lit.fp_visible_default')), value: '' }, ...OVERFLOW_VALUES.map((v) => ({ label: t(OVERFLOW_KEYS[v]!), value: v }))]}
           onChange={(v) => setForDevice('overflow', v || undefined)}
         />
         <SelectRow
           label={t('ve.lit.fp_align_content')}
           resp={{ device, overridden: device !== 'desktop' && layout.alignContent?.[device] !== undefined, onReset: () => setForDevice('alignContent', undefined) }}
           value={layout.alignContent?.[device] || ''}
-          options={[{ label: inheritedFirst(t('portal.addresses.default')), value: '' }, ...ALIGN_CONTENT_VALUES.map((v) => ({ label: v === 'between' ? t('ve.fp.spaceBetween') : v === 'around' ? t('ve.fp.spaceAround') : v === 'evenly' ? t('ve.fp.spaceEvenly') : v.charAt(0).toUpperCase() + v.slice(1), value: v }))]}
+          options={[{ label: inheritedFirst(t('portal.addresses.default')), value: '' }, ...ALIGN_CONTENT_VALUES.map((v) => ({ label: t(ALIGN_CONTENT_KEYS[v]!), value: v }))]}
           onChange={(v) => setForDevice('alignContent', v || undefined)}
         />
         <SelectRow
@@ -1248,7 +1251,7 @@ const RepeaterCards: React.FC<{ field: EditorField; value: unknown; onChange: (v
               &#10064;
             </button></Tooltip>
             <Tooltip text={t('ve.fp.delete')}><button type="button" className="ve-repeater__btn ve-repeater__btn--danger" aria-label={t('ve.fp.delete')} onClick={(e) => stop(e, () => deleteRow(i))}>
-              &times;
+              {'\u00d7'}
             </button></Tooltip>
           </summary>
           <div className="ve-repeater__body">

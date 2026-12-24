@@ -96,7 +96,7 @@ export const MergeTagPicker: React.FC<{ onInsert: (tag: string) => void; collect
 
             {Object.entries(MERGE_TAG_LIBRARY).map(([group, tags]) => (
               <div className="ve-tagpicker__group" key={group}>
-                <h5>{group === 'common' ? 'Any item' : group}</h5>
+                <h5>{group === 'common' ? t('ve.x.mergeTagPicker.anyItem') : group}</h5>
                 {tags.map((entry) => (
                   <button key={entry.tag} type="button" className="ve-tagpicker__item" onClick={() => insert(entry.tag)}>
                     <code>{entry.tag}</code>
@@ -106,7 +106,7 @@ export const MergeTagPicker: React.FC<{ onInsert: (tag: string) => void; collect
               </div>
             ))}
 
-            {groups === null && <p className="ve-tagpicker__hint">Loading custom fields…</p>}
+            {groups === null && <p className="ve-tagpicker__hint">{t('ve.x.mergeTagPicker.loadingFields')}</p>}
             {(groups ?? []).map((group) => {
               const tags = tagsFor(group.fields, '')
               if (tags.length === 0) return null
@@ -128,7 +128,7 @@ export const MergeTagPicker: React.FC<{ onInsert: (tag: string) => void; collect
                 if (tags.length === 0) return null
                 return (
                   <div className="ve-tagpicker__group" key={`${group.id}:${slug}`}>
-                    <h5>{`Site-wide: ${slug} · ${group.name}`}</h5>
+                    <h5>{t('ve.x.mergeTagPicker.siteWide', { slug, name: group.name })}</h5>
                     {tags.map((entry) => (
                       <button key={entry.tag} type="button" className="ve-tagpicker__item" onClick={() => insert(entry.tag)}>
                         <code>{entry.tag}</code>

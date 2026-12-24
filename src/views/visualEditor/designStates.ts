@@ -1,18 +1,19 @@
 import type { BlockStyle, HoverTransformPreset } from '@/lib/blockStyle'
+import type { UiStringKey } from '@/features/uiStrings'
 
 /** State tabs of the "Hover & focus" accordion. */
 export type DesignState = 'normal' | 'hover' | 'focus'
 
-export const DESIGN_STATES: { value: DesignState; label: string }[] = [
-  { value: 'normal', label: 'Normal' },
-  { value: 'hover', label: 'Hover' },
-  { value: 'focus', label: 'Focus' },
+export const DESIGN_STATES: { value: DesignState; label: string; labelKey: UiStringKey }[] = [
+  { value: 'normal', label: 'Normal', labelKey: 'dp.state.normal' },
+  { value: 'hover', label: 'Hover', labelKey: 'dp.state.hover' },
+  { value: 'focus', label: 'Focus', labelKey: 've.x.designStates.focus' },
 ]
 
-export const HOVER_TRANSFORM_OPTIONS: { label: string; value: HoverTransformPreset }[] = [
-  { label: 'None', value: 'none' },
-  { label: 'Lift', value: 'lift' },
-  { label: 'Scale', value: 'scale' },
+export const HOVER_TRANSFORM_OPTIONS: { label: string; labelKey: UiStringKey; value: HoverTransformPreset }[] = [
+  { label: 'None', labelKey: 'dp.opt.none', value: 'none' },
+  { label: 'Lift', labelKey: 'dp.lit.lift', value: 'lift' },
+  { label: 'Scale', labelKey: 'dp.lit.scale', value: 'scale' },
 ]
 
 /**

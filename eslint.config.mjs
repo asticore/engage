@@ -40,6 +40,21 @@ const eslintConfig = [
     },
   },
   {
+    // The visual editor and the Menus and Logos screens are fully translated. Text a person reads goes through
+    // t('key') (src/features/uiStrings). A unit or code word that is the same in every language: {'px'}.
+    files: ['src/views/VisualEditor.tsx', 'src/views/visualEditor/**/*.tsx', 'src/features/siteLists/admin/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'JSXText[value=/[A-Za-z]{2,}/]', message: "Use t('key') instead of literal text in JSX." },
+        {
+          selector: 'JSXAttribute[name.name=/^(aria-label|title|alt|label|help)$/] > Literal[value=/[A-Za-z]{2,}/]',
+          message: "Use t('key') instead of a literal label.",
+        },
+      ],
+    },
+  },
+  {
     // Generated on every build from the CMS config - never hand-edited, and
     // large enough that linting it is pure noise.
     ignores: ['.next/', 'src/engage-types.ts', 'tests/fixtures/bundle-size/'],

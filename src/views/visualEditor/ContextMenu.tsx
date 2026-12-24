@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 
 export type ContextMenuItem = { id: string; label: string; hint?: string; disabled?: boolean; danger?: boolean; divider?: boolean }
 
@@ -16,6 +17,7 @@ export const ContextMenu: React.FC<{
   onChoose: (id: string) => void
   onClose: () => void
 }> = ({ x, y, items, onChoose, onClose }) => {
+  const t = useAdminT()
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ left: x, top: y })
   const [active, setActive] = useState(() => Math.max(0, items.findIndex((i) => !i.disabled)))
@@ -72,7 +74,7 @@ export const ContextMenu: React.FC<{
       ref={ref}
       className="ve-ctxmenu"
       role="menu"
-      aria-label="Block actions"
+      aria-label={t('ve.x.contextMenu.blockActions')}
       tabIndex={-1}
       aria-activedescendant={`ve-ctx-${items[active]?.id}`}
       style={{ left: pos.left, top: pos.top }}

@@ -53,7 +53,7 @@ export const MediaPicker: React.FC<{
         return
       }
       setUploading(true)
-      setStatus(`Uploading ${check.accepted.length} file${check.accepted.length === 1 ? '' : 's'}...`)
+      setStatus(check.accepted.length === 1 ? t('ve.x.mediaPicker.uploadingOne') : t('ve.x.mediaPicker.uploadingMany', { n: check.accepted.length }))
       const done: MediaDoc[] = []
       const failed = [...problems]
       await runPool(check.accepted, UPLOAD_CONCURRENCY, async (file) => {
@@ -71,11 +71,11 @@ export const MediaPicker: React.FC<{
         setStatus(t('ve.media.uploadFailed'))
         return
       }
-      setStatus(`Uploaded ${done.length} file${done.length === 1 ? '' : 's'}.`)
+      setStatus(done.length === 1 ? t('ve.x.mediaPicker.uploadedOne') : t('ve.x.mediaPicker.uploadedMany', { n: done.length }))
       if (onSelectMany) onSelectMany(done)
       else onSelect(done[0].id, done[0])
     },
-    [uploading, rules, onSelect, onSelectMany, altText],
+    [uploading, rules, onSelect, onSelectMany, altText, t],
   )
 
   useEffect(() => {
@@ -124,7 +124,7 @@ export const MediaPicker: React.FC<{
       <div className="ve-modal" onClick={(e) => e.stopPropagation()}>
         <div className="ve-modal__header">
           <h3>{t('ve.media.title')}</h3>
-          <button type="button" className="ve-icon-btn" onClick={onClose} aria-label="Close">
+          <button type="button" className="ve-icon-btn" onClick={onClose} aria-label={t('common.close')}>
             ✕
           </button>
         </div>
@@ -157,18 +157,19 @@ export const MediaPicker: React.FC<{
               }}
             />
             <button type="button" className="ve-btn" disabled={uploading} onClick={() => fileInput.current?.click()}>
-              Upload
+              {t('ve.x.mediaPicker.upload')}
             </button>{' '}
             <span>
-              or drop {onSelectMany ? 'images' : 'an image'} here, or paste from the clipboard
-              {rules ? ` (up to ${formatLimit(rules.maxBytes)} each)` : ''}.
+              {onSelectMany
+                ? rules ? t('ve.x.mediaPicker.dropImagesLimit', { size: formatLimit(rules.maxBytes) }) : t('ve.x.mediaPicker.dropImages')
+                : rules ? t('ve.x.mediaPicker.dropImageLimit', { size: formatLimit(rules.maxBytes) }) : t('ve.x.mediaPicker.dropImage')}
             </span>
             <label style={{ display: 'block', marginTop: 8 }}>
-              Alt text (optional, defaults to the file name)
+              {t('ve.x.mediaPicker.altText')}
               <input type="text" value={altText} maxLength={300} onChange={(e) => setAltText(e.target.value)} style={{ display: 'block', width: '100%' }} />
             </label>
             {Object.entries(progress).map(([name, f]) => (
-              <progress key={name} value={f} max={1} aria-label={`Uploading ${name}`} style={{ display: 'block', width: '100%' }} />
+              <progress key={name} value={f} max={1} aria-label={t('ve.x.mediaPicker.uploadingName', { name })} style={{ display: 'block', width: '100%' }} />
             ))}
             <p role="status" aria-live="polite" style={{ margin: '8px 0 0' }}>
               {status}
@@ -182,12 +183,9 @@ export const MediaPicker: React.FC<{
             )}
           </div>
           {loading && <p>{t('ve.media.loading')}</p>}
-          {error && <p className="ve-error">Couldn&apos;t load media: {error}</p>}
+          {error && <p className="ve-error">{t('ve.x.mediaPicker.loadError', { error })}</p>}
           {!loading && !error && items.length === 0 && (
-            <p>
-              No media uploaded yet. Add images from the regular admin&apos;s Media collection, then come back here to
-              use them.
-            </p>
+            <p>{t('ve.x.mediaPicker.noMedia')}</p>
           )}
           <div className="ve-media-grid">
             {items.map((item) => (

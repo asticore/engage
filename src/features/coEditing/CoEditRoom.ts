@@ -12,7 +12,7 @@ import { createRoom, joinRoom, kickMember, leaveRoom, markActive, pollRoom, push
 import type { BlockOp } from './blockSync'
 
 export type RoomRequest = {
-  action: 'join' | 'poll' | 'leave' | 'ops' | 'saved' | 'kick' | 'timeout'
+  action: 'join' | 'poll' | 'leave' | 'ops' | 'saved' | 'active' | 'kick' | 'timeout'
   clientId: string
   userId: number | string
   label: string
@@ -94,6 +94,10 @@ export class CoEditRoom {
         if (!touchMember(this.state, who, now)) break
         markActive(this.state, body.clientId, now)
         if (typeof body.updatedAt === 'string') pushSaved(this.state, body.clientId, body.updatedAt)
+        break
+      case 'active':
+        // Someone typing in the plain form editor, which sends no block edits.
+        if (touchMember(this.state, who, now)) markActive(this.state, body.clientId, now)
         break
       case 'poll':
         touchMember(this.state, who, now, body.selected)

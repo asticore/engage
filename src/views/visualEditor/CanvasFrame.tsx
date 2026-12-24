@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import {
   DndContext,
   DragOverlay,
@@ -71,6 +72,7 @@ const post = (message: FrameToParentMessage | ColumnToParentMessage | RenameColu
  * into postMessage requests. See canvasBridge.ts for why this split exists.
  */
 export const CanvasFrame: React.FC = () => {
+  const t = useAdminT()
   const [blocks, setBlocks] = useState<SectionNode[]>([])
   const [selectedPath, setSelectedPath] = useState<NodePath | null>(null)
   const [multiPaths, setMultiPaths] = useState<NodePath[]>([])
@@ -240,7 +242,7 @@ export const CanvasFrame: React.FC = () => {
         multiline: cand.multiline,
         rich: cand.rich,
         formats: cand.formats,
-        label: `Edit ${String((node as unknown as { elementType?: string }).elementType || 'text')}`,
+        label: t('ve.x.canvasFrame.editLabel', { name: String((node as unknown as { elementType?: string }).elementType || 'text') }),
         onCommit: (value) => {
           finishEdit(path, itemIndex, cand.field, value)
           setEditing(null)
@@ -298,7 +300,7 @@ export const CanvasFrame: React.FC = () => {
   const handleDragStart = (event: DragStartEvent) => {
     const data = event.active.data.current as { path?: NodePath; label?: string } | undefined
     if (!data?.path) return
-    setDrag({ path: data.path, label: data.label || 'Block' })
+    setDrag({ path: data.path, label: data.label || t('ve.x.canvasFrame.blockFallback') })
     setDragOver(false)
     setOpenInsertKey(null)
   }
@@ -336,7 +338,7 @@ export const CanvasFrame: React.FC = () => {
 
       {blocks.length === 0 && (
         <div className="ve-empty-canvas">
-          This page has no sections yet.
+          {t('ve.nav.noSections')}
           <br />
           <button
             type="button"
@@ -347,7 +349,7 @@ export const CanvasFrame: React.FC = () => {
               post({ source: 've-canvas', type: 'add', containerPath: [], at: 0 })
             }}
           >
-            Add your first element
+            {t('ve.x.canvasFrame.addFirstElement')}
           </button>
         </div>
       )}

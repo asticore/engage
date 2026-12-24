@@ -32,7 +32,7 @@ type Props = {
 
 const API = '/api/translations'
 
-async function send(method: 'POST' | 'PATCH', url: string, body: Record<string, unknown>): Promise<void> {
+async function send(method: 'POST' | 'PATCH', url: string, body: Record<string, unknown>, t: ReturnType<typeof useAdminT>): Promise<void> {
   const response = await fetch(url, {
     method,
     credentials: 'include',
@@ -41,7 +41,7 @@ async function send(method: 'POST' | 'PATCH', url: string, body: Record<string, 
   })
   if (!response.ok) {
     const data: unknown = await response.json().catch((): null => null)
-    throw new Error(errorMessageFrom(data, `Could not save (${response.status}).`))
+    throw new Error(errorMessageFrom(data, t('ve.x.translatePanel.couldNotSave', { status: response.status })))
   }
 }
 
@@ -85,7 +85,7 @@ function FieldEditor({
     try {
       if (field.rowId !== null) {
         const body: Record<string, unknown> = kind === 'approve' ? { status: 'approved', sourceText: field.sourceText } : { value: draft, sourceText: field.sourceText }
-        await send('PATCH', `${API}/${field.rowId}`, body)
+        await send('PATCH', `${API}/${field.rowId}`, body, t)
       } else {
         await send('POST', API, {
           locale,
@@ -94,7 +94,7 @@ function FieldEditor({
           fieldPath: field.fieldPath,
           value: draft,
           sourceText: field.sourceText,
-        })
+        }, t)
       }
       onSaved()
     } catch (err) {
@@ -110,7 +110,7 @@ function FieldEditor({
     onDraftChange?.(field.fieldPath, value)
   }
 
-  const assigned = field.assignees.map((id) => users.find((user) => user.id === id)?.label ?? `User ${id}`)
+  const assigned = field.assignees.map((id) => users.find((user) => user.id === id)?.label ?? t('tb.user', { id }))
   const dirty = draft !== field.value
 
   return (
@@ -121,13 +121,13 @@ function FieldEditor({
       </header>
 
       <div className="ve-translate__source">
-        <span className="ve-translate__hint">Source (default language)</span>
+        <span className="ve-translate__hint">{t('ve.x.translatePanel.sourceLanguage')}</span>
         <p className="ve-translate__source-text">{field.sourceText}</p>
       </div>
 
       {field.richText ? (
         <p className="ve-translate__note">
-          Rich text is kept in the default language and is shown here for reference only. Translating it is not supported yet.
+          {t('ve.x.translatePanel.richTextNote')}
         </p>
       ) : (
         <>
@@ -141,16 +141,16 @@ function FieldEditor({
           </label>
 
           <p className="ve-translate__assignees">
-            {assigned.length > 0 ? `Assigned to ${assigned.join(', ')}` : 'Not assigned'}
+            {assigned.length > 0 ? t('ve.x.translatePanel.assignedTo', { names: assigned.join(', ') }) : t('ve.x.translatePanel.notAssigned')}
           </p>
 
           <div className="ve-translate__actions">
             <button type="button" className="ve-btn" onClick={() => run('save')} disabled={!dirty || busy !== 'idle'}>
-              {busy === 'saving' ? 'Saving' : 'Save'}
+              {busy === 'saving' ? t('ve.lit.sm_saving') : t('common.save')}
             </button>
             {field.canApprove && field.value.trim().length > 0 && field.status !== 'approved' ? (
               <button type="button" className="ve-btn ve-btn--primary" onClick={() => run('approve')} disabled={dirty || busy !== 'idle'}>
-                {busy === 'approving' ? 'Approving' : 'Approve'}
+                {busy === 'approving' ? t('ve.x.translatePanel.approving') : t('privacy.admin.approve')}
               </button>
             ) : null}
           </div>
@@ -190,20 +190,20 @@ function fieldSections(fields: DocumentTranslationField[]): Array<{ key: string;
 
 export function TranslatePanel({ state, locale, localeLabel, title, users, onSaved, onExit, focusFieldPath = null, onDraftChange }: Props): React.ReactElement {
   const group = state.locales.find((entry) => entry.locale === locale)
+  const t = useAdminT()
   return (
     <div className="ve-translate" data-locale={locale}>
       <div className="ve-translate__top">
         <div>
-          <strong>Translating into {localeLabel}</strong>
+          <strong>{t('ve.x.translatePanel.translatingInto', { locale: localeLabel })}</strong>
           <p className="ve-translate__hint">{title}</p>
         </div>
         <button type="button" className="ve-btn ve-btn--ghost" onClick={onExit}>
-          Back to layout
+          {t('ve.x.translatePanel.backToLayout')}
         </button>
       </div>
       <p className="ve-translate__note">
-        {group ? `${group.approved}/${group.total} approved` : 'No translatable text on this page.'} Layout and blocks are
-        edited in the default language; the canvas is read-only while translating.
+        {group ? t('ve.x.translatePanel.approvedCount', { approved: group.approved, total: group.total }) : t('ve.x.translatePanel.noTranslatable')} {t('ve.x.translatePanel.layoutNote')}
       </p>
       {fieldSections(group?.fields ?? []).map((section) =>
         section.block ? (

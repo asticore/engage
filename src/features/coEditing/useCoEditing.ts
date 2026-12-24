@@ -11,6 +11,8 @@ export const POLL_MS = 2500
 const ERROR_RETRY_MS = 3000
 /** Alone in the document: ask less often. A newcomer is still seen within this time. */
 export const ALONE_POLL_MS = 8000
+/** Typing in a form editor is reported at most this often, so the page's idle timeout sees it as work. */
+export const ACTIVE_REPORT_MS = 60_000
 /** Tab in the background: only keep presence alive (the room drops a silent member after 45 seconds). */
 export const HIDDEN_POLL_MS = 30000
 
@@ -44,6 +46,8 @@ type Options = {
   enabled?: boolean
   /** Block key the person has selected (shown to others). */
   selectedKey?: string | null
+  /** Form editors send no block edits: report typing instead, so a person at work is not removed as idle. */
+  reportTyping?: boolean
   onRemoteOps?: (ops: BlockOp[]) => void
   onRemoteSaved?: (updatedAt: string) => void
   /** The room restarted or this editor fell too far behind. `othersPresent`: someone else is in the document now. */
@@ -211,6 +215,19 @@ export function useCoEditing(options: Options): CoEditHandle {
       onRef.current = false
     }
   }, [call, collection, id, enabled, clientId])
+
+  const reportTyping = options.reportTyping === true
+  useEffect(() => {
+    if (!id || !enabled || !reportTyping) return
+    let last = 0
+    const onInput = () => {
+      if (!onRef.current || Date.now() - last < ACTIVE_REPORT_MS) return
+      last = Date.now()
+      void call('active')
+    }
+    document.addEventListener('input', onInput, true)
+    return () => document.removeEventListener('input', onInput, true)
+  }, [call, id, enabled, reportTyping])
 
   const pushOps = useCallback(
     (ops: BlockOp[]) => {

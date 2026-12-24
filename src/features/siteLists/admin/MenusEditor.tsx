@@ -6,6 +6,7 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useDraggable,
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 
+import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { Icon, ICON_NAMES } from '@/components/blocks/elements/icons'
 import type { Menu, MenuRow } from '../sanitize'
 import { flattenMenu, insertRows, moveItem, type FlatItem } from './menuTree'
@@ -14,9 +15,10 @@ type PageOption = { id: number; title: string }
 
 /** One row of the tree: sortable, with a handle to drag it (sideways to change level). */
 const SortableLi: React.FC<{ id: string; sub: boolean; children: (handle: React.ReactNode) => React.ReactNode }> = ({ id, sub, children }) => {
+  const t = useAdminT()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
   const handle = (
-    <button type="button" className="menus-editor__handle" aria-label="Drag to move" title="Drag to move. Drag sideways to make it a sub-item." {...attributes} {...listeners}>
+    <button type="button" className="menus-editor__handle" aria-label={t('cv.lit.drag_to_move')} title={t('menus.x.dragSideways')} {...attributes} {...listeners}>
       &#x2807;
     </button>
   )
@@ -44,10 +46,11 @@ const DragChip: React.FC<{ id: string; disabled: boolean; children: React.ReactN
 }
 
 const EndDrop: React.FC<{ empty: boolean }> = ({ empty }) => {
+  const t = useAdminT()
   const { setNodeRef, isOver } = useDroppable({ id: 'end' })
   return (
     <div ref={setNodeRef} className={`menus-editor__end${isOver ? ' is-over' : ''}`}>
-      {empty ? 'Drag items here, or use Add to menu' : 'Drop here to add at the end'}
+      {empty ? t('menus.x.dragItemsHere') : t('menus.x.dropAtEnd')}
     </div>
   )
 }
@@ -72,6 +75,7 @@ export const MenusEditor: React.FC = () => {
   const [anchor, setAnchor] = useState({ label: '', id: '', page: '' })
   const [iconSearch, setIconSearch] = useState('')
   const [newName, setNewName] = useState('')
+  const t = useAdminT()
 
   useEffect(() => {
     void fetch('/api/site-menus', { credentials: 'include' })
@@ -91,7 +95,7 @@ export const MenusEditor: React.FC = () => {
   }, [pages, pageSearch])
   const pageTitle = (id?: number) => pages.find((p) => p.id === id)?.title ?? ''
 
-  if (!menus) return <p role="status">Loading menus...</p>
+  if (!menus) return <p role="status">{t('menus.x.loading')}</p>
   const menu = menus[open] as Menu | undefined
 
   const change = (next: Menu[]) => {
@@ -219,9 +223,9 @@ export const MenusEditor: React.FC = () => {
   }
 
   const summary = (row: MenuRow): string => {
-    if (row.linkType === 'page') return `Page: ${pageTitle(row.page) || 'not chosen'}`
-    if (row.linkType === 'anchor') return `Anchor: #${row.anchor ?? ''}${row.page ? ` on ${pageTitle(row.page)}` : ''}`
-    return row.customUrl ? `Link: ${row.customUrl}` : 'Link: not set'
+    if (row.linkType === 'page') return t('menus.x.summaryPage', { title: pageTitle(row.page) || t('menus.x.notChosen') })
+    if (row.linkType === 'anchor') return row.page ? t('menus.x.summaryAnchorOn', { id: row.anchor ?? '', title: pageTitle(row.page) }) : t('ve.lit.sm_anchor_label', { id: row.anchor ?? '' })
+    return row.customUrl ? t('menus.x.summaryLink', { url: row.customUrl }) : t('menus.x.summaryLinkNotSet')
   }
 
   const iconChoices = ICON_NAMES.filter((n) => n.includes(iconSearch.trim().toLowerCase())).slice(0, 60)
@@ -241,7 +245,7 @@ export const MenusEditor: React.FC = () => {
           {handle}
           <button type="button" className="menus-editor__cardhead" aria-expanded={isOpen} onClick={() => toggle(path)}>
             {row.icon ? <Icon name={row.icon} size={16} /> : null}
-            <strong>{row.label || 'Untitled link'}</strong>
+            <strong>{row.label || t('menus.x.untitledLink')}</strong>
             <span className="menus-editor__kind">{summary(row)}</span>
             <span aria-hidden="true">{isOpen ? '\u25B4' : '\u25BE'}</span>
           </button>
@@ -249,22 +253,22 @@ export const MenusEditor: React.FC = () => {
           {isOpen ? (
             <div className="menus-editor__fields">
               <label>
-                Link text
+                {t('menus.x.linkText')}
                 <input value={row.label} onChange={(e) => patchRow(path, { label: e.target.value })} />
               </label>
               <label>
-                Link type
+                {t('menus.x.linkType')}
                 <select value={row.linkType} onChange={(e) => patchRow(path, { linkType: e.target.value === 'page' ? 'page' : e.target.value === 'anchor' ? 'anchor' : 'custom' })}>
-                  <option value="page">A page</option>
-                  <option value="anchor">An anchor (jump point)</option>
-                  <option value="custom">A web address</option>
+                  <option value="page">{t('menus.x.linkTypePage')}</option>
+                  <option value="anchor">{t('menus.x.linkTypeAnchor')}</option>
+                  <option value="custom">{t('menus.x.linkTypeWeb')}</option>
                 </select>
               </label>
               {row.linkType === 'page' || row.linkType === 'anchor' ? (
                 <label>
-                  {row.linkType === 'anchor' ? 'On page (optional, blank = same page)' : 'Page'}
+                  {row.linkType === 'anchor' ? t('menus.x.onPageOptional') : t('label.singular.pages')}
                   <select value={row.page ?? ''} onChange={(e) => patchRow(path, { page: Number(e.target.value) || undefined })}>
-                    <option value="">{row.linkType === 'anchor' ? 'Same page' : 'Choose a page'}</option>
+                    <option value="">{row.linkType === 'anchor' ? t('menus.x.samePage') : t('menus.x.choosePage')}</option>
                     {pages.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.title}
@@ -275,30 +279,30 @@ export const MenusEditor: React.FC = () => {
               ) : null}
               {row.linkType === 'anchor' ? (
                 <label>
-                  Anchor id (the id set on a section or an Anchor element, without #)
+                  {t('menus.x.anchorIdHelp')}
                   <input value={row.anchor ?? ''} onChange={(e) => patchRow(path, { anchor: e.target.value.replace(/^#/, '') })} />
                 </label>
               ) : null}
               {row.linkType === 'custom' ? (
                 <label>
-                  Web address
-                  <input placeholder="/shop or https://example.com" value={row.customUrl ?? ''} onChange={(e) => patchRow(path, { customUrl: e.target.value })} />
+                  {t('importContent.colUrl')}
+                  <input placeholder={t('menus.x.webAddressPlaceholder')} value={row.customUrl ?? ''} onChange={(e) => patchRow(path, { customUrl: e.target.value })} />
                 </label>
               ) : null}
               <label className="menus-editor__check">
-                <input type="checkbox" checked={row.openInNewTab === true} onChange={(e) => patchRow(path, { openInNewTab: e.target.checked })} /> Open in a new tab
+                <input type="checkbox" checked={row.openInNewTab === true} onChange={(e) => patchRow(path, { openInNewTab: e.target.checked })} /> {t('ve.lit.dp_open_new_tab')}
               </label>
               <div className="menus-editor__icons">
                 <div className="menus-editor__iconhead">
-                  <span>Icon (optional)</span>
-                  <input aria-label="Search icons" placeholder="Search icons" value={iconSearch} onChange={(e) => setIconSearch(e.target.value)} />
+                  <span>{t('menus.x.iconOptional')}</span>
+                  <input aria-label={t('al.searchIcons')} placeholder={t('al.searchIcons')} value={iconSearch} onChange={(e) => setIconSearch(e.target.value)} />
                   {row.icon ? (
                     <button type="button" onClick={() => patchRow(path, { icon: undefined })}>
-                      No icon
+                      {t('menus.x.noIcon')}
                     </button>
                   ) : null}
                 </div>
-                <div className="menus-editor__icongrid" role="listbox" aria-label="Icons">
+                <div className="menus-editor__icongrid" role="listbox" aria-label={t('menus.x.icons')}>
                   {iconChoices.map((n) => (
                     <button key={n} type="button" role="option" aria-selected={row.icon === n} title={n} className={row.icon === n ? 'is-active' : ''} onClick={() => patchRow(path, { icon: n })}>
                       <Icon name={n} size={18} />
@@ -307,14 +311,14 @@ export const MenusEditor: React.FC = () => {
                 </div>
               </div>
               <div className="menus-editor__rowactions">
-                <button type="button" onClick={() => moveRow(path, -1)} disabled={idx === 0}>Move up</button>
-                <button type="button" onClick={() => moveRow(path, 1)} disabled={idx >= siblings - 1}>Move down</button>
+                <button type="button" onClick={() => moveRow(path, -1)} disabled={idx === 0}>{t('list.moveUp')}</button>
+                <button type="button" onClick={() => moveRow(path, 1)} disabled={idx >= siblings - 1}>{t('list.moveDown')}</button>
                 {top ? (
-                  <button type="button" onClick={() => indent(path[0])} disabled={path[0] === 0 || (items[path[0]]?.children ?? []).length > 0}>Make sub-item</button>
+                  <button type="button" onClick={() => indent(path[0])} disabled={path[0] === 0 || (items[path[0]]?.children ?? []).length > 0}>{t('menus.x.makeSubItem')}</button>
                 ) : (
-                  <button type="button" onClick={() => outdent(path[0], path[1])}>Make top-level</button>
+                  <button type="button" onClick={() => outdent(path[0], path[1])}>{t('menus.x.makeTopLevel')}</button>
                 )}
-                <button type="button" className="menus-editor__remove" onClick={() => removeRow(path)}>Remove</button>
+                <button type="button" className="menus-editor__remove" onClick={() => removeRow(path)}>{t('common.remove')}</button>
               </div>
             </div>
           ) : null}
@@ -336,7 +340,7 @@ export const MenusEditor: React.FC = () => {
     <div className="menus-editor">
       <div className="menus-editor__bar">
         <label>
-          Select a menu to edit
+          {t('menus.x.selectMenu')}
           <select
             value={menu ? open : ''}
             onChange={(e) => {
@@ -344,7 +348,7 @@ export const MenusEditor: React.FC = () => {
               setExpanded(new Set())
             }}
           >
-            {menus.length === 0 ? <option value="">No menus yet</option> : null}
+            {menus.length === 0 ? <option value="">{t('menus.x.noMenusYet')}</option> : null}
             {menus.map((m, i) => (
               <option key={m.id} value={i}>
                 {m.name}
@@ -352,24 +356,24 @@ export const MenusEditor: React.FC = () => {
             ))}
           </select>
         </label>
-        <span className="menus-editor__or">or</span>
+        <span className="menus-editor__or">{t('websiteKit.or')}</span>
         <label>
-          Create a new menu
-          <input placeholder="Menu name" value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && createMenu()} />
+          {t('menus.x.createNewMenu')}
+          <input placeholder={t('menus.x.menuName')} value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && createMenu()} />
         </label>
-        <button type="button" onClick={createMenu}>Create menu</button>
+        <button type="button" onClick={createMenu}>{t('menus.x.createMenu')}</button>
       </div>
-      <p className="menus-editor__help">Pick a menu in the Menu element of any template or page.</p>
+      <p className="menus-editor__help">{t('menus.x.pickMenuHelp')}</p>
       {menu ? (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <div className="menus-editor__cols">
-          <aside className="menus-editor__add" aria-label="Add menu items">
-            <h3>Add menu items</h3>
+          <aside className="menus-editor__add" aria-label={t('menus.x.addMenuItems')}>
+            <h3>{t('menus.x.addMenuItems')}</h3>
             <details open>
-              <summary>Pages</summary>
-              <input aria-label="Search pages" placeholder="Search pages" value={pageSearch} onChange={(e) => setPageSearch(e.target.value)} />
+              <summary>{t('label.collection.pages')}</summary>
+              <input aria-label={t('menus.x.searchPages')} placeholder={t('menus.x.searchPages')} value={pageSearch} onChange={(e) => setPageSearch(e.target.value)} />
               <div className="menus-editor__pagelist">
-                {shownPages.length === 0 ? <p>No pages found.</p> : null}
+                {shownPages.length === 0 ? <p>{t('menus.x.noPagesFound')}</p> : null}
                 {shownPages.map((p) => (
                   <label key={p.id} className="menus-editor__check">
                     <input
@@ -388,47 +392,47 @@ export const MenusEditor: React.FC = () => {
                   </label>
                 ))}
               </div>
-              <button type="button" className="btn btn--style-primary menus-editor__addbtn" disabled={picked.size === 0} onClick={addPages}>Add to menu{picked.size > 0 ? ` (${picked.size})` : ''}</button>
-              <DragChip id="new:pages" disabled={picked.size === 0}>Drag {picked.size || 'ticked'} page{picked.size === 1 ? '' : 's'} to the menu</DragChip>
+              <button type="button" className="btn btn--style-primary menus-editor__addbtn" disabled={picked.size === 0} onClick={addPages}>{t('menus.x.addToMenu')}{picked.size > 0 ? ` (${picked.size})` : ''}</button>
+              <DragChip id="new:pages" disabled={picked.size === 0}>{picked.size === 0 ? t('menus.x.dragPagesNone') : picked.size === 1 ? t('menus.x.dragPageOne') : t('menus.x.dragPagesMany', { n: picked.size })}</DragChip>
             </details>
             <details>
-              <summary>Custom link</summary>
-              <input aria-label="Link text" placeholder="Link text" value={custom.label} onChange={(e) => setCustom({ ...custom, label: e.target.value })} />
-              <input aria-label="Web address" placeholder="/shop or https://example.com" value={custom.url} onChange={(e) => setCustom({ ...custom, url: e.target.value })} />
-              <button type="button" className="btn btn--style-primary menus-editor__addbtn" disabled={!custom.label.trim()} onClick={addCustom}>Add to menu</button>
-              <DragChip id="new:custom" disabled={!custom.label.trim()}>Drag link to the menu</DragChip>
+              <summary>{t('menus.x.customLink')}</summary>
+              <input aria-label={t('menus.x.linkText')} placeholder={t('menus.x.linkText')} value={custom.label} onChange={(e) => setCustom({ ...custom, label: e.target.value })} />
+              <input aria-label={t('importContent.colUrl')} placeholder={t('menus.x.webAddressPlaceholder')} value={custom.url} onChange={(e) => setCustom({ ...custom, url: e.target.value })} />
+              <button type="button" className="btn btn--style-primary menus-editor__addbtn" disabled={!custom.label.trim()} onClick={addCustom}>{t('menus.x.addToMenu')}</button>
+              <DragChip id="new:custom" disabled={!custom.label.trim()}>{t('menus.x.dragLinkToMenu')}</DragChip>
             </details>
             <details>
-              <summary>Anchor link</summary>
-              <input aria-label="Link text" placeholder="Link text" value={anchor.label} onChange={(e) => setAnchor({ ...anchor, label: e.target.value })} />
-              <input aria-label="Anchor id" placeholder="Anchor id, for example pricing" value={anchor.id} onChange={(e) => setAnchor({ ...anchor, id: e.target.value })} />
-              <select aria-label="On page" value={anchor.page} onChange={(e) => setAnchor({ ...anchor, page: e.target.value })}>
-                <option value="">Same page</option>
+              <summary>{t('menus.x.anchorLink')}</summary>
+              <input aria-label={t('menus.x.linkText')} placeholder={t('menus.x.linkText')} value={anchor.label} onChange={(e) => setAnchor({ ...anchor, label: e.target.value })} />
+              <input aria-label={t('ve.nav.anchorId')} placeholder={t('menus.x.anchorIdPlaceholder')} value={anchor.id} onChange={(e) => setAnchor({ ...anchor, id: e.target.value })} />
+              <select aria-label={t('menus.x.onPage')} value={anchor.page} onChange={(e) => setAnchor({ ...anchor, page: e.target.value })}>
+                <option value="">{t('menus.x.samePage')}</option>
                 {pages.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.title}
                   </option>
                 ))}
               </select>
-              <button type="button" className="btn btn--style-primary menus-editor__addbtn" disabled={!anchor.label.trim() || !anchor.id.trim()} onClick={addAnchor}>Add to menu</button>
-              <DragChip id="new:anchor" disabled={!anchor.label.trim() || !anchor.id.trim()}>Drag anchor to the menu</DragChip>
+              <button type="button" className="btn btn--style-primary menus-editor__addbtn" disabled={!anchor.label.trim() || !anchor.id.trim()} onClick={addAnchor}>{t('menus.x.addToMenu')}</button>
+              <DragChip id="new:anchor" disabled={!anchor.label.trim() || !anchor.id.trim()}>{t('menus.x.dragAnchorToMenu')}</DragChip>
             </details>
           </aside>
-          <section className="menus-editor__structure" aria-label="Menu structure">
+          <section className="menus-editor__structure" aria-label={t('menus.x.menuStructure')}>
             <label className="menus-editor__name">
-              Menu name
+              {t('menus.x.menuName')}
               <input value={menu.name} onChange={(e) => patchMenu({ name: e.target.value })} />
             </label>
-            <h3>Menu structure</h3>
+            <h3>{t('menus.x.menuStructure')}</h3>
             <SortableContext items={flat.map((f) => f.id)} strategy={verticalListSortingStrategy}>
               <ul className="menus-editor__list">{flat.map((f) => rowCard(f))}</ul>
             </SortableContext>
             <EndDrop empty={items.length === 0} />
             <div className="menus-editor__actions">
               <button type="button" className="btn btn--style-primary" disabled={state === 'saving'} onClick={() => void save()}>
-                {state === 'saving' ? 'Saving...' : 'Save menu'}
+                {state === 'saving' ? t('common.saving') : t('menus.x.saveMenu')}
               </button>
-              <span role="status">{state === 'saved' ? 'Saved.' : state === 'error' ? 'Could not save. Only administrators can change menus.' : ''}</span>
+              <span role="status">{state === 'saved' ? t('ve.lit.sm_saved') : state === 'error' ? t('menus.x.saveErrorAdmin') : ''}</span>
               <button
                 type="button"
                 className="menus-editor__remove"
@@ -438,7 +442,7 @@ export const MenusEditor: React.FC = () => {
                   setExpanded(new Set())
                 }}
               >
-                Delete this menu
+                {t('menus.x.deleteMenu')}
               </button>
             </div>
           </section>
@@ -446,10 +450,10 @@ export const MenusEditor: React.FC = () => {
         </DndContext>
       ) : (
         <>
-          <p>No menus yet. Type a name above and choose Create menu.</p>
+          <p>{t('menus.x.noMenusYetHelp')}</p>
           <div className="menus-editor__actions">
-            <button type="button" className="btn btn--style-primary" disabled={state === 'saving'} onClick={() => void save()}>Save menu</button>
-            <span role="status">{state === 'saved' ? 'Saved.' : ''}</span>
+            <button type="button" className="btn btn--style-primary" disabled={state === 'saving'} onClick={() => void save()}>{t('menus.x.saveMenu')}</button>
+            <span role="status">{state === 'saved' ? t('ve.lit.sm_saved') : ''}</span>
           </div>
         </>
       )}

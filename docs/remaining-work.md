@@ -153,11 +153,8 @@ Matt: before the live checks, go through every admin page by hand and review eac
 
 
 ### Task 62 leftovers: usability review
-Built 19 to 21 Dec 2026; details in `remaining-work-done.md` (BLD-101, ADM-053).
-- [ ] Translate the builder's module-level English constants (WEEKDAYS, DEVICE_LABEL, TYPE_LABELS, OPERATORS, option arrays), the Menus screen and LogosPanel; add the lint check for literal JSX text under `src/views/visualEditor`.
-- [ ] A person removed from a page can still save through the plain form editor until the edit lock covers it.
-- [ ] Sidebar: Tools still mixes features; raw tables (Carts, Addresses, Transactions) stay listed.
-- [ ] Four customer-facing screens (account, organisation, subscription, passkeys) still use browser pop-ups.
+Finished 24 Dec 2026; details in `remaining-work-done.md` (BLD-101, ADM-053, BLD-103).
+- [ ] Builder text that still shows in English: names in the undo history, block and element names and their field labels (`blockSchemas.ts`, element registry, `surfaces.ts`), and messages from helper files (`designWarnings.ts`, `editorClipboard.ts`, `aiBuilderState.ts`, `mediaPickerUpload.ts`, `translateApi.ts`). The lint check covers text written in the screens, not these files.
 
 ### Task 63. Admin portal: colour, gamification, automation and fewer pages (Matt, 21 Dec 2026; review each item before any work)
 Full review of the admin portal outside the visual builder (Task 62, done, covered the builder). Goal from Matt: bold, engaging colours, points, rewards and memes, gamify the portal, consolidate pages, and give people a reason to pick Engage over WordPress, Webflow, Wix, Squarespace and Shopify by pushing automation and steady creation, using Duolingo as the guide. Nothing was changed. Sources: code on main at `8670732` (`src/components/admin/nav/navStructure.ts`, `src/admin/adminViewRegistry.ts`, `src/views/dashboard/Dashboard.tsx`, `src/features/gettingStarted/`, `src/admin/ui/AdminTour.tsx`, `src/app/(engage)/custom.css`); Google's Modern Web Guidance index (`developer.chrome.com/docs/modern-web-guidance/guides.md.txt`: Color, Dark mode, Motion, Dialog, Popover, View transitions, Skeleton loading, Toasts, Responsive table, Defer rendering heavy content); Duolingo write-ups (Lenny's Newsletter "Behind the product: Duolingo streaks"; Deconstructor of Fun, 14 Apr 2025); Shopify's App Home setup guide pattern (`shopify.dev/docs/api/app-home/patterns/compositions/setup-guide`); a counterpoint on where gamification backfires (dev.to, "Why Duolingo's gamification works and when it doesn't"). Not checked live in the browser. Overlaps Task 3 (manual admin review) and Task 61 leftovers (settings).
