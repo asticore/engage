@@ -4,6 +4,7 @@ Moved out of `remaining-work.md` on 7 Dec 2026, every line unchanged. These are 
 
 #### 1. Open task checks (newest first)
 
+- [ ] Live check weekly note (63z, ADM-075): on gracengatsby open My preferences. Pass = "Your site this week" offers email and do not send, and the choice survives a reload. On a Thursday after 9:00 one email arrives, its "Stop these notes" link asks first and then stops, and My preferences shows "Do not send it".
 - [ ] Live check badges (63x, ADM-071): on gracengatsby publish a new page with content, then open Home. Pass = "Badges" shows "First page" in colour with its date and one greyed badge with a progress line. "See all badges" opens all eight in My preferences. Open the SEO audit, then check that its badge shows "N of M are green".
 - [ ] Live check team board (63y, ADM-068): on gracengatsby, with two admin or editor accounts, tick Settings > System > Rewards > "Show a weekly team board on Home" and publish a new page with content. Pass = Home shows the board below Tasks with your name, marked "(you)", and Published 1. Switch points off in My preferences: the board is gone for you and your name is gone for the other account.
 - [ ] Live check site path (63t, ADM-070): on gracengatsby run the table update if asked, open admin Home as an admin. Pass = "Your site path" shows the stages, finished steps are ticked, Start opens the right screen, Mark done moves to the next step, later stages say Locked.
