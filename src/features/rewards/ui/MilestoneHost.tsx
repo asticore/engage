@@ -18,7 +18,7 @@ export function MilestoneHost({ waiting }: { waiting: Cheer[] }) {
   const known = useRef(new Set<number>())
 
   const add = useCallback((cheer: Cheer) => {
-    if (known.current.has(cheer.id) || !cheerKey(cheer.action)) return
+    if (known.current.has(cheer.id) || !cheerKey(cheer.action, cheer.itemId)) return
     known.current.add(cheer.id)
     // The one on screen stays. A waiting one of the same kind makes way for the newer one.
     setQueue((list) => [...list.filter((item, i) => i === 0 || item.action !== cheer.action), cheer])
@@ -41,7 +41,7 @@ export function MilestoneHost({ waiting }: { waiting: Cheer[] }) {
     fetch('/api/admin-rewards', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seen: shown.id }) }).catch((): void => undefined)
   }, [shown])
 
-  const key = shown && cheerKey(shown.action)
+  const key = shown && cheerKey(shown.action, shown.itemId)
   const count = shown ? cheerCount(shown.itemId) : 0
   const level = shown?.action === 'level.reach' ? levelName(count) : undefined
   const name = level ? t(level) : ''

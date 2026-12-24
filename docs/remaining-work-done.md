@@ -4792,6 +4792,12 @@ _Date: 24 Dec 2026 · Original group: Task 63 (63af)_
 
 Empty lists and hubs show a small drawing in the area colour, one sentence and, where there is a next step, one action (`src/admin/ui/EmptyState.tsx`). Collection lists tell apart nothing added yet, no search match and an empty trash. Products mention CSV import. Admin only, so no PageSpeed check.
 
+#### ADM-075 · Reward chest (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63at)_
+
+Finishing a site-path stage, or all of a week's goals, opens a chest once: 25 or 50 bonus points, an admin colour theme not yet owned, or an extra streak pause week (`src/features/rewards/chest.ts`). The result is a `chest.open` reward event and shows as a celebration. No new tables. Admin only, so no PageSpeed check.
+
 #### ADM-069 · Milestone celebrations (built 24 Dec 2026)
 
 _Date: 24 Dec 2026 · Original group: Task 63 (63w)_
@@ -4900,6 +4906,7 @@ Points add up to seven levels: Spark (0), Builder (100), Maker (300), Launcher (
 - [ADM-073](#adm-073) Motion with purpose (63ah)
 - [ADM-072](#adm-072) Admin colour from the brand colour (63ak)
 - [ADM-068](#adm-068) Weekly team board (63y)
+- [ADM-075](#adm-075) Reward chest (63at)
 - [ADM-069](#adm-069) Milestone celebrations (63w)
 - [ADM-071](#adm-071) Friendly empty states (63af)
 - [ADM-070](#adm-070) Site path on Home (63t)

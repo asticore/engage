@@ -9,6 +9,7 @@ import type { LockUser } from '@/features/roles/locks'
 import { after } from '@/features/webhooks/after'
 
 import { settleWorkBadges } from './badgeStore'
+import { CHEST_SOURCES, openChest } from './chest'
 import { PASSIVE_ACTIONS, ruleOf, type RewardAction } from './rewardActions'
 import { siteToday } from './breaks'
 import { readRewardsSettings, rewardsOn } from './gate'
@@ -34,6 +35,7 @@ export async function giveAwards(user: LockUser, awards: Award[]): Promise<void>
     if (!(await give(item))) continue
     recorded = true
     if (!PASSIVE_ACTIONS.includes(item.action)) active = true
+    if (CHEST_SOURCES.includes(item.action)) await openChest(d1 as unknown as D1Database, Number(user.id), item.itemId, day)
   }
   if (recorded) for (const item of levelAwards(await totalPoints(d1, Number(user.id)))) await give(item)
   if (awards.some(({ action }) => /^(page|post|automation)\.(publish|update|on)$/.test(action))) await settleWorkBadges(Number(user.id))
