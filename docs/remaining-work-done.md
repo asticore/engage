@@ -4784,6 +4784,22 @@ A small card in the corner with a burst of the accent colours for: a page first 
 
 **Where to find it:** any admin page at the moment of a milestone; My preferences > Points and streak
 
+<a id="adm-071"></a>
+#### ADM-071 · Badges and milestones (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63x)_
+
+Eight badges: first page, 10 posts, first sale, 100 orders, 1,000 visitors, 5 automations, a perfect SEO audit, a full year streak.
+- Home shows the earned badges in colour and the one closest to done, greyed, with a progress line. My preferences ("See all badges") shows all eight. My preferences stands in for "the profile": the admin has no other profile page.
+- Pages, posts, automations and the year streak count the person's own work. Sales, visitors, automations and the SEO audit are shown to admins only, because only admins see those numbers. Sales badges need the shop on. An earned badge is never taken away.
+- A badge is a 0-point reward event (`badge.<id>`, stored once) and does not count for the streak. A new badge sends `engage:celebrate` as a milestone when it is given right after a save.
+- Visitors come from Google Analytics (30-day total) and are noted when an admin opens Home. The SEO badge is noted when an admin opens the SEO audit; pages set to noindex do not count. Badges never start a slow request of their own.
+- Code: `src/features/rewards/{badges,badgeStore}.ts`, `src/features/rewards/ui/BadgeSection.tsx`. Personal data is in `eg_engage_meta` key `rewards_badges:<id>`, deleted by a privacy erasure. Site results are in key `rewards_facts`.
+- Security: no new endpoint or package; values are bound parameters; site results are written only from admin requests. PageSpeed skipped: admin only.
+
+**Where to find it:** Home, under Tasks; My preferences > Badges
+
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
@@ -4792,6 +4808,7 @@ A small card in the corner with a burst of the accent colours for: a page first 
 - [ADM-069](#adm-069) Milestone celebrations (63w)
 - [ADM-071](#adm-071) Friendly empty states (63af)
 - [ADM-070](#adm-070) Site path on Home (63t)
+- [ADM-071](#adm-071) Badges and milestones (63x)
 - [ADM-066](#adm-066) Points for real actions (63ap)
 - [ADM-068](#adm-068) Rounder, warmer admin cards (63ag)
 - [ADM-067](#adm-067) Celebrations use only our own art (63as)

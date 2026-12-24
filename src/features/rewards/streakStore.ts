@@ -6,6 +6,7 @@ import { resolveD1Binding } from '@/cms/db/connect'
 import { addDays } from '@/features/calendar/model'
 import type { LockUser } from '@/features/roles/locks'
 
+import { BADGE_ACTIONS } from './badges'
 import { PASSIVE_ACTIONS } from './rewardActions'
 import { readStreakData, saveBreaks, saveState, siteToday, type StreakData } from './breaks'
 import { rewardsOn } from './gate'
@@ -20,7 +21,7 @@ type Loaded = StreakData & { streak: Streak }
 /** Reads the streak and settles the weeks that have finished since the last look. */
 async function loadAndSettle(db: D1Database, user: Person, today: string): Promise<Loaded> {
   const data = await readStreakData(db, user.id)
-  const days = await activeDays(db as unknown as RewardsD1, user.id, data.state ? addDays(data.state.through, 7) : '', PASSIVE_ACTIONS)
+  const days = await activeDays(db as unknown as RewardsD1, user.id, data.state ? addDays(data.state.through, 7) : '', [...PASSIVE_ACTIONS, ...BADGE_ACTIONS])
   const spans = [...siteOffSpans(data.log, user), ...breakSpans(data.breaks)]
   const state = settleWeeks(data.state, days, spans, weekOf(today))
   if (state && state !== data.state) await saveState(db, user.id, state)

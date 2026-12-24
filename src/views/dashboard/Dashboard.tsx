@@ -252,6 +252,7 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
       )}
 
       {slots.team}
+      {slots.badges}
 
       <section>
         <h2 className="eg-home__heading">Recent activity</h2>
