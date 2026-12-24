@@ -4878,10 +4878,20 @@ Points add up to seven levels: Spark (0), Builder (100), Maker (300), Launcher (
 
 **Where to find it:** the points number in the admin sidebar; the card at the moment of a level-up
 
+<a id="adm-078"></a>
+#### ADM-078 · Trophy room (63av, built 24 Dec 2026)
+
+- The Badges section is now the trophy room: level and points, points this week, longest streak, earned badges, and the next badge with its progress. My preferences also lists the badges still open.
+- Earned badges are the sticker wall. There are no separate stickers, and meme cards wait for 63ar.
+- No new table or endpoint. Security: only the signed-in person's own figures are read. PageSpeed skipped: admin only.
+
+**Where to find it:** Home, under Tasks; My preferences
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
+- [ADM-078](#adm-078) Trophy room (63av)
 - [ADM-076](#adm-076) Rewards shop (63au)
 - [ADM-075](#adm-075) Weekly goals (63v)
 - [SPD-023](#spd-023) Home paints before its heavy parts (63an)
