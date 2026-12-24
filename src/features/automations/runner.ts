@@ -4,7 +4,7 @@ import { isApprovalCollection } from '@/features/approval/settings'
 import { userLabel } from '@/features/approval/userLabel'
 import { fillTemplate } from '@/features/email/renderTemplate'
 
-import { nextRunAt, type AutomationStep, isBuiltInStep } from './model'
+import { isBuiltInStep, nextRunAt, TAGGABLE, type AutomationStep } from './model'
 import { claimRun, claimSchedule, dueAutomations, getAutomation, pruneRuns, readyRuns, recordResult, saveRun, setEnabled, startRun, waitingRuns, type Automation, type D1, type Run } from './store'
 import { SetupError, type Writer, type Writing } from './writePost'
 
@@ -31,6 +31,8 @@ export type RunnerDeps = {
   docHref: (collection: string, id: number) => Promise<string>
   syncGoals: (engine: ReviewEngine, d1: D1) => Promise<void>
   sendNotes: (engine: ReviewEngine, d1: D1, now: Date) => Promise<void>
+  sendPush: (d1: D1, userId: number, message: { title: string; body: string; url?: string }) => Promise<{ ok: boolean; error?: string }>
+  callWebhook: (webhookId: number, data: Record<string, unknown>) => Promise<{ ok: boolean; error?: string }>
 }
 
 export const liveDeps: RunnerDeps = {
@@ -65,6 +67,8 @@ export const liveDeps: RunnerDeps = {
     await (await import('@/features/rewards/nudgeSend')).sendSiteNudges(engine as never, d1 as never, now)
   },
   syncGoals: async (engine, d1) => (await import('@/features/rewards/goalAutomations')).syncTeamGoals(engine, d1),
+  sendPush: async (d1, userId, message) => (await import('./actions')).sendPushTo(d1, userId, message),
+  callWebhook: async (webhookId, data) => (await import('./actions')).callWebhook(webhookId, data),
 }
 
 type Engine = ReviewEngine
@@ -255,6 +259,32 @@ async function runStep(work: Work, automation: Automation, step: AutomationStep,
       // Something waiting on a person is never put live around them.
       if (current.reviewStatus === 'in_review' || current.reviewStatus === 'changes_requested') throw new Error('It is still waiting for approval, so it was not published.')
       await engine.update({ collection: doc.collection, id: doc.id, data: { _status: 'published', reviewStatus: 'none', reviewRequestedBy: null, reviewRequestedAt: null, reviewApprovals: [], reviewStep: 0 }, overrideAccess: true })
+      return 'next'
+    }
+    case 'unpublish':
+    case 'add_tag': {
+      if (!doc) throw new Error('There is no content to change.')
+      const current = await engine.findByID({ collection: doc.collection, id: doc.id, depth: 0, overrideAccess: true }).catch((): null => null)
+      if (!current) throw new Error('The content was deleted before it could be changed.')
+      if (step.type === 'unpublish') {
+        if (current._status !== 'draft') await engine.update({ collection: doc.collection, id: doc.id, data: { _status: 'draft' }, overrideAccess: true })
+        return 'next'
+      }
+      if (!TAGGABLE.includes(doc.collection)) throw new Error('Only posts and events have tags.')
+      const tags = Array.isArray(current.tags) ? (current.tags as { name?: string }[]) : []
+      if (!tags.some((t) => t.name?.toLowerCase() === step.tag.toLowerCase())) await engine.update({ collection: doc.collection, id: doc.id, data: { tags: [...tags, { name: step.tag }] }, overrideAccess: true })
+      return 'next'
+    }
+    case 'send_push': {
+      if (!step.personId || !(await person(step.personId))) throw new Error('The person this notification is for has left. Pick someone else.')
+      const filled = await values()
+      const sent = await deps.sendPush(d1, step.personId, { title: fillTemplate(step.title, filled), body: fillTemplate(step.body, filled), url: doc ? await deps.docHref(doc.collection, doc.id) : undefined })
+      if (!sent.ok) throw new Error(sent.error ?? 'The notification was not sent.')
+      return 'next'
+    }
+    case 'call_webhook': {
+      const sent = await deps.callWebhook(step.webhookId ?? 0, { automation: automation.name, ...context.vars, ...(context.doc ?? {}) })
+      if (!sent.ok) throw new Error(sent.error ?? 'The webhook was not called.')
       return 'next'
     }
   }

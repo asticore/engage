@@ -4,11 +4,12 @@ import React, { useRef } from 'react'
 
 import { BLOG_LENGTH_WORDS, BLOG_TONES, type BlogLength, type BlogTone } from '@/features/blogBuilder/request'
 
-import { AUTOMATION_EVENTS, automationSentence, blankStep, MAX_STEPS, STEP_LABELS, tagsFor, WEEKDAYS, type AutomationEvent, type AutomationInput, type AutomationStep, type AutomationTrigger, type EmailStep, type Person, type ScheduleTrigger, type StepType } from '../model'
+import { AUTOMATION_EVENTS, automationSentence, blankStep, CONDITION_OPS, MAX_CONDITIONS, MAX_STEPS, STEP_LABELS, tagsFor, WEEKDAYS, type AutomationEvent, type AutomationInput, type AutomationStep, type AutomationTrigger, type Condition, type EmailStep, type EventTrigger, type Person, type ScheduleTrigger, type StepType } from '../model'
 
 type Props = {
   draft: AutomationInput
   people: Person[]
+  webhooks: Person[]
   me: number
   timeZone: string
   busy: boolean
@@ -59,6 +60,35 @@ const TaggedText: React.FC<{ label: string; value: string; rows?: number; tags: 
   )
 }
 
+const Conditions: React.FC<{ trigger: EventTrigger; onChange: (trigger: AutomationTrigger) => void }> = ({ trigger, onChange }) => {
+  const tags = tagsFor(trigger, [], 0).filter((t) => !['site_name', 'date', 'link', 'event'].includes(t.tag))
+  const list = trigger.conditions ?? []
+  const set = (conditions: Condition[]) => onChange({ ...trigger, conditions })
+  const change = (index: number, next: Partial<Condition>) => set(list.map((c, i) => (i === index ? { ...c, ...next } : c)))
+  if (tags.length === 0) return null
+  return (
+    <>
+      {list.map((condition, index) => (
+        <div key={index} className="au-row">
+          <Field label="Only if">
+            <select className="select" value={condition.tag} onChange={(e) => change(index, { tag: e.target.value })}>
+              {tags.map((t) => <option key={t.tag} value={t.tag}>{t.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Check">
+            <select className="select" value={condition.op} onChange={(e) => change(index, { op: e.target.value as Condition['op'] })}>
+              {CONDITION_OPS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Value"><input className="input" value={condition.value} onChange={(e) => change(index, { value: e.target.value })} /></Field>
+          <button type="button" className="btn" aria-label={`Remove condition ${index + 1}`} onClick={() => set(list.filter((_, i) => i !== index))}>Remove</button>
+        </div>
+      ))}
+      {list.length < MAX_CONDITIONS && <button type="button" className="btn au-add" onClick={() => set([...list, { tag: tags[0].tag, op: 'is', value: '' }])}>+ Add a condition</button>}
+    </>
+  )
+}
+
 const TriggerFields: React.FC<{ trigger: AutomationTrigger; timeZone: string; onChange: (trigger: AutomationTrigger) => void }> = ({ trigger, timeZone, onChange }) => (
   <>
     <div className="au-choice" role="radiogroup" aria-label="What starts it">
@@ -98,7 +128,7 @@ const TriggerFields: React.FC<{ trigger: AutomationTrigger; timeZone: string; on
     {trigger.kind === 'event' && (
       <div className="au-row">
         <Field label="When">
-          <select className="select" value={trigger.event} onChange={(e) => onChange({ ...trigger, event: e.target.value as AutomationEvent })}>
+          <select className="select" value={trigger.event} onChange={(e) => onChange({ ...trigger, event: e.target.value as AutomationEvent, conditions: [] })}>
             {AUTOMATION_EVENTS.map((event) => <option key={event.key} value={event.key}>{event.label}</option>)}
           </select>
         </Field>
@@ -111,10 +141,11 @@ const TriggerFields: React.FC<{ trigger: AutomationTrigger; timeZone: string; on
         )}
       </div>
     )}
+    {trigger.kind === 'event' && <Conditions trigger={trigger} onChange={onChange} />}
   </>
 )
 
-const StepFields: React.FC<{ step: AutomationStep; people: Person[]; tags: { tag: string; label: string }[]; onChange: (step: AutomationStep) => void }> = ({ step, people, tags, onChange }) => {
+const StepFields: React.FC<{ step: AutomationStep; people: Person[]; webhooks: Person[]; tags: { tag: string; label: string }[]; onChange: (step: AutomationStep) => void }> = ({ step, people, webhooks, tags, onChange }) => {
   switch (step.type) {
     case 'write_post':
       return (
@@ -181,6 +212,30 @@ const StepFields: React.FC<{ step: AutomationStep; people: Person[]; tags: { tag
       )
     case 'weekly_note':
       return <p className="text-muted">Built in. Sends each person their streak, the site score and one next step, by email or on their device, and puts that step on their task list. Each person can stop it in My preferences.</p>
+    case 'send_push':
+      return (
+        <>
+          <PersonPicker label="Who gets it" value={step.personId} people={people} onChange={(personId) => onChange({ ...step, personId })} />
+          <TaggedText label="Title" value={step.title} tags={tags} onChange={(title) => onChange({ ...step, title })} />
+          <TaggedText label="Message" rows={2} value={step.body} tags={tags} onChange={(body) => onChange({ ...step, body })} />
+          <p className="text-muted">They need notifications switched on in their browser.</p>
+        </>
+      )
+    case 'call_webhook':
+      return (
+        <>
+          <Field label="Webhook" hint="Add webhooks under Settings, then pick one here. It must be switched on.">
+            <select className="select" value={step.webhookId ?? ''} onChange={(e) => onChange({ ...step, webhookId: e.target.value ? Number(e.target.value) : null })}>
+              <option value="">Choose a webhook</option>
+              {webhooks.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+            </select>
+          </Field>
+        </>
+      )
+    case 'add_tag':
+      return <Field label="Tag"><input className="input" value={step.tag} maxLength={60} onChange={(e) => onChange({ ...step, tag: e.target.value })} /></Field>
+    case 'unpublish':
+      return <p className="text-muted">Takes it off the live site and keeps it as a draft.</p>
     case 'weekly_goal':
       return <p className="text-muted">Built in. When this goal is one of someone&apos;s three for the week, it goes on their task list. Turn the automation off to stop offering the goal.</p>
     case 'publish':
@@ -189,7 +244,7 @@ const StepFields: React.FC<{ step: AutomationStep; people: Person[]; tags: { tag
 }
 
 /** One automation as a flow from top to bottom: what starts it, then each step, with a button to add the next. */
-export function FlowBuilder({ draft, people, me, timeZone, busy, onChange, onCancel, onSave }: Props) {
+export function FlowBuilder({ draft, people, webhooks, me, timeZone, busy, onChange, onCancel, onSave }: Props) {
   const setSteps = (steps: AutomationStep[]) => onChange({ ...draft, steps })
   const replace = (index: number, step: AutomationStep) => setSteps(draft.steps.map((s, i) => (i === index ? step : s)))
   const move = (index: number, by: number) => {
@@ -203,6 +258,7 @@ export function FlowBuilder({ draft, people, me, timeZone, busy, onChange, onCan
     if (step.type === 'request_approval') return { ...step, approverId: me }
     if (step.type === 'create_task') return { ...step, assigneeId: me }
     if (step.type === 'send_email') return { ...step, personId: me }
+    if (step.type === 'send_push') return { ...step, personId: me }
     return step
   }
 
@@ -229,7 +285,7 @@ export function FlowBuilder({ draft, people, me, timeZone, busy, onChange, onCan
                 {STEP_TYPES.filter((type) => (type !== 'weekly_goal' && type !== 'weekly_note') || step.type === type).map((type) => <option key={type} value={type}>{STEP_LABELS[type]}</option>)}
               </select>
             </Field>
-            <StepFields step={step} people={people} tags={tagsFor(draft.trigger, draft.steps, index)} onChange={(next) => replace(index, next)} />
+            <StepFields step={step} people={people} webhooks={webhooks} tags={tagsFor(draft.trigger, draft.steps, index)} onChange={(next) => replace(index, next)} />
           </li>
         ))}
       </ol>

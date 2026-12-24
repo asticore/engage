@@ -4914,6 +4914,7 @@ On Thursday at 9:00 (site time) each person with points and streaks on gets one 
 ### 24 Dec 2026
 
 - [ADM-078](#adm-078) Trophy room (63av)
+- [ADM-079](#adm-079) Automations conditions and new steps (63l)
 - [ADM-076](#adm-076) Rewards shop (63au)
 - [ADM-075](#adm-075) Weekly goals (63v)
 - [ADM-090](#adm-090) Weekly note "Your site this week" (63z)
@@ -6449,3 +6450,15 @@ Built: Notifications screen (Email settings, `/notifications`) with rules for or
 - [x] 63ao (Low) Admin tables show as cards on phones, with header roles kept and existing sort controls still usable (`src/admin/ui/ResponsiveTables.tsx`). Opt a grid editor out with `data-no-cards`.
 
 - [x] 63am Save, publish and automation results show as toasts in one `popover="manual"` stack (`src/admin/ui/ToastHost.tsx`, call `toast()` from `src/admin/ui/toast.ts`); milestone cards share the stack; the two-factor deadline notice is a sticky toast. Errors stay until closed. Load errors, field validation and progress text stay inline.
+
+<a id="adm-079"></a>
+#### ADM-079 · Automations: conditions and the push, webhook, tag and draft steps (24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63l_
+
+- Event triggers take up to five conditions (is, is not, contains, is more than) on the event's values.
+- New steps: send a push notification, call one of the saved webhooks (event `automation.step`), add a tag to a post or event, change content back to draft.
+- New automations, including ones started from a recipe, are saved switched off and turned on from the list. Existing ones are unchanged.
+- No table or migration change: conditions are kept in the trigger.
+- Security: same admin-only route with the origin guard, bound SQL only, webhooks go through the existing address checks, no new packages. PageSpeed skipped (admin only).
+

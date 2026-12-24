@@ -292,3 +292,21 @@ describe('approval from the task list', () => {
     expect((await tasksOf(d1)).map((t) => t.assigneeId)).toEqual([ADMIN, SAM])
   })
 })
+
+describe('conditions and the new steps', () => {
+  const paid = (value: string): AutomationTrigger => ({ kind: 'event', event: 'order.paid', collection: '', conditions: [{ tag: 'amount', op: 'over', value }] })
+
+  it('keeps conditions and the new steps through the checks', () => {
+    const parsed = parseAutomation(input({ trigger: paid('50'), steps: [{ type: 'send_push', personId: ADMIN, title: 'Big order', body: '' }, { type: 'call_webhook', webhookId: 4 }] }))
+    expect(parsed.ok && parsed.value.trigger).toEqual(paid('50'))
+    expect(parsed.ok && automationSentence(parsed.value, [{ id: ADMIN, name: 'Ada' }])).toBe('When an order is paid, only if amount is more than "50": send Ada a notification, then call a webhook.')
+    expect(parseAutomation(input({ steps: [{ type: 'add_tag', tag: 'news' }] })).ok).toBe(false)
+  })
+
+  it('starts only when the conditions hold', async () => {
+    const { d1 } = await database()
+    await store.saveAutomation(d1, input({ trigger: paid('50') }), null, ADMIN, '2026-01-01T00:00:00.000Z')
+    expect(await dispatchAutomationEvent(d1, 'order.paid', { id: 1, amount: 20 })).toBe(0)
+    expect(await dispatchAutomationEvent(d1, 'order.paid', { id: 2, amount: 80 })).toBe(1)
+  })
+})

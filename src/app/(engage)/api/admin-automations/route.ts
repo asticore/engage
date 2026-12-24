@@ -18,6 +18,7 @@ import { audit, auditContext } from '@/features/security/auditLog'
 import { getSecuritySettings } from '@/features/security/settings'
 import { loadSiteDetails } from '@/features/site/details'
 import { listPeople } from '@/features/taskboard/store'
+import { webhookStores } from '@/features/webhooks/runtime'
 import { after } from '@/features/webhooks/after'
 
 export const dynamic = 'force-dynamic'
@@ -82,6 +83,7 @@ export async function GET(): Promise<Response> {
     people: people.map((p) => ({ id: p.id, name: p.name || p.email })),
     me: access.me,
     timeZone: details.timezone,
+    webhooks: await webhookStores().store.list().then((list) => list.map((w) => ({ id: w.id, name: w.name }))).catch((): [] => []),
     approval: { enabled: approval.enabled, collections: flows.docs.map((f) => String(f.collection)) },
   })
 }
@@ -132,7 +134,7 @@ export async function POST(request: Request): Promise<Response> {
     const automation = parsed.value
     const known = new Set((await listPeople(d1 as never)).map((p) => p.id))
     for (const [index, step] of automation.steps.entries()) {
-      const person = step.type === 'request_approval' ? step.approverId : step.type === 'create_task' ? step.assigneeId : step.type === 'send_email' ? step.personId : null
+      const person = step.type === 'request_approval' ? step.approverId : step.type === 'create_task' ? step.assigneeId : step.type === 'send_email' || step.type === 'send_push' ? step.personId : null
       if (person !== null && !known.has(person)) return json({ error: `Step ${index + 1}: that person is not on the team any more. Pick someone else.` }, 400)
     }
     const ask = automation.steps.find((s) => s.type === 'request_approval')
