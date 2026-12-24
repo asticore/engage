@@ -1,0 +1,21 @@
+/* Badges on Home and My preferences. Colours come from palette.css; an open badge is neutral, never red. */
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: calc(var(--base) * 0.8); margin: 0; padding: 0; list-style: none; }
+.badge-card { --badge: var(--ac-sky); --badge-edge: var(--ac-sky-edge); --badge-on: var(--ac-on-sky); --badge-soft: var(--ac-sky-soft); display: flex; align-items: flex-start; gap: calc(var(--base) * 0.7); min-width: 0; padding: calc(var(--base) * 0.8); border: 1px solid var(--badge-edge); border-bottom-width: 4px; border-radius: 12px; background: var(--badge-soft); color: var(--theme-elevation-900); }
+.badge-card--leaf { --badge: var(--ac-leaf); --badge-edge: var(--ac-leaf-edge); --badge-on: var(--ac-on-leaf); --badge-soft: var(--ac-leaf-soft); }
+.badge-card--sun { --badge: var(--ac-sun); --badge-edge: var(--ac-sun-edge); --badge-on: var(--ac-on-sun); --badge-soft: var(--ac-sun-soft); }
+.badge-card--flame { --badge: var(--ac-flame); --badge-edge: var(--ac-flame-edge); --badge-on: var(--ac-on-flame); --badge-soft: var(--ac-flame-soft); }
+.badge-card--berry { --badge: var(--ac-berry); --badge-edge: var(--ac-berry-edge); --badge-on: var(--ac-on-berry); --badge-soft: var(--ac-berry-soft); }
+.badge-card--navy { --badge: var(--ac-navy); --badge-edge: var(--ac-navy-edge); --badge-on: var(--ac-on-navy); --badge-soft: var(--ac-navy-soft); }
+.badge-card--open { --badge: var(--theme-elevation-100); --badge-edge: var(--theme-elevation-200); --badge-on: var(--theme-elevation-600); --badge-soft: var(--ac-surface); }
+.badge-card__medal { display: grid; flex-shrink: 0; place-items: center; width: 52px; height: 52px; border-bottom: 4px solid var(--badge-edge); border-radius: 50%; background: var(--badge); color: var(--badge-on); }
+.badge-card__text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; font-size: calc(var(--base) * 0.8); line-height: 1.4; color: var(--theme-elevation-700); overflow-wrap: anywhere; }
+.badge-card__text strong { font-size: calc(var(--base) * 0.95); font-weight: 700; color: var(--theme-elevation-900); }
+.badge-card__bar { width: 100%; height: 8px; margin-top: 4px; border: 0; border-radius: 999px; background: var(--theme-elevation-150); appearance: none; overflow: hidden; }
+.badge-card__bar::-webkit-progress-bar { background: var(--theme-elevation-150); }
+.badge-card__bar::-webkit-progress-value { border-radius: 999px; background: var(--theme-elevation-500); }
+.badge-card__bar::-moz-progress-bar { border-radius: 999px; background: var(--theme-elevation-500); }
+.badge-card__progress { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--theme-elevation-800); }
+.badge-all { display: inline-flex; align-items: center; min-height: 40px; margin-top: calc(var(--base) * 0.3); font-weight: 600; color: var(--theme-elevation-900); text-decoration: underline; }
+
+@media (pointer: coarse) { .badge-all { min-height: 44px; } }
+@media (forced-colors: active) { .badge-card__bar { border: 1px solid; appearance: auto; } }

@@ -8,6 +8,7 @@ import { resolveD1Binding } from '@/cms/db/connect'
 import type { LockUser } from '@/features/roles/locks'
 import { after } from '@/features/webhooks/after'
 
+import { settleWorkBadges } from './badgeStore'
 import { PASSIVE_ACTIONS, ruleOf, type RewardAction } from './rewardActions'
 import { siteToday } from './breaks'
 import { readRewardsSettings, rewardsOn } from './gate'
@@ -29,6 +30,7 @@ export async function giveAwards(user: LockUser, awards: Award[]): Promise<void>
   }
   let active = false
   for (const item of awards) if ((await give(item)) && !PASSIVE_ACTIONS.includes(item.action)) active = true
+  if (awards.some(({ action }) => /^(page|post|automation)\.(publish|update|on)$/.test(action))) await settleWorkBadges(Number(user.id))
   if (!active) return
   const { streak, week } = await streakNow(user as Person)
   for (const item of streakAwards(streak, week)) await give(item)
