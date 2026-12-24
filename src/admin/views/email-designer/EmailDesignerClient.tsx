@@ -9,6 +9,7 @@ import { lintEmail, renderEmailHtml, type EmailBlock, type EmailBrand } from '@/
 import { brandFrom, type EmailColours } from '@/features/email/design/brand'
 import { BlockList } from './BlockList'
 import { BrandPanel } from './BrandPanel'
+import { toast } from '@/admin/ui/toast'
 import { type LogoChoice } from './LogoPicker'
 import { PreviewPane, type PreviewDevice, type PreviewTheme } from './PreviewPane'
 import { sampleVars, starterBlocks, tagsFor } from './designerModel'
@@ -38,7 +39,6 @@ type Props = {
 type Draft = { subject: string; blocks: EmailBlock[]; designed: boolean }
 /** The brand look and the chosen logo, saved together. The brand's logoUrl always follows the logo. */
 type BrandDraft = { brand: EmailBrand; logo: LogoChoice | null }
-type Notice = { tone: 'ok' | 'error'; text: string } | null
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
 
@@ -74,7 +74,6 @@ export function EmailDesignerClient({ templates, brand: initialBrand, colours, l
   const [device, setDevice] = useState<PreviewDevice>('desktop')
   const [theme, setTheme] = useState<PreviewTheme>('light')
   const [busy, setBusy] = useState(false)
-  const [notice, setNotice] = useState<Notice>(null)
   const [histories, setHistories] = useState<Record<string, History<Draft>>>({})
 
   const brand = useMemo(() => brandFrom(brandDraft.brand, colours), [brandDraft.brand, colours])
@@ -95,7 +94,6 @@ export function EmailDesignerClient({ templates, brand: initialBrand, colours, l
 
   const history = histories[key] ?? emptyHistory<Draft>()
   const patchDraft = (patch: Partial<Draft>) => {
-    setNotice(null)
     setHistories((current) => ({ ...current, [key]: recordEdit(current[key] ?? emptyHistory<Draft>(), draft, Date.now()) }))
     setDrafts((current) => ({ ...current, [key]: { ...(current[key] ?? draft), ...patch } }))
   }
@@ -103,13 +101,11 @@ export function EmailDesignerClient({ templates, brand: initialBrand, colours, l
   const step = (direction: 'undo' | 'redo') => {
     const result = (direction === 'undo' ? undo : redo)(history, draft)
     if (!result) return
-    setNotice(null)
     setHistories((current) => ({ ...current, [key]: result.history }))
     setDrafts((current) => ({ ...current, [key]: result.value }))
   }
 
   const pickTemplate = (next: string) => {
-    setNotice(null)
     setKey(next)
   }
 
@@ -117,10 +113,10 @@ export function EmailDesignerClient({ templates, brand: initialBrand, colours, l
     setBusy(true)
     const error = await post({ kind: 'template', key, subject: draft.subject, blocks: draft.blocks })
     setBusy(false)
-    if (error) return setNotice({ tone: 'error', text: error })
+    if (error) return toast({ text: error, error: true })
     setSaved((current) => ({ ...current, [key]: { ...draft, designed: true } }))
     setDrafts((current) => ({ ...current, [key]: { ...draft, designed: true } }))
-    setNotice({ tone: 'ok', text: 'Saved. The site will use this design for this email.' })
+    toast({ text: 'Saved. The site will use this design for this email.' })
   }
 
   const resetWording = async () => {
@@ -128,20 +124,20 @@ export function EmailDesignerClient({ templates, brand: initialBrand, colours, l
     setBusy(true)
     const error = await post({ kind: 'reset', key })
     setBusy(false)
-    if (error) return setNotice({ tone: 'error', text: error })
+    if (error) return toast({ text: error, error: true })
     const fresh: Draft = { subject: template?.defaultSubject ?? '', blocks: starterBlocks(template?.defaultBody ?? ''), designed: false }
     setSaved((current) => ({ ...current, [key]: fresh }))
     setDrafts((current) => ({ ...current, [key]: fresh }))
-    setNotice({ tone: 'ok', text: 'Back to the built-in wording. Save a design again to use one.' })
+    toast({ text: 'Back to the built-in wording. Save a design again to use one.' })
   }
 
   const saveBrand = async () => {
     setBusy(true)
     const error = await post({ kind: 'brand', brand: brandDraft.brand, logo: brandDraft.logo?.id ?? null })
     setBusy(false)
-    if (error) return setNotice({ tone: 'error', text: error })
+    if (error) return toast({ text: error, error: true })
     setSavedBrand(brandDraft)
-    setNotice({ tone: 'ok', text: 'Brand look saved.' })
+    toast({ text: 'Brand look saved.' })
   }
 
   return (
@@ -196,7 +192,6 @@ export function EmailDesignerClient({ templates, brand: initialBrand, colours, l
             <p className="ed-status" role="status" aria-live="polite">
               {dirty ? 'You have unsaved changes.' : draft.designed ? 'This design is saved.' : 'This email uses the plain built-in layout.'}
             </p>
-            {notice && <p className={`ed-notice ed-notice--${notice.tone}`}>{notice.text}</p>}
 
             <div className="ed-actions">
               <button type="button" className="ed-button ed-button--quiet" disabled={busy || history.past.length === 0} onClick={() => step('undo')}>

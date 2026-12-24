@@ -4,11 +4,12 @@ import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { toast } from '@/admin/ui/toast'
 import type { NudgeChoice } from '@/features/rewards/nudge'
 import type { Holiday } from '@/features/rewards/streak'
 
 /** `canPush`: this person has switched notifications on in a browser. */
-export type OwnRewards = { on: boolean; holidays: Holiday[]; nudge: NudgeChoice; canPush: boolean }
+export type OwnRewards = { on: boolean; celebrate: boolean; holidays: Holiday[]; nudge: NudgeChoice; canPush: boolean }
 
 /** My preferences > Points and streak: the person's own on/off switch, the holidays that pause their streak and the weekly note. */
 export function RewardsPreferences({ initial }: { initial: OwnRewards }) {
@@ -18,24 +19,22 @@ export function RewardsPreferences({ initial }: { initial: OwnRewards }) {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [saving, setSaving] = useState(false)
-  const [message, setMessage] = useState('')
 
   const send = async (body: unknown): Promise<boolean> => {
     setSaving(true)
-    setMessage('')
     try {
       const res = await fetch('/api/admin-rewards-streak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       if (!res.ok) {
-        setMessage(t(res.status === 400 ? 'rewards.holidayError' : 'profile.nameError'))
+        toast({ text: t(res.status === 400 ? 'rewards.holidayError' : 'profile.nameError'), error: true })
         return false
       }
       const saved = (await res.json()) as Partial<OwnRewards>
       setRewards((now) => ({ ...now, ...saved }))
-      setMessage(t('profile.nameSaved'))
+      toast({ text: t('profile.nameSaved') })
       router.refresh()
       return true
     } catch {
-      setMessage(t('profile.nameError'))
+      toast({ text: t('profile.nameError'), error: true })
       return false
     } finally {
       setSaving(false)
@@ -60,6 +59,10 @@ export function RewardsPreferences({ initial }: { initial: OwnRewards }) {
       </label>
       {rewards.on ? (
         <>
+          <label className="my-prefs__choice">
+            <input checked={rewards.celebrate} disabled={saving} onChange={(e) => void send({ celebrate: e.target.checked })} type="checkbox" />
+            {t('rewards.prefsCelebrate')}
+          </label>
           <h3>{t('rewards.holidayTitle')}</h3>
           <p>{t('rewards.holidayHelp')}</p>
           {rewards.holidays.length > 0 ? (
@@ -99,7 +102,6 @@ export function RewardsPreferences({ initial }: { initial: OwnRewards }) {
             ))}
         </>
       ) : null}
-      <p role="status">{message}</p>
     </section>
   )
 }

@@ -35,7 +35,7 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
         </p>
       )}
       {error.stack && (
-        <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, background: '#f4f4f4', padding: 12, borderRadius: 4 }}>
+        <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, background: '#f4f4f4', padding: 12, borderRadius: 'var(--style-radius-m, 8px)' }}>
           {error.stack}
         </pre>
       )}

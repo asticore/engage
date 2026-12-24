@@ -1,5 +1,6 @@
 'use client'
 
+import { SkeletonRows } from '@/admin/ui/Skeleton'
 import React from 'react'
 
 /** Keeps one broken embedded screen from taking the whole settings page down. */
@@ -15,4 +16,4 @@ export class SettingsEmbedBoundary extends React.Component<{ href: string; child
 }
 
 /** Shown in an embed card until its tab is opened and the screen has loaded. */
-export const SettingsEmbedPending: React.FC = () => <p className="settings-embed__pending" aria-busy="true">Loading...</p>
+export const SettingsEmbedPending: React.FC = () => <div className="settings-embed__pending"><SkeletonRows count={4} /></div>

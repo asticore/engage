@@ -11,6 +11,7 @@ import { useReviewState } from '@/features/approval/ui/useReviewState'
 import { ReviewBox } from '@/features/approval/ui/ReviewPanel'
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
+import { toast } from '@/admin/ui/toast'
 
 interface Version {
   id: number
@@ -117,7 +118,6 @@ export function VersionsList({
   const handleRestore = useCallback(
     async (versionId: number, draft: boolean) => {
       setBusy(versionId)
-      setError(null)
       try {
         const query = new URLSearchParams()
         if (draft) query.set('draft', 'true')
@@ -130,13 +130,13 @@ export function VersionsList({
             errors?: Array<{ message?: string }>
           }
           const message = body.errors?.[0]?.message || `HTTP ${response.status}`
-          setError(message)
+          toast({ text: message, error: true })
           return
         }
         router.push(`${adminCollectionPath(collectionSlug)}/${id}`)
         router.refresh()
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Restore failed')
+        toast({ text: err instanceof Error ? err.message : 'Restore failed', error: true })
       } finally {
         setBusy(null)
         setConfirming(null)
@@ -149,7 +149,6 @@ export function VersionsList({
   const handleDelete = useCallback(
     async (versionId: number) => {
       setBusy(versionId)
-      setError(null)
       try {
         const response = await fetch(
           `/api/admin-version-delete?collection=${encodeURIComponent(collectionSlug)}&parent=${id}&id=${versionId}`,
@@ -157,12 +156,12 @@ export function VersionsList({
         )
         if (!response.ok) {
           const body = (await response.json().catch(() => ({}))) as { error?: string }
-          setError(body.error || `HTTP ${response.status}`)
+          toast({ text: body.error || `HTTP ${response.status}`, error: true })
           return
         }
         setVersions((prev) => prev.filter((v) => v.id !== versionId))
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Delete failed')
+        toast({ text: err instanceof Error ? err.message : 'Delete failed', error: true })
       } finally {
         setBusy(null)
         setConfirming(null)

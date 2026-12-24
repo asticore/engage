@@ -1,5 +1,6 @@
 'use client'
 
+import { toast } from '@/admin/ui/toast'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -9,11 +10,9 @@ type Props = { job: string; enabled: boolean; canDisable: boolean }
 export function JobControls({ job, enabled, canDisable }: Props) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
 
   const send = async (action: 'run' | 'enable' | 'disable') => {
     setBusy(true)
-    setMessage('')
     try {
       const res = await fetch('/api/admin-cron-job', {
         method: 'POST',
@@ -21,10 +20,10 @@ export function JobControls({ job, enabled, canDisable }: Props) {
         body: JSON.stringify({ job, action }),
       })
       const body = (await res.json().catch(() => ({}))) as { error?: string }
-      if (!res.ok) setMessage(body.error ?? 'That did not work.')
+      if (!res.ok) toast({ text: body.error ?? 'That did not work.', error: true })
       else router.refresh()
     } catch {
-      setMessage('That did not work.')
+      toast({ text: 'That did not work.', error: true })
     } finally {
       setBusy(false)
     }
@@ -40,7 +39,6 @@ export function JobControls({ job, enabled, canDisable }: Props) {
           {enabled ? 'Turn off' : 'Turn on'}
         </button>
       ) : null}
-      {message ? <span className="sh-error" role="alert">{message}</span> : null}
     </div>
   )
 }

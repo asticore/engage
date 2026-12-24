@@ -439,7 +439,7 @@ input[type='checkbox'][role='switch'].eg-switch:disabled {
   margin: 0;
   padding: 0;
   border: 2px solid var(--theme-elevation-500);
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   background: var(--ac-surface);
   color: var(--ac-surface);
   vertical-align: middle;
@@ -1681,12 +1681,6 @@ button {
   font-weight: 600;
 }
 
-.doc-saved {
-  color: var(--theme-success-600, var(--lit-1a7f37, #1a7f37));
-  font-size: calc(var(--base) * 0.7);
-  font-weight: 600;
-}
-
 .doc-ve-button {
   display: block;
   width: 100%;
@@ -2536,7 +2530,7 @@ button {
   gap: 10px;
   min-height: 32px;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   cursor: pointer;
 }
 .field-multi-pick__row:hover { background: var(--theme-elevation-50); }
@@ -2558,7 +2552,7 @@ button {
   background: var(--theme-elevation-50);
   font-size: 13px;
 }
-.field-relationship-chip img { width: 28px; height: 28px; object-fit: cover; border-radius: 4px; }
+.field-relationship-chip img { width: 28px; height: 28px; object-fit: cover; border-radius: var(--style-radius-m, 8px); }
 .field-relationship-chip__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40ch; padding-left: 4px; }
 .field-relationship-chip button {
   display: inline-grid;
@@ -2592,7 +2586,7 @@ button {
   min-height: 36px;
   padding: 4px 8px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   background: transparent;
   color: inherit;
   text-align: start;
@@ -2600,7 +2594,7 @@ button {
 }
 .field-relationship-options button:hover:not(:disabled) { background: var(--theme-elevation-50); }
 .field-relationship-options button:disabled { opacity: 0.55; cursor: default; }
-.field-relationship-options img { width: 28px; height: 28px; object-fit: cover; border-radius: 4px; }
+.field-relationship-options img { width: 28px; height: 28px; object-fit: cover; border-radius: var(--style-radius-m, 8px); }
 .field-relationship-options__note { padding: 6px 8px; font-size: 13px; color: var(--theme-elevation-500); }
 @media (pointer: coarse) { .field-relationship-options button { min-height: 44px; } }
 

@@ -6,6 +6,7 @@ import { useScreenNav } from '@/admin/settings/EmbedFrame'
 import { useState, useRef, useEffect } from 'react'
 import { appAlert } from '@/admin/components/AppDialog'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { toast } from '@/admin/ui/toast'
 import type { ListState, ColumnDef, ListFilter } from '@/admin/list/listQuery'
 import { serializeListState } from '@/admin/list/listQuery'
 import { CsvExportButton } from '@/admin/list/CsvExportButton'
@@ -46,7 +47,6 @@ export function ListToolbar({
   const withTrash = (query: string): string => (searchParams.get('trash') === '1' ? `${query}${query ? '&' : ''}trash=1` : query)
   const [showColumnPicker, setShowColumnPicker] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-  const [saveError, setSaveError] = useState<string | null>(null)
   const [showFilterBuilder, setShowFilterBuilder] = useState(false)
   const [tempFilters, setTempFilters] = useState<ListFilter[]>(state.filters)
   const columnPickerRef = useRef<HTMLDivElement>(null)
@@ -116,13 +116,12 @@ export function ListToolbar({
         }),
       })
       if (resp.ok) {
-        setSaveError(null)
         router.refresh()
       } else {
-        setSaveError(t('list.saveDefaultError'))
+        toast({ text: t('list.saveDefaultError'), error: true })
       }
     } catch {
-      setSaveError(t('list.saveDefaultError'))
+      toast({ text: t('list.saveDefaultError'), error: true })
     } finally {
       setIsSaving(false)
     }
@@ -339,11 +338,6 @@ export function ListToolbar({
           {isSaving ? t('common.saving') : t('list.saveDefault')}
         </button>
       </Tooltip>
-      {saveError && (
-        <span role="alert" className="list-toolbar-error">
-          {saveError}
-        </span>
-      )}
       {hasSavedPrefs && (
         <Tooltip text={t('list.resetDefaultHint')}>
           <button onClick={handleResetPrefs} disabled={isSaving} className="list-toolbar-btn">

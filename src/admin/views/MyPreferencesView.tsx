@@ -9,9 +9,13 @@ import { applyNavLayout } from '@/features/adminNav/navLayout'
 import { readNavLayout } from '@/features/adminNav/store'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { resolveD1Binding } from '@/cms/db/connect'
+import { cheersOn } from '@/features/rewards/cheers'
+import { readFeatureFlags } from '@/components/admin/shared/resolveEntities'
+import { loadBadges } from '@/features/rewards/badgeStore'
 import { ownRewardsChoice } from '@/features/rewards/gate'
 import { hasPushDevice, readNudgeChoice } from '@/features/rewards/nudgeStore'
 import { readHolidays } from '@/features/rewards/streakStore'
+import { BadgeSection } from '@/features/rewards/ui/BadgeSection'
 import type { LockUser } from '@/features/roles/locks'
 import type { OwnRewards } from '@/admin/ui/RewardsPreferences'
 import { MyPreferencesClient } from '@/admin/ui/MyPreferencesClient'
@@ -59,6 +63,7 @@ export async function MyPreferencesView() {
   const person = context.user as LockUser
   const choice = await ownRewardsChoice(person)
   const rewards = choice && person?.id ? await loadOwnRewards(person.id, choice.on) : undefined
+  const badges = choice?.on ? await loadBadges(person, Boolean((await readFeatureFlags(context.engine as never)).ecommerce)) : null
 
   return (
     <div className="list-view">
@@ -66,7 +71,7 @@ export async function MyPreferencesView() {
         <h1>{ui.t('profile.title')}</h1>
       </div>
       <p>{ui.t('profile.description')}</p>
-      <MyPreferencesClient adminLanguage={user?.adminLanguage} displayName={user?.displayName} photoUrl={photoUrl} rewards={rewards} sidebar={sidebar} userId={user?.id} />
+      <MyPreferencesClient adminLanguage={user?.adminLanguage} badges={badges ? <BadgeSection all badges={badges} ui={ui} /> : null} displayName={user?.displayName} photoUrl={photoUrl} rewards={rewards} sidebar={sidebar} userId={user?.id} />
       <section className="settings-page__links" aria-label="Your sign-in and security">
         {MY_SECURITY_LINKS.map((link) => (
           <AdminLink key={link.href} path={link.href} className="settings-page__link-card">
@@ -84,8 +89,8 @@ export async function MyPreferencesView() {
 
 async function loadOwnRewards(userId: number, on: boolean): Promise<OwnRewards> {
   const db = await resolveD1Binding()
-  const [holidays, nudge, canPush] = await Promise.all([readHolidays(userId).catch((): [] => []), readNudgeChoice(db, userId), hasPushDevice(db, userId)])
-  return { on, holidays, nudge, canPush }
+  const [celebrate, holidays, nudge, canPush] = await Promise.all([cheersOn(db, userId).catch((): boolean => true), readHolidays(userId).catch((): [] => []), readNudgeChoice(db, userId), hasPushDevice(db, userId)])
+  return { on, celebrate, holidays, nudge, canPush }
 }
 
 export default MyPreferencesView

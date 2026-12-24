@@ -14,11 +14,12 @@ import { pushToAll } from '@/features/push/send'
 import { listSubscriptions, loadVapidKeys, removeSubscription } from '@/features/push/store'
 import { attachCustomRole } from '@/features/roles/customRoleCache'
 import type { LockUser } from '@/features/roles/locks'
+import { can, type Action, type Resource } from '@/features/roles/permissions'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import { loadSiteDetails } from '@/features/site/details'
 import { isStaging } from '@/features/site/staging'
-import { scoreDaysAgo, type SiteScore } from '@/features/siteScore/model'
+import { canFixPart, scoreDaysAgo, type SiteScore } from '@/features/siteScore/model'
 import { loadSiteScore } from '@/features/siteScore/store'
 import { readHomeCards, type HomeTask } from '@/features/taskboard/homeTasks'
 import { loadStrings, translateWith, type UiStringKey, type UiStringVars } from '@/features/uiStrings'
@@ -34,8 +35,6 @@ import { loadStreak } from './streakStore'
 /** People handled in one run. The job runs every hour of the sending day, so a large team is spread over it. */
 const PER_RUN = 50
 const STOP_PURPOSE = 'site-nudge-stop'
-/** Only an admin can open the places that fix these. */
-const ADMIN_PARTS = ['security', 'health', 'automations']
 
 export const signStopToken = async (secret: string, userId: number): Promise<string> => `${userId}.${await linkSignature(secret, STOP_PURPOSE, String(userId))}`
 
@@ -49,10 +48,10 @@ export async function verifyStopToken(secret: string, token: string): Promise<nu
 type Translate = (key: UiStringKey, vars?: UiStringVars) => string
 
 /** The first task on Home, else the place where the site score loses most. */
-function nextStepFor(tasks: HomeTask[], score: SiteScore | null, me: { id: number; isAdmin: boolean }, today: string, t: Translate): NudgeFacts['step'] {
+function nextStepFor(tasks: HomeTask[], score: SiteScore | null, me: { id: number; isAdmin: boolean; can: unknown }, today: string, t: Translate): NudgeFacts['step'] {
   const task = pickNextStep(tasks, me, today)
   if (task) return task
-  const gap = score?.gaps.find((g) => me.isAdmin || !ADMIN_PARTS.includes(g.key))
+  const gap = score?.gaps.find((g) => canFixPart(me, g.key))
   return gap ? { title: t(`siteScore.part.${gap.key}` as UiStringKey), description: '', href: gap.path } : null
 }
 
@@ -90,7 +89,11 @@ export async function sendSiteNudges(engine: Engine, d1: D1Database, now: Date):
       const user = (await attachCustomRole(engine as never, found)) as unknown as NonNullable<LockUser> & { email?: string; adminLanguage?: string | null }
       if (!(await rewardsOn(user))) continue
 
-      const me = { id: person.id, isAdmin: Boolean(user.roles?.includes('admin')) }
+      const me = {
+        id: person.id,
+        isAdmin: Boolean(user.roles?.includes('admin')),
+        can: (resource: Resource, action: Action) => can(user as never, resource, action, user.customRolePermissions as never),
+      }
       const dict = await loadStrings(user.adminLanguage)
       const t: Translate = (key, vars) => translateWith(dict, key, vars)
       const step = nextStepFor(visibleHomeTasks(cards ?? [], me, flags), score, me, today, t)

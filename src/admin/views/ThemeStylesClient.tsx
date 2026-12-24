@@ -4,6 +4,7 @@ import { appConfirm } from '@/admin/components/AppDialog'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { toast } from '@/admin/ui/toast'
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
 import type { ThemeStyles } from '@/features/themeStyles/types'
 
@@ -125,7 +126,6 @@ export function ThemeStylesClient({ initialStyles, saved, fonts }: Props) {
 
   const save = async () => {
     setBusy(true)
-    setNotice(null)
     try {
       const response = await fetch('/api/admin-theme-styles', {
         method: 'POST',
@@ -137,12 +137,13 @@ export function ThemeStylesClient({ initialStyles, saved, fonts }: Props) {
       if (response.ok && body?.ok && body.styles) {
         setStylesRaw(body.styles)
         setBaseline(JSON.stringify(body.styles))
-        setNotice({ tone: 'ok', text: 'Theming saved. The public site picks it up shortly.' })
+        setNotice(null)
+        toast({ text: 'Theming saved. The public site picks it up shortly.' })
       } else {
-        setNotice({ tone: 'error', text: body?.error || 'Theming could not be saved. Try again.' })
+        toast({ text: body?.error || 'Theming could not be saved. Try again.', error: true })
       }
     } catch {
-      setNotice({ tone: 'error', text: 'Theming could not be saved. Check the connection and try again.' })
+      toast({ text: 'Theming could not be saved. Check the connection and try again.', error: true })
     } finally {
       setBusy(false)
     }
@@ -177,11 +178,11 @@ export function ThemeStylesClient({ initialStyles, saved, fonts }: Props) {
     const result = parseImport(await file.text())
     if (fileRef.current) fileRef.current.value = ''
     if (result.ok === false) {
-      setNotice({ tone: 'error', text: result.error })
+      toast({ text: result.error, error: true })
       return
     }
     setStyles(result.styles)
-    setNotice({ tone: 'warn', text: 'File loaded into the editor. Review it, then choose Save changes.' })
+    toast({ text: 'File loaded into the editor. Review it, then choose Save changes.' })
   }
 
   return (
@@ -216,7 +217,7 @@ export function ThemeStylesClient({ initialStyles, saved, fonts }: Props) {
           </div>
           <div id="ts-panel" role="tabpanel" aria-labelledby={`ts-tab-${tab}`}>
             <CollapsibleCard id={`theme-styles-${tab}`} title={TABS.find((t) => t.key === tab)?.label ?? ''}>
-              {tab === 'quick' && <QuickControls styles={styles} fonts={fonts} onChange={setStyles} onNotice={(text) => setNotice({ tone: 'warn', text })} onOpenTab={setTab} />}
+              {tab === 'quick' && <QuickControls styles={styles} fonts={fonts} onChange={setStyles} onNotice={(text) => toast({ text })} onOpenTab={setTab} />}
               {tab === 'colours' && <ColourControls colours={styles.colours} onChange={(colours) => setStyles({ ...styles, colours })} />}
               {tab === 'typography' && (
                 <>
@@ -229,8 +230,8 @@ export function ThemeStylesClient({ initialStyles, saved, fonts }: Props) {
               {tab === 'layout' && <LayoutControls styles={styles} onChange={setStyles} />}
               {tab === 'classes' && <ClassControls classes={styles.classes} onChange={(classes) => setStyles({ ...styles, classes })} />}
               {tab === 'domains' && <DomainThemeControls styles={styles} />}
-              {tab === 'clone' && <CloneThemeControls styles={styles} onChange={setStyles} onProposal={setProposal} onNotice={(text) => setNotice({ tone: 'warn', text })} />}
-              {tab === 'presets' && <PresetControls styles={styles} live={JSON.parse(baseline) as ThemeStyles} onChange={setStyles} onNotice={(text) => setNotice({ tone: 'warn', text })} />}
+              {tab === 'clone' && <CloneThemeControls styles={styles} onChange={setStyles} onProposal={setProposal} />}
+              {tab === 'presets' && <PresetControls styles={styles} live={JSON.parse(baseline) as ThemeStyles} onChange={setStyles} onNotice={(text) => toast({ text })} />}
             </CollapsibleCard>
           </div>
         </div>

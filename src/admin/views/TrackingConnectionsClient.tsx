@@ -6,6 +6,7 @@ import { Suspense, useContext, useRef, useState } from 'react'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
 import { appConfirm } from '@/admin/components/AppDialog'
+import { toast } from '@/admin/ui/toast'
 import { ConnectionVersionsContext, rememberVersions, versionHeaders, type VersionRef } from '@/features/integrations/admin/connectionVersions'
 import { CONFLICT_MESSAGE, type ConnectionVersions } from '@/features/integrations/versionHeaders'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
@@ -52,6 +53,9 @@ async function call(url: string, init?: RequestInit, versions: VersionRef | null
 }
 
 const jsonInit = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+
+/** Shows an action result as a toast. */
+const notify = (notice: Notice): void => toast({ text: notice.text, error: notice.tone === 'error' })
 
 /** The reason codes the routes return, as sentences. Provider text is never shown. */
 function reasonText(t: T, reason: string): string {
@@ -122,19 +126,17 @@ function ChoicePicker(props: {
   const [items, setItems] = useState<Item[] | null>(null)
   const [selected, setSelected] = useState('')
   const [busy, setBusy] = useState<'load' | 'save' | null>(null)
-  const [notice, setNotice] = useState<Notice | null>(null)
   const off = props.disabled || busy !== null
 
   const loadList = async () => {
     setBusy('load')
-    setNotice(null)
     const body = await props.load()
     if (body.ok === true && Array.isArray(body.items)) {
       const list = body.items as Item[]
       setItems(list)
-      if (list.length === 0) setNotice({ tone: 'error', text: props.emptyText })
+      if (list.length === 0) notify({ tone: 'error', text: props.emptyText })
     } else {
-      setNotice({ tone: 'error', text: reasonText(t, str(body.reason)) })
+      notify({ tone: 'error', text: reasonText(t, str(body.reason)) })
     }
     setBusy(null)
   }
@@ -142,14 +144,13 @@ function ChoicePicker(props: {
   const save = async () => {
     if (!selected) return
     setBusy('save')
-    setNotice(null)
     const body = await props.save(selected)
     if (body.ok === true) {
-      setNotice({ tone: 'ok', text: props.savedMessage(body) })
+      notify({ tone: 'ok', text: props.savedMessage(body) })
       props.onSaved(body)
       setSelected('')
     } else {
-      setNotice({ tone: 'error', text: reasonText(t, str(body.reason)) })
+      notify({ tone: 'error', text: reasonText(t, str(body.reason)) })
     }
     setBusy(null)
   }
@@ -177,11 +178,6 @@ function ChoicePicker(props: {
           {busy === 'save' ? t('tconnect.saving') : t('tconnect.save_choice')}
         </button>
       </div>
-      {notice && (
-        <p role="status" className={`google-connection__notice google-connection__notice--${notice.tone}`}>
-          {notice.text}
-        </p>
-      )}
     </div>
   )
 }
@@ -268,18 +264,16 @@ function AppForm(props: { provider: 'meta' | 'tiktok'; status: ProviderStatus; i
   const [appId, setAppId] = useState(status.appId)
   const [secret, setSecret] = useState('')
   const [busy, setBusy] = useState(false)
-  const [notice, setNotice] = useState<Notice | null>(null)
   const save = async () => {
     setBusy(true)
-    setNotice(null)
     const body = await call(`/api/tracking-connect/${props.provider}/app`, jsonInit({ appId, appSecret: secret }), versions)
     setBusy(false)
     if (body.ok === true) {
       setSecret('')
-      setNotice({ tone: 'ok', text: body.signedOut === true ? t('tconnect.app_saved_signed_out') : t('tconnect.app_saved') })
+      notify({ tone: 'ok', text: body.signedOut === true ? t('tconnect.app_saved_signed_out') : t('tconnect.app_saved') })
       props.onSaved(appId, body.signedOut === true)
     } else {
-      setNotice({ tone: 'error', text: reasonText(t, str(body.reason)) })
+      notify({ tone: 'error', text: reasonText(t, str(body.reason)) })
     }
   }
   return (
@@ -308,11 +302,6 @@ function AppForm(props: { provider: 'meta' | 'tiktok'; status: ProviderStatus; i
             {busy ? t('tconnect.saving') : t('tconnect.save_app')}
           </button>
         </>
-      )}
-      {notice && (
-        <p role="status" className={`google-connection__notice google-connection__notice--${notice.tone}`}>
-          {notice.text}
-        </p>
       )}
     </div>
   )
@@ -402,7 +391,6 @@ function GoogleCard({
   const versions = useContext(ConnectionVersionsContext)
   const [ga4, setGa4] = useState(google.ga4MeasurementId)
   const [gtm, setGtm] = useState(google.gtmContainerId)
-  const [notice, setNotice] = useState<Notice | null>(null)
   const hasClient = Boolean(google.clientId)
   const account = google.connectedEmail || 'Google'
   const accountLine = connected ? t('tconnect.connected_as', { account }) : t('tconnect.not_connected')
@@ -412,9 +400,9 @@ function GoogleCard({
     const body = await call('/api/google/disconnect', jsonInit({}), versions)
     if (body.ok === true) {
       setConnected(false)
-      setNotice({ tone: 'ok', text: t('tconnect.disconnected', { provider: 'Google' }) })
+      notify({ tone: 'ok', text: t('tconnect.disconnected', { provider: 'Google' }) })
     } else {
-      setNotice({ tone: 'error', text: reasonText(t, str(body.reason)) })
+      notify({ tone: 'error', text: reasonText(t, str(body.reason)) })
     }
   }
 
@@ -440,11 +428,6 @@ function GoogleCard({
             </a>
           )}
         </div>
-      )}
-      {notice && (
-        <p role="status" className={`google-connection__notice google-connection__notice--${notice.tone}`}>
-          {notice.text}
-        </p>
       )}
       <ChoicePicker
         t={t}
@@ -501,8 +484,7 @@ function Body({ status, google, redirectUris, isAdmin, engageSecretSet, googleEl
   const [metaStatus, setMetaStatus] = useState(status.meta)
   const [tiktokStatus, setTiktokStatus] = useState(status.tiktok)
   const [googleConnected, setGoogleConnected] = useState(google.connected)
-  const [flash, setFlash] = useState<Notice | null>(null)
-  const shown = flash ?? notice
+  const shown = notice
   const setup = connectionSetup({
     engageSecretSet,
     meta: metaStatus,
@@ -555,7 +537,7 @@ function Body({ status, google, redirectUris, isAdmin, engageSecretSet, googleEl
         isAdmin={isAdmin}
         t={t}
         onChanged={(next) => setMetaStatus({ ...metaStatus, ...next })}
-        onNotice={setFlash}
+        onNotice={notify}
       />
       <PlatformCard
         provider="tiktok"
@@ -569,7 +551,7 @@ function Body({ status, google, redirectUris, isAdmin, engageSecretSet, googleEl
         isAdmin={isAdmin}
         t={t}
         onChanged={(next) => setTiktokStatus({ ...tiktokStatus, ...next })}
-        onNotice={setFlash}
+        onNotice={notify}
       />
     </div>
   )

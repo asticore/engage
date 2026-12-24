@@ -2,6 +2,7 @@
 
 import { appConfirm } from '@/admin/components/AppDialog'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { toast } from '@/admin/ui/toast'
 import { useEffect, useState } from 'react'
 
 import { newClassId } from '@/features/themeStyles/classFromBlock'
@@ -17,7 +18,6 @@ export function ClassControls({ classes, onChange }: Props) {
   const t = useAdminT()
   const [newName, setNewName] = useState('')
   const [usage, setUsage] = useState<Record<string, number>>({})
-  const [error, setError] = useState('')
 
   useEffect(() => {
     let live = true
@@ -49,7 +49,6 @@ export function ClassControls({ classes, onChange }: Props) {
   const remove = async (c: ThemeClass) => {
     const count = usage[c.id] ?? 0
     if (!(await appConfirm(t('themeClass.delete.confirm', { name: c.name, count }), { danger: true }))) return
-    setError('')
     if (count > 0) {
       try {
         const res = await fetch('/api/admin-theme-class-usage', {
@@ -59,9 +58,9 @@ export function ClassControls({ classes, onChange }: Props) {
           body: JSON.stringify({ id: c.id }),
         })
         const body = (await res.json().catch((): null => null)) as { ok?: boolean } | null
-        if (!res.ok || !body?.ok) return setError(t('themeClass.delete.failed'))
+        if (!res.ok || !body?.ok) return toast({ text: t('themeClass.delete.failed'), error: true })
       } catch {
-        return setError(t('themeClass.delete.failed'))
+        return toast({ text: t('themeClass.delete.failed'), error: true })
       }
     }
     onChange(classes.filter((x) => x.id !== c.id))
@@ -71,7 +70,6 @@ export function ClassControls({ classes, onChange }: Props) {
     <div>
       <h3 className="ts-section">{t('themeClass.title')}</h3>
       <p className="ts-help">{t('themeClass.help')}</p>
-      {error && <p role="alert" className="ts-notice ts-notice--error">{error}</p>}
       <div className="ts-list" style={{ marginTop: 8 }}>
         {classes.length === 0 && <p className="ts-help">{t('themeClass.empty')}</p>}
         {classes.map((c) => (

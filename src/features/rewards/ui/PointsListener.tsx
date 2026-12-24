@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { cheerKey } from '@/features/rewards/milestones'
 import { PASSIVE_ACTIONS } from '@/features/rewards/rewardActions'
 import { setTotal, watchedSave } from './pointsStore'
 import './points.css'
 
-type Award = { id: number; action: string; points: number }
+type Award = { id: number; action: string; itemId: string; points: number }
 type Point = { x: number; y: number }
 
 const SAVE_SETTLE_MS = 1200
@@ -20,7 +21,7 @@ const FLOAT_PX = 40
 function isAward(value: unknown): value is Award {
   if (typeof value !== 'object' || value === null) return false
   const award = value as Record<string, unknown>
-  return typeof award.id === 'number' && typeof award.action === 'string' && typeof award.points === 'number'
+  return typeof award.id === 'number' && typeof award.action === 'string' && typeof award.itemId === 'string' && typeof award.points === 'number'
 }
 
 function readResponse(json: unknown): { total: number | null; awards: Award[] } {
@@ -88,8 +89,8 @@ export function PointsListener({ total, lastId }: { total: number; lastId: numbe
       flying.delete(span)
     }
 
-    const celebrate = (action: string, milestone: boolean, points: number) => {
-      window.dispatchEvent(new CustomEvent('engage:celebrate', { detail: { action, milestone, points } }))
+    const celebrate = (award: Award, milestone: boolean) => {
+      window.dispatchEvent(new CustomEvent('engage:celebrate', { detail: { ...award, milestone } }))
     }
 
     const fly = (amount: number) => {
@@ -155,8 +156,8 @@ export function PointsListener({ total, lastId }: { total: number; lastId: numbe
       let sum = 0
       for (const award of awards) {
         sum += award.points
-        if (award.action === 'sale.first') celebrate(award.action, true, award.points)
-        else if (!(PASSIVE_ACTIONS as readonly string[]).includes(award.action)) celebrate(award.action, false, award.points)
+        const milestone = cheerKey(award.action) !== undefined || award.action.startsWith('badge.')
+        if (milestone || !(PASSIVE_ACTIONS as readonly string[]).includes(award.action)) celebrate(award, milestone)
       }
       setEarned(sum)
       if (sum > 0) fly(sum)

@@ -68,10 +68,10 @@
 .cc-frame__url { margin-left: 10px; padding: 2px 10px; border-radius: 999px; background: rgba(128, 128, 128, 0.16); font: 12px system-ui, sans-serif; }
 .cc-frame__page { padding: 16px 20px; }
 .cc-frame__nav { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
-.cc-frame__logo { width: 70px; height: 14px; border-radius: 4px; background: rgba(128, 128, 128, 0.5); }
-.cc-frame__navlink { width: 44px; height: 8px; border-radius: 4px; background: rgba(128, 128, 128, 0.28); }
+.cc-frame__logo { width: 70px; height: 14px; border-radius: var(--style-radius-m, 8px); background: rgba(128, 128, 128, 0.5); }
+.cc-frame__navlink { width: 44px; height: 8px; border-radius: var(--style-radius-m, 8px); background: rgba(128, 128, 128, 0.28); }
 .cc-frame__hero { height: 110px; border-radius: 8px; background: rgba(128, 128, 128, 0.2); margin-bottom: 16px; }
-.cc-frame__line { height: 9px; width: 70%; border-radius: 4px; background: rgba(128, 128, 128, 0.25); margin-bottom: 9px; }
+.cc-frame__line { height: 9px; width: 70%; border-radius: var(--style-radius-m, 8px); background: rgba(128, 128, 128, 0.25); margin-bottom: 9px; }
 .cc-frame__line--long { width: 92%; }
 .cc-frame__line--short { width: 45%; }
 .cc-frame__cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }

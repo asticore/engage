@@ -30,9 +30,9 @@ describe('weekly streak', () => {
   it('treats time with the layer switched off as a pause', () => {
     const user = { id: 1, roles: ['editor'] }
     const log = [
-      { from: '', settings: { on: true, roles: ['admin', 'editor'] } },
-      { from: '2026-12-08', settings: { on: false, roles: ['admin', 'editor'] } },
-      { from: '2026-12-21', settings: { on: true, roles: ['admin', 'editor'] } },
+      { from: '', settings: { on: true, roles: ['admin', 'editor'], board: false } },
+      { from: '2026-12-08', settings: { on: false, roles: ['admin', 'editor'], board: false } },
+      { from: '2026-12-21', settings: { on: true, roles: ['admin', 'editor'], board: false } },
     ]
     expect(siteOffSpans(log, user)).toEqual([{ from: '2026-12-08', until: '2026-12-21' }])
     expect(settle(['2026-11-30'], '2026-12-21', siteOffSpans(log, user))).toMatchObject({ count: 1, pausedMonth: '' })

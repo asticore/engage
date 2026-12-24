@@ -39,7 +39,7 @@
 /* Roles list */
 .eg-roles-rolesList {
   border: 1px solid var(--color-border, var(--lit-ddd, #ddd));
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   background: var(--color-bg-secondary, var(--lit-f9f9f9, #f9f9f9));
   overflow: hidden;
   display: flex;
@@ -114,7 +114,7 @@
   padding: 0.25rem 0.5rem;
   font-size: 0.75rem;
   background: var(--color-gray, var(--lit-ddd, #ddd));
-  border-radius: 3px;
+  border-radius: var(--style-radius-m, 8px);
   white-space: nowrap;
   margin-left: 0.5rem;
 }
@@ -160,7 +160,7 @@
   padding: 0.75rem;
   margin-bottom: 1rem;
   border: 1px solid var(--color-border, var(--lit-ddd, #ddd));
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   font-family: inherit;
   font-size: 1rem;
   box-sizing: border-box;
@@ -191,7 +191,7 @@
 .eg-roles-btnDanger {
   padding: 0.5rem 1rem;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   cursor: pointer;
   font-size: 0.95rem;
   font-weight: 500;
@@ -249,7 +249,7 @@
 /* Matrix panel */
 .eg-roles-matrixPanel {
   border: 1px solid var(--color-border, var(--lit-ddd, #ddd));
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   padding: 2rem;
   background: var(--color-bg, var(--lit-fff, #fff));
 }
@@ -283,7 +283,7 @@
   margin: 0.5rem 0 0 0;
   padding: 0.5rem 0.75rem;
   background: var(--color-bg-secondary, var(--lit-f5f5f5, #f5f5f5));
-  border-radius: 3px;
+  border-radius: var(--style-radius-m, 8px);
   font-size: 0.85rem;
   color: var(--color-text-secondary, var(--lit-666, #666));
   display: inline-block;
@@ -418,7 +418,7 @@
   margin-bottom: 1rem;
   background: var(--lit-ffebee, #ffebee);
   border: 1px solid var(--lit-ef5350, #ef5350);
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   color: var(--lit-c62828, #c62828);
 }
 
@@ -529,7 +529,7 @@
 .eg-setup-notes {
   margin-top: 12px;
   padding: 10px 12px;
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   background: var(--theme-elevation-50, #f4f4f4);
 }
 
@@ -563,7 +563,7 @@
 .eg-setup-secondary,
 .eg-setup-link {
   padding: 8px 14px;
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   font: inherit;
   cursor: pointer;
 }
@@ -607,7 +607,7 @@
 .eg-setuphost-card {
   padding: 16px 20px;
   border: 1px solid var(--ac-accent, #8a6d1d);
-  border-radius: 8px;
+  border-radius: var(--style-radius-m, 8px);
   background: var(--ac-surface, transparent);
 }
 
@@ -636,7 +636,7 @@
 .eg-setuphost-button {
   padding: 8px 14px;
   border: 1px solid var(--ac-accent, #8a6d1d);
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   background: var(--ac-accent, #8a6d1d);
   color: var(--theme-elevation-0, #ffffff);
   font: inherit;
@@ -666,7 +666,7 @@
 .eg-gs-card {
   background: var(--ac-surface);
   border: 1px solid var(--theme-elevation-200);
-  border-radius: 8px;
+  border-radius: var(--style-radius-m, 8px);
   padding: 20px;
 }
 
@@ -708,7 +708,7 @@
   gap: 12px;
   padding: 12px;
   background: var(--theme-elevation-100);
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   transition: background-color 0.2s;
 }
 
@@ -762,7 +762,7 @@
   color: var(--theme-text);
   background: var(--ac-surface);
   border: 1px solid var(--theme-elevation-200);
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
 }
 
 .eg-gs-done {
@@ -793,7 +793,7 @@
   color: var(--ac-accent);
   text-decoration: none;
   padding: 4px 8px;
-  border-radius: 4px;
+  border-radius: var(--style-radius-m, 8px);
   transition: background-color 0.2s;
   white-space: nowrap;
   flex-shrink: 0;
@@ -896,4 +896,11 @@
 .eg-gs-dialogFoot {
   display: flex;
   justify-content: flex-end;
+}
+
+/* Bordered box on the Templates hub: Suggested missing, New loop, Find a design (63ai). */
+.eg-hub-panel {
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 6px;
+  padding: 12px;
 }

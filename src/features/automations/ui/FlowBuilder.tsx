@@ -12,7 +12,6 @@ type Props = {
   me: number
   timeZone: string
   busy: boolean
-  notice: React.ReactNode
   onChange: (draft: AutomationInput) => void
   onCancel: () => void
   onSave: () => void
@@ -186,7 +185,7 @@ const StepFields: React.FC<{ step: AutomationStep; people: Person[]; tags: { tag
 }
 
 /** One automation as a flow from top to bottom: what starts it, then each step, with a button to add the next. */
-export function FlowBuilder({ draft, people, me, timeZone, busy, notice, onChange, onCancel, onSave }: Props) {
+export function FlowBuilder({ draft, people, me, timeZone, busy, onChange, onCancel, onSave }: Props) {
   const setSteps = (steps: AutomationStep[]) => onChange({ ...draft, steps })
   const replace = (index: number, step: AutomationStep) => setSteps(draft.steps.map((s, i) => (i === index ? step : s)))
   const move = (index: number, by: number) => {
@@ -232,7 +231,6 @@ export function FlowBuilder({ draft, people, me, timeZone, busy, notice, onChang
       </ol>
       {draft.steps.length < MAX_STEPS && <button type="button" className="btn au-add" onClick={() => setSteps([...draft.steps, fresh(draft.steps.at(-1)?.type === 'write_post' ? 'request_approval' : 'send_email')])}>+ Add a step</button>}
       <p className="au-summary">{automationSentence(draft, people)}</p>
-      {notice}
       <div className="au-bar">
         <button type="submit" className="btn btn--primary" disabled={busy}>{busy ? 'Saving...' : 'Save'}</button>
         <button type="button" className="btn" onClick={onCancel}>Cancel</button>

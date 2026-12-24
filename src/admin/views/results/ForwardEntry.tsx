@@ -1,5 +1,6 @@
 'use client'
 
+import { toast } from '@/admin/ui/toast'
 import React, { useState } from 'react'
 
 /**
@@ -12,7 +13,6 @@ export function ForwardEntry({ entryId }: { entryId: number | string }) {
   const [cc, setCc] = useState('')
   const [bcc, setBcc] = useState('')
   const [note, setNote] = useState('')
-  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
 
   if (!open) {
@@ -25,7 +25,6 @@ export function ForwardEntry({ entryId }: { entryId: number | string }) {
 
   const send = async (): Promise<void> => {
     setBusy(true)
-    setMessage(null)
     try {
       const response = await fetch('/api/admin-form-submission-forward', {
         method: 'POST',
@@ -33,10 +32,10 @@ export function ForwardEntry({ entryId }: { entryId: number | string }) {
         body: JSON.stringify({ id: entryId, to, cc, bcc, note }),
       })
       const data = (await response.json().catch((): Record<string, never> => ({}))) as { ok?: boolean; sent?: number; error?: string }
-      if (response.ok && data.ok) setMessage({ ok: true, text: `Sent to ${data.sent} address${data.sent === 1 ? '' : 'es'}.` })
-      else setMessage({ ok: false, text: data.error || 'Could not forward this entry.' })
+      if (response.ok && data.ok) toast({ text: `Sent to ${data.sent} address${data.sent === 1 ? '' : 'es'}.` })
+      else toast({ text: data.error || 'Could not forward this entry.', error: true })
     } catch {
-      setMessage({ ok: false, text: 'Could not reach the server.' })
+      toast({ text: 'Could not reach the server.', error: true })
     } finally {
       setBusy(false)
     }
@@ -56,7 +55,6 @@ export function ForwardEntry({ entryId }: { entryId: number | string }) {
           Close
         </button>
       </div>
-      {message ? <p role="status" style={{ color: message.ok ? 'inherit' : 'crimson', margin: 0 }}>{message.text}</p> : null}
     </div>
   )
 }

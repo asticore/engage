@@ -1,5 +1,6 @@
 'use client'
 
+import { toast } from '@/admin/ui/toast'
 import React, { useCallback, useEffect, useState } from 'react'
 
 import { confirmInPage } from '@/admin/ui/inPageDialog'
@@ -19,7 +20,7 @@ const ACTIVE: RunRow['status'][] = ['queued', 'running']
 export function AutomationsPanel() {
   const [data, setData] = useState<Data | null>(null)
   const [draft, setDraft] = useState<AutomationInput | null>(null)
-  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
@@ -28,7 +29,8 @@ export function AutomationsPanel() {
       if (!res.ok) throw new Error()
       setData((await res.json()) as Data)
     } catch {
-      setMessage({ text: 'Could not load the automations. Reload the page to try again.', error: true })
+      setLoadFailed(true)
+      toast({ text: 'Could not load the automations. Reload the page to try again.', error: true })
     }
   }, [])
   useEffect(() => {
@@ -45,27 +47,25 @@ export function AutomationsPanel() {
 
   const post = async (payload: Record<string, unknown>, done: string): Promise<boolean> => {
     setBusy(true)
-    setMessage(null)
     try {
       const res = await fetch('/api/admin-automations', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       const body = (await res.json().catch(() => ({}))) as { error?: string }
       if (!res.ok) {
-        setMessage({ text: body.error ?? 'That did not work. Try again.', error: true })
+        toast({ text: body.error ?? 'That did not work. Try again.', error: true })
         return false
       }
-      setMessage({ text: done, error: false })
+      toast({ text: done })
       await load()
       return true
     } catch {
-      setMessage({ text: 'Could not reach the site. Check your connection and try again.', error: true })
+      toast({ text: 'Could not reach the site. Check your connection and try again.', error: true })
       return false
     } finally {
       setBusy(false)
     }
   }
 
-  const notice = message ? <p className={message.error ? 'au-notice au-notice--error' : 'au-notice'} role={message.error ? 'alert' : 'status'}>{message.text}</p> : null
-  if (!data) return notice ?? <p className="text-muted">Loading...</p>
+  if (!data) return <p className="text-muted">{loadFailed ? 'Could not load the automations. Reload the page to try again.' : 'Loading...'}</p>
 
   const when = (iso: string): string => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: data.timeZone })
 
@@ -78,9 +78,8 @@ export function AutomationsPanel() {
           me={data.me}
           timeZone={data.timeZone}
           busy={busy}
-          notice={notice}
           onChange={setDraft}
-          onCancel={() => { setDraft(null); setMessage(null) }}
+          onCancel={() => setDraft(null)}
           onSave={async () => { if (await post({ action: 'save', automation: draft }, 'Saved.')) setDraft(null) }}
         />
       </div>
@@ -90,7 +89,6 @@ export function AutomationsPanel() {
   const nameOf = (id: number): string => data.automations.find((a) => a.id === id)?.name ?? 'Deleted automation'
   return (
     <div className="au">
-      {notice}
       <div className="au-bar">
         <button type="button" className="btn btn--primary" onClick={() => setDraft({ name: '', enabled: true, trigger: { kind: 'schedule', every: 'week', weekday: 1, day: 1, time: '09:00' }, steps: [blankStep('create_task')] })}>New automation</button>
       </div>
@@ -108,7 +106,7 @@ export function AutomationsPanel() {
               </div>
               <div className="au-item__buttons">
                 {a.trigger.kind !== 'event' && <button type="button" className="btn" disabled={busy} onClick={() => post({ action: 'run', id: a.id }, `"${a.name}" is starting. An article takes a few minutes.`)}>Run now</button>}
-                <button type="button" className="btn" onClick={() => { setMessage(null); setDraft(a) }}>Edit</button>
+                <button type="button" className="btn" onClick={() => setDraft(a)}>Edit</button>
                 <button type="button" className="btn" disabled={busy} onClick={() => post({ action: 'toggle', id: a.id }, a.enabled ? 'Switched off.' : 'Switched on.')}>{a.enabled ? 'Turn off' : 'Turn on'}</button>
                 <button type="button" className="btn" disabled={busy} onClick={async () => { if (await confirmInPage(`Delete "${a.name}" and its history?`)) void post({ action: 'delete', id: a.id }, 'Deleted.') }}>Delete</button>
               </div>
@@ -121,7 +119,7 @@ export function AutomationsPanel() {
         <h3 className="au-heading">{data.automations.length > 0 ? 'Add a ready-made one' : 'Start with a ready-made one'}</h3>
         <div className="au-recipes">
           {RECIPES.map((r) => (
-            <button key={r.key} type="button" className="au-recipe" onClick={() => { setMessage(null); setDraft(r.build(data.me)) }}>
+            <button key={r.key} type="button" className="au-recipe" onClick={() => setDraft(r.build(data.me))}>
               <strong>{r.title}</strong>
               <span>{r.text}</span>
             </button>

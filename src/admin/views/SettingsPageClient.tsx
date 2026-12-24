@@ -18,6 +18,7 @@ import { settingFields } from '@/admin/settings/settingsFields'
 import { SETTINGS_DESCRIPTIONS } from '@/components/admin/nav/settingsDescriptions'
 import '@/admin/components/edit-collapse.css'
 import '@/app/(engage)/settings-tabs.css'
+import { withViewTransition } from '@/admin/ui/viewTransition'
 
 export type SettingsPageSection =
   | {
@@ -244,7 +245,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
 
   const selectTab = (key: string) => {
     window.history.replaceState(null, '', `#${key}`)
-    window.dispatchEvent(new Event(TAB_SELECT_EVENT))
+    withViewTransition(() => window.dispatchEvent(new Event(TAB_SELECT_EVENT)))
   }
 
   // WAI-ARIA tabs pattern: arrows move and activate, Home/End jump to the ends.

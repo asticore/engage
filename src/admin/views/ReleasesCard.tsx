@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
+import { toast } from '@/admin/ui/toast'
 import { RELEASE_COLLECTIONS } from '@/features/releases/core'
 
 type Item = { collection: string; docId: number; title: string }
@@ -29,11 +30,12 @@ export function ReleasesCard() {
 
   const post = async (payload: Record<string, unknown>) => {
     setBusy(true)
-    setMsg('')
     try {
       const r = await fetch('/api/admin-releases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       const d = (await r.json()) as { ok?: boolean; message?: string; count?: number }
-      setMsg(d.ok ? (payload.action === 'publish' ? `Published ${d.count ?? 0} item(s).` : payload.action === 'undo' ? 'Undone.' : 'Saved.') : d.message ?? 'That did not work.')
+      toast(d.ok
+        ? { text: payload.action === 'publish' ? `Published ${d.count ?? 0} item(s).` : payload.action === 'undo' ? 'Undone.' : 'Saved.' }
+        : { text: d.message ?? 'That did not work.', error: true })
       await load()
     } finally {
       setBusy(false)

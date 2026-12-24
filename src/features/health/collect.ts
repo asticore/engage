@@ -87,13 +87,11 @@ async function lastSuccessfulBackup(db: D1Database): Promise<string | null> {
 const globalValue = async <T>(engine: Engine, slug: string): Promise<T | null> =>
   settle(async () => (await engine.findGlobal({ slug, depth: 0, overrideAccess: true })) as T, null)
 
-export async function gatherSiteHealth(engine: Engine, db: D1Database, bucket: R2Bucket | undefined, now: Date = new Date()): Promise<SiteHealthReport> {
+/** The readings behind the warnings. Cheaper than the full report: no table counts and no bucket listing. */
+export async function gatherHealthReadings(engine: Engine, db: D1Database, now: Date = new Date()) {
   const flags = await settle(() => getFeatureFlags(), {} as Record<FeatureKey, boolean>)
   const flagMap = flags as unknown as Record<string, boolean>
-
   const sizeBytes = await settle(() => databaseBytes(db), null)
-  const tables = await settle(() => topTables(db), { tables: [], counted: 0, capped: false })
-  const r2 = await settle(() => r2Summary(bucket), null)
 
   const runs = await settle(() => latestRunPerJob(db), [] as CronRunRow[])
   const tick = await settle(() => lastTickAt(db), null)
@@ -140,6 +138,20 @@ export async function gatherSiteHealth(engine: Engine, db: D1Database, bucket: R
     },
     now,
   )
+
+  return {
+    flagMap, sizeBytes, databasePercent, tick, cronStale, cronNeverRan, jobs, seoSettings, emailSummary, emailConnected,
+    details, lastBackupAt, backupsOn, maintenanceOn, siteIndexable, warnings,
+  }
+}
+
+export async function gatherSiteHealth(engine: Engine, db: D1Database, bucket: R2Bucket | undefined, now: Date = new Date()): Promise<SiteHealthReport> {
+  const {
+    flagMap, sizeBytes, databasePercent, tick, cronStale, cronNeverRan, jobs, seoSettings, emailSummary, emailConnected,
+    details, lastBackupAt, backupsOn, maintenanceOn, siteIndexable, warnings,
+  } = await gatherHealthReadings(engine, db, now)
+  const tables = await settle(() => topTables(db), { tables: [], counted: 0, capped: false })
+  const r2 = await settle(() => r2Summary(bucket), null)
 
   return {
     generatedAt: now.toISOString(),

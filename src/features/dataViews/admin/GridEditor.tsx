@@ -55,7 +55,7 @@ export function GridEditor({ grid, onChange, readOnly }: { grid: GridConfig; onC
         <input type="checkbox" checked={grid.headerRow} disabled={readOnly} onChange={(e) => onChange({ ...grid, headerRow: e.target.checked })} /> The first row holds the column headings
       </label>
       <div className="dve-grid__scroll">
-        <table className="dve-grid__table">
+        <table data-no-cards className="dve-grid__table">
           <thead>
             <tr>
               <th aria-label="Row" />

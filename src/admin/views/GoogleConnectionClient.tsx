@@ -1,6 +1,7 @@
 'use client'
 
 import { appConfirm } from '@/admin/components/AppDialog'
+import { toast } from '@/admin/ui/toast'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { Suspense, useContext, useRef, useState } from 'react'
@@ -22,8 +23,6 @@ type Props = {
   versions: ConnectionVersions
 }
 
-type Notice = { tone: 'ok' | 'error'; text: string }
-
 /**
  * The Google connection screen (/admin/google-connection). Three collapsible
  * cards: the Google Cloud client, the sign-in, and the choices the dashboards read.
@@ -43,8 +42,6 @@ function GoogleConnectionScreen({ status, redirectUri }: Omit<Props, 'versions'>
   const [clientId, setClientId] = useState(status.clientId)
   const [clientSecret, setClientSecret] = useState('')
   const [busy, setBusy] = useState<'client' | 'disconnect' | null>(null)
-  const [clientNotice, setClientNotice] = useState<Notice | null>(null)
-  const [signInNotice, setSignInNotice] = useState<Notice | null>(null)
   const [connected, setConnected] = useState(status.connected)
   const [copied, setCopied] = useState(false)
 
@@ -61,7 +58,6 @@ function GoogleConnectionScreen({ status, redirectUri }: Omit<Props, 'versions'>
 
   const saveClient = async () => {
     setBusy('client')
-    setClientNotice(null)
     try {
       const response = await fetch('/api/admin-google-client', {
         method: 'POST',
@@ -74,12 +70,12 @@ function GoogleConnectionScreen({ status, redirectUri }: Omit<Props, 'versions'>
       if (response.ok && body?.ok) {
         setClientSecret('')
         if (body.signedOut) setConnected(false)
-        setClientNotice({ tone: 'ok', text: body.message || t('gc.lit.client_saved') })
+        toast({ text: body.message || t('gc.lit.client_saved') })
       } else {
-        setClientNotice({ tone: 'error', text: body?.error || t('gc.lit.client_save_error') })
+        toast({ text: body?.error || t('gc.lit.client_save_error'), error: true })
       }
     } catch {
-      setClientNotice({ tone: 'error', text: t('gc.lit.client_save_network_error') })
+      toast({ text: t('gc.lit.client_save_network_error'), error: true })
     } finally {
       setBusy(null)
     }
@@ -88,7 +84,6 @@ function GoogleConnectionScreen({ status, redirectUri }: Omit<Props, 'versions'>
   const disconnect = async () => {
     if (!(await appConfirm(t('gc.lit.confirm_disconnect'), { danger: true }))) return
     setBusy('disconnect')
-    setSignInNotice(null)
     try {
       const response = await fetch('/api/google/disconnect', {
         method: 'POST',
@@ -100,12 +95,12 @@ function GoogleConnectionScreen({ status, redirectUri }: Omit<Props, 'versions'>
       rememberVersions(versionRef, body)
       if (response.ok && body?.ok) {
         setConnected(false)
-        setSignInNotice({ tone: 'ok', text: t('gc.lit.disconnected') })
+        toast({ text: t('gc.lit.disconnected') })
       } else {
-        setSignInNotice({ tone: 'error', text: body?.error || t('gc.lit.disconnect_error') })
+        toast({ text: body?.error || t('gc.lit.disconnect_error'), error: true })
       }
     } catch {
-      setSignInNotice({ tone: 'error', text: t('gc.lit.disconnect_network_error') })
+      toast({ text: t('gc.lit.disconnect_network_error'), error: true })
     } finally {
       setBusy(null)
     }
@@ -180,7 +175,6 @@ function GoogleConnectionScreen({ status, redirectUri }: Omit<Props, 'versions'>
         <button type="button" className="btn btn--style-primary google-connection__button" disabled={busy !== null || !clientId.trim()} onClick={saveClient}>
           {busy === 'client' ? t('gc.lit.saving') : t('gc.lit.save_client')}
         </button>
-        {clientNotice && <p role="status" className={`google-connection__notice google-connection__notice--${clientNotice.tone}`}>{clientNotice.text}</p>}
       </CollapsibleCard>
 
       <CollapsibleCard id="google-connection-signin" title={t('gc.lit.card_signin')}>
@@ -204,7 +198,6 @@ function GoogleConnectionScreen({ status, redirectUri }: Omit<Props, 'versions'>
             {busy === 'disconnect' ? t('gc.lit.disconnecting') : t('gc.lit.disconnect')}
           </button>
         )}
-        {signInNotice && <p role="status" className={`google-connection__notice google-connection__notice--${signInNotice.tone}`}>{signInNotice.text}</p>}
       </CollapsibleCard>
 
       <CollapsibleCard id="google-connection-choices" title={t('gc.lit.card_choices')}>

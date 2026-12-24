@@ -2,9 +2,14 @@
 
 import { roleSlugsOfSession, type LockUser } from '@/features/roles/locks'
 
-export type RewardsSettings = { on: boolean; roles: string[] }
+export type RewardsSettings = {
+  on: boolean
+  roles: string[]
+  /** The weekly team board on Home. Off until the owner turns it on. */
+  board: boolean
+}
 
-export const DEFAULT_REWARDS_SETTINGS: RewardsSettings = { on: true, roles: ['admin', 'editor'] }
+export const DEFAULT_REWARDS_SETTINGS: RewardsSettings = { on: true, roles: ['admin', 'editor'], board: false }
 
 const BUILT_IN = ['admin', 'editor', 'viewer']
 const ROLES_MAX = 100
@@ -19,10 +24,10 @@ export function cleanRewardsSettings(value: unknown): RewardsSettings | null {
       return null
     }
   }
-  const v = (raw ?? {}) as { on?: unknown; roles?: unknown }
+  const v = (raw ?? {}) as { on?: unknown; roles?: unknown; board?: unknown }
   if (typeof v.on !== 'boolean' || !Array.isArray(v.roles)) return null
   const roles = v.roles.filter((r): r is string => typeof r === 'string' && /^[\w-]{1,80}$/.test(r) && r !== 'customer')
-  return { on: v.on, roles: [...new Set(roles)].slice(0, ROLES_MAX) }
+  return { on: v.on, roles: [...new Set(roles)].slice(0, ROLES_MAX), board: v.board === true }
 }
 
 /**

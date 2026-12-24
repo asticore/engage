@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react'
 import '@/features/shopReports/shop-reports.css'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { EmptyState } from '@/admin/ui/EmptyState'
 
 type ApiRow = { code: string; enabled: boolean; rateMode: 'manual' | 'auto'; manualRate: number | null; rounding?: string; autoRate: number | null; autoRateAt: string | null; shownRate: number | null }
 type Loaded = { base: string; attribution: string; maxCurrencies: number; currencies: ApiRow[] }
@@ -118,7 +119,7 @@ export function DisplayCurrenciesPanel() {
         The shop currency is <strong>{base}</strong>. Prices are shown in the other currencies as approximate amounts. Checkout always charges {base}, and the shopper is told so.
       </p>
 
-      {drafts.length === 0 ? <p>No display currencies yet. Add one below. Until then, shoppers see prices in {base} only.</p> : null}
+      {drafts.length === 0 ? <EmptyState art="shop" title="No display currencies yet." hint={`Add one below. Until then, shoppers see prices in ${base} only.`} /> : null}
 
       <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 12 }}>
         {drafts.map((d, i) => {

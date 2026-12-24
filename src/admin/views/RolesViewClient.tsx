@@ -60,7 +60,7 @@ function tabStyle(active: boolean): React.CSSProperties {
     margin: '0 0 -1px',
     border: '1px solid transparent',
     borderBottom: `3px solid ${active ? 'var(--rw-accent, #2563eb)' : 'transparent'}`,
-    borderRadius: '4px 4px 0 0',
+    borderRadius: 'var(--style-radius-m, 8px) var(--style-radius-m, 8px) 0 0',
     background: 'transparent',
     color: active ? 'var(--rw-accent, #2563eb)' : 'inherit',
     font: 'inherit',
