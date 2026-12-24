@@ -7,6 +7,7 @@ import { addDays } from '@/features/calendar/model'
 import type { LockUser } from '@/features/roles/locks'
 
 import { BADGE_ACTIONS } from './badges'
+import { readInventory, spendPauses } from './inventory'
 import { PASSIVE_ACTIONS } from './rewardActions'
 import { readStreakData, saveBreaks, saveState, siteToday, type StreakData } from './breaks'
 import { rewardsOn } from './gate'
@@ -23,7 +24,17 @@ async function loadAndSettle(db: D1Database, user: Person, today: string): Promi
   const data = await readStreakData(db, user.id)
   const days = await activeDays(db as unknown as RewardsD1, user.id, data.state ? addDays(data.state.through, 7) : '', [...PASSIVE_ACTIONS, ...BADGE_ACTIONS])
   const spans = [...siteOffSpans(data.log, user), ...breakSpans(data.breaks)]
-  const state = settleWeeks(data.state, days, spans, weekOf(today))
+  const week = weekOf(today)
+  // A bought pause week is only needed when a finished week is left to settle, so the record is read only then.
+  const owned = data.state && addDays(data.state.through, 7) < week ? await readInventory(db, user.id) : null
+  const used: string[] = []
+  const state = settleWeeks(data.state, days, spans, week, (missed) => {
+    if (owned?.covered.includes(missed)) return true
+    if (!owned || used.length >= owned.pauses) return false
+    used.push(missed)
+    return true
+  })
+  if (used.length) await spendPauses(db, user.id, used)
   if (state && state !== data.state) await saveState(db, user.id, state)
   return { ...data, state, streak: currentStreak(state, days, spans, today) }
 }

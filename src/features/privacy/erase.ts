@@ -66,7 +66,7 @@ export async function eraseCustomerData(engine: unknown, d1: D1Like, userId: num
   counts.codes += await runCount(d1, 'DELETE FROM eg_two_factor_email_codes WHERE user_id = ?', userId)
 
   await runCount(d1, 'DELETE FROM eg_audit_log WHERE actor_id = ? AND reward_points IS NOT NULL', userId)
-  await runCount(d1, 'DELETE FROM eg_engage_meta WHERE key IN (?, ?, ?, ?, ?, ?, ?)', `rewards_goals:${userId}`, `rewards_cheers:${userId}`, `rewards_seen:${userId}`, `rewards_off:${userId}`, `rewards_breaks:${userId}`, `rewards_streak:${userId}`, `rewards_badges:${userId}`).catch((): number => 0)
+  await runCount(d1, 'DELETE FROM eg_engage_meta WHERE key IN (?, ?, ?, ?, ?, ?, ?, ?)', `rewards_goals:${userId}`, `rewards_cheers:${userId}`, `rewards_seen:${userId}`, `rewards_off:${userId}`, `rewards_breaks:${userId}`, `rewards_streak:${userId}`, `rewards_badges:${userId}`, `rewards_inventory:${userId}`).catch((): number => 0)
 
   // Chatbot conversations of a signed-in customer are deleted. The tables exist only once Chatbot has been switched on.
   counts.chatConversations += await runCount(d1, 'DELETE FROM eg_chatbot_messages WHERE conversation_id IN (SELECT id FROM eg_chatbot_conversations WHERE user_id = ?)', userId).then(() => runCount(d1, 'DELETE FROM eg_chatbot_conversations WHERE user_id = ?', userId)).catch((): number => 0)
