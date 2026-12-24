@@ -11,7 +11,7 @@ import type { UiStringKey } from '@/features/uiStrings/keys'
 
 const baseClass = 'nav'
 
-/** Chip colour and icon per sidebar group (its label in navStructure.ts). Any other group gets the system chip. */
+/** Chip colour and icon per sidebar group (its label in navStructure.ts). Any other group gets a folder on the system colour. */
 const GROUP_CHIPS: Record<string, { area: AdminArea; icon?: AreaIconName }> = {
   Content: { area: 'create' },
   Shop: { area: 'shop' },
@@ -140,7 +140,7 @@ export const AdminNavClient: React.FC<{
       {groups.map((group) => (
         <NavGroup
           key={group.label}
-          {...GROUP_CHIPS[group.label]}
+          {...(GROUP_CHIPS[group.label] ?? { area: 'system', icon: 'other' })}
           label={groupText(group.label)}
           isOpen={openLabel === group.label}
           onToggle={() => setOpenLabel((prev) => (prev === group.label ? null : group.label))}

@@ -67,15 +67,15 @@
 }
 
 /* Buttons on a band are white, so they stand out on every area colour. */
-.area-band__actions .btn,
-.area-band__actions .btn:is(:hover, :focus-visible) {
+.area-band .area-band__actions .btn,
+.area-band .area-band__actions .btn:is(:hover, :focus-visible) {
   --btn-edge: color-mix(in oklch, var(--ac-navy-strong) 35%, #ffffff);
   border-color: transparent;
   background-color: #ffffff;
   color: var(--ac-navy-strong);
 }
 
-.area-band__actions .btn:hover {
+.area-band .area-band__actions .btn:hover {
   background-color: color-mix(in oklch, var(--ac-navy-strong) 10%, #ffffff);
 }
 
@@ -86,6 +86,7 @@
 
 @media (max-width: 600px) {
   .area-band {
+    align-items: flex-start;
     padding: 16px;
   }
 
@@ -156,6 +157,7 @@
 .btn:is(.btn--primary, .btn--style-primary) {
   --btn-edge: color-mix(in oklch, var(--ac-accent) 72%, #000000);
   min-height: 44px;
+  border: 0;
   padding: calc(var(--base) * 0.5) calc(var(--base) * 1.2) calc(var(--base) * 0.5 + 4px);
   justify-content: center;
   font-weight: 700;

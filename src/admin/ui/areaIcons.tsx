@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 
 import type { AdminArea } from '@/admin/adminArea'
 
-/** One icon per admin area, plus the two sidebar groups that share an area's colour but need their own icon. */
-export type AreaIconName = AdminArea | 'courses' | 'tools'
+/** One icon per admin area, plus the sidebar groups that share an area's colour but need their own icon. */
+export type AreaIconName = AdminArea | 'courses' | 'tools' | 'other'
 
 const PATHS: Record<AreaIconName, ReactNode> = {
   home: <path d="M3.5 11.5 12 4l8.5 7.5M6 9.8V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.8M10 20v-5h4v5" />,
@@ -15,6 +15,7 @@ const PATHS: Record<AreaIconName, ReactNode> = {
   system: <path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />,
   courses: <path d="M2.5 9 12 4.5 21.5 9 12 13.5 2.5 9ZM6.5 11.2v4.6c0 1.6 2.5 2.9 5.5 2.9s5.5-1.3 5.5-2.9v-4.6M21.5 9v5.5" />,
   tools: <path d="M4 9h16v9.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9ZM9 9V6.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6.5V9M4 13.5h16M9.5 12v3M14.5 12v3" />,
+  other: <path d="M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4l2 2.5h8A1.5 1.5 0 0 1 20.5 9.5V17a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17V7Z" />,
 }
 
 /** Drawn in currentColor. Decorative: the text next to it carries the meaning. */
