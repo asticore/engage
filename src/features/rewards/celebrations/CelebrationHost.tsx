@@ -20,8 +20,11 @@ export function CelebrationHost() {
       if (!shouldCelebrate(detail, busy.current)) return
       busy.current = true
       const id = ++nextId.current
-      import('./CelebrationToast').then(
-        ({ CelebrationToast }) => {
+      import('./CelebrationToast').then(async ({ CelebrationToast, loadMascot }) => {
+        await loadMascot()
+        return CelebrationToast
+      }).then(
+        (CelebrationToast) => {
           // A newer one was asked for while this loaded: that one wins.
           if (mounted && id === nextId.current) setShown({ id, detail, Toast: CelebrationToast })
         },

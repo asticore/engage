@@ -1,7 +1,7 @@
 import { describe, expect, it, afterEach } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createElement as h, Fragment } from 'react'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { AdminUiProvider } from '@/admin/i18n/AdminUiProvider'
@@ -145,12 +145,17 @@ describe('caption tone', () => {
 describe('MascotArt', () => {
   afterEach(() => cleanup())
 
-  it.each([...MASCOT_POSES])('draws pose %s as an aria-hidden svg with no image and no remote href', (pose) => {
+  it.each([...MASCOT_POSES])('draws pose %s as an aria-hidden svg that uses only our own picture layers', (pose) => {
     const { container } = render(h(MascotArt, { pose }))
     const svg = container.querySelector('svg')
     expect(svg).not.toBeNull()
     expect(svg!.getAttribute('aria-hidden')).toBe('true')
-    expect(container.querySelector('image')).toBeNull()
+    const images = Array.from(container.querySelectorAll('image'), (image) => image.getAttribute('href') ?? '')
+    expect(images.length).toBeGreaterThan(0)
+    for (const href of images) {
+      expect(href).toMatch(/^\/mascot\/[a-z-]+\.webp$/)
+      expect(existsSync(`public${href}`), href).toBe(true)
+    }
     for (const el of Array.from(svg!.querySelectorAll('*'))) {
       for (const attr of Array.from(el.attributes)) {
         if (/href/i.test(attr.name)) expect(attr.value).not.toMatch(/https?:/i)
