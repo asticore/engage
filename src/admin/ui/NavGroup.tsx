@@ -14,9 +14,7 @@
  * collapsed desktop-rail state, a group no longer dumps every one of its
  * entities flat into the rail (too many rows for ~50 entities across 5
  * groups - see the previous version of this file). Instead each group
- * collapses to ONE icon button (`NavGroupIcon`, keyed off the group label,
- * not per-entity - there is no per-entity icon set, see that file's own
- * comment), and hovering or focusing it reveals a `position: fixed` flyout
+ * collapses to ONE icon button (the area chip, see areaIcons.tsx), and hovering or focusing it reveals a `position: fixed` flyout
  * panel with the group's full entity list, labels and all - matching
  * https://wordpress.org/playground's own collapsed-admin-menu behavior.
  *
@@ -45,15 +43,19 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useNav } from '@/admin/context'
-import { NavGroupIcon } from './navGroupIcons'
+import type { AdminArea } from '@/admin/adminArea'
+import { AreaIcon, type AreaIconName } from './areaIcons'
 
 export const NavGroup: React.FC<{
   children: React.ReactNode
   isOpen?: boolean
   label: string
+  /** The chip's colour, and its icon unless `icon` is given. */
+  area?: AdminArea
+  icon?: AreaIconName
   /** When given, the parent owns open state (accordion: one group open at a time). */
   onToggle?: () => void
-}> = ({ children, isOpen, label, onToggle }) => {
+}> = ({ area = 'system', children, icon = area, isOpen, label, onToggle }) => {
   const [localOpen, setLocalOpen] = useState(Boolean(isOpen))
   const controlled = typeof onToggle === 'function'
   const open = controlled ? Boolean(isOpen) : localOpen
@@ -142,7 +144,9 @@ export const NavGroup: React.FC<{
           onFocus={showFlyout}
           type="button"
         >
-          <NavGroupIcon label={label} />
+          <span className="nav-group__chip" data-area={area}>
+            <AreaIcon name={icon} size={20} />
+          </span>
         </button>
         <div
           className={`nav-group__flyout${flyoutOpen ? ' nav-group__flyout--open' : ''}`}
@@ -171,6 +175,9 @@ export const NavGroup: React.FC<{
         onClick={() => (controlled ? onToggle?.() : setLocalOpen((prev) => !prev))}
         type="button"
       >
+        <span className="nav-group__chip" data-area={area}>
+          <AreaIcon name={icon} />
+        </span>
         <span className="nav-group__label">{label}</span>
         <svg aria-hidden="true" className="nav-group__arrow" fill="none" height="12" viewBox="0 0 12 12" width="12">
           <path d="M4 2.5 7.5 6 4 9.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" />

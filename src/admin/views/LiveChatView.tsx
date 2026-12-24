@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { redirect } from 'next/navigation'
 
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
@@ -14,10 +15,10 @@ export async function LiveChatView() {
   if (!(await getFeatureFlags()).livechat) return <p>Switch Live chat on in Site Settings, under Features, to use this page.</p>
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="livechat">
         <h1 className="settings-page__title">Live chat</h1>
         <p className="settings-page__description">Keep this screen open to be shown as online. Visitors reach you from the chat widget, or after the chatbot hands off. Offline messages arrive here and your reply goes to the visitor by email.</p>
-      </div>
+      </AreaHeader>
       <LiveChatPanel />
     </div>
   )

@@ -1,5 +1,6 @@
 'use client'
 
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import React, { useMemo, useState } from 'react'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import type { HubScreen } from '@/admin/settingsHub'
@@ -33,7 +34,7 @@ export const SettingsHubClient: React.FC<{ pages: HubPage[]; screens: HubScreen[
 
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="settings">
         <h1 className="settings-page__title">Settings</h1>
         <p className="settings-page__description">Every settings screen in one place. Search for a setting by its name or what it does.</p>
         <div className="settings-hub__search">
@@ -47,7 +48,7 @@ export const SettingsHubClient: React.FC<{ pages: HubPage[]; screens: HubScreen[
             autoComplete="off"
           />
         </div>
-      </div>
+      </AreaHeader>
 
       {needle ? (
         <>

@@ -683,20 +683,6 @@
   margin: 8px 0 16px;
 }
 
-.eg-gs-progressBar {
-  flex: 1;
-  height: 8px;
-  background: var(--theme-elevation-100);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.eg-gs-progressFill {
-  height: 100%;
-  background: var(--ac-accent);
-  transition: width 0.3s ease;
-}
-
 .eg-gs-progressLabel {
   font-size: 12px;
   font-weight: 600;

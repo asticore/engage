@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import { redirect } from 'next/navigation'
@@ -13,10 +14,10 @@ export async function TaskboardView() {
   const on = (await getFeatureFlags()).taskboard
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="taskboard">
         <h1 className="settings-page__title">Taskboard</h1>
         <p className="settings-page__description">Create tasks, give them to admin and staff users and drag them across the columns.</p>
-      </div>
+      </AreaHeader>
       {on ? <TaskboardPanel /> : <p>Switch the Taskboard on under Site Settings, Features.</p>}
     </div>
   )

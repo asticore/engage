@@ -1,5 +1,6 @@
 'use client'
 
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { usePathname, useRouter } from 'next/navigation'
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -276,7 +277,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
   return (
     <div className="settings-page">
       {/* Header */}
-      <div className="settings-page__header">
+      <AreaHeader slug={`settings-${page.key}`}>
         <h1 className="settings-page__title">{pageTitle}</h1>
         <p className="settings-page__description">{pageDescription}</p>
         {lastChange && (
@@ -314,7 +315,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
             </ul>
           )}
         </div>
-      </div>
+      </AreaHeader>
 
       <div className="settings-page__sections">
         <div className="settings-page__section settings-tabs">

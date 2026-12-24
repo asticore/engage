@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { redirect } from 'next/navigation'
 
 import { getAdminContext } from '@/admin/auth'
@@ -14,10 +15,10 @@ export async function ClientReportsView() {
   if (!(await getFeatureFlags()).clientreports) return <p>Switch Client reports on in Site Settings, under Features, to use this page.</p>
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="client-reports">
         <h1 className="settings-page__title">Client reports</h1>
         <p className="settings-page__description">Make a private read-only link for a client that shows sales, form entries and content for a period, with no sign-in. Email the same numbers weekly or monthly, or download them as CSV. Switch a link off or make a new one at any time. For the full charts use Shop reports and the Google dashboard.</p>
-      </div>
+      </AreaHeader>
       <ClientReportsPanel />
     </div>
   )

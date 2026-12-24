@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
 import { readBlogBase, readShopBase } from '@/features/seo/permalinkStore'
 import { adminHref } from '@/features/security/adminPath'
@@ -136,10 +137,9 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
   if (searchParams.view === 'library') {
     return (
       <div className="list-view">
-        <div className="list-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+        <AreaHeader slug="templates" actions={<AdminLink className="btn" path={libraryLink}>Template libraries</AdminLink>}>
           <h1>Templates</h1>
-          <AdminLink className="btn" path={libraryLink}>Template libraries</AdminLink>
-        </div>
+        </AreaHeader>
         <TemplatesHubTabs templatesHref={templatesHref} active="library" />
         <TemplateLibraryPanel settingsHref={adminHref(libraryLink, root)} />
       </div>
@@ -149,9 +149,9 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
   if (searchParams.view === 'chrome') {
     return (
       <div className="list-view">
-        <div className="list-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+        <AreaHeader slug="templates">
           <h1>Templates</h1>
-        </div>
+        </AreaHeader>
         <TemplatesHubTabs templatesHref={templatesHref} active="chrome" />
         <MenusEditor />
       </div>
@@ -161,9 +161,9 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
   if (searchParams.view === 'email') {
     return (
       <div className="list-view">
-        <div className="list-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+        <AreaHeader slug="templates">
           <h1>Templates</h1>
-        </div>
+        </AreaHeader>
         <TemplatesHubTabs templatesHref={templatesHref} active="email" />
         {context.isAdmin ? <EmailPartsPanel initial={await readParts()} /> : <p role="status">Only admins can manage saved email parts.</p>}
       </div>
@@ -172,18 +172,23 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
 
   return (
     <div className="list-view">
-      <div className="list-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+      <AreaHeader
+        slug="templates"
+        stat={hasAnyRows ? { value: allRows.length, label: allRows.length === 1 ? 'template' : 'templates' } : null}
+        actions={
+          <>
+            {canCreate('page-templates') ? (
+              <Link className="btn" href={`${adminCollectionPath('page-templates')}/create`}>New page template</Link>
+            ) : null}
+            {canCreate('reusable-sections') ? (
+              <Link className="btn" href={`${adminCollectionPath('reusable-sections')}/create`}>New reusable section</Link>
+            ) : null}
+            <AdminLink className="btn" path={libraryLink}>Template libraries</AdminLink>
+          </>
+        }
+      >
         <h1>Templates</h1>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {canCreate('page-templates') ? (
-            <Link className="btn" href={`${adminCollectionPath('page-templates')}/create`}>New page template</Link>
-          ) : null}
-          {canCreate('reusable-sections') ? (
-            <Link className="btn" href={`${adminCollectionPath('reusable-sections')}/create`}>New reusable section</Link>
-          ) : null}
-          <AdminLink className="btn" path={libraryLink}>Template libraries</AdminLink>
-        </div>
-      </div>
+      </AreaHeader>
 
       <TemplatesHubTabs templatesHref={templatesHref} active="templates" />
 

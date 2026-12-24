@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import { redirect } from 'next/navigation'
@@ -15,9 +16,9 @@ export async function ContentCalendarView() {
   const readable = CALENDAR_COLLECTIONS.filter((slug) => context.isAdmin || context.permissions.collections?.[slug]?.read)
   return (
     <div className="list-view">
-      <div className="list-header">
+      <AreaHeader slug="content-calendar">
         <h1>{ui.t('cal.allContent')}</h1>
-      </div>
+      </AreaHeader>
       {readable.length === 0 ? <p>{ui.t('cal.noAccess')}</p> : <ContentCalendar collections={[...readable]} showTypeFilter />}
     </div>
   )

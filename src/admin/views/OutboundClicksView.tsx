@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { redirect } from 'next/navigation'
 
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
@@ -20,12 +21,11 @@ export async function OutboundClicksView() {
   const total = rows.reduce((n, r) => n + r.clicks, 0)
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="outbound-clicks" stat={{ value: total, label: total === 1 ? 'click in 30 days' : 'clicks in 30 days' }}>
         <h1 className="settings-page__title">Outbound clicks</h1>
         <p className="settings-page__description">Clicks on the buy buttons of external and affiliate products in the last 30 days, by product and source. Counts only: no visitor is identified.</p>
-      </div>
+      </AreaHeader>
       {context.isAdmin ? <OutboundCloakSwitch initial={links.cloak} /> : null}
-      <p>{total} clicks in total.</p>
       <table>
         <thead>
           <tr><th>Product</th><th>Source</th><th>Clicks</th></tr>

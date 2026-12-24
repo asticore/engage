@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { adminHref } from '@/features/security/adminPath'
 import Link from 'next/link'
 import { adminCollectionPath } from '@/admin/adminPaths'
@@ -186,7 +187,7 @@ export async function MonetizeView({ searchParams }: { searchParams?: Record<str
   else panel = <OverviewPanel />
   return (
     <div className="list-view" style={{ padding: 24, maxWidth: 960 }}>
-      <div className="list-header"><h1>Monetize</h1></div>
+      <AreaHeader slug="monetize"><h1>Monetize</h1></AreaHeader>
       <ListSectionTabs activeKey={active.key} label="Monetize sections" tabs={tabs} />
       <div aria-labelledby={sectionTabId(active.key)} className="lst-panel" id={SECTION_PANEL_ID} role="tabpanel">
         {panel}

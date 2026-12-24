@@ -1,5 +1,6 @@
 'use client'
 
+import { Sparkles } from '@/admin/ui/ProgressMeter'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { CollapsibleCard } from '@/admin/components/CollapsibleCard'
@@ -53,6 +54,7 @@ function OwnRings({ scores }: { scores: Record<string, number | null> }) {
               {score !== null && <circle className="ps-ring__value" cx="36" cy="36" r={radius} strokeDasharray={`${(score / 100) * circumference} ${circumference}`} />}
               <text className="ps-ring__text" x="36" y="37">{score === null ? '-' : score}</text>
             </svg>
+            {score === 100 ? <Sparkles /> : null}
             <span className="ps-ring__label">{label}</span>
           </div>
         )

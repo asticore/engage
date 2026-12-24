@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import { redirect } from 'next/navigation'
@@ -15,10 +16,10 @@ export async function BookingsView() {
   if (!(await getFeatureFlags()).bookings) return <p>Switch Bookings on in Site Settings, under Features, to use this page.</p>
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="bookings">
         <h1 className="settings-page__title">Bookings</h1>
         <p className="settings-page__description">Set when you are open, add what people can book, and share the booking page. Customers get a confirmation with a link to cancel.</p>
-      </div>
+      </AreaHeader>
       <BookingsAdminPanel />
     </div>
   )

@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import { getAdminUi } from '@/admin/i18n/serverUi'
@@ -14,10 +15,10 @@ export async function StoreCreditView() {
   if (!(context.isAdmin || context.can('store-credits', 'read'))) return <p>{ui.t('cu.lit.no_access_store_credit')}</p>
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="store-credit">
         <h1 className="settings-page__title">{ui.t('cu.lit.add_or_deduct_store_credit')}</h1>
         <p className="settings-page__description">{ui.t('cu.lit.store_credit_description')}</p>
-      </div>
+      </AreaHeader>
       <StoreCreditPanel />
     </div>
   )

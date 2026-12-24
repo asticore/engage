@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import { redirect } from 'next/navigation'
@@ -14,10 +15,10 @@ export async function SitePlannerView() {
   if (!(await getFeatureFlags()).siteplanner) return <p>Switch Site planner on in Site Settings, under Features, to use this page.</p>
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="site-planner">
         <h1 className="settings-page__title">Site planner</h1>
         <p className="settings-page__description">Describe the site, get a page tree with a brief for each page, edit it, then create draft pages. Nothing is published.</p>
-      </div>
+      </AreaHeader>
       <SitePlannerPanel />
     </div>
   )

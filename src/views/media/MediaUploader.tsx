@@ -241,7 +241,7 @@ export function MediaUploader({ scope = 'inline', multiple = true, folder, onUpl
                   </span>
                 </div>
                 {item.status === 'uploading' || item.status === 'queued' ? (
-                  <progress value={item.progress} max={1} aria-label={`Uploading ${item.name}`} className="h-[4px] w-full" />
+                  <progress value={item.progress} max={1} aria-label={`Uploading ${item.name}`} className="w-full" />
                 ) : null}
                 {item.error ? <span role="alert" className="text-[var(--theme-error-600,#c53030)]">{item.error}</span> : null}
                 {item.note ? <span className="text-[var(--theme-elevation-500)]">{item.note}</span> : null}

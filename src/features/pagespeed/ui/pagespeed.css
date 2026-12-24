@@ -4,7 +4,7 @@
  */
 
 :root {
-  --ps-good: #15803d;
+  --ps-good: var(--ac-leaf-ink, #15803d);
   --ps-good-bg: #dcfce7;
   --ps-mid: #b45309;
   --ps-mid-bg: #fef3c7;
@@ -16,7 +16,7 @@
 }
 
 [data-theme='dark'] {
-  --ps-good: #4ade80;
+  --ps-good: var(--ac-leaf-ink, #4ade80);
   --ps-good-bg: #14532d;
   --ps-mid: #fbbf24;
   --ps-mid-bg: #451a03;
@@ -99,6 +99,7 @@
 }
 
 .ps-ring {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -114,13 +115,13 @@
 .ps-ring__track {
   fill: none;
   stroke: var(--ps-track);
-  stroke-width: 6;
+  stroke-width: 9;
 }
 
 .ps-ring__value {
   fill: none;
   stroke: var(--ps-color);
-  stroke-width: 6;
+  stroke-width: 9;
   stroke-linecap: round;
   transform: rotate(-90deg);
   transform-origin: 50% 50%;

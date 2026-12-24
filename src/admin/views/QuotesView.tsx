@@ -1,3 +1,4 @@
+import { AreaHeader } from '@/admin/ui/AreaHeader'
 import { adminHref } from '@/features/security/adminPath'
 import { getAdminRoot } from '@/features/security/settings'
 import { redirect } from 'next/navigation'
@@ -16,10 +17,10 @@ export async function QuotesView() {
   if (!(await getFeatureFlags()).quotes) return <p>{ui.t('quotes.admin.switchOn')}</p>
   return (
     <div className="settings-page">
-      <div className="settings-page__header">
+      <AreaHeader slug="quotes">
         <h1 className="settings-page__title">{ui.t('quotes.admin.pageTitle')}</h1>
         <p className="settings-page__description">{ui.t('quotes.admin.pageDescription')}</p>
-      </div>
+      </AreaHeader>
       <QuotesAdminPanel />
     </div>
   )
