@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 
+import { withViewTransition } from '@/admin/ui/viewTransition'
 import { FieldRenderer } from '@/admin/fields/FieldRenderer'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { fieldLabel } from '@/admin/fields/shared'
@@ -84,7 +85,7 @@ export const ProductTabs: React.FC<{ fields: Field[]; readOnly?: boolean; isNew?
             className={`ec-product-tabs__button${active === tab ? ' ec-product-tabs__button--active' : ''}`}
             id={`product-tab-button-${tab}`}
             key={tab}
-            onClick={() => setActive(tab)}
+            onClick={() => withViewTransition(() => setActive(tab))}
             role="tab"
             type="button"
           >

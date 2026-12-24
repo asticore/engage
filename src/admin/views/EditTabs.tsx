@@ -4,6 +4,7 @@ import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import React, { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { RESULTS_HASH, tabFromHash } from './results/resultsTabs'
 import './edit-tabs.css'
+import { withViewTransition } from '@/admin/ui/viewTransition'
 import { Tooltip } from '@/components/admin/shared/Tooltip'
 
 type TabKey = 'edit' | 'results'
@@ -56,8 +57,10 @@ export function EditTabs({
   }, [])
 
   const select = (tab: TabKey, focus = false) => {
-    setActive(tab)
-    if (tab === 'results') setResultsMounted(true)
+    withViewTransition(() => {
+      setActive(tab)
+      if (tab === 'results') setResultsMounted(true)
+    })
     const hash = tab === 'results' ? `#${RESULTS_HASH}` : ''
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`)
     if (focus) (tab === 'results' ? resultsTab : editTab).current?.focus()

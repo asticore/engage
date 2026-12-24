@@ -1,5 +1,5 @@
 import { getAdminRoot } from '@/features/security/settings'
-import React from 'react'
+import React, { Suspense } from 'react'
 import Link from 'next/link'
 import type { AdminViewServerProps, Engine, EngineRequest, TypedUser } from '@/engine'
 
@@ -16,9 +16,12 @@ import {
   getCreatedTimes,
   getRecentActivity,
   getStatTiles,
+  statTileCount,
   greetingFor,
   startOfDays,
+  type ActivityRow,
   type DailyCount,
+  type StatTile,
 } from './dashboardData'
 import { AdminBarChart, type AdminBarDatum } from '@/admin/charts/AdminBarChart'
 import type { AdminUiServer } from '@/admin/i18n/serverUi'
@@ -36,6 +39,8 @@ import { setupQuestionnairePending } from '@/features/setup/load'
 import { areaForSlug } from '@/admin/adminArea'
 import { loadSiteDetails } from '@/features/site/details'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
+
+import { SkeletonRows, SkeletonTiles } from '@/admin/ui/Skeleton'
 
 import { HomeIcon } from './HomeIcon'
 import { loadHomeSlots } from './homeSlots'
@@ -96,6 +101,54 @@ const TrendCard: React.FC<{ title: string; series: DailyCount[]; ui: AdminUiServ
   )
 }
 
+const StatTiles = async ({ read, ui }: { read: Promise<StatTile[]>; ui: AdminUiServer }) => (
+  <div className="eg-home__tiles">
+    {(await read).map((stat) => (
+      <StatTileLink key={stat.slug} locale={ui.locale} t={ui.t} tile={stat} />
+    ))}
+  </div>
+)
+
+const RecentActivity = async ({ read, now }: { read: Promise<ActivityRow[]>; now: Date }) => {
+  const recent = await read
+  return recent.length === 0 ? (
+    <p className="eg-home__empty">Nothing has been edited yet. Create a page to get started.</p>
+  ) : (
+    <div className="eg-home__table-wrap">
+      <table className="eg-home__table">
+        <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Type</th>
+            <th scope="col">Status</th>
+            <th scope="col">Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          {recent.map((row) => (
+            <tr key={row.id}>
+              <td>
+                <Link href={row.href}>{row.title}</Link>
+              </td>
+              <td className="eg-home__muted">{row.typeLabel}</td>
+              <td>
+                {row.status ? (
+                  <span className={`eg-home__status eg-home__status--${row.status}`}>
+                    {row.status === 'published' ? 'Published' : 'Draft'}
+                  </span>
+                ) : (
+                  <span className="eg-home__muted">-</span>
+                )}
+              </td>
+              <td className="eg-home__muted">{formatRelativeTime(row.updatedAt, now.getTime())}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
   const ui = await getAdminUi()
   const { i18n, engine: realEngine, permissions, user, visibleEntities } = props
@@ -133,9 +186,12 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
   // All read-only and independent, so there is no reason to wait for one
   // before starting the other. The 30-day trend exists only while its feature
   // is on, and is left out when the read is refused.
-  const [stats, recent, orderTimes, submissionTimes, slots, timeZone] = await Promise.all([
-    getStatTiles(engine, groups, now, ordersCreated, req),
-    getRecentActivity(engine, groups, RECENT_LIMIT, req),
+  // The stat tiles and recent activity are not awaited here: they stream in behind skeletons of the same size.
+  const statsRead = getStatTiles(engine, groups, now, ordersCreated, req)
+  const recentRead = getRecentActivity(engine, groups, RECENT_LIMIT, req)
+  const tileCount = statTileCount(groups)
+
+  const [orderTimes, submissionTimes, slots, timeZone] = await Promise.all([
     ordersCreated,
     flags.forms ? getCreatedTimes(engine, 'form-submissions', trendSince, req) : Promise.resolve(null),
     loadHomeSlots({ engine, user: user as TypedUser | null, flags, t: ui.t }),
@@ -216,14 +272,12 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
 
       {slots.goals}
 
-      {stats.length > 0 && (
+      {tileCount > 0 && (
         <section>
           <h2 className="eg-home__heading">{ui.t('home.numbers')}</h2>
-          <div className="eg-home__tiles">
-            {stats.map((stat) => (
-              <StatTileLink key={stat.slug} locale={ui.locale} t={ui.t} tile={stat} />
-            ))}
-          </div>
+          <Suspense fallback={<SkeletonTiles count={tileCount} />}>
+            <StatTiles read={statsRead} ui={ui} />
+          </Suspense>
         </section>
       )}
 
@@ -256,42 +310,9 @@ export const Dashboard: React.FC<AdminViewServerProps> = async (props) => {
 
       <section>
         <h2 className="eg-home__heading">Recent activity</h2>
-        {recent.length === 0 ? (
-          <p className="eg-home__empty">Nothing has been edited yet. Create a page to get started.</p>
-        ) : (
-          <div className="eg-home__table-wrap">
-            <table className="eg-home__table">
-              <thead>
-                <tr>
-                  <th scope="col">Title</th>
-                  <th scope="col">Type</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Updated</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recent.map((row) => (
-                  <tr key={row.id}>
-                    <td>
-                      <Link href={row.href}>{row.title}</Link>
-                    </td>
-                    <td className="eg-home__muted">{row.typeLabel}</td>
-                    <td>
-                      {row.status ? (
-                        <span className={`eg-home__status eg-home__status--${row.status}`}>
-                          {row.status === 'published' ? 'Published' : 'Draft'}
-                        </span>
-                      ) : (
-                        <span className="eg-home__muted">-</span>
-                      )}
-                    </td>
-                    <td className="eg-home__muted">{formatRelativeTime(row.updatedAt, now.getTime())}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <Suspense fallback={<SkeletonRows count={RECENT_LIMIT} />}>
+          <RecentActivity now={now} read={recentRead} />
+        </Suspense>
       </section>
 
       {showSetup && <SetupQuestionnaireHost currentFlags={flags} pending={setupPending} requested={setupRequested} />}
