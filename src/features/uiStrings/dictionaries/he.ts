@@ -5969,6 +5969,23 @@ const he: UiDictionary = {
   "ve.sec.saved": "נשמר. הוסף אותו לכל דף מהלשונית בלוקים.",
   "ve.sec.saveDesc": "שמרו זאת כדי להשתמש בזה שוב בדפים אחרים.",
   "dp.opt.fitContent": "התאמה לתוכן (מסודרים זה לצד זה)",
+  "rewards.streakCount": "רצף שבועי: {count}",
+  "rewards.streakDone": "הושלם לשבוע הזה.",
+  "rewards.streakOpen": "עשה משהו אחד באתר השבוע כדי לשמור על הרצף.",
+  "rewards.streakPauseFree": "אם תפספס את השבוע, ההפסקה החינמית שלך תכסה אותו.",
+  "rewards.streakPaused": "השבוע הזה מושהה.",
+  "rewards.streakStart": "התחל רצף",
+  "rewards.streakStartNew": "התחל רצף חדש",
+  "rewards.prefsTitle": "נקודות ורצף",
+  "rewards.prefsHelp": "הרצף סופר את השבועות שבהם אתה מפרסם או מעדכן משהו, מוסיף מוצר, שולח קמפיין, מפעיל אוטומציה או עונה לביקורת או לתגובה. שבוע אחד שהוחמץ בחודש מושהה עבורך.",
+  "rewards.prefsShow": "הצג את הנקודות והרצף שלי",
+  "rewards.holidayTitle": "חופשות",
+  "rewards.holidayHelp": "שבוע שכולל חופשה לא שובר את הרצף לעולם. הגדר חופשות מראש, עד 60 ימים לכל אחת.",
+  "rewards.holidayFrom": "מתאריך",
+  "rewards.holidayTo": "עד תאריך",
+  "rewards.holidayAdd": "הוסף חופשה",
+  "rewards.holidayRemove": "הסר חופשה: מ-{from} עד {to}",
+  "rewards.holidayError": "בחר יום התחלה מהיום והלאה ויום סיום עד 60 ימים אחרי ההתחלה לכל היותר.",
 }
 
 export default he

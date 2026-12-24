@@ -5963,6 +5963,23 @@ const no: UiDictionary = {
   "ve.sec.saved": "Lagret. Legg den til på en hvilken som helst side fra fanen Blokker.",
   "ve.sec.saveDesc": "Lagre dette for å bruke det igjen på andre sider.",
   "dp.opt.fitContent": "Tilpass til innhold (plasseres side om side)",
+  "rewards.streakCount": "Ukentlig rekke: {count}",
+  "rewards.streakDone": "Fullført for denne uken.",
+  "rewards.streakOpen": "Gjør én ting på nettstedet ditt denne uken for å holde rekken i gang.",
+  "rewards.streakPauseFree": "Hvis du går glipp av denne uken, dekker den gratis pausen det.",
+  "rewards.streakPaused": "Denne uken er satt på pause.",
+  "rewards.streakStart": "Start en rekke",
+  "rewards.streakStartNew": "Start en ny rekke",
+  "rewards.prefsTitle": "Poeng og rekke",
+  "rewards.prefsHelp": "Rekken din teller ukene der du publiserer eller oppdaterer noe, legger til et produkt, sender en kampanje, slår på en automatisering eller svarer på en anmeldelse eller kommentar. Én uke du går glipp av i måneden settes på pause for deg.",
+  "rewards.prefsShow": "Vis poengene og rekken min",
+  "rewards.holidayTitle": "Ferie",
+  "rewards.holidayHelp": "En uke med ferie i brytes aldri rekken. Legg inn ferie på forhånd, opptil 60 dager hver gang.",
+  "rewards.holidayFrom": "Første dag",
+  "rewards.holidayTo": "Siste dag",
+  "rewards.holidayAdd": "Legg til ferie",
+  "rewards.holidayRemove": "Fjern ferie: {from} til {to}",
+  "rewards.holidayError": "Velg en første dag fra i dag og en siste dag som er høyst 60 dager senere.",
 }
 
 export default no

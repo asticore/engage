@@ -6073,6 +6073,23 @@ const ja: UiDictionary = {
   "ve.sec.saved": "保存しました。「ブロック」タブから任意のページに追加できます。",
   "ve.sec.saveDesc": "他のページでも再利用するために保存します。",
   "dp.opt.fitContent": "コンテンツに合わせる（横に並べて配置）",
+  "rewards.streakCount": "週間連続: {count}",
+  "rewards.streakDone": "今週の分は完了です。",
+  "rewards.streakOpen": "今週中にサイトで一つ作業すると、連続記録を続けられます。",
+  "rewards.streakPauseFree": "今週を逃しても、無料の一時停止で記録は途切れません。",
+  "rewards.streakPaused": "今週は一時停止中です。",
+  "rewards.streakStart": "連続記録を始める",
+  "rewards.streakStartNew": "新しい連続記録を始める",
+  "rewards.prefsTitle": "ポイントと連続記録",
+  "rewards.prefsHelp": "連続記録は、コンテンツの公開や更新、商品の追加、キャンペーンの送信、自動化の有効化、レビューやコメントへの返信があった週を数えます。月に1回だけ、見逃した週は自動で一時停止されます。",
+  "rewards.prefsShow": "ポイントと連続記録を表示する",
+  "rewards.holidayTitle": "休暇",
+  "rewards.holidayHelp": "休暇を含む週は連続記録が途切れません。休暇は事前に登録でき、1件あたり最長60日です。",
+  "rewards.holidayFrom": "開始日",
+  "rewards.holidayTo": "終了日",
+  "rewards.holidayAdd": "休暇を追加",
+  "rewards.holidayRemove": "休暇を削除: {from} から {to}",
+  "rewards.holidayError": "開始日は今日以降、終了日は開始日から60日以内で選んでください。",
 }
 
 export default ja

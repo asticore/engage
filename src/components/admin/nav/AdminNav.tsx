@@ -3,6 +3,7 @@ import React from 'react'
 import { Logout } from '@/engine/ui'
 import { NavToggler } from '@/admin/ui/NavToggler'
 import { MyPreferencesLink } from '@/admin/ui/MyPreferencesLink'
+import { StreakSlot } from '@/admin/ui/StreakSlot'
 import { TourHelpButton } from '@/admin/ui/TourHelpButton'
 import { FeedbackButton } from '@/admin/ui/FeedbackButton'
 import { UpdateNotice } from '@/admin/ui/UpdateNotice.nossr'
@@ -122,6 +123,9 @@ export const AdminNav: React.FC<AdminNavProps> = async (props) => {
         <CommandPaletteButton />
         <AdminNavClient groups={groups} translationBadge={showTranslationBadge} />
         <div className={`${baseClass}__controls`}>
+          <div className={`${baseClass}__rewards`}>
+            <StreakSlot user={user} />
+          </div>
           <MyPreferencesLink name={(user as { displayName?: string | null } | null)?.displayName} photoUrl={photoUrl} />
           <TourHelpButton />
           {isAdmin ? <FeedbackButton version={pkg.version} /> : null}
