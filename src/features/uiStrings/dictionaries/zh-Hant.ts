@@ -5966,6 +5966,23 @@ const zhHant: UiDictionary = {
   "ve.sec.saved": "已儲存。可從區塊頁籤新增到任何頁面。",
   "ve.sec.saveDesc": "儲存此項，以便在其他頁面上再次使用。",
   "dp.opt.fitContent": "適應內容（並排放置）",
+  "rewards.streakCount": "每週連續紀錄：{count}",
+  "rewards.streakDone": "本週已完成。",
+  "rewards.streakOpen": "本週在網站上做一件事，就能維持連續紀錄。",
+  "rewards.streakPauseFree": "若錯過本週，免費暫停會自動抵銷。",
+  "rewards.streakPaused": "本週已暫停。",
+  "rewards.streakStart": "開始連續紀錄",
+  "rewards.streakStartNew": "開始新的連續紀錄",
+  "rewards.prefsTitle": "點數和連續紀錄",
+  "rewards.prefsHelp": "連續紀錄會計算你發布或更新內容、新增商品、寄送行銷活動、開啟自動化，或回覆評價或留言的週數。每月有一週未達成會自動暫停。",
+  "rewards.prefsShow": "顯示我的點數和連續紀錄",
+  "rewards.holidayTitle": "假期",
+  "rewards.holidayHelp": "包含假期的一週不會中斷連續紀錄。可提前設定假期，每次最多 60 天。",
+  "rewards.holidayFrom": "第一天",
+  "rewards.holidayTo": "最後一天",
+  "rewards.holidayAdd": "新增假期",
+  "rewards.holidayRemove": "刪除假期：{from} 至 {to}",
+  "rewards.holidayError": "請選擇從今天起的第一天，以及不超過 60 天後的最後一天。",
 }
 
 export default zhHant

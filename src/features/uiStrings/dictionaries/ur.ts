@@ -5966,6 +5966,23 @@ const ur: UiDictionary = {
   "ve.sec.saved": "محفوظ ہو گیا۔ بلاکس ٹیب سے اسے کسی بھی صفحے میں شامل کریں۔",
   "ve.sec.saveDesc": "اسے دوسرے صفحات پر دوبارہ استعمال کرنے کے لیے محفوظ کریں۔",
   "dp.opt.fitContent": "مواد کے مطابق فٹ کریں (ساتھ ساتھ رکھیں)",
+  "rewards.streakCount": "ہفتہ وار سلسلہ: {count}",
+  "rewards.streakDone": "اس ہفتے کے لیے مکمل۔",
+  "rewards.streakOpen": "سلسلہ جاری رکھنے کے لیے اس ہفتے اپنی سائٹ پر ایک کام کریں۔",
+  "rewards.streakPauseFree": "اگر یہ ہفتہ چھوٹ جائے تو آپ کا مفت وقفہ اسے پورا کر دے گا۔",
+  "rewards.streakPaused": "یہ ہفتہ موقوف ہے۔",
+  "rewards.streakStart": "سلسلہ شروع کریں",
+  "rewards.streakStartNew": "نیا سلسلہ شروع کریں",
+  "rewards.prefsTitle": "پوائنٹس اور سلسلہ",
+  "rewards.prefsHelp": "آپ کا سلسلہ ان ہفتوں کو شمار کرتا ہے جن میں آپ کچھ شائع یا اپڈیٹ کرتے ہیں، کوئی پروڈکٹ شامل کرتے ہیں، مہم بھیجتے ہیں، خودکاری آن کرتے ہیں، یا کسی جائزے یا تبصرے کا جواب دیتے ہیں۔ مہینے میں ایک چھوٹا ہوا ہفتہ آپ کے لیے موقوف کر دیا جاتا ہے۔",
+  "rewards.prefsShow": "میرے پوائنٹس اور سلسلہ دکھائیں",
+  "rewards.holidayTitle": "چھٹیاں",
+  "rewards.holidayHelp": "جس ہفتے میں چھٹی ہو وہ آپ کا سلسلہ کبھی نہیں توڑتا۔ چھٹیاں پہلے سے طے کریں، ہر ایک زیادہ سے زیادہ 60 دن کی۔",
+  "rewards.holidayFrom": "پہلا دن",
+  "rewards.holidayTo": "آخری دن",
+  "rewards.holidayAdd": "چھٹی شامل کریں",
+  "rewards.holidayRemove": "چھٹی ہٹائیں: {from} سے {to}",
+  "rewards.holidayError": "آج سے شروع ہونے والا پہلا دن اور زیادہ سے زیادہ 60 دن بعد کا آخری دن منتخب کریں۔",
 }
 
 export default ur

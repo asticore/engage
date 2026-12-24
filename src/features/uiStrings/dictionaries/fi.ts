@@ -5966,6 +5966,23 @@ const fi: UiDictionary = {
   "ve.sec.saved": "Tallennettu. Lisää se mille tahansa sivulle Lohkot-välilehdeltä.",
   "ve.sec.saveDesc": "Tallenna tämä, jotta voit käyttää sitä uudelleen muilla sivuilla.",
   "dp.opt.fitContent": "Sovita sisältöön (asettuu rinnakkain)",
+  "rewards.streakCount": "Viikkoputki: {count}",
+  "rewards.streakDone": "Valmis tälle viikolle.",
+  "rewards.streakOpen": "Tee tällä viikolla yksi asia sivustollasi, jotta putki jatkuu.",
+  "rewards.streakPauseFree": "Jos väliin jää tämä viikko, ilmainen tauko kattaa sen.",
+  "rewards.streakPaused": "Tämä viikko on tauolla.",
+  "rewards.streakStart": "Aloita putki",
+  "rewards.streakStartNew": "Aloita uusi putki",
+  "rewards.prefsTitle": "Pisteet ja putki",
+  "rewards.prefsHelp": "Putki laskee viikot, joina julkaiset tai päivität jotain, lisäät tuotteen, lähetät kampanjan, otat automaation käyttöön tai vastaat arvosteluun tai kommenttiin. Yksi väliin jäävä viikko kuukaudessa asetetaan sinulle tauolle.",
+  "rewards.prefsShow": "Näytä pisteeni ja putkeni",
+  "rewards.holidayTitle": "Lomat",
+  "rewards.holidayHelp": "Viikko, jolla on loma, ei koskaan katkaise putkea. Aseta lomat etukäteen, enintään 60 päivää kerrallaan.",
+  "rewards.holidayFrom": "Ensimmäinen päivä",
+  "rewards.holidayTo": "Viimeinen päivä",
+  "rewards.holidayAdd": "Lisää loma",
+  "rewards.holidayRemove": "Poista loma: {from} ja {to} välillä",
+  "rewards.holidayError": "Valitse ensimmäinen päivä tästä päivästä alkaen ja viimeinen päivä enintään 60 päivää myöhemmin.",
 }
 
 export default fi

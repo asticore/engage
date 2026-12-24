@@ -4620,8 +4620,8 @@ Matt (24 Dec): finish the Task 61 leftovers, and keep the customer portal custom
 
 Settings > System > AI writing has an AI skills list: up to 10 named instructions with an on/off box, saved in `eg_engage_meta` key `ai_skills` through `/api/admin-ai-skills` (admin only, rate limited). They join every prompt that already carries the writing rules (`src/features/ai/writing/skills.ts`), 6000 characters at most. PageSpeed check skipped: admin only.
 
-<a id="adm-063"></a>
-#### ADM-063 · Colour on admin headers, sidebar, buttons and progress (24 Dec 2026)
+<a id="adm-064"></a>
+#### ADM-064 · Colour on admin headers, sidebar, buttons and progress (24 Dec 2026)
 
 Task 63al. `src/app/(engage)/bold-chrome.css` holds the styles. Every screen in the sidebar (lists, Settings, Templates, SEO, Monetize, reports and tools) opens with a solid band in its area colour with a large icon (`AreaHeader`). The band shows one key number where one is cheap to read: orders today on Orders, the size of an unfiltered list, templates, items waiting in the review queue, and clicks in 30 days. The sidebar has a coloured icon chip per group and a coloured pill on the open item. Primary buttons are at least 44 px high with 12 px corners and a darker bottom edge that presses in on click; smaller primary buttons in lists, the Site planner, Theming and the tour share the colour and edge. `ProgressBar` and `ProgressRing` (`src/admin/ui/ProgressMeter.tsx`) are 9 to 10 px thick in Leaf, with Sun sparkles at 100%. Score rings keep amber and red for low scores. No gradients. The visual builder and the thin page-loading line are unchanged. The hubs from 63a to 63f are not built yet; they use `AreaHeader` when they are. `tests/int/bold-chrome.int.spec.tsx` checks contrast in both themes. PageSpeed check skipped: admin only.
 
@@ -4673,11 +4673,28 @@ Storage for points and streaks. Nothing writes to it yet; the points (63ap) and 
 
 **Where to find it:** Settings > System > Rewards
 
+<a id="adm-063"></a>
+#### ADM-063 · Weekly creation streak (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63s)_
+
+Counts the weeks (Monday to Sunday, site time zone) in which a person did at least one real action. It reads the reward events; the points item (63ap) records them, so the flame stays at "Start a streak" until that is live.
+- A flame with the week count sits above the person's name in the sidebar and in the phone top bar (the admin has no desktop top bar). Filled: done this week. Outline: still open. Flame-coloured pill: Friday or later, nothing done and no free pause left. After a missed week it says "Start a new streak" in a neutral colour.
+- One missed week a month is paused automatically. A week that touches a holiday, or time when rewards were off (site switch, role list or own switch), never breaks the streak and does not use the free pause.
+- My preferences > Points and streak: the personal on/off switch, and holidays set ahead (today or later, up to 60 days each, 20 at most).
+- Automation runs and first-sale awards do not count (`PASSIVE_ACTIONS`).
+- Finished weeks are settled once into a saved state, so a long streak does not re-read its history. Personal data is in `eg_engage_meta` keys `rewards_streak:<id>` and `rewards_breaks:<id>`, deleted by a privacy erasure. Changes of the site switch are in `rewards_settings_log`.
+- Code: `src/features/rewards/{streak,streakStore,breaks}.ts`, `src/admin/ui/{StreakSlot,StreakChip,RewardsPreferences}.tsx`, `/api/admin-rewards-streak`. Other screens use `loadStreak(user)` with `StreakChip`, or `StreakSlot`.
+- Text is translated into all admin languages. Security: the endpoint needs a signed-in admin panel user, only touches that person's own data, its POST is rate limited, and every value is a bound parameter. PageSpeed skipped: admin only.
+
+**Where to find it:** the sidebar above your name; My preferences > Points and streak
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
-- [ADM-063](#adm-063) Colour on admin headers, sidebar, buttons and progress (63al)
+- [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)
+- [ADM-063](#adm-063) Weekly creation streak (63s)
 - [ADM-061](#adm-061) Admin colour roles (63ad)
 - [ADM-060](#adm-060) Rewards event table
 - [ADM-059](#adm-059) 63ab Guard rails for the admin game layer

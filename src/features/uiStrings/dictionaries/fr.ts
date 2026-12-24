@@ -6076,6 +6076,23 @@ const fr: UiDictionary = {
   "ve.sec.saved": "Enregistrée. Ajoutez-la à n'importe quelle page depuis l'onglet Blocs.",
   "ve.sec.saveDesc": "Enregistrez-le pour le réutiliser sur d'autres pages.",
   "dp.opt.fitContent": "Ajuster au contenu (côte à côte)",
+  "rewards.streakCount": "Série hebdomadaire : {count}",
+  "rewards.streakDone": "Terminé pour cette semaine.",
+  "rewards.streakOpen": "Faites une chose sur votre site cette semaine pour maintenir la série.",
+  "rewards.streakPauseFree": "Si vous manquez cette semaine, votre pause gratuite la couvre.",
+  "rewards.streakPaused": "Cette semaine est en pause.",
+  "rewards.streakStart": "Démarrer une série",
+  "rewards.streakStartNew": "Démarrer une nouvelle série",
+  "rewards.prefsTitle": "Points et série",
+  "rewards.prefsHelp": "Votre série compte les semaines où vous publiez ou mettez à jour quelque chose, ajoutez un produit, envoyez une campagne, activez une automatisation ou répondez à un avis ou à un commentaire. Une semaine manquée par mois est mise en pause pour vous.",
+  "rewards.prefsShow": "Afficher mes points et ma série",
+  "rewards.holidayTitle": "Vacances",
+  "rewards.holidayHelp": "Une semaine comprenant des vacances ne rompt jamais votre série. Indiquez vos vacances à l'avance, jusqu'à 60 jours chacune.",
+  "rewards.holidayFrom": "Premier jour",
+  "rewards.holidayTo": "Dernier jour",
+  "rewards.holidayAdd": "Ajouter des vacances",
+  "rewards.holidayRemove": "Supprimer les vacances : du {from} au {to}",
+  "rewards.holidayError": "Choisissez un premier jour à partir d'aujourd'hui et un dernier jour au plus tard 60 jours plus tard.",
 }
 
 export default fr

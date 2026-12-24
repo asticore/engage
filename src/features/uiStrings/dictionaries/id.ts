@@ -5966,6 +5966,23 @@ const id: UiDictionary = {
   "ve.sec.saved": "Tersimpan. Tambahkan ke halaman mana pun dari tab Blok.",
   "ve.sec.saveDesc": "Simpan ini untuk digunakan kembali di halaman lain.",
   "dp.opt.fitContent": "Sesuaikan dengan konten (berjajar di samping)",
+  "rewards.streakCount": "Rentetan mingguan: {count}",
+  "rewards.streakDone": "Selesai untuk minggu ini.",
+  "rewards.streakOpen": "Lakukan satu hal di situs Anda minggu ini untuk menjaga rentetan.",
+  "rewards.streakPauseFree": "Jika minggu ini terlewat, jeda gratis Anda akan menutupinya.",
+  "rewards.streakPaused": "Minggu ini dijeda.",
+  "rewards.streakStart": "Mulai rentetan",
+  "rewards.streakStartNew": "Mulai rentetan baru",
+  "rewards.prefsTitle": "Poin dan rentetan",
+  "rewards.prefsHelp": "Rentetan Anda menghitung minggu saat Anda menerbitkan atau memperbarui sesuatu, menambahkan produk, mengirim kampanye, mengaktifkan otomatisasi, atau membalas ulasan atau komentar. Satu minggu yang terlewat per bulan dijeda untuk Anda.",
+  "rewards.prefsShow": "Tampilkan poin dan rentetan saya",
+  "rewards.holidayTitle": "Libur",
+  "rewards.holidayHelp": "Minggu yang berisi libur tidak pernah memutus rentetan. Atur libur sebelumnya, hingga 60 hari untuk setiap libur.",
+  "rewards.holidayFrom": "Hari pertama",
+  "rewards.holidayTo": "Hari terakhir",
+  "rewards.holidayAdd": "Tambah libur",
+  "rewards.holidayRemove": "Hapus libur: {from} sampai {to}",
+  "rewards.holidayError": "Pilih hari pertama mulai hari ini dan hari terakhir paling lambat 60 hari setelahnya.",
 }
 
 export default id

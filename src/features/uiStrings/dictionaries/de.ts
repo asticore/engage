@@ -6077,6 +6077,23 @@ const de: UiDictionary = {
   "ve.sec.saved": "Gespeichert. Füge ihn über den Tab Blöcke zu einer beliebigen Seite hinzu.",
   "ve.sec.saveDesc": "Speichern, um es auf anderen Seiten erneut zu verwenden.",
   "dp.opt.fitContent": "An Inhalt anpassen (nebeneinander anordnen)",
+  "rewards.streakCount": "Wochenserie: {count}",
+  "rewards.streakDone": "Für diese Woche erledigt.",
+  "rewards.streakOpen": "Tu diese Woche eine Sache auf deiner Website, damit die Serie weiterläuft.",
+  "rewards.streakPauseFree": "Wenn du diese Woche aussetzt, übernimmt deine kostenlose Pause das.",
+  "rewards.streakPaused": "Diese Woche ist pausiert.",
+  "rewards.streakStart": "Serie starten",
+  "rewards.streakStartNew": "Neue Serie starten",
+  "rewards.prefsTitle": "Punkte und Serie",
+  "rewards.prefsHelp": "Deine Serie zählt die Wochen, in denen du etwas veröffentlichst oder aktualisierst, ein Produkt hinzufügst, eine Kampagne verschickst, eine Automatisierung einschaltest oder auf eine Bewertung oder einen Kommentar antwortest. Eine verpasste Woche im Monat wird für dich pausiert.",
+  "rewards.prefsShow": "Meine Punkte und Serie anzeigen",
+  "rewards.holidayTitle": "Urlaub",
+  "rewards.holidayHelp": "Eine Woche mit Urlaub darin unterbricht deine Serie nie. Trage Urlaub im Voraus ein, jeweils bis zu 60 Tage.",
+  "rewards.holidayFrom": "Erster Tag",
+  "rewards.holidayTo": "Letzter Tag",
+  "rewards.holidayAdd": "Urlaub hinzufügen",
+  "rewards.holidayRemove": "Urlaub entfernen: {from} bis {to}",
+  "rewards.holidayError": "Wähle einen ersten Tag ab heute und einen letzten Tag, höchstens 60 Tage später.",
 }
 
 export default de

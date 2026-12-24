@@ -6076,6 +6076,23 @@ const nl: UiDictionary = {
   "ve.sec.saved": "Opgeslagen. Voeg hem via het tabblad Blokken aan elke pagina toe.",
   "ve.sec.saveDesc": "Sla dit op om het opnieuw op andere pagina's te gebruiken.",
   "dp.opt.fitContent": "Aan inhoud aanpassen (naast elkaar plaatsen)",
+  "rewards.streakCount": "Wekelijkse reeks: {count}",
+  "rewards.streakDone": "Klaar voor deze week.",
+  "rewards.streakOpen": "Doe deze week één ding op je site om de reeks in stand te houden.",
+  "rewards.streakPauseFree": "Als je deze week mist, dekt je gratis pauze dat af.",
+  "rewards.streakPaused": "Deze week is gepauzeerd.",
+  "rewards.streakStart": "Een reeks starten",
+  "rewards.streakStartNew": "Een nieuwe reeks starten",
+  "rewards.prefsTitle": "Punten en reeks",
+  "rewards.prefsHelp": "Je reeks telt de weken waarin je iets publiceert of bijwerkt, een product toevoegt, een campagne verstuurt, een automatisering aanzet of op een review of reactie antwoordt. Eén gemiste week per maand wordt voor je gepauzeerd.",
+  "rewards.prefsShow": "Mijn punten en reeks tonen",
+  "rewards.holidayTitle": "Vakanties",
+  "rewards.holidayHelp": "Een week met een vakantie erin breekt je reeks nooit. Plan vakanties vooraf, tot 60 dagen per keer.",
+  "rewards.holidayFrom": "Eerste dag",
+  "rewards.holidayTo": "Laatste dag",
+  "rewards.holidayAdd": "Vakantie toevoegen",
+  "rewards.holidayRemove": "Vakantie verwijderen: {from} tot {to}",
+  "rewards.holidayError": "Kies een eerste dag vanaf vandaag en een laatste dag die uiterlijk 60 dagen later valt.",
 }
 
 export default nl

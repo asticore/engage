@@ -5966,6 +5966,23 @@ const ro: UiDictionary = {
   "ve.sec.saved": "Salvată. Adaug-o pe orice pagină din fila Blocuri.",
   "ve.sec.saveDesc": "Salvați-l pentru a-l folosi din nou pe alte pagini.",
   "dp.opt.fitContent": "Potrivire la conținut (așezate alăturat)",
+  "rewards.streakCount": "Serie săptămânală: {count}",
+  "rewards.streakDone": "Gata pentru această săptămână.",
+  "rewards.streakOpen": "Fă un lucru pe site săptămâna aceasta ca să continui seria.",
+  "rewards.streakPauseFree": "Dacă ratezi săptămâna aceasta, pauza ta gratuită o acoperă.",
+  "rewards.streakPaused": "Săptămâna aceasta este în pauză.",
+  "rewards.streakStart": "Începe o serie",
+  "rewards.streakStartNew": "Începe o serie nouă",
+  "rewards.prefsTitle": "Puncte și serie",
+  "rewards.prefsHelp": "Seria ta numără săptămânile în care publici sau actualizezi ceva, adaugi un produs, trimiți o campanie, activezi o automatizare sau răspunzi la o recenzie ori la un comentariu. O săptămână ratată pe lună se pune automat în pauză.",
+  "rewards.prefsShow": "Arată-mi punctele și seria",
+  "rewards.holidayTitle": "Vacanțe",
+  "rewards.holidayHelp": "O săptămână cu vacanță nu întrerupe niciodată seria. Setează vacanțele din timp, până la 60 de zile fiecare.",
+  "rewards.holidayFrom": "Prima zi",
+  "rewards.holidayTo": "Ultima zi",
+  "rewards.holidayAdd": "Adaugă vacanță",
+  "rewards.holidayRemove": "Șterge vacanța: de la {from} până la {to}",
+  "rewards.holidayError": "Alege o primă zi de la azi încolo și o ultimă zi de cel mult 60 de zile mai târziu.",
 }
 
 export default ro

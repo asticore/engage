@@ -6,6 +6,7 @@ import { cleanRewardsSettings, DEFAULT_REWARDS_SETTINGS } from '@/features/rewar
 
 const meta = vi.hoisted(() => ({ rows: new Map<string, string>(), broken: false }))
 vi.mock('@/cms/db/connect', () => ({ resolveD1Binding: async () => ({}) }))
+vi.mock('@/features/site/details', () => ({ loadSiteDetails: async () => ({ timezone: 'UTC' }) }))
 vi.mock('@/features/updates/state', () => ({
   getMeta: async (_db: unknown, key: string): Promise<string | null> => {
     if (meta.broken) throw new Error('down')

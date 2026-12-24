@@ -1,0 +1,42 @@
+import { NextResponse } from 'next/server'
+
+import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
+import { ownRewardsChoice, setOwnRewards } from '@/features/rewards/gate'
+import { addHoliday, loadStreak, readHolidays, removeHoliday, type Person } from '@/features/rewards/streakStore'
+import { clientKey, hit } from '@/features/security/rateLimit'
+
+export const dynamic = 'force-dynamic'
+
+const json = (body: unknown, status = 200): Response => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
+
+async function signedIn(): Promise<Person | null> {
+  const { user } = await getAdminContext()
+  return user?.id && hasAdminPanelAccess(user) ? (user as unknown as Person) : null
+}
+
+/** GET: the signed-in person's own streak, or null when points and streaks are off for them. */
+export async function GET(): Promise<Response> {
+  const user = await signedIn()
+  if (!user) return json({ error: 'Unauthorised' }, 401)
+  return json({ streak: await loadStreak(user) })
+}
+
+/** POST { on } or { addHoliday: { from, to } } or { removeHoliday: from }: changes the signed-in person's own setting only. */
+export async function POST(request: Request): Promise<Response> {
+  const user = await signedIn()
+  if (!user) return json({ error: 'Unauthorised' }, 401)
+  if (hit(`admin-rewards-streak:${clientKey(request)}`, 30).limited) return json({ error: 'Too many saves. Wait a minute.' }, 429)
+  const choice = await ownRewardsChoice(user)
+  if (!choice) return json({ error: 'Points and streaks are off for your account.' }, 403)
+
+  const body = ((await request.json().catch((): null => null)) ?? {}) as { on?: unknown; addHoliday?: unknown; removeHoliday?: unknown }
+  if (typeof body.on === 'boolean') {
+    await setOwnRewards(user.id, body.on)
+    return json({ on: body.on, holidays: await readHolidays(user.id) })
+  }
+  const holidays =
+    body.addHoliday ? await addHoliday(user, body.addHoliday)
+    : typeof body.removeHoliday === 'string' ? await removeHoliday(user, body.removeHoliday)
+    : null
+  return holidays ? json({ on: choice.on, holidays }) : json({ error: 'Send a switch or a holiday from today on, at most 60 days long.' }, 400)
+}

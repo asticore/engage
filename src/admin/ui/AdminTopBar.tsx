@@ -11,7 +11,7 @@ import { useNav } from '@/admin/context'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
 import { Hamburger } from '@/admin/ui/Hamburger'
 
-export const AdminTopBar: React.FC<{ siteName: string }> = ({ siteName }) => {
+export const AdminTopBar: React.FC<{ siteName: string; rewards?: React.ReactNode }> = ({ siteName, rewards }) => {
   const { navOpen, toggleSidebar } = useNav()
   const t = useAdminT()
   const label = navOpen ? t('nav.closeMenu') : t('nav.openMenu')
@@ -19,6 +19,7 @@ export const AdminTopBar: React.FC<{ siteName: string }> = ({ siteName }) => {
   return (
     <header className="admin-topbar">
       <span className="admin-topbar__name">{siteName}</span>
+      {rewards ? <div className="admin-topbar__rewards">{rewards}</div> : null}
       <button
         aria-controls="admin-nav"
         aria-expanded={navOpen}

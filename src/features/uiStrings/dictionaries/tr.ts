@@ -5966,6 +5966,23 @@ const tr: UiDictionary = {
   "ve.sec.saved": "Kaydedildi. Bloklar sekmesinden istediğiniz sayfaya ekleyin.",
   "ve.sec.saveDesc": "Diğer sayfalarda tekrar kullanmak için bunu kaydedin.",
   "dp.opt.fitContent": "İçeriğe sığdır (yan yana yerleşir)",
+  "rewards.streakCount": "Haftalık seri: {count}",
+  "rewards.streakDone": "Bu hafta için tamamlandı.",
+  "rewards.streakOpen": "Seriyi sürdürmek için bu hafta sitenizde bir şey yapın.",
+  "rewards.streakPauseFree": "Bu haftayı kaçırırsanız ücretsiz duraklatma hakkınız bunu kapsar.",
+  "rewards.streakPaused": "Bu hafta duraklatıldı.",
+  "rewards.streakStart": "Seri başlat",
+  "rewards.streakStartNew": "Yeni seri başlat",
+  "rewards.prefsTitle": "Puanlar ve seri",
+  "rewards.prefsHelp": "Seriniz; bir şey yayımladığınız veya güncellediğiniz, ürün eklediğiniz, kampanya gönderdiğiniz, otomasyon açtığınız ya da bir değerlendirmeye veya yoruma yanıt verdiğiniz haftaları sayar. Ayda bir kaçırılan hafta sizin için duraklatılır.",
+  "rewards.prefsShow": "Puanlarımı ve serimi göster",
+  "rewards.holidayTitle": "Tatiller",
+  "rewards.holidayHelp": "Tatil içeren bir hafta seriyi asla bozmaz. Tatilleri önceden ayarlayın, her biri en fazla 60 gün.",
+  "rewards.holidayFrom": "İlk gün",
+  "rewards.holidayTo": "Son gün",
+  "rewards.holidayAdd": "Tatil ekle",
+  "rewards.holidayRemove": "Tatili kaldır: {from} ile {to} arası",
+  "rewards.holidayError": "Bugünden itibaren bir ilk gün, en fazla 60 gün sonrası için bir son gün seçin.",
 }
 
 export default tr

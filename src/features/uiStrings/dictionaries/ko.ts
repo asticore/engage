@@ -6076,6 +6076,23 @@ const ko: UiDictionary = {
   "ve.sec.saved": "저장되었습니다. 블록 탭에서 아무 페이지에나 추가하세요.",
   "ve.sec.saveDesc": "다른 페이지에서 다시 사용하려면 이것을 저장하세요.",
   "dp.opt.fitContent": "콘텐츠에 맞춤 (나란히 배치)",
+  "rewards.streakCount": "주간 연속 기록: {count}",
+  "rewards.streakDone": "이번 주 완료.",
+  "rewards.streakOpen": "이번 주에 사이트에서 한 가지를 해서 연속 기록을 이어 가세요.",
+  "rewards.streakPauseFree": "이번 주를 놓쳐도 무료 일시 정지가 적용되어 기록이 유지됩니다.",
+  "rewards.streakPaused": "이번 주는 일시 정지되었습니다.",
+  "rewards.streakStart": "연속 기록 시작",
+  "rewards.streakStartNew": "새 연속 기록 시작",
+  "rewards.prefsTitle": "포인트와 연속 기록",
+  "rewards.prefsHelp": "연속 기록은 콘텐츠를 게시하거나 수정하고, 상품을 추가하고, 캠페인을 보내고, 자동화를 켜고, 리뷰나 댓글에 답한 주를 셉니다. 한 달에 한 주는 놓쳐도 자동으로 일시 정지됩니다.",
+  "rewards.prefsShow": "내 포인트와 연속 기록 보기",
+  "rewards.holidayTitle": "휴가",
+  "rewards.holidayHelp": "휴가가 포함된 주는 연속 기록이 끊기지 않습니다. 휴가는 미리 설정할 수 있으며, 각각 최대 60일까지 가능합니다.",
+  "rewards.holidayFrom": "시작일",
+  "rewards.holidayTo": "종료일",
+  "rewards.holidayAdd": "휴가 추가",
+  "rewards.holidayRemove": "휴가 삭제: {from}부터 {to}까지",
+  "rewards.holidayError": "시작일은 오늘 이후로, 종료일은 시작일로부터 최대 60일 이내로 선택하세요.",
 }
 
 export default ko

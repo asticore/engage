@@ -8,6 +8,9 @@ import { resolvePermittedNavGroups } from '@/components/admin/nav/resolveNavGrou
 import { applyNavLayout } from '@/features/adminNav/navLayout'
 import { readNavLayout } from '@/features/adminNav/store'
 import { AdminLink } from '@/admin/adminRoute/AdminLink'
+import { ownRewardsChoice } from '@/features/rewards/gate'
+import { readHolidays } from '@/features/rewards/streakStore'
+import type { LockUser } from '@/features/roles/locks'
 import { MyPreferencesClient } from '@/admin/ui/MyPreferencesClient'
 
 /** Personal security screens: they act on the signed-in person's own account, so they live here and not in site settings. */
@@ -50,13 +53,17 @@ export async function MyPreferencesView() {
     entities: group.entities.map((entity) => ({ slug: entity.slug, label: entity.label, hidden: entity.hidden })),
   }))
 
+  const person = context.user as LockUser
+  const choice = await ownRewardsChoice(person)
+  const rewards = choice && person?.id ? { on: choice.on, holidays: await readHolidays(person.id).catch((): [] => []) } : undefined
+
   return (
     <div className="list-view">
       <div className="list-header">
         <h1>{ui.t('profile.title')}</h1>
       </div>
       <p>{ui.t('profile.description')}</p>
-      <MyPreferencesClient adminLanguage={user?.adminLanguage} displayName={user?.displayName} photoUrl={photoUrl} sidebar={sidebar} userId={user?.id} />
+      <MyPreferencesClient adminLanguage={user?.adminLanguage} displayName={user?.displayName} photoUrl={photoUrl} rewards={rewards} sidebar={sidebar} userId={user?.id} />
       <section className="settings-page__links" aria-label="Your sign-in and security">
         {MY_SECURITY_LINKS.map((link) => (
           <AdminLink key={link.href} path={link.href} className="settings-page__link-card">

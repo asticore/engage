@@ -29,6 +29,7 @@ import { AdminNav } from '@/components/admin/nav/AdminNav'
 import { DocumentEventsProvider, NavProvider, ThemeProvider } from '@/admin/context'
 import { AdminShell } from '@/admin/ui/AdminShell'
 import { AdminTopBar } from '@/admin/ui/AdminTopBar'
+import { StreakSlot } from '@/admin/ui/StreakSlot'
 import { siteNameOf } from '@/features/brand/siteName'
 import { getAdminContext, hasAdminPanelAccess } from '@/admin/auth'
 import { SessionWatch } from '@/admin/SessionWatch'
@@ -86,7 +87,7 @@ export async function RootLayout({ children }: { children: ReactNode; config?: u
                     <AdminNav i18n={context.i18n} engine={context.engine} permissions={context.permissions} visibleEntities={context.visibleEntities} user={context.user} siteName={siteName} />
                     <div className="admin-shell__main">
                       {/* Mobile only (CSS): site name + hamburger for the nav drawer. */}
-                      <AdminTopBar siteName={siteName} />
+                      <AdminTopBar siteName={siteName} rewards={<StreakSlot user={context.user} />} />
                       {/* Shown on every admin page while signed in as a customer. Renders nothing otherwise. */}
                       <StagingBanner />
                       <ImpersonationBanner />

@@ -5966,6 +5966,23 @@ const cs: UiDictionary = {
   "ve.sec.saved": "Uloženo. Přidejte ji na libovolnou stránku z karty Bloky.",
   "ve.sec.saveDesc": "Uložte to pro opětovné použití na jiných stránkách.",
   "dp.opt.fitContent": "Přizpůsobit obsahu (zobrazit vedle sebe)",
+  "rewards.streakCount": "Týdenní série: {count}",
+  "rewards.streakDone": "Na tento týden hotovo.",
+  "rewards.streakOpen": "Tento týden udělejte na svém webu jednu věc, aby série pokračovala.",
+  "rewards.streakPauseFree": "Pokud tento týden vynecháte, pokryje ho vaše bezplatná pauza.",
+  "rewards.streakPaused": "Tento týden je pozastavený.",
+  "rewards.streakStart": "Začít sérii",
+  "rewards.streakStartNew": "Začít novou sérii",
+  "rewards.prefsTitle": "Body a série",
+  "rewards.prefsHelp": "Vaše série počítá týdny, ve kterých zveřejníte nebo upravíte obsah, přidáte produkt, odešlete kampaň, zapnete automatizaci nebo odpovíte na recenzi či komentář. Jeden zmeškaný týden za měsíc se pro vás pozastaví.",
+  "rewards.prefsShow": "Zobrazit moje body a sérii",
+  "rewards.holidayTitle": "Dovolená",
+  "rewards.holidayHelp": "Týden s dovolenou sérii nikdy nepřeruší. Nastavte dovolenou předem, každou až na 60 dní.",
+  "rewards.holidayFrom": "První den",
+  "rewards.holidayTo": "Poslední den",
+  "rewards.holidayAdd": "Přidat dovolenou",
+  "rewards.holidayRemove": "Odebrat dovolenou: {from} až {to}",
+  "rewards.holidayError": "Vyberte první den od dneška a poslední den nejpozději 60 dní poté.",
 }
 
 export default cs

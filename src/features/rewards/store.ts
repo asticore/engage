@@ -83,7 +83,12 @@ export async function pointsBetween(d1: RewardsD1, userId: number, fromDay: stri
   return Number(row?.points ?? 0)
 }
 
-/** The days from `fromDay` on with at least one event, oldest first. */
-export async function activeDays(d1: RewardsD1, userId: number, fromDay: string): Promise<string[]> {
-  return (await all<{ day: string }>(d1, 'SELECT DISTINCT day FROM eg_rewards_events WHERE user_id = ?1 AND day >= ?2 ORDER BY day', userId, fromDay)).map((row) => String(row.day))
+/** The days from `fromDay` on with at least one event, oldest first. Events whose action is in `except` are left out. */
+export async function activeDays(d1: RewardsD1, userId: number, fromDay: string, except: readonly string[] = []): Promise<string[]> {
+  const rows = await all<{ day: string }>(
+    d1,
+    'SELECT DISTINCT day FROM eg_rewards_events WHERE user_id = ?1 AND day >= ?2 AND action NOT IN (SELECT value FROM json_each(?3)) ORDER BY day',
+    userId, fromDay, JSON.stringify(except),
+  )
+  return rows.map((row) => String(row.day))
 }
