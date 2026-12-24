@@ -4717,11 +4717,22 @@ People earn points for finished work. The name is "Points" (Matt, 24 Dec 2026), 
 
 **Where to find it:** the sidebar above your name; press the star
 
+<a id="adm-067"></a>
+#### ADM-067 · Celebrations use only our own art (built 24 Dec 2026)
+
+_Date: 24 Dec 2026 · Original group: Task 63 (63as)_
+
+No copyrighted memes in points, streaks or celebrations. The rule is in `docs/agent-reference.md` section 7, and `tests/int/rewards-own-art.int.spec.ts` enforces it in CI: every picture in `public/` (outside `vendor/`) and in the rewards code needs a line naming its owner, and the rewards code may not name a famous meme, use a GIF site, load anything from another site or embed a picture. Kira's layers (63ar) are already on the list. The test cannot recognise a meme picture saved under another name, so the owner line is a person's promise.
+- Security: a test and docs only, no endpoint, data or package. PageSpeed skipped: nothing shipped to a page.
+
+**Where to find it:** No UI (backend only)
+
 ## Part 2: Log by date
 
 ### 24 Dec 2026
 
 - [ADM-066](#adm-066) Points for real actions (63ap)
+- [ADM-067](#adm-067) Celebrations use only our own art (63as)
 - [ADM-064](#adm-064) Colour on admin headers, sidebar, buttons and progress (63al)
 - [ADM-063](#adm-063) Weekly creation streak (63s)
 - [ADM-061](#adm-061) Admin colour roles (63ad)
