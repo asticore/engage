@@ -137,7 +137,7 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
 
   if (searchParams.view === 'library') {
     return (
-      <div className="list-view">
+      <div className="list-view ac-enter" key="library">
         <AreaHeader slug="templates" actions={<AdminLink className="btn" path={libraryLink}>Template libraries</AdminLink>}>
           <h1>Templates</h1>
         </AreaHeader>
@@ -149,7 +149,7 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
 
   if (searchParams.view === 'chrome') {
     return (
-      <div className="list-view">
+      <div className="list-view ac-enter" key="chrome">
         <AreaHeader slug="templates">
           <h1>Templates</h1>
         </AreaHeader>
@@ -161,7 +161,7 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
 
   if (searchParams.view === 'email') {
     return (
-      <div className="list-view">
+      <div className="list-view ac-enter" key="email">
         <AreaHeader slug="templates">
           <h1>Templates</h1>
         </AreaHeader>
@@ -172,7 +172,7 @@ export async function TemplatesHubView({ searchParams = {} }: { searchParams?: R
   }
 
   return (
-    <div className="list-view">
+    <div className="list-view ac-enter" key="templates">
       <AreaHeader
         slug="templates"
         stat={hasAnyRows ? { value: allRows.length, label: allRows.length === 1 ? 'template' : 'templates' } : null}

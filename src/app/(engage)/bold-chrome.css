@@ -326,6 +326,30 @@
   .ac-meter__fill { transition: none; }
 }
 
+/* ---- Motion and skeletons ----
+   Nothing moves for people who ask for reduced motion. */
+.ac-skel-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: calc(var(--base) * 0.8); }
+.ac-skel-rows { display: grid; gap: calc(var(--base) * 0.4); }
+.ac-skel { position: relative; overflow: hidden; border-radius: 12px; background: var(--theme-elevation-100); }
+.ac-skel--tile { height: 128px; }
+.ac-skel--row { height: 40px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ac-skel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--theme-elevation-50), transparent); animation: ac-shimmer 1.4s linear infinite; }
+  .ac-meter__fill { transform-origin: left; animation: ac-fill 0.6s ease-out backwards; }
+  [dir='rtl'] .ac-meter__fill { transform-origin: right; }
+  .ac-ring__value, .ps-ring__value { animation: ac-ring-fill 0.8s ease-out backwards; }
+  .ac-enter { animation: ac-enter 0.2s ease-out backwards; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+}
+
+@keyframes ac-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes ac-fill { from { transform: scaleX(0); } }
+@keyframes ac-ring-fill { from { stroke-dasharray: 0 999; } }
+@keyframes ac-enter { from { opacity: 0.3; } }
+
+@media (forced-colors: active) { .ac-skel { border: 1px solid; } }
+
 /* Forced Colors drops fills, so the band, the current link and the bars get a border or a system colour instead. */
 @media (forced-colors: active) {
   .area-band,
