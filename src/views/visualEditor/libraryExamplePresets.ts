@@ -1,4 +1,5 @@
 import { getElementDef } from '@/lib/elements/registry'
+import { paragraph } from '@/lib/elements/wave26Defs'
 import type { SectionNode } from '@/lib/sectionTree'
 
 export type ExamplePresetCard = { id: string; label: string; description: string }
@@ -46,7 +47,7 @@ const PRESETS: Preset[] = [
     build: () =>
       one([
         el('heading', { text: 'Join today', tag: 'h2', align: 'center' }),
-        el('text', { text: 'A short line that tells people why to act now.' }),
+        el('text-editor', { align: 'center', content: paragraph('A short line that tells people why to act now.') }),
         el('button', { text: 'Get started', url: '/contact', variant: 'primary', align: 'center' }),
       ]),
   },

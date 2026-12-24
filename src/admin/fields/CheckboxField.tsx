@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { useDocumentInfo } from '@/admin/context/DocumentInfoContext'
 import { useField } from '@/engine/ui'
 import { useAdminFieldLabel } from '@/admin/i18n/AdminUiProvider'
 import type { Field } from '@/engine'
@@ -15,6 +16,8 @@ type ScalarFieldRendererProps = {
 export const CheckboxFieldRenderer: React.FC<ScalarFieldRendererProps> = ({ field, path, readOnly }) => {
   const { setValue, value } = useField<boolean>({ path })
   const fieldLabelFor = useAdminFieldLabel()
+  // Settings (global) pages show on/off switches; collection forms keep plain checkboxes.
+  const { globalSlug } = useDocumentInfo()
 
   return (
     <div className="field-type checkbox">
@@ -23,6 +26,8 @@ export const CheckboxFieldRenderer: React.FC<ScalarFieldRendererProps> = ({ fiel
           id={`field-${path}`}
           name={path}
           type="checkbox"
+          role={globalSlug ? 'switch' : undefined}
+          className={globalSlug ? 'eg-switch' : undefined}
           readOnly={readOnly}
           disabled={readOnly}
           checked={Boolean(value)}

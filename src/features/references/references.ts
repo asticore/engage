@@ -60,11 +60,37 @@ export function referenceById(id: string): ReferenceSource | null {
 
 export type ReferenceUpdate = { id: string; name: string; current: string | null; latest: string | null; outdated: boolean; error: string | null }
 
-type FetchLike = (url: string, init: { signal: AbortSignal; headers: Record<string, string>; redirect: 'manual' }) => Promise<{ ok: boolean; json: () => Promise<unknown> }>
+type FetchLike = (url: string, init: { signal: AbortSignal; headers: Record<string, string>; redirect: 'manual' }) => Promise<{ ok: boolean; status?: number; json: () => Promise<unknown>; text?: () => Promise<string> }>
+
+const LIMITED = 'GitHub is limiting requests right now. Try again in a few minutes.'
+const MISSING = 'GitHub could not find this source.'
+const UNREACHABLE = 'GitHub could not be reached.'
+
+/** Newest commit from the repository's commits feed (not rate limited like the API), or null. Never throws. */
+async function commitFromFeed(fetchImpl: FetchLike, owner: string, repo: string, branch: string, timeoutMs: number): Promise<string | null> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const path = branch.split('/').map(encodeURIComponent).join('/')
+    const res = await fetchImpl(`https://github.com/${owner}/${repo}/commits/${path}.atom`, {
+      signal: controller.signal,
+      headers: { accept: 'application/atom+xml', 'user-agent': 'engage-references' },
+      redirect: 'manual',
+    })
+    if (!res.ok || !res.text) return null
+    const match = (await res.text()).match(/Grit::Commit\/([0-9a-f]{40})/)
+    return match ? match[1] : null
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 /**
- * Asks GitHub for the newest commit of each source. Fails safe: a source GitHub cannot answer for is reported with an
- * error and `outdated: false`; nothing throws and nothing is changed. Used by the update check, never on a page load.
+ * Asks GitHub for the newest commit of each source. The commits feed is tried first; the API is the fallback when the
+ * feed fails. Fails safe: a source GitHub cannot answer for is reported with an error and `outdated: false`; nothing
+ * throws and nothing is changed. Used by the update check, never on a page load.
  */
 export async function checkReferenceUpdates(
   file: ReferenceFile = loadReferences(),
@@ -76,6 +102,8 @@ export async function checkReferenceUpdates(
       const base = { id: source.id, name: source.name, current: source.commit ?? null }
       const m = source.url.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)$/)
       if (!m) return { ...base, latest: null, outdated: false, error: 'Not a GitHub address.' }
+      const fromFeed = await commitFromFeed(fetchImpl, m[1], m[2], source.branch, timeoutMs)
+      if (fromFeed) return { ...base, latest: fromFeed, outdated: Boolean(source.commit && fromFeed !== source.commit), error: null }
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), timeoutMs)
       try {
@@ -84,12 +112,12 @@ export async function checkReferenceUpdates(
           headers: { accept: 'application/vnd.github+json', 'user-agent': 'engage-references' },
           redirect: 'manual',
         })
-        if (!res.ok) return { ...base, latest: null, outdated: false, error: 'GitHub could not be reached.' }
+        if (!res.ok) return { ...base, latest: null, outdated: false, error: res.status === 403 || res.status === 429 ? LIMITED : res.status === 404 ? MISSING : UNREACHABLE }
         const body = (await res.json()) as { sha?: unknown }
         const latest = typeof body.sha === 'string' && /^[0-9a-f]{40}$/.test(body.sha) ? body.sha : null
         return { ...base, latest, outdated: Boolean(latest && source.commit && latest !== source.commit), error: latest ? null : 'GitHub sent no version.' }
       } catch {
-        return { ...base, latest: null, outdated: false, error: 'GitHub could not be reached.' }
+        return { ...base, latest: null, outdated: false, error: UNREACHABLE }
       } finally {
         clearTimeout(timer)
       }

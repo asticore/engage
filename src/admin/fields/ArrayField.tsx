@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { useAdminT } from '@/admin/i18n/AdminUiProvider'
+import { useDocumentInfo } from '@/admin/context/DocumentInfoContext'
 import { FieldLabel, useField } from '@/engine/ui'
 import type { Field } from '@/engine'
 import { fieldLabel, fieldRequired } from './shared'
@@ -57,6 +58,8 @@ export function RowSubfieldInput({
   onChange: (next: unknown) => void
   readOnly?: boolean
 }): React.ReactNode {
+  // Settings (global) pages show on/off switches for checkbox subfields; collection forms keep plain checkboxes.
+  const { globalSlug } = useDocumentInfo()
   const subfieldLabel = (() => {
     const label = fieldLabel(subfield)
     return typeof label === 'string' ? label : label ? Object.values(label)[0] : undefined
@@ -151,6 +154,8 @@ export function RowSubfieldInput({
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.9em' }}>
             <input
               type="checkbox"
+              role={globalSlug ? 'switch' : undefined}
+              className={globalSlug ? 'eg-switch' : undefined}
               readOnly={readOnly}
               disabled={readOnly}
               checked={Boolean(value)}

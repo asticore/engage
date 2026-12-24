@@ -1,3 +1,4 @@
+import { currentEpoch } from '@/features/speed/epochState'
 import { shareInflight } from '@/lib/shareInflight'
 import { DEFAULT_BLOG_BASE, DEFAULT_SHOP_BASE, resolveBlogBase, resolveShopBase } from './permalinks'
 
@@ -7,12 +8,16 @@ import { DEFAULT_BLOG_BASE, DEFAULT_SHOP_BASE, resolveBlogBase, resolveShopBase 
  * drops this isolate's copy at once (see the SEO settings afterChange hook).
  *
  * Fails open: a missing table or column, or no D1 binding (tests, local dev), gives the default.
+ *
+ * Each cached value also records the page cache version (epoch) it was read under. An isolate with an old copy
+ * of the address would otherwise render a page with the old address and store it under the new page cache
+ * version, so a changed epoch makes the copy stale at once, not after the minute.
  */
 
 const CACHE_TTL_MS = 60_000
 const SEO_SETTINGS_TABLE = 'eg_seo_settings'
 
-let cached: { at: number; value: string } | null = null
+let cached: { at: number; value: string; epoch: number | undefined } | null = null
 
 async function getD1(): Promise<D1Database | null> {
   try {
@@ -29,7 +34,8 @@ async function readBlogBaseImpl(): Promise<string> {
   const override = typeof process !== 'undefined' ? process.env?.ENGAGE_BLOG_BASE : undefined
   if (typeof override === 'string' && override.trim()) return resolveBlogBase(override)
   const now = Date.now()
-  if (cached && now - cached.at < CACHE_TTL_MS) return cached.value
+  const epoch = currentEpoch()
+  if (cached && now - cached.at < CACHE_TTL_MS && cached.epoch === epoch) return cached.value
 
   let value = DEFAULT_BLOG_BASE
   try {
@@ -42,7 +48,7 @@ async function readBlogBaseImpl(): Promise<string> {
   } catch {
     // Keep the default: the blog must stay reachable on a half-migrated database.
   }
-  cached = { at: now, value }
+  cached = { at: now, value, epoch }
   return value
 }
 
@@ -55,15 +61,17 @@ export function invalidateBlogBaseCache(): void {
 /** Concurrent callers share one read (see shareInflight). */
 export const readBlogBase: () => Promise<string> = shareInflight(readBlogBaseImpl)
 
-let cachedShop: { at: number; value: string } | null = null
+let cachedShop: { at: number; value: string; epoch: number | undefined } | null = null
 
 async function readShopBaseImpl(): Promise<string> {
+  // Read first, so the blog copy is refreshed (same epoch rule) whenever the shop copy is.
   const blog = await readBlogBase()
   // Recovery: an environment variable wins over the saved value, for a site locked out by a bad address.
   const override = typeof process !== 'undefined' ? process.env?.ENGAGE_SHOP_BASE : undefined
   if (typeof override === 'string' && override.trim()) return resolveShopBase(override, blog)
   const now = Date.now()
-  if (cachedShop && now - cachedShop.at < CACHE_TTL_MS) return cachedShop.value
+  const epoch = currentEpoch()
+  if (cachedShop && now - cachedShop.at < CACHE_TTL_MS && cachedShop.epoch === epoch) return cachedShop.value
 
   let value = DEFAULT_SHOP_BASE
   try {
@@ -76,7 +84,7 @@ async function readShopBaseImpl(): Promise<string> {
   } catch {
     // Keep the default: the shop must stay reachable on a half-migrated database.
   }
-  cachedShop = { at: now, value }
+  cachedShop = { at: now, value, epoch }
   return value
 }
 

@@ -4,6 +4,23 @@ Moved out of `remaining-work.md` on 7 Dec 2026, every line unchanged. These are 
 
 #### 1. Open task checks (newest first)
 
+_Task 2b re-checks (added 24 Dec 2026, run on gracengatsby after the deploy that carries BLD-102):_
+- [ ] Settings pages show toggle switches for on/off settings, page and post edit forms keep checkboxes; keyboard Space toggles a switch and Save keeps it.
+- [ ] Media (`/admin/content/media`, Gallery) shows the folder tree, "New folder", the tag and collection filters and "Advanced search"; page 2 opens when there are more files than fit on one page (was 14.52 and 14.60).
+- [ ] Shop address set to "store": `/shop` redirects to `/store` within about 10 seconds of saving and stays that way; set it back to "shop" (was 14.169).
+- [ ] A product with stock 5 inside a single product template says "In stock" once, and never "Out of stock"; a product on backorder or pre-order can be added.
+- [ ] `/fr/` with no translated home page: canonical is the default language address. With a translated title: canonical is `/fr`.
+- [ ] Builder: add a section, Save draft, the Lock panel offers the lock without a reload; an old red error line goes away on the next save; "Preview as" and Audience survive Ctrl+S and a reload in a site template.
+- [ ] New site template with a typed name keeps that name; the Promo box example inserts with no "Unknown element type" and its template exports and imports.
+- [ ] `/admin/references` shows a status for each source instead of "GitHub could not be reached".
+- [ ] Bookings (was 14.26 to 14.34): the feature is off by default, so switch it on in Settings > Features first, then run those checks.
+- [ ] User edit page shows the "Last sign-in" card (was 14.105).
+- [ ] World clock, progress tracker, dark mode toggle, chat button (needs a contact and hours) and age gate (skips bots) show on a live page with default props.
+- [ ] Shop switches (gift wrap, stock hold, cart action, recommendations, wholesale) read and save through the shop extra settings global, not `/api/globals/shop-settings`.
+- [ ] Free shipping bar: zone made in Settings > Shipping with a free-over-500 method and a flat 9 method, $150 cart to AU: bar shows and Shipping is $9; look at `/api/shop-free-shipping?country=AU`.
+- [ ] A right sidebar template does not show on the maintenance screen (it does show on `/blog` unless a condition excludes it).
+- [ ] Fresh install: the update window finds the site's own repository (Workers Builds may not expose it), else it can be typed in the window.
+
 _Batch 11 (21 Dec 2026, Claude, gracengatsby, PR 1020 AI writing rules, test rule cleared afterwards): PASS `/admin/ai-writing` loads, saves and reads back a rule (`[avoid]` and `[rules]` sections), clears with empty text, lists 72 built-in phrases. NOT RUN: end to end check that a blog builder post and a chatbot answer follow the rules, because gracengatsby has no AI key (Integrations). Open item: add a Claude or OpenAI key, write a short post with Write with AI, confirm no stock phrases or long dashes, add an avoid word and confirm it is respected._
 
 _Batch 9 (19 Dec 2026, Claude, gracengatsby, Task 62 PRs 991 to 995, nothing left changed): PASS Integrations headings and section saves keep other data; modern checkboxes; builder Save draft keeps the live page; in-app leave box (Stay, Leave without saving, Save and leave); SVG dock and Navigator icons; two tabs on one page sync a hide and an unhide (live editing on); time zones grouped by region (7 groups); upload inputs named after their field; Site languages filterable checkbox list; Content card open and no blank strip; Visibility select light in light admin with a dark Mac; Integrations Check buttons (8), Send test text and Test sign-in (6) present; Custom storefront wording editor replaces raw JSON. Not run: New form button click (would create a form), language code control (62r, after the next deploy), Forms Used on column and duplicate-name chip (62zc), a second person in live editing._
@@ -730,7 +747,7 @@ _Moved here 8 Dec 2026. Needs: email provider; AI key (Claude, OpenAI or Gemini)
 - [ ] (was 23.7) Brand and tags: on a product with a brand and tags, the product page shows "Brand: ..." and "Tags: ..." under the short description, in the storefront language.
 - [ ] (was 23.8) Shop list filters: on /shop, the Brand and Tag rows show the brands and tags of the products. Pick a brand, then a tag: only matching products show, the links keep both, and paging keeps them. Pass = the counts agree with the product pages.
 - [ ] (was 23.9) Search by brand or tag: /search?q=<brand name> and /search?q=<tag name> list the products, each once.
-- [ ] (was 5.1) Duplicate: send the same request again with the same Idempotency-Key. Pass = 200 `duplicate`, no second page, the log shows Duplicate.
+- [ ] (was 5.1) Duplicate: send the same request again with the same Idempotency-Key. Pass = 200 `duplicate`, no second page. The log keeps one row per key by design, so no Duplicate row appears.
 - [ ] (was 5.2) Booking made: subscribe an outgoing webhook to "Booking made". Book an event RSVP on the live site, then book a form appointment slot. Pass = two deliveries arrive with event `booking.made` (source `event-rsvp`, then `appointment`), and the delivery log shows OK.
 - [ ] (was 5.3) Redaction: subscribe a webhook to "Form submitted" and submit a form with a password-style field. Pass = the receiver got the real value, the delivery log shows `[redacted]` in its place, and Replay reports that the body was redacted and cannot be sent again.
 - [ ] (was 6.7) API key: Account > API keys, create, copy, call `/api/pages` with it. Pass = authorised; delete it and the call fails.

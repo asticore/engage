@@ -23,7 +23,7 @@ describe('example presets', () => {
       }
       return out
     }
-    for (const id of ids) for (const t of walk(examplePresetNode(id), []).filter((x) => x !== 'text')) expect(getElementDef(t), `${id}:${t}`).toBeTruthy()
+    for (const id of ids) for (const t of walk(examplePresetNode(id), [])) expect(getElementDef(t), `${id}:${t}`).toBeTruthy()
   })
   it('filters by label', () => {
     expect(filterExamplePresetCards(examplePresetCards(), 'ticket').map((c) => c.id)).toEqual(['ticket-card'])

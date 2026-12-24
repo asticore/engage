@@ -77,6 +77,14 @@ describe('add to cart inside a single product template', () => {
     expect(markup).toContain('disabled')
   })
 
+  it('keeps the button enabled for a product on backorder', async () => {
+    setBlockContext({ product: { id: 41, inventory: 0, backorders: 'yes' } })
+    const { AddToCartElement } = await import('@/components/blocks/elements/Wave66Server')
+    const markup = renderToStaticMarkup((await AddToCartElement({})) as React.ReactElement)
+    expect(markup).toContain('Add to cart')
+    expect(markup).not.toContain('disabled')
+  })
+
   it('adds the page product unless the block names another product id', async () => {
     const { AddToCartElement } = await import('@/components/blocks/elements/Wave66Server')
     const own = (await AddToCartElement({})) as React.ReactElement<{ productId: number }>

@@ -32,7 +32,7 @@ export function SiteStatusField({ path }: { field: Field; path: string; readOnly
       <p className="field-description">{status.summary}</p>
       {!staging && (
         <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <input type="checkbox" role="switch" checked={hidden} onChange={(e) => setValue(!e.target.checked)} />
+          <input type="checkbox" role="switch" className="eg-switch" checked={hidden} onChange={(e) => setValue(!e.target.checked)} />
           Hide from search engines
         </label>
       )}

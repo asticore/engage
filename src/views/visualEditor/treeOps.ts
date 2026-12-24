@@ -351,3 +351,35 @@ export function withLoadedIds(nodes: SectionNode[], path = 'vp'): SectionNode[] 
     return next
   })
 }
+
+/**
+ * Copies the permanent ids the server assigned on save onto top-level blocks that were new when they were sent.
+ * A new top-level block gets its permanent `id` from the server on its first save. Without adopting it here the
+ * Lock panel keeps saying "Save the page once" until a reload. `sent` is the tree that was saved and `saved` is the
+ * same-length list the server returned. Only blocks with no id yet, matched by position and blockType, get one, and
+ * any edits made while the save was in flight are kept. Pure: returns `current` itself when nothing changes.
+ */
+export function adoptSavedIds(current: SectionNode[], sent: SectionNode[], saved: unknown): SectionNode[] {
+  if (!Array.isArray(saved) || saved.length !== sent.length) return current
+
+  const adopted = new Map<string, string | number>()
+  sent.forEach((node, i) => {
+    const hasId = typeof node.id === 'string' || typeof node.id === 'number'
+    const savedNode = saved[i] as { id?: unknown; blockType?: unknown } | null
+    if (hasId || typeof node._id !== 'string' || !savedNode || typeof savedNode !== 'object') return
+    const savedId = savedNode.id
+    if ((typeof savedId !== 'string' && typeof savedId !== 'number') || savedNode.blockType !== node.blockType) return
+    adopted.set(node._id, savedId)
+  })
+  if (adopted.size === 0) return current
+
+  let changed = false
+  const next = current.map((node) => {
+    const id = node._id ? adopted.get(node._id) : undefined
+    const hasId = typeof node.id === 'string' || typeof node.id === 'number'
+    if (id === undefined || hasId) return node
+    changed = true
+    return { ...node, id }
+  })
+  return changed ? next : current
+}

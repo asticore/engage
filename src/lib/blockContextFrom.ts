@@ -1,4 +1,6 @@
 import { categoryUrl } from '@/features/categories/frontend'
+import { isPreorderActive } from '@/features/ecommerce/lib/preorder'
+import { computeStockStatus, type StockStatus } from '@/features/ecommerce/stock'
 import { blogPath, shopPath } from '@/features/seo/permalinks'
 import { ancestorsOf, type CategoryRow } from '@/features/categories/tree'
 import type { ArchiveItem, BlockContext } from '@/lib/blockContext'
@@ -77,13 +79,33 @@ export function postBlockContext(post: Record<string, unknown>, path: string, si
   }
 }
 
+/**
+ * Stock a product template sees, from the real stock fields (the legacy `inventory` column is never read).
+ * Managed: the quantity, truncated. Unmanaged: out of stock is 0 with no backorders, on backorder is 0 with
+ * backorders, in stock is undefined (not tracked). A variable product sells its variations, so its own
+ * quantity says nothing: both undefined. The same goes for a product on pre-order, which sells with no stock.
+ */
+export function contextStock(product: Record<string, unknown>, opts?: { preorders?: boolean }): { inventory: number | undefined; backorders: string | undefined } {
+  if (product.productType === 'variable' || isPreorderActive(product, new Date(), opts?.preorders !== false)) return { inventory: undefined, backorders: undefined }
+  const own = str(product.backorders) || undefined
+  if (product.manageStock === true) {
+    const qty = typeof product.stockQty === 'number' && Number.isFinite(product.stockQty) ? Math.trunc(product.stockQty) : 0
+    return { inventory: qty, backorders: own }
+  }
+  const status = computeStockStatus({ manageStock: false, stockStatus: product.stockStatus as StockStatus | null | undefined })
+  if (status === 'outofstock') return { inventory: 0, backorders: 'no' }
+  if (status === 'onbackorder') return { inventory: 0, backorders: 'yes' }
+  return { inventory: undefined, backorders: own }
+}
+
 /** Context for a product document. Shared by /shop/[slug] and "Preview as". */
-export function productBlockContext(product: Record<string, unknown>, path: string): BlockContext {
+export function productBlockContext(product: Record<string, unknown>, path: string, opts?: { preorders?: boolean }): BlockContext {
   const image = firstImage(product.images)
+  const stock = contextStock(product, opts)
   return {
     product: {
       id: product.id as number,
-      inventory: product.inventory as number | null | undefined,
+      inventory: stock.inventory,
       ratingAverage: product.ratingAverage as number | null | undefined,
       ratingCount: product.ratingCount as number | null | undefined,
       title: product.title,
@@ -95,7 +117,7 @@ export function productBlockContext(product: Record<string, unknown>, path: stri
       category: str(product.category) || undefined,
       images: allImages(product.images),
       lowStockThreshold: product.lowStockThreshold as number | null | undefined,
-      backorders: str(product.backorders) || undefined,
+      backorders: stock.backorders,
       description: product.description ?? undefined,
       weight: typeof product.weight === 'number' && product.weight > 0 ? product.weight : undefined,
       dimensions: dimensionsText(product),

@@ -83,7 +83,9 @@ export function languagesMap(alternates: Alternate[]): Record<string, string> {
 
 /**
  * SEO fields for a page rendered in `locale`. `canonical` is omitted when the
- * page sets its own canonical, so that override keeps winning.
+ * page sets its own canonical, so that override keeps winning. A non-default
+ * locale without a translation of the page (`available` given, locale not in it)
+ * only repeats the default language, so its canonical is the default-locale URL.
  */
 export function localeSeoFields(input: {
   baseUrl: string
@@ -99,8 +101,9 @@ export function localeSeoFields(input: {
   const { baseUrl, path, locale, settings, explicitCanonical, available, localizedPaths } = input
   const alternates = hreflangAlternates(path, baseUrl, settings, available, localizedPaths)
   if (!alternates) return null
+  const untranslated = !!available && locale !== settings.defaultLocale && !available.includes(locale)
   return {
-    canonical: explicitCanonical ? undefined : localeUrl(baseUrl, path, locale, settings, localizedPaths),
+    canonical: explicitCanonical ? undefined : localeUrl(baseUrl, path, untranslated ? settings.defaultLocale : locale, settings, localizedPaths),
     alternates,
     ogLocale: ogLocale(locale),
     ogAlternateLocales: localesFor(settings, available).filter((code) => code !== locale).map(ogLocale),
