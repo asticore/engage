@@ -4,6 +4,7 @@ Release notes for Engage. The update popup's Changelog link opens the matching G
 
 ## Unreleased
 
+- **Google Gemini.** Uses Gemini 3.8 Flash. Google no longer offers the old model to new accounts.
 - **AI keys.** View, edit and delete saved AI keys under Integrations. The AI key section has one Save key button, so a key can no longer be lost by pressing the wrong Save.
 - **All integrations in one place.** API keys and outside accounts, including AI, Google and tracking, maps, payments, shipping carriers, ad networks, search engine verification, spam protection, photo and video and backup storage, are on Settings, System, Integrations. Each old spot links there.
 - **One address per setting.** Old standalone settings pages now open the matching tab on the settings pages. Bookmarks still work.
