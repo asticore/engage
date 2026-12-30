@@ -160,7 +160,7 @@ export async function POST(request: Request): Promise<Response> {
   if (body.action !== 'sections' && idea.length < 10) return json({ error: 'Describe the site in a sentence or two first.' }, 400)
 
   const provider = await pickAiProvider()
-  if (!provider) return json({ error: 'No AI API key is set. Add one under Settings, AI writing.' }, 400)
+  if (!provider) return json({ error: 'No AI API key is set. Add one under Settings > System > Integrations > AI.' }, 400)
   const settings = await readBuilderSettings()
   const before = await readUsageSummary(settings.capUsd)
   if (before.capReached) return json({ error: `The monthly Build with AI spend cap ($${before.capUsd.toFixed(2)}) has been reached. Raise or clear the cap in Integrations to continue.`, code: 'cap_reached' }, 429)

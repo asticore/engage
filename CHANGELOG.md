@@ -4,9 +4,10 @@ Release notes for Engage. The update popup's Changelog link opens the matching G
 
 ## Unreleased
 
+- **All integrations in one place.** API keys and outside accounts, including AI, Google and tracking, maps, payments, shipping carriers, ad networks, search engine verification, spam protection, photo and video and backup storage, are on Settings, System, Integrations. Each old spot links there.
 - **One address per setting.** Old standalone settings pages now open the matching tab on the settings pages. Bookmarks still work.
 
-- **More AI providers.** Add keys for Google Gemini, DeepSeek, Grok, Perplexity, Meta, Hugging Face, Kimi, Qwen, Hunyuan, Z.ai, MiniMax, Mistral, Amazon Bedrock and Microsoft (Azure) on Settings, AI writing, and pick which one to use.
+- **More AI providers.** Add keys for Google Gemini, DeepSeek, Grok, Perplexity, Meta, Hugging Face, Kimi, Qwen, Hunyuan, Z.ai, MiniMax, Mistral, Amazon Bedrock and Microsoft (Azure) on Settings, System, Integrations, and pick which one to use.
 - **Reward chest.** Finishing a stage of the site path, or all your weekly goals, opens a chest with bonus points, a new admin colour theme or an extra streak pause week.
 - **AI skills.** Add your own named instructions on Settings, System, AI writing. The assistant, chatbot, blog builder, page builder and site planner follow them.
 - **Shop.** Coupon limits per customer are enforced again, and reviews from people who bought the product are marked as verified again.

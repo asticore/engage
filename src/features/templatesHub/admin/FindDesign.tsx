@@ -118,7 +118,7 @@ export const FindDesign: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       <p style={{ margin: 0, fontSize: 13 }}>
         Tell the assistant what you need and what you like. It picks the closest ready-made examples from your template libraries. A pick becomes a switched-off draft in the visual builder, using your theme, ready to change.
       </p>
-      {!keyed ? <p role="alert" style={{ margin: 0, fontSize: 13 }}>Add an AI key under Settings, AI writing to use the assistant.</p> : null}
+      {!keyed ? <p role="alert" style={{ margin: 0, fontSize: 13 }}>Add an AI key under Settings, Integrations, AI to use the assistant.</p> : null}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {field('What do you need?', (
           <select value={kind} onChange={(e) => setKind(e.target.value)}>

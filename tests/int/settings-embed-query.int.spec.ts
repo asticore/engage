@@ -98,9 +98,9 @@ describe('settings screens in the palette list', () => {
   })
 
   it('every collection card and screen that can be embedded is', () => {
-    const links = SETTINGS_PAGES.flatMap((p) => p.tabs.flatMap((t) => t.sections)).flatMap((s) => (s.kind === 'link' && !(s as { embed?: boolean }).embed ? [(s as { label: string }).label] : []))
+    const links = SETTINGS_PAGES.flatMap((p) => p.tabs.flatMap((t) => t.sections)).flatMap((s) => (s.kind === 'link' && !(s as { embed?: boolean }).embed && !(s as { href: string }).href.startsWith('/settings/system#') ? [(s as { label: string }).label] : []))
     // Left as links on purpose: another site, the update window, and pointers to a tab that is already in Settings.
-    expect(links.sort()).toEqual(['Abandoned cart emails', 'Email and text connections', 'Google Analytics', 'Site updates'])
+    expect(links.sort()).toEqual(['Abandoned cart emails', 'Google Analytics', 'Site updates'])
   })
 })
 

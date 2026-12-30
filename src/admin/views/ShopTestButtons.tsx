@@ -55,7 +55,7 @@ export const PaymentTestButtons: React.FC = () => (
 export const CarrierTestPanel: React.FC = () => (
   <div className="shop-test-panel">
     <h3>Carriers</h3>
-    <p>Switch a carrier on and paste its keys above, save, then test. Carriers marked keys only use your zone rates and tracking you type in.</p>
+    <p>Switch a carrier on and paste its keys under Settings, Integrations, save, then test here. Carriers marked keys only use your zone rates and tracking you type in.</p>
     {CARRIERS.map((c) => (
       <div key={c.id} className="shop-test-carrier">
         <strong>{c.label}</strong> <span>{c.live.rates || c.live.labels ? 'Live calls built in' : 'Keys only'}</span>

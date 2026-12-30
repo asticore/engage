@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 
 type Row = { id: string; name: string; hasKey: boolean; editableModel: boolean; model: string; defaultModel: string; url: string; defaultUrl: string | null; hint: string }
 
@@ -12,6 +13,7 @@ const post = async (body: unknown): Promise<{ keyDropped?: boolean }> => {
 }
 
 export function AiProvidersSection() {
+  const router = useRouter()
   const [rows, setRows] = useState<Row[]>([])
   const [preferred, setPreferred] = useState('')
   const [chosen, setChosen] = useState('gemini')
@@ -44,6 +46,8 @@ export function AiProvidersSection() {
       const result = await post(body)
       await load()
       setDraft(null)
+      // The Claude and OpenAI keys live on the settings row around this list: fetch it again so its Save is not refused.
+      router.refresh()
       setMessage(result.keyDropped ? 'Saved. The address changed, so type the key again.' : done)
     } catch (e) {
       setMessage(e instanceof Error ? e.message : 'Could not save.')
@@ -54,8 +58,8 @@ export function AiProvidersSection() {
   const connected = rows.filter((r) => r.hasKey)
 
   return (
-    <div style={{ maxWidth: 760, padding: '1rem' }}>
-      <h2>AI providers and keys</h2>
+    // Enter in a box here must not submit the settings form around it.
+    <div style={{ maxWidth: 760 }} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && e.preventDefault()}>
       <p>Connected: {connected.length ? connected.map((r) => r.name).join(', ') : 'none yet'}.</p>
       <label htmlFor="ai-preferred">Use by default</label>
       <select id="ai-preferred" value={preferred} disabled={busy} onChange={(e) => run({ preferred: e.target.value }, 'Saved.')}>

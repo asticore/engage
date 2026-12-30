@@ -1,4 +1,5 @@
 import { collectionRoute } from '@/admin/adminPaths'
+import { CARRIER_GROUPS } from '@/features/ecommerce/shipping/catalogue'
 /**
  * Settings pages configuration for the refactored admin settings.
  *
@@ -19,6 +20,10 @@ export interface GlobalSection extends SettingsSection {
   excludeGroups?: string[]
   /** Show only these top-level fields of the global (with onlyGroups unset, ungrouped fields only). */
   onlyFields?: string[]
+  /** Within the shown groups, keep only these fields on screen. The others are hidden, not removed, so a save keeps them. */
+  showWithin?: string[]
+  /** Within the shown groups, hide these fields (they are edited on another tab). */
+  hideWithin?: string[]
   /** The section's anchor in `#tab/section` links when one global is split into several sections on a tab. Defaults to the slug. */
   key?: string
   /** Section title and one-line description, when this part of a split global needs its own. */
@@ -128,7 +133,6 @@ const LINKS: Record<string, LinkSection> = {
   "Price tiers": { kind: 'link', label: 'Price tiers', href: '/price-tiers', description: 'Wholesale prices and quantity breaks. Shoppers always pay in the shop currency.', type: 'view', embed: true },
   "Product feeds": { kind: 'link', label: 'Product feeds', href: '/product-feeds', description: 'Feeds for Google, Meta, Pinterest and others, each with its own address, currency and price tier.', type: 'view', embed: true },
   "Pricing preview": { kind: 'link', label: 'Pricing preview', href: '/pricing-preview', description: 'See what a customer would pay for a cart, with the tiers and pricing rules that apply.', type: 'view', embed: true },
-  "Email and text connections": { kind: 'link', label: 'Email and text connections', href: '/settings/system#integrations/integrations-communications', description: 'Email and text providers are connected under System > Integrations. Keys are never shown here.', type: 'view', },
     "Abandoned cart emails": { kind: 'link', label: 'Abandoned cart emails', href: '/shop-settings', description: 'Sent to shoppers who leave items in their cart. Their delays are set under Shop settings > Emails.', type: 'view', },
   "Automations": { kind: 'link', label: 'Automations', href: '/automations', description: 'Recurring tasks and flows, such as a weekly article that someone approves.', type: 'view', embed: true, adminOnly: true },
   "Notifications": { kind: 'link', label: 'Notifications', href: '/notifications', description: 'Send an email or push when an order is paid, a form is sent, a booking is made and more.', type: 'view', embed: true },
@@ -182,6 +186,16 @@ const LINKS: Record<string, LinkSection> = {
   "Template libraries": { kind: 'link', label: 'Template libraries', href: '/settings/template-libraries', description: 'Libraries of ready-made templates, with test token and install.', type: 'view', embed: true, adminOnly: true },
 }
 
+/** Connection fields that sit inside a group with other settings: shown on Integrations, hidden where they used to be. */
+const CAPTCHA_FIELDS = ['akismetKey', 'captchaProvider', 'turnstileSiteKey', 'turnstileSecretKey', 'recaptchaSiteKey', 'recaptchaSecretKey', 'captchaAppearance', 'checkCaptchaKeys', 'recaptchaMinScore']
+const STREAM_FIELDS = ['streamAccountId', 'streamApiToken']
+
+const AD_NETWORK_GROUPS = ['adsense', 'gam', 'prebid']
+const SEARCH_GROUPS = ['verification', 'indexNow']
+
+/** On a tab that uses a connection: the way to where it is set up, on System > Integrations. */
+const setUp = (label: string, anchor: string, heading?: string): LinkSection => ({ kind: 'link', label, href: `/settings/system#integrations/${anchor}`, description: 'Set up under System > Integrations.', type: 'view', ...(heading ? { heading } : {}) })
+
 const g = (slug: string, part?: Omit<GlobalSection, 'kind' | 'slug'>): GlobalSection => ({ kind: 'global', slug, ...part })
 /** One group of the Integrations global as its own section, anchored at `#integrations/integrations-<group>`. */
 const ig = (group: string, title: string, description: string, heading: string): GlobalSection => g('integrations', { key: `integrations-${group}`, onlyGroups: [group], title, description, heading })
@@ -201,8 +215,8 @@ export const SETTINGS_PAGES: SettingsPage[] = [
       {
         key: 'identity',
         label: "Identity",
-        description: "Site name, logo, favicon, business details and maps.",
-        sections: [g('site-settings', { excludeGroups: ['features', 'theme', 'pageEffects'] }), g('site-details'), l("Maps and weather")],
+        description: "Site name, logo, favicon and business details.",
+        sections: [g('site-settings', { excludeGroups: ['features', 'theme', 'pageEffects'] }), g('site-details'), setUp('Map and weather keys', 'embed-maps-and-weather')],
       },
       {
         key: 'pages-urls',
@@ -280,13 +294,13 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         key: 'content',
         label: "Content",
         description: "Blog, FAQ, forms, media library and ads.",
-        sections: [g('blog-settings'), g('faq-settings'), g('form-settings'), g('media-settings'), g('ad-settings', { title: 'Ads', description: 'Google AdSense, ad placements and the consent that ads wait for. Units, placements and the report are under Monetize.' }), l("Options pages"), l("Categories")],
+        sections: [g('blog-settings'), g('faq-settings'), g('form-settings', { hideWithin: CAPTCHA_FIELDS }), g('media-settings', { excludeGroups: ['stock'], hideWithin: STREAM_FIELDS }), g('ad-settings', { title: 'Ads', description: 'Ad label, privacy and ads.txt. Units, placements and the report are under Monetize.', excludeGroups: AD_NETWORK_GROUPS }), setUp('Ad networks', 'ad-settings-networks'), setUp('CAPTCHA and Akismet keys', 'form-settings-captcha'), setUp('Stock photo keys', 'media-settings-stock'), setUp('Cloudflare Stream', 'media-settings-stream'), l("Options pages"), l("Categories")],
       },
       {
         key: 'shop',
         label: "Shop",
         description: "Units, payments, shipping, checkout, invoices, gift cards and shop switches.",
-        sections: [l("Shop settings"), g('shop-settings'), g('payment-settings'), g('shipping-settings'), g('shop-extra-settings')],
+        sections: [l("Shop settings"), g('shop-settings'), g('payment-settings', { excludeGroups: ['stripe', 'paypal'] }), g('shipping-settings', { excludeGroups: CARRIER_GROUPS }), g('shop-extra-settings'), setUp('Stripe and PayPal', 'payment-settings-stripe'), setUp('Shipping carriers', 'shipping-settings-carriers')],
       },
 
 
@@ -320,14 +334,14 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         key: 'seo',
         label: "SEO",
         description: "Meta tags, schema, verification codes and SEO defaults.",
-        sections: [g('seo-settings')],
+        sections: [g('seo-settings', { excludeGroups: SEARCH_GROUPS }), setUp('Search engine verification and IndexNow', 'seo-settings-search')],
       },
       {
         key: 'tracking',
         label: "Tracking",
-        description: "Connect analytics and ad platforms and choose which actions send events.",
+        description: "Choose which actions send events. Connections are under System > Integrations.",
         topCard: 'tracking-tags',
-        sections: [l("Tracking connections"), l("Google connection"), l("Tracking events"), l("Google Analytics")],
+        sections: [l("Tracking events"), l("Google Analytics"), setUp('Google connection', 'embed-google-connection'), setUp('Facebook and TikTok connections', 'embed-tracking-connections')],
       },
       {
         key: 'email-designer',
@@ -335,7 +349,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         description: "Emails and texts that send on an event such as checkout or a booking, built in the email builder, plus the general email settings.",
         sections: [
           l("Automated emails", { bare: true }),
-          l("Email and text connections", { heading: 'General settings' }),
+          setUp('Email and text providers', 'integrations-communications', 'General settings'),
           g('email-brand', { heading: 'General settings' }),
           g('email-settings', { heading: 'General settings' }),
           g('email-templates', { heading: 'General settings' }),
@@ -362,7 +376,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         key: 'sign-in',
         label: "Sign-in",
         description: "Password rules and every way people can sign in. Social login, single sign-on and more providers are under System > Integrations.",
-        sections: [g('security-settings', { excludeGroups: ['socialLogin', 'approval'] }), l("Authentication overview"), l("Sign-up by email domain")],
+        sections: [g('security-settings', { excludeGroups: ['socialLogin', 'approval'] }), setUp('Social login', 'security-settings'), l("Authentication overview"), l("Sign-up by email domain")],
       },
       {
         key: 'people-roles',
@@ -437,18 +451,30 @@ export const SETTINGS_PAGES: SettingsPage[] = [
       {
         key: 'integrations',
         label: "Integrations",
-        description: "Everything that connects the site to other services: third-party keys, social and single sign-on, API keys, webhooks, embeds, AI agents and template libraries.",
+        description: "Everything that connects the site to other services: AI, payments, analytics, maps, email, storage, third-party keys, social and single sign-on, API keys, webhooks, embeds, AI agents and template libraries.",
         // One dropdown per platform, under a heading for its kind. Each one saves only its own fields.
         sections: [
+          g('seo-settings', { key: 'seo-settings-search', onlyGroups: SEARCH_GROUPS, title: 'Search engine verification', description: 'Bing and Pinterest codes, and IndexNow.', heading: 'Analytics and ads' }),
+          g('ad-settings', { key: 'ad-settings-networks', onlyGroups: AD_NETWORK_GROUPS, title: 'Ad networks', description: 'AdSense, Google Ad Manager and Prebid accounts.', heading: 'Analytics and ads' }),
+          l("Google connection", { heading: 'Analytics and ads' }),
+          l("Tracking connections", { heading: 'Analytics and ads' }),
           ig('google', 'Google', 'Analytics 4, Tag Manager, Search Console, Maps and PageSpeed keys.', 'Analytics and ads'),
           ig('clarity', 'Microsoft Clarity', 'Session recordings and heatmaps.', 'Analytics and ads'),
           ig('metaPixel', 'Meta Pixel', 'Facebook and Instagram ad events.', 'Analytics and ads'),
           ig('tiktokPixel', 'TikTok pixel', 'TikTok ad events.', 'Analytics and ads'),
-          g('integrations', { key: 'integrations-ai', onlyFields: ['claudeApiKey', 'openaiApiKey', 'checkAiKeys', 'aiClaudeModel', 'aiOpenaiModel', 'aiMonthlyCapUsd', 'blogSavedPrompts'], title: 'AI (Claude and OpenAI)', description: 'Keys, models, the monthly spend cap, and the writing rules every AI task follows.', heading: 'AI and translation' }),
+          g('integrations', { key: 'integrations-ai', onlyFields: ['aiProviders', 'checkAiKeys', 'aiClaudeModel', 'aiOpenaiModel', 'aiMonthlyCapUsd', 'blogSavedPrompts'], title: 'AI', description: 'Pick a provider from the list to add its key. Also the default provider, models and the monthly spend cap.', heading: 'AI and translation' }),
           ig('translation', 'Machine translation', 'Google Cloud Translation or DeepL, for translating pages.', 'AI and translation'),
           ig('communications', 'Email and text messages', 'The provider that sends email and texts from the site.', 'Email and text'),
+          l("Maps and weather", { heading: 'Maps and weather' }),
+          g('payment-settings', { key: 'payment-settings-stripe', onlyGroups: ['stripe'], title: 'Stripe', description: 'Card payments.', heading: 'Payments' }),
+          g('payment-settings', { key: 'payment-settings-paypal', onlyGroups: ['paypal'], title: 'PayPal', description: 'PayPal checkout.', heading: 'Payments' }),
+          g('shipping-settings', { key: 'shipping-settings-carriers', onlyGroups: CARRIER_GROUPS, title: 'Shipping carriers', description: 'Keys for each carrier. Test them under Shop settings, Shipping.', heading: 'Shipping' }),
+          g('media-settings', { key: 'media-settings-stock', onlyGroups: ['stock'], title: 'Stock photos', description: 'Unsplash, Pexels and Pixabay keys.', heading: 'Media and storage' }),
+          g('media-settings', { key: 'media-settings-stream', onlyGroups: ['video'], showWithin: STREAM_FIELDS, title: 'Cloudflare Stream', description: 'Account ID and token for video.', heading: 'Media and storage' }),
+          g('backup-settings', { key: 'backup-settings-destination', onlyGroups: ['destination'], title: 'Backup storage', description: 'Where backups are sent: R2, S3, FTP or SFTP.', heading: 'Media and storage' }),
           g('integrations', { key: 'integrations-social', onlyFields: ['socialAccounts'], title: 'Social feeds and reviews', description: 'Accounts the Social feed and Reviews elements show posts from.', heading: 'Social feeds' }),
           ig('recaptcha', 'reCAPTCHA', 'Spam protection for forms.', 'Security and speed'),
+          g('form-settings', { key: 'form-settings-captcha', onlyGroups: ['spam'], showWithin: CAPTCHA_FIELDS, title: 'CAPTCHA and Akismet', description: 'Site-wide Turnstile or reCAPTCHA keys and the Akismet key.', heading: 'Security and speed' }),
           ig('cloudflare', 'Cloudflare cache purge', 'Clears the cache when you publish. Not used for email.', 'Security and speed'),
           g('security-settings', { onlyGroups: ['socialLogin'], title: 'Social login', description: 'Sign in with Google, GitHub, Apple, Facebook, Microsoft or Discord. You create your own app with each provider and paste its credentials here.', heading: 'Sign-in' }),
           l("More sign-in providers", { heading: 'Sign-in' }),
@@ -465,10 +491,11 @@ export const SETTINGS_PAGES: SettingsPage[] = [
       {
         key: 'ai-writing',
         label: "AI writing",
-        description: "How every AI writing task sounds: the brand voice, words to avoid, house rules, real copy samples and AI skills. Applies to the blog builder, chatbot, page builder, assistant and site planner. Keys, models and the spend cap are under Integrations.",
+        description: "How every AI writing task sounds: the brand voice, words to avoid, house rules, real copy samples and AI skills. Applies to the blog builder, chatbot, page builder, assistant and site planner. Provider keys, models and the spend cap are under Integrations.",
         sections: [
           g('integrations', { key: 'integrations-ai-voice', onlyFields: ['blogBrandVoice'], title: 'Brand voice', description: 'Up to 600 characters on how the site sounds. Sent with every AI writing request.', heading: 'Voice' }),
           l('AI writing rules', { heading: 'Rules' }),
+          setUp('AI providers and keys', 'integrations-ai'),
         ],
       },
       {
@@ -487,7 +514,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         key: 'backups',
         label: "Backups and transfer",
         description: "Backups, and export or import of settings and content.",
-        sections: [g('backup-settings'), l("Export and import")],
+        sections: [g('backup-settings', { excludeGroups: ['destination'] }), l("Export and import"), setUp('Backup storage', 'backup-settings-destination')],
       },
       {
         key: 'health',

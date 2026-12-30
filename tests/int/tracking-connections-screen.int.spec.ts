@@ -90,7 +90,7 @@ describe('Tracking connections screen', () => {
   it('leaves the Google sign-in to the Google connection card when both are on one settings tab', () => {
     render(h(TrackingConnectionsClient, { status, google, redirectUris, isAdmin: true, engageSecretSet: true, versions: {}, googleElsewhere: true }))
     expect(screen.queryByText('Connect with Google', { selector: 'a' })).toBeNull()
-    expect(screen.getByText('Open the Google connection screen').getAttribute('href')).toBe('#tracking/embed-google-connection')
+    expect(screen.getByText('Open the Google connection screen').getAttribute('href')).toBe('#integrations/embed-google-connection')
     expect(screen.getByText('Connect with Facebook', { selector: 'a' })).toBeTruthy()
   })
 

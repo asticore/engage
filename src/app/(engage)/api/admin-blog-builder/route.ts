@@ -144,7 +144,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const provider = await pickAiProvider()
   if (!provider)
-    return json({ ok: false, error: 'No AI API key is set. Add one under Settings, AI writing.' }, 400)
+    return json({ ok: false, error: 'No AI API key is set. Add one under Settings > System > Integrations > AI.' }, 400)
 
   const settings = await readBuilderSettings()
   const before = await readUsageSummary(settings.capUsd)

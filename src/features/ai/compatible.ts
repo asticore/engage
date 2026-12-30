@@ -1,6 +1,6 @@
 /**
  * Providers that speak OpenAI's chat completions format. Pure data: the address and models are defaults an admin
- * can change on Settings, AI writing, because vendors rename models often. Prices (US dollars per million tokens)
+ * can change on Settings, Integrations, because vendors rename models often. Prices (US dollars per million tokens)
  * only feed the spend estimate; where a list price was not confirmed, a deliberately high one is used.
  */
 
