@@ -1,4 +1,5 @@
 import type { SectionNode } from '@/lib/sectionTree'
+import { AI_PROVIDER_NAMES, AI_PROVIDERS, type AiProvider as ModelProvider } from '@/features/ai/models'
 import { createSseParser, parseBuilderEvent, type SseMessage } from '@/features/ai/streamParse'
 
 /**
@@ -22,14 +23,14 @@ export const AI_LIMITS = {
   outlineSummary: 600,
 } as const
 
-export type AiProvider = 'claude' | 'openai' | 'gemini'
+export type AiProvider = ModelProvider
 export type AiMode = 'section' | 'page' | 'edit'
 export type AiProviders = Partial<Record<AiProvider, boolean>>
 export type AiAnswer = { q: string; a: string }
 export type AiOutlineItem = { title: string; summary: string }
 
-export const AI_PROVIDER_ORDER: readonly AiProvider[] = ['claude', 'openai', 'gemini']
-export const AI_PROVIDER_LABELS: Record<AiProvider, string> = { claude: 'Claude', openai: 'OpenAI', gemini: 'Google Gemini' }
+export const AI_PROVIDER_ORDER: readonly AiProvider[] = AI_PROVIDERS
+export const AI_PROVIDER_LABELS: Record<AiProvider, string> = AI_PROVIDER_NAMES
 
 export const AI_QUICK_STARTS: readonly string[] = [
   'Hero with headline, short text and two buttons',

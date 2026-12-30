@@ -59,7 +59,7 @@ export async function runSiteCheck(engine: unknown, d1: D1, check: SiteCheck, no
 async function describePictures(engine: unknown, d1: D1): Promise<Finding | null> {
   const missing = await rows<{ id: number }>(d1, "SELECT id FROM eg_media WHERE COALESCE(alt, '') = '' AND mime_type IN ('image/jpeg', 'image/png', 'image/webp') ORDER BY id DESC LIMIT ?1", MAX_PICTURES)
   if (missing.length === 0) return null
-  const [{ generateAltText }, { AI_MODELS, AI_PROVIDERS }, { readAiKey, readBuilderSettings }, { estimateTokensFromChars, readUsageSummary, recordUsage }, { readMediaObject }, { cleanAltText }, { loadMedia, mediaUpdater }] = await Promise.all([
+  const [{ generateAltText }, { AI_MODELS }, { readAiKey, readBuilderSettings }, { estimateTokensFromChars, readUsageSummary, recordUsage }, { readMediaObject }, { cleanAltText }, { loadMedia, mediaUpdater }] = await Promise.all([
     import('@/features/ai/altText'),
     import('@/features/ai/models'),
     import('@/features/ai/keys'),
@@ -68,17 +68,10 @@ async function describePictures(engine: unknown, d1: D1): Promise<Finding | null
     import('@/features/media/library'),
     import('@/features/media/store'),
   ])
+  const { pickAiProvider } = await import('@/features/ai/pick')
   const cannot = (details: string): Finding => ({ title: 'Some pictures have no description', details, href: '' })
-  let provider: (typeof AI_PROVIDERS)[number] | undefined
-  let apiKey = ''
-  for (const candidate of AI_PROVIDERS) {
-    const key = await readAiKey(candidate).catch((): null => null)
-    if (key) {
-      provider = candidate
-      apiKey = key
-      break
-    }
-  }
+  const provider = await pickAiProvider().catch((): null => null)
+  const apiKey = provider ? ((await readAiKey(provider).catch((): null => null)) ?? '') : ''
   if (!provider) return cannot('Add an AI key under Integrations and they will be written for you.')
   const shared = await readBuilderSettings().catch((): null => null)
   if ((await readUsageSummary(shared?.capUsd ?? 0)).capReached) return cannot('The monthly AI spend cap has been reached.')

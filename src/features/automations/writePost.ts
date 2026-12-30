@@ -23,6 +23,7 @@ export class SetupError extends Error {}
 const TIMEOUT_MS = 90_000
 
 export async function createWriter(draftKey: string, userId: string | null): Promise<Writer> {
+  const { pickAiProvider } = await import('@/features/ai/pick')
   const [{ AiError, callAiDetailed }, { resolveBuilderModel }, { readAiKey, readBuilderSettings }, { readSiteContext }, usage, { reviewProse }, { readBrandProfile }, { systemPrompt }] = await Promise.all([
     import('@/features/ai/client'),
     import('@/features/ai/models'),
@@ -33,10 +34,9 @@ export async function createWriter(draftKey: string, userId: string | null): Pro
     import('@/features/ai/writing/settings'),
     import('@/features/blogBuilder/prompts'),
   ])
-  const claude = await readAiKey('claude').catch((): null => null)
-  const provider = claude ? ('claude' as const) : ('openai' as const)
-  const apiKey = claude ?? (await readAiKey('openai').catch((): null => null))
-  if (!apiKey) throw new SetupError('No AI key is set. Add a Claude or OpenAI key under Settings > System > Integrations.')
+  const provider = await pickAiProvider()
+  const apiKey = provider ? await readAiKey(provider).catch((): null => null) : null
+  if (!apiKey) throw new SetupError('No AI key is set. Add one under Settings > System > AI writing.')
   const settings = await readBuilderSettings()
   const model = resolveBuilderModel(provider, settings.models[provider])
   const site = await readSiteContext()
