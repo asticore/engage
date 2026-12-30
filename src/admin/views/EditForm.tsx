@@ -186,6 +186,9 @@ export function splitFieldSections(fields: Field[]): FieldSection[] {
   return sections
 }
 
+/** The bucket of ungrouped fields, or a group that is itself named General. */
+export const isGeneralSection = (key: string): boolean => key === '_general' || key === 'general'
+
 /** True when a non-panel form shows its fields plain, with no card around them. */
 export function isFlatForm(
   sectionCount: number,
@@ -367,11 +370,16 @@ export const EditForm: React.FC<EditFormProps> = ({
                 ) : (
                   <>
                     {sections.length > 0 && !hideCollapseBar && <CollapseAllBar />}
-                    {sections.map((section) => (
-                      <CollapsibleCard key={section.key} id={`${cardScope}:${section.key}`} title={section.title} className="doc-group-card">
-                        <FieldRenderer fields={section.fields} parentPath={section.parentPath} readOnly={readOnly} />
-                      </CollapsibleCard>
-                    ))}
+                    {sections.map((section) =>
+                      // Settings never draw a "General" card: its fields sit straight in the form.
+                      globalSlug && isGeneralSection(section.key) ? (
+                        <FieldRenderer key={section.key} fields={section.fields} parentPath={section.parentPath} readOnly={readOnly} />
+                      ) : (
+                        <CollapsibleCard key={section.key} id={`${cardScope}:${section.key}`} title={section.title} className="doc-group-card">
+                          <FieldRenderer fields={section.fields} parentPath={section.parentPath} readOnly={readOnly} />
+                        </CollapsibleCard>
+                      ),
+                    )}
                   </>
                 )}
                 {afterFields}
