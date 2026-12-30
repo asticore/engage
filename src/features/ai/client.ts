@@ -169,13 +169,23 @@ export function extractUsage(provider: AiProvider, body: unknown): AiUsage | nul
 }
 
 /** Maps an HTTP status to a message the admin can act on. */
-export function messageForStatus(provider: AiProvider, status: number): string {
+export function messageForStatus(provider: AiProvider, status: number, detail = '', picture = false): string {
   const name = AI_PROVIDER_NAMES[provider]
   if (status === 401 || status === 403) return `${name} rejected the API key. Check it in Integrations.`
-  if (status === 429) return `${name} rate limit reached. Wait a minute and try again.`
-  if (status === 400 || status === 413 || status === 415) return `${name} could not read this picture.`
+  // The provider's own words say which limit or what is wrong (no credit, unknown model), which the status alone does not.
+  const why = detail ? ` ${name} says: ${detail}` : ''
+  if (status === 429) return `${name} rate limit reached. Wait a minute and try again.${why}`
+  if (picture && (status === 400 || status === 413 || status === 415)) return `${name} could not read this picture.${why}`
   if (status >= 500) return `${name} is unavailable right now. Try again shortly.`
-  return `${name} returned an unexpected error (${status}).`
+  return `${name} returned an unexpected error (${status}).${why}`
+}
+
+/** The error text in a failed provider response, one line and short. Keys are masked in case a provider echoes one. */
+async function errorFor(args: CallAiArgs, response: Response): Promise<AiError> {
+  const body = (await response.json().catch((): null => null)) as { error?: { message?: unknown } } | null
+  const message = body?.error?.message
+  const detail = typeof message === 'string' ? message.replace(/\s+/g, ' ').replace(/(sk-|AIza)[\w*-]+/g, '$1…').trim().slice(0, 200) : ''
+  return new AiError(messageForStatus(args.provider, response.status, detail, Boolean(args.image)), response.status)
 }
 
 /**
@@ -229,7 +239,7 @@ export async function callAiDetailed(args: CallAiArgs, options: CallAiOptions): 
       body: JSON.stringify(request.body),
       signal: controller.signal,
     })
-    if (!response.ok) throw new AiError(messageForStatus(args.provider, response.status), response.status)
+    if (!response.ok) throw await errorFor(args, response)
 
     const payload = await response.json().catch((): null => null)
     const text = extractText(args.provider, payload)
@@ -284,7 +294,7 @@ export async function streamAiDetailed(
       body: JSON.stringify(body),
       signal: controller.signal,
     })
-    if (!response.ok) throw new AiError(messageForStatus(args.provider, response.status), response.status)
+    if (!response.ok) throw await errorFor(args, response)
     const reader = response.body?.getReader?.()
     if (!reader) throw new AiStreamUnsupportedError(`${name} did not stream a response.`)
 
