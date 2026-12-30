@@ -119,52 +119,42 @@ export const ShopSettingsClient: React.FC<Props> = ({ shopDoc, shopFields, payme
   // Inside a settings page tab the URL hash belongs to the page's own tabs, so the choice is kept here instead.
   const [localTab, setLocalTab] = useState<string | null>(null)
   const active = localTab ?? resolveActiveTab(hash, TAB_SLUGS)
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const stamp = String(shopDoc.updatedAt ?? 'new')
 
   const layoutNames = shopFields.flatMap((f) => ('name' in f && typeof f.name === 'string' ? [f.name] : (f as { fields?: Field[] }).fields?.flatMap((x) => ('name' in x && typeof x.name === 'string' ? [x.name] : [])) ?? [])).filter((n) => !SCOPED.has(n))
 
-  const select = (slug: string) => {
-    if (tabRefs.current[0]?.closest('.settings-embed')) {
-      setLocalTab(slug)
+  const root = useRef<HTMLDivElement>(null)
+
+  // One dropdown open at a time. Clicking the open one closes it.
+  const toggle = (slug: string) => {
+    const next = slug === active ? '' : slug
+    if (root.current?.closest('.settings-embed')) {
+      setLocalTab(next)
       return
     }
-    window.history.replaceState(null, '', `#${slug}`)
+    setLocalTab(next)
+    window.history.replaceState(null, '', `#${next}`)
     window.dispatchEvent(new Event(TAB_SELECT_EVENT))
   }
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const last = TAB_SLUGS.length - 1
-    let next: number
-    switch (event.key) {
-      case 'ArrowRight':
-        next = index === last ? 0 : index + 1
-        break
-      case 'ArrowLeft':
-        next = index === 0 ? last : index - 1
-        break
-      case 'Home':
-        next = 0
-        break
-      case 'End':
-        next = last
-        break
-      default:
-        return
-    }
-    event.preventDefault()
-    select(TAB_SLUGS[next])
-    tabRefs.current[next]?.focus()
-  }
-
-  const panel = (slug: string, children: React.ReactNode) => (
-    <div id={`ss-panel-${slug}`} role="tabpanel" aria-labelledby={`ss-tab-${slug}`} hidden={active !== slug} tabIndex={0} className="settings-tabs__panel">
-      {children}
-    </div>
+  const panel = (slug: (typeof SHOP_SETTINGS_TABS)[number]['slug'], children: React.ReactNode) => (
+    <section className={`settings-card${active === slug ? ' settings-card--open' : ''}`}>
+      <h2 className="settings-card__heading">
+        <button type="button" className="settings-card__toggle" aria-expanded={active === slug} aria-controls={`ss-panel-${slug}`} onClick={() => toggle(slug)}>
+          <span className="settings-card__chevron" aria-hidden="true" />
+          <span className="settings-card__text">
+            <span className="settings-card__title">{SHOP_SETTINGS_TABS.find((tab) => tab.slug === slug)?.label}</span>
+          </span>
+        </button>
+      </h2>
+      <div id={`ss-panel-${slug}`} hidden={active !== slug} className="settings-card__body">
+        {children}
+      </div>
+    </section>
   )
 
   const shopForm = (names: readonly string[], extra?: { afterFields?: React.ReactNode }) => (
-    <EditForm key={`${names.join('-')}:${stamp}`} doc={shopDoc} fields={shopFields} globalSlug="shop-settings" onlyFields={[...names]} afterFields={extra?.afterFields} />
+    <EditForm plainGroups key={`${names.join('-')}:${stamp}`} doc={shopDoc} fields={shopFields} globalSlug="shop-settings" onlyFields={[...names]} afterFields={extra?.afterFields} />
   )
 
   return (
@@ -174,34 +164,12 @@ export const ShopSettingsClient: React.FC<Props> = ({ shopDoc, shopFields, payme
         <p className="settings-page__description">Currency and units, payments, shipping, invoices, gift cards, checkout and emails in one place. Hover the ? next to a setting to see what it does.</p>
       </div>
       <div className="settings-page__sections">
-        <div className="settings-page__section settings-tabs">
-          <div role="tablist" aria-label={t('aria.shopSettings')} className="settings-tabs__list">
-            {SHOP_SETTINGS_TABS.map((tab, index) => (
-              <button
-                key={tab.slug}
-                ref={(el) => {
-                  tabRefs.current[index] = el
-                }}
-                id={`ss-tab-${tab.slug}`}
-                role="tab"
-                type="button"
-                aria-selected={tab.slug === active}
-                aria-controls={`ss-panel-${tab.slug}`}
-                tabIndex={tab.slug === active ? 0 : -1}
-                className="settings-tabs__tab"
-                onClick={() => select(tab.slug)}
-                onKeyDown={(event) => onKeyDown(event, index)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
+        <div ref={root} className="settings-page__section settings-tabs">
           {panel('general', shopForm(SHOP_TABS.general))}
           {panel(
             'payments',
             paymentDoc && paymentFields ? (
-              <EditForm key={`payments:${String(paymentDoc.updatedAt ?? 'new')}`} doc={paymentDoc} fields={paymentFields} globalSlug="payment-settings" excludeGroups={['stripe', 'paypal']} afterFields={<><p>Stripe and PayPal keys are under <AdminLink path="/settings/system#integrations/payment-settings-stripe">Settings, Integrations</AdminLink>.</p><PaymentTestButtons /><PayPalWebhookHelp /></>} />
+              <EditForm plainGroups key={`payments:${String(paymentDoc.updatedAt ?? 'new')}`} doc={paymentDoc} fields={paymentFields} globalSlug="payment-settings" excludeGroups={['stripe', 'paypal']} afterFields={<><p>Stripe and PayPal keys are under <AdminLink path="/settings/system#integrations/payment-settings-stripe">Settings, Integrations</AdminLink>.</p><PaymentTestButtons /><PayPalWebhookHelp /></>} />
             ) : (
               <p>You do not have access to the payment settings.</p>
             ),
@@ -217,7 +185,7 @@ export const ShopSettingsClient: React.FC<Props> = ({ shopDoc, shopFields, payme
                 </ul>
               </div>
               {shippingDoc && shippingFields ? (
-                <EditForm key={`shipping:${String(shippingDoc.updatedAt ?? 'new')}`} doc={shippingDoc} fields={shippingFields} globalSlug="shipping-settings" excludeGroups={CARRIER_GROUPS} afterFields={<><p>Carrier keys are under <AdminLink path="/settings/system#integrations/shipping-settings-carriers">Settings, Integrations</AdminLink>.</p><CarrierTestPanel /></>} />
+                <EditForm plainGroups key={`shipping:${String(shippingDoc.updatedAt ?? 'new')}`} doc={shippingDoc} fields={shippingFields} globalSlug="shipping-settings" excludeGroups={CARRIER_GROUPS} afterFields={<><p>Carrier keys are under <AdminLink path="/settings/system#integrations/shipping-settings-carriers">Settings, Integrations</AdminLink>.</p><CarrierTestPanel /></>} />
               ) : null}
             </>,
           )}
@@ -229,7 +197,7 @@ export const ShopSettingsClient: React.FC<Props> = ({ shopDoc, shopFields, payme
             <>
               {shopForm(SHOP_TABS.emails)}
               {extraDoc && extraFields ? (
-                <EditForm key={`shop-extra-reviews:${String(extraDoc.updatedAt ?? 'new')}`} doc={extraDoc} fields={extraFields.filter(isReviewSwitch)} globalSlug="shop-extra-settings" />
+                <EditForm plainGroups key={`shop-extra-reviews:${String(extraDoc.updatedAt ?? 'new')}`} doc={extraDoc} fields={extraFields.filter(isReviewSwitch)} globalSlug="shop-extra-settings" />
               ) : null}
             </>,
           )}
@@ -238,7 +206,7 @@ export const ShopSettingsClient: React.FC<Props> = ({ shopDoc, shopFields, payme
             <>
               {shopForm(layoutNames)}
               {extraDoc && extraFields ? (
-                <EditForm key={`shop-extra:${String(extraDoc.updatedAt ?? 'new')}`} doc={extraDoc} fields={extraFields.filter((f) => !isReviewSwitch(f))} globalSlug="shop-extra-settings" />
+                <EditForm plainGroups key={`shop-extra:${String(extraDoc.updatedAt ?? 'new')}`} doc={extraDoc} fields={extraFields.filter((f) => !isReviewSwitch(f))} globalSlug="shop-extra-settings" />
               ) : null}
             </>,
           )}

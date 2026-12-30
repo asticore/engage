@@ -85,6 +85,10 @@ export type EditFormProps = {
    * With exactly one name, that group's fields render without a card.
    */
   onlyGroups?: string[]
+  /** Draw every group under a plain heading, never as a card. Used inside a settings dropdown. */
+  plainGroups?: boolean
+  /** Draw each group's `enabled` checkbox as one switch named after the group, with its other fields under it. */
+  switchList?: boolean
   /** Hide these top-level group fields (by name). Same save behaviour as onlyGroups. */
   excludeGroups?: string[]
   /**
@@ -186,6 +190,22 @@ export function splitFieldSections(fields: Field[]): FieldSection[] {
   return sections
 }
 
+/** Each group's `enabled` checkbox takes the group's name, and both descriptions become its tooltip. */
+export function asSwitches(fields: Field[]): Field[] {
+  return fields.map((field) => {
+    if (field.type !== 'group') return field
+    const about = field.admin?.description
+    return {
+      ...field,
+      fields: field.fields.map((child) => {
+        if (!('name' in child) || child.name !== 'enabled') return child
+        const own = (child.admin as { description?: unknown } | undefined)?.description
+        return { ...child, label: field.label, admin: { ...child.admin, description: [about, own].filter((t) => typeof t === 'string').join(' ') } } as Field
+      }),
+    }
+  })
+}
+
 /** The bucket of ungrouped fields, or a group that is itself named General. */
 export const isGeneralSection = (key: string): boolean => key === '_general' || key === 'general'
 
@@ -284,6 +304,8 @@ export const EditForm: React.FC<EditFormProps> = ({
   hideCollapseBar = false,
   id,
   onlyGroups,
+  plainGroups,
+  switchList,
   panel,
   pageTypeField,
   readOnly,
@@ -365,15 +387,22 @@ export const EditForm: React.FC<EditFormProps> = ({
             <div className="document-fields__edit">
               <div className={globalSlug ? 'global-edit__form' : 'collection-edit__form'}>
                 {beforeFields}
-                {flat ? (
+                {switchList ? (
+                  sections.map((section) => <FieldRenderer key={section.key} fields={asSwitches(section.fields)} readOnly={readOnly} />)
+                ) : flat ? (
                   sections.map((section) => <FieldRenderer key={section.key} fields={section.fields} parentPath={section.parentPath} readOnly={readOnly} />)
                 ) : (
                   <>
-                    {sections.length > 0 && !hideCollapseBar && <CollapseAllBar />}
+                    {sections.length > 0 && !hideCollapseBar && !plainGroups && <CollapseAllBar />}
                     {sections.map((section) =>
                       // Settings never draw a "General" card: its fields sit straight in the form.
                       globalSlug && isGeneralSection(section.key) ? (
                         <FieldRenderer key={section.key} fields={section.fields} parentPath={section.parentPath} readOnly={readOnly} />
+                      ) : plainGroups ? (
+                        <React.Fragment key={section.key}>
+                          <h3 className="settings-subheading">{section.title}</h3>
+                          <FieldRenderer fields={section.fields} parentPath={section.parentPath} readOnly={readOnly} />
+                        </React.Fragment>
                       ) : (
                         <CollapsibleCard key={section.key} id={`${cardScope}:${section.key}`} title={section.title} className="doc-group-card">
                           <FieldRenderer fields={section.fields} parentPath={section.parentPath} readOnly={readOnly} />

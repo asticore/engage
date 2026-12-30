@@ -19,6 +19,8 @@ export interface GlobalSection extends SettingsSection {
   /** Hide these top-level groups of the global (they are shown on another tab). */
   excludeGroups?: string[]
   /** Show only these top-level fields of the global (with onlyGroups unset, ungrouped fields only). */
+  /** One dropdown of on/off switches, one per group (see EditForm's switchList). */
+  switchList?: boolean
   onlyFields?: string[]
   /** Within the shown groups, keep only these fields on screen. The others are hidden, not removed, so a save keeps them. */
   showWithin?: string[]
@@ -314,7 +316,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         key: 'translations',
         label: "Translations",
         description: "Every translatable item and its status in each language, in one table.",
-        sections: [l("Translations")],
+        sections: [l("Translations", { bare: true })],
       },
       {
         key: 'members',
@@ -353,7 +355,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
           g('email-brand', { heading: 'General settings' }),
           g('email-settings', { heading: 'General settings' }),
           g('email-templates', { heading: 'General settings' }),
-          g('email-schedule', { heading: 'General settings' }),
+          g('email-schedule', { heading: 'General settings', title: 'Automated emails', description: 'Switch each automatic email on or off, and set the timing of reminders.', switchList: true }),
           l("Abandoned cart emails", { heading: 'General settings' }),
           l("Notifications", { heading: 'General settings' }),
         ],
@@ -361,8 +363,20 @@ export const SETTINGS_PAGES: SettingsPage[] = [
       {
         key: 'delivery',
         label: "Delivery",
-        description: "Test sending, the suppression list and the email log.",
-        sections: [l("Email testing"), l("Suppression list"), l("Email log")],
+        description: "Check the email connection, send test emails and check the sending domain.",
+        sections: [l("Email testing", { bare: true })],
+      },
+      {
+        key: 'suppressions',
+        label: "Suppression list",
+        description: "Addresses that get no bulk or reminder email.",
+        sections: [l("Suppression list", { bare: true })],
+      },
+      {
+        key: 'log',
+        label: "Log",
+        description: "Communications log: every email the site has sent, with a resend button.",
+        sections: [l("Email log", { bare: true })],
       },
     ],
   },

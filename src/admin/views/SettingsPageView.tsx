@@ -105,7 +105,7 @@ export async function SettingsPageView({ pageKey, searchParams }: { pageKey: str
               sections.push({ kind: 'global', slug: global.slug, anchor: part.key, label: part.title, fields, doc: global.doc, onlyGroups: part.onlyGroups, excludeGroups: part.excludeGroups, description: part.description, split: true, heading, statusChip: part.first, status: groupStatus(global.slug, part.onlyGroups, global.fields, global.doc as Record<string, unknown>) ?? undefined })
             }
           } else {
-            sections.push({ kind: 'global', slug: global.slug, anchor: section.key ?? global.slug, label: section.title ?? global.label, fields, doc: global.doc, onlyGroups: section.onlyGroups, excludeGroups: section.excludeGroups, onlyFields: section.onlyFields, description: section.description, split: Boolean(section.title), heading: section.heading, status: groupStatus(global.slug, section.onlyGroups, global.fields, global.doc as Record<string, unknown>) ?? undefined })
+            sections.push({ kind: 'global', slug: global.slug, anchor: section.key ?? global.slug, label: section.title ?? global.label, fields, doc: global.doc, onlyGroups: section.onlyGroups, excludeGroups: section.excludeGroups, onlyFields: section.onlyFields, switchList: section.switchList, description: section.description, split: Boolean(section.title), heading: section.heading, status: groupStatus(global.slug, section.onlyGroups, global.fields, global.doc as Record<string, unknown>) ?? undefined })
           }
           hasAccessToAnyGlobal = true
         }
