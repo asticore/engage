@@ -29,7 +29,7 @@ export type FeedCustomer = { id: number; name: string; roles: string[] }
 
 const toCustomer = (u: Record<string, unknown>): FeedCustomer => ({
   id: Number(u.id),
-  name: String(u.name || String(u.email ?? '').split('@')[0] || `customer ${u.id}`),
+  name: String(u.displayName || u.username || String(u.email ?? '').split('@')[0] || `customer ${u.id}`),
   roles: Array.isArray(u.roles) ? u.roles.map(String) : [],
 })
 
