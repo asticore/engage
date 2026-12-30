@@ -300,7 +300,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
         key: 'shop',
         label: "Shop",
         description: "Units, payments, shipping, checkout, invoices, gift cards and shop switches.",
-        sections: [l("Shop settings"), g('shop-settings'), g('payment-settings', { excludeGroups: ['stripe', 'paypal'] }), g('shipping-settings', { excludeGroups: CARRIER_GROUPS }), g('shop-extra-settings'), setUp('Stripe and PayPal', 'payment-settings-stripe'), setUp('Shipping carriers', 'shipping-settings-carriers')],
+        sections: [l("Shop settings", { bare: true }), g('shop-settings'), g('payment-settings', { excludeGroups: ['stripe', 'paypal'] }), g('shipping-settings', { excludeGroups: CARRIER_GROUPS }), g('shop-extra-settings'), setUp('Stripe and PayPal', 'payment-settings-stripe'), setUp('Shipping carriers', 'shipping-settings-carriers')],
       },
 
 
