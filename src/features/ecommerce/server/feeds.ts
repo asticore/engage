@@ -7,6 +7,8 @@ import { buildFeedItems, type FeedItem } from '../lib/feeds'
 import { mappedFields } from '../lib/feedMapping'
 import { matchesFeedFilters, type FeedRecord } from '../lib/feedRecords'
 import { resolveTierPrice } from '../lib/priceTiers'
+import { applyPricingRules } from '../lib/pricingRules'
+import { loadShopRulesConfig } from './pricingRules'
 import { rawD1 } from './db'
 import { listDisplayCurrencyRows } from './displayCurrencies'
 import { listPriceTiers } from './priceTiers'
@@ -53,7 +55,7 @@ export async function loadFeed(request: Request): Promise<{ items: FeedItem[]; t
  * The rows for one feed record: its own filters, currency, price tier and stock rule. Unlike the two built-in feeds it
  * does not need "Product feeds" switched on in Shop settings, because the secret address is the access control.
  */
-export async function loadFeedFor(request: Request, feed: FeedRecord): Promise<{ items: FeedItem[]; title: string; link: string }> {
+export async function loadFeedFor(request: Request, feed: FeedRecord, customer?: { roles: string[] }): Promise<{ items: FeedItem[]; title: string; link: string }> {
   const engine = (await getEngine()) as unknown as {
     find: (a: unknown) => Promise<{ docs: Doc[] }>
     findGlobal: (a: unknown) => Promise<Doc>
@@ -86,7 +88,18 @@ export async function loadFeedFor(request: Request, feed: FeedRecord): Promise<{
       rounding = normaliseRounding(row.rounding)
     }
   }
-  const tiers = feed.priceTier ? await listPriceTiers(d1) : []
+  // A customer's feed is priced by their roles; otherwise by the feed's price tier, if it has one.
+  const types = customer ? customer.roles : feed.priceTier ? [feed.priceTier] : []
+  const tiers = customer || feed.priceTier ? await listPriceTiers(d1) : []
+  const shopRules = customer ? await loadShopRulesConfig(engine as never) : null
+  const rules = shopRules?.rulesOn ? shopRules.rules : []
+  const categories = new Map(products.map((p) => [String(p.id), [String((p.category as Doc | undefined)?.slug ?? p.category ?? '')]]))
+  const afterRules = (productId: string, price: number): number => {
+    if (!rules.length) return price
+    const cents = Math.round(price * 100)
+    const off = applyPricingRules(rules, { lines: [{ key: 'row', categories: categories.get(productId) ?? [], quantity: 1, unitCents: cents }], subtotalCents: cents, customerRoles: types }).totalCents
+    return (cents - off) / 100
+  }
   const convert = (n: number): number => (rate === 1 ? n : (convertForDisplay(n, rate, digits, rounding) ?? n))
 
   const items = buildFeedItems(products, {
@@ -98,8 +111,8 @@ export async function loadFeedFor(request: Request, feed: FeedRecord): Promise<{
     googleCategory: typeof sf.feedGoogleCategory === 'string' ? sf.feedGoogleCategory : '',
     map: (product) => mappedFields(product, feed.mapping),
     price: (productId, variationId, regular, current) => {
-      const tiered = feed.priceTier ? resolveTierPrice(tiers, { productId, variationId, quantity: 1, customerTypes: [feed.priceTier.toLowerCase()], basePrice: current }).price : current
-      return { regular: convert(regular), current: convert(Math.min(tiered, current)) }
+      const tiered = tiers.length ? resolveTierPrice(tiers, { productId, variationId, quantity: 1, customerTypes: types.map((t) => t.toLowerCase()), basePrice: current }).price : current
+      return { regular: convert(regular), current: convert(afterRules(productId, Math.min(tiered, current))) }
     },
   })
   return { items: feed.includeOutOfStock ? items : items.filter((i) => i.availability !== 'out of stock'), title, link: origin }
