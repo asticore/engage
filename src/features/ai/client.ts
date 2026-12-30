@@ -189,7 +189,7 @@ export function messageForStatus(provider: AiProvider, status: number, detail = 
 async function errorFor(args: CallAiArgs, response: Response, apiKey: string): Promise<AiError> {
   const body = (await response.json().catch((): null => null)) as { error?: { message?: unknown } } | null
   const message = body?.error?.message
-  const detail = typeof message === 'string' ? message.split(apiKey).join('…').replace(/\s+/g, ' ').replace(/(sk-|AIza)[\w*-]+/g, '$1…').trim().slice(0, 200) : ''
+  const detail = typeof message === 'string' ? (apiKey.length >= 8 ? message.split(apiKey).join('…') : message).replace(/\s+/g, ' ').replace(/(sk-|AIza)[\w*-]+/g, '$1…').trim().slice(0, 200) : ''
   return new AiError(messageForStatus(args.provider, response.status, detail, Boolean(args.image)), response.status)
 }
 
