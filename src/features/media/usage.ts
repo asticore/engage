@@ -1,3 +1,4 @@
+import { globalSettingsPath } from '@/admin/settingsRedirect'
 import { adminCollectionPath } from '@/admin/adminPaths'
 /**
  * "Where is this picture used?" - scans the places a media document can be
@@ -115,7 +116,7 @@ const titleOf = (doc: Record<string, unknown>, fallback: string): string => {
 }
 
 export function editUrlFor(target: UsageTarget, id: string | number | null, adminRoute: string): string {
-  if (target.kind === 'global') return `${adminRoute}/globals/${target.slug}`
+  if (target.kind === 'global') return `${adminRoute}${globalSettingsPath(target.slug) ?? `/globals/${target.slug}`}`
   return `${adminCollectionPath(target.slug, adminRoute)}/${String(id)}`
 }
 

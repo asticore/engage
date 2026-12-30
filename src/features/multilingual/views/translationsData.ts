@@ -1,5 +1,6 @@
 import { adminCollectionPath } from '@/admin/adminPaths'
 
+import { globalSettingsPath } from '@/admin/settingsRedirect'
 import type { MultilingualSettings } from '../settings'
 import { findTranslations, sourceTextOf, valueAtPath, type TranslationRow } from '../store'
 import { fieldsForDocument, sourceIdFor, TRANSLATABLE_COLLECTIONS } from '../translatableFields'
@@ -123,7 +124,7 @@ export async function loadContent(engine: EngineLike, user: unknown): Promise<Co
       typeLabel: 'Site text',
       title: source.label,
       updatedAt: typeof doc.updatedAt === 'string' ? doc.updatedAt : null,
-      editHref: `/admin/globals/${source.slug}`,
+      editHref: `/admin${globalSettingsPath(source.slug) ?? `/globals/${source.slug}`}`,
       fields,
     })
   }

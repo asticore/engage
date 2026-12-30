@@ -12,6 +12,7 @@ import type { AdminViewServerProps } from '@/engine'
 import { ListView } from './ListView'
 import { EditView } from './EditView'
 import { GlobalEditView } from './GlobalEditView'
+import { screenSettingsPath } from '@/admin/settingsRedirect'
 import { LoginView } from './LoginView'
 import { VersionsView } from './VersionsView'
 import { assertTwoFactorSatisfied, graceNoticeFor, twoFactorStatus } from '@/features/security/twoFactor'
@@ -205,6 +206,12 @@ async function renderRootPage({ params, searchParams }: Args) {
   if (setupOpen && !setupLanding && (target === 'profile' || pathname === '/')) redirect(adminHref('/setup', await getAdminRoot()))
   if (target === 'profile') redirect(`${adminCollectionPath('users')}/${adminUserId}`)
   if (target === 'twoFactor' && twoFactorEnrolPath) redirect(twoFactorEnrolPath)
+
+  // Screens that now open inside a settings tab. Non-admins keep the screen's own page (their tab only links to it).
+  if (context.isAdmin) {
+    const tab = screenSettingsPath(pathname, search)
+    if (tab) redirect(adminHref(tab, await getAdminRoot()))
+  }
 
   const customView = findCustomView(pathname)
   if (customView) {

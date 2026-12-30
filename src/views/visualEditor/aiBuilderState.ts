@@ -10,7 +10,7 @@ import { createSseParser, parseBuilderEvent, type SseMessage } from '@/features/
 
 export const AI_BUILDER_ENDPOINT = '/api/admin-ai-builder'
 /** Admin path (relative to the admin root) of the Integrations global. */
-export const INTEGRATIONS_PATH = '/globals/integrations'
+export const INTEGRATIONS_PATH = '/settings/system#integrations/integrations-ai'
 
 export const AI_LIMITS = {
   brief: 4000,

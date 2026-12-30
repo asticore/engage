@@ -1,4 +1,5 @@
 import { collectionRoute } from '@/admin/adminPaths'
+import { globalSettingsPath } from '@/admin/settingsRedirect'
 import { cache } from 'react'
 import type { Engine, SanitizedCollectionConfig, SanitizedGlobalConfig } from '@/engine'
 import { formatAdminURL } from '@/engine/shared'
@@ -169,7 +170,7 @@ export function resolveEntityGroups(args: ResolveArgs): ResolvedGroup[] {
       type: 'globals',
       label,
       singular: label,
-      href: formatAdminURL({ adminRoute, path: `/globals/${global.slug}` }),
+      href: formatAdminURL({ adminRoute, path: globalSettingsPath(global.slug) ?? `/globals/${global.slug}` }),
       // A global is a single document - there is nothing to create.
       createHref: null,
       id: `nav-global-${global.slug}`,
