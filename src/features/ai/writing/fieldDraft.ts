@@ -2,7 +2,7 @@
 
 import { readSiteContext } from '@/features/ai/builderContext'
 import { estimateTokensFromChars, readUsageSummary, recordUsage } from '@/features/ai/builderUsage'
-import { callAiDetailed } from '@/features/ai/client'
+import { AiError, callAiDetailed } from '@/features/ai/client'
 import { readAiKey, readBuilderSettings } from '@/features/ai/keys'
 import { AI_PROVIDERS, resolveBuilderModel } from '@/features/ai/models'
 
@@ -45,8 +45,9 @@ export async function runWritingPrompt(prompt: string, limits: { tokens: number;
     )
     const text = cleanProse(reply.text).trim().replace(/^"([\s\S]*)"$/, '$1').slice(0, limits.max).trim()
     return text ? { ok: true, text } : { ok: false, error: 'The AI sent nothing back. Try again.' }
-  } catch {
+  } catch (error) {
     await usage(estimateTokensFromChars(system.length + prompt.length), 0, false, true)
-    return { ok: false, error: 'The AI request failed. Check the key under Integrations and try again.' }
+    // AiError messages name the provider and the cause, never the key or a response body.
+    return { ok: false, error: error instanceof AiError ? error.message : 'The AI request failed. Check the key under Integrations and try again.' }
   }
 }
