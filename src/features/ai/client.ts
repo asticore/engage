@@ -126,10 +126,13 @@ export function buildGeminiRequest(args: CallAiArgs): Record<string, unknown> {
           ],
         },
       ]
+  // Gemini 3 thinks before it answers, and that thinking comes out of the same output allowance.
+  const thinks = /^gemini-3/.test(args.model ?? AI_MODELS.gemini)
+  const max = (args.maxTokens ?? 200) + (thinks ? 2000 : 0)
   return {
     ...(args.system ? { systemInstruction: { parts: [{ text: args.system }] } } : {}),
     contents,
-    generationConfig: { maxOutputTokens: args.maxTokens ?? 200, ...(args.temperature !== undefined ? { temperature: args.temperature } : {}) },
+    generationConfig: { maxOutputTokens: max, ...(thinks ? { thinkingConfig: { thinkingLevel: 'low' } } : {}), ...(args.temperature !== undefined ? { temperature: args.temperature } : {}) },
   }
 }
 
@@ -181,7 +184,7 @@ export function messageForStatus(provider: AiProvider, status: number, detail = 
   const why = detail ? ` ${name} says: ${detail}` : ''
   if (status === 429) return `${name} rate limit reached. Wait a minute and try again.${why}`
   if (picture && (status === 400 || status === 413 || status === 415)) return `${name} could not read this picture.${why}`
-  if (status >= 500) return `${name} is unavailable right now. Try again shortly.`
+  if (status >= 500) return `${name} is unavailable right now. Try again shortly.${why}`
   return `${name} returned an unexpected error (${status}).${why}`
 }
 

@@ -9,7 +9,7 @@ import { COMPATIBLE_BUILDER_MODELS, COMPATIBLE_IDS, COMPATIBLE_MODELS, COMPATIBL
 export const AI_MODELS = {
   claude: 'claude-haiku-4-5',
   openai: 'gpt-4o-mini',
-  gemini: 'gemini-2.5-flash',
+  gemini: 'gemini-3.8-flash',
   ...COMPATIBLE_MODELS,
 } as const
 
@@ -20,7 +20,7 @@ export const AI_MODELS = {
 export const AI_BUILDER_MODELS = {
   claude: 'claude-sonnet-4-5',
   openai: 'gpt-4o',
-  gemini: 'gemini-2.5-pro',
+  gemini: 'gemini-3.8-flash',
   ...COMPATIBLE_BUILDER_MODELS,
 } as const
 
@@ -43,6 +43,8 @@ export const AI_BUILDER_MODEL_OPTIONS: Record<AiProvider, ReadonlyArray<{ value:
   ],
   ...COMPATIBLE_OPTIONS,
   gemini: [
+    { value: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', inPerM: 1.5, outPerM: 7.5 },
+    // Google no longer gives the 2.5 models to new accounts; older accounts may still choose them.
     { value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro', inPerM: 1.25, outPerM: 10 },
     { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (cheaper)', inPerM: 0.3, outPerM: 2.5 },
   ],
