@@ -364,8 +364,9 @@ export const EditForm: React.FC<EditFormProps> = ({
                   </>
                 )}
                 {afterFields}
-                {!readOnly && resetSectionTitle && <SettingsResetDefaults fields={scopedForm ? scoped : fields} sectionTitle={resetSectionTitle} />}
-                {!readOnly && <SaveButton collectionSlug={collectionSlug} draftsEnabled={draftsEnabled} globalSlug={globalSlug} id={id} onlyKeys={onlyKeys} expectedUpdatedAt={globalSlug && typeof doc?.updatedAt === 'string' ? doc.updatedAt : null} />}
+                {!readOnly && resetSectionTitle && onlyKeys?.length !== 0 && <SettingsResetDefaults fields={scopedForm ? scoped : fields} sectionTitle={resetSectionTitle} />}
+                {/* A section of buttons only (nothing of its own to store) gets no Save: it would look like it saves what they do. */}
+                {!readOnly && onlyKeys?.length !== 0 && <SaveButton collectionSlug={collectionSlug} draftsEnabled={draftsEnabled} globalSlug={globalSlug} id={id} onlyKeys={onlyKeys} expectedUpdatedAt={globalSlug && typeof doc?.updatedAt === 'string' ? doc.updatedAt : null} />}
               </div>
             </div>
           </div>
