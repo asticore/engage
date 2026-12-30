@@ -127,3 +127,12 @@ describe('gemini provider', () => {
     expect(extractUsage('gemini', reply)).toEqual({ inputTokens: 3, outputTokens: 4 })
   })
 })
+
+describe('provider errors', () => {
+  it('pass on what the provider said, and only mention a picture when one was sent', async () => {
+    const no = (async () => new Response(JSON.stringify({ error: { message: 'Your credit balance is too low. key sk-ant-abc123' } }), { status: 400 })) as never
+    const error = await callAi({ provider: 'claude', prompt: 'hi' }, { apiKey: 'k', fetch: no }).catch((e: Error) => e.message)
+    expect(error).toBe('Claude returned an unexpected error (400). Claude says: Your credit balance is too low. key sk-…')
+    expect(messageForStatus('claude', 400, '', true)).toBe('Claude could not read this picture.')
+  })
+})
