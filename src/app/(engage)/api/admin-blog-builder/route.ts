@@ -8,8 +8,9 @@ import {
   type AiChatMessage,
   type CallAiArgs,
 } from '@/features/ai/client'
-import { resolveBuilderModel, type AiProvider } from '@/features/ai/models'
+import { resolveBuilderModel } from '@/features/ai/models'
 import { aiKeyAvailability, readAiKey, readBuilderSettings } from '@/features/ai/keys'
+import { pickAiProvider } from '@/features/ai/pick'
 import { readSiteContext } from '@/features/ai/builderContext'
 import { estimateTokensFromChars, readDraftCalls, readUsageSummary, recordUsage } from '@/features/ai/builderUsage'
 import { formatBuilderEvent, type BuilderStreamEvent } from '@/features/ai/streamParse'
@@ -96,13 +97,6 @@ async function recordAudit(
 }
 
 /** The provider to use: Claude when its key is set, else OpenAI. Null when neither is set. */
-async function pickProvider(): Promise<AiProvider | null> {
-  for (const provider of ['claude', 'openai'] as const) {
-    if (await readAiKey(provider).catch((): null => null)) return provider
-  }
-  return null
-}
-
 /**
  * POST /api/admin-blog-builder
  * { action: 'titles' | 'outline' | 'section' | 'details' | 'create', brief?, title?, outline?, index?, sections?, meta? }
@@ -148,9 +142,9 @@ export async function POST(request: Request): Promise<Response> {
     }
   }
 
-  const provider = await pickProvider()
+  const provider = await pickAiProvider()
   if (!provider)
-    return json({ ok: false, error: 'No AI API key (Claude, OpenAI or Google Gemini) is set in Integrations.' }, 400)
+    return json({ ok: false, error: 'No AI API key is set. Add one under Settings, AI writing.' }, 400)
 
   const settings = await readBuilderSettings()
   const before = await readUsageSummary(settings.capUsd)

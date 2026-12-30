@@ -3,7 +3,8 @@ import { customWritingBlock } from '@/features/ai/writing/rules'
 import { readBrandProfile } from '@/features/ai/writing/settings'
 import { cleanProse } from '@/features/ai/writing/slop'
 import { estimateTokensFromChars, readUsageSummary, recordUsage } from '@/features/ai/builderUsage'
-import { aiKeyAvailability, readAiKey, readBuilderSettings } from '@/features/ai/keys'
+import { readAiKey, readBuilderSettings } from '@/features/ai/keys'
+import { pickAiProvider } from '@/features/ai/pick'
 import { AI_TIMEOUT_MS, estimateCostMicro, resolveBuilderModel, type AiProvider } from '@/features/ai/models'
 import { ORDER_STATUS_LABELS, type OrderStatus } from '@/features/ecommerce/lib/orderStatus'
 import { findSuggestions } from '@/features/search/suggest'
@@ -97,10 +98,8 @@ export async function orderStatusAnswer(engine: Engine, user: { id: number }): P
 }
 
 async function pickProvider(settings: ChatbotSettings): Promise<AiProvider | null> {
-  const order: AiProvider[] = settings.provider === 'claude' ? ['claude'] : settings.provider === 'openai' ? ['openai'] : ['claude', 'openai']
-  const keys = await aiKeyAvailability().catch((): null => null)
-  if (!keys) return null
-  return order.find((p) => keys[p]) ?? null
+  if (settings.provider === 'claude' || settings.provider === 'openai') return (await readAiKey(settings.provider).catch((): null => null)) ? settings.provider : null
+  return pickAiProvider().catch((): null => null)
 }
 
 async function siteName(engine: Engine): Promise<string> {

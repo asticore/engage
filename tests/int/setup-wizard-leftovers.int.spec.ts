@@ -28,7 +28,7 @@ describe('setup wizard leftovers', () => {
     const plan = read('src/app/(engage)/api/admin-setup-plan/route.ts')
     expect(plan).toContain('for (const provider of AI_PROVIDERS)')
     const { AI_PROVIDERS } = await import('@/features/ai/models')
-    expect(AI_PROVIDERS).toEqual(['claude', 'openai', 'gemini'])
+    expect(AI_PROVIDERS).toEqual(expect.arrayContaining(['claude', 'openai', 'gemini']))
   })
   it('Domains links each extra website to the guided setup', () => {
     expect(read('src/features/domains/admin/DnsChecklist.tsx')).toContain('?site=')

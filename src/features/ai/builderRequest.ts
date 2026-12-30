@@ -9,7 +9,7 @@ import { SHORT_WRITING_RULES } from './writing/rules'
 import { buildGuide, type BuilderMode, type GuideContext } from './builderGuide'
 import { cleanText, extractJson } from './builderValidate'
 import type { AiChatMessage } from './client'
-import { AI_PROVIDER_NAMES, isAllowedBuilderModel, type AiProvider } from './models'
+import { AI_PROVIDER_NAMES, AI_PROVIDERS, isAllowedBuilderModel, type AiProvider } from './models'
 
 export const BUILDER_REQUEST_LIMITS = {
   briefChars: 4000,
@@ -58,7 +58,7 @@ export type ParsedRequest = { ok: true; value: BuilderRequest } | { ok: false; e
 
 const isPlain = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 
-const PROVIDERS: readonly AiProvider[] = ['claude', 'openai', 'gemini']
+const PROVIDERS: readonly AiProvider[] = AI_PROVIDERS
 const MODES: readonly BuilderMode[] = ['section', 'page', 'edit']
 const ACTIONS: readonly BuilderAction[] = ['plan', 'build', 'explain']
 
@@ -67,7 +67,7 @@ export function parseBuilderRequest(body: unknown): ParsedRequest {
   if (!isPlain(body)) return { ok: false, error: 'Send JSON with an action, a provider, a mode and a brief.' }
   const { action, provider, mode } = body
   if (!ACTIONS.includes(action as BuilderAction)) return { ok: false, error: 'Choose plan, build or explain.' }
-  if (!PROVIDERS.includes(provider as AiProvider)) return { ok: false, error: 'Choose Claude, OpenAI or Google Gemini.' }
+  if (!PROVIDERS.includes(provider as AiProvider)) return { ok: false, error: 'Choose an AI provider.' }
   if (!MODES.includes(mode as BuilderMode)) return { ok: false, error: 'Choose a section, a page or an edit.' }
 
   if (typeof body.brief !== 'string') return { ok: false, error: 'Describe what to build.' }

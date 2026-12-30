@@ -4,7 +4,8 @@ import { readSiteContext } from '@/features/ai/builderContext'
 import { estimateTokensFromChars, readUsageSummary, recordUsage } from '@/features/ai/builderUsage'
 import { AiError, callAiDetailed } from '@/features/ai/client'
 import { readAiKey, readBuilderSettings } from '@/features/ai/keys'
-import { AI_PROVIDER_NAMES, AI_PROVIDERS, resolveBuilderModel } from '@/features/ai/models'
+import { AI_PROVIDER_NAMES, resolveBuilderModel } from '@/features/ai/models'
+import { pickAiProvider } from '@/features/ai/pick'
 
 import { DRAFT_KINDS, draftPrompt, type DraftKind } from './fieldPrompt'
 import { writingRules } from './rules'
@@ -17,16 +18,8 @@ export const draftField = (kind: DraftKind, context: string, userId: string | nu
   runWritingPrompt(draftPrompt(kind, context), DRAFT_KINDS[kind], userId)
 
 export async function runWritingPrompt(prompt: string, limits: { tokens: number; max: number }, userId: string | null): Promise<FieldDraft> {
-  let provider: (typeof AI_PROVIDERS)[number] | undefined
-  let apiKey = ''
-  for (const candidate of AI_PROVIDERS) {
-    const key = await readAiKey(candidate).catch((): null => null)
-    if (key) {
-      provider = candidate
-      apiKey = key
-      break
-    }
-  }
+  const provider = await pickAiProvider().catch((): null => null)
+  const apiKey = provider ? ((await readAiKey(provider).catch((): null => null)) ?? '') : ''
   if (!provider) return { ok: false, error: 'Add an AI key under Integrations first.' }
   const settings = await readBuilderSettings()
   if ((await readUsageSummary(settings.capUsd)).capReached) return { ok: false, error: 'The monthly AI spend cap has been reached.' }

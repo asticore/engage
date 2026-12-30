@@ -1,5 +1,6 @@
 'use client'
 
+import { AI_PROVIDER_NAMES, AI_PROVIDERS } from '@/features/ai/models'
 import React, { useEffect, useState } from 'react'
 
 import { templateButtonClass } from '@/features/siteTemplates/admin/NewTemplate'
@@ -117,7 +118,7 @@ export const FindDesign: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       <p style={{ margin: 0, fontSize: 13 }}>
         Tell the assistant what you need and what you like. It picks the closest ready-made examples from your template libraries. A pick becomes a switched-off draft in the visual builder, using your theme, ready to change.
       </p>
-      {!keyed ? <p role="alert" style={{ margin: 0, fontSize: 13 }}>Add a Claude or OpenAI key in Settings, Integrations to use the assistant.</p> : null}
+      {!keyed ? <p role="alert" style={{ margin: 0, fontSize: 13 }}>Add an AI key under Settings, AI writing to use the assistant.</p> : null}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {field('What do you need?', (
           <select value={kind} onChange={(e) => setKind(e.target.value)}>
@@ -126,8 +127,7 @@ export const FindDesign: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         ))}
         {field('AI provider', (
           <select value={provider} onChange={(e) => setProvider(e.target.value)}>
-            <option value="claude">Claude</option>
-            <option value="openai">OpenAI</option>
+            {AI_PROVIDERS.filter((p) => info?.providers?.[p]).map((p) => <option key={p} value={p}>{AI_PROVIDER_NAMES[p]}</option>)}
           </select>
         ))}
       </div>

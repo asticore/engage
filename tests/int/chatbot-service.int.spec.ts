@@ -29,7 +29,7 @@ vi.mock('@/lib/engine', () => ({
 }))
 vi.mock('@/features/ai/keys', () => ({
   aiKeyAvailability: async () => state.keys,
-  readAiKey: async () => 'key',
+  readAiKey: async (p: 'claude' | 'openai') => (state.keys[p] ? 'key' : null),
   readBuilderSettings: async () => ({ models: { claude: 'claude-sonnet-4-5', openai: 'gpt-4o' }, capUsd: 0, brandVoice: '', savedPrompts: [] as string[] }),
 }))
 vi.mock('@/features/ai/builderUsage', () => ({
