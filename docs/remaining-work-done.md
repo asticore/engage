@@ -23,7 +23,7 @@ Everything that has been built and closed, moved here from `docs/remaining-work.
 | [AFF](#cat-aff) | Affiliates, agencies and franchising | 28 |
 | [SEO](#cat-seo) | SEO, blog and content | 30 |
 | [BLD](#cat-bld) | Visual builder, templates and elements | 87 |
-| [ADM](#cat-adm) | Admin and settings | 57 |
+| [ADM](#cat-adm) | Admin and settings | 58 |
 
 Appendices: [Elementor-parity tweaks](#appendix-elementor-parity-tweaks-task-list-closed-ve-01-to-ve-15-built-pr-226), [Visual editor vs Elementor gap review](#appendix-visual-editor-vs-elementor-gap-review-closed-items-3-and-4-moved-to-tasks-in-docsremaining-workmd), [Events and tickets audit](#appendix-events-and-tickets-audit-closed-task-1-moved-from-remaining-workmd-22-nov-2026)
 
@@ -4941,7 +4941,16 @@ _Date: 24 Dec 2026 · Original group: Task 63n_
 
 - [x] 63o From the third manual CSV export, shipment or email resend, admins see one "Do this automatically?" line on Home and Settings > Automations, switching the matching recipe on or dismissing it for good. Counts and dismissals are `eg_engage_meta` rows: no new table or migration. Code: `src/features/automations/tips.ts`, `ui/TipLine.tsx`. Security: admin-only route with the origin guard, bound SQL only, no new packages. PageSpeed skipped (admin only).
 
+<a id="adm-097"></a>
+#### ADM-097 · Sixteen AI providers with keys on Settings, AI writing (30 Dec 2026)
+
+Gemini plus 13 OpenAI compatible providers (`src/features/ai/compatible.ts`; Copilot means an Azure AI Foundry key, it has no API of its own) join Claude and OpenAI. Keys are encrypted in `eg_engage_meta`; model, address and default provider are editable. Default addresses and models for Meta, Tencent and Perplexity were not confirmed against vendor docs. PageSpeed check skipped: admin only.
+
 ## Part 2: Log by date
+
+### 30 Dec 2026
+
+- [ADM-097](#adm-097) Sixteen AI providers
 
 ### 24 Dec 2026
 

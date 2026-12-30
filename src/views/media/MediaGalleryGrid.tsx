@@ -1,5 +1,6 @@
 'use client'
 
+import { AI_PROVIDER_NAMES, AI_PROVIDERS, type AiProvider } from '@/features/ai/models'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -49,7 +50,7 @@ export type GalleryFormats = {
 
 type TileSize = 'sm' | 'md' | 'lg'
 const TILE_SIZE_NAMES: Record<TileSize, string> = { sm: 'Small', md: 'Medium', lg: 'Large' }
-type Provider = 'claude' | 'openai'
+type Provider = AiProvider
 
 const TILE_MIN_WIDTH: Record<TileSize, string> = {
   sm: '120px',
@@ -146,7 +147,8 @@ export function MediaGalleryGrid({
     requestJson<{ providers: Record<Provider, boolean> }>('/api/admin-media-alt').then((result) => {
       if (!active || result.ok === false) return
       setKeys(result.data.providers)
-      if (!result.data.providers.claude && result.data.providers.openai) setProvider('openai')
+      const first = AI_PROVIDERS.find((p) => result.data!.providers[p])
+      if (first) setProvider(first)
     })
     return () => {
       active = false
@@ -398,8 +400,11 @@ export function MediaGalleryGrid({
               onChange={(event) => setProvider(event.target.value as Provider)}
               className="rounded-[4px] border border-[var(--theme-elevation-200)] bg-transparent px-[6px] py-[4px] text-[12px]"
             >
-              <option value="claude">Claude{keys && !keys.claude ? ' (no key)' : ''}</option>
-              <option value="openai">OpenAI{keys && !keys.openai ? ' (no key)' : ''}</option>
+              {AI_PROVIDERS.filter((p) => p === 'claude' || p === 'openai' || keys?.[p]).map((p) => (
+                <option key={p} value={p}>
+                  {AI_PROVIDER_NAMES[p]}{keys && !keys[p] ? ' (no key)' : ''}
+                </option>
+              ))}
             </select>
           </label>
           <button type="button" className={buttonClass} disabled={busy !== null} onClick={() => writeAlt(selectedIds)}>

@@ -1,4 +1,5 @@
 'use client'
+import { AI_PROVIDER_NAMES, AI_PROVIDERS, type AiProvider } from '@/features/ai/models'
 import { useAdminHref, useAdminRoot } from '@/admin/adminRoute/AdminRouteProvider'
 import { rebaseAdminPath } from '@/features/security/adminPath'
 import { adminCollectionPath } from '@/admin/adminPaths'
@@ -19,7 +20,7 @@ import { OrganizationVisibilitySection } from '@/admin/views/OrganizationVisibil
 import { describeSaving, postJson, requestJson } from './mediaApi'
 import { loadUploadRules } from './uploadClient'
 
-type Provider = 'claude' | 'openai'
+type Provider = AiProvider
 
 type UsageResponse = {
   media: { url: string | null; mimeType: string | null; filesize?: number | null }
@@ -97,7 +98,8 @@ function MediaEditPanelInner({ id }: { id: number }) {
     requestJson<{ providers: Record<Provider, boolean> }>('/api/admin-media-alt').then((result) => {
       if (!active || result.ok === false) return
       setKeys(result.data.providers)
-      if (!result.data.providers.claude && result.data.providers.openai) setProvider('openai')
+      const first = AI_PROVIDERS.find((p) => result.data!.providers[p])
+      if (first) setProvider(first)
     })
     return () => {
       active = false
@@ -224,12 +226,11 @@ function MediaEditPanelInner({ id }: { id: number }) {
             onChange={(event) => setProvider(event.target.value as Provider)}
             className="rounded-[4px] border border-[var(--theme-elevation-200)] bg-transparent px-[6px] py-[5px] text-[12px]"
           >
-            <option value="claude" disabled={keys !== null && !keys.claude}>
-              Claude{keys && !keys.claude ? ` ${t('md.lit.no_key')}` : ''}
-            </option>
-            <option value="openai" disabled={keys !== null && !keys.openai}>
-              OpenAI{keys && !keys.openai ? ` ${t('md.lit.no_key')}` : ''}
-            </option>
+            {AI_PROVIDERS.filter((p) => p === 'claude' || p === 'openai' || keys?.[p]).map((p) => (
+                <option key={p} value={p} disabled={keys !== null && !keys[p]}>
+                  {AI_PROVIDER_NAMES[p]}{keys && !keys[p] ? ` ${t('md.lit.no_key')}` : ''}
+                </option>
+              ))}
           </select>
         </label>
         ) : null}

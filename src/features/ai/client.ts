@@ -7,6 +7,8 @@
  * messages carry the HTTP status, never a key or a response body.
  */
 
+import { COMPATIBLE_PROVIDERS, isCompatible, type CompatibleProvider } from './compatible'
+import { readAiOverrides } from './overrides'
 import { createSseParser, createStreamAccumulator, parseProviderEvent } from './streamParse'
 import { AI_MODELS, AI_PROVIDER_NAMES, AI_TIMEOUT_MS, ANTHROPIC_URL, ANTHROPIC_VERSION, GEMINI_URL, OPENAI_URL, type AiProvider } from './models'
 
@@ -29,11 +31,13 @@ export type CallAiArgs = {
   temperature?: number
 }
 
-type ChatRequestBody = { model: string; max_tokens: number; messages: unknown[]; system?: string; temperature?: number }
+type ChatRequestBody = { model: string; max_tokens?: number; max_completion_tokens?: number; messages: unknown[]; system?: string; temperature?: number }
 
 export type CallAiOptions = {
   /** The provider's API key, already decrypted. */
   apiKey: string
+  /** Replaces the default address of an OpenAI compatible provider. */
+  url?: string
   fetch?: typeof fetch
   timeoutMs?: number
 }
@@ -100,10 +104,11 @@ export function buildOpenAiRequest(args: CallAiArgs): ChatRequestBody {
   }
   if (args.system) messages = [{ role: 'system', content: args.system }, ...messages]
   const body: ChatRequestBody = {
-    model: args.model ?? AI_MODELS.openai,
-    max_tokens: args.maxTokens ?? 200,
+    model: args.model ?? AI_MODELS[args.provider],
     messages,
   }
+  const maxParam = isCompatible(args.provider) ? (COMPATIBLE_PROVIDERS[args.provider] as CompatibleProvider).maxParam : undefined
+  body[maxParam ?? 'max_tokens'] = args.maxTokens ?? 200
   if (args.temperature !== undefined) body.temperature = args.temperature
   return body
 }
@@ -181,12 +186,14 @@ export function messageForStatus(provider: AiProvider, status: number, detail = 
 }
 
 /** The error text in a failed provider response, one line and short. Keys are masked in case a provider echoes one. */
-async function errorFor(args: CallAiArgs, response: Response): Promise<AiError> {
+async function errorFor(args: CallAiArgs, response: Response, apiKey: string): Promise<AiError> {
   const body = (await response.json().catch((): null => null)) as { error?: { message?: unknown } } | null
   const message = body?.error?.message
-  const detail = typeof message === 'string' ? message.replace(/\s+/g, ' ').replace(/(sk-|AIza)[\w*-]+/g, '$1…').trim().slice(0, 200) : ''
+  const detail = typeof message === 'string' ? message.split(apiKey).join('…').replace(/\s+/g, ' ').replace(/(sk-|AIza)[\w*-]+/g, '$1…').trim().slice(0, 200) : ''
   return new AiError(messageForStatus(args.provider, response.status, detail, Boolean(args.image)), response.status)
 }
+
+const chatUrl = (provider: AiProvider, override?: string): string => (isCompatible(provider) ? override || COMPATIBLE_PROVIDERS[provider].url : OPENAI_URL)
 
 /**
  * Sends one request and returns the model's text. Throws AiError for every
@@ -206,6 +213,8 @@ export async function callAiDetailed(args: CallAiArgs, options: CallAiOptions): 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? AI_TIMEOUT_MS)
 
+  // The admin's own model and address for this provider win over the shipped ones.
+  const own = isCompatible(args.provider) ? await readAiOverrides() : null
   const request =
     args.provider === 'gemini'
       ? {
@@ -224,22 +233,23 @@ export async function callAiDetailed(args: CallAiArgs, options: CallAiOptions): 
           body: buildAnthropicRequest(args),
         }
       : {
-          url: OPENAI_URL,
+          url: chatUrl(args.provider, options.url ?? own?.urls[args.provider]),
           headers: {
             'content-type': 'application/json',
             authorization: `Bearer ${options.apiKey}`,
           },
-          body: buildOpenAiRequest(args),
+          body: buildOpenAiRequest(own?.models[args.provider] ? { ...args, model: own.models[args.provider] } : args),
         }
 
   try {
+    if (!request.url) throw new AiError(`Set the ${AI_PROVIDER_NAMES[args.provider]} address under Settings, AI writing.`)
     const response = await fetchImpl(request.url, {
       method: 'POST',
       headers: request.headers,
       body: JSON.stringify(request.body),
       signal: controller.signal,
     })
-    if (!response.ok) throw await errorFor(args, response)
+    if (!response.ok) throw await errorFor(args, response, options.apiKey)
 
     const payload = await response.json().catch((): null => null)
     const text = extractText(args.provider, payload)
@@ -276,8 +286,8 @@ export async function streamAiDetailed(
 ): Promise<{ text: string; usage: AiUsage | null }> {
   const name = AI_PROVIDER_NAMES[args.provider]
   if (!options.apiKey) throw new AiError(`No ${name} API key is set in Integrations.`)
-  // Gemini answers in one piece here: no progress while it works, same result.
-  if (args.provider === 'gemini') return callAiDetailed(args, options)
+  // Gemini and the compatible providers answer in one piece here: no progress while they work, same result.
+  if (args.provider === 'gemini' || isCompatible(args.provider)) return callAiDetailed(args, options)
   const fetchImpl = options.fetch ?? fetch
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? AI_TIMEOUT_MS)
@@ -294,7 +304,7 @@ export async function streamAiDetailed(
       body: JSON.stringify(body),
       signal: controller.signal,
     })
-    if (!response.ok) throw await errorFor(args, response)
+    if (!response.ok) throw await errorFor(args, response, options.apiKey)
     const reader = response.body?.getReader?.()
     if (!reader) throw new AiStreamUnsupportedError(`${name} did not stream a response.`)
 

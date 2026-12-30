@@ -1,8 +1,13 @@
 import { getEngine } from '@/lib/engine'
 
 import { parseSavedPrompts, type SavedPrompt } from '../blogBuilder/savedPrompts'
+import { COMPATIBLE_IDS, isCompatible, type CompatibleId } from './compatible'
 import { readGeminiKey } from './gemini'
+import { setAiOverrideSource } from './overrides'
+import { readProviderConfig, readProviderKey } from './providerStore'
 import { AI_BUILDER_MODELS, AI_PROVIDERS, isAllowedBuilderModel, type AiProvider } from './models'
+
+setAiOverrideSource(readProviderConfig)
 
 /**
  * Reads the AI keys from the Integrations global, server side only. The global's
@@ -11,6 +16,7 @@ import { AI_BUILDER_MODELS, AI_PROVIDERS, isAllowedBuilderModel, type AiProvider
  */
 export async function readAiKey(provider: AiProvider): Promise<string | null> {
   if (provider === 'gemini') return readGeminiKey().catch((): null => null)
+  if (isCompatible(provider)) return readProviderKey(provider).catch((): null => null)
   const engine = await getEngine()
   const integrations = (await engine
     .findGlobal({ slug: 'integrations', depth: 0, overrideAccess: true })
@@ -45,12 +51,13 @@ export async function readBuilderSettings(): Promise<{
   const claude = g?.aiClaudeModel
   const openai = g?.aiOpenaiModel
   const cap = Number(g?.aiMonthlyCapUsd)
+  const own = await readProviderConfig()
   const voice = typeof g?.blogBrandVoice === 'string' ? g.blogBrandVoice.trim().slice(0, 600) : ''
   return {
     models: {
       claude: isAllowedBuilderModel('claude', claude) ? claude : AI_BUILDER_MODELS.claude,
       openai: isAllowedBuilderModel('openai', openai) ? openai : AI_BUILDER_MODELS.openai,
-      gemini: AI_BUILDER_MODELS.gemini,
+      ...(Object.fromEntries(['gemini', ...COMPATIBLE_IDS].map((id) => [id, own.models[id] || AI_BUILDER_MODELS[id as AiProvider]])) as Record<CompatibleId | 'gemini', string>),
     },
     capUsd: Number.isFinite(cap) && cap > 0 ? cap : 0,
     brandVoice: voice,

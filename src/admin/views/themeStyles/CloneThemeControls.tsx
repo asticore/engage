@@ -1,5 +1,6 @@
 'use client'
 
+import { AI_PROVIDER_NAMES, AI_PROVIDERS, type AiProvider } from '@/features/ai/models'
 import { useEffect, useMemo, useState } from 'react'
 
 import { toast } from '@/admin/ui/toast'
@@ -15,9 +16,8 @@ type Props = {
 
 type Source = 'site' | 'guide'
 type Found = { host: string; theme: ClonedTheme }
-type Providers = Partial<Record<'claude' | 'openai' | 'gemini', boolean>>
+type Providers = Partial<Record<AiProvider, boolean>>
 
-const PROVIDER_NAMES = { claude: 'Claude', openai: 'OpenAI', gemini: 'Google Gemini' } as const
 
 /**
  * Start from a website or an uploaded style guide. Either source gives a proposal: colours, type scale, button shape, link
@@ -118,7 +118,7 @@ export function CloneThemeControls({ styles, onChange, onProposal }: Props) {
             <input type="file" aria-label="Style guide file" accept=".pdf,.png,.jpg,.jpeg,.txt,.md,.css,.json,application/pdf,image/png,image/jpeg,text/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             <select className="ts-input ts-pv__select" aria-label="Read with AI" value={provider} onChange={(e) => setProvider(e.target.value)}>
               <option value="">No AI (read the text)</option>
-              {(Object.keys(PROVIDER_NAMES) as Array<keyof typeof PROVIDER_NAMES>).filter((p) => providers[p]).map((p) => <option key={p} value={p}>Read with {PROVIDER_NAMES[p]}</option>)}
+              {AI_PROVIDERS.filter((p) => providers[p]).map((p) => <option key={p} value={p}>Read with {AI_PROVIDER_NAMES[p]}</option>)}
             </select>
             <button type="button" className="ts-btn ts-btn--primary" disabled={busy || !file} onClick={() => void read()}>{busy ? 'Reading...' : 'Read file'}</button>
           </div>

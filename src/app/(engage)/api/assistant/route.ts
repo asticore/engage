@@ -5,8 +5,9 @@ import { NextResponse } from 'next/server'
 import { accountContext } from '@/features/accounts/session'
 import { AiError, callAiDetailed } from '@/features/ai/client'
 import { estimateTokensFromChars, readUsageSummary, recordUsage } from '@/features/ai/builderUsage'
-import { aiKeyAvailability, readAiKey, readBuilderSettings } from '@/features/ai/keys'
-import { AI_PROVIDERS, AI_TIMEOUT_MS, resolveBuilderModel, type AiProvider } from '@/features/ai/models'
+import { readAiKey, readBuilderSettings } from '@/features/ai/keys'
+import { pickAiProvider } from '@/features/ai/pick'
+import { AI_TIMEOUT_MS, resolveBuilderModel } from '@/features/ai/models'
 import {
   ACTION_REQUIREMENTS,
   assistantSystemPrompt,
@@ -45,16 +46,11 @@ function permissionPhrases(user: PermissionUser, matrix: Parameters<typeof autho
   return { allowed, denied }
 }
 
-async function pickProvider(): Promise<AiProvider | null> {
-  const have = await aiKeyAvailability()
-  return AI_PROVIDERS.find((p) => have[p]) ?? null
-}
-
 /** GET: is the assistant available to this person? { available, reason?, allowed, denied, isAdmin, guide? } */
 export async function GET(request: Request): Promise<Response> {
   const me = await who()
   if (!me) return json({ available: false, reason: 'Please sign in.' }, 401)
-  const provider = await pickProvider()
+  const provider = await pickAiProvider()
   if (!provider) return json({ available: false, reason: 'No AI provider is connected.' })
   if (!mayUseAssistant(me.user, me.matrix)) return json({ available: false, reason: 'Your role cannot create or edit content.' })
   const { allowed, denied } = permissionPhrases(me.user, me.matrix)
@@ -88,7 +84,7 @@ export async function POST(request: Request): Promise<Response> {
   const turns = cleanHistory(body.messages)
   if (!turns) return json({ ok: false, error: 'Write a message first.' }, 400)
 
-  const provider = await pickProvider()
+  const provider = await pickAiProvider()
   if (!provider) return json({ ok: false, error: 'No AI provider is connected.' }, 400)
   const apiKey = await readAiKey(provider).catch((): null => null)
   if (!apiKey) return json({ ok: false, error: 'No AI provider is connected.' }, 400)
