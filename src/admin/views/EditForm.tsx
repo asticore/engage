@@ -186,6 +186,17 @@ export function splitFieldSections(fields: Field[]): FieldSection[] {
   return sections
 }
 
+/** True when a non-panel form shows its fields plain, with no card around them. */
+export function isFlatForm(
+  sectionCount: number,
+  scoped: Field[],
+  { globalSlug, onlyGroups, onlyFields, scopedForm }: { globalSlug?: string; onlyGroups?: string[]; onlyFields?: string[]; scopedForm?: boolean },
+): boolean {
+  if (onlyGroups?.length === 1) return true
+  if (onlyFields && scoped.length === 1 && scoped[0].type === 'group') return true
+  return sectionCount === 1 && Boolean(globalSlug || scopedForm)
+}
+
 /**
  * Plain single-button save bar for globals and the few places that do not
  * use the panel. A `draftsEnabled` collection gets Save Draft + Publish,
@@ -286,8 +297,8 @@ export const EditForm: React.FC<EditFormProps> = ({
   // Use either the extracted pageType or the one passed in (EditView extracts and passes it)
   const resolvedPageTypeField = pageTypeField || pageType
   const scopedForm = Boolean(onlyGroups || excludeGroups || onlyFields)
-  // One named group on its own, or one part of a split global with a single bucket, reads as plain fields, not a card.
-  const flat = onlyGroups?.length === 1 || (Boolean(onlyFields) && scoped.length === 1 && scoped[0].type === 'group') || (scopedForm && sections.length === 1)
+  // A lone card inside a settings dropdown is a dropdown in a dropdown, so those read as plain fields.
+  const flat = isFlatForm(sections.length, scoped, { globalSlug, onlyGroups, onlyFields, scopedForm })
   // A split global's section saves only its own top-level fields.
   const onlyKeys = useMemo(() => (globalSlug && scopedForm ? topLevelNames(scoped) : undefined), [globalSlug, scopedForm, scoped])
   const cardScope = globalSlug ?? collectionSlug ?? 'form'
