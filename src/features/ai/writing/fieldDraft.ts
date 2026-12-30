@@ -4,7 +4,7 @@ import { readSiteContext } from '@/features/ai/builderContext'
 import { estimateTokensFromChars, readUsageSummary, recordUsage } from '@/features/ai/builderUsage'
 import { AiError, callAiDetailed } from '@/features/ai/client'
 import { readAiKey, readBuilderSettings } from '@/features/ai/keys'
-import { AI_PROVIDERS, resolveBuilderModel } from '@/features/ai/models'
+import { AI_PROVIDER_NAMES, AI_PROVIDERS, resolveBuilderModel } from '@/features/ai/models'
 
 import { DRAFT_KINDS, draftPrompt, type DraftKind } from './fieldPrompt'
 import { writingRules } from './rules'
@@ -48,6 +48,8 @@ export async function runWritingPrompt(prompt: string, limits: { tokens: number;
   } catch (error) {
     await usage(estimateTokensFromChars(system.length + prompt.length), 0, false, true)
     // AiError messages name the provider and the cause, never the key or a response body.
-    return { ok: false, error: error instanceof AiError ? error.message : 'The AI request failed. Check the key under Integrations and try again.' }
+    if (!(error instanceof AiError)) return { ok: false, error: 'The AI request failed. Check the key under Integrations and try again.' }
+    // The shared 400 message is about pictures; for text it is usually the account (no credit) or the model.
+    return { ok: false, error: error.status === 400 ? `${AI_PROVIDER_NAMES[provider]} refused the request (400). Check that account has credit, and the model under Integrations.` : error.message }
   }
 }
