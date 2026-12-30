@@ -4,3 +4,4 @@
 .product-feeds__dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .product-feeds__dialog summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
 .product-feeds__sample { white-space: pre-wrap; max-height: 240px; overflow: auto; }
+.product-feeds__dialog .field-help { position: static; display: inline-block; margin-left: 6px; }

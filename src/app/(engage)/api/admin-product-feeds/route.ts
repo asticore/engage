@@ -35,7 +35,7 @@ export async function GET(request: Request): Promise<Response> {
   const search = url.searchParams.get('customers')
   if (search !== null) {
     const q = search.trim().slice(0, 80)
-    const found = q ? await findCustomers(await getEngine(), { or: [{ name: { like: q } }, { email: { like: q } }] }, 10) : []
+    const found = q ? await findCustomers(await getEngine(), { or: [{ displayName: { like: q } }, { email: { like: q } }] }, 10) : []
     return json({ customers: found.map(({ id, name }) => ({ id, name })) })
   }
   const previewId = Number(url.searchParams.get('preview'))
