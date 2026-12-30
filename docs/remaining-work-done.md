@@ -6515,3 +6515,4 @@ _Date: 24 Dec 2026 · Original group: Task 64_
 - No table or migration change, so fresh installs and updates need nothing.
 - Security: signed-in editors only, origin guard, rate limits, site dictionary admin only, third-party script pinned by version (a dynamic import cannot carry an integrity hash), no new packages. PageSpeed skipped (admin only).
 - Live check (30 Dec 2026, test site): underlines, spelling fix, add word, builder side panel pass. Text edited on the builder canvas (an iframe) was not checked; fixed. The test site has no AI key, so the AI actions only showed the missing-key message.
+- Builder canvas fix checked live. AI actions on the test site fail with a 400 from Claude, which is used first when both a Claude and an OpenAI key are saved.
