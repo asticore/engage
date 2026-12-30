@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'
 const json = (body: unknown, status = 200): Response => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 const INTEGRATION_FIELD: Partial<Record<AiProvider, string>> = { claude: 'claudeApiKey', openai: 'openaiApiKey' }
 
-/** GET: each provider, whether it has a key (never the key), its model and address. Admin only. */
+/** GET: each provider, whether it has a key (not the key itself), its model and address. Admin only. */
 export async function GET(): Promise<Response> {
   const context = await getAdminContext()
   if (!isAdminUser(context.user)) return json({ error: 'Unauthorised' }, 401)
@@ -39,14 +39,14 @@ export async function GET(): Promise<Response> {
   return json({ providers, preferred: config.preferred })
 }
 
-/** POST { preferred } or { provider, key?, model?, url?, remove? }. Admin only. */
+/** POST { preferred }, { provider, reveal: true } or { provider, key?, model?, url?, remove? }. Admin only. */
 export async function POST(request: NextRequest): Promise<Response> {
   const refusal = adminRequestRefusal(request)
   if (refusal) return json({ error: refusal }, 403)
   const context = await getAdminContext()
   if (!isAdminUser(context.user)) return json({ error: 'Unauthorised' }, 401)
   if (hit(`admin-ai-providers:${clientKey(request)}`, 40).limited) return json({ error: 'Too many saves. Wait a minute.' }, 429)
-  const body = (await request.json().catch((): null => null)) as { preferred?: unknown; provider?: unknown; key?: unknown; model?: unknown; url?: unknown; remove?: unknown } | null
+  const body = (await request.json().catch((): null => null)) as { preferred?: unknown; provider?: unknown; key?: unknown; model?: unknown; url?: unknown; remove?: unknown; reveal?: unknown } | null
   const config = await readProviderConfig()
 
   if (body && typeof body.preferred === 'string') {
@@ -56,6 +56,8 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   const id = body?.provider as AiProvider
   if (!body || !AI_PROVIDERS.includes(id)) return json({ error: 'Unknown provider.' }, 400)
+  // The admin asked to see their own saved key. A POST, so it passes the origin guard and is not cached.
+  if (body.reveal === true) return json({ key: (await readAiKey(id)) ?? '' })
   const key = typeof body.key === 'string' ? body.key.trim() : ''
   if (key.length > 2000) return json({ error: 'Paste a valid key.' }, 400)
   const url = typeof body.url === 'string' ? body.url.trim() : ''
