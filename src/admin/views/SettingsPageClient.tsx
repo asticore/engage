@@ -32,6 +32,7 @@ export type SettingsPageSection =
       onlyGroups?: string[]
       excludeGroups?: string[]
       onlyFields?: string[]
+      switchList?: boolean
       /** Description for this section when it is one part of a global split across tabs. */
       description?: string
       /** True when this section is one part of a split global: it has its own title, and its form saves only its own fields. */
@@ -146,9 +147,11 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
   const toggleSection = (id: string) => {
     setOpenSections((current) => {
       const next = new Set(current)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
+      if (next.delete(id)) return next
+      // One dropdown at a time: opening one closes the others on this tab.
+      const inTab = sectionId(activeTab?.key ?? '', '')
+      for (const other of next) if (other.startsWith(inTab)) next.delete(other)
+      return next.add(id)
     })
   }
   const setAllOpen = (open: boolean) => {
@@ -428,7 +431,7 @@ export const SettingsPageClient: React.FC<SettingsPageClientProps> = ({ page, ta
                         </button>
                       </h2>
                       <div id={`${id}-body`} hidden={!open} className="settings-card__body">
-                        <EditForm key={section.anchor} doc={section.doc} fields={section.fields} globalSlug={section.slug} onlyGroups={section.onlyGroups} excludeGroups={section.excludeGroups} onlyFields={section.onlyFields} hideCollapseBar resetSectionTitle={sectionLabel} />
+                        <EditForm key={section.anchor} doc={section.doc} fields={section.fields} globalSlug={section.slug} onlyGroups={section.onlyGroups} excludeGroups={section.excludeGroups} onlyFields={section.onlyFields} switchList={section.switchList} hideCollapseBar resetSectionTitle={sectionLabel} />
                       </div>
                     </section>
                   )

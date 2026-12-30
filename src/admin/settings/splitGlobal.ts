@@ -32,11 +32,11 @@ export const partKey = (anchor: string, group: string): string => `${anchor}-${g
  */
 export function splitGlobalParts(
   fields: readonly FieldLike[],
-  section: { slug: string; key?: string; onlyGroups?: string[]; excludeGroups?: string[]; onlyFields?: string[] },
+  section: { slug: string; key?: string; onlyGroups?: string[]; excludeGroups?: string[]; onlyFields?: string[]; switchList?: boolean },
   /** The saved document, when known: a group whose `admin.condition` hides it for this data gets no part of its own. */
   doc?: Record<string, unknown> | null,
 ): GlobalPart[] | null {
-  if (section.onlyFields || (section.onlyGroups && section.onlyGroups.length < 2)) return null
+  if (section.switchList || section.onlyFields || (section.onlyGroups && section.onlyGroups.length < 2)) return null
   if (fields.some((f) => f.type === 'tabs' && (f.tabs ?? []).some((t) => t.name))) return null
   const anchor = section.key ?? section.slug
   const allGroups = fields.filter(isGroup).map((f) => f.name)
