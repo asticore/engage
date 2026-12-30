@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react'
 
 import { toast } from '@/admin/ui/toast'
-import { AiProvidersSection } from './AiProvidersSection'
 import { AiSkillsSection } from './AiSkillsSection'
 
 const PLACEHOLDER = `[avoid]
@@ -100,7 +99,6 @@ export function AiWritingClient() {
           <p>{builtIn.join(', ')}</p>
         </details>
       </div>
-      <AiProvidersSection />
       <AiSkillsSection />
     </>
   )

@@ -146,3 +146,6 @@ export function carrierLabelsReady(id: string, values: Record<string, string>): 
   if (!def || !def.live.labels) return false
   return missingCredentialKeys(def, values, def.labelKeys).length === 0
 }
+
+/** The group each carrier's keys sit in on the shipping global (same names as registry's groupName). */
+export const CARRIER_GROUPS: string[] = CARRIERS.map((c) => `carrier${c.id.charAt(0).toUpperCase()}${c.id.slice(1)}`)

@@ -36,7 +36,7 @@ export async function createWriter(draftKey: string, userId: string | null): Pro
   ])
   const provider = await pickAiProvider()
   const apiKey = provider ? await readAiKey(provider).catch((): null => null) : null
-  if (!apiKey) throw new SetupError('No AI key is set. Add one under Settings > System > AI writing.')
+  if (!apiKey) throw new SetupError('No AI key is set. Add one under Settings > System > Integrations > AI.')
   const settings = await readBuilderSettings()
   const model = resolveBuilderModel(provider, settings.models[provider])
   const site = await readSiteContext()

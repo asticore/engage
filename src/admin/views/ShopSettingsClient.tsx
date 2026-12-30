@@ -9,6 +9,7 @@ import { resolveActiveTab } from '@/admin/settingsPages'
 import { renderInvoiceHtml, type InvoiceOrder, type InvoiceStore } from '@/features/ecommerce/lib/invoice'
 import { SHOP_TABS } from '@/features/ecommerce/settingsFields'
 import { EditForm } from './EditForm'
+import { CARRIER_GROUPS } from '@/features/ecommerce/shipping/catalogue'
 import { CarrierTestPanel, PaymentTestButtons } from './ShopTestButtons'
 import { PayPalWebhookHelp } from './PayPalWebhookHelp'
 import '@/app/(engage)/settings-tabs.css'
@@ -200,7 +201,7 @@ export const ShopSettingsClient: React.FC<Props> = ({ shopDoc, shopFields, payme
           {panel(
             'payments',
             paymentDoc && paymentFields ? (
-              <EditForm key={`payments:${String(paymentDoc.updatedAt ?? 'new')}`} doc={paymentDoc} fields={paymentFields} globalSlug="payment-settings" afterFields={<><PaymentTestButtons /><PayPalWebhookHelp /></>} />
+              <EditForm key={`payments:${String(paymentDoc.updatedAt ?? 'new')}`} doc={paymentDoc} fields={paymentFields} globalSlug="payment-settings" excludeGroups={['stripe', 'paypal']} afterFields={<><p>Stripe and PayPal keys are under <AdminLink path="/settings/system#integrations/payment-settings-stripe">Settings, Integrations</AdminLink>.</p><PaymentTestButtons /><PayPalWebhookHelp /></>} />
             ) : (
               <p>You do not have access to the payment settings.</p>
             ),
@@ -216,7 +217,7 @@ export const ShopSettingsClient: React.FC<Props> = ({ shopDoc, shopFields, payme
                 </ul>
               </div>
               {shippingDoc && shippingFields ? (
-                <EditForm key={`shipping:${String(shippingDoc.updatedAt ?? 'new')}`} doc={shippingDoc} fields={shippingFields} globalSlug="shipping-settings" afterFields={<CarrierTestPanel />} />
+                <EditForm key={`shipping:${String(shippingDoc.updatedAt ?? 'new')}`} doc={shippingDoc} fields={shippingFields} globalSlug="shipping-settings" excludeGroups={CARRIER_GROUPS} afterFields={<><p>Carrier keys are under <AdminLink path="/settings/system#integrations/shipping-settings-carriers">Settings, Integrations</AdminLink>.</p><CarrierTestPanel /></>} />
               ) : null}
             </>,
           )}

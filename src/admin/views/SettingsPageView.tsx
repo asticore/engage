@@ -17,6 +17,7 @@ import { settingsFieldsWithHelp } from '@/admin/settings/settingsFields'
 import { globalStatus, groupStatus, linkStatus, LINK_STATUS_GLOBALS, type SectionStatus } from '@/admin/settings/sectionStatus'
 import { readEmbedQuery } from '@/admin/settings/embedQuery'
 import { EmbedFrame } from '@/admin/settings/EmbedFrame'
+import { narrowFields } from '@/admin/settings/narrowFields'
 import { hideReplacedLook } from '@/admin/settings/replacedLook'
 import { loadThemeStyles } from '@/features/themeStyles/store'
 
@@ -96,14 +97,15 @@ export async function SettingsPageView({ pageKey, searchParams }: { pageKey: str
         const global = globalsBySlug.get(section.slug)
         if (global) {
           // A global with several parts becomes one dropdown per part (never a dropdown inside a dropdown), under one heading.
-          const parts = splitGlobalParts(global.fields as never, section, global.doc)
+          const fields = narrowFields(global.fields as never, section) as typeof global.fields
+          const parts = splitGlobalParts(fields as never, section, global.doc)
           if (parts) {
             const heading = section.heading ?? section.title ?? global.label
             for (const part of parts) {
-              sections.push({ kind: 'global', slug: global.slug, anchor: part.key, label: part.title, fields: global.fields, doc: global.doc, onlyGroups: part.onlyGroups, excludeGroups: part.excludeGroups, description: part.description, split: true, heading, statusChip: part.first, status: groupStatus(global.slug, part.onlyGroups, global.fields, global.doc as Record<string, unknown>) ?? undefined })
+              sections.push({ kind: 'global', slug: global.slug, anchor: part.key, label: part.title, fields, doc: global.doc, onlyGroups: part.onlyGroups, excludeGroups: part.excludeGroups, description: part.description, split: true, heading, statusChip: part.first, status: groupStatus(global.slug, part.onlyGroups, global.fields, global.doc as Record<string, unknown>) ?? undefined })
             }
           } else {
-            sections.push({ kind: 'global', slug: global.slug, anchor: section.key ?? global.slug, label: section.title ?? global.label, fields: global.fields, doc: global.doc, onlyGroups: section.onlyGroups, excludeGroups: section.excludeGroups, onlyFields: section.onlyFields, description: section.description, split: Boolean(section.title), heading: section.heading, status: groupStatus(global.slug, section.onlyGroups, global.fields, global.doc as Record<string, unknown>) ?? undefined })
+            sections.push({ kind: 'global', slug: global.slug, anchor: section.key ?? global.slug, label: section.title ?? global.label, fields, doc: global.doc, onlyGroups: section.onlyGroups, excludeGroups: section.excludeGroups, onlyFields: section.onlyFields, description: section.description, split: Boolean(section.title), heading: section.heading, status: groupStatus(global.slug, section.onlyGroups, global.fields, global.doc as Record<string, unknown>) ?? undefined })
           }
           hasAccessToAnyGlobal = true
         }

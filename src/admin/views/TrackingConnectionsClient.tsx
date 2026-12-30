@@ -520,7 +520,7 @@ function Body({ status, google, redirectUris, isAdmin, engageSecretSet, googleEl
       </section>
       {googleElsewhere ? (
         <p className="google-connection__help">
-          <a href="#tracking/embed-google-connection">{t('tconnect.open_google_connection')}</a>
+          <a href="#integrations/embed-google-connection">{t('tconnect.open_google_connection')}</a>
         </p>
       ) : (
         <GoogleCard google={google} redirectUri={redirectUris.google} isAdmin={isAdmin} t={t} connected={googleConnected} setConnected={setGoogleConnected} />

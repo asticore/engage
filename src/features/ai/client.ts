@@ -242,7 +242,7 @@ export async function callAiDetailed(args: CallAiArgs, options: CallAiOptions): 
         }
 
   try {
-    if (!request.url) throw new AiError(`Set the ${AI_PROVIDER_NAMES[args.provider]} address under Settings, AI writing.`)
+    if (!request.url) throw new AiError(`Set the ${AI_PROVIDER_NAMES[args.provider]} address under Settings > System > Integrations > AI.`)
     const response = await fetchImpl(request.url, {
       method: 'POST',
       headers: request.headers,

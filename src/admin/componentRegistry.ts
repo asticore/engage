@@ -88,6 +88,7 @@ const SubscriptionPlanField = dynamic(() => import('@/features/ecommerce/subscri
 const GenerateOccurrencesField = dynamic(() => import('@/features/editScreens/admin/GenerateOccurrencesField').then((mod) => mod.GenerateOccurrencesField))
 const ConnectionNotice = dynamic(() => import('@/features/email/admin/ConnectionNotice').then((mod) => mod.ConnectionNotice))
 const ConnectionStatus = dynamic(() => import('@/features/email/admin/ConnectionStatus').then((mod) => mod.ConnectionStatus))
+const AiProvidersSection = dynamic(() => import('@/admin/views/AiProvidersSection').then((mod) => mod.AiProvidersSection))
 const CheckAiKeysButton = dynamic(() => import('@/features/integrations/admin/IntegrationChecks').then((mod) => mod.CheckAiKeysButton))
 const CheckAnalyticsIdsButton = dynamic(() => import('@/features/integrations/admin/IntegrationChecks').then((mod) => mod.CheckAnalyticsIdsButton))
 const CheckCaptchaButton = dynamic(() => import('@/features/integrations/admin/IntegrationChecks').then((mod) => mod.CheckCaptchaButton))
@@ -160,6 +161,7 @@ export const COMPONENT_REGISTRY: Record<string, ComponentType<any>> = {
   '@/features/editScreens/admin/GenerateOccurrencesField#GenerateOccurrencesField': GenerateOccurrencesField,
   '@/features/email/admin/ConnectionNotice#ConnectionNotice': ConnectionNotice,
   '@/features/email/admin/ConnectionStatus#ConnectionStatus': ConnectionStatus,
+  '@/admin/views/AiProvidersSection#AiProvidersSection': AiProvidersSection,
   '@/features/integrations/admin/IntegrationChecks#CheckAiKeysButton': CheckAiKeysButton,
   '@/features/integrations/admin/IntegrationChecks#CheckAnalyticsIdsButton': CheckAnalyticsIdsButton,
   '@/features/integrations/admin/IntegrationChecks#CheckCaptchaButton': CheckCaptchaButton,

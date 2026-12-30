@@ -37,6 +37,8 @@ export const Integrations: GlobalConfig = {
         afterRead: [decryptSecretHook],
       },
       admin: {
+        // Typed into the AI providers list, which saves it here.
+        hidden: true,
         description:
           'Found at console.anthropic.com. Stored encrypted at rest, visible only to admins.',
       },
@@ -54,7 +56,18 @@ export const Integrations: GlobalConfig = {
         afterRead: [decryptSecretHook],
       },
       admin: {
+        hidden: true,
         description: 'Found at platform.openai.com. Stored encrypted at rest, visible only to admins.',
+      },
+    },
+    {
+      // Every AI provider's key, chosen from one list. A ui field: no column.
+      name: 'aiProviders',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '@/admin/views/AiProvidersSection#AiProvidersSection',
+        },
       },
     },
     {

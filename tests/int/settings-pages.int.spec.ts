@@ -72,7 +72,7 @@ describe('Settings Pages Configuration', () => {
     it('Content and commerce page tabs and sections', () => {
       expect(keys('content-commerce')).toEqual(['content', 'shop', 'pricing', 'translations', 'members'])
       for (const slug of ['blog-settings', 'faq-settings', 'form-settings', 'media-settings', 'shop-settings', 'payment-settings', 'shipping-settings', 'shop-extra-settings', 'member-settings']) {
-        expect(sectionsOf('content-commerce')).toContainEqual({ kind: 'global', slug })
+        expect(sectionsOf('content-commerce')).toContainEqual(expect.objectContaining({ kind: 'global', slug }))
       }
     })
 
@@ -103,8 +103,8 @@ describe('Settings Pages Configuration', () => {
     it('System page tabs and sections', () => {
       expect(keys('system')).toEqual(['integrations', 'ai-writing', 'rewards', 'advanced', 'backups', 'health'])
       expect(sectionsOf('system')).toContainEqual(expect.objectContaining({ kind: 'global', slug: 'integrations', key: 'integrations-google', onlyGroups: ['google'] }))
-      expect(sectionsOf('site')).toContainEqual({ kind: 'global', slug: 'speed-settings' })
-      expect(sectionsOf('system')).toContainEqual({ kind: 'global', slug: 'backup-settings' })
+      expect(sectionsOf('site')).toContainEqual(expect.objectContaining({ kind: 'global', slug: 'speed-settings' }))
+      expect(sectionsOf('system')).toContainEqual(expect.objectContaining({ kind: 'global', slug: 'backup-settings' }))
       expect(linkLabels('system')).toEqual(expect.arrayContaining(['Database', 'Error log', 'Site health', 'API keys', 'Webhooks', 'More sign-in providers', 'Single sign-on', 'Template libraries']))
       expect(sectionsOf('system')).toContainEqual(expect.objectContaining({ kind: 'global', slug: 'security-settings', onlyGroups: ['socialLogin'] }))
       expect(SETTINGS_PAGES.find((p) => p.key === 'site')!.tabs.find((t) => t.key === 'speed')?.topCard).toBe('pagespeed-worst')
