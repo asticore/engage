@@ -48,7 +48,7 @@ export function describeAuthMethods(settings: SecuritySettings, social: SocialCo
             label: 'Text message code',
             status: (sms.connected ? 'on' : 'off') as MethodStatus,
             detail: sms.connected ? 'People with a confirmed mobile number can sign in with a texted code. Block it per sign-in place below.' : 'Not offered. Connect Twilio in Integrations (Text messages) to switch it on.',
-            href: '/globals/integrations',
+            href: '/settings/system#integrations/integrations-communications',
           },
         ]
       : []),

@@ -4,6 +4,8 @@ Release notes for Engage. The update popup's Changelog link opens the matching G
 
 ## Unreleased
 
+- **One address per setting.** Old standalone settings pages now open the matching tab on the settings pages. Bookmarks still work.
+
 - **More AI providers.** Add keys for Google Gemini, DeepSeek, Grok, Perplexity, Meta, Hugging Face, Kimi, Qwen, Hunyuan, Z.ai, MiniMax, Mistral, Amazon Bedrock and Microsoft (Azure) on Settings, AI writing, and pick which one to use.
 - **Reward chest.** Finishing a stage of the site path, or all your weekly goals, opens a chest with bonus points, a new admin colour theme or an extra streak pause week.
 - **AI skills.** Add your own named instructions on Settings, System, AI writing. The assistant, chatbot, blog builder, page builder and site planner follow them.

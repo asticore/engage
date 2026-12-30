@@ -1,4 +1,5 @@
 'use client'
+import { globalSettingsPath } from '@/admin/settingsRedirect'
 import { toast } from '@/admin/ui/toast'
 import { appChoose, appConfirm } from '@/admin/components/AppDialog'
 import { useAdminRoot } from '@/admin/adminRoute/AdminRouteProvider'
@@ -2006,7 +2007,7 @@ export const VisualEditorView: React.FC = () => {
   const adminRoot = useAdminRoot()
   const backHref = surface
     ? surface.kind === 'global'
-      ? `${adminRoot}/globals/${surface.slug}`
+      ? `${adminRoot}${globalSettingsPath(surface.slug) ?? `/globals/${surface.slug}`}`
       : `${adminCollectionPath(surface.slug, adminRoot)}/${route?.id}`
     : adminRoot
 
