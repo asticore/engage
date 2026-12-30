@@ -6514,3 +6514,4 @@ _Date: 24 Dec 2026 · Original group: Task 64_
 - Added after: goals (audience, formality, intent), personal snippets (`eg_engage_meta`), APA, MLA and Chicago citations from typed details, and AI proofreading (any language) and synonyms, which need the AI key.
 - No table or migration change, so fresh installs and updates need nothing.
 - Security: signed-in editors only, origin guard, rate limits, site dictionary admin only, third-party script pinned by version (a dynamic import cannot carry an integrity hash), no new packages. PageSpeed skipped (admin only).
+- Live check (30 Dec 2026, test site): underlines, spelling fix, add word, builder side panel pass. Text edited on the builder canvas (an iframe) was not checked; fixed. The test site has no AI key, so the AI actions only showed the missing-key message.

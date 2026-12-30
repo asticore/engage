@@ -12,7 +12,7 @@ import { applyAll, report, styleIssues, type Issue, type IssueKind } from './che
 import { addWords, harperIssues } from './engine'
 import { Extras } from './Extras'
 import { cleanGoals, DEFAULT_GOALS, goalIssues, GOALS, type Goals } from './goals'
-import { boxesFor, checkable, replaceRange, selectionOf, textOf, type Box, type Field } from './field'
+import { boxesFor, checkable, frameOffset, replaceRange, selectionOf, textOf, type Box, type Field } from './field'
 import type { Snippet } from './snippets'
 import './writing.css'
 
@@ -51,7 +51,7 @@ export function WritingChecker() {
     }
     const onFocus = (e: FocusEvent) => {
       const target = e.target
-      if (target instanceof Element && target.closest('.eg-writing')) return
+      if ((target as Element | null)?.closest?.('.eg-writing')) return
       const next = checkable(target) ? target : null
       setField((prev) => {
         if (prev !== next) {
@@ -64,8 +64,24 @@ export function WritingChecker() {
         return next
       })
     }
-    document.addEventListener('focusin', onFocus)
-    return () => document.removeEventListener('focusin', onFocus)
+    // Also the documents of same-origin iframes, such as the builder canvas.
+    const watched = new Set<Document>()
+    const watch = (doc: Document | null | undefined) => {
+      if (!doc || watched.has(doc)) return
+      watched.add(doc)
+      doc.addEventListener('focusin', onFocus)
+    }
+    const onLoad = (e: Event) => {
+      const el = e.target as HTMLIFrameElement
+      if (el.tagName === 'IFRAME') watch(el.contentDocument)
+    }
+    watch(document)
+    document.addEventListener('load', onLoad, true)
+    document.querySelectorAll('iframe').forEach((frame) => watch(frame.contentDocument))
+    return () => {
+      document.removeEventListener('load', onLoad, true)
+      watched.forEach((doc) => doc.removeEventListener('focusin', onFocus))
+    }
   }, [])
 
   useEffect(() => {
@@ -127,7 +143,9 @@ export function WritingChecker() {
   const place = useCallback(() => {
     if (!field?.isConnected) return setBoxes([])
     setBoxes(off ? [] : boxesFor(field, issues))
-    const frame = field.getBoundingClientRect()
+    const own = field.getBoundingClientRect()
+    const at = frameOffset(field)
+    const frame = { right: at.left + own.right * at.scale, bottom: at.top + own.bottom * at.scale }
     if (badge.current) {
       badge.current.style.left = `${Math.max(8, Math.min(frame.right - 40, window.innerWidth - 48))}px`
       badge.current.style.top = `${Math.max(8, Math.min(frame.bottom - 28, window.innerHeight - 32))}px`
@@ -143,12 +161,15 @@ export function WritingChecker() {
     }
     window.addEventListener('scroll', soon, true)
     window.addEventListener('resize', soon)
+    const inner = field?.ownerDocument === document ? null : field?.ownerDocument
+    inner?.addEventListener('scroll', soon, true)
     return () => {
+      inner?.removeEventListener('scroll', soon, true)
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', soon, true)
       window.removeEventListener('resize', soon)
     }
-  }, [place])
+  }, [place, field])
 
   // A click on an underlined word opens its card. The underlines themselves never catch the pointer.
   useEffect(() => {
@@ -171,9 +192,10 @@ export function WritingChecker() {
       e.stopPropagation()
       setOpen(false)
     }
-    document.addEventListener('keydown', onKey, true)
-    return () => document.removeEventListener('keydown', onKey, true)
-  }, [open])
+    const docs = new Set([document, field?.ownerDocument ?? document])
+    docs.forEach((doc) => doc.addEventListener('keydown', onKey, true))
+    return () => docs.forEach((doc) => doc.removeEventListener('keydown', onKey, true))
+  }, [open, field])
 
   if (!field) return null
 
@@ -253,7 +275,7 @@ export function WritingChecker() {
       className="eg-writing"
       onMouseDown={(e) => {
         const typing = (e.target as Element).closest('input, select, textarea')
-        if (document.activeElement === field) caret.current = selectionOf(field, true)
+        if (field.ownerDocument.activeElement === field) caret.current = selectionOf(field, true)
         if (!typing) e.preventDefault()
       }}
     >
